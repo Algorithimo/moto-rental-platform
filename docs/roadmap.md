@@ -1,0 +1,72 @@
+# Roadmap and development timeline
+
+This page is the one-page view of where the project is going and what has actually happened.
+The source of truth for scope and status is the [issue backlog](https://github.com/Algorithimo/moto-rental-platform/issues) and its [milestones](https://github.com/Algorithimo/moto-rental-platform/milestones); this page does not copy issue status.
+
+The product scenario (an administrator registering motorcycles, drivers renting them) is portfolio fiction used to justify the backlog. What is built and linked here is real.
+
+## Goal
+
+Today the happy path only runs on one machine with Docker Compose. The plan ends when anyone can walk it through a public link:
+
+1. The administrator signs in and registers a motorcycle.
+2. The registration publishes an event; a consumer stores a notification for the cutoff year.
+3. A driver signs up and sends the licence photo, kept in file storage.
+4. The driver sees available motorcycles and plans and starts a rental.
+5. On return, the system calculates the total with the early-return penalty or the extra-day charge.
+6. The operator follows that rental end to end in the monitoring panel.
+
+## Phases
+
+Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h). No calendar dates are forecast.
+
+| Phase | Milestone | Outcome | Issues | Estimate |
+|---|---|---|---|---|
+| 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11 | up to 23h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25 | up to 33h |
+| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43 | up to 50h |
+| 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
+| 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
+
+## Order of work
+
+The first cloud delivery puts the API online with the minimum (walking skeleton); every later issue ships to that environment.
+
+```mermaid
+flowchart LR
+  subgraph P0[Phase 0: reliable base]
+    I2["#2 ADRs"]
+    I3["#3 Clean repo"] --> I4["#4 .NET 10"] --> I11["#11 Dockerfile"]
+    I4 --> T["#5 to #8 Tests"] --> I9["#9 CI"]
+  end
+  subgraph P1[Phase 1: cloud]
+    I2 --> I12["#12 ADR Azure"] --> I13["#13 Budget and teardown"] --> I14["#14 OIDC identity"]
+    I11 --> I15["#15 Safe startup"]
+    I14 --> I16["#16 API live"]
+    I15 --> I16
+    I16 --> I17["#17 Continuous deploy"] --> I18["#18 PostgreSQL"]
+    I9 --> I17
+    I17 --> SB["#21 to #23 Service Bus"]
+    I17 --> I24["#24 Blob storage"]
+  end
+  subgraph P2[Phase 2: full stack]
+    I17 --> AUTH["#26 to #30 OIDC"]
+    I17 --> WEB["#31 to #38 Angular"]
+    I18 --> I39["#39 to #40 Redis"]
+    I17 --> OTEL["#41 to #43 OpenTelemetry"]
+  end
+  P2 --> P3[Phase 3: IaC, optional] --> P4[Phase 4: wrap-up]
+  classDef critical stroke-width:3px;
+  class I2,I3,I4,I11,I12,I13,I14,I15,I16 critical;
+```
+
+Critical path to the first public URL (thick border): #3, #4, #11, #15 and #2, #12, #13, #14, both meeting at #16.
+
+## Timeline
+
+Dated entries of what was actually done, newest first. Add an entry when a milestone closes or a decision changes the plan.
+
+| Date | Event |
+|---|---|
+| 2026-12-19 | Repository created as a standalone project with the existing API history. Code read against the happy path; backlog of 51 issues in 5 milestones created. |
+| 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

@@ -22,7 +22,7 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
-| 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59 | up to 27h |
+| 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59 | up to 29h |
 | 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57 | up to 39h |
 | 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43 | up to 50h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |

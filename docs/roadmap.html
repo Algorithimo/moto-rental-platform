@@ -7,7 +7,7 @@
 <style>
 .viz-root {
   color-scheme: light;
-  --surface-1: #ffffff; --surface-2: #f6f6f6; --line: #dcdcdc;
+  --surface-1: #ffffff; --surface-2: #f6f6f6; --line: #d9d9d9;
   --text-primary: #191919; --text-secondary: #666666;
   --infra: #257de0; --backend: #f47230; --frontend: #00b894; --tests: #f2a600; --docs: #ee7fac; --decision: #008a17;
 }
@@ -22,114 +22,106 @@
 html, body { margin: 0; }
 body.viz-root { background: var(--surface-1); color: var(--text-primary); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 28px 32px 48px; }
 h1 { font-size: 22px; margin: 0 0 4px; }
-p.lead { color: var(--text-secondary); margin: 0 0 18px; max-width: 880px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 6px; font-size: 13px; }
-.legend span.sw { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-.legend .key { color: var(--text-secondary); }
-section.ms { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 14px; }
-section.ms h2 { font-size: 15px; margin: 0; }
-section.ms .sub { color: var(--text-secondary); font-size: 13px; }
-.scroll { overflow-x: auto; }
+p.lead { color: var(--text-secondary); margin: 0 0 10px; max-width: 900px; }
+.keys { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 13px; color: var(--text-secondary); margin-bottom: 4px; }
+.keys svg { vertical-align: -5px; margin-right: 6px; }
+#live { color: var(--text-secondary); font-size: 12.5px; margin: 2px 0 14px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
 svg { display: block; }
 svg text { font-family: inherit; fill: var(--text-primary); }
-svg .theme-label { font-size: 12px; font-weight: 600; text-anchor: middle; }
-svg .type-label { font-size: 11px; text-anchor: middle; fill: var(--text-secondary); }
-svg .num { font-size: 12px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-svg .brace { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-svg .brace.theme { stroke: var(--text-secondary); stroke-width: 1.5; }
-svg .rail { stroke: var(--line); stroke-width: 2; }
-svg a circle.dot { fill: var(--surface-1); stroke-width: 3; cursor: pointer; }
-svg a:hover circle.dot, svg a:focus circle.dot { fill: var(--surface-2); }
-svg circle.crit { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
-svg .done { font-size: 11px; text-anchor: middle; fill: var(--text-secondary); }
+svg .lane-name { font-size: 13px; font-weight: 600; dominant-baseline: central; }
+svg .lane-count { font-size: 11px; fill: var(--text-secondary); dominant-baseline: central; }
+svg .ms-name { font-size: 12px; font-weight: 600; text-anchor: middle; }
+svg .ms-sub { font-size: 11px; fill: var(--text-secondary); text-anchor: middle; }
+svg .lane-line { stroke: var(--line); stroke-width: 1; }
+svg .ms-line { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 4 4; }
+svg .flow { fill: none; stroke: var(--text-secondary); stroke-width: 1.25; opacity: .7; }
+svg .num { font-size: 10.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+svg rect.act { stroke-width: 2; cursor: pointer; }
+svg rect.crit { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
+svg .head-bg { fill: var(--surface-2); }
 #tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); padding: 8px 10px; border-radius: 6px; font-size: 12.5px; max-width: 320px; display: none; z-index: 5; }
 #tip b { display: block; margin-bottom: 2px; }
-details { margin-top: 30px; }
+details { margin-top: 26px; }
 summary { cursor: pointer; font-weight: 600; }
 table { border-collapse: collapse; margin-top: 10px; font-size: 13px; }
 th, td { text-align: left; padding: 4px 12px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--text-secondary); font-weight: 600; }
 a { color: inherit; }
-#live { color: var(--text-secondary); font-size: 12.5px; margin-top: 4px; }
 </style>
 </head>
 <body class="viz-root">
 <h1>Roadmap: moto-rental-platform</h1>
-<p class="lead">51 issues in 5 milestones. Each numbered point is an issue (click to open it). The brace above groups issues by theme; the coloured brace below marks each run of issues of the same type. Scope and status live in the GitHub backlog; this page only draws it.</p>
-<div class="legend" id="legend"></div>
-<div class="legend"><span class="key"><svg width="26" height="22" style="display:inline-block;vertical-align:-6px"><circle cx="13" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/><circle cx="13" cy="11" r="10" fill="none" stroke="currentColor" stroke-width="1.5"/></svg> outer ring: critical path to the first public URL (#16)</span><span class="key">&#10003; under a point: issue closed</span></div>
+<p class="lead">Activity diagram with swimlanes. Each lane is a kind of work; each box is an issue, placed left to right in the order of the backlog. Follow the line from the start node to see when the work moves from one lane to another. Dashed lines separate the milestones. No calendar dates are forecast.</p>
+<div class="keys">
+<span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>start</span>
+<span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="4" fill="currentColor"/></svg>end</span>
+<span><svg width="22" height="18"><rect x="3" y="2" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>open issue</span>
+<span><svg width="22" height="18"><rect x="3" y="2" width="16" height="14" rx="3" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>closed issue (filled)</span>
+<span><svg width="26" height="22"><rect x="6" y="5" width="14" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/><rect x="2.5" y="1.5" width="21" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>critical path to the first public URL (#16)</span>
+</div>
 <div id="live"></div>
-<div id="rows"></div>
+<div class="scroll"><svg id="chart" role="img" aria-label="Swimlane activity diagram of the 51 issues by kind of work"></svg></div>
 <details><summary>Table view</summary><table id="tbl"><thead><tr><th>#</th><th>Milestone</th><th>Title</th><th>Type</th><th>Size</th><th>Approach</th><th>Status</th></tr></thead><tbody></tbody></table></details>
 <div id="tip"></div>
 <script>
 var REPO = 'Algorithimo/moto-rental-platform';
 var ISSUES = [{"n":1,"m":0,"t":"docs","s":"S","a":"Verification","title":"Write repository diagnosis against the happy path"},{"n":2,"m":0,"t":"decision","s":"S","a":"Verification","title":"Add ADR folder, ADR and issue templates, ADR-0001 (plan scope)"},{"n":3,"m":0,"t":"docs","s":"M","a":"Verification","title":"Clean repository: tracked build artifacts, dead code, unbacked README claims"},{"n":4,"m":0,"t":"backend","s":"L","a":"Verification","title":"Upgrade to .NET 10 LTS"},{"n":5,"m":0,"t":"tests","s":"M","a":"BDD + TDD","title":"Unit-test rental pricing and fix date rules"},{"n":6,"m":0,"t":"tests","s":"M","a":"BDD + TDD","title":"Unit-test value objects and validators with an injectable clock"},{"n":7,"m":0,"t":"tests","s":"L","a":"BDD + TDD","title":"Integration tests with real PostgreSQL (Testcontainers)"},{"n":8,"m":0,"t":"tests","s":"M","a":"BDD + TDD","title":"Integration test for the motorcycle-created event with real RabbitMQ"},{"n":9,"m":0,"t":"infra","s":"M","a":"Verification","title":"CI: build, tests and coverage on every pull request"},{"n":10,"m":0,"t":"infra","s":"S","a":"Verification","title":"Enable Dependabot, CodeQL and secret scanning"},{"n":11,"m":0,"t":"infra","s":"M","a":"Verification","title":"Dockerfile for the API and the full stack in Compose"},{"n":12,"m":1,"t":"decision","s":"M","a":"Verification","title":"ADR-0002: Azure services and monthly cost"},{"n":13,"m":1,"t":"infra","s":"M","a":"Verification","title":"Azure bootstrap: resource group, budget alert and teardown command"},{"n":14,"m":1,"t":"infra","s":"S","a":"Verification","title":"GitHub to Azure federated identity (OIDC), no stored keys"},{"n":15,"m":1,"t":"backend","s":"M","a":"TDD","title":"Environment-safe startup: per-environment config, no credentials in repo"},{"n":16,"m":1,"t":"infra","s":"L","a":"Verification","title":"First deploy: API live with health endpoint and Swagger on a public URL"},{"n":17,"m":1,"t":"infra","s":"M","a":"Verification","title":"Continuous deploy on merge to main with a smoke test"},{"n":18,"m":1,"t":"infra","s":"L","a":"Verification","title":"Managed PostgreSQL with migrations applied by the pipeline"},{"n":19,"m":1,"t":"backend","s":"M","a":"BDD + TDD","title":"Expose available motorcycles and rental plans endpoints"},{"n":20,"m":1,"t":"backend","s":"S","a":"BDD + TDD","title":"Expose a notifications query endpoint"},{"n":21,"m":1,"t":"backend","s":"M","a":"BDD + TDD","title":"Messaging abstraction: transport-agnostic consumer and configurable cutoff year"},{"n":22,"m":1,"t":"backend","s":"M","a":"TDD","title":"Move the consumer to its own worker process"},{"n":23,"m":1,"t":"backend","s":"L","a":"TDD","title":"Azure Service Bus transport in the published environment"},{"n":24,"m":1,"t":"backend","s":"L","a":"BDD + TDD","title":"CNH photo in Azure Blob Storage, with a local equivalent in Compose"},{"n":25,"m":1,"t":"docs","s":"S","a":"Verification","title":"README for phase 1: public URL, cloud diagram and local run"},{"n":26,"m":2,"t":"decision","s":"M","a":"Verification","title":"ADR-0003: identity provider"},{"n":27,"m":2,"t":"infra","s":"M","a":"Verification","title":"Local identity provider in Compose with seeded admin and driver users"},{"n":28,"m":2,"t":"backend","s":"L","a":"BDD + TDD","title":"Protect the API with OIDC JWT validation and role policies"},{"n":29,"m":2,"t":"backend","s":"M","a":"BDD + TDD","title":"Bind the driver identity to the token"},{"n":30,"m":2,"t":"infra","s":"M","a":"Verification","title":"Authentication in the published environment"},{"n":31,"m":2,"t":"frontend","s":"L","a":"TDD","title":"Angular 21 skeleton: standalone, signals, CI build and published"},{"n":32,"m":2,"t":"frontend","s":"M","a":"TDD","title":"Angular login (OIDC) and role guards"},{"n":33,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Admin screen: motorcycle list and registration"},{"n":34,"m":2,"t":"frontend","s":"S","a":"BDD + TDD","title":"Admin screen: notifications list"},{"n":35,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Driver screen: sign-up with CNH upload"},{"n":36,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Driver screen: available motorcycles, plan choice and start rental"},{"n":37,"m":2,"t":"frontend","s":"M","a":"BDD + TDD","title":"Driver screen: return with simulated and final amount"},{"n":38,"m":2,"t":"tests","s":"L","a":"BDD + TDD","title":"End-to-end happy path test in the pipeline"},{"n":39,"m":2,"t":"backend","s":"L","a":"BDD + TDD","title":"Redis cache for availability and plans with tested invalidation"},{"n":40,"m":2,"t":"infra","s":"M","a":"Verification","title":"Redis in the published environment"},{"n":41,"m":2,"t":"backend","s":"L","a":"TDD","title":"OpenTelemetry traces and metrics for HTTP and database"},{"n":42,"m":2,"t":"backend","s":"M","a":"TDD","title":"Propagate the trace through broker publish and consume"},{"n":43,"m":2,"t":"docs","s":"S","a":"Verification","title":"Monitoring view: follow one rental end to end"},{"n":44,"m":3,"t":"decision","s":"S","a":"Verification","title":"ADR-0004: infrastructure as code and remote state"},{"n":45,"m":3,"t":"infra","s":"L","a":"Verification","title":"Terraform: core resources and remote state"},{"n":46,"m":3,"t":"infra","s":"L","a":"Verification","title":"Terraform: database, messaging, storage and monitoring"},{"n":47,"m":3,"t":"infra","s":"M","a":"Verification","title":"Terraform plan on pull request and apply on merge"},{"n":48,"m":3,"t":"infra","s":"L","a":"Verification","title":"Local Kubernetes manifests: API, worker and dependencies"},{"n":49,"m":4,"t":"docs","s":"M","a":"Verification","title":"Demo walkthrough with demo users and data reset"},{"n":50,"m":4,"t":"docs","s":"M","a":"Verification","title":"Rewrite the README around what is live"},{"n":51,"m":4,"t":"docs","s":"S","a":"Verification","title":"Résumé and LinkedIn lines per completed phase"}];
-var MS = [
-  {name: 'Milestone 0: Reliable base', hours: 23, themes: [[1,3,'Docs and cleanup'],[4,4,'Runtime'],[5,8,'Tests'],[9,10,'CI and security'],[11,11,'Container']]},
-  {name: 'Milestone 1: Cloud (Azure, GitHub Actions, Service Bus)', hours: 33, themes: [[12,14,'Azure foundations'],[15,17,'Deploy'],[18,20,'Data and endpoints'],[21,23,'Messaging'],[24,24,'Storage'],[25,25,'Docs']]},
-  {name: 'Milestone 2: Full stack and differentiators', hours: 50, themes: [[26,30,'Identity (OIDC)'],[31,38,'Angular front end'],[39,40,'Redis cache'],[41,43,'Observability']]},
-  {name: 'Milestone 3: Infrastructure as code (optional)', hours: 15, themes: [[44,47,'Terraform'],[48,48,'Kubernetes']]},
-  {name: 'Milestone 4: Wrap-up', hours: 5, themes: [[49,51,'Wrap-up']]}
-];
-var TYPES = ['infra', 'backend', 'frontend', 'tests', 'docs', 'decision'];
+var MS = [['Milestone 0', 'Reliable base'], ['Milestone 1', 'Cloud'], ['Milestone 2', 'Full stack'], ['Milestone 3', 'IaC (optional)'], ['M4', 'Wrap-up']];
+var LANES = ['decision', 'docs', 'infra', 'backend', 'tests', 'frontend'];
 var CRIT = [2, 3, 4, 11, 12, 13, 14, 15, 16];
-var CHECK = String.fromCharCode(10003);
-var STEP = 62, PAD = 44, R = 15, YDOT = 78;
+var LEFT = 112, STEP = 20, TOP = 54, LH = 50, BW = 17, BH = 24, RIGHT = 40;
 var NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs, text) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
-function brace(x1, x2, y, h, dir) {
-  var q = Math.min(h / 2, (x2 - x1) / 4), mid = (x1 + x2) / 2, d = dir * h / 2;
-  return 'M' + x1 + ',' + y + ' q0,' + d + ' ' + q + ',' + d + ' L' + (mid - q) + ',' + (y + d) + ' q' + q + ',0 ' + q + ',' + d + ' q0,' + (-d) + ' ' + q + ',' + (-d) + ' L' + (x2 - q) + ',' + (y + d) + ' q' + q + ',0 ' + q + ',' + (-d);
-}
-var legend = document.getElementById('legend');
-TYPES.forEach(function (t) { var s = document.createElement('span'); s.innerHTML = '<span class="sw" style="background:var(--' + t + ')"></span>' + t; legend.appendChild(s); });
-var tip = document.getElementById('tip');
-var rows = document.getElementById('rows');
-var dots = {};
+var svg = document.getElementById('chart');
+var W = LEFT + ISSUES.length * STEP + RIGHT, H = TOP + LANES.length * LH;
+svg.setAttribute('width', W); svg.setAttribute('height', H);
+var cx = function (n) { return LEFT + (n - 1) * STEP + STEP / 2; };
+var cy = function (t) { return TOP + LANES.indexOf(t) * LH + LH / 2; };
+svg.appendChild(el('rect', {class: 'head-bg', x: 0, y: 0, width: W, height: TOP}));
+svg.appendChild(el('rect', {class: 'head-bg', x: 0, y: 0, width: LEFT - 20, height: H}));
+LANES.forEach(function (t, k) {
+  var y = TOP + k * LH;
+  svg.appendChild(el('line', {class: 'lane-line', x1: 0, y1: y, x2: W, y2: y}));
+  svg.appendChild(el('rect', {x: 10, y: y + LH / 2 - 7, width: 6, height: 14, rx: 2, fill: 'var(--' + t + ')'}));
+  svg.appendChild(el('text', {class: 'lane-name', x: 24, y: y + LH / 2 - 7}, t));
+  svg.appendChild(el('text', {class: 'lane-count', x: 24, y: y + LH / 2 + 9}, ISSUES.filter(function (i) { return i.t === t; }).length + ' issues'));
+});
 MS.forEach(function (m, mi) {
   var list = ISSUES.filter(function (i) { return i.m === mi; });
-  var first = list[0].n;
-  var x = function (n) { return PAD + (n - first) * STEP; };
-  var w = PAD * 2 + (list.length - 1) * STEP;
-  var sec = document.createElement('section'); sec.className = 'ms';
-  sec.innerHTML = '<h2>' + m.name + '</h2><div class="sub">issues #' + first + ' to #' + list[list.length - 1].n + ' &middot; estimate up to ' + m.hours + 'h</div>';
-  var sc = document.createElement('div'); sc.className = 'scroll';
-  var svg = el('svg', {width: Math.max(w, 260), height: 150, role: 'img', 'aria-label': m.name + ': issues by theme and type'});
-  if (list.length > 1) svg.appendChild(el('line', {class: 'rail', x1: x(first), y1: YDOT, x2: x(list[list.length - 1].n), y2: YDOT}));
-  m.themes.forEach(function (th) {
-    var a = x(th[0]) - R - 5, b = x(th[1]) + R + 5;
-    svg.appendChild(el('path', {class: 'brace theme', d: brace(a, b, YDOT - R - 10, 14, -1)}));
-    svg.appendChild(el('text', {class: 'theme-label', x: (a + b) / 2, y: YDOT - R - 32}, th[2]));
-  });
-  var runs = [];
-  list.forEach(function (i) { var last = runs[runs.length - 1]; if (last && last.t === i.t) last.to = i.n; else runs.push({t: i.t, from: i.n, to: i.n}); });
-  runs.forEach(function (r) {
-    var a = x(r.from) - R - 5, b = x(r.to) + R + 5;
-    svg.appendChild(el('path', {class: 'brace', d: brace(a, b, YDOT + R + 20, 14, 1), stroke: 'var(--' + r.t + ')'}));
-    svg.appendChild(el('text', {class: 'type-label', x: (a + b) / 2, y: YDOT + R + 50}, r.t));
-  });
-  list.forEach(function (i) {
-    var a = el('a', {href: 'https://github.com/' + REPO + '/issues/' + i.n, target: '_blank', rel: 'noopener', 'aria-label': '#' + i.n + ' ' + i.title});
-    a.appendChild(el('circle', {cx: x(i.n), cy: YDOT, r: R + 9, fill: 'transparent'}));
-    if (CRIT.indexOf(i.n) >= 0) a.appendChild(el('circle', {class: 'crit', cx: x(i.n), cy: YDOT, r: R + 5}));
-    a.appendChild(el('circle', {class: 'dot', cx: x(i.n), cy: YDOT, r: R, stroke: 'var(--' + i.t + ')'}));
-    a.appendChild(el('text', {class: 'num', x: x(i.n), y: YDOT}, i.n));
-    var mark = el('text', {class: 'done', x: x(i.n), y: YDOT + R + 14}, '');
-    a.appendChild(mark); dots[i.n] = mark;
-    var show = function (ev) { tip.innerHTML = '<b>#' + i.n + ' ' + i.title + '</b>' + i.t + ' &middot; size ' + i.s + ' &middot; ' + i.a + (CRIT.indexOf(i.n) >= 0 ? ' &middot; critical path' : ''); tip.style.display = 'block'; var px = (ev.clientX || a.getBoundingClientRect().left) + 14, py = (ev.clientY || a.getBoundingClientRect().bottom) + 14; tip.style.left = Math.min(px, window.innerWidth - 340) + 'px'; tip.style.top = py + 'px'; };
-    a.addEventListener('mousemove', show); a.addEventListener('focus', show);
-    a.addEventListener('mouseleave', function () { tip.style.display = 'none'; }); a.addEventListener('blur', function () { tip.style.display = 'none'; });
-    svg.appendChild(a);
-  });
-  sc.appendChild(svg); sec.appendChild(sc); rows.appendChild(sec);
+  var a = cx(list[0].n) - STEP / 2, b = cx(list[list.length - 1].n) + STEP / 2;
+  if (mi > 0) svg.appendChild(el('line', {class: 'ms-line', x1: a, y1: 6, x2: a, y2: H}));
+  svg.appendChild(el('text', {class: 'ms-name', x: (a + b) / 2, y: 22}, m[0]));
+  svg.appendChild(el('text', {class: 'ms-sub', x: (a + b) / 2, y: 38}, list.length > 5 ? m[1] + ' (#' + list[0].n + ' to #' + list[list.length - 1].n + ')' : m[1]));
+});
+var sx = LEFT - 11, sy = cy(ISSUES[0].t), ex = cx(ISSUES.length) + STEP + 6, ey = cy(ISSUES[ISSUES.length - 1].t);
+var d = 'M' + sx + ',' + sy;
+ISSUES.forEach(function (i) { d += ' L' + cx(i.n) + ',' + cy(i.t); });
+d += ' L' + ex + ',' + ey;
+svg.appendChild(el('path', {class: 'flow', d: d}));
+svg.appendChild(el('circle', {cx: sx, cy: sy, r: 6, fill: 'var(--text-primary)'}));
+svg.appendChild(el('circle', {cx: ex, cy: ey, r: 8, fill: 'var(--surface-1)', stroke: 'var(--text-primary)', 'stroke-width': 1.5}));
+svg.appendChild(el('circle', {cx: ex, cy: ey, r: 4.5, fill: 'var(--text-primary)'}));
+var tip = document.getElementById('tip');
+var boxes = {};
+ISSUES.forEach(function (i) {
+  var x = cx(i.n), y = cy(i.t);
+  var a = el('a', {href: 'https://github.com/' + REPO + '/issues/' + i.n, target: '_blank', rel: 'noopener', 'aria-label': '#' + i.n + ' ' + i.title});
+  if (CRIT.indexOf(i.n) >= 0) a.appendChild(el('rect', {class: 'crit', x: x - BW / 2 - 3.5, y: y - BH / 2 - 3.5, width: BW + 7, height: BH + 7, rx: 6}));
+  var r = el('rect', {class: 'act', x: x - BW / 2, y: y - BH / 2, width: BW, height: BH, rx: 4, fill: 'var(--surface-1)', stroke: 'var(--' + i.t + ')'});
+  a.appendChild(r); boxes[i.n] = r;
+  a.appendChild(el('text', {class: 'num', x: x, y: y}, i.n));
+  var show = function (ev) { tip.innerHTML = '<b>#' + i.n + ' ' + i.title + '</b>' + i.t + ' &middot; ' + MS[i.m][0] + ' &middot; size ' + i.s + ' &middot; ' + i.a + (CRIT.indexOf(i.n) >= 0 ? ' &middot; critical path' : ''); tip.style.display = 'block'; var bb = a.getBoundingClientRect(); var px = (ev.clientX || bb.left) + 14, py = (ev.clientY || bb.bottom) + 14; tip.style.left = Math.min(px, window.innerWidth - 340) + 'px'; tip.style.top = py + 'px'; };
+  a.addEventListener('mousemove', show); a.addEventListener('focus', show);
+  a.addEventListener('mouseleave', function () { tip.style.display = 'none'; }); a.addEventListener('blur', function () { tip.style.display = 'none'; });
+  svg.appendChild(a);
 });
 var tb = document.querySelector('#tbl tbody');
 ISSUES.forEach(function (i) { var tr = document.createElement('tr'); tr.innerHTML = '<td><a href="https://github.com/' + REPO + '/issues/' + i.n + '">#' + i.n + '</a></td><td>' + i.m + '</td><td>' + i.title + '</td><td>' + i.t + '</td><td>' + i.s + '</td><td>' + i.a + '</td><td id="st' + i.n + '">-</td>'; tb.appendChild(tr); });
 var live = document.getElementById('live');
 fetch('https://api.github.com/repos/' + REPO + '/issues?state=all&per_page=100').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (arr) {
   var closed = 0;
-  arr.forEach(function (it) { if (it.pull_request || !dots[it.number]) return; var c = it.state === 'closed'; if (c) { closed++; dots[it.number].textContent = CHECK; } document.getElementById('st' + it.number).textContent = c ? 'closed' : 'open'; });
+  arr.forEach(function (it) { if (it.pull_request || !boxes[it.number]) return; var c = it.state === 'closed'; if (c) { closed++; boxes[it.number].setAttribute('fill', boxes[it.number].getAttribute('stroke')); } document.getElementById('st' + it.number).textContent = c ? 'closed' : 'open'; });
   live.textContent = 'Status read from GitHub just now: ' + closed + ' of ' + ISSUES.length + ' issues closed.';
 }).catch(function () { live.textContent = 'Status not loaded (offline or GitHub rate limit); the diagram shows structure only.'; });
 </script>

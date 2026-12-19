@@ -24,6 +24,7 @@ function layout(model) {
     const a = nodes[f.from], b = nodes[f.to]; let pts;
     if (a.cy === b.cy) pts = [[a.x + a.w, a.cy], [b.x, b.cy]];
     else if (a.cx === b.cx) pts = a.cy < b.cy ? [[a.cx, a.y + a.h], [b.cx, b.y]] : [[a.cx, a.y], [b.cx, b.y + b.h]];
+    else if (f.vfirst) pts = [[a.cx, a.cy < b.cy ? a.y + a.h : a.y], [a.cx, b.cy], [b.x, b.cy]];
     else pts = [[a.x + a.w, a.cy], [b.cx, a.cy], [b.cx, a.cy < b.cy ? b.y : b.y + b.h]];
     return { ...f, id: 'Flow_' + model.key + '_' + (i + 1), pts };
   });
@@ -119,7 +120,8 @@ function toSvg(model, L) {
     } else if (n.kind === 'gateway') {
       s.push('<path d="M' + n.cx + ',' + n.y + ' L' + (n.x + n.w) + ',' + n.cy + ' L' + n.cx + ',' + (n.y + n.h) + ' L' + n.x + ',' + n.cy + ' z" fill="#ffffff" stroke="' + INK + '" stroke-width="1.5"/>');
       s.push('<path d="M' + (n.cx - 8) + ',' + (n.cy - 8) + ' L' + (n.cx + 8) + ',' + (n.cy + 8) + ' M' + (n.cx + 8) + ',' + (n.cy - 8) + ' L' + (n.cx - 8) + ',' + (n.cy + 8) + '" stroke="' + INK + '" stroke-width="2.5"/>');
-      s.push(lines(wrap(n.name, 18), n.cx, n.y - 6 - (wrap(n.name, 18).length - 1) * 7, 11, INK));
+      if (n.labelLeft) s.push(lines(wrap(n.name, 16), n.cx - 12, n.y - 2 - (wrap(n.name, 16).length - 1) * 7, 11, INK, 'end'));
+      else s.push(lines(wrap(n.name, 18), n.cx, n.y - 6 - (wrap(n.name, 18).length - 1) * 7, 11, INK));
     } else {
       s.push('<circle cx="' + n.cx + '" cy="' + n.cy + '" r="18" fill="#ffffff" stroke="' + INK + '" stroke-width="' + (n.kind === 'end' ? 4 : 1.5) + '"/>');
       if (n.message) s.push('<path d="M' + (n.cx - 10) + ',' + (n.cy - 7) + ' h20 v14 h-20 z M' + (n.cx - 10) + ',' + (n.cy - 7) + ' l10,8 l10,-8" fill="none" stroke="' + INK + '" stroke-width="1.3"/>');
@@ -173,6 +175,111 @@ const models = [{
     { target: 'End_PublishFailed', x: 1100, y: 284, w: 320, divergence: true, text: 'Divergence: the motorcycle stays saved although an error is returned. No rollback and no outbox; a retry by the administrator is rejected as duplicate plate.' },
     { target: 'Gw_Year', x: 620, y: 560, w: 250, divergence: true, text: 'Divergence: the cutoff year is hardcoded in the consumer (issue #21).' },
     { target: 'Task_Store', x: 1130, y: 560, w: 290, text: 'On failure: 3 attempts with increasing delay, then the message goes to a dead-letter queue.' }]
+}, {
+  key: 'driver_signup',
+  file: 'driver-signup',
+  title: 'Driver sign-up and licence photo (as-is)',
+  width: 1590, height: 400,
+  rows: { driver: 75, api: 205, apiX: 315 },
+  pools: [{ id: 'Pool_Platform', name: 'Motorcycle rental platform', y: 20, h: 360, lanes: [
+    { id: 'Lane_Driver', name: 'Driver', y: 20, h: 110 },
+    { id: 'Lane_Api', name: 'API', y: 130, h: 250 }] }],
+  nodes: [
+    { id: 'Start_Signup', type: 'start', name: 'Driver wants to rent', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 0 },
+    { id: 'Task_SendData', type: 'user', name: 'Send name, CNPJ, birth date, licence number and type', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 1 },
+    { id: 'Task_ValidateDriver', type: 'service', name: 'Validate driver data', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 1 },
+    { id: 'Gw_DriverValid', type: 'gateway', name: 'Data valid?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 2 },
+    { id: 'End_DriverInvalid', type: 'end', name: 'Rejected: validation errors', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 2 },
+    { id: 'Gw_Duplicate', type: 'gateway', name: 'CNPJ or licence already registered?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
+    { id: 'End_Duplicate', type: 'end', name: 'Rejected: already registered', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 3 },
+    { id: 'Task_SaveDriver', type: 'service', name: 'Save driver', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 4 },
+    { id: 'Task_SendPhoto', type: 'user', name: 'Send licence photo', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 6 },
+    { id: 'Gw_Format', type: 'gateway', name: 'File present and PNG or BMP?', labelLeft: true, pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 6 },
+    { id: 'End_Format', type: 'end', name: 'Rejected: file missing or wrong format', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 6 },
+    { id: 'Task_StoreFile', type: 'service', name: 'Store file in file storage', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 7 },
+    { id: 'Task_SaveRef', type: 'service', name: 'Save file reference on the driver', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 8 },
+    { id: 'End_SignupDone', type: 'end', name: 'Registration complete', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 9 }],
+  flows: [
+    { from: 'Start_Signup', to: 'Task_SendData' }, { from: 'Task_SendData', to: 'Task_ValidateDriver' }, { from: 'Task_ValidateDriver', to: 'Gw_DriverValid' },
+    { from: 'Gw_DriverValid', to: 'End_DriverInvalid', label: 'no' }, { from: 'Gw_DriverValid', to: 'Gw_Duplicate', label: 'yes' },
+    { from: 'Gw_Duplicate', to: 'End_Duplicate', label: 'yes' }, { from: 'Gw_Duplicate', to: 'Task_SaveDriver', label: 'no' },
+    { from: 'Task_SaveDriver', to: 'Task_SendPhoto', vfirst: true }, { from: 'Task_SendPhoto', to: 'Gw_Format' },
+    { from: 'Gw_Format', to: 'End_Format', label: 'no' }, { from: 'Gw_Format', to: 'Task_StoreFile', label: 'yes' },
+    { from: 'Task_StoreFile', to: 'Task_SaveRef' }, { from: 'Task_SaveRef', to: 'End_SignupDone' }],
+  notes: [
+    { target: 'Task_SendPhoto', x: 1140, y: 44, w: 360, divergence: true, text: 'Divergence: no authentication. Any caller can send a photo for any driver id (issues #28 and #29).' },
+    { target: 'Task_ValidateDriver', x: 80, y: 284, w: 280, text: 'Rules: name with 3 or more characters, CNPJ with 14 digits, 18 years or older, licence with 11 digits, type A, B or AB.' },
+    { target: 'Task_SaveDriver', x: 670, y: 284, w: 250, text: 'A driver with licence type B can register but cannot rent.' },
+    { target: 'Task_StoreFile', x: 1120, y: 284, w: 400, divergence: true, text: 'Divergence: only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL (issue #24).' }]
+}, {
+  key: 'rental_start',
+  file: 'rental-start',
+  title: 'Starting a rental (as-is)',
+  width: 1440, height: 400,
+  rows: { driver: 75, api: 205, apiX: 315 },
+  pools: [{ id: 'Pool_Platform', name: 'Motorcycle rental platform', y: 20, h: 360, lanes: [
+    { id: 'Lane_Driver', name: 'Driver', y: 20, h: 110 },
+    { id: 'Lane_Api', name: 'API', y: 130, h: 250 }] }],
+  nodes: [
+    { id: 'Start_Rent', type: 'start', name: 'Driver wants a motorcycle', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 0 },
+    { id: 'Task_Choose', type: 'user', name: 'Choose motorcycle, plan and start date', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 1 },
+    { id: 'Task_ValidateRental', type: 'service', name: 'Validate plan and start date', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 1 },
+    { id: 'Gw_RentalValid', type: 'gateway', name: 'Data valid?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 2 },
+    { id: 'End_RentalInvalid', type: 'end', name: 'Rejected: validation errors', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 2 },
+    { id: 'Gw_DriverFound', type: 'gateway', name: 'Driver found?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
+    { id: 'End_NoDriver', type: 'end', name: 'Rejected: driver not found', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 3 },
+    { id: 'Gw_Licence', type: 'gateway', name: 'Licence type A or AB?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 4 },
+    { id: 'End_Licence', type: 'end', name: 'Rejected: licence type not allowed', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 4 },
+    { id: 'Gw_HasRental', type: 'gateway', name: 'Driver has an active rental?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 5 },
+    { id: 'End_HasRental', type: 'end', name: 'Rejected: active rental exists', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 5 },
+    { id: 'Gw_Available', type: 'gateway', name: 'Motorcycle found and available?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 6 },
+    { id: 'End_Unavailable', type: 'end', name: 'Rejected: not found or not available', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 6 },
+    { id: 'Task_Create', type: 'service', name: 'Create rental: daily rate, expected end, total', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 7 },
+    { id: 'End_Active', type: 'end', name: 'Rental active', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 8 }],
+  flows: [
+    { from: 'Start_Rent', to: 'Task_Choose' }, { from: 'Task_Choose', to: 'Task_ValidateRental' }, { from: 'Task_ValidateRental', to: 'Gw_RentalValid' },
+    { from: 'Gw_RentalValid', to: 'End_RentalInvalid', label: 'no' }, { from: 'Gw_RentalValid', to: 'Gw_DriverFound', label: 'yes' },
+    { from: 'Gw_DriverFound', to: 'End_NoDriver', label: 'no' }, { from: 'Gw_DriverFound', to: 'Gw_Licence', label: 'yes' },
+    { from: 'Gw_Licence', to: 'End_Licence', label: 'no' }, { from: 'Gw_Licence', to: 'Gw_HasRental', label: 'yes' },
+    { from: 'Gw_HasRental', to: 'End_HasRental', label: 'yes' }, { from: 'Gw_HasRental', to: 'Gw_Available', label: 'no' },
+    { from: 'Gw_Available', to: 'End_Unavailable', label: 'no' }, { from: 'Gw_Available', to: 'Task_Create', label: 'yes' },
+    { from: 'Task_Create', to: 'End_Active' }],
+  notes: [
+    { target: 'Task_Choose', x: 400, y: 44, w: 300, divergence: true, text: 'Divergence: no authentication. The driver id comes from the request (issues #28 and #29).' },
+    { target: 'Task_Create', x: 1010, y: 44, w: 330, divergence: true, text: 'Divergence: the rental is created without checking that the licence photo was sent (issue #57).' },
+    { target: 'Task_ValidateRental', x: 80, y: 284, w: 280, divergence: true, text: 'Divergence: any future start date is accepted; the rule is the first day after creation (issue #5).' },
+    { target: 'Task_Create', x: 1130, y: 284, w: 290, text: 'Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.' }]
+}, {
+  key: 'rental_return',
+  file: 'rental-return',
+  title: 'Returning a motorcycle (as-is)',
+  width: 1140, height: 470,
+  rows: { driver: 75, early: 185, same: 285, late: 385 },
+  pools: [{ id: 'Pool_Platform', name: 'Motorcycle rental platform', y: 20, h: 430, lanes: [
+    { id: 'Lane_Driver', name: 'Driver', y: 20, h: 110 },
+    { id: 'Lane_Api', name: 'API', y: 130, h: 320 }] }],
+  nodes: [
+    { id: 'Start_Return', type: 'start', name: 'Driver returns the motorcycle', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 0 },
+    { id: 'Task_Inform', type: 'user', name: 'Inform the return date', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 1 },
+    { id: 'Gw_RentalActive', type: 'gateway', name: 'Rental found and active?', labelLeft: true, pool: 'Pool_Platform', lane: 'Lane_Api', row: 'same', col: 1 },
+    { id: 'End_NotActive', type: 'end', name: 'Rejected: not found or not active', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'late', col: 1 },
+    { id: 'Gw_Compare', type: 'gateway', name: 'Return date against expected end?', labelLeft: true, pool: 'Pool_Platform', lane: 'Lane_Api', row: 'same', col: 2 },
+    { id: 'Task_Early', type: 'service', name: 'Charge days used plus penalty on unused days', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'early', col: 3 },
+    { id: 'Task_Same', type: 'service', name: 'Charge the plan total', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'same', col: 3 },
+    { id: 'Task_Late', type: 'service', name: 'Charge plan total plus R$50 per extra day', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'late', col: 3 },
+    { id: 'Task_Complete', type: 'service', name: 'Mark rental as completed', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'same', col: 4 },
+    { id: 'End_Completed', type: 'end', name: 'Rental completed, motorcycle available', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'same', col: 5 }],
+  flows: [
+    { from: 'Start_Return', to: 'Task_Inform' }, { from: 'Task_Inform', to: 'Gw_RentalActive' },
+    { from: 'Gw_RentalActive', to: 'End_NotActive', label: 'no' }, { from: 'Gw_RentalActive', to: 'Gw_Compare', label: 'yes' },
+    { from: 'Gw_Compare', to: 'Task_Early', label: 'earlier', vfirst: true }, { from: 'Gw_Compare', to: 'Task_Same', label: 'same day' }, { from: 'Gw_Compare', to: 'Task_Late', label: 'later', vfirst: true },
+    { from: 'Task_Early', to: 'Task_Complete' }, { from: 'Task_Same', to: 'Task_Complete' }, { from: 'Task_Late', to: 'Task_Complete' },
+    { from: 'Task_Complete', to: 'End_Completed' }],
+  notes: [
+    { target: 'Task_Inform', x: 380, y: 44, w: 340, text: 'The driver can simulate the return any number of times first: the same calculation runs and nothing is saved.' },
+    { target: 'Task_Early', x: 760, y: 44, w: 340, text: 'Penalty on unused days: 20% on the 7-day plan, 40% on the 15-day plan, none on the 30, 45 and 50-day plans.' },
+    { target: 'Gw_RentalActive', x: 96, y: 336, w: 140, h: 90, divergence: true, text: 'Divergence: a return date before the start date is accepted and yields negative days (issue #5).' },
+    { target: 'Task_Complete', x: 810, y: 356, w: 310, divergence: true, text: 'Divergence: the end date of the period is never recorded, and no flow leads to the cancelled status.' }]
 }];
 
 for (const m of models) {

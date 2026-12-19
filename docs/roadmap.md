@@ -1,6 +1,6 @@
 # Roadmap and development timeline
 
-This page is the one-page view of where the project is going and what has actually happened. A visual version, an activity diagram with one swimlane per kind of work, is in [roadmap.html](roadmap.html) (open it locally in a browser; GitHub shows HTML files as source).
+This page is the one-page view of where the project is going and what has actually happened. A visual version, an activity diagram with one swimlane per kind of work, is in [roadmap.html](roadmap.html) (open it locally in a browser; GitHub shows HTML files as source). The business processes of the product are drawn in [process.md](process.md).
 The source of truth for scope and status is the [issue backlog](https://github.com/Algorithimo/moto-rental-platform/issues) and its [milestones](https://github.com/Algorithimo/moto-rental-platform/milestones); this page does not copy issue status.
 
 The product scenario (an administrator registering motorcycles, drivers renting them) is portfolio fiction used to justify the backlog. What is built and linked here is real.

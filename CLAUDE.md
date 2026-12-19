@@ -2,6 +2,49 @@
 
 These rules apply to anyone, human or AI assistant, planning or implementing work here. They take precedence over personal defaults.
 
+## This file evolves
+
+This file is the onboarding document of the project and is read in full at the start of every session. It grows with the work:
+
+- When an obstacle costs time and can happen again, record it under "Known hurdles" with its solution, in the same pull request as the issue where it appeared.
+- When an issue settles a way of doing something, record it under "Patterns".
+- Record only what cannot be learned by reading the code. Principles and commands belong here; inventories of classes do not, because they go stale. Long explanations go to `docs/` with a link.
+- The repository is public. Facts about one person's machine go to `CLAUDE.local.md`, which is not versioned.
+
+## The project
+
+A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its known divergences, is drawn in [docs/process.md](docs/process.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
+
+State on 2026-12-19, before issue #1 (the diagnosis of #1 replaces this paragraph): .NET 9 solution in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. There are no automated tests, no CI and no container image for the API yet.
+
+## Commands
+
+Run from the repository root. Each command here was run and worked on the date shown; update the line when it changes.
+
+| Purpose | Command | Checked |
+|---|---|---|
+| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-19: 0 errors, 13 warnings |
+| List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
+| Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
+| View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
+
+## Patterns
+
+- External services sit behind an interface defined outside `Infrastructure` (`IMessagePublisher`, `IStorageService`); a new provider is a new implementation, selected by configuration.
+- Application services return `ApiResponse<T>`; controllers translate it to HTTP.
+- Business rules with invariants live in the domain (value objects such as plate, CNPJ and licence; pricing in `Rental`), not in controllers.
+- Diagrams are generated: change the model in `docs/process/build.mjs` and rebuild; do not edit `.bpmn` or `.svg` by hand.
+
+## Known hurdles
+
+| Hurdle | Solution |
+|---|---|
+| `docs/roadmap.html` does not discover issues: the list is embedded in the file and only open/closed status is read from GitHub. | When an issue is created, add it to `ISSUES` in `roadmap.html` at its place in the order of work, and update the phase row in `roadmap.md`. |
+| GitHub shows `.html` as source and does not render `.bpmn`. | Markdown pages embed the generated `.svg`; the HTML roadmap is opened locally. |
+| The API does not start without a reachable RabbitMQ: the publisher connects in its constructor and `appsettings.json` points to `localhost`. | Start the Compose dependencies first. Fixed for good by #15. |
+| Swagger is only enabled in the Development environment. | Set `ASPNETCORE_ENVIRONMENT=Development` locally. Made configurable by #15. |
+| The diagrams in `docs/process.md` describe the code as it was when drawn; they go stale silently. | An issue that changes a drawn behaviour updates the model and the divergence table in the same pull request. |
+
 ## Issue planning follows the approach of the issue
 
 Every issue carries an approach label and an **Approach** section at the top of its body. Planning starts by reading it and opens only the sections that apply. The issue itself is the specification (why, scope, out of scope, acceptance criteria).
@@ -43,7 +86,7 @@ One turn, for each issue:
 
 1. Take the next open issue of the milestone whose dependencies are closed and create its folder (see "Issue folder").
 2. Plan by the approach of the issue and record the plan in `plan.md`. The plan does not wait for approval; this includes the approval steps of the `bdd-tdd` skill, which become records in `plan.md`.
-3. Implement, open the pull request, check the finish line. If it fails, fix and repeat.
+3. Implement, open the pull request, check the finish line (see "Checklist before merging"). If it fails, fix and repeat.
 4. When the finish line is met, write `result.md`, merge the pull request, update `main`, delete the branch and go to the next issue.
 
 The finish line is outside the code and is verified, not declared: acceptance criteria met and CI green on the pull request; from #16 on, also the behaviour answering at the public URL. Before CI exists (#9), the check is the local command, with its output saved in the issue folder.
@@ -64,6 +107,20 @@ The repository owner authorizes, inside the loop and without asking: commit on t
 | A brake | What was tried. Brakes: the same failure three times in a row, or an acceptance criterion that turns out not to be verifiable. |
 
 Browser and computer use are only for checking the application (local or public URL, demo users). Cloud portals, real credentials and payment screens stay with the owner.
+
+## Checklist before merging
+
+The finish line of the loop, in one place. Every item is checked, not assumed:
+
+- [ ] Each acceptance criterion of the issue is met, with its proof in `evidence/`.
+- [ ] Tests pass and CI is green on the pull request (before #9: the local command, output saved in `evidence/`).
+- [ ] From #16 on: the behaviour was verified at the public URL.
+- [ ] No secret, credential or personal data in the diff.
+- [ ] The pull request body says `Closes #N`, so the merge closes the issue.
+- [ ] `plan.md` and `result.md` are in the issue folder.
+- [ ] If a drawn behaviour changed: `docs/process` model and divergence table updated.
+- [ ] If an issue was created or closed out of order: `docs/roadmap.html` and `docs/roadmap.md` updated.
+- [ ] If something cost time and can happen again: recorded under "Known hurdles"; if a way of doing things was settled: under "Patterns"; if a command changed: "Commands".
 
 ## Issue folder
 

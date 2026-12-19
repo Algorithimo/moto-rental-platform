@@ -37,25 +37,47 @@ Before any decision (a practice, a library, a design, a change of scope), show t
 
 ## Working in a loop
 
-The loop runs inside one issue, never across issues.
+The loop runs across the issues of one milestone, in dependency order, and stops at the points listed below.
 
-1. Take the next open issue whose dependencies are closed. The owner chooses the practice (see "Learning is a goal").
-2. Plan by the approach of the issue, implement, open the pull request.
-3. Check the finish line. If it fails, fix and repeat. If it passes, stop and show the result.
+One turn, for each issue:
 
-The finish line is outside the code and is verified, not declared: acceptance criteria met and CI green on the pull request; from #16 on, also the behaviour answering at the public URL. Before CI exists (#9), the check is the local command and its output.
+1. Take the next open issue of the milestone whose dependencies are closed and create its folder (see "Issue folder").
+2. Plan by the approach of the issue and record the plan in `plan.md`. The plan does not wait for approval; this includes the approval steps of the `bdd-tdd` skill, which become records in `plan.md`.
+3. Implement, open the pull request, check the finish line. If it fails, fix and repeat.
+4. When the finish line is met, write `result.md`, merge the pull request, update `main`, delete the branch and go to the next issue.
 
-| Allowed without asking, inside the loop | Stop and ask the owner |
+The finish line is outside the code and is verified, not declared: acceptance criteria met and CI green on the pull request; from #16 on, also the behaviour answering at the public URL. Before CI exists (#9), the check is the local command, with its output saved in the issue folder.
+
+### Standing authorization
+
+The repository owner authorizes, inside the loop and without asking: commit on the issue branch, push, open the pull request and merge it into `main` once the finish line is met. Commits are never made directly on `main`.
+
+### Where the loop stops
+
+| Stop | What is shown to the owner |
 |---|---|
-| Read, run tests, commit on the issue branch | Choosing the practice of the issue |
-| Push the branch and open the pull request | Merge into `main` |
-| Open the application (local or public URL) in a browser with demo users | Creating or changing any Azure resource |
-| Fix a CI failure | Changing the scope of the issue or creating an issue |
+| Start of a milestone | Its issues, the practice named in each, the alternatives and trade-offs. The owner chooses; the loop starts after the answer. |
+| First time a practice is used in the project | After finishing that issue: how the practice worked, with the issue folder as material. Later issues with the same practice do not stop. |
+| End of a milestone | Review of what was delivered, issue by issue. |
+| Creating or changing any Azure resource | What will be created and what it costs. |
+| Changing the scope of an issue, or creating an issue | The reason and the proposal. |
+| A brake | What was tried. Brakes: the same failure three times in a row, or an acceptance criterion that turns out not to be verifiable. |
 
-Browser and computer use are only for checking the application. Cloud portals, real credentials and payment screens stay with the owner.
+Browser and computer use are only for checking the application (local or public URL, demo users). Cloud portals, real credentials and payment screens stay with the owner.
 
-Stop and report what was tried when: the same failure happens three times in a row, the issue passes 4 hours, or an acceptance criterion turns out not to be verifiable.
+## Issue folder
+
+Every issue gets a folder when work on it starts, committed in the same pull request as the work:
+
+```
+docs/issues/NNN-short-name/     NNN is the issue number with three digits
+  plan.md      practice chosen and why, then scenarios, test plan or verification list
+  evidence/    command outputs, screenshots, whatever proves the acceptance criteria
+  result.md    what was done, what changed from the plan, what was learned
+```
+
+The folder is the place to review the issue later. No secrets or personal data go into it.
 
 ## Learning is a goal
 
-Before starting an issue, assess whether another practice fits it better than the one named, show the options and trade-offs to the repository owner, and wait for the choice.
+Learning the practices is a goal of this project. At the start of each milestone, assess for every issue whether another practice fits better than the one named, show the options and trade-offs to the repository owner, and wait for the choice. The note "Before starting" in each issue is answered at that moment, for the whole milestone. The first use of each practice ends with a stop to review it (see "Where the loop stops").

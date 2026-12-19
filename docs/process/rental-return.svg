@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 490" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="Returning a motorcycle (as-is)">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#22242a"/></marker><marker id="arro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ffffff" stroke="#22242a"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="30" y="20" width="1110" height="430" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<line x1="60" y1="20" x2="60" y2="450" stroke="#22242a" stroke-width="1.5"/>
+<text transform="translate(45,235) rotate(-90)" font-size="12" font-weight="600" fill="#22242a" text-anchor="middle" dominant-baseline="central">Motorcycle rental platform</text>
+<rect x="60" y="20" width="1080" height="110" fill="none" stroke="#22242a" stroke-width="1"/>
+<text transform="translate(75,75) rotate(-90)" font-size="11.5" fill="#22242a" text-anchor="middle" dominant-baseline="central">Driver</text>
+<rect x="60" y="130" width="1080" height="320" fill="none" stroke="#22242a" stroke-width="1"/>
+<text transform="translate(75,290) rotate(-90)" font-size="11.5" fill="#22242a" text-anchor="middle" dominant-baseline="central">API</text>
+<path d="M158,75 L235,75" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M290,107 L290,260" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M290,310 L290,367" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="298" y="326" font-size="11" fill="#5f6672">no</text>
+<path d="M315,285 L415,285" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="321" y="278" font-size="11" fill="#5f6672">yes</text>
+<path d="M440,260 L440,185 L535,185" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="448" y="244" font-size="11" fill="#5f6672">earlier</text>
+<path d="M465,285 L535,285" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="471" y="278" font-size="11" fill="#5f6672">same day</text>
+<path d="M440,310 L440,385 L535,385" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<text x="448" y="326" font-size="11" fill="#5f6672">later</text>
+<path d="M645,185 L740,185 L740,253" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M645,285 L685,285" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M645,385 L740,385 L740,317" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M795,285 L872,285" fill="none" stroke="#22242a" stroke-width="1.3" marker-end="url(#arr)"/>
+<path d="M380,75 L336,75" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+<path d="M392,44 L380,44 L380,106 L392,106" fill="none" stroke="#5f6672" stroke-width="1.5"/>
+<text x="390" y="68" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">The driver can simulate the return any number of times</text><text x="390" y="82" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">first: the same calculation runs and nothing is saved.</text>
+<path d="M760,106 L632,166" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+<path d="M772,44 L760,44 L760,106 L772,106" fill="none" stroke="#5f6672" stroke-width="1.5"/>
+<text x="770" y="68" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Penalty on unused days: 20% on the 7-day plan, 40% on</text><text x="770" y="82" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">the 15-day plan, none on the 30, 45 and 50-day plans.</text>
+<path d="M236,336 L270,304" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+<rect x="96" y="336" width="140" height="90" fill="#fff7ed"/>
+<path d="M108,336 L96,336 L96,426 L108,426" fill="none" stroke="#b45309" stroke-width="1.5"/>
+<text x="106" y="353" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: a return</text><text x="106" y="367" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">date before the start</text><text x="106" y="381" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">date is accepted and</text><text x="106" y="395" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">yields negative days</text><text x="106" y="409" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">(issue #5).</text>
+<path d="M810,356 L772,318" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+<rect x="810" y="356" width="310" height="62" fill="#fff7ed"/>
+<path d="M822,356 L810,356 L810,418 L822,418" fill="none" stroke="#b45309" stroke-width="1.5"/>
+<text x="820" y="373" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: the end date of the period is never</text><text x="820" y="387" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">recorded, and no flow leads to the cancelled</text><text x="820" y="401" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">status.</text>
+<circle cx="140" cy="75" r="18" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<text x="140" y="103" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Driver returns the</text><text x="140" y="117" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">motorcycle</text>
+<rect x="235" y="43" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<text x="290" y="68" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Inform the return</text><text x="290" y="82" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">date</text>
+<path d="M290,260 L315,285 L290,310 L265,285 z" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<path d="M282,277 L298,293 M298,277 L282,293" stroke="#22242a" stroke-width="2.5"/>
+<text x="278" y="244" font-size="11" fill="#22242a" text-anchor="end" dominant-baseline="central">Rental found and</text><text x="278" y="258" font-size="11" fill="#22242a" text-anchor="end" dominant-baseline="central">active?</text>
+<circle cx="290" cy="385" r="18" fill="#ffffff" stroke="#22242a" stroke-width="4"/>
+<text x="290" y="413" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Rejected: not</text><text x="290" y="427" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">found or not</text><text x="290" y="441" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">active</text>
+<path d="M440,260 L465,285 L440,310 L415,285 z" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<path d="M432,277 L448,293 M448,277 L432,293" stroke="#22242a" stroke-width="2.5"/>
+<text x="428" y="230" font-size="11" fill="#22242a" text-anchor="end" dominant-baseline="central">Return date</text><text x="428" y="244" font-size="11" fill="#22242a" text-anchor="end" dominant-baseline="central">against expected</text><text x="428" y="258" font-size="11" fill="#22242a" text-anchor="end" dominant-baseline="central">end?</text>
+<rect x="535" y="153" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<text x="590" y="171" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Charge days used</text><text x="590" y="185" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">plus penalty on</text><text x="590" y="199" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">unused days</text>
+<rect x="535" y="253" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<text x="590" y="278" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Charge the plan</text><text x="590" y="292" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">total</text>
+<rect x="535" y="353" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<text x="590" y="371" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Charge plan total</text><text x="590" y="385" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">plus R$50 per</text><text x="590" y="399" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">extra day</text>
+<rect x="685" y="253" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
+<text x="740" y="278" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Mark rental as</text><text x="740" y="292" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">completed</text>
+<circle cx="890" cy="285" r="18" fill="#ffffff" stroke="#22242a" stroke-width="4"/>
+<text x="890" y="313" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Rental completed,</text><text x="890" y="327" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">motorcycle</text><text x="890" y="341" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">available</text>
+</svg>

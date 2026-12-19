@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_rental_start" targetNamespace="https://github.com/Algorithimo/moto-rental-platform">
+  <bpmn:collaboration id="Collab_rental_start">
+    <bpmn:participant id="Pool_Platform" name="Motorcycle rental platform" processRef="Process_Pool_Platform" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Pool_Platform" name="Motorcycle rental platform" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Pool_Platform">
+      <bpmn:lane id="Lane_Driver" name="Driver">
+        <bpmn:flowNodeRef>Start_Rent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Choose</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Api" name="API">
+        <bpmn:flowNodeRef>Task_ValidateRental</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_RentalValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_RentalInvalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_DriverFound</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NoDriver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Licence</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Licence</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_HasRental</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_HasRental</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Available</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Unavailable</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Create</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Active</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Rent" name="Driver wants a motorcycle">
+      <bpmn:outgoing>Flow_rental_start_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Choose" name="Choose motorcycle, plan and start date">
+      <bpmn:incoming>Flow_rental_start_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidateRental" name="Validate plan and start date">
+      <bpmn:incoming>Flow_rental_start_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_RentalValid" name="Data valid?">
+      <bpmn:incoming>Flow_rental_start_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_start_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_RentalInvalid" name="Rejected: validation errors">
+      <bpmn:incoming>Flow_rental_start_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_DriverFound" name="Driver found?">
+      <bpmn:incoming>Flow_rental_start_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_start_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_NoDriver" name="Rejected: driver not found">
+      <bpmn:incoming>Flow_rental_start_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_Licence" name="Licence type A or AB?">
+      <bpmn:incoming>Flow_rental_start_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_start_9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Licence" name="Rejected: licence type not allowed">
+      <bpmn:incoming>Flow_rental_start_8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_HasRental" name="Driver has an active rental?">
+      <bpmn:incoming>Flow_rental_start_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_start_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_HasRental" name="Rejected: active rental exists">
+      <bpmn:incoming>Flow_rental_start_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_Available" name="Motorcycle found and available?">
+      <bpmn:incoming>Flow_rental_start_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_12</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_start_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Unavailable" name="Rejected: not found or not available">
+      <bpmn:incoming>Flow_rental_start_12</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_Create" name="Create rental: daily rate, expected end, total">
+      <bpmn:incoming>Flow_rental_start_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_start_14</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Active" name="Rental active">
+      <bpmn:incoming>Flow_rental_start_14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_rental_start_1" sourceRef="Start_Rent" targetRef="Task_Choose" />
+    <bpmn:sequenceFlow id="Flow_rental_start_2" sourceRef="Task_Choose" targetRef="Task_ValidateRental" />
+    <bpmn:sequenceFlow id="Flow_rental_start_3" sourceRef="Task_ValidateRental" targetRef="Gw_RentalValid" />
+    <bpmn:sequenceFlow id="Flow_rental_start_4" name="no" sourceRef="Gw_RentalValid" targetRef="End_RentalInvalid" />
+    <bpmn:sequenceFlow id="Flow_rental_start_5" name="yes" sourceRef="Gw_RentalValid" targetRef="Gw_DriverFound" />
+    <bpmn:sequenceFlow id="Flow_rental_start_6" name="no" sourceRef="Gw_DriverFound" targetRef="End_NoDriver" />
+    <bpmn:sequenceFlow id="Flow_rental_start_7" name="yes" sourceRef="Gw_DriverFound" targetRef="Gw_Licence" />
+    <bpmn:sequenceFlow id="Flow_rental_start_8" name="no" sourceRef="Gw_Licence" targetRef="End_Licence" />
+    <bpmn:sequenceFlow id="Flow_rental_start_9" name="yes" sourceRef="Gw_Licence" targetRef="Gw_HasRental" />
+    <bpmn:sequenceFlow id="Flow_rental_start_10" name="yes" sourceRef="Gw_HasRental" targetRef="End_HasRental" />
+    <bpmn:sequenceFlow id="Flow_rental_start_11" name="no" sourceRef="Gw_HasRental" targetRef="Gw_Available" />
+    <bpmn:sequenceFlow id="Flow_rental_start_12" name="no" sourceRef="Gw_Available" targetRef="End_Unavailable" />
+    <bpmn:sequenceFlow id="Flow_rental_start_13" name="yes" sourceRef="Gw_Available" targetRef="Task_Create" />
+    <bpmn:sequenceFlow id="Flow_rental_start_14" sourceRef="Task_Create" targetRef="End_Active" />
+    <bpmn:textAnnotation id="Note_rental_start_1"><bpmn:text>Divergence: no authentication. The driver id comes from the request (issues #28 and #29).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_start_1" sourceRef="Note_rental_start_1" targetRef="Task_Choose" />
+    <bpmn:textAnnotation id="Note_rental_start_2"><bpmn:text>Divergence: the rental is created without checking that the licence photo was sent (issue #57).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_start_2" sourceRef="Note_rental_start_2" targetRef="Task_Create" />
+    <bpmn:textAnnotation id="Note_rental_start_3"><bpmn:text>Divergence: any future start date is accepted; the rule is the first day after creation (issue #5).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_start_3" sourceRef="Note_rental_start_3" targetRef="Task_ValidateRental" />
+    <bpmn:textAnnotation id="Note_rental_start_4"><bpmn:text>Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_start_4" sourceRef="Note_rental_start_4" targetRef="Task_Create" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_rental_start">
+    <bpmndi:BPMNPlane id="Plane_rental_start" bpmnElement="Collab_rental_start">
+      <bpmndi:BPMNShape id="Pool_Platform_di" bpmnElement="Pool_Platform" isHorizontal="true"><dc:Bounds x="30" y="20" width="1410" height="360" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Driver_di" bpmnElement="Lane_Driver" isHorizontal="true"><dc:Bounds x="60" y="20" width="1380" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Api_di" bpmnElement="Lane_Api" isHorizontal="true"><dc:Bounds x="60" y="130" width="1380" height="250" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Rent_di" bpmnElement="Start_Rent"><dc:Bounds x="122" y="57" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Choose_di" bpmnElement="Task_Choose"><dc:Bounds x="235" y="43" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidateRental_di" bpmnElement="Task_ValidateRental"><dc:Bounds x="235" y="173" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_RentalValid_di" bpmnElement="Gw_RentalValid" isMarkerVisible="true"><dc:Bounds x="415" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_RentalInvalid_di" bpmnElement="End_RentalInvalid"><dc:Bounds x="422" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_DriverFound_di" bpmnElement="Gw_DriverFound" isMarkerVisible="true"><dc:Bounds x="565" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NoDriver_di" bpmnElement="End_NoDriver"><dc:Bounds x="572" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Licence_di" bpmnElement="Gw_Licence" isMarkerVisible="true"><dc:Bounds x="715" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Licence_di" bpmnElement="End_Licence"><dc:Bounds x="722" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_HasRental_di" bpmnElement="Gw_HasRental" isMarkerVisible="true"><dc:Bounds x="865" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_HasRental_di" bpmnElement="End_HasRental"><dc:Bounds x="872" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Available_di" bpmnElement="Gw_Available" isMarkerVisible="true"><dc:Bounds x="1015" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Unavailable_di" bpmnElement="End_Unavailable"><dc:Bounds x="1022" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Create_di" bpmnElement="Task_Create"><dc:Bounds x="1135" y="173" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Active_di" bpmnElement="End_Active"><dc:Bounds x="1322" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_start_1_di" bpmnElement="Note_rental_start_1"><dc:Bounds x="400" y="44" width="300" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_start_2_di" bpmnElement="Note_rental_start_2"><dc:Bounds x="1010" y="44" width="330" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_start_3_di" bpmnElement="Note_rental_start_3"><dc:Bounds x="80" y="284" width="280" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_start_4_di" bpmnElement="Note_rental_start_4"><dc:Bounds x="1130" y="284" width="290" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_rental_start_1_di" bpmnElement="Flow_rental_start_1"><di:waypoint x="158" y="75" /><di:waypoint x="235" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_2_di" bpmnElement="Flow_rental_start_2"><di:waypoint x="290" y="107" /><di:waypoint x="290" y="173" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_3_di" bpmnElement="Flow_rental_start_3"><di:waypoint x="345" y="205" /><di:waypoint x="415" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_4_di" bpmnElement="Flow_rental_start_4"><di:waypoint x="440" y="230" /><di:waypoint x="440" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_5_di" bpmnElement="Flow_rental_start_5"><di:waypoint x="465" y="205" /><di:waypoint x="565" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_6_di" bpmnElement="Flow_rental_start_6"><di:waypoint x="590" y="230" /><di:waypoint x="590" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_7_di" bpmnElement="Flow_rental_start_7"><di:waypoint x="615" y="205" /><di:waypoint x="715" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_8_di" bpmnElement="Flow_rental_start_8"><di:waypoint x="740" y="230" /><di:waypoint x="740" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_9_di" bpmnElement="Flow_rental_start_9"><di:waypoint x="765" y="205" /><di:waypoint x="865" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_10_di" bpmnElement="Flow_rental_start_10"><di:waypoint x="890" y="230" /><di:waypoint x="890" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_11_di" bpmnElement="Flow_rental_start_11"><di:waypoint x="915" y="205" /><di:waypoint x="1015" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_12_di" bpmnElement="Flow_rental_start_12"><di:waypoint x="1040" y="230" /><di:waypoint x="1040" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_13_di" bpmnElement="Flow_rental_start_13"><di:waypoint x="1065" y="205" /><di:waypoint x="1135" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_start_14_di" bpmnElement="Flow_rental_start_14"><di:waypoint x="1245" y="205" /><di:waypoint x="1322" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_start_1_di" bpmnElement="Assoc_rental_start_1"><di:waypoint x="400" y="75" /><di:waypoint x="336" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_start_2_di" bpmnElement="Assoc_rental_start_2"><di:waypoint x="1190" y="106" /><di:waypoint x="1190" y="159" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_start_3_di" bpmnElement="Assoc_rental_start_3"><di:waypoint x="290" y="284" /><di:waypoint x="290" y="251" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_start_4_di" bpmnElement="Assoc_rental_start_4"><di:waypoint x="1190" y="284" /><di:waypoint x="1190" y="251" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

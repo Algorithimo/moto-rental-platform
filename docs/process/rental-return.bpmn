@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_rental_return" targetNamespace="https://github.com/Algorithimo/moto-rental-platform">
+  <bpmn:collaboration id="Collab_rental_return">
+    <bpmn:participant id="Pool_Platform" name="Motorcycle rental platform" processRef="Process_Pool_Platform" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Pool_Platform" name="Motorcycle rental platform" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Pool_Platform">
+      <bpmn:lane id="Lane_Driver" name="Driver">
+        <bpmn:flowNodeRef>Start_Return</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Inform</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Api" name="API">
+        <bpmn:flowNodeRef>Gw_RentalActive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_NotActive</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Compare</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Early</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Same</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Late</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Complete</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Completed</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Return" name="Driver returns the motorcycle">
+      <bpmn:outgoing>Flow_rental_return_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Inform" name="Inform the return date">
+      <bpmn:incoming>Flow_rental_return_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_RentalActive" name="Rental found and active?">
+      <bpmn:incoming>Flow_rental_return_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_3</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_return_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_NotActive" name="Rejected: not found or not active">
+      <bpmn:incoming>Flow_rental_return_3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_Compare" name="Return date against expected end?">
+      <bpmn:incoming>Flow_rental_return_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_return_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_rental_return_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Early" name="Charge days used plus penalty on unused days">
+      <bpmn:incoming>Flow_rental_return_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_Same" name="Charge the plan total">
+      <bpmn:incoming>Flow_rental_return_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_Late" name="Charge plan total plus R$50 per extra day">
+      <bpmn:incoming>Flow_rental_return_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_10</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_Complete" name="Mark rental as completed">
+      <bpmn:incoming>Flow_rental_return_8</bpmn:incoming>
+      <bpmn:incoming>Flow_rental_return_9</bpmn:incoming>
+      <bpmn:incoming>Flow_rental_return_10</bpmn:incoming>
+      <bpmn:outgoing>Flow_rental_return_11</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_Completed" name="Rental completed, motorcycle available">
+      <bpmn:incoming>Flow_rental_return_11</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_rental_return_1" sourceRef="Start_Return" targetRef="Task_Inform" />
+    <bpmn:sequenceFlow id="Flow_rental_return_2" sourceRef="Task_Inform" targetRef="Gw_RentalActive" />
+    <bpmn:sequenceFlow id="Flow_rental_return_3" name="no" sourceRef="Gw_RentalActive" targetRef="End_NotActive" />
+    <bpmn:sequenceFlow id="Flow_rental_return_4" name="yes" sourceRef="Gw_RentalActive" targetRef="Gw_Compare" />
+    <bpmn:sequenceFlow id="Flow_rental_return_5" name="earlier" sourceRef="Gw_Compare" targetRef="Task_Early" />
+    <bpmn:sequenceFlow id="Flow_rental_return_6" name="same day" sourceRef="Gw_Compare" targetRef="Task_Same" />
+    <bpmn:sequenceFlow id="Flow_rental_return_7" name="later" sourceRef="Gw_Compare" targetRef="Task_Late" />
+    <bpmn:sequenceFlow id="Flow_rental_return_8" sourceRef="Task_Early" targetRef="Task_Complete" />
+    <bpmn:sequenceFlow id="Flow_rental_return_9" sourceRef="Task_Same" targetRef="Task_Complete" />
+    <bpmn:sequenceFlow id="Flow_rental_return_10" sourceRef="Task_Late" targetRef="Task_Complete" />
+    <bpmn:sequenceFlow id="Flow_rental_return_11" sourceRef="Task_Complete" targetRef="End_Completed" />
+    <bpmn:textAnnotation id="Note_rental_return_1"><bpmn:text>The driver can simulate the return any number of times first: the same calculation runs and nothing is saved.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_return_1" sourceRef="Note_rental_return_1" targetRef="Task_Inform" />
+    <bpmn:textAnnotation id="Note_rental_return_2"><bpmn:text>Penalty on unused days: 20% on the 7-day plan, 40% on the 15-day plan, none on the 30, 45 and 50-day plans.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_return_2" sourceRef="Note_rental_return_2" targetRef="Task_Early" />
+    <bpmn:textAnnotation id="Note_rental_return_3"><bpmn:text>Divergence: a return date before the start date is accepted and yields negative days (issue #5).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_return_3" sourceRef="Note_rental_return_3" targetRef="Gw_RentalActive" />
+    <bpmn:textAnnotation id="Note_rental_return_4"><bpmn:text>Divergence: the end date of the period is never recorded, and no flow leads to the cancelled status.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_rental_return_4" sourceRef="Note_rental_return_4" targetRef="Task_Complete" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_rental_return">
+    <bpmndi:BPMNPlane id="Plane_rental_return" bpmnElement="Collab_rental_return">
+      <bpmndi:BPMNShape id="Pool_Platform_di" bpmnElement="Pool_Platform" isHorizontal="true"><dc:Bounds x="30" y="20" width="1110" height="430" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Driver_di" bpmnElement="Lane_Driver" isHorizontal="true"><dc:Bounds x="60" y="20" width="1080" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Api_di" bpmnElement="Lane_Api" isHorizontal="true"><dc:Bounds x="60" y="130" width="1080" height="320" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Return_di" bpmnElement="Start_Return"><dc:Bounds x="122" y="57" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Inform_di" bpmnElement="Task_Inform"><dc:Bounds x="235" y="43" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_RentalActive_di" bpmnElement="Gw_RentalActive" isMarkerVisible="true"><dc:Bounds x="265" y="260" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_NotActive_di" bpmnElement="End_NotActive"><dc:Bounds x="272" y="367" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Compare_di" bpmnElement="Gw_Compare" isMarkerVisible="true"><dc:Bounds x="415" y="260" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Early_di" bpmnElement="Task_Early"><dc:Bounds x="535" y="153" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Same_di" bpmnElement="Task_Same"><dc:Bounds x="535" y="253" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Late_di" bpmnElement="Task_Late"><dc:Bounds x="535" y="353" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Complete_di" bpmnElement="Task_Complete"><dc:Bounds x="685" y="253" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Completed_di" bpmnElement="End_Completed"><dc:Bounds x="872" y="267" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_return_1_di" bpmnElement="Note_rental_return_1"><dc:Bounds x="380" y="44" width="340" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_return_2_di" bpmnElement="Note_rental_return_2"><dc:Bounds x="760" y="44" width="340" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_return_3_di" bpmnElement="Note_rental_return_3"><dc:Bounds x="96" y="336" width="140" height="90" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_rental_return_4_di" bpmnElement="Note_rental_return_4"><dc:Bounds x="810" y="356" width="310" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_rental_return_1_di" bpmnElement="Flow_rental_return_1"><di:waypoint x="158" y="75" /><di:waypoint x="235" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_2_di" bpmnElement="Flow_rental_return_2"><di:waypoint x="290" y="107" /><di:waypoint x="290" y="260" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_3_di" bpmnElement="Flow_rental_return_3"><di:waypoint x="290" y="310" /><di:waypoint x="290" y="367" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_4_di" bpmnElement="Flow_rental_return_4"><di:waypoint x="315" y="285" /><di:waypoint x="415" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_5_di" bpmnElement="Flow_rental_return_5"><di:waypoint x="440" y="260" /><di:waypoint x="440" y="185" /><di:waypoint x="535" y="185" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_6_di" bpmnElement="Flow_rental_return_6"><di:waypoint x="465" y="285" /><di:waypoint x="535" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_7_di" bpmnElement="Flow_rental_return_7"><di:waypoint x="440" y="310" /><di:waypoint x="440" y="385" /><di:waypoint x="535" y="385" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_8_di" bpmnElement="Flow_rental_return_8"><di:waypoint x="645" y="185" /><di:waypoint x="740" y="185" /><di:waypoint x="740" y="253" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_9_di" bpmnElement="Flow_rental_return_9"><di:waypoint x="645" y="285" /><di:waypoint x="685" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_10_di" bpmnElement="Flow_rental_return_10"><di:waypoint x="645" y="385" /><di:waypoint x="740" y="385" /><di:waypoint x="740" y="317" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_rental_return_11_di" bpmnElement="Flow_rental_return_11"><di:waypoint x="795" y="285" /><di:waypoint x="872" y="285" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_return_1_di" bpmnElement="Assoc_rental_return_1"><di:waypoint x="380" y="75" /><di:waypoint x="336" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_return_2_di" bpmnElement="Assoc_rental_return_2"><di:waypoint x="760" y="106" /><di:waypoint x="632" y="166" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_return_3_di" bpmnElement="Assoc_rental_return_3"><di:waypoint x="236" y="336" /><di:waypoint x="270" y="304" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_rental_return_4_di" bpmnElement="Assoc_rental_return_4"><di:waypoint x="810" y="356" /><di:waypoint x="772" y="318" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

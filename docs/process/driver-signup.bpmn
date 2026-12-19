@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_driver_signup" targetNamespace="https://github.com/Algorithimo/moto-rental-platform">
+  <bpmn:collaboration id="Collab_driver_signup">
+    <bpmn:participant id="Pool_Platform" name="Motorcycle rental platform" processRef="Process_Pool_Platform" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Pool_Platform" name="Motorcycle rental platform" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_Pool_Platform">
+      <bpmn:lane id="Lane_Driver" name="Driver">
+        <bpmn:flowNodeRef>Start_Signup</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendData</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendPhoto</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Api" name="API">
+        <bpmn:flowNodeRef>Task_ValidateDriver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_DriverValid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_DriverInvalid</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Duplicate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Duplicate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SaveDriver</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Format</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Format</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_StoreFile</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SaveRef</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_SignupDone</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Signup" name="Driver wants to rent">
+      <bpmn:outgoing>Flow_driver_signup_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_SendData" name="Send name, CNPJ, birth date, licence number and type">
+      <bpmn:incoming>Flow_driver_signup_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="Task_ValidateDriver" name="Validate driver data">
+      <bpmn:incoming>Flow_driver_signup_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Gw_DriverValid" name="Data valid?">
+      <bpmn:incoming>Flow_driver_signup_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_4</bpmn:outgoing>
+      <bpmn:outgoing>Flow_driver_signup_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_DriverInvalid" name="Rejected: validation errors">
+      <bpmn:incoming>Flow_driver_signup_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="Gw_Duplicate" name="CNPJ or licence already registered?">
+      <bpmn:incoming>Flow_driver_signup_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_6</bpmn:outgoing>
+      <bpmn:outgoing>Flow_driver_signup_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Duplicate" name="Rejected: already registered">
+      <bpmn:incoming>Flow_driver_signup_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_SaveDriver" name="Save driver">
+      <bpmn:incoming>Flow_driver_signup_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="Task_SendPhoto" name="Send licence photo">
+      <bpmn:incoming>Flow_driver_signup_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gw_Format" name="File present and PNG or BMP?">
+      <bpmn:incoming>Flow_driver_signup_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_driver_signup_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="End_Format" name="Rejected: file missing or wrong format">
+      <bpmn:incoming>Flow_driver_signup_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_StoreFile" name="Store file in file storage">
+      <bpmn:incoming>Flow_driver_signup_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_SaveRef" name="Save file reference on the driver">
+      <bpmn:incoming>Flow_driver_signup_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_driver_signup_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="End_SignupDone" name="Registration complete">
+      <bpmn:incoming>Flow_driver_signup_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_driver_signup_1" sourceRef="Start_Signup" targetRef="Task_SendData" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_2" sourceRef="Task_SendData" targetRef="Task_ValidateDriver" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_3" sourceRef="Task_ValidateDriver" targetRef="Gw_DriverValid" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_4" name="no" sourceRef="Gw_DriverValid" targetRef="End_DriverInvalid" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_5" name="yes" sourceRef="Gw_DriverValid" targetRef="Gw_Duplicate" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_6" name="yes" sourceRef="Gw_Duplicate" targetRef="End_Duplicate" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_7" name="no" sourceRef="Gw_Duplicate" targetRef="Task_SaveDriver" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_8" sourceRef="Task_SaveDriver" targetRef="Task_SendPhoto" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_9" sourceRef="Task_SendPhoto" targetRef="Gw_Format" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_10" name="no" sourceRef="Gw_Format" targetRef="End_Format" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_11" name="yes" sourceRef="Gw_Format" targetRef="Task_StoreFile" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_12" sourceRef="Task_StoreFile" targetRef="Task_SaveRef" />
+    <bpmn:sequenceFlow id="Flow_driver_signup_13" sourceRef="Task_SaveRef" targetRef="End_SignupDone" />
+    <bpmn:textAnnotation id="Note_driver_signup_1"><bpmn:text>Divergence: no authentication. Any caller can send a photo for any driver id (issues #28 and #29).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_driver_signup_1" sourceRef="Note_driver_signup_1" targetRef="Task_SendPhoto" />
+    <bpmn:textAnnotation id="Note_driver_signup_2"><bpmn:text>Rules: name with 3 or more characters, CNPJ with 14 digits, 18 years or older, licence with 11 digits, type A, B or AB.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_driver_signup_2" sourceRef="Note_driver_signup_2" targetRef="Task_ValidateDriver" />
+    <bpmn:textAnnotation id="Note_driver_signup_3"><bpmn:text>A driver with licence type B can register but cannot rent.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_driver_signup_3" sourceRef="Note_driver_signup_3" targetRef="Task_SaveDriver" />
+    <bpmn:textAnnotation id="Note_driver_signup_4"><bpmn:text>Divergence: only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL (issue #24).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:association id="Assoc_driver_signup_4" sourceRef="Note_driver_signup_4" targetRef="Task_StoreFile" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_driver_signup">
+    <bpmndi:BPMNPlane id="Plane_driver_signup" bpmnElement="Collab_driver_signup">
+      <bpmndi:BPMNShape id="Pool_Platform_di" bpmnElement="Pool_Platform" isHorizontal="true"><dc:Bounds x="30" y="20" width="1560" height="360" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Driver_di" bpmnElement="Lane_Driver" isHorizontal="true"><dc:Bounds x="60" y="20" width="1530" height="110" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Api_di" bpmnElement="Lane_Api" isHorizontal="true"><dc:Bounds x="60" y="130" width="1530" height="250" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Signup_di" bpmnElement="Start_Signup"><dc:Bounds x="122" y="57" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendData_di" bpmnElement="Task_SendData"><dc:Bounds x="235" y="43" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidateDriver_di" bpmnElement="Task_ValidateDriver"><dc:Bounds x="235" y="173" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_DriverValid_di" bpmnElement="Gw_DriverValid" isMarkerVisible="true"><dc:Bounds x="415" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_DriverInvalid_di" bpmnElement="End_DriverInvalid"><dc:Bounds x="422" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Duplicate_di" bpmnElement="Gw_Duplicate" isMarkerVisible="true"><dc:Bounds x="565" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Duplicate_di" bpmnElement="End_Duplicate"><dc:Bounds x="572" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveDriver_di" bpmnElement="Task_SaveDriver"><dc:Bounds x="685" y="173" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SendPhoto_di" bpmnElement="Task_SendPhoto"><dc:Bounds x="985" y="43" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gw_Format_di" bpmnElement="Gw_Format" isMarkerVisible="true"><dc:Bounds x="1015" y="180" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Format_di" bpmnElement="End_Format"><dc:Bounds x="1022" y="297" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_StoreFile_di" bpmnElement="Task_StoreFile"><dc:Bounds x="1135" y="173" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SaveRef_di" bpmnElement="Task_SaveRef"><dc:Bounds x="1285" y="173" width="110" height="64" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SignupDone_di" bpmnElement="End_SignupDone"><dc:Bounds x="1472" y="187" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_driver_signup_1_di" bpmnElement="Note_driver_signup_1"><dc:Bounds x="1140" y="44" width="360" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_driver_signup_2_di" bpmnElement="Note_driver_signup_2"><dc:Bounds x="80" y="284" width="280" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_driver_signup_3_di" bpmnElement="Note_driver_signup_3"><dc:Bounds x="670" y="284" width="250" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Note_driver_signup_4_di" bpmnElement="Note_driver_signup_4"><dc:Bounds x="1120" y="284" width="400" height="62" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_1_di" bpmnElement="Flow_driver_signup_1"><di:waypoint x="158" y="75" /><di:waypoint x="235" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_2_di" bpmnElement="Flow_driver_signup_2"><di:waypoint x="290" y="107" /><di:waypoint x="290" y="173" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_3_di" bpmnElement="Flow_driver_signup_3"><di:waypoint x="345" y="205" /><di:waypoint x="415" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_4_di" bpmnElement="Flow_driver_signup_4"><di:waypoint x="440" y="230" /><di:waypoint x="440" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_5_di" bpmnElement="Flow_driver_signup_5"><di:waypoint x="465" y="205" /><di:waypoint x="565" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_6_di" bpmnElement="Flow_driver_signup_6"><di:waypoint x="590" y="230" /><di:waypoint x="590" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_7_di" bpmnElement="Flow_driver_signup_7"><di:waypoint x="615" y="205" /><di:waypoint x="685" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_8_di" bpmnElement="Flow_driver_signup_8"><di:waypoint x="740" y="173" /><di:waypoint x="740" y="75" /><di:waypoint x="985" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_9_di" bpmnElement="Flow_driver_signup_9"><di:waypoint x="1040" y="107" /><di:waypoint x="1040" y="180" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_10_di" bpmnElement="Flow_driver_signup_10"><di:waypoint x="1040" y="230" /><di:waypoint x="1040" y="297" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_11_di" bpmnElement="Flow_driver_signup_11"><di:waypoint x="1065" y="205" /><di:waypoint x="1135" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_12_di" bpmnElement="Flow_driver_signup_12"><di:waypoint x="1245" y="205" /><di:waypoint x="1285" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_driver_signup_13_di" bpmnElement="Flow_driver_signup_13"><di:waypoint x="1395" y="205" /><di:waypoint x="1472" y="205" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_driver_signup_1_di" bpmnElement="Assoc_driver_signup_1"><di:waypoint x="1140" y="75" /><di:waypoint x="1086" y="75" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_driver_signup_2_di" bpmnElement="Assoc_driver_signup_2"><di:waypoint x="290" y="284" /><di:waypoint x="290" y="251" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_driver_signup_3_di" bpmnElement="Assoc_driver_signup_3"><di:waypoint x="740" y="284" /><di:waypoint x="740" y="251" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Assoc_driver_signup_4_di" bpmnElement="Assoc_driver_signup_4"><di:waypoint x="1190" y="284" /><di:waypoint x="1190" y="251" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -102,6 +102,7 @@ The repository owner authorizes, inside the loop and without asking: commit on t
 | Start of a milestone | Its issues, the practice named in each, the alternatives and trade-offs. The owner chooses; the loop starts after the answer. |
 | First time a practice is used in the project | After finishing that issue: how the practice worked, with the issue folder as material. Later issues with the same practice do not stop. |
 | End of a milestone | Review of what was delivered, issue by issue. |
+| The problem shows that another practice fits better | The practice found and why. The choices made at the start of the milestone stay open to change. |
 | Creating or changing any Azure resource | What will be created and what it costs. |
 | Changing the scope of an issue, or creating an issue | The reason and the proposal. |
 | A brake | What was tried. Brakes: the same failure three times in a row, or an acceptance criterion that turns out not to be verifiable. |

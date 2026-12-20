@@ -41,3 +41,4 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 | 7 | All | There is no authentication; the administrator and driver roles are not enforced. | #28, #29 |
 | 8 | Notification | The cutoff year is hardcoded in the consumer. | #21 |
 | 9 | Licence photo | Only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL. | #24 |
+| 10 | Starting a rental, returning | No protection against concurrent requests: one motorcycle can be rented twice, one driver can hold two active rentals, one rental can be returned twice. Not drawn, because it is not a step of the flow. | #64 |

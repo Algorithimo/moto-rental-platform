@@ -24,7 +24,7 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64 | up to 33h |
 | 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57 | up to 39h |
-| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43 | up to 50h |
+| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70 | up to 68h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
 
@@ -72,4 +72,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-19 | As-is business processes drawn in BPMN ([process.md](process.md)). Two divergences had no issue: #56 (transactional outbox) and #57 (licence photo required to rent) added to Milestone 1. Backlog: 53 issues. |
 | 2026-12-19 | Working rules extended (context before a decision, defects with bisect, working in a loop). Issues #58 (architecture tests) and #59 (client agent) added to Milestone 0. Backlog: 55 issues. |
 | 2026-12-20 | Code read for race conditions: rental creation and return are not protected against concurrent requests. Issue #64 added to Milestone 0. Backlog: 56 issues. |
+| 2026-12-20 | Story added to Milestone 2: payment confirmed by webhook from a simulated provider (idempotent processing) and live updates on screen by WebSocket. Issues #66, #67, #68, #69, #70. Backlog: 61 issues. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

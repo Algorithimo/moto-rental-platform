@@ -10,6 +10,7 @@ This file is the onboarding document of the project and is read in full at the s
 - When an issue settles a way of doing something, record it under "Patterns".
 - Record only what cannot be learned by reading the code. Principles and commands belong here; inventories of classes do not, because they go stale. Long explanations go to `docs/` with a link.
 - The repository is public. Facts about one person's machine go to `CLAUDE.local.md`, which is not versioned.
+- How to carry this setup to another repository is in [docs/readme-claude-setup.md](docs/readme-claude-setup.md); update it when the structure changes.
 
 ## The project
 

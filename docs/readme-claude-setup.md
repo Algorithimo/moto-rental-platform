@@ -109,6 +109,76 @@ Milestones are the phases of the roadmap. Create them with `gh api repos/<owner>
 | `docs/process/build.mjs` | Replace the `models` array with your processes. Keep the layout and output functions. Run `node docs/process/build.mjs`. |
 | `.claude/skills/bdd-tdd/SKILL.md` | Nothing, unless the approach labels change. |
 
+## Specification of the documents
+
+Each document answers one question for one reader. This is what each is, so it can be rebuilt for another project.
+
+### docs/roadmap.md: what is planned and in what order
+
+| Part | Content |
+|---|---|
+| Goal | The happy path of the product in numbered steps |
+| Phases | One row per milestone: outcome, issues, estimate as an upper bound from the sizes |
+| Order of work | A dependency flowchart (Mermaid) with the critical path to the first delivery |
+| Timeline | Dated rows of what happened, newest decisions included. Only facts; no forecast dates |
+
+### docs/roadmap.html: when each kind of work happens
+
+A UML activity diagram with swimlanes (activity partitions), drawn as SVG by a script inside the page.
+
+| Element | Meaning |
+|---|---|
+| Lane | A kind of work (`LANES`); the lane colour is a CSS variable with the lane name |
+| Box | One issue, placed left to right in the order of work (the order of `ISSUES`, not the issue number) |
+| Line from the start node to the end node | The sequence; where it changes lane, the kind of work changes |
+| Dashed vertical line | Milestone boundary, with the milestone name and its issue count on top |
+| Double outline | Issue on the critical path (`CRIT`) |
+| Filled box | Closed issue, read from the GitHub API when the page opens |
+| Table below the diagram | The same issues as rows: number, milestone, title, type, size, approach, status. It is open by default and is the accessible view of the diagram |
+
+Rules that keep it readable: text is always in the text colour, never in the lane colour; the legend sits above the diagram; hovering a box shows the title and details; the diagram scrolls horizontally instead of shrinking.
+
+### docs/process.md and docs/process/: what the product does today
+
+Business processes in BPMN 2.0, drawn as they run in the code ("as-is"), not as they should be.
+
+| Element | Convention |
+|---|---|
+| One diagram per process | Split a process when it no longer fits one screen; here rental became "start" and "return" |
+| Pool | A system boundary. A second pool is used only for a separate process that receives a message |
+| Lane | Who acts: the person, or the API |
+| Gateway | A question ending in "?", with the outgoing flows labelled (yes/no, or the case) |
+| End event per rejection | Each way the process can fail ends in its own named end event |
+| Message flow | Dashed line between pools |
+| Note with a grey bracket | A rule or a fact that does not fit a task name |
+| Note with an orange bracket, starting with "Divergence:" | The code differs from the expected rule; it names the issue that addresses it |
+
+`process.md` shows each drawing, names the source classes it was read from, and ends with a table of all divergences and the issue for each.
+
+The generator `build.mjs` takes one model per process and writes both the `.bpmn` file (opens in demo.bpmn.io or Camunda Modeler) and the `.svg` shown on GitHub. A model has:
+
+| Field | Content |
+|---|---|
+| `rows` | Named horizontal positions (y coordinates), one or more per lane |
+| `pools`, `lanes` | Name, vertical position and height |
+| `nodes` | `id`, `type` (start, end, gateway, user, service, send), `name`, pool, lane, `row` and `col` (a grid column) |
+| `flows` | `from`, `to`, optional `label`; `message: true` for a message flow; `vfirst: true` to leave vertically before turning |
+| `notes` | `target` node, position and width, `text`, and `divergence: true` for the orange kind |
+
+After every change, render the drawing and look at it: lines crossing labels are fixed by moving a node to another column or a note to another side.
+
+### docs/issues/NNN-short-name/: how one issue was done
+
+| File | Content |
+|---|---|
+| `plan.md` | The practice chosen and why; then scenarios (Given/When/Then), the test plan, or the verification list (command and expected result), depending on the approach |
+| `evidence/` | What proves each acceptance criterion: command output, screenshot, link |
+| `result.md` | What was done, what changed from the plan and why, what was learned, what went into `CLAUDE.md` |
+
+### Architecture decision records
+
+MADR format: context, options considered with the good and bad of each, decision, consequences. Claims about external services link to the official page consulted, with the date.
+
 ## What is not in the repository
 
 These live in the owner's personal configuration and have to exist on the new machine too:

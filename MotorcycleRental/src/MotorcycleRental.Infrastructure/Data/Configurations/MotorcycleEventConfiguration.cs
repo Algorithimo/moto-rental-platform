@@ -39,6 +39,11 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
                 .IsRequired();
 
             // Índices
+            // One row per event: the guard against the same event stored twice at the same moment
+            builder.HasIndex(e => e.SourceEventId)
+                .IsUnique()
+                .HasDatabaseName(UniqueViolations.NotificationPerEvent);
+
             builder.HasIndex(e => e.Year)
                 .HasDatabaseName("IX_MotorcycleEvents_Year");
 

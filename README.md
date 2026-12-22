@@ -104,6 +104,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `ConnectionStrings:DefaultConnection` | Conexão do PostgreSQL | Vazio | Vazio |
 | `Messaging:Provider` | `None`, `RabbitMQ`; outro valor impede a partida | `None` | `None` |
 | `RabbitMQ:HostName`, `UserName`, `Password` | Usados quando o provedor é `RabbitMQ` | Vazios | Vazios |
+| `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
 
@@ -116,7 +117,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 **Motos (administrador)** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs`
 - Cadastra moto com identificador, ano, modelo e placa. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
 - Lista as motos, com filtro por placa; altera a placa; remove a moto que não tem locações.
-- O cadastro publica um evento no RabbitMQ. Um consumidor, no mesmo processo da API, grava na tabela `MotorcycleEvents` os eventos de motos do ano 2024, valor fixo no código.
+- O cadastro publica um evento no RabbitMQ. Um consumidor, no mesmo processo da API, entrega o evento à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
 
 **Entregadores** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`
 - Cadastra com identificador, nome, CNPJ, data de nascimento, número e tipo da CNH (A, B ou AB). Identificador, CNPJ e número da CNH são únicos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`). Idade mínima de 18 anos.
@@ -141,7 +142,7 @@ graph LR
     A[Cadastro da moto] --> B[Publica o evento]
     B --> C[RabbitMQ]
     C --> D[Consumidor]
-    D --> E[Grava em MotorcycleEvents se o ano for 2024]
+    D --> E[Grava em MotorcycleEvents se o ano for o de corte]
 ```
 
 Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.created` (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQOptions.cs`). O evento é publicado depois de a moto ser gravada, sem garantia de entrega: se a publicação falhar, a moto fica cadastrada sem evento.

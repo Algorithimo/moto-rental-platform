@@ -26,5 +26,10 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .OrderBy(e => e.CreatedAt)
                 .ToListAsync();
         }
+
+        public async Task<bool> ExistsBySourceEventIdAsync(Guid sourceEventId)
+        {
+            return await DbSet.AnyAsync(e => e.SourceEventId == sourceEventId);
+        }
     }
 }

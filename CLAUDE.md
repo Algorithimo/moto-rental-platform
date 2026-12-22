@@ -25,10 +25,10 @@ Run from the repository root. Each command here was run and worked on the date s
 | Purpose | Command | Checked |
 |---|---|---|
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
-| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-22: 122 unit and 43 integration pass |
+| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-22: 130 unit and 46 integration pass |
 | Run the steps of the pipeline locally | The commands of `.github/workflows/ci.yml`, in order, from the repository root (Release build, both test projects with coverage, `dotnet tool restore`, `dotnet reportgenerator ...`); output goes to `TestResults/` and `coverage/`, both ignored | 2026-12-22: all exit 0; line coverage 63.4% |
 | See the checks of a pull request | `gh pr checks <number> --watch` | 2026-12-22: "Build and test" and "Container smoke test" pass in about one minute each |
-| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-22: 122 pass |
+| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-22: 130 pass |
 | Write the local passwords | `bash MotorcycleRental/init-env.sh` writes `MotorcycleRental/.env` (ignored by git) with a random password for each local service; it keeps a file that exists. Every Compose command needs it | 2026-12-22 |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-22: postgres, pgadmin, rabbitmq, api |
 | Start everything in containers | `bash init-env.sh` and then `docker compose up -d --build --wait`, in `MotorcycleRental/`; the API answers on port 8080 as Production, with the migrations at start, Swagger and RabbitMQ turned on by settings in the Compose file | 2026-12-22: `/health/ready` 200 (through the smoke test) |
@@ -36,7 +36,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Characterize the API (golden master) | With `MotorcycleRental/.env` written and `postgres` and `rabbitmq` of the Compose file up (the script reads the passwords from that file): `bash docs/issues/004-dotnet10/run.sh net10.0 <name>`; writes responses, rows, schema and the start with no broker to `docs/issues/004-dotnet10/evidence/<name>-*`, to compare with `diff` against a run made before a change. It drops the development database first | 2026-12-22: 35 steps, net9.0 and net10.0 identical; since #15 the schema has the table of the migrations |
 | Exploratory session of the client agent | `ANTHROPIC_API_KEY=... bash MotorcycleRental/client-agent/run.sh [driver\|administrator]` (the credential stays with the owner; see `MotorcycleRental/client-agent/README.md`) | 2026-12-22: one session as driver, 53 requests, report in `docs/issues/059-client-agent/evidence/`. From PowerShell call the bash of Git by its full path |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
-| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 91 references, process model 28, 0 broken |
+| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 93 references, process model 28, 0 broken |
 | Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-22: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 28, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
@@ -44,6 +44,7 @@ Run from the repository root. Each command here was run and worked on the date s
 ## Patterns
 
 - External services sit behind an interface defined outside `Infrastructure` (`IMessagePublisher`, `IStorageService`); a new provider is a new implementation, selected by configuration.
+- What the platform does with an event is a handler of the application with no type of a broker (`Application/Notifications`); the consumer of a transport only reads the message and calls it. A handler is safe to call twice with the same event: it checks the id of the event, and a unique index is the guard when two deliveries arrive together.
 - Application services return `ApiResponse<T>`; controllers translate it to HTTP.
 - Business rules with invariants live in the domain (value objects such as plate, CNPJ and licence; pricing in `Rental`), not in controllers.
 - Dates of the domain are days of the calendar: `RentalPeriod` removes the time of day and the time zone. The day a rental is created is a parameter of the entity, supplied by the service, so the rules are tested without a clock.

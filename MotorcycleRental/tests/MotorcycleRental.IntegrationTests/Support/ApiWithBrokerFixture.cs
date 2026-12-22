@@ -33,6 +33,10 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         builder.UseSetting("RabbitMQ:Password", Secret);
     }
 
+    /// <summary>Publishes an event with the publisher of the API, as the registration of a motorcycle does.</summary>
+    public Task PublishAsync(MotorcycleRental.Domain.Events.MotorcycleCreatedEvent motorcycleCreated) =>
+        Services.GetRequiredService<MotorcycleRental.Domain.Interfaces.IMessagePublisher>().PublishAsync(motorcycleCreated);
+
     /// <summary>
     /// Polls the broker until the queue of the consumer exists and one consumer listens to it. A message published
     /// before that would be dropped by the exchange.

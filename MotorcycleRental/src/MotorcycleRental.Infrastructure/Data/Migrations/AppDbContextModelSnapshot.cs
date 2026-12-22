@@ -198,6 +198,9 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                     b.Property<DateTime?>("ProcessedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("SourceEventId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -208,6 +211,10 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
 
                     b.HasIndex("ProcessedAt")
                         .HasDatabaseName("IX_MotorcycleEvents_ProcessedAt");
+
+                    b.HasIndex("SourceEventId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_MotorcycleEvents_SourceEventId");
 
                     b.HasIndex("Year")
                         .HasDatabaseName("IX_MotorcycleEvents_Year");

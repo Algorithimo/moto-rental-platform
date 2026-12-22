@@ -1,0 +1,15 @@
+First run of the integration suite: the fixture could not build the database context.
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests
+Collection fixture type 'MotorcycleRental.IntegrationTests.Support.ApiFixture' threw in InitializeAsync
+---- System.IO.FileNotFoundException : Could not load file or assembly 'Microsoft.EntityFrameworkCore.Relational, Version=10.0.16.0, ...'
+   at MotorcycleRental.Infrastructure.DependencyInjection.<AddInfrastructure> in MotorcycleRental.Infrastructure/DependencyInjection.cs:line 23
+Failed: 3, Passed: 0
+
+Cause, read in the resolved packages (obj/project.assets.json):
+  API project:              Microsoft.EntityFrameworkCore.Relational/10.0.16   (arrives through Microsoft.EntityFrameworkCore.Design, a private reference)
+  integration test project: Microsoft.EntityFrameworkCore.Relational/10.0.15   (arrives through Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4)
+
+The Infrastructure project is compiled against Relational 10.0.16, but declares it only through the Design package,
+whose assets are private and do not flow to a project that references Infrastructure. The API works because it
+references the Design package itself. Any other host of Infrastructure would fail as the test project did.

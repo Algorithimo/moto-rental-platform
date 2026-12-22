@@ -1,0 +1,3 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (Docker running; summary lines)
+Aprovado!  – Com falha:     0, Aprovado:    92, Ignorado:     0, Total:    92, Duração: 145 ms | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    16, Ignorado:     0, Total:    16, Duração: 3 s | MotorcycleRental.IntegrationTests.dll (net10.0)

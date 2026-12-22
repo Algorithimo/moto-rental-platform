@@ -1,0 +1,61 @@
+The integration tests describe behaviour that already existed, so all but the first passed on their first run.
+One thing was changed at a time, the integration suite was run, and the file was restored with git checkout.
+Each block lists the tests that failed.
+
+== the test host keeps the broker of the settings file
+   (ApiFixture.cs)
+  Com falha MotorcycleRental.IntegrationTests.DatabaseTests.The_suite_runs_without_a_broker
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_second_motorcycle_with_the_same_plate_is_refused
+Com falha! – Com falha:     2, Aprovado:    14, Ignorado:     0, Total:    16, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the unique index of the plate leaves the model (no migration written)
+   (MotorcycleConfiguration.cs)
+  Com falha MotorcycleRental.IntegrationTests.DatabaseTests.The_database_is_created_by_the_migrations_and_none_is_pending
+  Com falha MotorcycleRental.IntegrationTests.DatabaseTests.The_model_has_no_change_waiting_for_a_migration
+  Com falha MotorcycleRental.IntegrationTests.DatabaseTests.The_suite_runs_without_a_broker
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.A_driver_who_signs_up_is_stored_and_can_be_read_back
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.A_second_driver_with_the_same_company_number_is_refused
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.The_database_itself_refuses_a_repeated_company_number_or_licence_number(cnpj: "12345678000195", cnh: "10987654321")
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.The_database_itself_refuses_a_repeated_company_number_or_licence_number(cnpj: "98765432000110", cnh: "12345678901")
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_can_be_read_back_and_its_event_is_published
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_second_motorcycle_with_the_same_plate_is_refused
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.The_database_itself_refuses_two_motorcycles_with_one_plate
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_driver_with_category_B_cannot_rent
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_simulated_return_shows_the_amount_and_stores_nothing(returnDate: "2030-06-15", penalty: 18, additional: 0, final: 138)
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_simulated_return_shows_the_amount_and_stores_nothing(returnDate: "2030-06-18", penalty: 0, additional: 0, final: 210)
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_simulated_return_shows_the_amount_and_stores_nothing(returnDate: "2030-06-20", penalty: 0, additional: 100, final: 310)
+Com falha! – Com falha:    16, Aprovado:     0, Ignorado:     0, Total:    16, Duração: 22 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the service no longer checks whether the plate exists
+   (MotorcycleService.cs)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_second_motorcycle_with_the_same_plate_is_refused
+Com falha! – Com falha:     1, Aprovado:    15, Ignorado:     0, Total:    16, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the event of a new motorcycle is not published
+   (MotorcycleService.cs)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_can_be_read_back_and_its_event_is_published
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_second_motorcycle_with_the_same_plate_is_refused
+Com falha! – Com falha:     2, Aprovado:    14, Ignorado:     0, Total:    16, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the service no longer checks whether the company number exists
+   (DriverService.cs)
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.A_second_driver_with_the_same_company_number_is_refused
+Com falha! – Com falha:     1, Aprovado:    15, Ignorado:     0, Total:    16, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== any licence category rents
+   (Driver.cs)
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_driver_with_category_B_cannot_rent
+Com falha! – Com falha:     1, Aprovado:    15, Ignorado:     0, Total:    16, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== an extra day costs 60
+   (Rental.cs)
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_simulated_return_shows_the_amount_and_stores_nothing(returnDate: "2030-06-20", penalty: 0, additional: 100, final: 310)
+Com falha! – Com falha:     2, Aprovado:    14, Ignorado:     0, Total:    16, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the penalty of the 7-day plan is 30%
+   (Rental.cs)
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.A_simulated_return_shows_the_amount_and_stores_nothing(returnDate: "2030-06-15", penalty: 18, additional: 0, final: 138)
+Com falha! – Com falha:     1, Aprovado:    15, Ignorado:     0, Total:    16, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

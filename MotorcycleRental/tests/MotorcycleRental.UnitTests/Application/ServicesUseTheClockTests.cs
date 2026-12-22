@@ -31,4 +31,19 @@ public class ServicesUseTheClockTests
         Assert.True(response.Success, string.Join("; ", response.Errors));
         Assert.Single(unitOfWork.Drivers.Items);
     }
+
+    [Fact]
+    public async Task The_motorcycle_service_checks_the_year_against_the_clock()
+    {
+        var unitOfWork = new FakeUnitOfWork();
+        var publisher = new RecordingPublisher();
+        var service = new MotorcycleService(unitOfWork, publisher, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030),
+            NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+
+        var response = await service.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2031, "Model A", "ABC1D23"));
+
+        Assert.True(response.Success, string.Join("; ", response.Errors));
+        Assert.Single(unitOfWork.Motorcycles.Items);
+        Assert.Single(publisher.Published);
+    }
 }

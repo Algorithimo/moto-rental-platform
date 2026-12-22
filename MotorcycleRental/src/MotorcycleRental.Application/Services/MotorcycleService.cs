@@ -9,6 +9,8 @@ using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 
+using MotorcycleRental.Application.Common;
+
 namespace MotorcycleRental.Application.Services
 {
     public class MotorcycleService : IMotorcycleService
@@ -18,14 +20,17 @@ namespace MotorcycleRental.Application.Services
         private readonly IRetryService _retryService;
         private readonly IValidator<CreateMotorcycleRequest> _createValidator;
         private readonly ILogger<MotorcycleService> _logger;
+        private readonly TimeProvider _clock;
 
         public MotorcycleService(
             IUnitOfWork unitOfWork,
             IMessagePublisher messagePublisher,
             IRetryService retryService,
             IValidator<CreateMotorcycleRequest> createValidator,
-            ILogger<MotorcycleService> logger)
+            ILogger<MotorcycleService> logger,
+            TimeProvider clock)
         {
+            _clock = clock;
             _unitOfWork = unitOfWork;
             _messagePublisher = messagePublisher;
             _retryService = retryService;
@@ -61,7 +66,8 @@ namespace MotorcycleRental.Application.Services
                         request.Identifier,
                         request.Year,
                         request.Model,
-                        request.Plate
+                        request.Plate,
+                        today: _clock.Today()
                     );
 
                     await _unitOfWork.Motorcycles.AddAsync(moto);

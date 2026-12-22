@@ -20,6 +20,11 @@ RUN useradd --create-home --uid 1700 tester \
 COPY charter.md entrypoint.sh /opt/client-agent/
 RUN chmod 0555 /opt/client-agent/entrypoint.sh
 
+# The CLI checks certificates against its own list and refused the chain of the model provider seen from this
+# container (the root arrives cross-signed), while curl, openssl and Node accepted it. Point it to the
+# certificate store of the system, the same one curl uses.
+ENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt
+
 USER tester
 WORKDIR /work
 ENTRYPOINT ["/opt/client-agent/entrypoint.sh"]

@@ -88,3 +88,5 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D36 | #58 | New decision records are numbered from 0005; 0002 to 0004 stay with the issues whose titles name them | Renaming three issues would be a change of scope |
 | D37 | #9 | One workflow with one job; the tests start their own containers on the runner; coverage by coverlet and ReportGenerator, shown in the job summary and kept as an artifact, with no threshold | The issue puts thresholds out of scope; a second definition of the containers would drift from the tests |
 | D38 | #9 | The proof that a failing test fails the check was a second pull request, closed without merging and with its branch deleted | The criterion can only be shown on GitHub; nothing of it reaches `main` |
+| D39 | #10 | CodeQL as a workflow file, not the default setup of the repository; C# analysed from source | Versioned, reviewed and pinned like the pipeline |
+| D40 | #10 | Dependabot weekly and grouped; major versions of the .NET SDK ignored | Less noise for one person; the LTS line is the decision of #4 |

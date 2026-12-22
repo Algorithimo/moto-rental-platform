@@ -33,7 +33,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-14 | Replace the licence photo when the driver sends a new one | UC-07 | BR-11 | Partial | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:41`; the old file is not removed. #24 |
 | FR-15 | List the motorcycles that have no active rental | UC-08 | BR-14 | Planned | #19, #36 |
 | FR-16 | List the plans with their daily rates | UC-08 | BR-15 | Planned | #19, #36 |
-| FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:56` |
+| FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:62` |
 | FR-18 | Start every rental on the day after it is created | UC-09 | BR-16 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43` (#5) |
 | FR-19 | Record in the rental the daily rate of the plan, the expected end and the total | UC-09 | BR-15, BR-17 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48` |
 | FR-20 | Refuse a rental to a driver who has not sent the licence photo | UC-09 | BR-18 | Planned | #57 |
@@ -41,7 +41,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-22 | Answer a repeated request that carries the same idempotency key with the response of the first one, with no second effect | UC-09, UC-11 | BR-13, BR-21 | Planned | #73 |
 | FR-23 | Simulate a return on a given date, showing days used, penalty or extra charge and final amount, without changing the rental | UC-10 | BR-19, BR-20 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:60` |
 | FR-24 | Return a motorcycle: calculate the final amount, close the rental and record the end date | UC-11 | BR-19, BR-20, BR-21 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:75`; the end date is recorded since #5 |
-| FR-25 | Refuse a simulation or a return dated before the start of the rental | UC-10, UC-11 | BR-19 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` (#5) |
+| FR-25 | Refuse a simulation or a return with no date, or dated before the start of the rental | UC-10, UC-11 | BR-19 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` (#5); the missing date by the validators of the two requests (#130) |
 | FR-26 | When two returns of one rental arrive at the same moment, accept one | UC-11 | BR-21 | Met | The version of the rental row refuses the second writer (#64) |
 | FR-27 | Show a rental, and the rentals of a driver | UC-11 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:21` |
 | FR-28 | Receive the confirmation of a payment from the payment provider, accept it only with a valid signature and record it once | UC-12 | – | Planned | #66, #67, #68 |

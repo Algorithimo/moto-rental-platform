@@ -1,0 +1,15 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~A_return_with_no_date"   (2026-12-22, before the fix)
+
+A return or a simulation sent with no date was answered as if a date before the start had been sent (finding 4.9 of the client agent, reproduced):
+  A_return_with_no_date_is_refused_and_the_rental_stays_active(action: "return", body: "{}")
+  A_return_with_no_date_is_refused_and_the_rental_stays_active(action: "simulate-return", body: "{}")
+   Assert.Equal() Failure: Collections differ at index 0
+   Expected: "Return date is required"
+   Actual:   "Return date cannot be before the rental start date"
+
+With the date sent as null the request was refused by the framework, in its own shape (no list of messages of the application), so the test fails on reading the errors:
+  A_return_with_no_date_is_refused_and_the_rental_stays_active(action: "return", body: "{\"returnDate\":null}")
+  A_return_with_no_date_is_refused_and_the_rental_stays_active(action: "simulate-return", body: "{\"returnDate\":null}")
+   System.InvalidOperationException : The requested operation requires an element of type 'Array', but the target element has type 'Object'.
+
+Failed: 4, Passed: 0, Total: 4

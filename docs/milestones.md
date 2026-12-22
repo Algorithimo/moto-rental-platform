@@ -18,6 +18,7 @@ Decision: **pending**.
 | [Business process model](process.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 actors, 4 processes, 22 business rules, 10 divergences |
 | [Business use cases](business-use-cases.md) | 1.0 | Accepted under instruction on 2026-12-22: 15 use cases (5 exist, 5 partial, 5 planned), 40 steps, 26 exceptions |
 | [Use case points](use-case-points.md) | 1.0 | Accepted under instruction on 2026-12-22: 128.6 points, an estimate (UAW 11, UUCW 130, TCF 0.96, ECF 0.95) |
+| [Requirements specification](requirements-specification.md) | 1.0 | Accepted under instruction on 2026-12-22: 34 functional (11 met, 6 partial, 17 planned), 15 non-functional, 5 data |
 | Technical and commercial proposal | – | Not applicable: no external client (decision D2) |
 
 ## LCA: end of Elaboration
@@ -45,3 +46,6 @@ To be confirmed by the owner at the next gate.
 | D9 | Use case points | The notification consumer is not counted as an actor | It is part of the system being sized |
 | D10 | Use case points | A transaction is a step of the main flow or an exception of the business use case | The system use cases do not exist yet; the count is redone if they change a weight |
 | D11 | Use case points | No productivity figure is claimed until an issue of code has a real time | A ratio of an estimate to an upper bound would be an invented result |
+| D12 | Requirements | The identifier of a motorcycle is not required to be unique | No rule, use case or step of the goal asks for it |
+| D13 | Requirements | The screens are two functional requirements (administrator, driver), not one per screen | The prototype (#87) details them |
+| D14 | Requirements | Following a request is a functional requirement of the operator; instrumenting has no separate requirement | It would say the same thing twice |

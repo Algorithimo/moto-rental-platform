@@ -147,6 +147,11 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DriverId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Rentals_ActiveDriver")
+                        .HasFilter("\"Status\" = 'Active'");
+
                     b.HasIndex("MotorcycleId")
                         .IsUnique()
                         .HasDatabaseName("UX_Rentals_ActiveMotorcycle")

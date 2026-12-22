@@ -100,6 +100,12 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
                 .IsUnique()
                 .HasFilter("\"Status\" = 'Active'")
                 .HasDatabaseName(UniqueViolations.ActiveRentalPerMotorcycle);
+
+            // And one active rental per driver.
+            builder.HasIndex(r => r.DriverId)
+                .IsUnique()
+                .HasFilter("\"Status\" = 'Active'")
+                .HasDatabaseName(UniqueViolations.ActiveRentalPerDriver);
         }
     }
 }

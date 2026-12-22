@@ -1,0 +1,133 @@
+# Test plan
+
+Version 1.0, 2026-12-22. Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+
+## 1. Objective and what is out
+
+The plan says which kinds of test exist in this project, what each one proves, in what order they are written and what must be green for a milestone to close. The order is decided by risk.
+
+Out of this plan: the test cases themselves (functional test cases are #86, UI test cases #88, written in Elaboration), and the choice of each test library, which is made in the first issue that needs it, with the options shown to the owner.
+
+Today there is no automated test in the repository ([diagnosis.md](diagnosis.md)). Everything below is planned, and each line names the issue that makes it real.
+
+## 2. Functional tests: the pyramid
+
+Many fast tests at the base, few slow ones at the top.
+
+| Level | What it proves | Runs against | Introduced by |
+|---|---|---|---|
+| Unit | A rule gives the right result for each case: pricing, dates, value objects, validators | Nothing outside the process; the clock is injected | #5, #6 |
+| Integration | The parts work with the real thing: queries, unique indexes, concurrency, publishing and consuming an event | A real PostgreSQL and a real RabbitMQ in containers | #7, #8 |
+| API | A request through the real HTTP pipeline gets the right status and body, including roles and refusals | The API in memory with real dependencies | #7, then every issue that adds an endpoint |
+| End to end | The six steps of the happy path, in a browser | The published environment | #38 |
+
+Beside the pyramid:
+
+| Kind | What it proves | Introduced by |
+|---|---|---|
+| Architecture tests | The direction of dependencies between layers holds | #58 |
+| Smoke test | The image starts and answers, locally and after each deploy | #11, #17 |
+| Exploratory testing in sessions | What no scripted case looked for, by a client agent in its own sandbox with a charter | #59 |
+| Component tests of the screens | Each screen and state behaves as its UI test case says | #33 to #37, #70 |
+
+## 3. Non-functional checks
+
+| Kind | What is done | What is not done, and why |
+|---|---|---|
+| Security | Scanning of dependencies, code and secrets on every push (#10); tests of roles and of data bound to the person (#28, #29); signature and age of a payment confirmation (#68); file content and name (#24) | No penetration test: outside the size of this project |
+| Performance | The smoke test has a time limit, so a start or an answer that hangs fails | No load test and no response-time target: no requirement states one, and a number without a target would be an invented result |
+| Compatibility | The end-to-end test runs in one browser engine | Other browsers and screen sizes are a declared gap, revisited with the UI test cases (#88) |
+| Usability | The prototype is approved running by the owner before the screens are coded (#87); a visitor walks the demo alone (#49) | No test with outside users |
+
+## 4. Planned tests for the high risks
+
+One row per high risk of the register, in its order. A risk is not considered mitigated until these tests exist and pass.
+
+| Risk | Exposure | What is tested | Level | Issue |
+|---|---|---|---|---|
+| RK-01 | 9 | Without a token, every protected route answers "not signed in"; a driver token is refused on administrator routes; a driver cannot read or change another driver | API (integration through HTTP); end to end for the sign-in | #28, #29, #38 |
+| RK-02 | 9 | Each plan: on time, one day early, one day late, first day, last day; penalty rates; extra-day charge | Unit | #5 |
+| RK-03 | 9 | A file whose content is not an image is refused whatever its name; a name with folder segments cannot leave the storage; a stored file is read back after a restart | Unit for the checks; integration against the storage emulator | #24 |
+| RK-04 | 9 | The image starts with the configuration of the cloud and answers the health endpoint; it starts with no broker configured | Smoke test of the container and after each deploy | #11, #15, #16, #17 |
+| RK-05 | 6 | With the broker down, a registration succeeds and its event is delivered when the broker returns | Integration with a real broker | #8, #56 |
+| RK-06 | 6 | Many requests for the same motorcycle at the same moment: exactly one rental; the same for one driver; the test is proven by removing the protection and seeing it fail | Integration with a real database | #7, #64 |
+| RK-07 | 6 | Two returns of one rental at the same moment: one accepted | Integration with a real database | #64 |
+| RK-08 | 6 | A simulation and a return dated before the start are refused | Unit | #5 |
+| RK-09 | 6 | A rental created today starts tomorrow, whatever the client sends; the clock is injected | Unit | #5, #6 |
+| RK-10 | 6 | A driver with no photo is refused; with a photo, accepted | API (integration through HTTP) | #57 |
+| RK-11 | 6 | Secret scanning on every push; the image starts only with configuration from the environment | Scanner in the pipeline; smoke test | #10, #15 |
+| RK-12 | 6 | The budget alert exists; the teardown command leaves no resource | Infrastructure checks, by command | #13 |
+| RK-13 | 6 | The solution builds and the whole suite passes on the supported runtime | Build and suite in the pipeline | #4, #9 |
+| RK-14 | 6 | A confirmation with a wrong signature or too old is refused; the same confirmation twice is recorded once | API (integration through HTTP) | #68 |
+| RK-15 | 6 | Every claim of the README maps to a file or a link that answers | Verification list of the issue | #3, #50 |
+| RK-16 | 6 | Not a test: followed by the order of work and reviewed at each gate | Review at the gate | – |
+
+Medium and low risks are tested by the acceptance criteria of their issues; their cases are written with the functional test cases (#86).
+
+## 5. Order
+
+1. By exposure: the tests of a higher risk are written first, when the backlog allows.
+2. The backlog adds its dependencies: no integration test before the runtime upgrade (#4), no end-to-end test before the screens.
+3. So the first tests written are the pricing and date rules (#5, #6: RK-02, RK-08, RK-09), then the database and the broker (#7, #8), then concurrency (#64: RK-06, RK-07), all in Milestone 0.
+4. RK-01 (no authentication) and RK-03 (file storage) are the two highest risks whose tests come late, in Milestones 2 and 1. The interval is described in the risk analysis and is a decision for the owner.
+
+## 6. Test data and environments
+
+| Environment | What runs there | From |
+|---|---|---|
+| Local | Unit tests alone; integration and API tests with containers started by the tests | #5, #7 |
+| Pipeline | The whole suite except end to end, on every pull request | #9 |
+| Published | Smoke test after each deploy; the end-to-end test | #17, #38 |
+
+Test data is invented and fixed in the tests: plates, company and licence numbers that are valid by format and belong to nobody, and dates relative to an injected clock, never to the real day. Demo users are created by the local identity provider (#27) and reset by the demo walkthrough (#49). No real personal data is used anywhere.
+
+## 7. Entry and exit criteria, and the quality gate
+
+An issue of code:
+
+- **Enters** when its dependencies are closed and its scenarios or test plan are written in `plan.md`.
+- **Exits** when its acceptance criteria are met and the quality gate is green.
+
+**The quality gate** is one check that can be run, not an opinion:
+
+| When | The check | Green means |
+|---|---|---|
+| Before the pipeline exists (until #9) | `dotnet test MotorcycleRental/MotorcycleRental.sln`, output saved in `evidence/` | Every test passes, none skipped without a reason written beside it |
+| From #9 | The required checks of the pull request | All green; a red check blocks the merge |
+| From #17 | The smoke test after the deploy | The published environment answers |
+
+A GitHub milestone closes when the gate is green on `main`, the results are reported per requirement and the risk register was rated again. The IOC gate of the method (end of Milestone 2) needs, in addition, the end-to-end test green against the published environment. A test that fails is never switched off to pass a gate; if it is wrong, it is corrected in its own pull request with the reason.
+
+## 8. Defects
+
+A defect is first reproduced by a test that fails, then the commit that introduced it is found with `git bisect`, then it is fixed ([CLAUDE.md](../CLAUDE.md), "Defects"). In the same pull request the defect is compared with the risk register: a foreseen risk that happened, or a new row.
+
+## 9. Who does what
+
+| Who | Does |
+|---|---|
+| The owner | Decides the gates; approves the prototype running; walks the demo |
+| The assistant | Writes scenarios, tests and code; runs the gate; reports |
+| The client agent | Explores the published or local application in its own sandbox (#59) |
+| The pipeline | Runs the suite and the scanners on every pull request and blocks on red |
+
+## 10. Reports
+
+At the end of each GitHub milestone, one table in [milestones.md](milestones.md): each functional requirement touched in the milestone, the tests that cover it and their result; the risks whose rating changed; the defects found and whether the register had foreseen them. Only what was run is reported; a suite that was skipped is reported as skipped.
+
+## 11. Findings
+
+For the owner at the LCO gate; nothing was created or changed.
+
+1. There is no separate level of contract test: the shape of the API is checked only by the API tests of each endpoint. Proposal: keep it so until the Angular screens exist; decide with the architecture overview (#84) whether the generated API description becomes a checked file.
+2. No response-time target exists, so performance is not tested beyond a time limit on the smoke test. Proposal: keep; a target would have to come from a requirement.
+3. The end-to-end test covers one browser engine. Proposal: decide with the UI test cases (#88).
+
+## 12. Traceability
+
+| From | To | Result |
+|---|---|---|
+| High risks | Planned tests | 16 of 16 have a row in section 4; 15 are tests and 1 (RK-16) is a review at the gate |
+| Levels of the pyramid | Issues | 4 of 4 name the issue that introduces them |
+| Non-functional kinds | What is done | 4 of 4 say what is done and what is not |
+| Quality gate | A command or a check | 3 moments, each with its check |

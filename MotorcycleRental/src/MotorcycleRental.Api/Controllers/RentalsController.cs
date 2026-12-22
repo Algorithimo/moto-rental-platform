@@ -15,6 +15,17 @@ namespace MotorcycleRental.Api.Controllers
         }
 
         /// <summary>
+        /// List the rental plans with the daily rate, the penalty of an early return and the charge per extra day
+        /// </summary>
+        [HttpGet("plans")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetPlans()
+        {
+            var result = await _rentalService.GetPlansAsync();
+            return HandleResponse(result);
+        }
+
+        /// <summary>
         /// Get rental by ID
         /// </summary>
         /// <param name="id">Rental ID</param>

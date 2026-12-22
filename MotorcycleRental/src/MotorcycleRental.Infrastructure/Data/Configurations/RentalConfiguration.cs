@@ -86,6 +86,11 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Índices
+            // The version of the row (the xmin column of PostgreSQL): a save fails when someone else changed
+            // the rental after it was read, so one rental is returned once.
+            builder.Property<uint>("Version")
+                .IsRowVersion();
+
             builder.HasIndex(r => r.Status)
                 .HasDatabaseName("IX_Rentals_Status");
 

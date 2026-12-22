@@ -107,7 +107,12 @@ Os serviços e o custo estão decididos no [ADR 0002](docs/adr/0002-azure-servic
 ```bash
 bash infra/bootstrap.sh     # grupo de recursos em East US 2 e orçamento mensal com alertas por e-mail; pode rodar de novo
 bash infra/teardown.sh      # apaga tudo o que o projeto tem no Azure; pede o nome do grupo para confirmar
+
+# Identidade do pipeline: credencial federada (OIDC) para a branch main, sem chave guardada
+GITHUB_REPOSITORY=dono/repositorio bash infra/github-identity.sh
 ```
+
+O pipeline entra no Azure com um token que o GitHub assina; não existe segredo no repositório. A identidade só enxerga o grupo de recursos do projeto, e o workflow `.github/workflows/azure-login.yml` confere isso a cada mudança em `infra/` ([docs/issues/014-oidc](docs/issues/014-oidc/result.md)).
 
 O orçamento só avisa (50%, 80% e 100% de 10 dólares por mês); quem interrompe o gasto é o `teardown.sh`. Nenhum identificador de assinatura fica no repositório: os scripts usam a conta em que a CLI está. Executado em 2026-12-22 ([docs/issues/013-azure-bootstrap](docs/issues/013-azure-bootstrap/result.md)).
 

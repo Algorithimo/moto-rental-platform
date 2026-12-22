@@ -93,4 +93,21 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(310m, stored.FinalAmount);
         Assert.Equal(new DateTime(2030, 6, 20), stored.Period.EndDate);
     }
+
+    [Theory]
+    [InlineData("2030-06-15", 120)]
+    [InlineData("2030-06-18", 210)]
+    [InlineData("2030-06-20", 210)]
+    public async Task The_amounts_of_a_simulated_return_add_up_to_the_final_amount(string returnDate, decimal baseAmount)
+    {
+        var rental = await RentForSevenDaysAsync();
+
+        var simulation = await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate });
+
+        Assert.Equal(HttpStatusCode.OK, simulation.Status);
+        Assert.Equal(baseAmount, simulation.Amount("baseAmount"));
+        Assert.Equal(
+            simulation.Amount("finalAmount"),
+            simulation.Amount("baseAmount") + simulation.Amount("penaltyAmount") + simulation.Amount("additionalAmount"));
+    }
 }

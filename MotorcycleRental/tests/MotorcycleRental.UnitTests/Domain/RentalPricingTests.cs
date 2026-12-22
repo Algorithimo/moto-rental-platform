@@ -1,0 +1,200 @@
+using MotorcycleRental.Domain.Entities;
+using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Domain.Exceptions;
+
+namespace MotorcycleRental.UnitTests.Domain;
+
+/// <summary>
+/// The pricing rules of a rental, by example. Scenarios in docs/issues/005-rental-pricing-tests/plan.md.
+/// </summary>
+public class RentalPricingTests
+{
+    private static readonly DateTime Start = new(2026, 3, 2);
+
+    private static Rental RentalStartingOn(RentalPlan plan, DateTime start) =>
+        new(Guid.NewGuid(), Guid.NewGuid(), plan, createdOn: start.AddDays(-1));
+
+    private static DateTime March(int day) => new(2026, 3, day);
+
+    [Theory]
+    [InlineData(RentalPlan.Days7, 30, 210)]
+    [InlineData(RentalPlan.Days15, 28, 420)]
+    [InlineData(RentalPlan.Days30, 22, 660)]
+    [InlineData(RentalPlan.Days45, 20, 900)]
+    [InlineData(RentalPlan.Days50, 18, 900)]
+    public void Each_plan_has_its_daily_rate_and_total(RentalPlan plan, int dailyRate, int total)
+    {
+        var rental = RentalStartingOn(plan, Start);
+
+        Assert.Equal(dailyRate, rental.DailyRate);
+        Assert.Equal(total, rental.TotalAmount);
+    }
+
+    [Theory]
+    [InlineData(RentalPlan.Days7, 9)]
+    [InlineData(RentalPlan.Days15, 17)]
+    public void Expected_end_is_the_start_plus_the_days_of_the_plan(RentalPlan plan, int expectedEndDay)
+    {
+        var rental = RentalStartingOn(plan, Start);
+
+        Assert.Equal(Start, rental.Period.StartDate);
+        Assert.Equal(March(expectedEndDay), rental.Period.ExpectedEndDate);
+    }
+
+    [Fact]
+    public void Early_return_on_the_7_day_plan_charges_days_used_plus_20_percent_of_the_unused()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        var result = rental.SimulateReturn(March(6));
+
+        Assert.Equal(4, result.ActualDays);
+        Assert.Equal(18m, result.PenaltyAmount);
+        Assert.Equal(0m, result.AdditionalAmount);
+        Assert.Equal(138m, result.FinalAmount);
+    }
+
+    [Fact]
+    public void Early_return_on_the_15_day_plan_charges_days_used_plus_40_percent_of_the_unused()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days15, Start);
+
+        var result = rental.SimulateReturn(March(12));
+
+        Assert.Equal(10, result.ActualDays);
+        Assert.Equal(56m, result.PenaltyAmount);
+        Assert.Equal(336m, result.FinalAmount);
+    }
+
+    [Theory]
+    [InlineData(RentalPlan.Days30, 20, 440)]
+    [InlineData(RentalPlan.Days45, 35, 700)]
+    [InlineData(RentalPlan.Days50, 40, 720)]
+    public void Early_return_on_the_30_45_and_50_day_plans_has_no_penalty(RentalPlan plan, int daysUsed, int finalAmount)
+    {
+        var rental = RentalStartingOn(plan, Start);
+
+        var result = rental.SimulateReturn(Start.AddDays(daysUsed));
+
+        Assert.Equal(0m, result.PenaltyAmount);
+        Assert.Equal(finalAmount, result.FinalAmount);
+    }
+
+    [Fact]
+    public void Return_on_the_expected_day_charges_the_total_of_the_plan()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        var result = rental.SimulateReturn(March(9));
+
+        Assert.Equal(0m, result.PenaltyAmount);
+        Assert.Equal(0m, result.AdditionalAmount);
+        Assert.Equal(210m, result.FinalAmount);
+    }
+
+    [Theory]
+    [InlineData(RentalPlan.Days7, 7 + 2, 100, 310)]
+    [InlineData(RentalPlan.Days50, 50 + 1, 50, 950)]
+    public void Late_return_adds_50_for_each_extra_day(RentalPlan plan, int daysUntilReturn, int additional, int finalAmount)
+    {
+        var rental = RentalStartingOn(plan, Start);
+
+        var result = rental.SimulateReturn(Start.AddDays(daysUntilReturn));
+
+        Assert.Equal(0m, result.PenaltyAmount);
+        Assert.Equal(additional, result.AdditionalAmount);
+        Assert.Equal(finalAmount, result.FinalAmount);
+    }
+
+    [Fact]
+    public void Return_on_the_first_day_charges_only_the_penalty()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        var result = rental.SimulateReturn(Start);
+
+        Assert.Equal(0, result.ActualDays);
+        Assert.Equal(42m, result.PenaltyAmount);
+        Assert.Equal(42m, result.FinalAmount);
+    }
+
+    [Fact]
+    public void A_simulation_does_not_change_the_rental()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        rental.SimulateReturn(March(11));
+
+        Assert.Equal(RentalStatus.Active, rental.Status);
+        Assert.Null(rental.ReturnDate);
+        Assert.Null(rental.FinalAmount);
+    }
+
+    [Fact]
+    public void A_rental_is_returned_only_once()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+        rental.ProcessReturn(March(9));
+
+        var again = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(9)));
+        var simulated = Assert.Throws<InvalidDomainOperationException>(() => rental.SimulateReturn(March(9)));
+
+        Assert.Equal("Rental is not active", again.Message);
+        Assert.Equal("Rental is not active", simulated.Message);
+    }
+
+    [Fact]
+    public void Return_before_the_start_is_refused_and_nothing_is_recorded()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        var simulated = Assert.Throws<InvalidDomainOperationException>(() => rental.SimulateReturn(March(1)));
+        var processed = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(1)));
+
+        Assert.Equal("Return date cannot be before the rental start date", simulated.Message);
+        Assert.Equal("Return date cannot be before the rental start date", processed.Message);
+        Assert.Equal(RentalStatus.Active, rental.Status);
+        Assert.Null(rental.ReturnDate);
+        Assert.Null(rental.FinalAmount);
+    }
+
+    [Fact]
+    public void A_processed_return_is_recorded_with_its_end_date()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        rental.ProcessReturn(March(11));
+
+        Assert.Equal(RentalStatus.Completed, rental.Status);
+        Assert.Equal(March(11), rental.ReturnDate);
+        Assert.Equal(March(11), rental.Period.EndDate);
+        Assert.Equal(0m, rental.PenaltyAmount);
+        Assert.Equal(100m, rental.AdditionalAmount);
+        Assert.Equal(310m, rental.FinalAmount);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(23, 30)]
+    public void A_rental_starts_on_the_day_after_it_is_created(int hour, int minute)
+    {
+        var createdOn = new DateTime(2026, 3, 1, hour, minute, 0);
+
+        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, createdOn: createdOn);
+
+        Assert.Equal(March(2), rental.Period.StartDate);
+        Assert.Equal(March(9), rental.Period.ExpectedEndDate);
+    }
+
+    [Fact]
+    public void The_dates_of_a_rental_carry_no_time_zone_even_when_the_clock_is_local()
+    {
+        var createdOn = new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Local);
+
+        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, createdOn: createdOn);
+
+        Assert.Equal(DateTimeKind.Unspecified, rental.Period.StartDate.Kind);
+        Assert.Equal(DateTimeKind.Unspecified, rental.Period.ExpectedEndDate.Kind);
+        Assert.Equal(March(2), rental.Period.StartDate);
+    }
+}

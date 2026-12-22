@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.2, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Purpose and reading
 
@@ -34,14 +34,14 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-15 | List the motorcycles that have no active rental | UC-08 | BR-14 | Planned | #19, #36 |
 | FR-16 | List the plans with their daily rates | UC-08 | BR-15 | Planned | #19, #36 |
 | FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:51` |
-| FR-18 | Start every rental on the day after it is created | UC-09 | BR-16 | Planned | #5 |
-| FR-19 | Record in the rental the daily rate of the plan, the expected end and the total | UC-09 | BR-15, BR-17 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:44` |
+| FR-18 | Start every rental on the day after it is created | UC-09 | BR-16 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43` (#5) |
+| FR-19 | Record in the rental the daily rate of the plan, the expected end and the total | UC-09 | BR-15, BR-17 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48` |
 | FR-20 | Refuse a rental to a driver who has not sent the licence photo | UC-09 | BR-18 | Planned | #57 |
 | FR-21 | When requests arrive at the same moment, create at most one active rental per motorcycle and per driver | UC-09 | BR-13, BR-14 | Planned | #64 |
 | FR-22 | Answer a repeated request that carries the same idempotency key with the response of the first one, with no second effect | UC-09, UC-11 | BR-13, BR-21 | Planned | #73 |
 | FR-23 | Simulate a return on a given date, showing days used, penalty or extra charge and final amount, without changing the rental | UC-10 | BR-19, BR-20 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:60` |
-| FR-24 | Return a motorcycle: calculate the final amount, close the rental and record the end date | UC-11 | BR-19, BR-20, BR-21 | Partial | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:75`; the end date is not recorded. #5 |
-| FR-25 | Refuse a simulation or a return dated before the start of the rental | UC-10, UC-11 | BR-19 | Planned | #5 |
+| FR-24 | Return a motorcycle: calculate the final amount, close the rental and record the end date | UC-11 | BR-19, BR-20, BR-21 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:75`; the end date is recorded since #5 |
+| FR-25 | Refuse a simulation or a return dated before the start of the rental | UC-10, UC-11 | BR-19 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` (#5) |
 | FR-26 | When two returns of one rental arrive at the same moment, accept one | UC-11 | BR-21 | Planned | #64 |
 | FR-27 | Show a rental, and the rentals of a driver | UC-11 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:21` |
 | FR-28 | Receive the confirmation of a payment from the payment provider, accept it only with a valid signature and record it once | UC-12 | – | Planned | #66, #67, #68 |
@@ -105,6 +105,6 @@ Counts by identifier: FR 34, NFR 16, DR 5
 |---|---|---|
 | Business use cases | Functional requirements | 15 of 15 use cases have at least one requirement |
 | Functional requirements | Use cases | 34 of 34 trace to a use case |
-| Functional requirements | State | 11 met, 6 partial, 17 planned |
+| Functional requirements | State | 14 met, 5 partial, 15 planned |
 | Business rules | Requirements | 22 of 22 rules are cited by a functional or a data requirement |
 | Issues of the backlog | Requirements | 60 of 76 issues trace to a requirement; 16 are listed above with the reason |

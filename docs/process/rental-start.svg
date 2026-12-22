@@ -40,19 +40,18 @@
 <rect x="1010" y="44" width="330" height="62" fill="#fff7ed"/>
 <path d="M1022,44 L1010,44 L1010,106 L1022,106" fill="none" stroke="#b45309" stroke-width="1.5"/>
 <text x="1020" y="68" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: the rental is created without checking</text><text x="1020" y="82" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">that the licence photo was sent (issue #57).</text>
-<path d="M290,284 L290,251" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
-<rect x="80" y="284" width="280" height="62" fill="#fff7ed"/>
-<path d="M92,284 L80,284 L80,346 L92,346" fill="none" stroke="#b45309" stroke-width="1.5"/>
-<text x="90" y="301" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: any future start date is</text><text x="90" y="315" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">accepted; the rule is the first day after</text><text x="90" y="329" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">creation (issue #5).</text>
+<path d="M290,284 L290,251" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+<path d="M92,284 L80,284 L80,346 L92,346" fill="none" stroke="#5f6672" stroke-width="1.5"/>
+<text x="90" y="301" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">The rental starts on the day after it is</text><text x="90" y="315" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">created; the client does not choose the</text><text x="90" y="329" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">date.</text>
 <path d="M1190,284 L1190,251" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
 <path d="M1142,284 L1130,284 L1130,346 L1142,346" fill="none" stroke="#5f6672" stroke-width="1.5"/>
 <text x="1140" y="308" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Daily rates: 7 days R$30, 15 days R$28, 30</text><text x="1140" y="322" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">days R$22, 45 days R$20, 50 days R$18.</text>
 <circle cx="140" cy="75" r="18" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
 <text x="140" y="103" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Driver wants a</text><text x="140" y="117" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">motorcycle</text>
 <rect x="235" y="43" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
-<text x="290" y="61" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Choose</text><text x="290" y="75" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">motorcycle, plan</text><text x="290" y="89" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">and start date</text>
+<text x="290" y="68" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Choose motorcycle</text><text x="290" y="82" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">and plan</text>
 <rect x="235" y="173" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
-<text x="290" y="198" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Validate plan and</text><text x="290" y="212" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">start date</text>
+<text x="290" y="205" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Validate plan</text>
 <path d="M440,180 L465,205 L440,230 L415,205 z" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
 <path d="M432,197 L448,213 M448,197 L432,213" stroke="#22242a" stroke-width="2.5"/>
 <text x="440" y="174" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Data valid?</text>

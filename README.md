@@ -7,7 +7,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ## Estado atual
 
 - Roda em uma máquina, com as dependências no Docker Compose. Não está publicada.
-- Não tem autenticação, testes automatizados, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Tem testes unitários das regras de locação e devolução (`MotorcycleRental/tests/MotorcycleRental.UnitTests`). Não tem autenticação, testes de integração, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -78,15 +78,14 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 **Locações** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs`
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
-- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional.
+- A locação começa no dia seguinte ao da criação; o cliente não escolhe a data.
+- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada.
 
 ### O que diverge do enunciado
 
 A lista completa, com a issue que corrige cada item, é a tabela de divergências de [docs/process.md](docs/process.md). As que mais pesam:
 
-- A data de início da locação é a que o cliente envia; o enunciado pede o dia seguinte à criação.
 - O entregador aluga sem ter enviado a foto da CNH.
-- Uma devolução com data anterior ao início é aceita.
 - Requisições simultâneas podem criar duas locações para a mesma moto.
 
 ## Evento de moto cadastrada
@@ -158,8 +157,7 @@ POST /api/rentals
 {
   "driverId": "00000000-0000-0000-0000-000000000000",
   "motorcycleId": "00000000-0000-0000-0000-000000000000",
-  "plan": "Days7",
-  "startDate": "2027-01-15"
+  "plan": "Days7"
 }
 ```
 
@@ -176,6 +174,7 @@ Quatro tabelas: `Motorcycles`, `Drivers`, `Rentals` e `MotorcycleEvents`. Índic
 ```bash
 # Na raiz do repositório
 dotnet build MotorcycleRental/MotorcycleRental.sln
+dotnet test MotorcycleRental/MotorcycleRental.sln
 
 # Em MotorcycleRental/
 docker compose up -d

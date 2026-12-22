@@ -53,7 +53,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-19 | With scale to zero, the consumer does not wake on a message or a live connection is dropped | Delivery | 2 | 2 | 4 Medium | FR-29, NFR-08 | #22, #23, #66 | – |
 | RK-20 | A free allowance of the cloud ends and the public link stops answering | Delivery | 2 | 2 | 4 Medium | NFR-01, NFR-15 | #12 records the limits; #13 the alert | – |
 | RK-21 | A dependency has a known vulnerability | Security | 2 | 2 | 4 Medium | NFR-06 | #10 | – |
-| RK-22 | A conclusion reached by reading the code is wrong when the code runs | Process | 2 | 2 | 4 Medium | NFR-05 | #11 and #15 observe the start; #64 reproduces the races before fixing | – |
+| RK-22 | A conclusion reached by reading the code is wrong when the code runs | Process | 2 | 2 | 4 Medium | NFR-05 | #11 and #15 observe the start; #64 reproduces the races before fixing. Happened once, in #5 (2026-12-22): unit tests were green and the answer of the API had changed (a date with a time zone); caught by the characterization run before the merge | – |
 | RK-23 | A check of the artifacts passes on the first pages and gives a wrong answer on a later one | Process | 2 | 2 | 4 Medium | NFR-12 | Tests of the checker; each check is seen failing once (found in #79) | – |
 | RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
 | RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21 | 8 |
@@ -90,6 +90,7 @@ Every divergence is a risk here, or is explained.
 - At the end of each GitHub milestone the risks are rated again: a mitigation that was delivered and tested lowers the probability, and the change is recorded with the date.
 - A defect found is compared with this register in the same pull request: either a risk foreseen happened (its row gains the reference), or nobody foresaw it and a row is added. The share of defects that nobody foresaw is the honest measure of this analysis; no such figure exists yet.
 - First entry of that kind: the defect of the artifact checker found in #79 was not foreseen. It is RK-23, added here.
+- 2026-12-22, #5: a date of a new rental was returned with a time zone offset. Foreseen as RK-22; the row carries the reference.
 
 ## 7. Traceability
 

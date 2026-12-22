@@ -34,20 +34,20 @@ Each rule points to the place where the code applies it, or says that it does no
 
 | # | Rule | Process | Where the code applies it |
 |---|---|---|---|
-| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
+| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
 | BR-02 | A plate has the format ABC1234 or ABC1D23 | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:18` |
 | BR-03 | The year of a motorcycle is between 1900 and next year | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:65` |
-| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`. Divergences 1 and 8 |
+| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`. Divergences 1 and 8 |
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
 | BR-06 | A motorcycle that was ever rented cannot be removed | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38` |
-| BR-07 | A driver is 18 or older | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:26` |
+| BR-07 | A driver is 18 or older | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:31` |
 | BR-08 | A company number has 14 digits, is valid and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35` |
 | BR-09 | A licence number has 11 digits and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52` |
-| BR-10 | A licence category is A, B or AB | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:33` |
+| BR-10 | A licence category is A, B or AB | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:38` |
 | BR-11 | The licence photo is a PNG or BMP file | P2 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62`. Divergence 9 |
-| BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:50` |
-| BR-13 | A driver has at most one active rental | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:59`. Divergence 10 |
-| BR-14 | A motorcycle with an active rental cannot be rented | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:72`. Divergence 10 |
+| BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51` |
+| BR-13 | A driver has at most one active rental | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:64`. Divergence 10 |
+| BR-14 | A motorcycle with an active rental cannot be rented | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:77`. Divergence 10 |
 | BR-15 | The plans are 7, 15, 30, 45 and 50 days, each with its daily rate | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:121` |
 | BR-16 | A rental starts on the day after it is created | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43` |
 | BR-17 | The expected end is the start plus the days of the plan, and the total is the daily rate times those days | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:45`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48` |

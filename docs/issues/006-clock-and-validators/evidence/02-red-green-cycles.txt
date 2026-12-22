@@ -1,0 +1,44 @@
+== Cycle 1: today is the day in the time zone of the clock
+-- red
+MotorcycleRental.UnitTests\Application\ClockTests.cs(1): error CS0234: O nome de tipo ou namespace "Common" não existe no namespace "MotorcycleRental.Application" (você está sem uma referência de assembly?)
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    53, Ignorado:     0, Total:    53, Duração: 86 ms
+
+== Cycle 2: the application registers the system clock
+-- red
+  The_application_registers_the_system_clock [FAIL]
+Com falha! – Com falha:     1, Aprovado:    55, Ignorado:     0, Total:    56, Duração: 202 ms
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    56, Ignorado:     0, Total:    56, Duração: 158 ms
+
+== Cycle 3: the age of a driver is checked against the clock
+-- red
+MotorcycleRental.UnitTests\Application\CreateDriverRequestValidatorTests.cs(17): error CS1729: "CreateDriverRequestValidator" não contém um construtor que aceita 1 argumentos
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    59, Ignorado:     0, Total:    59, Duração: 195 ms
+
+== Cycle 4: the year of a motorcycle is checked against the clock
+-- red
+MotorcycleRental.UnitTests\Application\CreateMotorcycleRequestValidatorTests.cs(11): error CS1729: "CreateMotorcycleRequestValidator" não contém um construtor que aceita 1 argumentos
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    64, Ignorado:     0, Total:    64, Duração: 110 ms
+
+== Cycle 5: the driver receives the day, and the driver service takes it from the clock
+-- red
+MotorcycleRental.UnitTests\Application\ServicesUseTheClockTests.cs(25): error CS1729: "DriverService" não contém um construtor que aceita 5 argumentos
+MotorcycleRental.UnitTests\Domain\DriverTests.cs(12): error CS1739: A melhor sobrecarga de "Driver" não tem um parâmetro chamado "today"
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    70, Ignorado:     0, Total:    70, Duração: 226 ms
+
+== Cycle 6: the motorcycle receives the day, and the motorcycle service takes it from the clock
+-- red
+MotorcycleRental.UnitTests\Application\ServicesUseTheClockTests.cs(40): error CS1729: "MotorcycleService" não contém um construtor que aceita 6 argumentos
+MotorcycleRental.UnitTests\Domain\MotorcycleTests.cs(8): error CS1739: A melhor sobrecarga de "Motorcycle" não tem um parâmetro chamado "today"
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    75, Ignorado:     0, Total:    75, Duração: 113 ms
+
+== Cycle 7: the rental service takes the day of creation from the clock
+-- red
+MotorcycleRental.UnitTests\Application\ServicesUseTheClockTests.cs(59): error CS1729: "RentalService" não contém um construtor que aceita 4 argumentos
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    76, Ignorado:     0, Total:    76, Duração: 122 ms

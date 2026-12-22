@@ -1,0 +1,12 @@
+Open alerts of the code analysis, read with the GitHub API (2026-12-22)
+
+Before, on main:
+  5 cs/log-forging RequestLoggingMiddleware.cs:46
+  4 cs/log-forging RequestLoggingMiddleware.cs:45
+  3 cs/log-forging RequestLoggingMiddleware.cs:30
+  2 cs/log-forging RequestLoggingMiddleware.cs:29
+  1 cs/log-forging DriverService.cs:130
+
+On the pull request (#141), after the analysis ran on it:
+$ gh api "repos/<repository>/code-scanning/alerts?state=open&ref=refs/pull/141/merge" -q length
+0

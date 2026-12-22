@@ -1,0 +1,8 @@
+$ echo "generated or build files tracked:"; git ls-files | grep -c -E "(AssemblyInfo|AssemblyAttributes|GlobalUsings\.g)\.cs$|/(bin|obj)/|\.(dll|pdb|exe)$"; echo "Compile Remove entries left:"; git grep -c "Compile Remove" -- "*.csproj" || echo 0; echo "references to the removed package or classes in code:"; git grep -c -i -E "polly|ServiceExtensions|Api\.Extensions" -- "*.cs" "*.csproj" || echo 0
+generated or build files tracked:
+0
+Compile Remove entries left:
+0
+references to the removed package or classes in code:
+0
+[exit 0]

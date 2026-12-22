@@ -6,14 +6,4 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-  <ItemGroup>
-
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Remove=".NETCoreApp,Version=v9.0.AssemblyAttributes.cs" />
-    <Compile Remove="MotorcycleRental.Domain.AssemblyInfo.cs" />
-    <Compile Remove="MotorcycleRental.Domain.GlobalUsings.g.cs" />
-  </ItemGroup>
-
 </Project>

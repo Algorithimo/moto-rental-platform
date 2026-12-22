@@ -16,7 +16,7 @@ This file is the onboarding document of the project and is read in full at the s
 
 A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its actors, business rules and known divergences, is in [docs/process.md](docs/process.md). The requirements are numbered in [docs/requirements-specification.md](docs/requirements-specification.md), the risks in [docs/risk-analysis.md](docs/risk-analysis.md), and the kinds of test and the quality gate in [docs/test-plan.md](docs/test-plan.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
 
-State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 9 solution in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; there is no authentication, no automated test, no CI and no container image for the API, and the README still claims more than the code does (#3).
+State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 9 solution in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; there is no authentication, no automated test, no CI and no container image for the API. The README states only what the code does, each claim with its file (#3).
 
 ## Commands
 
@@ -27,7 +27,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
-| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 97 references, process model 28, 0 broken |
+| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 91 references, process model 28, 0 broken |
 | Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-22: BR 22, UC 15, FR 34, NFR 15, DR 5, RK 27, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
@@ -43,6 +43,7 @@ Run from the repository root. Each command here was run and worked on the date s
 
 | Hurdle | Solution |
 |---|---|
+| Adding or removing a line in a source file moves every `path:line` reference to it in `docs/` (removing one `using` from `Program.cs` moved six). | After changing a file that the pages cite, run the reference checker for each page and read the printed lines. |
 | A finding about an issue written from its title was wrong (#80 said #64 did not cover a case that its acceptance criteria name). | Before saying what an issue does or does not cover, read its body with `gh issue view`. |
 | `docs/roadmap.html` does not discover issues: the list is embedded in the file and only open/closed status is read from GitHub. | When an issue is created, add it to `ISSUES` in `roadmap.html` at its place in the order of work, and update the phase row in `roadmap.md`. |
 | GitHub shows `.html` as source and does not render `.bpmn`. | Markdown pages embed the generated `.svg`; the HTML roadmap is opened locally. |

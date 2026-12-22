@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.0, 2026-12-22. Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds the response-time target). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Objective and what is out
 
@@ -35,7 +35,7 @@ Beside the pyramid:
 | Kind | What is done | What is not done, and why |
 |---|---|---|
 | Security | Scanning of dependencies, code and secrets on every push (#10); tests of roles and of data bound to the person (#28, #29); signature and age of a payment confirmation (#68); file content and name (#24) | No penetration test: outside the size of this project |
-| Performance | The smoke test has a time limit, so a start or an answer that hangs fails | No load test and no response-time target: no requirement states one, and a number without a target would be an invented result |
+| Performance | The smoke test has a time limit, so a start or an answer that hangs fails. Target of NFR-16: 100 ms of server time at the 95th percentile, instance running; measured by a performance check that has no issue yet | No load test for a volume of users: no requirement states a volume. No time is claimed before it is measured |
 | Compatibility | The end-to-end test runs in one browser engine | Other browsers and screen sizes are a declared gap, revisited with the UI test cases (#88) |
 | Usability | The prototype is approved running by the owner before the screens are coded (#87); a visitor walks the demo alone (#49) | No test with outside users |
 
@@ -61,6 +61,7 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | RK-14 | 6 | A confirmation with a wrong signature or too old is refused; the same confirmation twice is recorded once | API (integration through HTTP) | #68 |
 | RK-15 | 6 | Every claim of the README maps to a file or a link that answers | Verification list of the issue | #3, #50 |
 | RK-16 | 6 | Not a test: followed by the order of work and reviewed at each gate | Review at the gate | – |
+| RK-27 | 6 | The server time of each endpoint of the happy path, 95th percentile, is within 100 ms with the instance running; the first request after a scale to zero is measured and reported apart | Performance check in the pipeline and against the published environment | Issue proposed to the owner |
 
 Medium and low risks are tested by the acceptance criteria of their issues; their cases are written with the functional test cases (#86).
 
@@ -120,14 +121,14 @@ At the end of each GitHub milestone, one table in [milestones.md](milestones.md)
 For the owner at the LCO gate; nothing was created or changed.
 
 1. There is no separate level of contract test: the shape of the API is checked only by the API tests of each endpoint. Proposal: keep it so until the Angular screens exist; decide with the architecture overview (#84) whether the generated API description becomes a checked file.
-2. No response-time target exists, so performance is not tested beyond a time limit on the smoke test. Proposal: keep; a target would have to come from a requirement.
+2. Answered at the LCO gate: the owner set a target of 100 ms (NFR-16, RK-27). It needs a performance check, which no issue of the backlog has; an issue is proposed to the owner.
 3. The end-to-end test covers one browser engine. Proposal: decide with the UI test cases (#88).
 
 ## 12. Traceability
 
 | From | To | Result |
 |---|---|---|
-| High risks | Planned tests | 16 of 16 have a row in section 4; 15 are tests and 1 (RK-16) is a review at the gate |
+| High risks | Planned tests | 17 of 17 have a row in section 4; 16 are tests and 1 (RK-16) is a review at the gate |
 | Levels of the pyramid | Issues | 4 of 4 name the issue that introduces them |
 | Non-functional kinds | What is done | 4 of 4 say what is done and what is not |
 | Quality gate | A command or a check | 3 moments, each with its check |

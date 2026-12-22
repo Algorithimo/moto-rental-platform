@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 1.0, 2026-12-22. Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Purpose and reading
 
@@ -11,7 +11,7 @@ This page is the one numbered list of what the product must do. A test, a risk a
 - **DR-** data requirement: what must be kept.
 - **State** compares the requirement with the code on 2026-12-22, from [diagnosis.md](diagnosis.md): *Met* (with the place in the code), *Partial* (what exists and the issue that completes it) or *Planned* (the issues that deliver it).
 
-The product scenario is fiction; no requirement here carries a volume, a response time or a number of users, because none was measured or asked for.
+The product scenario is fiction; no requirement here carries a volume or a number of users, because none was measured or asked for. The one response-time target (NFR-16) was given by the owner; it is a target, and no measured time exists yet.
 
 ## 2. Functional requirements
 
@@ -71,6 +71,7 @@ The product scenario is fiction; no requirement here carries a volume, a respons
 | NFR-13 | Decisions of architecture are recorded with the options that were discarded | Working rules | #2, #12, #26, #44, #66 |
 | NFR-14 | The environment can be recreated from code (optional) | Optional phase | #45, #46, #47, #48 |
 | NFR-15 | A visitor can walk the demo alone, with demo users and a way to reset the data | The goal | #49 |
+| NFR-16 | The API answers within 100 ms. Read as: time spent by the server on a request, 95th percentile, for every endpoint of the happy path, with the instance already running (the first request after a scale to zero is outside the target and is reported apart) | Target given by the owner at the LCO gate; the reading is decision D20, to confirm | No issue yet: proposed to the owner |
 
 ## 4. Data requirements
 
@@ -92,13 +93,13 @@ Shown to the owner at the LCO gate; nothing was created or changed because of th
 
 **Proposals that would change an issue** (a change of scope is decided by the owner):
 
-1. FR-02 asks that two registrations of the same plate at the same moment be refused cleanly. #64 covers the same pattern for rentals and returns and does not name this case. Proposal: add it to the scope of #64.
+1. FR-02 asks that two registrations of the same plate at the same moment be refused cleanly. Version 1.0 of this page said #64 did not name this case. That was wrong: the acceptance criteria of #64 already ask for "already registered" on a duplicate plate, company number or licence sent concurrently. The finding was written from the title of the issue without opening it; nothing has to change in #64.
 2. The identifier of a motorcycle is not unique, while the identifier of a driver is (found in #77). No rule, use case or step of the goal asks for it. Proposal: no requirement; recorded as decision D12.
 3. Plans of 30, 45 and 50 days have no penalty for early return in the code, and the original statement defines penalties only for 7 and 15 days. FR-24 follows the code. Proposal: #5 writes the test that fixes this as the rule.
 
 ## 6. Traceability
 
-Counts by identifier: FR 34, NFR 15, DR 5
+Counts by identifier: FR 34, NFR 16, DR 5
 
 | From | To | Result |
 |---|---|---|

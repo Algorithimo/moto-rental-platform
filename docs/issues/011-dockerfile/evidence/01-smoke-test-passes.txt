@@ -1,0 +1,11 @@
+$ bash MotorcycleRental/smoke-test.sh   (2026-12-22, local; the lines of the image build are left out)
+ Container motorcycle_rental_db  Healthy
+ Container motorcycle_rental_rabbitmq  Healthy
+ Container motorcycle_rental_api  Healthy
+ Container motorcycle_rental_db  Healthy
+ Container motorcycle_rental_rabbitmq  Healthy
+ok: GET /health answered 200
+ok: the API runs as user 1654, not root
+ok: a motorcycle was registered (database and broker reached)
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED

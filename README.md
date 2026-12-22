@@ -8,7 +8,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 
 ## Estado atual
 
-- Roda em uma máquina, com as dependências no Docker Compose. Não está publicada.
+- Roda em uma máquina com um comando: o Docker Compose constrói a imagem da API e a inicia com o banco e o broker. Não está publicada.
 - Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando por um RabbitMQ em contêiner (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
@@ -22,7 +22,8 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, só no ambiente Development | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
-| Docker Compose | PostgreSQL, pgAdmin e RabbitMQ locais (a API não está no Compose) | `MotorcycleRental/docker-compose.yml` |
+| Docker | Imagem da API em dois estágios, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
+| Docker Compose | A API, o PostgreSQL, o pgAdmin e o RabbitMQ locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
 ## Estrutura
 
@@ -34,12 +35,34 @@ MotorcycleRental/
 │   ├── MotorcycleRental.Infrastructure/  banco, repositórios, mensageria, arquivos
 │   └── MotorcycleRental.Api/             controllers, middleware, inicialização
 ├── docs/                                 enunciado de origem, guia de cenários, diagrama do banco
-└── docker-compose.yml
+├── Dockerfile
+├── docker-compose.yml
+└── smoke-test.sh
 ```
 
 `Api` e `Infrastructure` dependem de `Application` e `Domain`; `Domain` não depende de nenhum outro projeto.
 
 ## Como rodar localmente
+
+### Tudo em contêineres, com um comando
+
+Pré-requisito: Docker com Compose.
+
+```bash
+git clone https://github.com/Algorithimo/moto-rental-platform.git
+cd moto-rental-platform/MotorcycleRental
+docker compose up -d --build --wait
+```
+
+- API: http://localhost:8080/health e http://localhost:8080/swagger
+- Painel do RabbitMQ: http://localhost:15672
+- pgAdmin: http://localhost:5050
+
+A API do Compose roda no ambiente Development: é nele que o esquema do banco é criado na partida e que o Swagger fica ligado. Para parar e apagar os dados: `docker compose down --volumes`.
+
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) constrói a imagem, sobe a API com banco e broker em um projeto do Compose separado, consulta `/health`, confere que o processo não roda como root, cadastra uma moto e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
+
+### API pelo SDK, dependências no Compose
 
 Pré-requisitos: SDK do .NET 10 (o `global.json` da raiz aceita qualquer 10.0.x), Docker com Compose e a ferramenta `dotnet-ef` (a versão 9 funciona, com um aviso de que é mais antiga que o runtime).
 
@@ -47,8 +70,8 @@ Pré-requisitos: SDK do .NET 10 (o `global.json` da raiz aceita qualquer 10.0.x)
 git clone https://github.com/Algorithimo/moto-rental-platform.git
 cd moto-rental-platform/MotorcycleRental
 
-# PostgreSQL, pgAdmin e RabbitMQ
-docker compose up -d
+# PostgreSQL, pgAdmin e RabbitMQ (sem o contêiner da API)
+docker compose up -d postgres pgadmin rabbitmq
 
 # Migrations e API
 cd src/MotorcycleRental.Api
@@ -88,7 +111,6 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 A lista completa, com a issue que corrige cada item, é a tabela de divergências de [docs/process.md](docs/process.md). As que mais pesam:
 
 - O entregador aluga sem ter enviado a foto da CNH.
-- Requisições simultâneas podem criar duas locações para a mesma moto.
 
 ## Evento de moto cadastrada
 
@@ -180,6 +202,9 @@ dotnet test MotorcycleRental/MotorcycleRental.sln                      # precisa
 dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # unitários e de arquitetura, sem Docker
 
 # Em MotorcycleRental/
-docker compose up -d
+docker compose up -d --build --wait    # a API e as dependências
 docker compose down
+
+# Na raiz: teste de fumaça da imagem
+bash MotorcycleRental/smoke-test.sh
 ```

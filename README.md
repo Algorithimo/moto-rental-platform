@@ -1,193 +1,152 @@
-# Motorcycle Rental API - Desafio Backend Mottu
+# Motorcycle Rental API
 
-> Plan, method and decisions of this project: [roadmap](docs/roadmap.md), [scope of the method](docs/scope.md), [architecture decision records](docs/adr/README.md). This README is rewritten by issue #3; until then, read [docs/diagnosis.md](docs/diagnosis.md) for what the code really does.
+> Plano, método e decisões do projeto: [roadmap](docs/roadmap.md), [escopo do método](docs/scope.md), [registros de decisão de arquitetura](docs/adr/README.md). O que o código faz hoje, passo a passo e com arquivo e linha, está em [docs/diagnosis.md](docs/diagnosis.md).
 
-API para gerenciamento de aluguel de motos e entregadores, desenvolvida em .NET 9 com Clean Architecture + DDD + Event-Driven Architecture.
+API para gerenciar aluguel de motos e entregadores, em .NET 9 com PostgreSQL e RabbitMQ. Nasceu como solução de um desafio de back-end ([enunciado de origem](MotorcycleRental/docs/README.md)) e está sendo evoluída para um produto publicado.
 
-## 🚀 Tecnologias
+## Estado atual
 
-- **.NET 9.0** - Framework principal
-- **PostgreSQL** - Banco de dados principal  
-- **Entity Framework Core 9** - ORM
-- **RabbitMQ** - Sistema de mensageria para eventos
-- **FluentValidation** - Validação de dados
-- **Serilog** - Sistema de logs estruturados
-- **Polly** - Retry Policy para resiliência
-- **Swagger/OpenAPI** - Documentação da API
-- **Docker & Docker Compose** - Containerização
+- Roda em uma máquina, com as dependências no Docker Compose. Não está publicada.
+- Não tem autenticação, testes automatizados, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- O .NET 9 saiu de suporte; a atualização para o .NET 10 é a issue #4.
+- Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Os passos de execução abaixo foram conferidos por leitura do código e do Compose, e não executados nesta revisão; a execução passa a ser verificada com a imagem da API (#11).
 
-## 🏗️ Arquitetura
+## Tecnologias
 
-O projeto segue os princípios de **Clean Architecture**, **Domain-Driven Design (DDD)** e **Event-Driven Architecture**:
+| Tecnologia | Para quê | Onde |
+|---|---|---|
+| .NET 9, ASP.NET Core | API | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj` |
+| PostgreSQL com Entity Framework Core 9 | Persistência | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs` |
+| RabbitMQ | Evento de moto cadastrada | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs` |
+| FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
+| Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
+| Swagger (Swashbuckle) | Página de documentação da API, só no ambiente Development | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
+| Docker Compose | PostgreSQL, pgAdmin e RabbitMQ locais (a API não está no Compose) | `MotorcycleRental/docker-compose.yml` |
+
+## Estrutura
 
 ```
 MotorcycleRental/
 ├── src/
-│   ├── MotorcycleRental.Domain/        # Camada de domínio (entidades, VOs, interfaces)
-│   ├── MotorcycleRental.Application/   # Camada de aplicação (services, DTOs, validators)
-│   ├── MotorcycleRental.Infrastructure/# Camada de infraestrutura (DB, repositories, messaging)
-│   └── MotorcycleRental.Api/           # Camada de apresentação (controllers, middleware)
-├── docker-compose.yml                  # Infraestrutura completa (PostgreSQL + RabbitMQ + pgAdmin)
-└── README.md
+│   ├── MotorcycleRental.Domain/          entidades, objetos de valor, regras de preço, interfaces
+│   ├── MotorcycleRental.Application/     serviços, DTOs, validadores
+│   ├── MotorcycleRental.Infrastructure/  banco, repositórios, mensageria, arquivos
+│   └── MotorcycleRental.Api/             controllers, middleware, inicialização
+├── docs/                                 enunciado de origem, guia de cenários, diagrama do banco
+└── docker-compose.yml
 ```
 
-### 📐 Camadas da Arquitetura
+`Api` e `Infrastructure` dependem de `Application` e `Domain`; `Domain` não depende de nenhum outro projeto.
 
-- **Domain**: Entidades, Value Objects, Interfaces, Eventos de domínio
-- **Application**: Services, DTOs, Validators, Casos de uso
-- **Infrastructure**: Repositórios, Mensageria, Storage, Configurações
-- **API**: Controllers, Middleware, Configuração da aplicação
+## Como rodar localmente
 
-## 📋 Pré-requisitos
+Pré-requisitos: SDK do .NET 9, Docker com Compose e a ferramenta `dotnet-ef`.
 
-- .NET 9.0 SDK
-- Docker e Docker Compose
-- Visual Studio 2022 ou VS Code
-
-## 🔧 Configuração e Instalação
-
-### 1. Clone o repositório
 ```bash
-git clone https://github.com/Algorithimo/Desafio-BackEndMottu.git
-cd MotorcycleRental
-```
+git clone https://github.com/Algorithimo/moto-rental-platform.git
+cd moto-rental-platform/MotorcycleRental
 
-### 2. Subir a infraestrutura completa
-```bash
-# Inicia PostgreSQL, RabbitMQ e pgAdmin
-docker-compose up -d
+# PostgreSQL, pgAdmin e RabbitMQ
+docker compose up -d
 
-# Verificar se todos os serviços estão rodando
-docker-compose ps
-```
-
-### 3. Aplicar migrations do banco
-```bash
+# Migrations e API
 cd src/MotorcycleRental.Api
-
-# Aplicar migrations
 dotnet ef database update --project ../MotorcycleRental.Infrastructure --startup-project .
-
-cd ../..
-```
-
-### 4. Executar a aplicação
-```bash
-cd src/MotorcycleRental.Api
 dotnet run
 ```
 
-### 5. Acessar os serviços
-- **API Swagger**: http://localhost:5067/swagger
-- **RabbitMQ Management**: http://localhost:15672 (admin/admin)
-- **pgAdmin**: http://localhost:5050 (admin@motorcyclerental.com/admin)
+- Swagger: http://localhost:5067/swagger (porta em `MotorcycleRental/src/MotorcycleRental.Api/Properties/launchSettings.json`)
+- Painel do RabbitMQ: http://localhost:15672
+- pgAdmin: http://localhost:5050
 
-## 🎯 Funcionalidades Implementadas
+Os usuários e senhas locais desses serviços estão em `MotorcycleRental/docker-compose.yml`; servem só para a máquina de desenvolvimento.
 
-### ✅ Casos de Uso do Desafio
+A API precisa alcançar o RabbitMQ para subir: o publicador conecta no construtor e o consumidor na inicialização. Suba o Compose antes.
 
-#### **📍 Admin - Gestão de Motos:**
-- [x] Cadastrar nova moto (identificador, ano, modelo, placa únicos)
-- [x] Consultar motos existentes com filtro por placa
-- [x] Modificar placa da moto
-- [x] Remover moto (apenas se sem locações)
-- [x] **Evento de moto cadastrada** publicado via RabbitMQ
-- [x] **Consumer para motos ano 2024** salva no banco
+## O que a API faz
 
-#### **👤 Entregador - Gestão de Cadastro:**
-- [x] Cadastro completo (identificador, nome, CNPJ, CNH únicos)
-- [x] Upload de foto da CNH (PNG/BMP apenas)
-- [x] Validação de tipos CNH (A, B, AB)
-- [x] Validação de idade mínima (18 anos)
+As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.md](docs/process.md). Resumo:
 
-#### **🏍️ Locação de Motos:**
-- [x] Criar locação com planos (7, 15, 30, 45, 50 dias)
-- [x] Preços diferenciados por plano (R$30,00 a R$18,00/dia)
-- [x] Apenas CNH tipo A ou AB podem alugar
-- [x] Data início obrigatoriamente dia seguinte
-- [x] Simular devolução com cálculo de multas/adicionais
-- [x] Processar devolução real
-- [x] **Multas**: 20% (7 dias) / 40% (15 dias) para devolução antecipada
-- [x] **Adicional**: R$50,00/dia para atraso
+**Motos (administrador)** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs`
+- Cadastra moto com identificador, ano, modelo e placa. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
+- Lista as motos, com filtro por placa; altera a placa; remove a moto que não tem locações.
+- O cadastro publica um evento no RabbitMQ. Um consumidor, no mesmo processo da API, grava na tabela `MotorcycleEvents` os eventos de motos do ano 2024, valor fixo no código.
 
-## 🚀 Arquitetura Avançada Implementada
+**Entregadores** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`
+- Cadastra com identificador, nome, CNPJ, data de nascimento, número e tipo da CNH (A, B ou AB). Identificador, CNPJ e número da CNH são únicos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`). Idade mínima de 18 anos.
+- Recebe a foto da CNH em PNG ou BMP. O arquivo vai para uma pasta temporária do disco local (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`); não há armazenamento durável.
 
-### **🔄 Event-Driven Architecture**
+**Locações** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs`
+- Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs`).
+- Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
+- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional.
+
+### O que diverge do enunciado
+
+A lista completa, com a issue que corrige cada item, é a tabela de divergências de [docs/process.md](docs/process.md). As que mais pesam:
+
+- A data de início da locação é a que o cliente envia; o enunciado pede o dia seguinte à criação.
+- O entregador aluga sem ter enviado a foto da CNH.
+- Uma devolução com data anterior ao início é aceita.
+- Requisições simultâneas podem criar duas locações para a mesma moto.
+
+## Evento de moto cadastrada
+
 ```mermaid
 graph LR
-    A[Criar Moto] --> B[Publicar Evento]
+    A[Cadastro da moto] --> B[Publica o evento]
     B --> C[RabbitMQ]
-    C --> D[Consumer]
-    D --> E[Salvar no DB se 2024]
+    C --> D[Consumidor]
+    D --> E[Grava em MotorcycleEvents se o ano for 2024]
 ```
 
-**Fluxo de Eventos:**
-1. Admin cria moto → Publica `MotorcycleCreatedEvent`
-2. RabbitMQ recebe evento no exchange `motorcycle.events`
-3. Consumer filtra apenas motos ano 2024
-4. Salva evento na tabela `MotorcycleEvents` para auditoria
+Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.created` (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQOptions.cs`). O evento é publicado depois de a moto ser gravada, sem garantia de entrega: se a publicação falhar, a moto fica cadastrada sem evento.
 
-### **🔄 Retry Policy (Resiliência)**
-- **3 tentativas automáticas** em falhas temporárias
-- **Delay incremental**: 1s entre tentativas
-- **Operações protegidas**: Banco de dados, Mensageria
-- **Logs detalhados** de cada tentativa
+## Novas tentativas
 
-### **🛡️ Validações Robustas**
-- **FluentValidation** para todas as entradas
-- **Value Objects** para CNPJ, CNH, Placa
-- **Business Rules** no domínio
-- **Middleware** de tratamento de erros globalizado
+`MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` é um laço escrito à mão: até 3 tentativas, com 1 segundo de espera entre elas, para qualquer exceção. É usado nas operações de moto (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`), e não nas de entregador e de locação. Nenhuma biblioteca de resiliência é usada.
 
-## 📚 Documentação da API
+## Endpoints
 
-### Endpoints Principais
-
-#### **🔧 Admin - Motos**
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
+| Método | Endpoint | O que faz |
+|---|---|---|
 | GET | `/api/admin/motorcycles` | Lista motos (filtro opcional por placa) |
-| GET | `/api/admin/motorcycles/{id}` | Busca moto por ID |
-| POST | `/api/admin/motorcycles` | Cadastra nova moto |
-| PUT | `/api/admin/motorcycles/{id}/plate` | Atualiza placa |
+| GET | `/api/admin/motorcycles/{id}` | Busca moto |
+| POST | `/api/admin/motorcycles` | Cadastra moto |
+| PUT | `/api/admin/motorcycles/{id}/plate` | Altera a placa |
 | DELETE | `/api/admin/motorcycles/{id}` | Remove moto |
-
-#### **👤 Entregadores**
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| GET | `/api/drivers/{id}` | Busca entregador por ID |
-| GET | `/api/drivers/by-identifier/{identifier}` | Busca por identificador |
+| GET | `/api/drivers/{id}` | Busca entregador |
+| GET | `/api/drivers/by-identifier/{identifier}` | Busca entregador pelo identificador |
 | POST | `/api/drivers` | Cadastra entregador |
-| POST | `/api/drivers/{id}/cnh-image` | Upload foto CNH |
+| POST | `/api/drivers/{id}/cnh-image` | Envia a foto da CNH |
+| GET | `/api/rentals/{id}` | Busca locação |
+| GET | `/api/rentals/driver/{driverId}` | Locações de um entregador |
+| POST | `/api/rentals` | Cria locação |
+| POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
+| POST | `/api/rentals/{id}/return` | Processa a devolução |
+| GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 
-#### **🏍️ Locações**
-| Método | Endpoint | Descrição |
-|--------|----------|-----------|
-| GET | `/api/rentals/{id}` | Busca locação por ID |
-| GET | `/api/rentals/driver/{driverId}` | Locações do entregador |
-| POST | `/api/rentals` | Cria nova locação |
-| POST | `/api/rentals/{id}/simulate-return` | Simula devolução |
-| POST | `/api/rentals/{id}/return` | Processa devolução |
+Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 
-### Exemplos de Requisições
+### Exemplos
 
-#### Cadastrar Moto (gera evento)
 ```json
 POST /api/admin/motorcycles
 {
   "identifier": "MOTO-2024-001",
   "year": 2024,
   "model": "Honda CG 160",
-  "plate": "ABC1234"
+  "plate": "ABC1D23"
 }
 ```
 
-#### Cadastrar Entregador
+A placa segue o formato `ABC1234` ou `ABC1D23` (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs`).
+
 ```json
 POST /api/drivers
 {
   "identifier": "DRIVER-001",
-  "name": "João Silva",
+  "name": "Nome de Exemplo",
   "cnpj": "12345678000195",
   "birthDate": "1990-05-15",
   "cnhNumber": "12345678901",
@@ -195,304 +154,31 @@ POST /api/drivers
 }
 ```
 
-#### Criar Locação
 ```json
 POST /api/rentals
 {
-  "driverId": "guid-do-entregador",
-  "motorcycleId": "guid-da-moto",
+  "driverId": "00000000-0000-0000-0000-000000000000",
+  "motorcycleId": "00000000-0000-0000-0000-000000000000",
   "plan": "Days7",
-  "startDate": "2024-08-14"
+  "startDate": "2027-01-15"
 }
 ```
 
-## 🏆 Diferenciais Implementados
+Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Application/DTOs`. Mais cenários em [MotorcycleRental/docs/Guia_API.md](MotorcycleRental/docs/Guia_API.md), que ainda não foi conferido contra o código linha a linha.
 
-### ✅ Requisitos Técnicos
-- [x] **.NET 9** com C#
-- [x] **PostgreSQL** como banco principal
-- [x] **RabbitMQ** como sistema de mensageria
-- [x] **Entity Framework Core** como ORM
-- [x] **Docker Compose** para infraestrutura
+## Modelo de dados
 
-### ✅ Boas Práticas
-- [x] **Clean Architecture** + DDD
-- [x] **SOLID Principles**
-- [x] **Design Patterns**: 
-  - **Repository Pattern** - Abstração de acesso a dados
-  - **Unit of Work Pattern** - Transações consistentes
-  - **Factory Pattern** - Criação de conexões RabbitMQ
-  - **Strategy Pattern** - Diferentes políticas de retry
-  - **Observer Pattern** - Event-driven messaging
-  - **Builder Pattern** - Configuração de logs (Serilog)
-  - **Dependency Injection** - Inversão de controle
-  - **Value Object Pattern** - CNPJ, CNH, Plate validações
-- [x] **Retry Policy** para resiliência
-- [x] **Value Objects** para validações
-- [x] **Event-Driven Architecture**
-- [x] **Middleware customizado** para tratamento de erros
-- [x] **Logs estruturados** com Serilog
-- [x] **Documentação Swagger** completa
-- [x] **Validation Pipeline** com FluentValidation
+![Modelo do banco](MotorcycleRental/docs/database_model_diagram.svg)
 
-### ✅ Código Limpo
-- [x] **Código em inglês**
-- [x] **Convenções .NET**
-- [x] **Separation of Concerns**
-- [x] **Dependency Injection**
-- [x] **Error Handling** centralizado
+Quatro tabelas: `Motorcycles`, `Drivers`, `Rentals` e `MotorcycleEvents`. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema na migration em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
 
-## 🏆 Design Patterns Implementados
-
-### **🏗️ Padrões Arquiteturais**
-
-#### **Repository Pattern**
-```csharp
-public interface IMotorcycleRepository : IBaseRepository<Motorcycle>
-{
-    Task<Motorcycle?> GetByPlateAsync(string plate);
-    Task<bool> ExistsByPlateAsync(string plate);
-    Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync();
-}
-```
-**Benefício**: Abstração completa de acesso a dados, facilitando testes e mudanças de ORM.
-
-#### **Unit of Work Pattern**
-```csharp
-public interface IUnitOfWork : IDisposable
-{
-    IMotorcycleRepository Motorcycles { get; }
-    IDriverRepository Drivers { get; }
-    IRentalRepository Rentals { get; }
-    Task<int> CommitAsync();
-}
-```
-**Benefício**: Garante transações consistentes entre múltiplas operações.
-
-#### **Value Object Pattern**
-```csharp
-public record CNPJ(string Value)
-{
-    public CNPJ(string value) : this(ValidateAndFormat(value)) { }
-    private static string ValidateAndFormat(string value) => // Validação robusta
-}
-```
-**Benefício**: Encapsula validações e regras de negócio em objetos imutáveis.
-
-### **🎯 Padrões Comportamentais**
-
-#### **Strategy Pattern** (Retry Policies)
-```csharp
-public interface IRetryService
-{
-    Task ExecuteAsync(Func<Task> operation);
-    Task<T> ExecuteAsync<T>(Func<Task<T>> operation);
-}
-```
-**Benefício**: Diferentes estratégias de retry podem ser implementadas sem modificar o código cliente.
-
-#### **Observer Pattern** (Event-Driven)
-```csharp
-// Publisher
-await _messagePublisher.PublishAsync(motorcycleEvent);
-
-// Observer/Consumer
-public class MotorcycleEventConsumer : BackgroundService
-{
-    // Reage automaticamente a eventos
-}
-```
-**Benefício**: Desacoplamento total entre criação de moto e processamento de eventos.
-
-### **🏭 Padrões Criacionais**
-
-#### **Factory Pattern** (RabbitMQ Connections)
-```csharp
-var factory = new ConnectionFactory
-{
-    HostName = _options.HostName,
-    Port = _options.Port,
-    UserName = _options.UserName,
-    Password = _options.Password
-};
-```
-**Benefício**: Criação padronizada e configurável de conexões.
-
-#### **Builder Pattern** (Logging Configuration)
-```csharp
-Log.Logger = new LoggerConfiguration()
-    .ReadFrom.Configuration(configuration)
-    .WriteTo.Console()
-    .WriteTo.File("logs/motorcycle-rental-.txt")
-    .CreateLogger();
-```
-**Benefício**: Configuração flexível e fluente de componentes complexos.
-
-#### **Dependency Injection** (Container IoC)
-```csharp
-services.AddScoped<IMotorcycleService, MotorcycleService>();
-services.AddScoped<IRetryService, RetryService>();
-services.AddScoped<IUnitOfWork, UnitOfWork>();
-```
-**Benefício**: Inversão de controle, testabilidade e baixo acoplamento.
-
-## 🗄️ Modelagem de Dados
-
-### Diagrama Entidade-Relacionamento
-
-![Database Model](database_model_diagram)
-
-### Descrição das Tabelas
-
-#### **🏍️ Motorcycles**
-- **Entidade principal** para gestão de motos
-- **Placa única** (constraint UNIQUE)  
-- **Relacionamento 1:N** com Rentals
-- **Relacionamento 1:N** com MotorcycleEvents (via eventos)
-
-#### **👤 Drivers** 
-- **Entregadores** cadastrados na plataforma
-- **CNPJ e CNH únicos** (constraints UNIQUE)
-- **Value Objects** para validação (CNPJ, CNH)
-- **Relacionamento 1:N** com Rentals
-
-#### **📋 Rentals**
-- **Tabela de relacionamento** entre Drivers e Motorcycles
-- **Cálculos automáticos** de valores, multas e adicionais
-- **Períodos de locação** com datas de início/fim/previsão
-- **Status** para controle do ciclo de vida
-
-#### **📡 MotorcycleEvents**
-- **Tabela de auditoria** para eventos de motos
-- **Populada via RabbitMQ Consumer** 
-- **Filtra apenas motos ano 2024**
-- **JSONB** para armazenar dados completos do evento
-
-### Relacionamentos e Constraints
-
-```sql
--- Constraints Principais
-ALTER TABLE Motorcycles ADD CONSTRAINT UK_Motorcycles_Plate UNIQUE (Plate);
-ALTER TABLE Drivers ADD CONSTRAINT UK_Drivers_CNPJ UNIQUE (CNPJ);
-ALTER TABLE Drivers ADD CONSTRAINT UK_Drivers_CNH UNIQUE (CNHNumber);
-
--- Foreign Keys
-ALTER TABLE Rentals ADD CONSTRAINT FK_Rentals_Motorcycles 
-    FOREIGN KEY (MotorcycleId) REFERENCES Motorcycles(Id);
-ALTER TABLE Rentals ADD CONSTRAINT FK_Rentals_Drivers 
-    FOREIGN KEY (DriverId) REFERENCES Drivers(Id);
-
--- Índices para Performance
-CREATE INDEX IX_Rentals_Status ON Rentals(Status);
-CREATE INDEX IX_Rentals_DriverId_Status ON Rentals(DriverId, Status);
-CREATE INDEX IX_MotorcycleEvents_Year_ProcessedAt ON MotorcycleEvents(Year, ProcessedAt);
-```
-
-## 🧪 Testando a Aplicação
-
-### Script PowerShell Completo
-```powershell
-# 1. Criar moto ano 2024 (gera evento)
-$moto2024 = @{
-    identifier = "MOTO-2024-TESTE"
-    year = 2024
-    model = "Honda CB 300"
-    plate = "TEST2024"
-} | ConvertTo-Json
-
-$response = Invoke-RestMethod -Uri "http://localhost:5067/api/admin/motorcycles" -Method POST -Body $moto2024 -ContentType "application/json"
-Write-Host "Moto criada: $($response.data.identifier)"
-
-# 2. Verificar evento no RabbitMQ
-Write-Host "Verificar RabbitMQ: http://localhost:15672"
-Write-Host "Queue: motorcycle.created.2024"
-
-# 3. Verificar evento salvo no banco
-Write-Host "Verificar banco: docker exec -it motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev"
-Write-Host "Query: SELECT * FROM \"MotorcycleEvents\" WHERE \"Year\" = 2024;"
-```
-
-### Testar Retry Policy
-```bash
-# 1. Desligar PostgreSQL
-docker-compose stop postgres
-
-# 2. Tentar criar moto (verá 3 tentativas nos logs)
-# 3. Religar PostgreSQL
-docker-compose start postgres
-
-# 4. Tentar novamente (funcionará)
-```
-
-## 🔄 Status de Implementação
-
-### ✅ Concluído (100% do Desafio)
-- [x] **Todas as funcionalidades** do desafio implementadas
-- [x] **Clean Architecture** + DDD + Event-Driven
-- [x] **RabbitMQ** com publisher/consumer
-- [x] **Retry Policy** para resiliência
-- [x] **Validações completas** de negócio
-- [x] **Storage temporário** para imagens CNH
-- [x] **Documentação Swagger** completa
-- [x] **Docker Compose** com toda infraestrutura
-- [x] **Logs estruturados** com Serilog
-
-### 🚀 Melhorias Futuras (Opcionais)
-- [ ] Storage real S3/MinIO para imagens
-- [ ] Health Checks para monitoramento
-- [ ] Testes unitários e integração
-- [ ] Frontend React/Angular
-- [ ] Autenticação JWT
-- [ ] Métricas e observabilidade
-
-## 🛠️ Comandos Úteis
+## Comandos
 
 ```bash
-# Build e Run
-dotnet restore
-dotnet build
-cd src/MotorcycleRental.Api && dotnet run
+# Na raiz do repositório
+dotnet build MotorcycleRental/MotorcycleRental.sln
 
-# Docker
-docker-compose up -d          # Subir infraestrutura
-docker-compose down           # Parar tudo
-docker-compose ps             # Status dos containers
-
-# Entity Framework
-dotnet ef migrations add NomeMigration --project ../MotorcycleRental.Infrastructure --startup-project .
-dotnet ef database update --project ../MotorcycleRental.Infrastructure --startup-project .
-
-# Logs
-Get-Content -Path "logs\motorcycle-rental-*.txt" -Tail 20
+# Em MotorcycleRental/
+docker compose up -d
+docker compose down
 ```
-
-## 📊 Compliance com o Desafio
-
-### ✅ Requisitos Obrigatórios
-- [x] **.NET com C#** ✅
-- [x] **PostgreSQL** ✅  
-- [x] **Sistema de mensageria (RabbitMQ)** ✅
-- [x] **Todos os casos de uso** implementados ✅
-- [x] **Event-driven architecture** ✅
-- [x] **Consumer para motos 2024** ✅
-
-### ✅ Diferenciais Alcançados
-- [x] **Docker e Docker Compose** ✅
-- [x] **Design Patterns** ✅
-- [x] **Documentação completa** ✅
-- [x] **Tratamento de erros** ✅
-- [x] **Arquitetura e modelagem** ✅
-- [x] **Código em inglês** ✅
-- [x] **Código limpo e organizado** ✅
-- [x] **Logs bem estruturados** ✅
-- [x] **Convenções da comunidade** ✅
-
-## 🎯 Conclusão
-
-Este projeto implementa **100% dos requisitos** do desafio Mottu, seguindo as melhores práticas de desenvolvimento .NET, arquitetura limpa e padrões da indústria. 
-
-A solução é **robusta**, **escalável** e **resiliente**, pronta para ambiente de produção com monitoramento, retry policies e event-driven architecture.
-
----
-
-**Desenvolvido com ❤️ para o desafio Mottu**

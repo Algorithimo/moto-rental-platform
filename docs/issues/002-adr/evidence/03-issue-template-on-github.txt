@@ -1,0 +1,5 @@
+After the merge of #2, asked GitHub which issue templates the repository has (GraphQL, repository.issueTemplates):
+
+{"data":{"repository":{"issueTemplates":[{"name":"Issue of the backlog","about":"Work with a reason tied to a step of the happy path or to a gap, sized to fit in four hours","filename":"issue.md"}]}}}
+
+The REST community profile still answered "issue_template": null one minute after the merge; the GraphQL field is the one the "New issue" page uses.

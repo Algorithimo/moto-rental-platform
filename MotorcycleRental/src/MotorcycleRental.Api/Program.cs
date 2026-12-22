@@ -1,5 +1,4 @@
 // src/MotorcycleRental.Api/Program.cs
-using MotorcycleRental.Api.Extensions;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Application;
 using MotorcycleRental.Infrastructure;

@@ -3,7 +3,7 @@ MotorcycleRental/docker-compose.yml:16  |  pgadmin:
 MotorcycleRental/docker-compose.yml:2  |  postgres:
 MotorcycleRental/docker-compose.yml:29  |  rabbitmq:
 MotorcycleRental/docker-compose.yml:7  |  POSTGRES_PASSWORD: postgres
-MotorcycleRental/docs/README.md:1  |  # Desafio backend Mottu.
+MotorcycleRental/docs/README.md:1  |  (line quoted here named the company that issued the challenge; removed by #3)
 MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21  |  [HttpGet]
 MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:33  |  [HttpGet("{id}")]
 MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:46  |  [HttpPost]
@@ -91,7 +91,7 @@ MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:44  |  return $"/temp-storage/{fileName}";
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:56  |  return Task.FromResult<Stream?>(memoryStream);
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62  |  return extension == ".png" || extension == ".bmp";
-README.md:1  |  # Motorcycle Rental API - Desafio Backend Mottu
+README.md:1  |  (line quoted here named the company that issued the challenge; removed by #3)
 README.md:13  |  - **Polly** - Retry Policy para resiliência
 README.md:398  |  plate = "TEST2024"
 README.md:427  |  ### ✅ Concluído (100% do Desafio)

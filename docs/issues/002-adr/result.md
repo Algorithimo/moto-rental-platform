@@ -11,7 +11,7 @@
 | Criterion | Proof |
 |---|---|
 | The template and ADR-0001 exist | `evidence/01-files-and-headings.txt`; every heading of ADR-0001 is a heading of the template |
-| New issues opened in the GitHub UI start from the template | Can only be observed after the merge, because GitHub reads templates from the default branch. Checked then through the community profile of the repository; the output is saved with the next issue (`docs/issues/003-*/evidence/`) |
+| New issues opened in the GitHub UI start from the template | Can only be observed after the merge, because GitHub reads templates from the default branch. Checked after the merge: GitHub lists the template (`evidence/03-issue-template-on-github.txt`, added in the pull request of #3). The page itself was not opened in a browser |
 | The template has the BDD and TDD sections first, with the option for no business scenario | `evidence/01-files-and-headings.txt`: Approach, Behaviour (BDD), Test plan (TDD), then the rest. "Approach" comes before them because the working rules classify the issue first; the "no business scenario" option is the Verification line and the instruction to delete the two sections |
 
 Links: `evidence/02-links.txt`, 16 relative links, 1 broken. The broken one is in the README and was there before this issue (a link to a diagram with the wrong path); the README is rewritten by #3, where it is fixed.

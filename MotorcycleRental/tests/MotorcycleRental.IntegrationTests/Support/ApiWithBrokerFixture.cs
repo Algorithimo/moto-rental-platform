@@ -26,6 +26,7 @@ public sealed class ApiWithBrokerFixture : ApiFixture
 
     protected override void ConfigureBroker(IWebHostBuilder builder)
     {
+        builder.UseSetting("Messaging:Provider", "RabbitMQ");
         builder.UseSetting("RabbitMQ:HostName", _rabbit.Hostname);
         builder.UseSetting("RabbitMQ:Port", _rabbit.GetMappedPublicPort(5672).ToString());
         builder.UseSetting("RabbitMQ:UserName", User);

@@ -38,17 +38,17 @@ namespace MotorcycleRental.Infrastructure
                 configuration.GetSection("RabbitMQ"));
 
             // Messaging - Usar RabbitMQ se configurado, senão usar temporário
-            var rabbitMQSection = configuration.GetSection("RabbitMQ");
-            var rabbitMQHostName = rabbitMQSection["HostName"];
-
-            if (!string.IsNullOrEmpty(rabbitMQHostName))
+            // The provider is chosen by the setting "Messaging:Provider" (None or RabbitMQ), not by a host name
+            switch (MessagingProviderSetting.Read(configuration))
             {
-                services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
-                services.AddHostedService<MotorcycleEventConsumer>();
-            }
-            else
-            {
-                services.AddSingleton<IMessagePublisher, TempMessagePublisher>();
+                case MessagingProvider.RabbitMQ:
+                    services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
+                    services.AddSingleton<RabbitMQConnectionProbe>();
+                    services.AddHostedService<MotorcycleEventConsumer>();
+                    break;
+                default:
+                    services.AddSingleton<IMessagePublisher, TempMessagePublisher>();
+                    break;
             }
 
             // Storage (temporário)

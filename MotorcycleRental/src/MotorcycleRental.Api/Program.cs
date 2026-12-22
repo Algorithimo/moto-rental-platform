@@ -1,7 +1,12 @@
 // src/MotorcycleRental.Api/Program.cs
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Api.Health;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Application;
 using MotorcycleRental.Infrastructure;
+using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.Infrastructure.Messaging;
 using Serilog;
 using System.Text.Json.Serialization;
 
@@ -59,13 +64,19 @@ builder.Services.AddCors(options =>
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 
-// Add health checks
-builder.Services.AddHealthChecks();
+// Health checks: "live" has none (the process answers); "ready" asks what the API needs to do its work
+const string ReadyTag = "ready";
+var healthChecks = builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database", tags: [ReadyTag]);
+if (MessagingProviderSetting.Read(builder.Configuration) == MessagingProvider.RabbitMQ)
+{
+    healthChecks.AddCheck<BrokerHealthCheck>("broker", tags: [ReadyTag]);
+}
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
+// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked
+if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();
@@ -80,24 +91,16 @@ app.UseCors("AllowAll");
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
 
-// Ensure database is created (for development)
-if (app.Environment.IsDevelopment())
+// The schema comes from the migrations. They run here only when asked (local and Compose);
+// where a pipeline applies them, the setting stays off.
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 {
-    using (var scope = app.Services.CreateScope())
-    {
-        try
-        {
-            var dbContext = scope.ServiceProvider.GetRequiredService<MotorcycleRental.Infrastructure.Data.AppDbContext>();
-            dbContext.Database.EnsureCreated();
-            Log.Information("Database ensured created");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "An error occurred while creating the database");
-        }
-    }
+    using var scope = app.Services.CreateScope();
+    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
+    Log.Information("Database migrations applied at start");
 }
 
 app.Run();

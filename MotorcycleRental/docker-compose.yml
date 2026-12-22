@@ -69,11 +69,52 @@ services:
         condition: service_healthy
     networks:
       - motorcycle_rental_network
+      - client_agent_sandbox
+
+  # The client agent (issue #59): an exploratory tester that plays a customer. It starts only on demand,
+  # with "bash client-agent/run.sh". Its image is built from client-agent/ alone and nothing is mounted,
+  # so the source code is not inside. Its network has no way out except the proxy below.
+  client-agent:
+    profiles: ["client-agent"]
+    build: ./client-agent
+    image: motorcycle-rental-client-agent
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN:-}
+      AGENT_ROLE: ${AGENT_ROLE:-driver}
+      AGENT_MODEL: ${AGENT_MODEL:-}
+      AGENT_MAX_TURNS: ${AGENT_MAX_TURNS:-60}
+      AGENT_MAX_BUDGET_USD: ${AGENT_MAX_BUDGET_USD:-}
+      API_BASE_URL: http://api:8080
+      HTTPS_PROXY: http://egress-proxy:8888
+      NO_PROXY: api
+      CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+    volumes:
+      - client_agent_report:/report
+    depends_on:
+      - api
+      - egress-proxy
+    networks:
+      - client_agent_sandbox
+
+  # Lets the sandbox reach the model provider and nothing else (client-agent/proxy/allowed-hosts).
+  egress-proxy:
+    profiles: ["client-agent"]
+    build: ./client-agent/proxy
+    image: motorcycle-rental-egress-proxy
+    networks:
+      - client_agent_sandbox
+      - motorcycle_rental_network
 
 volumes:
+  client_agent_report:
   postgres_data:
   rabbitmq_data:
 
 networks:
   motorcycle_rental_network:
     driver: bridge
+  # No route to the outside: the agent sees the API and the proxy only.
+  client_agent_sandbox:
+    driver: bridge
+    internal: true

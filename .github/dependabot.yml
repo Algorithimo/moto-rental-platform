@@ -42,7 +42,10 @@ updates:
 
   # The base images of the Dockerfile of the API. A new major of .NET is a decision, as for the SDK.
   - package-ecosystem: docker
-    directory: /MotorcycleRental
+    directories:
+      - /MotorcycleRental
+      - /MotorcycleRental/client-agent
+      - /MotorcycleRental/client-agent/proxy
     schedule:
       interval: weekly
       day: monday

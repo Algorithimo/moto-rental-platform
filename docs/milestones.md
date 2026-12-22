@@ -93,3 +93,5 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D41 | #11 | The API of the Compose file runs in the Development environment | Only there the schema is created at start and Swagger is on; #15 replaces both conditions |
 | D42 | #11 | The smoke test registers a motorcycle and looks again after 15 seconds, beyond the health endpoint the issue asks for | `/health` answers 200 with no database and no broker; seen in the three deliberate breaks |
 | D43 | #11 | The smoke test is a second job of the pipeline; base images of .NET follow the SDK rule in Dependabot (no major) | Independent of the test job, about one minute; the LTS line is the decision of #4 |
+| D44 | #59 | The client agent is the Claude Code CLI run without a terminal, allowed only `curl`, `jq` and file writing | No agent code to maintain; the charter is the only input |
+| D45 | #59 | The sandbox network is an internal Compose network plus a forward proxy with an allow-list, not a firewall inside the container | The agent container needs no capability; the list is one file |

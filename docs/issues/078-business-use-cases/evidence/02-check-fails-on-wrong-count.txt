@@ -1,0 +1,6 @@
+$ node docs/issues/078-business-use-cases/check.mjs | tail -4
+stated: 16 5 5 5 40 26 22 22
+found:  15 5 5 5 40 26 22 22
+PROBLEM: stated counts differ from the content
+1 problems
+[exit 0]

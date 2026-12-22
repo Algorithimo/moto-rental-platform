@@ -1,0 +1,10 @@
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental 2>&1 | grep -E " -> |Aviso\(s\)|Erro\(s\)|Warning\(s\)|Error\(s\)" | sed -E 's/ -> .*//; s/^ +//' | sort
+0 Erro(s)
+14 Aviso(s)
+MotorcycleRental.Api
+MotorcycleRental.Application
+MotorcycleRental.Domain
+MotorcycleRental.Infrastructure
+MotorcycleRental.IntegrationTests
+MotorcycleRental.UnitTests
+[exit 0]

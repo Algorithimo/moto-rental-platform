@@ -1,0 +1,92 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
+using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Infrastructure.Data;
+using Testcontainers.PostgreSql;
+
+namespace MotorcycleRental.IntegrationTests.Support;
+
+/// <summary>
+/// The API in memory against a PostgreSQL container, started once for the suite. The database is created by the
+/// migrations; the broker and the clock are replaced.
+/// </summary>
+public sealed class ApiFixture : IAsyncLifetime
+{
+    public static readonly DateTime Today = new(2030, 6, 10);
+
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
+    private WebApplicationFactory<Program>? _factory;
+
+    internal RecordingPublisher Publisher { get; } = new();
+
+    public HttpClient Client { get; private set; } = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        await _postgres.StartAsync();
+
+        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
+            builder.UseSetting("RabbitMQ:HostName", "");
+            builder.ConfigureTestServices(services =>
+            {
+                services.RemoveAll<TimeProvider>();
+                services.AddSingleton<TimeProvider>(new FixedClock(new DateTimeOffset(Today.AddHours(12), TimeSpan.Zero)));
+                services.RemoveAll<IMessagePublisher>();
+                services.AddSingleton<IMessagePublisher>(Publisher);
+            });
+        });
+
+        await OnDatabaseAsync(db => db.Database.MigrateAsync());
+        Client = _factory.CreateClient();
+    }
+
+    /// <summary>Runs something against the database with a context of its own, as another process would.</summary>
+    public async Task<T> OnDatabaseAsync<T>(Func<AppDbContext, Task<T>> work)
+    {
+        await using var scope = _factory!.Services.CreateAsyncScope();
+        return await work(scope.ServiceProvider.GetRequiredService<AppDbContext>());
+    }
+
+    public Task OnDatabaseAsync(Func<AppDbContext, Task> work) =>
+        OnDatabaseAsync(async db => { await work(db); return true; });
+
+    public IReadOnlyList<Type> HostedServices()
+    {
+        return _factory!.Services.GetServices<IHostedService>().Select(s => s.GetType()).ToList();
+    }
+
+    /// <summary>Empties every table of the model and forgets what was published.</summary>
+    public async Task ResetAsync()
+    {
+        Publisher.Published.Clear();
+        await OnDatabaseAsync(async db =>
+        {
+            var tables = db.Model.GetEntityTypes().Select(t => t.GetTableName()).Where(t => t is not null).Distinct();
+            var list = string.Join(", ", tables.Select(t => '"' + t + '"'));
+#pragma warning disable EF1002 // the names come from the model, not from a request
+            await db.Database.ExecuteSqlRawAsync($"TRUNCATE TABLE {list} RESTART IDENTITY CASCADE");
+#pragma warning restore EF1002
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Client?.Dispose();
+        if (_factory is not null) await _factory.DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+}
+
+[CollectionDefinition(Name)]
+public sealed class ApiCollection : ICollectionFixture<ApiFixture>
+{
+    public const string Name = "API with a real database";
+}

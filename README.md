@@ -1,5 +1,7 @@
 # Motorcycle Rental API - Desafio Backend Mottu
 
+> Plan, method and decisions of this project: [roadmap](docs/roadmap.md), [scope of the method](docs/scope.md), [architecture decision records](docs/adr/README.md). This README is rewritten by issue #3; until then, read [docs/diagnosis.md](docs/diagnosis.md) for what the code really does.
+
 API para gerenciamento de aluguel de motos e entregadores, desenvolvida em .NET 9 com Clean Architecture + DDD + Event-Driven Architecture.
 
 ## 🚀 Tecnologias

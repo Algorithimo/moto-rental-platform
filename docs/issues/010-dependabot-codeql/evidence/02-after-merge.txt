@@ -1,0 +1,25 @@
+Checks made after the merge of pull request #111 (2026-12-22).
+
+$ gh pr checks 111
+Analyze (actions)	pass	35s
+Analyze (csharp)	pass	1m55s
+Build and test	pass	59s
+CodeQL	pass	2s
+$ gh api "repos/<repo>/code-scanning/analyses?ref=refs/heads/main"   (CodeQL results in the Security tab)
+refs/heads/main /language:csharp results=5 rules=52 2026-12-22T07:30:59Z
+refs/heads/main /language:actions results=0 rules=17 2026-12-22T07:30:14Z
+Open alerts (rule, place):
+medium | cs/log-forging | MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:46
+medium | cs/log-forging | MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:45
+medium | cs/log-forging | MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:30
+medium | cs/log-forging | MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:29
+medium | cs/log-forging | MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:130
+Dependabot read the file: update runs on main, and the pull requests it opened
+nuget in /., /MotorcycleRental/src/*, /MotorcycleRental/tests/* - Update #1811655348 dynamic in_progress 
+github_actions in /. - Update #1811655369 dynamic completed success
+dotnet_sdk in /. - Update #1811655358 dynamic completed success
+docker_compose in /MotorcycleRental - Update #1811655383 dynamic completed success
+#116 app/dependabot: Bump FluentValidation and FluentValidation.DependencyInjectionExtensions
+#114 app/dependabot: Bump the nuget-minor-and-patch group with 3 updates
+#113 app/dependabot: Bump postgres from 16-alpine to 19-alpine in /MotorcycleRental
+#112 app/dependabot: Bump dotnet-sdk from 10.0.100 to 11.0.101

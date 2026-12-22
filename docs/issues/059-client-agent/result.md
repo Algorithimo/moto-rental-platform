@@ -24,7 +24,7 @@ A finding is what the agent reported. None was reproduced by a test yet; each is
 | 4.1 | A text file named `licence.png` is accepted as the licence photo | #24 (existing; RK-03) |
 | 4.2 | A driver with no photo can rent | #57 (existing; RK-10) |
 | 4.3 | A sign-up without a licence category is stored as category A | #129 (new) |
-| 4.4 | A return dated in the future closes the rental at once | #130 (new) |
+| 4.4 | A return dated in the future closes the rental at once | Dismissed in #130 by the owner: a rental starts on the day after it is created, so refusing a future date would leave no date to return on the day of the rental (D47) |
 | 4.5 | Personal data of a driver is readable without a login | #28, #29 (existing; RK-01) |
 | 4.6 | The parts of a late-return quote do not add up to its total | #131 (new) |
 | 4.7 | Fees are not explained and the currency sign is a placeholder | #132 (the message), #133 (the rules) |

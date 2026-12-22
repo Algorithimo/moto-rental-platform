@@ -27,12 +27,13 @@ namespace MotorcycleRental.Domain.Entities
             string cnpj,
             DateTime birthDate,
             string cnhNumber,
-            CNHType cnhType)
+            CNHType cnhType,
+            DateTime today)
         {
             SetIdentifier(identifier);
             SetName(name);
             CNPJ = new ValueObjects.CNPJ(cnpj);
-            SetBirthDate(birthDate);
+            SetBirthDate(birthDate, today);
             CNH = new CNH(cnhNumber);
             CNHType = cnhType;
         }
@@ -58,17 +59,6 @@ namespace MotorcycleRental.Domain.Entities
             return _rentals.Any(r => r.Status == RentalStatus.Active);
         }
 
-        public int GetAge()
-        {
-            var today = DateTime.Today;
-            var age = today.Year - BirthDate.Year;
-
-            if (BirthDate.Date > today.AddYears(-age))
-                age--;
-
-            return age;
-        }
-
         private void SetIdentifier(string identifier)
         {
             if (string.IsNullOrWhiteSpace(identifier))
@@ -91,10 +81,10 @@ namespace MotorcycleRental.Domain.Entities
             Name = name.Trim();
         }
 
-        private void SetBirthDate(DateTime birthDate)
+        private void SetBirthDate(DateTime birthDate, DateTime today)
         {
-            var minDate = DateTime.Today.AddYears(-100);
-            var maxDate = DateTime.Today.AddYears(-18); // Mínimo 18 anos
+            var minDate = today.Date.AddYears(-100);
+            var maxDate = today.Date.AddYears(-18); // Mínimo 18 anos
 
             if (birthDate < minDate || birthDate > maxDate)
                 throw new BusinessRuleException("DRIVER_INVALID",

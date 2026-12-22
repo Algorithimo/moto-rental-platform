@@ -1,0 +1,91 @@
+using MotorcycleRental.Domain.Entities;
+using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Domain.Events;
+using MotorcycleRental.Domain.Interfaces;
+
+namespace MotorcycleRental.UnitTests.Support;
+
+// Small stand-ins for what sits outside the application in unit tests: repositories in memory, a publisher that
+// only records, a retry that runs once. A member that no test needs throws, so a new use is noticed.
+
+internal abstract class FakeRepository<T> : IBaseRepository<T> where T : BaseEntity
+{
+    public List<T> Items { get; } = [];
+
+    public Task<T?> GetByIdAsync(Guid id) => Task.FromResult(Items.FirstOrDefault(x => x.Id == id));
+    public Task<IEnumerable<T>> GetAllAsync() => Task.FromResult<IEnumerable<T>>(Items);
+    public Task<T> AddAsync(T entity) { Items.Add(entity); return Task.FromResult(entity); }
+    public Task UpdateAsync(T entity) => Task.CompletedTask;
+    public Task DeleteAsync(T entity) { Items.Remove(entity); return Task.CompletedTask; }
+    public Task<bool> ExistsAsync(Guid id) => Task.FromResult(Items.Any(x => x.Id == id));
+}
+
+internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleRepository
+{
+    public Task<Motorcycle?> GetByPlateAsync(string plate) => Task.FromResult(Items.FirstOrDefault(m => m.Plate.Value == plate));
+    public Task<bool> ExistsByPlateAsync(string plate) => Task.FromResult(Items.Any(m => m.Plate.Value == plate));
+    public Task<IEnumerable<Motorcycle>> GetByPlateFilterAsync(string? plateFilter) => throw new NotSupportedException();
+    public Task<bool> HasRentalsAsync(Guid motorcycleId) => throw new NotSupportedException();
+    public Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync() => throw new NotSupportedException();
+}
+
+internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
+{
+    public Task<Driver?> GetByCNPJAsync(string cnpj) => Task.FromResult(Items.FirstOrDefault(d => d.CNPJ.Value == cnpj));
+    public Task<Driver?> GetByCNHAsync(string cnhNumber) => Task.FromResult(Items.FirstOrDefault(d => d.CNH.Number == cnhNumber));
+    public Task<bool> ExistsByCNPJAsync(string cnpj) => Task.FromResult(Items.Any(d => d.CNPJ.Value == cnpj));
+    public Task<bool> ExistsByCNHAsync(string cnhNumber) => Task.FromResult(Items.Any(d => d.CNH.Number == cnhNumber));
+    public Task<Driver?> GetByIdentifierAsync(string identifier) => Task.FromResult(Items.FirstOrDefault(d => d.Identifier == identifier));
+}
+
+internal sealed class FakeRentals : FakeRepository<Rental>, IRentalRepository
+{
+    public Task<IEnumerable<Rental>> GetByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
+    public Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
+    public Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
+    public Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
+    public Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status) => throw new NotSupportedException();
+    public Task<bool> HasActiveRentalAsync(Guid motorcycleId) => throw new NotSupportedException();
+}
+
+internal sealed class FakeUnitOfWork : IUnitOfWork
+{
+    public FakeMotorcycles Motorcycles { get; } = new();
+    public FakeDrivers Drivers { get; } = new();
+    public FakeRentals Rentals { get; } = new();
+    public int Commits { get; private set; }
+
+    IMotorcycleRepository IUnitOfWork.Motorcycles => Motorcycles;
+    IDriverRepository IUnitOfWork.Drivers => Drivers;
+    IRentalRepository IUnitOfWork.Rentals => Rentals;
+    IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => throw new NotSupportedException();
+
+    public Task<int> CommitAsync() { Commits++; return Task.FromResult(1); }
+    public Task RollbackAsync() => Task.CompletedTask;
+    public void Dispose() { }
+}
+
+internal sealed class RecordingPublisher : IMessagePublisher
+{
+    public List<IDomainEvent> Published { get; } = [];
+
+    public Task PublishAsync<T>(T message, string? routingKey = null) where T : IDomainEvent
+    {
+        Published.Add(message);
+        return Task.CompletedTask;
+    }
+}
+
+internal sealed class RunOnce : IRetryService
+{
+    public Task ExecuteAsync(Func<Task> operation) => operation();
+    public Task<T> ExecuteAsync<T>(Func<Task<T>> operation) => operation();
+}
+
+internal sealed class NoStorage : IStorageService
+{
+    public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType) => throw new NotSupportedException();
+    public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
+    public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
+    public bool IsValidImageFormat(string fileName) => throw new NotSupportedException();
+}

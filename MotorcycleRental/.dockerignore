@@ -1,0 +1,14 @@
+# What the build of the image does not need. The Dockerfile copies only src/.
+**/bin/
+**/obj/
+**/logs/
+**/temp-storage/
+.vs/
+.qodo/
+tests/
+docs/
+Dockerfile
+.dockerignore
+docker-compose.yml
+smoke-test.sh
+*.md

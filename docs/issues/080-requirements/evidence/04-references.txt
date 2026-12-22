@@ -1,0 +1,21 @@
+$ node docs/issues/001-diagnosis/check-references.mjs docs/requirements-specification.md
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21  |  [HttpGet]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:46  |  [HttpPost]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:60  |  [HttpPut("{id}/plate")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:74  |  [HttpDelete("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:21  |  [HttpGet("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:47  |  [HttpPost]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:21  |  [HttpGet("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:60  |  [HttpPost("{id}/simulate-return")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:75  |  [HttpPost("{id}/return")]
+MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:46  |  if (await _unitOfWork.Drivers.ExistsByCNPJAsync(request.CNPJ))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55  |  if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87  |  await _messagePublisher.PublishAsync(motorcycleEvent);
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:51  |  if (!driver.CanRent())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:40  |  public void UpdateCNHImage(string imageUrl)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:44  |  TotalAmount = DailyRate * days;
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181  |  if (motorcycleCreatedEvent != null && motorcycleCreatedEvent.Year == 2024)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62  |  return extension == ".png" || extension == ".bmp";
+
+17 references, 0 broken
+[exit 0]

@@ -65,6 +65,24 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task One_driver_asking_for_many_motorcycles_at_the_same_moment_gets_exactly_one_rental()
+    {
+        var driver = (await DriversAsync(1)).Single();
+        var motorcycles = await MotorcyclesAsync(Requests);
+
+        var answers = await TogetherAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
+
+        var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.DriverId == driver && r.Status == RentalStatus.Active));
+        Assert.True(active == 1, $"{active} active rentals for one driver. Answers: {Describe(answers)}");
+        Assert.Equal(1, answers.Count(a => a.Status == HttpStatusCode.OK));
+        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, a.Status);
+            Assert.Equal(["Driver already has an active rental"], a.Errors);
+        });
+    }
+
+    [Fact]
     public async Task One_plate_registered_many_times_at_the_same_moment_is_stored_once_and_the_others_are_refused()
     {
         var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>

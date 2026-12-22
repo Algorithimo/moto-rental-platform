@@ -12,6 +12,7 @@ namespace MotorcycleRental.Infrastructure.Data
         private static readonly Dictionary<string, (string Code, string Message)> Refusals = new()
         {
             [ActiveRentalPerMotorcycle] = ("MOTORCYCLE_UNAVAILABLE", "Motorcycle is not available"),
+            [ActiveRentalPerDriver] = ("DRIVER_HAS_ACTIVE_RENTAL", "Driver already has an active rental"),
         };
 
         public static bool TryGetRefusal(string? index, out (string Code, string Message) refusal) =>

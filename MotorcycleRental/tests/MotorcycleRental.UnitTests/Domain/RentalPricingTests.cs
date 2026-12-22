@@ -157,4 +157,19 @@ public class RentalPricingTests
         Assert.Null(rental.ReturnDate);
         Assert.Null(rental.FinalAmount);
     }
+
+    [Fact]
+    public void A_processed_return_is_recorded_with_its_end_date()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        rental.ProcessReturn(March(11));
+
+        Assert.Equal(RentalStatus.Completed, rental.Status);
+        Assert.Equal(March(11), rental.ReturnDate);
+        Assert.Equal(March(11), rental.Period.EndDate);
+        Assert.Equal(0m, rental.PenaltyAmount);
+        Assert.Equal(100m, rental.AdditionalAmount);
+        Assert.Equal(310m, rental.FinalAmount);
+    }
 }

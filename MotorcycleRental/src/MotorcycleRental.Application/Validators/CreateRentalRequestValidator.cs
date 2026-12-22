@@ -15,16 +15,6 @@ namespace MotorcycleRental.Application.Validators
 
             RuleFor(x => x.Plan)
                 .IsInEnum().WithMessage("Invalid rental plan");
-
-            RuleFor(x => x.StartDate)
-                .NotEmpty().WithMessage("Start date is required")
-                .Must(BeAFutureDate).WithMessage("Start date must be tomorrow or later");
-        }
-
-        private bool BeAFutureDate(DateTime startDate)
-        {
-            // Start date must be at least tomorrow
-            return startDate.Date > DateTime.Today;
         }
     }
 }

@@ -1,0 +1,6 @@
+$ node docs/issues/076-method-scope/check.mjs
+26 rows; steps covered: 40 of 40
+10 relative links checked
+issues cited: 2 5 8 9 12 16 17 26 38 44 49 50 58 66 76 77 78 79 80 81 82 83 84 85 86 87 88 89
+0 problems
+[exit 0]

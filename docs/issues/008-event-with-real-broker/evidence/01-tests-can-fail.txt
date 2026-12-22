@@ -1,0 +1,33 @@
+The two tests with a real broker were written together with their fixture and passed on their first run.
+One thing was changed at a time, the integration suite was run, and the file was restored with git checkout.
+Each block lists the tests that failed and the first line of each failure.
+
+== the consumer is not registered (not running)
+   (DependencyInjection.cs)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+   Not true after 20 s: one consumer on the queue motorcycle.created.2024
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification
+   Not true after 20 s: one consumer on the queue motorcycle.created.2024
+Com falha! – Com falha:     2, Aprovado:    16, Ignorado:     0, Total:    18, Duração: 47 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the consumer stores every year
+   (MotorcycleEventConsumer.cs)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+   Assert.Equal() Failure: Collections differ
+Com falha! – Com falha:     1, Aprovado:    17, Ignorado:     0, Total:    18, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the consumer stores another year only
+   (MotorcycleEventConsumer.cs)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+   Not true after 20 s: the notification of the motorcycle sent after
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification
+   Not true after 20 s: a notification stored for the motorcycle of 2024
+Com falha! – Com falha:     2, Aprovado:    16, Ignorado:     0, Total:    18, Duração: 48 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the event is published with a routing key no queue is bound to
+   (RabbitMQPublisher.cs)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+   Not true after 20 s: the notification of the motorcycle sent after
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification
+   Not true after 20 s: a notification stored for the motorcycle of 2024
+Com falha! – Com falha:     2, Aprovado:    16, Ignorado:     0, Total:    18, Duração: 47 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -69,3 +69,15 @@ jobs:
             coverage/
             TestResults/**/*.trx
           retention-days: 14
+
+  # Is the image usable? Builds it, starts the API with its database and broker from the Compose file,
+  # and fails when the health endpoint, the user of the process or a first registration is wrong.
+  container-smoke-test:
+    name: Container smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the image, start the stack and check it
+        run: bash MotorcycleRental/smoke-test.sh

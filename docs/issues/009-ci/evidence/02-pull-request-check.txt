@@ -1,0 +1,33 @@
+Pull request #109 of this issue: the check appears and passes.
+
+$ gh pr checks 109
+Build and test  pass  1m1s  https://github.com/Algorithimo/moto-rental-platform/actions/runs/50998852158
+
+$ gh run view 50998852158 --json conclusion,event,headBranch,jobs   (event, branch, conclusion; then each step)
+pull_request issue/9-ci success
+success	Set up job
+success	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+success	Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+success	Cache NuGet packages
+success	Restore
+success	Build
+success	Unit and architecture tests
+success	Integration tests
+success	Coverage report
+success	Upload coverage and test results
+success	Post Cache NuGet packages
+success	Post Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+success	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+success	Complete job
+From the log of the run:
+Build and test	Cache NuGet packages	2026-12-22T07:19:09.7441817Z Cache not found for input keys: nuget-Linux-d717c94ebb71a0dcc34e72007b5d9b9d9407e40fc07bbe05a228c93daf50d2ba, nuget-Linux-
+Build and test	Build	2026-12-22T07:19:21.3908468Z     13 Warning(s)
+Build and test	Build	2026-12-22T07:19:21.3908714Z     0 Error(s)
+Build and test	Unit and architecture tests	2026-12-22T07:19:24.8926548Z Passed!  - Failed:     0, Passed:    99, Skipped:     0, Total:    99, Duration: 575 ms - MotorcycleRental.UnitTests.dll (net10.
+Build and test	Integration tests	2026-12-22T07:19:42.6687212Z Passed!  - Failed:     0, Passed:    18, Skipped:     0, Total:    18, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Build and test	Coverage report	2026-12-22T07:19:45.1550941Z 2026-12-22T07:19:45: Writing report file 'coverage/Cobertura.xml'
+Build and test	Coverage report	2026-12-22T07:19:45.1602197Z 2026-12-22T07:19:45: Writing report file 'coverage/index.html'
+Build and test	Coverage report	2026-12-22T07:19:45.1897124Z 2026-12-22T07:19:45: Writing report file 'coverage/SummaryGithub.md'
+Build and test	Post Cache NuGet packages	2026-12-22T07:19:53.1953910Z Cache saved with key: nuget-Linux-d717c94ebb71a0dcc34e72007b5d9b9d9407e40fc07bbe05a228c93daf50d2ba
+Artifacts of the run:
+coverage-and-test-results 455031 bytes

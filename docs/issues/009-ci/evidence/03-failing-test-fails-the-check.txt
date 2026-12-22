@@ -1,0 +1,29 @@
+A second pull request (#110), opened only for this proof and closed without merging: one assertion changed on purpose.
+
+$ git diff --stat
+ MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/PlateTests.cs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ gh pr checks 110
+Build and test	fail	41s	https://github.com/Algorithimo/moto-rental-platform/actions/runs/50999205974/job/157447961026	
+Build and test	fail	41s	https://github.com/Algorithimo/moto-rental-platform/actions/runs/50999205974/job/157447961026
+[exit 0]
+
+$ gh run view 50999205974   (conclusion; steps that did not succeed)
+failure
+failure	Unit and architecture tests
+skipped	Integration tests
+skipped	Post Cache NuGet packages
+skipped	Post Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+From the log of the failed step:
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4358009Z [xUnit.net 00:00:00.81]     MotorcycleRental.UnitTests.Domain.PlateTests.Case_and_surrounding_spaces_are_normalized(value: "abc1
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4384577Z [xUnit.net 00:00:00.81]     MotorcycleRental.UnitTests.Domain.PlateTests.Case_and_surrounding_spaces_are_normalized(value: "  AB
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4386609Z    Assert.Equal() Failure: Strings differ
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4387716Z Expected: "ABC1D24"
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4388045Z Actual:   "ABC1D23"
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4517820Z    Assert.Equal() Failure: Strings differ
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4583529Z Expected: "ABC1D24"
+Build and test	Unit and architecture tests	2026-12-22T07:21:32.4583856Z Actual:   "ABC1D23"
+Build and test	Unit and architecture tests	2026-12-22T07:21:33.0976367Z Failed!  - Failed:     2, Passed:    97, Skipped:     0, Total:    99, Duration: 626 ms - MotorcycleRental.UnitTests.dll (net10.
+$ gh pr close 110 --delete-branch
+✓ Closed pull request Algorithimo/moto-rental-platform#110 (Do not merge: a failing test must fail the check (#9))
+✓ Deleted branch proof/9-failing-test

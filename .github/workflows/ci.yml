@@ -1,0 +1,71 @@
+name: CI
+
+# Every pull request and every push to main must build and pass the whole suite (the quality gate).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      # Actions are pinned to a commit; the comment says which version it is.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'dotnet-tools.json', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore MotorcycleRental/MotorcycleRental.sln
+
+      - name: Build
+        run: dotnet build MotorcycleRental/MotorcycleRental.sln --no-restore --configuration Release
+
+      - name: Unit and architecture tests
+        run: >
+          dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --no-build --configuration Release
+          --collect "XPlat Code Coverage" --results-directory TestResults/unit --logger "trx;LogFileName=unit.trx"
+
+      # The suite starts PostgreSQL and RabbitMQ itself, in containers on the runner.
+      - name: Integration tests
+        run: >
+          dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --no-build --configuration Release
+          --collect "XPlat Code Coverage" --results-directory TestResults/integration --logger "trx;LogFileName=integration.trx"
+
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-targetdir:coverage" "-reporttypes:MarkdownSummaryGithub;Cobertura;Html" "-assemblyfilters:+MotorcycleRental.*;-MotorcycleRental.*Tests" "-classfilters:-MotorcycleRental.Infrastructure.Data.Migrations.*"
+          cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage and test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-and-test-results
+          path: |
+            coverage/
+            TestResults/**/*.trx
+          retention-days: 14

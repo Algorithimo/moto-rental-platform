@@ -38,7 +38,7 @@ Sources: <https://code.claude.com/docs/en/authentication>, <https://code.claude.
 | The agent can only ask and write | It is started with `curl`, `jq` and file writing allowed, as a user without privileges |
 | No credential kept | Passed at run time; the image has none |
 
-The checks, with their output, are in [docs/issues/059-client-agent/evidence](../../docs/issues/059-client-agent/evidence/01-sandbox-checks.txt). The allow-list holds only the host the documentation lists as required for requests with a key; the token of a subscription may need more hosts (`claude.ai`, `platform.claude.com`), which was not tried.
+The checks, with their output, are in [docs/issues/059-client-agent/evidence](../../docs/issues/059-client-agent/evidence/01-sandbox-checks.txt). The allow-list holds one host, `api.anthropic.com`. The first session (2026-12-22) ran with the token of a subscription and needed no other.
 
 ## The charter
 

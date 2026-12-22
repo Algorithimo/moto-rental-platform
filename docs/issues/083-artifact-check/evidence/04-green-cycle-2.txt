@@ -1,0 +1,13 @@
+$ node --test docs/tools/check-artifacts.test.mjs 2>&1 | grep -E "^(✔|✖|ℹ (tests|pass|fail))|ERR_MODULE_NOT_FOUND|actual|expected|^\s+[+-] " | grep -v -i "users" | head -40
+✔ counts the identifiers defined in table rows and headings, per kind (4.041ms)
+✔ an identifier defined in a heading and repeated in an overview row of the same page is one definition (0.6089ms)
+✔ reports an identifier that is referenced and defined nowhere (0.2349ms)
+✔ reports an identifier defined in two pages (0.3698ms)
+✔ does not confuse a system use case (SUC-) with a business use case (UC-), nor NFR- with FR- (0.2459ms)
+✔ compares the counts a page states with the definitions found (0.3867ms)
+✔ reports an item with no trace to the previous artifact, when the kind requires one (0.2688ms)
+✔ the trace of an item defined by a heading is looked for in its section (0.2559ms)
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+[exit 0]

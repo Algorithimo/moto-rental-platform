@@ -1,0 +1,38 @@
+$ node --test docs/tools/check-artifacts.test.mjs 2>&1 | grep -E "^(✔|✖|ℹ (tests|pass|fail))|ERR_MODULE_NOT_FOUND|actual|expected|^\s+[+-] " | grep -v -i "users" | head -40
+✔ counts the identifiers defined in table rows and headings, per kind (2.7939ms)
+✔ an identifier defined in a heading and repeated in an overview row of the same page is one definition (0.31ms)
+✔ reports an identifier that is referenced and defined nowhere (0.2501ms)
+✔ reports an identifier defined in two pages (0.162ms)
+✔ does not confuse a system use case (SUC-) with a business use case (UC-), nor NFR- with FR- (0.265ms)
+✖ compares the counts a page states with the definitions found (2.2258ms)
+✖ reports an item with no trace to the previous artifact, when the kind requires one (0.3577ms)
+✖ the trace of an item defined by a heading is looked for in its section (0.2226ms)
+ℹ tests 8
+ℹ pass 5
+ℹ fail 3
+✖ failing tests:
+✖ compares the counts a page states with the definitions found (2.2258ms)
+  + actual - expected
+  + []
+  - [
+  -   'rules.md: states BR 3, found 2'
+  - ]
+    actual: [],
+    expected: [ 'rules.md: states BR 3, found 2' ],
+✖ reports an item with no trace to the previous artifact, when the kind requires one (0.3577ms)
+  + actual - expected
+  + []
+  - [
+  -   'req.md: FR-02 has no trace to BR or UC'
+  - ]
+    actual: [],
+    expected: [ 'req.md: FR-02 has no trace to BR or UC' ],
+✖ the trace of an item defined by a heading is looked for in its section (0.2226ms)
+  + actual - expected
+  + []
+  - [
+  -   'uc.md: UC-02 has no trace to BR'
+  - ]
+    actual: [],
+    expected: [ 'uc.md: UC-02 has no trace to BR' ],
+[exit 0]

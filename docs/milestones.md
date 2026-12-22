@@ -95,3 +95,4 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D43 | #11 | The smoke test is a second job of the pipeline; base images of .NET follow the SDK rule in Dependabot (no major) | Independent of the test job, about one minute; the LTS line is the decision of #4 |
 | D44 | #59 | The client agent is the Claude Code CLI run without a terminal, allowed only `curl`, `jq` and file writing | No agent code to maintain; the charter is the only input |
 | D45 | #59 | The sandbox network is an internal Compose network plus a forward proxy with an allow-list, not a firewall inside the container | The agent container needs no capability; the list is one file |
+| D46 | #59 | The findings of the first session with no issue became five issues; cancelling a rental on the day of booking was dismissed | Approved by the owner on 2026-12-22 (#129 to #133); cancellation was never a requirement |

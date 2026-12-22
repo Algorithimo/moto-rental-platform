@@ -63,7 +63,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | NFR-05 | Rules are covered by automated tests at each level of the pyramid, run on every pull request; the happy path is tested end to end and explored by a client agent | Constraint of the owner | #5, #6, #7, #8, #9, #38, #59 |
 | NFR-06 | Dependencies and code are scanned for known vulnerabilities and for secrets | Public repository | #10 |
 | NFR-07 | The same image runs locally and in the cloud; configuration comes from the environment; the schema changes only by migrations applied by the pipeline | Diagnosis: startup depends on the Development environment | #11, #15, #18 |
-| NFR-08 | Messaging does not depend on one broker: RabbitMQ locally, a managed broker in the cloud, and the consumer in its own process | Scale to zero: the API wakes on HTTP, the consumer on messages | #21, #22, #23 |
+| NFR-08 | Messaging does not depend on one broker: RabbitMQ locally, a managed broker in the cloud, and the consumer in its own process | Scale to zero: the API wakes on HTTP, the consumer on messages | #21 and #22 done (the rule has no type of a broker; the consumer is the worker process); #23 |
 | NFR-09 | File storage does not depend on one provider: an emulator locally, managed storage in the cloud | Scale to zero: local files disappear | #24 |
 | NFR-10 | The direction of dependencies between layers is enforced by tests | Decision record of #58 | #58 |
 | NFR-11 | The most read queries are served from a cache whose invalidation is tested | Differentiator of the goal | #39, #40 |

@@ -1,0 +1,26 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using MotorcycleRental.Application;
+using MotorcycleRental.Infrastructure;
+
+namespace MotorcycleRental.Worker
+{
+    public static class WorkerHost
+    {
+        /// <summary>
+        /// The host of the worker: the application and the infrastructure of the API, plus the consumer of events.
+        /// A test adds its own settings through <paramref name="configure"/>, before anything reads them.
+        /// </summary>
+        public static HostApplicationBuilder CreateBuilder(string[] args, Action<IConfigurationBuilder>? configure = null)
+        {
+            var builder = Host.CreateApplicationBuilder(args);
+            configure?.Invoke(builder.Configuration);
+
+            builder.Services.AddInfrastructure(builder.Configuration);
+            builder.Services.AddApplication();
+            builder.Services.AddMotorcycleEventConsumer(builder.Configuration);
+
+            return builder;
+        }
+    }
+}

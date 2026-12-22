@@ -1,0 +1,12 @@
+Checks 5 and 6 of the plan, made after the merge of pull request #109.
+
+$ gh run list --workflow ci.yml --branch main --event push --limit 1
+50999704561 completed success 888020b   (run, status, conclusion, commit)
+
+$ curl -s -L ".../actions/workflows/ci.yml/badge.svg?branch=main" | grep -o "<title>[^<]+</title>"
+<title>CI - passing</title>
+
+Second run of the pull request (50999547743), cache step:
+Build and test	Cache NuGet packages	2026-12-22T07:23:07.7786326Z Cache hit for: nuget-Linux-d717c94ebb71a0dcc34e72007b5d9b9d9407e40fc07bbe05a228c93daf50d2ba
+Build and test	Cache NuGet packages	2026-12-22T07:23:09.6281614Z Cache restored successfully
+Build and test	Cache NuGet packages	2026-12-22T07:23:09.6528961Z Cache restored from key: nuget-Linux-d717c94ebb71a0dcc34e72007b5d9b9d9407e40fc07bbe05a228c93daf

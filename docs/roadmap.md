@@ -22,8 +22,8 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
-| 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83 | up to 45h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73 | up to 43h |
+| 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133 | up to 49h |
 | 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89 | up to 81h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
@@ -81,4 +81,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-22 | Method adopted: a reduced OpenUP roadmap with a development process and a test process in parallel, each artifact derived from the previous approved one, and a go or no-go at the end of each phase. Conception artifacts added to Milestone 0 (#76 to #83) and Elaboration artifacts to the start of Milestone 2 (#84 to #89). Backlog: 76 issues. |
 | 2026-12-22 | Conception written (#1, #76 to #83): diagnosis of the code, scope of the method, business process model, business use cases, use case points, requirements, risk analysis and test plan, with a script that checks identifiers and counts. |
 | 2026-12-22 | LCO gate: go. The owner set a response-time target of 100 ms (NFR-16). |
+| 2026-12-22 | First exploratory session of the client agent (#59): it walked steps 1 to 5 as a stranger and reported 14 findings. Nine belong to issues that existed; five issues were created from the others: #129, #130 and #131 (defects of the rules, Milestone 0) and #132 and #133 (error answers and the document of the API, Milestone 1). Backlog: 81 issues in the roadmap. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

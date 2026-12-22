@@ -1,6 +1,6 @@
 # Risk analysis
 
-Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.2, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the [test plan](test-plan.md).
 
@@ -48,6 +48,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-15 | Public text claims what the code does not do | Reputation | 3 | 2 | 6 High | NFR-12 | #3, #50 | – |
 | RK-16 | The plan is larger than one person finishes, and the public link never arrives | Project | 3 | 2 | 6 High | NFR-01 | The order of work puts the first public URL before everything else (#16); Milestone 3 is optional | – |
 | RK-27 | An endpoint answers slower than the target of 100 ms, and the first request after a scale to zero is slower still | Delivery | 3 | 2 | 6 High | NFR-16 | Measurement against the target in the pipeline (issue proposed to the owner); the cold start measured and reported apart | – |
+| RK-28 | Input that no validator covers is accepted with a meaning nobody chose: a sign-up without a licence category is stored as category A, a return dated in the future closes the rental, and the parts of a late-return quote do not add up to its total | Product | 3 | 2 | 6 High | FR-10, FR-23, FR-24 | Not foreseen; found by the client agent on 2026-12-22 (#59). #129, #130, #131, each starting with the test that reproduces it. The session is repeated before a milestone closes | – |
 | RK-17 | The same notification is stored twice when the broker delivers an event twice | Product | 2 | 2 | 4 Medium | FR-08 | #56 | – |
 | RK-18 | A request sent twice by a client that got no answer has its effect twice | Product | 2 | 2 | 4 Medium | FR-22 | #73 | – |
 | RK-19 | With scale to zero, the consumer does not wake on a message or a live connection is dropped | Delivery | 2 | 2 | 4 Medium | FR-29, NFR-08 | #22, #23, #66 | – |
@@ -94,11 +95,11 @@ Every divergence is a risk here, or is explained.
 
 ## 7. Traceability
 
-Counts by identifier: RK 27
+Counts by identifier: RK 28
 
 | From | To | Result |
 |---|---|---|
 | Risks | Requirements | 27 of 27 point to a requirement |
 | Risks | Mitigation | 27 of 27 have one; 26 name an issue, and RK-27 waits for the issue proposed to the owner |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 17 high, 9 medium, 1 low |
+| Levels | Register | 18 high, 9 medium, 1 low |

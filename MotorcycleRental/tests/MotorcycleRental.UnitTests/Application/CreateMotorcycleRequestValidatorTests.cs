@@ -30,4 +30,31 @@ public class CreateMotorcycleRequestValidatorTests
 
         Assert.Equal(["Year must be between 1900 and 2031"], result.Errors.Select(e => e.ErrorMessage));
     }
+
+    private static IEnumerable<string> Errors(CreateMotorcycleRequest request) => Validate(request).Errors.Select(e => e.ErrorMessage);
+
+    [Fact]
+    public void The_identifier_and_the_model_are_required()
+    {
+        Assert.Equal(["Identifier is required"], Errors(OfYear(2030) with { Identifier = "" }));
+        Assert.Equal(["Model is required"], Errors(OfYear(2030) with { Model = "" }));
+    }
+
+    [Fact]
+    public void The_identifier_has_at_most_50_and_the_model_at_most_100_characters()
+    {
+        Assert.Empty(Errors(OfYear(2030) with { Identifier = new string('x', 50), Model = new string('x', 100) }));
+        Assert.Equal(["Identifier must not exceed 50 characters"], Errors(OfYear(2030) with { Identifier = new string('x', 51) }));
+        Assert.Equal(["Model must not exceed 100 characters"], Errors(OfYear(2030) with { Model = new string('x', 101) }));
+    }
+
+    [Theory]
+    [InlineData("ABC1234", true)]
+    [InlineData("ABC1D23", true)]
+    [InlineData("TEST2024", false)]
+    [InlineData("AB1234", false)]
+    public void The_plate_follows_one_of_the_two_formats(string plate, bool accepted)
+    {
+        Assert.Equal(accepted ? [] : ["Plate must be in format ABC1234 or ABC1D23"], Errors(OfYear(2030) with { Plate = plate }));
+    }
 }

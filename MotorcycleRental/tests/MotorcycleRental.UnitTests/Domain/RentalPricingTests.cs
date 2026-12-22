@@ -142,4 +142,19 @@ public class RentalPricingTests
         Assert.Equal("Rental is not active", again.Message);
         Assert.Equal("Rental is not active", simulated.Message);
     }
+
+    [Fact]
+    public void Return_before_the_start_is_refused_and_nothing_is_recorded()
+    {
+        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+
+        var simulated = Assert.Throws<InvalidDomainOperationException>(() => rental.SimulateReturn(March(1)));
+        var processed = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(1)));
+
+        Assert.Equal("Return date cannot be before the rental start date", simulated.Message);
+        Assert.Equal("Return date cannot be before the rental start date", processed.Message);
+        Assert.Equal(RentalStatus.Active, rental.Status);
+        Assert.Null(rental.ReturnDate);
+        Assert.Null(rental.FinalAmount);
+    }
 }

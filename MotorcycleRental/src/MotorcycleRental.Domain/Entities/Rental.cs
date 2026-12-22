@@ -72,6 +72,9 @@ namespace MotorcycleRental.Domain.Entities
 
         private RentalReturnResult CalculateReturnValues(DateTime returnDate)
         {
+            if (returnDate.Date < Period.StartDate)
+                throw new InvalidDomainOperationException("Return date cannot be before the rental start date");
+
             var expectedDays = (int)Plan;
             var actualDays = (returnDate.Date - Period.StartDate).Days;
 

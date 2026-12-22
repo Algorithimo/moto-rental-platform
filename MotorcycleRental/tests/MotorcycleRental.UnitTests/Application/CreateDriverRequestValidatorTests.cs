@@ -38,4 +38,54 @@ public class CreateDriverRequestValidatorTests
         Assert.False(Validate(bornOnLeapDay, FixedClock.On(2026, 2, 28)).IsValid);
         Assert.True(Validate(bornOnLeapDay, FixedClock.On(2026, 3, 1)).IsValid);
     }
+
+    private static CreateDriverRequest Valid() => BornOn(1990, 5, 15);
+
+    private static IEnumerable<string> Errors(CreateDriverRequest request) => Validate(request).Errors.Select(e => e.ErrorMessage);
+
+    [Fact]
+    public void A_complete_request_is_accepted()
+    {
+        Assert.True(Validate(Valid()).IsValid);
+    }
+
+    [Fact]
+    public void The_identifier_is_required_and_has_at_most_50_characters()
+    {
+        Assert.Equal(["Identifier is required"], Errors(Valid() with { Identifier = "" }));
+        Assert.Empty(Errors(Valid() with { Identifier = new string('x', 50) }));
+        Assert.Equal(["Identifier must not exceed 50 characters"], Errors(Valid() with { Identifier = new string('x', 51) }));
+    }
+
+    [Fact]
+    public void The_name_has_from_3_to_200_characters()
+    {
+        Assert.Equal(["Name must have at least 3 characters"], Errors(Valid() with { Name = "Al" }));
+        Assert.Empty(Errors(Valid() with { Name = "Ana" }));
+        Assert.Empty(Errors(Valid() with { Name = new string('x', 200) }));
+        Assert.Equal(["Name must not exceed 200 characters"], Errors(Valid() with { Name = new string('x', 201) }));
+    }
+
+    [Theory]
+    [InlineData("12345678000195", true)]
+    [InlineData("12.345.678/0001-95", true)]
+    [InlineData("1234567800019", false)]
+    public void The_company_number_has_14_digits(string cnpj, bool accepted)
+    {
+        Assert.Equal(accepted ? [] : ["CNPJ must have 14 digits"], Errors(Valid() with { CNPJ = cnpj }));
+    }
+
+    [Theory]
+    [InlineData("12345678901", true)]
+    [InlineData("1234567890", false)]
+    public void The_licence_number_has_11_digits(string cnh, bool accepted)
+    {
+        Assert.Equal(accepted ? [] : ["CNH must have 11 digits"], Errors(Valid() with { CNHNumber = cnh }));
+    }
+
+    [Fact]
+    public void The_licence_category_is_one_of_the_known_ones()
+    {
+        Assert.Equal(["Invalid CNH type"], Errors(Valid() with { CNHType = (CNHType)99 }));
+    }
 }

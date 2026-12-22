@@ -1,0 +1,39 @@
+Tests 1 to 10 describe existing behaviour and passed on their first run. To show that they can fail, one value of
+Rental.cs was changed at a time, the suite was run, and the file was restored.
+
+== daily rate of the 7-day plan 30 -> 31
+  Each_plan_has_its_daily_rate_and_total(plan: Days7, dailyRate: 30, total: 210) [FAIL]
+  Early_return_on_the_7_day_plan_charges_days_used_plus_20_percent_of_the_unused [FAIL]
+  Late_return_adds_50_for_each_extra_day(plan: Days7, daysUntilReturn: 9, additional: 100, finalAmount: 310) [FAIL]
+  Return_on_the_expected_day_charges_the_total_of_the_plan [FAIL]
+  Return_on_the_first_day_charges_only_the_penalty [FAIL]
+Com falha! – Com falha:     5, Aprovado:    13, Ignorado:     0, Total:    18, Duração: 87 ms
+
+== penalty of the 7-day plan 20% -> 25%
+  Early_return_on_the_7_day_plan_charges_days_used_plus_20_percent_of_the_unused [FAIL]
+  Return_on_the_first_day_charges_only_the_penalty [FAIL]
+Com falha! – Com falha:     2, Aprovado:    16, Ignorado:     0, Total:    18, Duração: 77 ms
+
+== penalty of the 15-day plan 40% -> 20%
+  Early_return_on_the_15_day_plan_charges_days_used_plus_40_percent_of_the_unused [FAIL]
+Com falha! – Com falha:     1, Aprovado:    17, Ignorado:     0, Total:    18, Duração: 73 ms
+
+== other plans gain a penalty of 10%
+  Early_return_on_the_30_45_and_50_day_plans_has_no_penalty(plan: Days30, daysUsed: 20, finalAmount: 440) [FAIL]
+  Early_return_on_the_30_45_and_50_day_plans_has_no_penalty(plan: Days45, daysUsed: 35, finalAmount: 700) [FAIL]
+  Early_return_on_the_30_45_and_50_day_plans_has_no_penalty(plan: Days50, daysUsed: 40, finalAmount: 720) [FAIL]
+Com falha! – Com falha:     3, Aprovado:    15, Ignorado:     0, Total:    18, Duração: 85 ms
+
+== extra day 50 -> 60
+  Late_return_adds_50_for_each_extra_day(plan: Days50, daysUntilReturn: 51, additional: 50, finalAmount: 950) [FAIL]
+  Late_return_adds_50_for_each_extra_day(plan: Days7, daysUntilReturn: 9, additional: 100, finalAmount: 310) [FAIL]
+Com falha! – Com falha:     2, Aprovado:    16, Ignorado:     0, Total:    18, Duração: 83 ms
+
+== expected end one day later
+  Expected_end_is_the_start_plus_the_days_of_the_plan(plan: Days15, expectedEndDay: 17) [FAIL]
+  Expected_end_is_the_start_plus_the_days_of_the_plan(plan: Days7, expectedEndDay: 9) [FAIL]
+Com falha! – Com falha:     2, Aprovado:    16, Ignorado:     0, Total:    18, Duração: 77 ms
+
+== a return no longer completes the rental
+  A_rental_is_returned_only_once [FAIL]
+Com falha! – Com falha:     1, Aprovado:    17, Ignorado:     0, Total:    18, Duração: 71 ms

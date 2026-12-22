@@ -1,0 +1,8 @@
+$ node docs/issues/082-test-plan/check.mjs; echo "exit code: $?"
+high risks: 16; rows in section 4: 16; rows with no issue: RK-16
+issues cited: 33, all in the backlog: true
+levels of the pyramid: 4
+relative links: 5
+0 problems
+exit code: 0
+[exit 0]

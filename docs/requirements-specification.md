@@ -25,7 +25,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Partial | Published after the commit: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`. Not lost: #56 |
 | FR-07 | Store a notification when the year of the registered motorcycle is the cutoff year, read from configuration | UC-15 | BR-04 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`; the year is the setting `Notifications:CutoffYear` (#21) |
 | FR-08 | Store a notification once when the same event is delivered more than once | UC-15 | BR-04 | Planned | #56 |
-| FR-09 | Show the stored notifications, newest first | UC-05 | BR-04 | Planned | #20, #34 |
+| FR-09 | Show the stored notifications, newest first | UC-05 | BR-04 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/NotificationsController.cs:22` (#20); the screen is #34 |
 | FR-10 | Sign up a driver with name, company number, birth date, licence number and category, refusing invalid data and anyone under 18 | UC-06 | BR-07, BR-10 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:47` |
 | FR-11 | Refuse a company number or a licence number that another driver has | UC-06 | BR-08, BR-09 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:51` |
 | FR-12 | Show a driver by its key or by its identifier | UC-06 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:21` |
@@ -105,6 +105,6 @@ Counts by identifier: FR 34, NFR 16, DR 5
 |---|---|---|
 | Business use cases | Functional requirements | 15 of 15 use cases have at least one requirement |
 | Functional requirements | Use cases | 34 of 34 trace to a use case |
-| Functional requirements | State | 20 met, 3 partial, 11 planned |
+| Functional requirements | State | 21 met, 3 partial, 10 planned |
 | Business rules | Requirements | 22 of 22 rules are cited by a functional or a data requirement |
 | Issues of the backlog | Requirements | 60 of 76 issues trace to a requirement; 16 are listed above with the reason |

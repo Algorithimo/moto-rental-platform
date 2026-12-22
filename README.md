@@ -176,6 +176,7 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 
 | Método | Endpoint | O que faz |
 |---|---|---|
+| GET | `/api/admin/notifications` | Notificações gravadas, da mais nova para a mais antiga (`page`, `pageSize` até 100) |
 | GET | `/api/admin/motorcycles` | Lista motos (filtro opcional por placa) |
 | GET | `/api/admin/motorcycles/{id}` | Busca moto |
 | POST | `/api/admin/motorcycles` | Cadastra moto |

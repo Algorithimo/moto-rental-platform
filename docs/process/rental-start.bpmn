@@ -28,11 +28,11 @@
     <bpmn:startEvent id="Start_Rent" name="Driver wants a motorcycle">
       <bpmn:outgoing>Flow_rental_start_1</bpmn:outgoing>
     </bpmn:startEvent>
-    <bpmn:userTask id="Task_Choose" name="Choose motorcycle, plan and start date">
+    <bpmn:userTask id="Task_Choose" name="Choose motorcycle and plan">
       <bpmn:incoming>Flow_rental_start_1</bpmn:incoming>
       <bpmn:outgoing>Flow_rental_start_2</bpmn:outgoing>
     </bpmn:userTask>
-    <bpmn:serviceTask id="Task_ValidateRental" name="Validate plan and start date">
+    <bpmn:serviceTask id="Task_ValidateRental" name="Validate plan">
       <bpmn:incoming>Flow_rental_start_2</bpmn:incoming>
       <bpmn:outgoing>Flow_rental_start_3</bpmn:outgoing>
     </bpmn:serviceTask>
@@ -101,7 +101,7 @@
     <bpmn:association id="Assoc_rental_start_1" sourceRef="Note_rental_start_1" targetRef="Task_Choose" />
     <bpmn:textAnnotation id="Note_rental_start_2"><bpmn:text>Divergence: the rental is created without checking that the licence photo was sent (issue #57).</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_start_2" sourceRef="Note_rental_start_2" targetRef="Task_Create" />
-    <bpmn:textAnnotation id="Note_rental_start_3"><bpmn:text>Divergence: any future start date is accepted; the rule is the first day after creation (issue #5).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_rental_start_3"><bpmn:text>The rental starts on the day after it is created; the client does not choose the date.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_start_3" sourceRef="Note_rental_start_3" targetRef="Task_ValidateRental" />
     <bpmn:textAnnotation id="Note_rental_start_4"><bpmn:text>Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_start_4" sourceRef="Note_rental_start_4" targetRef="Task_Create" />

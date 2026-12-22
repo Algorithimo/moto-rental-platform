@@ -62,6 +62,13 @@ await call('motorcycle: delete one with a rental', 'DELETE', '/api/admin/motorcy
 await call('return: process, 2 days late', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(10) });
 await call('return: process again', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(10) });
 await call('motorcycle: delete one without rentals', 'DELETE', '/api/admin/motorcycles/' + id2);
+// steps added by #5: the start chosen by the client is ignored, a return before the start is refused, the end date is stored
+const r2 = await call('rental: create asking to start in 30 days', 'POST', '/api/rentals', { driverId: dr1, motorcycleId: id1, plan: 'Days15', startDate: day(30) });
+const rid2 = r2?.data?.id;
+await call('return: simulate, before the start', 'POST', '/api/rentals/' + rid2 + '/simulate-return', { returnDate: day(0) });
+await call('return: process, before the start', 'POST', '/api/rentals/' + rid2 + '/return', { returnDate: day(0) });
+await call('rental: still active after the refusals', 'GET', '/api/rentals/' + rid2);
+await call('rental: the returned one, read again', 'GET', '/api/rentals/' + rid);
 const sw = await fetch(base + '/swagger/v1/swagger.json'); let paths = [];
 try { const j = await sw.json(); paths = Object.entries(j.paths || {}).flatMap(([p, o]) => Object.keys(o).map(m => m.toUpperCase() + ' ' + p)).sort(); } catch {}
 out.push({ step: 'swagger: document', status: sw.status, operations: paths });

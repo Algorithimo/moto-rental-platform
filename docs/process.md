@@ -1,6 +1,6 @@
 # Business process model (as-is)
 
-Version 1.0, 2026-12-22. Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 These diagrams describe what the code does **today**, read from the source, not what the product should do. Where the code diverges from the challenge rules or from the happy path, the diagram carries a note marked "Divergence" and the table at the end points to the issue that addresses it.
 
@@ -48,13 +48,13 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:50` |
 | BR-13 | A driver has at most one active rental | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:59`. Divergence 10 |
 | BR-14 | A motorcycle with an active rental cannot be rented | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:72`. Divergence 10 |
-| BR-15 | The plans are 7, 15, 30, 45 and 50 days, each with its daily rate | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:113` |
-| BR-16 | A rental starts on the day after it is created | P3 | Not applied: the code accepts any later date (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateRentalRequestValidator.cs:27`). Divergence 2 |
-| BR-17 | The expected end is the start plus the days of the plan, and the total is the daily rate times those days | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:41`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:44` |
+| BR-15 | The plans are 7, 15, 30, 45 and 50 days, each with its daily rate | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:121` |
+| BR-16 | A rental starts on the day after it is created | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43` |
+| BR-17 | The expected end is the start plus the days of the plan, and the total is the daily rate times those days | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:45`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48` |
 | BR-18 | A driver rents only after sending the licence photo | P3 | Not applied. Divergence 4 |
-| BR-19 | Early return: the days used are charged, plus a penalty over the unused days, of 20% on the 7-day plan and 40% on the 15-day plan | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:126`. Divergence 3 |
-| BR-20 | Late return: the total of the plan plus a fixed amount for each extra day | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:96` |
-| BR-21 | Only an active rental can be simulated or returned, and it is returned once | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:59`. Divergence 10 |
+| BR-19 | Early return: the days used are charged, plus a penalty over the unused days, of 20% on the 7-day plan and 40% on the 15-day plan | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:134` |
+| BR-20 | Late return: the total of the plan plus a fixed amount for each extra day | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:104` |
+| BR-21 | Only an active rental can be simulated or returned, and it is returned once | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:63`. Divergence 10 |
 | BR-22 | Only the administrator manages motorcycles, and a driver acts only on their own data | All | Not applied. Divergence 7 |
 
 ## Diagrams
@@ -88,10 +88,10 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 | # | Process | What the code does today | Addressed by |
 |---|---|---|---|
 | 1 | Motorcycle registration | If publishing the event fails after the motorcycle is saved, the API returns an error but the motorcycle stays saved. There is no rollback and no outbox. | #56 |
-| 2 | Starting a rental | The start date accepts any future date; the challenge says the first day after creation. | #5 |
-| 3 | Returning | A return date before the start date is accepted and yields negative days. | #5 |
+| 2 | Starting a rental | **Resolved by #5 (2026-12-22).** The start date accepted any future date; now a rental starts on the day after it is created and the client does not choose it. | #5 |
+| 3 | Returning | **Resolved by #5 (2026-12-22).** A return date before the start date was accepted and yielded negative days; now it is refused. | #5 |
 | 4 | Starting a rental | The licence photo is not required to rent. | #57 |
-| 5 | Returning | The end date of the period is never recorded. | #5 |
+| 5 | Returning | **Resolved by #5 (2026-12-22).** The end date of the period was never recorded; now the return records it. | #5 |
 | 6 | Returning | A cancelled status exists but no flow leads to it. | Not covered by an issue; cancellation was never a requirement |
 | 7 | All | There is no authentication; the administrator and driver roles are not enforced. | #28, #29 |
 | 8 | Notification | The cutoff year is hardcoded in the consumer. | #21 |
@@ -103,7 +103,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 Found while listing the rules; none is fixed here.
 
 - The identifier of a motorcycle is sent by the client and is not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:56`), while the identifier of a driver is (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:78`). Whether it should be is a question for the requirements specification (#80).
-- Plans of 30, 45 and 50 days have no penalty for early return (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:128`). The original statement defines penalties only for 7 and 15 days. To confirm in #5.
+- Plans of 30, 45 and 50 days have no penalty for early return (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:136`). The original statement defines penalties only for 7 and 15 days. Confirmed as the rule by the owner at the LCO gate and fixed by a test in #5.
 - The cancelled status has no rule (divergence 6).
 
 ## Traceability
@@ -114,6 +114,6 @@ Counts by identifier: BR 22
 |---|---|---|
 | Actors | Processes | 4 actors, each in at least one process |
 | Lanes and pools of the diagrams | Actors | Administrator, Driver, API inside "Motorcycle rental platform", Notification consumer: all listed |
-| Business rules | Code or divergence | 22 rules: 19 point to code, 3 are not applied and name their divergence (BR-16, BR-18, BR-22) |
-| Divergences | Issues | 10 divergences, 9 with an issue, 1 recorded as never a requirement (6) |
+| Business rules | Code or divergence | 22 rules: 20 point to code, 2 are not applied and name their divergence (BR-18, BR-22) |
+| Divergences | Issues | 10 divergences: 3 resolved (2, 3, 5), 6 with an open issue, 1 recorded as never a requirement (6) |
 | Source | [diagnosis.md](diagnosis.md) | Every reference was checked against the code on 2026-12-22 |

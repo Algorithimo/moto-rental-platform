@@ -1,0 +1,135 @@
+The characterization of #4 (docs/issues/004-dotnet10/evidence/after-*) against the same script run on this branch
+(evidence/after-*), with the five steps this issue adds at the end. Lines with "<" are before, ">" are after.
+
+== responses
+632c632
+<         "endDate": null,
+---
+>         "endDate": "<today+10>",
+669a670,784
+>       "errors": []
+>     }
+>   },
+>   {
+>     "step": "rental: create asking to start in 30 days",
+>     "request": "POST /api/rentals",
+>     "status": 200,
+>     "contentType": "application/json",
+>     "body": {
+>       "success": true,
+>       "data": {
+>         "id": "<id-7>",
+>         "motorcycleId": "<id-1>",
+>         "driverId": "<id-4>",
+>         "plan": "Days15",
+>         "startDate": "<today+1>",
+>         "expectedEndDate": "<today+16>",
+>         "endDate": null,
+>         "dailyRate": 28,
+>         "totalAmount": 420,
+>         "status": "Active",
+>         "returnDate": null,
+>         "penaltyAmount": null,
+>         "additionalAmount": null,
+>         "finalAmount": null,
+>         "createdAt": "<timestamp>",
+>         "updatedAt": "<timestamp>"
+>       },
+>       "message": "Rental created successfully",
+>       "errors": []
+>     }
+>   },
+>   {
+>     "step": "return: simulate, before the start",
+>     "request": "POST /api/rentals/<id-7>/simulate-return",
+>     "status": 400,
+>     "contentType": "application/json",
+>     "body": {
+>       "success": false,
+>       "data": null,
+>       "message": null,
+>       "errors": [
+>         "Return date cannot be before the rental start date"
+>       ]
+>     }
+>   },
+>   {
+>     "step": "return: process, before the start",
+>     "request": "POST /api/rentals/<id-7>/return",
+>     "status": 400,
+>     "contentType": "application/json",
+>     "body": {
+>       "success": false,
+>       "data": null,
+>       "message": null,
+>       "errors": [
+>         "Return date cannot be before the rental start date"
+>       ]
+>     }
+>   },
+>   {
+>     "step": "rental: still active after the refusals",
+>     "request": "GET /api/rentals/<id-7>",
+>     "status": 200,
+>     "contentType": "application/json",
+>     "body": {
+>       "success": true,
+>       "data": {
+>         "id": "<id-7>",
+>         "motorcycleId": "<id-1>",
+>         "driverId": "<id-4>",
+>         "plan": "Days15",
+>         "startDate": "<today+1>",
+>         "expectedEndDate": "<today+16>",
+>         "endDate": null,
+>         "dailyRate": 28,
+>         "totalAmount": 420,
+>         "status": "Active",
+>         "returnDate": null,
+>         "penaltyAmount": null,
+>         "additionalAmount": null,
+>         "finalAmount": null,
+>         "createdAt": "<timestamp>",
+>         "updatedAt": "<timestamp>"
+>       },
+>       "message": null,
+>       "errors": []
+>     }
+>   },
+>   {
+>     "step": "rental: the returned one, read again",
+>     "request": "GET /api/rentals/<id-6>",
+>     "status": 200,
+>     "contentType": "application/json",
+>     "body": {
+>       "success": true,
+>       "data": {
+>         "id": "<id-6>",
+>         "motorcycleId": "<id-1>",
+>         "driverId": "<id-4>",
+>         "plan": "Days7",
+>         "startDate": "<today+1>",
+>         "expectedEndDate": "<today+8>",
+>         "endDate": "<today+10>",
+>         "dailyRate": 30,
+>         "totalAmount": 210,
+>         "status": "Completed",
+>         "returnDate": "<today+10>",
+>         "penaltyAmount": 0,
+>         "additionalAmount": 100,
+>         "finalAmount": 310,
+>         "createdAt": "<timestamp>",
+>         "updatedAt": "<timestamp>"
+>       },
+>       "message": null,
+diff exit code: 1
+
+== rows (motorcycles|drivers|rentals)
+4c4
+< 1|2|1
+---
+> 1|2|2
+== schema
+diff exit code: 0
+== start with no broker
+diff exit code: 0

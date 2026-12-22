@@ -1,0 +1,43 @@
+== Cycle 1: Return_before_the_start_is_refused_and_nothing_is_recorded
+-- red
+   Assert.Throws() Failure: No exception was thrown
+  Return_before_the_start_is_refused_and_nothing_is_recorded [FAIL]
+Com falha! – Com falha:     1, Aprovado:    18, Ignorado:     0, Total:    19, Duração: 80 ms
+Expected: typeof(MotorcycleRental.Domain.Exceptions.InvalidDomainOperationException)
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    19, Ignorado:     0, Total:    19, Duração: 57 ms
+
+== Cycle 2: A_processed_return_is_recorded_with_its_end_date
+-- red
+   Assert.Equal() Failure: Values differ
+  A_processed_return_is_recorded_with_its_end_date [FAIL]
+Actual:   0001-01-01T00:00:00.0000000
+Com falha! – Com falha:     1, Aprovado:    19, Ignorado:     0, Total:    20, Duração: 79 ms
+Expected: 2026-03-11T00:00:00.0000000
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    20, Ignorado:     0, Total:    20, Duração: 57 ms
+
+== Cycle 3: A_rental_starts_on_the_day_after_it_is_created
+-- red
+MotorcycleRental.UnitTests\Domain\RentalPricingTests.cs(183): error CS1739: A melhor sobrecarga de "Rental" não tem um parâmetro chamado "createdOn"
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    22, Ignorado:     0, Total:    22, Duração: 79 ms
+
+== Cycle 4: A_request_to_rent_needs_no_start_date
+-- red
+MotorcycleRental.UnitTests\Application\CreateRentalRequestValidatorTests.cs(12): error CS7036: Não há nenhum argumento fornecido que corresponda ao parâmetro necessário 'StartDate' de 'CreateRentalRequest.CreateRentalRequest(G
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    23, Ignorado:     0, Total:    23, Duração: 108 ms
+
+== Refactor: the extra-day amount gets a name
+Aprovado!  – Com falha:     0, Aprovado:    23, Ignorado:     0, Total:    23, Duração: 81 ms
+
+== Cycle 5 (defect found by the characterization run): The_dates_of_a_rental_carry_no_time_zone_even_when_the_clock_is_local
+-- red
+   Assert.Equal() Failure: Values differ
+  The_dates_of_a_rental_carry_no_time_zone_even_when_the_clock_is_local [FAIL]
+Actual:   Local
+Com falha! – Com falha:     1, Aprovado:    23, Ignorado:     0, Total:    24, Duração: 112 ms
+Expected: Unspecified
+-- green
+Aprovado!  – Com falha:     0, Aprovado:    24, Ignorado:     0, Total:    24, Duração: 73 ms

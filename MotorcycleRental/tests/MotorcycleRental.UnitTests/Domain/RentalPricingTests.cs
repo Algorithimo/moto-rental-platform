@@ -12,7 +12,7 @@ public class RentalPricingTests
     private static readonly DateTime Start = new(2026, 3, 2);
 
     private static Rental RentalStartingOn(RentalPlan plan, DateTime start) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), plan, start);
+        new(Guid.NewGuid(), Guid.NewGuid(), plan, createdOn: start.AddDays(-1));
 
     private static DateTime March(int day) => new(2026, 3, day);
 
@@ -171,5 +171,18 @@ public class RentalPricingTests
         Assert.Equal(0m, rental.PenaltyAmount);
         Assert.Equal(100m, rental.AdditionalAmount);
         Assert.Equal(310m, rental.FinalAmount);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(23, 30)]
+    public void A_rental_starts_on_the_day_after_it_is_created(int hour, int minute)
+    {
+        var createdOn = new DateTime(2026, 3, 1, hour, minute, 0);
+
+        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, createdOn: createdOn);
+
+        Assert.Equal(March(2), rental.Period.StartDate);
+        Assert.Equal(March(9), rental.Period.ExpectedEndDate);
     }
 }

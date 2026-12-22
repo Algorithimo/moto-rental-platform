@@ -1,0 +1,10 @@
+First run of the architecture tests on the code of main: one real violation.
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests
+The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(project: "MotorcycleRental.Infrastructure") [FAIL]
+Cycle found:
+  Data -> Repositories
+    MotorcycleRental.Infrastructure.Data.UnitOfWork -> MotorcycleRental.Infrastructure.Repositories.DriverRepository (and the other three repositories)
+  Repositories -> Data
+    MotorcycleRental.Infrastructure.Repositories.BaseRepository`1 -> MotorcycleRental.Infrastructure.Data.AppDbContext (and the four repositories)
+Failed: 1, Passed: 99, Total: 100

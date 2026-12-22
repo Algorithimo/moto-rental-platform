@@ -24,6 +24,8 @@ docs/
   process.md                  business processes as the code runs them today, with divergences
   process/build.mjs           generator of the BPMN files and their drawings
   process/*.bpmn, *.svg       generated; never edited by hand
+  scope.md, milestones.md     the method: artifacts complete and reduced, and each go or no-go
+  <artifact>.md               one page per artifact of the method (see "The artifacts of the method")
   issues/NNN-short-name/      one folder per issue, created when work on it starts
     plan.md                   practice chosen and why; scenarios, test plan or verification list
     evidence/                 command outputs and screenshots that prove the acceptance criteria
@@ -41,6 +43,7 @@ On GitHub: labels, milestones and issues (see "GitHub setup" below).
 | Commands | Build, run, test; each with the date it was last run | Rewrite; list only commands you ran |
 | Patterns | Ways of doing things that are already true in the code | Start empty, fill as issues settle them |
 | Known hurdles | Obstacles that cost time, with the solution | Start empty |
+| Method | The roadmap of artifacts, who approves them and the gates of each phase | Keep only if the project follows the method; otherwise remove it and the three stops that name it |
 | Issue planning follows the approach of the issue | The three approaches and how to classify an issue | Copy as is |
 | Rules | Test discipline | Copy as is |
 | Context before a decision | Show before, after, options and costs; wait for the choice | Copy as is |
@@ -178,6 +181,19 @@ After every change, render the drawing and look at it: lines crossing labels are
 ### Architecture decision records
 
 MADR format: context, options considered with the good and bad of each, decision, consequences. Claims about external services link to the official page consulted, with the date.
+
+### The artifacts of the method
+
+The method is a reduced OpenUP roadmap with two processes in parallel. Each artifact is one Markdown page under `docs/`, derived from the previous approved one, closed by a traceability table, and approved by the owner before the next starts.
+
+| Phase | Development process | Test process | Gate |
+|---|---|---|---|
+| Conception | Request, business process model, business use cases, use case points, proposal (when there is a client), requirements specification | Risk analysis, test plan | LCO |
+| Elaboration | Architecture, system use cases, executable prototype of the screens | Functional test cases, UI test cases | LCA |
+| Construction | Collaborations specification, coding | Test execution, test evaluation, risk mitigation | IOC |
+| Transition | CI/CD, beta release, acceptance, release, memorial, next cycle | – | – |
+
+Conventions: items carry identifiers with a prefix per kind (BR- business rule, UC- use case, FR-, NFR- and DR- requirements, RK- risk, FT- and UT- test cases) so one artifact can point to another; a script checks that every reference exists and that stated counts match. `docs/scope.md` puts the complete form of each artifact next to the reduced one and says what was given up. In a project that starts with code already written, Conception is derived from a diagnosis of the code, and the deviation is recorded.
 
 ## What is not in the repository
 

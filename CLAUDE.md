@@ -46,6 +46,18 @@ Run from the repository root. Each command here was run and worked on the date s
 | Swagger is only enabled in the Development environment. | Set `ASPNETCORE_ENVIRONMENT=Development` locally. Made configurable by #15. |
 | The diagrams in `docs/process.md` describe the code as it was when drawn; they go stale silently. | An issue that changes a drawn behaviour updates the model and the divergence table in the same pull request. |
 
+## Method
+
+The project follows a reduced OpenUP roadmap: 40 steps in four phases (Conception, Elaboration, Construction, Transition), with a development process and a test process in parallel that exchange artifacts. `docs/scope.md` lists the artifacts, complete and reduced, and `docs/milestones.md` records each go or no-go (both written by #76).
+
+- Every artifact is derived from the previous approved one, never from memory, and ends with a traceability table. Counts stated in an artifact are checked by script (#83) before being shown.
+- The repository owner approves or rejects each artifact before the next one starts. There is no standing instruction to proceed without that approval.
+- A phase ends in a gate decided by the owner: LCO (end of Conception), LCA (end of Elaboration), IOC (end of Construction). The quality gate of IOC is the whole suite green.
+- The code and the backlog existed before the method was adopted, so Conception is written from the diagnosis of #1 and the as-is processes, and Milestones 0 and 1 are built before LCA because the walking skeleton comes first.
+- An issue of code follows the short path of the method: `plan.md` is the execution plan, and the diff is reviewed against it before merging.
+- A defect found is compared with the risk analysis: the register is updated in the same pull request (a foreseen risk that happened, or a risk nobody foresaw).
+- Public text refers to the origin of the method only as "the reference software factory".
+
 ## Issue planning follows the approach of the issue
 
 Every issue carries an approach label and an **Approach** section at the top of its body. Planning starts by reading it and opens only the sections that apply. The issue itself is the specification (why, scope, out of scope, acceptance criteria).
@@ -56,7 +68,7 @@ Every issue carries an approach label and an **Approach** section at the top of 
 | `tdd` | Code with logic but no business scenario (adapter, startup configuration, route guard) | **Test plan (TDD)**: the tests to write, their level (unit, integration, end to end) and order. |
 | `verification` | The deliverable is a document, decision, pipeline or cloud resource | A verification list: command, expected output or URL, using the practice named in the issue. |
 
-Practices for `verification` issues: architecture decision record (decisions), characterization or golden master (changes where no tests exist yet), infrastructure testing pyramid (cloud resources), smoke test (pipelines and containers), documentation by reader need (docs).
+Practices for `verification` issues: architecture decision record (decisions), characterization or golden master (changes where no tests exist yet), infrastructure testing pyramid (cloud resources), smoke test (pipelines and containers), documentation by reader need (docs), derived artifact with traceability (artifacts of the method), executable prototype (screens before they are coded).
 
 To classify a new issue, ask in order: does it change perceived behaviour with several cases? Then `bdd+tdd`. Otherwise, does it write code with logic? Then `tdd`. Otherwise `verification`.
 
@@ -102,7 +114,10 @@ The repository owner authorizes, inside the loop and without asking: commit on t
 |---|---|
 | Start of a milestone | Its issues, the practice named in each, the alternatives and trade-offs. The owner chooses; the loop starts after the answer. |
 | First time a practice is used in the project | After finishing that issue: how the practice worked, with the issue folder as material. Later issues with the same practice do not stop. |
-| End of a milestone | Review of what was delivered, issue by issue. |
+| End of a milestone | Review of what was delivered, issue by issue, the test results per requirement and the risk register re-rated. |
+| An artifact of the method is written | The artifact and what it was derived from. The owner approves or rejects; the next artifact starts after the answer. |
+| End of a phase of the method (LCO, LCA, IOC) | The artifacts of the phase, the decisions taken in them, and the question: go or no-go. |
+| The prototype of the screens | The prototype running, before UI test cases or screen code are written from it. |
 | The problem shows that another practice fits better | The practice found and why. The choices made at the start of the milestone stay open to change. |
 | Creating or changing any Azure resource | What will be created and what it costs. |
 | Changing the scope of an issue, or creating an issue | The reason and the proposal. |
@@ -116,11 +131,15 @@ The finish line of the loop, in one place. Every item is checked, not assumed:
 
 - [ ] Each acceptance criterion of the issue is met, with its proof in `evidence/`.
 - [ ] Tests pass and CI is green on the pull request (before #9: the local command, output saved in `evidence/`).
+- [ ] The whole suite is green, not only the tests of the issue: this is the quality gate.
+- [ ] The diff was reviewed against `plan.md`; what differs from the plan is explained in `result.md`.
 - [ ] From #16 on: the behaviour was verified at the public URL.
 - [ ] No secret, credential or personal data in the diff.
 - [ ] The pull request body says `Closes #N`, so the merge closes the issue.
 - [ ] `plan.md` and `result.md` are in the issue folder.
 - [ ] If a drawn behaviour changed: `docs/process` model and divergence table updated.
+- [ ] If a defect was found: the risk register is updated (once it exists).
+- [ ] If an artifact of the method changed: its traceability table and counts are checked.
 - [ ] If an issue was created or closed out of order: `docs/roadmap.html` and `docs/roadmap.md` updated.
 - [ ] If something cost time and can happen again: recorded under "Known hurdles"; if a way of doing things was settled: under "Patterns"; if a command changed: "Commands".
 

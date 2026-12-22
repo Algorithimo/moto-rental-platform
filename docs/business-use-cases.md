@@ -264,6 +264,8 @@ Processes to use cases:
 | P4 | UC-10, UC-11 |
 | No as-is process yet | UC-12, UC-13, UC-14 |
 
+Counts by identifier: UC 15
+
 Counts: 15 use cases (5 exist, 5 partial, 5 planned), 40 steps of main flow, 26 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document

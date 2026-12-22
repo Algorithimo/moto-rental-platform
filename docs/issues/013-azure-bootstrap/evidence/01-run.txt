@@ -1,0 +1,70 @@
+Run on 2026-12-22 against the subscription of the owner (East US 2). The subscription identifier and the e-mail address were removed from this record.
+
+$ bash -n infra/common.sh && bash -n infra/bootstrap.sh && bash -n infra/teardown.sh
+syntax ok
+
+$ bash infra/bootstrap.sh          (first run)
+ok: resource group rg-moto-rental in eastus2
+ok: budget budget-moto-rental of 10 a month on rg-moto-rental, alerts at 50%, 80% and 100% [exit 0]
+
+$ bash infra/bootstrap.sh          (second run)
+ok: resource group rg-moto-rental in eastus2
+ok: budget budget-moto-rental of 10 a month on rg-moto-rental, alerts at 50%, 80% and 100% [exit 0]
+
+Groups with the tag of the project after the two runs:
+[
+  {
+    "location": "eastus2",
+    "name": "rg-moto-rental",
+    "tags": {
+      "managed-by": "infra-bootstrap",
+      "project": "moto-rental-platform"
+    }
+  }
+]
+Budgets on the group, read back from Azure (addresses: how many receive each alert):
+[
+  {
+    "alerts": [
+      {
+        "addresses": 1,
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 50.0
+      },
+      {
+        "addresses": 1,
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 80.0
+      },
+      {
+        "addresses": 1,
+        "enabled": true,
+        "operator": "GreaterThanOrEqualTo",
+        "threshold": 100.0
+      }
+    ],
+    "amount": 10.0,
+    "name": "budget-moto-rental",
+    "start": "2026-12-01T00:00:00Z",
+    "timeGrain": "Monthly"
+  }
+]
+$ bash infra/teardown.sh < /dev/null     (no confirmation given)
+This deletes the resource group rg-moto-rental and these resources: [exit 1]
+group still exists: true
+
+$ bash infra/teardown.sh --yes
+This deletes the resource group rg-moto-rental and these resources:
+
+ok: resource group rg-moto-rental removed; no resource of the project is left [exit 0]
+Groups, then resources, with the tag of the project after it:
+0
+0
+$ bash infra/teardown.sh --yes     (again, with nothing to remove)
+ok: resource group rg-moto-rental does not exist; nothing to remove [exit 0]
+
+$ bash infra/bootstrap.sh          (created again, for the next issues)
+ok: resource group rg-moto-rental in eastus2
+ok: budget budget-moto-rental of 10 a month on rg-moto-rental, alerts at 50%, 80% and 100% [exit 0]

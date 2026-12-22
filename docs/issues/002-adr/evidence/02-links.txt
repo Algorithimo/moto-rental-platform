@@ -1,0 +1,4 @@
+$ node -e "const fs=require('fs'),p=require('path');let bad=0,n=0;for(const f of ['docs/adr/README.md','docs/adr/0000-template.md','docs/adr/0001-plan-scope.md','README.md']){for(const m of fs.readFileSync(f,'utf8').matchAll(/\]\(([^)#]+)\)/g)){if(/^https?:/.test(m[1])||/NNNN/.test(m[1]))continue;n++;if(!fs.existsSync(p.join(p.dirname(f),m[1]))){console.log('BROKEN '+f+' -> '+m[1]);bad++}}}console.log(n+' relative links, '+bad+' broken')"
+BROKEN README.md -> database_model_diagram
+16 relative links, 1 broken
+[exit 0]

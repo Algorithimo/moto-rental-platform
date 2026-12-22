@@ -44,6 +44,19 @@ Decision: **pending**. No artifact yet.
 
 Decision: **pending**.
 
+## Review of Milestone 0 (2026-12-22)
+
+Not a gate of the method: the stop at the end of a GitHub milestone. Shown to the owner and answered on the same day.
+
+| Subject | Outcome |
+|---|---|
+| Delivered | The 25 issues of the milestone are closed; the suite has 107 unit and 36 integration tests, green in the pipeline |
+| Requirements | 17 met, 4 partial, 13 planned ([requirements specification](requirements-specification.md)) |
+| Risks | Rated again with the owner's approval: RK-06 and RK-07 from high to medium, RK-26 closed, RK-22 and RK-28 kept ([risk analysis](risk-analysis.md) v1.3) |
+| Issues created | #138 (response time against the target of 100 ms) and #139 (log forging alerts of the code analysis), both in Milestone 1. A third proposal, a health check that looks at the database and the broker, was not created: #15 already asks for a readiness check with the database; adding the broker to it is a question for the start of Milestone 1 |
+| Dependabot | Two major versions closed with the reason written (PostgreSQL 16 to 19, EF Core tools 10 to 11); the others merged one at a time, each updated to `main` and with its checks green; one closed by Dependabot as superseded, and one waits for a rebase after a conflict |
+| Left with the owner | Protection of the `main` branch (a setting of the repository); a second session of the client agent after the three fixes (needs the owner's credential); decisions D20 to D47, to confirm at the LCA gate |
+
 ## Decisions taken under the standing instruction
 
 D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later ones are to be confirmed at the next gate.

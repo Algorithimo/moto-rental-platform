@@ -27,9 +27,18 @@ principal_id=$(az identity show --resource-group "$RESOURCE_GROUP" --name "$IDEN
 tenant_id=$(az account show --query tenantId --output tsv | tr -d '\r')
 echo "ok: managed identity $IDENTITY_NAME in $RESOURCE_GROUP"
 
+# The subject GitHub puts in the token names the owner and the repository with their numeric identifiers
+# ("repo:owner@1/name@2:ref:refs/heads/main"); a credential written with the names alone does not match.
+# FEDERATED_SUBJECT overrides it, for a repository whose tokens still use the short form.
+if [ -z "${FEDERATED_SUBJECT:-}" ]; then
+  command -v gh > /dev/null || fail "the GitHub CLI (gh) is needed to read the identifiers of the repository; or set FEDERATED_SUBJECT"
+  ids=$(gh api "repos/$GITHUB_REPOSITORY" --jq '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"' | tr -d '\r')
+  [ -n "$ids" ] || fail "could not read the repository $GITHUB_REPOSITORY"
+  FEDERATED_SUBJECT="repo:$ids:ref:refs/heads/$BRANCH"
+fi
 az identity federated-credential create --resource-group "$RESOURCE_GROUP" --identity-name "$IDENTITY_NAME" \
   --name "github-$BRANCH" --issuer "https://token.actions.githubusercontent.com" \
-  --subject "repo:$GITHUB_REPOSITORY:ref:refs/heads/$BRANCH" --audiences "api://AzureADTokenExchange" --output none
+  --subject "$FEDERATED_SUBJECT" --audiences "api://AzureADTokenExchange" --output none
 echo "ok: federated credential for $GITHUB_REPOSITORY, branch $BRANCH"
 
 # The scope starts with a slash; Git Bash on Windows must not rewrite it as a path.

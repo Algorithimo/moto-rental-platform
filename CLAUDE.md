@@ -28,7 +28,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
 | Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 97 references, process model 28, 0 broken |
-| Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-22: BR 22, UC 15, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
+| Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-22: BR 22, UC 15, FR 34, NFR 15, DR 5, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 

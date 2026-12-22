@@ -91,10 +91,10 @@ For the demonstration: a few hundred requests a day, less than 1 GB of photos, l
 | Blob storage, under 1 GB, and its operations | under 0.10 | under 0.10 |
 | Container registry | 0.00 (Standard free) | 5.00 (Basic, 0.1666 a day for 30 days) |
 | Log Analytics, under 5 GB | 0.00 | 0.00 |
-| **Total without Redis** | **under 0.20** | **about 21.30** |
+| **Total without Redis** | **under 0.20** | **about 21.20** |
 | Redis B0, from #40 on, while it exists | 11.68 | 11.68 |
 
-In Brazil South the same table ends at about 37.60 after the free months (database 25.55, storage 6.99).
+In Brazil South the same table ends at about 37.70 after the free months (database 25.55, storage 6.99).
 
 What scales to zero: the API and the worker. What charges by the hour whatever the use: the database (after the free months), the registry (after them) and Redis. What happens when the free period ends: nothing stops; the database and the registry start to be charged, about 21 dollars a month, unless the teardown command of #13 was run. In the first 30 days the 200 dollars of credit cover any mistake; after the move to pay-as-you-go there is no ceiling, only the alert.
 

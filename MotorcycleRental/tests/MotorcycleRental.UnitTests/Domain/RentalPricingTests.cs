@@ -185,4 +185,16 @@ public class RentalPricingTests
         Assert.Equal(March(2), rental.Period.StartDate);
         Assert.Equal(March(9), rental.Period.ExpectedEndDate);
     }
+
+    [Fact]
+    public void The_dates_of_a_rental_carry_no_time_zone_even_when_the_clock_is_local()
+    {
+        var createdOn = new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Local);
+
+        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, createdOn: createdOn);
+
+        Assert.Equal(DateTimeKind.Unspecified, rental.Period.StartDate.Kind);
+        Assert.Equal(DateTimeKind.Unspecified, rental.Period.ExpectedEndDate.Kind);
+        Assert.Equal(March(2), rental.Period.StartDate);
+    }
 }

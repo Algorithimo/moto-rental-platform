@@ -1,0 +1,5 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~add_up"   (2026-12-22, before the fix)
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.The_amounts_of_a_simulated_return_add_up_to_the_final_amount(returnDate: "2030-06-20", baseAmount: 210) [1 s]
+Expected: 210
+Actual:   270,00
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -1,0 +1,8 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (2026-12-22, after the fix; summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   100, Ignorado:     0, Total:   100, Duração: 4 s | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    29, Ignorado:     0, Total:    29, Duração: 10 s | MotorcycleRental.IntegrationTests.dll (net10.0)
+The test of the three known categories was green before the fix. Shown failing by a deliberate change (the service stores category A whatever was sent), then restored:
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.A_sign_up_with_each_known_category_is_stored_with_it(sent: "AB", stored: AB) [823 ms]
+  Com falha MotorcycleRental.IntegrationTests.DriverSignUpTests.A_sign_up_with_each_known_category_is_stored_with_it(sent: "B", stored: B) [40 ms]
+Com falha! – Com falha:     2, Aprovado:     1, Ignorado:     0, Total:     3, Duração: 929 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+The characterization of the API (golden master of #4) is identical to the one of #64: responses, rows, schema and the start with no broker (files after-* of this folder).

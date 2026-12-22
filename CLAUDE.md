@@ -25,10 +25,10 @@ Run from the repository root. Each command here was run and worked on the date s
 | Purpose | Command | Checked |
 |---|---|---|
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
-| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-22: 99 unit and 24 integration pass |
+| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-22: 107 unit and 36 integration pass |
 | Run the steps of the pipeline locally | The commands of `.github/workflows/ci.yml`, in order, from the repository root (Release build, both test projects with coverage, `dotnet tool restore`, `dotnet reportgenerator ...`); output goes to `TestResults/` and `coverage/`, both ignored | 2026-12-22: all exit 0; line coverage 63.4% |
 | See the checks of a pull request | `gh pr checks <number> --watch` | 2026-12-22: "Build and test" and "Container smoke test" pass in about one minute each |
-| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-22: 99 pass |
+| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-22: 107 pass |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-22: postgres, pgadmin, rabbitmq, api |
 | Start everything in containers | `docker compose up -d --build --wait` in `MotorcycleRental/`; the API answers on port 8080, in the Development environment | 2026-12-22: from a clean clone, `/health` 200 |
 | Smoke test of the image | `bash MotorcycleRental/smoke-test.sh` (its own Compose project and volumes, removed at the end; the development stack must be stopped, because container names and ports are the same) | 2026-12-22: passes in about one minute; fails on a root user, a wrong broker host and a wrong database host |
@@ -61,6 +61,7 @@ Run from the repository root. Each command here was run and worked on the date s
 
 | Hurdle | Solution |
 |---|---|
+| The characterization held a wrong number for five issues: a late return answered parts that did not add up to its total, recorded since #4 and found by a stranger in #59 (#131). | A golden master proves that nothing changed, not that it was right. When a characterization is first recorded, read the numbers against the rules once. |
 | Unit tests passed while the answer of the API changed: a date gained a time zone offset, because `DateTime.Today` is a local time (#5). | After a change in the domain, run the characterization script and read the `diff`; a difference nobody intended is a defect. |
 | The characterization recorded an empty file because RabbitMQ was not accepting connections yet and the API stopped. | `run.sh` now refuses to start until PostgreSQL and RabbitMQ answer; wait and run again. |
 | Adding or removing a line in a source file moves every `path:line` reference to it in `docs/` (removing one `using` from `Program.cs` moved six). | After changing a file that the pages cite, run the reference checker for each page and read the printed lines. |

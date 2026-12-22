@@ -1,0 +1,11 @@
+$ node docs/issues/078-business-use-cases/check.mjs
+cards: 15; rows in the overview: 15
+steps of main flow: 40; exceptions: 26
+business rules defined: 22; used: 22
+per goal step: {"1":5,"2":2,"3":2,"4":2,"5":3,"6":1}
+per process: {"P1":6,"P2":2,"P3":2,"P4":2,"–":3}
+per state: {"Exists":5,"Planned":5,"Partial":5}
+stated: 15 5 5 5 40 26 22 22
+found:  15 5 5 5 40 26 22 22
+0 problems
+[exit 0]

@@ -1,0 +1,27 @@
+// Checks docs/business-use-cases.md against docs/process.md: counts, rules that exist, steps and processes covered.
+import { readFileSync } from 'node:fs';
+const uc = readFileSync('docs/business-use-cases.md', 'utf8'), pm = readFileSync('docs/process.md', 'utf8');
+let bad = 0; const fail = m => { console.log('PROBLEM: ' + m); bad++; };
+const cards = uc.split(/^### /m).slice(1).map(c => c.split(/^## /m)[0]);
+const ids = cards.map(c => c.match(/^(UC-\d+)/)[1]);
+const overview = [...uc.matchAll(/^\| (UC-\d+) \| [^|]+ \| [^|]+ \| (\d) \| ([^|]+) \| (\w+) \|$/gm)];
+console.log('cards: ' + ids.length + '; rows in the overview: ' + overview.length);
+if ([...ids].sort().join() !== overview.map(m => m[1]).sort().join()) fail('cards and overview differ');
+const flows = cards.reduce((a, c) => a + (c.match(/^  \d+\. /gm) || []).length, 0);
+const exc = cards.reduce((a, c) => a + (c.match(/^  - /gm) || []).length, 0);
+console.log('steps of main flow: ' + flows + '; exceptions: ' + exc);
+const defined = new Set([...pm.matchAll(/^\| (BR-\d+) \|/gm)].map(m => m[1]));
+const used = new Set([...uc.matchAll(/BR-\d+/g)].map(m => m[0]));
+for (const b of used) if (!defined.has(b)) fail(b + ' is used and not defined in the process model');
+for (const b of defined) if (!used.has(b)) fail(b + ' is defined and used by no use case');
+console.log('business rules defined: ' + defined.size + '; used: ' + used.size);
+const by = k => overview.reduce((o, m) => ((o[m[k]] = (o[m[k]] || 0) + 1), o), {});
+const steps = by(2), procs = by(3), states = by(4);
+console.log('per goal step: ' + JSON.stringify(steps)); console.log('per process: ' + JSON.stringify(procs)); console.log('per state: ' + JSON.stringify(states));
+for (const s of '123456') if (!steps[s]) fail('goal step ' + s + ' has no use case');
+for (const p of ['P1', 'P2', 'P3', 'P4']) if (!procs[p]) fail('process ' + p + ' has no use case');
+const stated = uc.match(/Counts: (\d+) use cases \((\d+) exist, (\d+) partial, (\d+) planned\), (\d+) steps of main flow, (\d+) exceptions\. Business rules used: (\d+) of (\d+)/).slice(1).map(Number);
+const real = [ids.length, states.Exists || 0, states.Partial || 0, states.Planned || 0, flows, exc, used.size, defined.size];
+console.log('stated: ' + stated.join(' ') + '\nfound:  ' + real.join(' '));
+if (stated.join() !== real.join()) fail('stated counts differ from the content');
+console.log(bad + ' problems'); process.exit(bad ? 1 : 0);

@@ -1,0 +1,6 @@
+$ node docs/tools/check-artifacts.mjs; echo "exit code: $?"
+8 pages read
+definitions: BR 22, UC 15
+0 problems
+exit code: 0
+[exit 0]

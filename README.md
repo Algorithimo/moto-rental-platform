@@ -7,7 +7,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ## Estado atual
 
 - Roda em uma máquina, com as dependências no Docker Compose. Não está publicada.
-- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`). Não tem autenticação, testes de integração, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Não tem autenticação, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -174,7 +174,8 @@ Quatro tabelas: `Motorcycles`, `Drivers`, `Rentals` e `MotorcycleEvents`. Índic
 ```bash
 # Na raiz do repositório
 dotnet build MotorcycleRental/MotorcycleRental.sln
-dotnet test MotorcycleRental/MotorcycleRental.sln
+dotnet test MotorcycleRental/MotorcycleRental.sln                      # precisa do Docker em execução
+dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # só os unitários, sem Docker
 
 # Em MotorcycleRental/
 docker compose up -d

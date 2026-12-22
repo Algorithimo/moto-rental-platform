@@ -1,2 +1,5 @@
 # Personal notes for AI assistants, specific to one machine
 CLAUDE.local.md
+
+# Raw logs of local runs, kept out of the repository (machine paths)
+docs/issues/**/evidence/.api-*.log

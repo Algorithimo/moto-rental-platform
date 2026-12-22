@@ -2,21 +2,20 @@
 
 > Plano, método e decisões do projeto: [roadmap](docs/roadmap.md), [escopo do método](docs/scope.md), [registros de decisão de arquitetura](docs/adr/README.md). O que o código faz hoje, passo a passo e com arquivo e linha, está em [docs/diagnosis.md](docs/diagnosis.md).
 
-API para gerenciar aluguel de motos e entregadores, em .NET 9 com PostgreSQL e RabbitMQ. Nasceu como solução de um desafio de back-end ([enunciado de origem](MotorcycleRental/docs/README.md)) e está sendo evoluída para um produto publicado.
+API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e RabbitMQ. Nasceu como solução de um desafio de back-end ([enunciado de origem](MotorcycleRental/docs/README.md)) e está sendo evoluída para um produto publicado.
 
 ## Estado atual
 
 - Roda em uma máquina, com as dependências no Docker Compose. Não está publicada.
 - Não tem autenticação, testes automatizados, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
-- O .NET 9 saiu de suporte; a atualização para o .NET 10 é a issue #4.
-- Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Os passos de execução abaixo foram conferidos por leitura do código e do Compose, e não executados nesta revisão; a execução passa a ser verificada com a imagem da API (#11).
+- Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
 
 | Tecnologia | Para quê | Onde |
 |---|---|---|
-| .NET 9, ASP.NET Core | API | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj` |
-| PostgreSQL com Entity Framework Core 9 | Persistência | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs` |
+| .NET 10 (LTS), ASP.NET Core | API | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj` |
+| PostgreSQL com Entity Framework Core 10 | Persistência | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs` |
 | RabbitMQ | Evento de moto cadastrada | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs` |
 | FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
@@ -40,7 +39,7 @@ MotorcycleRental/
 
 ## Como rodar localmente
 
-Pré-requisitos: SDK do .NET 9, Docker com Compose e a ferramenta `dotnet-ef`.
+Pré-requisitos: SDK do .NET 10 (o `global.json` da raiz aceita qualquer 10.0.x), Docker com Compose e a ferramenta `dotnet-ef` (a versão 9 funciona, com um aviso de que é mais antiga que o runtime).
 
 ```bash
 git clone https://github.com/Algorithimo/moto-rental-platform.git
@@ -61,7 +60,7 @@ dotnet run
 
 Os usuários e senhas locais desses serviços estão em `MotorcycleRental/docker-compose.yml`; servem só para a máquina de desenvolvimento.
 
-A API precisa alcançar o RabbitMQ para subir: o publicador conecta no construtor e o consumidor na inicialização. Suba o Compose antes.
+A API precisa alcançar o RabbitMQ: sem ele, ela sobe e responde `/health`, mas o cadastro de moto devolve erro 500 e o processo encerra sozinho em segundos, quando o consumidor desiste de conectar. Suba o Compose antes.
 
 ## O que a API faz
 

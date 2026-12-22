@@ -81,6 +81,17 @@ public class StartupTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task The_cutoff_year_of_the_notifications_comes_from_the_settings()
+    {
+        var byDefault = api.OnHost(services => services.GetRequiredService<MotorcycleRental.Application.Notifications.MotorcycleNotificationSettings>());
+        await using var host = api.NewHost(b => b.UseSetting("Notifications:CutoffYear", "2023"));
+        var configured = host.Services.GetRequiredService<MotorcycleRental.Application.Notifications.MotorcycleNotificationSettings>();
+
+        Assert.Equal(2024, byDefault.CutoffYear);
+        Assert.Equal(2023, configured.CutoffYear);
+    }
+
+    [Fact]
     public async Task The_schema_is_created_by_the_migrations_at_start_when_asked()
     {
         var emptyDatabase = new NpgsqlConnectionStringBuilder(api.ConnectionString) { Database = "startup_" + Guid.NewGuid().ToString("N") };

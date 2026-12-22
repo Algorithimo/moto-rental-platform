@@ -91,7 +91,7 @@
       <bpmn:outgoing>Flow_motorcycle_registration_13</bpmn:outgoing>
       <bpmn:messageEventDefinition id="Msg_Start_Event" />
     </bpmn:startEvent>
-    <bpmn:exclusiveGateway id="Gw_Year" name="Year is 2024?">
+    <bpmn:exclusiveGateway id="Gw_Year" name="Year is the cutoff year?">
       <bpmn:incoming>Flow_motorcycle_registration_13</bpmn:incoming>
       <bpmn:outgoing>Flow_motorcycle_registration_14</bpmn:outgoing>
       <bpmn:outgoing>Flow_motorcycle_registration_15</bpmn:outgoing>
@@ -110,7 +110,7 @@
     <bpmn:sequenceFlow id="Flow_motorcycle_registration_14" name="no" sourceRef="Gw_Year" targetRef="End_Discarded" />
     <bpmn:sequenceFlow id="Flow_motorcycle_registration_15" name="yes" sourceRef="Gw_Year" targetRef="Task_Store" />
     <bpmn:sequenceFlow id="Flow_motorcycle_registration_16" sourceRef="Task_Store" targetRef="End_Stored" />
-    <bpmn:textAnnotation id="Note_motorcycle_registration_3"><bpmn:text>Divergence: the cutoff year is hardcoded in the consumer (issue #21).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_motorcycle_registration_3"><bpmn:text>The cutoff year is a setting (2024 when absent). The same event is stored once.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_motorcycle_registration_3" sourceRef="Note_motorcycle_registration_3" targetRef="Gw_Year" />
     <bpmn:textAnnotation id="Note_motorcycle_registration_4"><bpmn:text>On failure: 3 attempts with increasing delay, then the message goes to a dead-letter queue.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_motorcycle_registration_4" sourceRef="Note_motorcycle_registration_4" targetRef="Task_Store" />

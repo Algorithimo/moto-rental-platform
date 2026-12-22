@@ -6,5 +6,6 @@ namespace MotorcycleRental.Domain.Interfaces
     {
         Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year);
         Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync();
+        Task<bool> ExistsBySourceEventIdAsync(Guid sourceEventId);
     }
 }

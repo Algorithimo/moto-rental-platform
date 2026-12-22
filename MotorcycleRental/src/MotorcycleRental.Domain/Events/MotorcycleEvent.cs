@@ -11,18 +11,23 @@ namespace MotorcycleRental.Domain.Events
         public string EventData { get; private set; }
         public DateTime? ProcessedAt { get; private set; }
 
+        /// <summary>The id of the event this row was made from; the same event is stored once.</summary>
+        public Guid? SourceEventId { get; private set; }
+
         protected MotorcycleEvent() { } // EF Core
 
         public MotorcycleEvent(
             Guid motorcycleId,
             EventType eventType,
             int year,
-            string eventData)
+            string eventData,
+            Guid? sourceEventId = null)
         {
             MotorcycleId = motorcycleId;
             EventType = eventType;
             Year = year;
             EventData = eventData;
+            SourceEventId = sourceEventId;
         }
 
         public void MarkAsProcessed()

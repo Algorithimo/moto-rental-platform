@@ -30,6 +30,9 @@ public class ApiFixture : IAsyncLifetime
 
     public string ConnectionString => _postgres.GetConnectionString();
 
+    /// <summary>Reads something from the services of the host of the suite.</summary>
+    public T OnHost<T>(Func<IServiceProvider, T> read) => read(Services);
+
     /// <summary>
     /// Another host of the API, for a test about how it starts: the same database, no broker, and the settings the
     /// test adds. The caller disposes it.

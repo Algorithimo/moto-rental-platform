@@ -36,7 +36,7 @@ namespace MotorcycleRental.Application.Mappings
                 result.ReturnDate,
                 result.ActualDays,
                 dailyRate,
-                result.ActualDays * dailyRate,
+                result.BaseAmount,
                 result.PenaltyAmount,
                 result.AdditionalAmount,
                 result.FinalAmount,

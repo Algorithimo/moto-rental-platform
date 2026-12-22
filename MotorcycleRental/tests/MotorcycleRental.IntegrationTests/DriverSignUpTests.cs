@@ -61,4 +61,32 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(PostgresErrorCodes.UniqueViolation, Assert.IsType<PostgresException>(error.InnerException).SqlState);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_sign_up_without_a_licence_category_is_refused_and_nothing_is_stored(bool sentAsNull)
+    {
+        object request = sentAsNull
+            ? new { identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = (string?)null }
+            : new { identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901" };
+
+        var answer = await api.Client.PostAsync("/api/drivers", request);
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
+        Assert.Equal(["CNH type is required: A, B or AB"], answer.Errors);
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
+    }
+
+    [Theory]
+    [InlineData("A", CNHType.A)]
+    [InlineData("B", CNHType.B)]
+    [InlineData("AB", CNHType.AB)]
+    public async Task A_sign_up_with_each_known_category_is_stored_with_it(string sent, CNHType stored)
+    {
+        var created = await api.Client.SignUpDriverAsync(cnhType: sent);
+
+        Assert.Equal(HttpStatusCode.OK, created.Status);
+        Assert.Equal(stored, (await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHType);
+    }
 }

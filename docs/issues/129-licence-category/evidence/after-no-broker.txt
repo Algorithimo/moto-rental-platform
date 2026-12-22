@@ -1,0 +1,7 @@
+start with no broker reachable:
+health answered: 200
+registration of a motorcycle answered: 500
+process alive 90 seconds later: no
+log, consumer reported a fatal error: 1
+log, host announced it is shutting down: 1
+log, exception types: AggregateException BackgroundServiceException BrokerUnreachableException ConnectFailureException SocketException ThrowException 

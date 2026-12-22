@@ -24,6 +24,8 @@ namespace MotorcycleRental.Domain.Entities
         public virtual Motorcycle Motorcycle { get; private set; } = null!;
         public virtual Driver Driver { get; private set; } = null!;
 
+        private const decimal ExtraDayCharge = 50m;
+
         protected Rental() { } // EF Core
 
         public Rental(
@@ -99,7 +101,7 @@ namespace MotorcycleRental.Domain.Entities
             {
                 // Devolução atrasada - calcular adicional
                 var extraDays = actualDays - expectedDays;
-                additional = extraDays * 50m; // R$ 50 por dia adicional
+                additional = extraDays * ExtraDayCharge;
                 final = TotalAmount + additional;
             }
 

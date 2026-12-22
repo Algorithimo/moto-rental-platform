@@ -158,6 +158,27 @@ namespace MotorcycleRental.Application.Services
             }
         }
 
+        public async Task<ApiResponse<MotorcycleListResponse>> GetAvailableAsync()
+        {
+            try
+            {
+                var motorcycles = (await _unitOfWork.Motorcycles.GetAvailableMotorcyclesAsync()).ToList();
+
+                var response = new MotorcycleListResponse(
+                    motorcycles.ToResponse(),
+                    motorcycles.Count
+                );
+
+                return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting available motorcycles");
+                return ApiResponse<MotorcycleListResponse>.FailureResponse(
+                    "An error occurred while retrieving available motorcycles");
+            }
+        }
+
         public async Task<ApiResponse<MotorcycleResponse>> UpdatePlateAsync(Guid id, UpdateMotorcyclePlateRequest request)
         {
             try

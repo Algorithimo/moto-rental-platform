@@ -1,0 +1,38 @@
+After the change (2026-12-22)
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   122, Ignorado:     0, Total:   122 | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    43, Ignorado:     0, Total:    43 | MotorcycleRental.IntegrationTests.dll (net10.0)
+
+$ bash MotorcycleRental/smoke-test.sh   (the image as Production, with the settings of the Compose file)
+ok: GET /health/ready answered 200
+ok: the API runs as user 1654, not root
+ok: a motorcycle was registered (database and broker reached)
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+
+The image started alone, with no setting, no database and no broker (docker run -p 8081:8080 motorcycle-rental-api):
+  ASPNETCORE_ENVIRONMENT            not set (Production)
+  GET /health                       200
+  GET /health/ready                 503
+  GET /swagger/v1/swagger.json      404
+  still up 25 seconds later         yes
+
+The same image with -e Swagger__Enabled=true:
+  GET /health                       200
+  GET /swagger/v1/swagger.json      200
+  GET /swagger/index.html           200
+
+Search for a password with a value in the tracked files (the folders of earlier issues, which quote the old files, left out):
+$ git ls-files -z | xargs -0 grep -n -I -i -E "password *[=:] *[\"']?[A-Za-z0-9]|Password=[A-Za-z0-9]|_PASS(WORD)?: *[A-Za-z0-9]"
+(no match; the same search on the settings file of the commit before finds 1)
+A wider search for the words password, secret and pwd was read line by line: what is left are names of variables
+and of properties, comments, and the pages that describe this issue.
+
+The commands of the README for "API by the SDK, dependencies in Compose", run as written (own Compose project, removed after):
+  GET /health/ready                 200
+  GET /health                       200
+  GET /swagger/v1/swagger.json      200
+  POST /api/admin/motorcycles       200
+  events stored by the consumer     1
+  migrations applied                4

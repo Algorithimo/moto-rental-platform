@@ -7,6 +7,11 @@ set -u
 TFM="$1"; NAME="$2"; ROOT="$(pwd)"; OUT="${OUT_DIR:-$ROOT/docs/issues/004-dotnet10/evidence}"
 API="MotorcycleRental/src/MotorcycleRental.Api"; DLL="bin/Debug/$TFM/MotorcycleRental.Api.dll"
 mkdir -p "$OUT"
+# Since #15 the settings files carry no credential: they come from the file the Compose file reads.
+[ -f "$ROOT/MotorcycleRental/.env" ] || { echo "MotorcycleRental/.env is missing: run bash MotorcycleRental/init-env.sh and start the Compose dependencies"; exit 1; }
+set -a; . "$ROOT/MotorcycleRental/.env"; set +a
+export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
+export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
 docker exec motorcycle_rental_db pg_isready -U postgres >/dev/null 2>&1 || { echo "PostgreSQL is not accepting connections: start the Compose dependencies and wait"; exit 1; }
 docker exec motorcycle_rental_rabbitmq rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1 || { echo "RabbitMQ is not accepting connections: start the Compose dependencies and wait"; exit 1; }
 stop() { kill "$1" 2>/dev/null; W=$(cat /proc/$1/winpid 2>/dev/null); [ -n "$W" ] && taskkill //PID "$W" //F >/dev/null 2>&1; wait "$1" 2>/dev/null; }

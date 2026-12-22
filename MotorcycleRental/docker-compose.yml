@@ -1,10 +1,11 @@
+# The passwords come from the file ".env" of this folder, which is not versioned: "bash init-env.sh" writes it.
 services:
   postgres:
     image: postgres:16-alpine
     container_name: motorcycle_rental_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run "bash init-env.sh" in this folder first}
       POSTGRES_DB: motorcycle_rental_dev
     ports:
       - "5432:5432"
@@ -23,7 +24,7 @@ services:
     container_name: motorcycle_rental_pgadmin
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@motorcyclerental.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?run "bash init-env.sh" in this folder first}
     ports:
       - "5050:80"
     depends_on:
@@ -36,7 +37,7 @@ services:
     container_name: motorcycle_rental_rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?run "bash init-env.sh" in this folder first}
     ports:
       - "5672:5672"    # AMQP port
       - "15672:15672"  # Management UI
@@ -51,15 +52,21 @@ services:
       retries: 5
 
   # The API, built from the Dockerfile of this folder. It starts only after the database and the broker are healthy.
-  # Development environment on purpose: it creates the schema at start and turns Swagger on (both change in #15).
+  # It runs as it would in the cloud (Production), and each thing a developer wants is a setting of its own:
+  # the migrations at start, Swagger, and the broker.
   api:
     build: .
     image: motorcycle-rental-api
     container_name: motorcycle_rental_api
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=postgres;Trust Server Certificate=true"
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=${POSTGRES_PASSWORD};Trust Server Certificate=true"
+      Database__MigrateOnStartup: "true"
+      Swagger__Enabled: "true"
+      Messaging__Provider: RabbitMQ
       RabbitMQ__HostName: rabbitmq
+      RabbitMQ__UserName: admin
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
     ports:
       - "8080:8080"
     depends_on:

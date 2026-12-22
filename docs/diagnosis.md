@@ -28,7 +28,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Missing or diverging**
 
-- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:80`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
+- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:91`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
 - The check for a duplicate plate and the save are two separate steps; the unique index is what really protects, and its violation is not translated into a business answer (no handling of a unique violation anywhere: search saved in evidence). Read, not reproduced. **Resolved by #64:** the violation is now answered as "Plate already exists".
 
 ## Step 2: the registration publishes an event; a consumer stores a notification
@@ -44,7 +44,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 - **The event can be lost.** The motorcycle is committed first (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:74`) and the event is published afterwards, outside any transaction (line 93). If the publication fails after its retries, the motorcycle exists and no event ever will. Issue #56.
 - **The cutoff year is fixed in code** as 2024 (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`). Issue #21.
 - **The consumer is tied to RabbitMQ and runs inside the API process.** It is a hosted service of the API registered next to the publisher (`MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:47`); only the publishing side is behind an interface. Issues #21 and #22.
-- **The broker is chosen by one setting.** With `RabbitMQ:HostName` filled, the RabbitMQ publisher and the consumer are used; empty, a publisher that only logs is used (`MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:44` to line 52). The versioned settings fill it with `localhost` (`MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:12`), the publisher connects in its constructor and rethrows on failure (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:36`, line 52), and the consumer connects when the host starts and rethrows too (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:43`, line 67). Read, not run: without a reachable broker the consumer fails at start, and an unhandled failure of a background service stops the host by default in this runtime. Issue #15.
+- **The broker is chosen by one setting. Changed by #15.** The setting is now `Messaging:Provider`, with the values `None` and `RabbitMQ` (`MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:42` to line 52); an unknown value stops the start. The versioned settings choose `None` (`MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:9`), so the API starts with no broker and only logs its events. With `RabbitMQ` chosen, what was read here still holds and was observed in #4: the publisher connects in its constructor and rethrows on failure (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:36`, line 52), and the consumer connects when the host starts and rethrows too (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:43`, line 67). Read, not run: without a reachable broker the consumer fails at start, and an unhandled failure of a background service stops the host by default in this runtime. Moving the consumer out of the API is #22.
 - **A stored notification cannot be read.** No controller or application service mentions the stored events (search saved in evidence); they are reachable only through the repository. Issue #20.
 - Nothing stops the same event from being stored twice if the broker delivers it twice (no event identifier is checked before saving). Read, not reproduced. Covered by #56.
 
@@ -98,8 +98,8 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:23`, line 24), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:25`).
-- A health endpoint with no checks registered behind it (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:63`, line 83).
+- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:28`, line 29), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:25`).
+- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:69`, lines 94 and 95). Before #15 there was only the first.
 
 **Missing or diverging**
 
@@ -112,11 +112,11 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | Finding | Evidence | Issue |
 |---|---|---|
 | The runtime was .NET 9, out of support. **Resolved by #4**: .NET 10 | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4` | #4 |
-| No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker (resolved by #11: `MotorcycleRental/Dockerfile`, and the API is a service of the Compose file) | `MotorcycleRental/docker-compose.yml:2`, lines 21 and 34; tracked files in evidence | #5 to #9, #11 |
-| User names and passwords in versioned settings | `MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:9`, line 15; `MotorcycleRental/docker-compose.yml:7` | #15 |
-| The API documentation page is enabled only in the Development environment | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:68` | #15 |
-| The schema is created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:93` | #15, #18 |
-| Any origin may call the API | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:79` | #28 |
+| No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker (resolved by #11: `MotorcycleRental/Dockerfile`, and the API is a service of the Compose file) | `MotorcycleRental/docker-compose.yml:3`, lines 22 and 35; tracked files in evidence | #5 to #9, #11 |
+| User names and passwords in versioned settings (resolved by #15: the settings files carry none, checked by a test, and the Compose file reads its passwords from a file that is not versioned, written by `MotorcycleRental/init-env.sh`) | `MotorcycleRental/docker-compose.yml:8` | #15 |
+| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:79` | #15 |
+| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:99` | #15, #18 |
+| Any origin may call the API | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:90` | #28 |
 | The README claimed retry with Polly; the package was referenced and never used, and retry is a hand-written loop. **Resolved by #3**: package and claim removed, the README describes the loop | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:19` | #3 |
 | The README claimed "100%" and readiness for production, and its sample plate was rejected by the validation. **Resolved by #3** | `README.md:1` | #3 |
 | The README and the original statement named the company that issued the challenge. **Resolved by #3** in the files; the name remains in the git history | `README.md:1`, `MotorcycleRental/docs/README.md:1` | #3 |

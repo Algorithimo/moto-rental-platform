@@ -22,6 +22,7 @@ fi
 finish() { code=$?; compose down --volumes --remove-orphans >/dev/null 2>&1 || true; exit "$code"; }
 trap finish EXIT
 
+bash init-env.sh
 compose build
 compose up --detach --wait api egress-proxy
 status=0

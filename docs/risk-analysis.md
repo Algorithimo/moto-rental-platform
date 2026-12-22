@@ -39,7 +39,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-08 | A return dated before the start is accepted and the amount is calculated on negative days | Product | 2 | 3 | 6 High | FR-25 | #5 | 3 |
 | RK-09 | A rental starts on a date chosen by the client, not on the day after it is created | Product | 3 | 2 | 6 High | FR-18 | #5 | 2 |
 | RK-10 | A driver rents without having sent the licence photo | Product | 3 | 2 | 6 High | FR-20 | #57 | 4 |
-| RK-11 | User names and passwords stay in versioned settings and reach the public environment | Security | 2 | 3 | 6 High | NFR-03 | #10, #15 | – |
+| RK-11 | User names and passwords stay in versioned settings and reach the public environment | Security | 2 | 3 | 6 High | NFR-03 | #10, #15 (done on 2026-12-22: no password in the settings files or in the Compose file, kept by a test; to re-rate at the review of the milestone) | – |
 | RK-12 | The cloud account produces a bill nobody expected | Cost | 2 | 3 | 6 High | NFR-02 | #12, #13 | – |
 | RK-13 | The runtime is out of support and stops receiving security fixes | Delivery | 3 | 2 | 6 High | NFR-04 | #4 | – |
 | RK-14 | A payment confirmation is forged, or the same one is processed twice | Security | 2 | 3 | 6 High | FR-28 | #67, #68 | – |

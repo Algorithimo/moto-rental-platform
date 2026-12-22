@@ -21,7 +21,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | RabbitMQ | Evento de moto cadastrada | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs` |
 | FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
-| Swagger (Swashbuckle) | Página de documentação da API, só no ambiente Development | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
+| Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Docker | Imagem da API em dois estágios, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
 | Docker Compose | A API, o PostgreSQL, o pgAdmin e o RabbitMQ locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
@@ -51,31 +51,39 @@ Pré-requisito: Docker com Compose.
 ```bash
 git clone https://github.com/Algorithimo/moto-rental-platform.git
 cd moto-rental-platform/MotorcycleRental
+bash init-env.sh
 docker compose up -d --build --wait
 ```
 
-- API: http://localhost:8080/health e http://localhost:8080/swagger
+O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local. O arquivo não é versionado, e o script não mexe nele se já existir.
+
+- API: http://localhost:8080/health/ready e http://localhost:8080/swagger
 - Painel do RabbitMQ: http://localhost:15672
 - pgAdmin: http://localhost:5050
 
-A API do Compose roda no ambiente Development: é nele que o esquema do banco é criado na partida e que o Swagger fica ligado. Para parar e apagar os dados: `docker compose down --volumes`.
+A API do Compose roda como rodará na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) constrói a imagem, sobe a API com banco e broker em um projeto do Compose separado, consulta `/health`, confere que o processo não roda como root, cadastra uma moto e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) constrói a imagem, sobe a API com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que o processo não roda como root, cadastra uma moto e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
 
 ### API pelo SDK, dependências no Compose
 
-Pré-requisitos: SDK do .NET 10 (o `global.json` da raiz aceita qualquer 10.0.x), Docker com Compose e a ferramenta `dotnet-ef` (a versão 9 funciona, com um aviso de que é mais antiga que o runtime).
+Pré-requisitos: SDK do .NET 10 (o `global.json` da raiz aceita qualquer 10.0.x), Docker com Compose e um shell bash (no Windows, o Git Bash).
 
 ```bash
 git clone https://github.com/Algorithimo/moto-rental-platform.git
 cd moto-rental-platform/MotorcycleRental
 
-# PostgreSQL, pgAdmin e RabbitMQ (sem o contêiner da API)
-docker compose up -d postgres pgadmin rabbitmq
+# Senhas locais (arquivo .env) e PostgreSQL, pgAdmin e RabbitMQ, sem o contêiner da API
+bash init-env.sh
+docker compose up -d --wait postgres pgadmin rabbitmq
 
-# Migrations e API
+# As credenciais não estão nos arquivos de configuração: entram por variáveis de ambiente
+set -a; . ./.env; set +a
+export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=$POSTGRES_PASSWORD"
+export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
+
+# No ambiente Development a API aplica as migrations ao subir
 cd src/MotorcycleRental.Api
-dotnet ef database update --project ../MotorcycleRental.Infrastructure --startup-project .
 dotnet run
 ```
 
@@ -83,9 +91,23 @@ dotnet run
 - Painel do RabbitMQ: http://localhost:15672
 - pgAdmin: http://localhost:5050
 
-Os usuários e senhas locais desses serviços estão em `MotorcycleRental/docker-compose.yml`; servem só para a máquina de desenvolvimento.
+Os usuários desses serviços estão em `MotorcycleRental/docker-compose.yml`; as senhas, no arquivo `MotorcycleRental/.env` que o `init-env.sh` gravou na sua máquina.
 
-A API precisa alcançar o RabbitMQ: sem ele, ela sobe e responde `/health`, mas o cadastro de moto devolve erro 500 e o processo encerra sozinho em segundos, quando o consumidor desiste de conectar. Suba o Compose antes.
+Sem `Messaging__Provider`, a API sobe sem broker: o evento da moto só vai para o log e nenhum consumidor inicia. Com `RabbitMQ`, ela precisa alcançá-lo: sem ele, sobe e responde `/health`, mas o cadastro de moto devolve erro 500 e o processo encerra sozinho em segundos, quando o consumidor desiste de conectar.
+
+### Configuração
+
+O que a API faz ao subir depende de configuração, e não do nome do ambiente (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs`). Os arquivos `appsettings` não trazem credenciais; um teste confere (`MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs`).
+
+| Chave | Valores | Padrão | Em Development |
+|---|---|---|---|
+| `ConnectionStrings:DefaultConnection` | Conexão do PostgreSQL | Vazio | Vazio |
+| `Messaging:Provider` | `None`, `RabbitMQ`; outro valor impede a partida | `None` | `None` |
+| `RabbitMQ:HostName`, `UserName`, `Password` | Usados quando o provedor é `RabbitMQ` | Vazios | Vazios |
+| `Swagger:Enabled` | `true`, `false` | `false` | `true` |
+| `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
+
+Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 
 ## O que a API faz
 
@@ -147,6 +169,7 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 | POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
+| GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário |
 
 Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 

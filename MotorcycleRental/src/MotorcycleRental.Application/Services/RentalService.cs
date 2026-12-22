@@ -9,6 +9,8 @@ using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 
+using MotorcycleRental.Application.Common;
+
 namespace MotorcycleRental.Application.Services
 {
     public class RentalService : IRentalService
@@ -16,12 +18,15 @@ namespace MotorcycleRental.Application.Services
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateRentalRequest> _createValidator;
         private readonly ILogger<RentalService> _logger;
+        private readonly TimeProvider _clock;
 
         public RentalService(
             IUnitOfWork unitOfWork,
             IValidator<CreateRentalRequest> createValidator,
-            ILogger<RentalService> logger)
+            ILogger<RentalService> logger,
+            TimeProvider clock)
         {
+            _clock = clock;
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
             _logger = logger;
@@ -79,7 +84,7 @@ namespace MotorcycleRental.Application.Services
                     motorcycle.Id,
                     driver.Id,
                     request.Plan,
-                    createdOn: DateTime.Today
+                    createdOn: _clock.Today()
                 );
 
                 await _unitOfWork.Rentals.AddAsync(rental);

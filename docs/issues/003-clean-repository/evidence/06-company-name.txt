@@ -1,0 +1,6 @@
+Search of the name of the company that issued the challenge, case-insensitive, in every tracked file and in every tracked file name (the pattern is not written here, so that this file does not contain it):
+
+files with a match: 0
+file names with a match: 0
+
+The name remains in the git history (old versions of README.md and of the statement) and in the address of the old fork.

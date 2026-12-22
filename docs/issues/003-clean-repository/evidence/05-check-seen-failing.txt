@@ -1,0 +1,10 @@
+README changed on purpose (the old sample plate and a readiness claim), then restored:
+
+paths cited: 23; relative links: 8
+routes in controllers: 14; endpoints listed: 14 (plus /health)
+PROBLEM: sample plate rejected by the validation: TEST2024
+sample plates: TEST2024 against ^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$
+PROBLEM: forbidden claim: produ[cç][aã]o
+lines: 187
+2 problems
+exit code: 1

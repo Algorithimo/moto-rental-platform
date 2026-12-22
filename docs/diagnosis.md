@@ -28,7 +28,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Missing or diverging**
 
-- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:81`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
+- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:80`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
 - The check for a duplicate plate and the save are two separate steps; the unique index is what really protects, and its violation is not translated into a business answer (no handling of a unique violation anywhere: search saved in evidence). Read, not reproduced. Issue #64 covers the same pattern for rentals.
 
 ## Step 2: the registration publishes an event; a consumer stores a notification
@@ -98,8 +98,8 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:24`, line 25), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:24`).
-- A health endpoint with no checks registered behind it (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:64`, line 84).
+- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:23`, line 24), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:24`).
+- A health endpoint with no checks registered behind it (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:63`, line 83).
 
 **Missing or diverging**
 
@@ -114,13 +114,13 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | The runtime is .NET 9 | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4` | #4 |
 | No test project, no pipeline, no image of the API; Compose starts only the database, its admin tool and the broker | `MotorcycleRental/docker-compose.yml:2`, lines 16 and 29; tracked files in evidence | #5 to #9, #11 |
 | User names and passwords in versioned settings | `MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:9`, line 15; `MotorcycleRental/docker-compose.yml:7` | #15 |
-| The API documentation page is enabled only in the Development environment | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:69` | #15 |
-| The schema is created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:94` | #15, #18 |
-| Any origin may call the API | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:80` | #28 |
-| The README claims retry with Polly; the package is referenced and never used, and retry is a hand-written loop | `README.md:13`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/MotorcycleRental.Infrastructure.csproj:25`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:19` | #3 |
-| The README claims "100%" and readiness for production, and its sample plate is rejected by the validation | `README.md:427`, `README.md:492`, `README.md:398` | #3 |
-| The README and the original statement name the company that issued the challenge | `README.md:1`, `MotorcycleRental/docs/README.md:1` | #3 |
-| Generated files are versioned in the Domain project, and a file in `Domain/Services` holds an empty class | `MotorcycleRental/src/MotorcycleRental.Domain/MotorcycleRental.Domain.AssemblyInfo.cs:1`, `MotorcycleRental/src/MotorcycleRental.Domain/Services/BaseEntity.cs:1` | #3 |
+| The API documentation page is enabled only in the Development environment | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:68` | #15 |
+| The schema is created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:93` | #15, #18 |
+| Any origin may call the API | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:79` | #28 |
+| The README claimed retry with Polly; the package was referenced and never used, and retry is a hand-written loop. **Resolved by #3**: package and claim removed, the README describes the loop | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:19` | #3 |
+| The README claimed "100%" and readiness for production, and its sample plate was rejected by the validation. **Resolved by #3** | `README.md:1` | #3 |
+| The README and the original statement named the company that issued the challenge. **Resolved by #3** in the files; the name remains in the git history | `README.md:1`, `MotorcycleRental/docs/README.md:1` | #3 |
+| Generated files were versioned in the Domain project, and a file in `Domain/Services` held an empty class. **Resolved by #3**: files removed | `MotorcycleRental/src/MotorcycleRental.Domain/MotorcycleRental.Domain.csproj:1` | #3 |
 
 ## Corrections to what was written before this diagnosis
 

@@ -1,0 +1,16 @@
+$ echo '$ git grep -n -E "DateTime\.(Today|Now)\b" -- "MotorcycleRental/src/*.cs"   (acceptance: no domain or validator code reads the day directly)'; git grep -n -E "DateTime\.(Today|Now)\b" -- "MotorcycleRental/src/*.cs" || echo "(no match)"; echo; echo '$ git grep -n -E "DateTime(Offset)?\.UtcNow" -- "MotorcycleRental/src/*.cs"   (audit timestamps and message times: not rules, left as they are)'; git grep -n -E "DateTime(Offset)?\.UtcNow" -- "MotorcycleRental/src/*.cs" | cut -c1-140
+$ git grep -n -E "DateTime\.(Today|Now)\b" -- "MotorcycleRental/src/*.cs"   (acceptance: no domain or validator code reads the day directly)
+(no match)
+
+$ git grep -n -E "DateTime(Offset)?\.UtcNow" -- "MotorcycleRental/src/*.cs"   (audit timestamps and message times: not rules, left as they are)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/BaseEntity.cs:12:            CreatedAt = DateTime.UtcNow;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/BaseEntity.cs:13:            UpdatedAt = DateTime.UtcNow;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/BaseEntity.cs:18:            UpdatedAt = DateTime.UtcNow;
+MotorcycleRental/src/MotorcycleRental.Domain/Events/MotorcycleCreatedEvent.cs:21:            OccurredAt = DateTime.UtcNow;
+MotorcycleRental/src/MotorcycleRental.Domain/Events/MotorcycleEvent.cs:30:            ProcessedAt = DateTime.UtcNow;
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs:34:                        entry.Entity.CreatedAt = DateTime.UtcNo
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs:35:                        entry.Entity.UpdatedAt = DateTime.UtcNo
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs:38:                        entry.Entity.UpdatedAt = DateTime.UtcNo
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:148:                    FailedAt = DateTime.UtcNow
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:71:                properties.Timestamp = new AmqpTimest
+[exit 0]

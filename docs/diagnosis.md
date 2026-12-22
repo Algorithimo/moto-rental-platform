@@ -22,8 +22,8 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 **Covered**
 
 - Registration, list with plate filter, read, plate change and removal exist under `api/admin/motorcycles`: `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:7`, routes at lines 21, 33, 46, 60 and 74.
-- The plate format is validated in the request (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs:24`) and again in the domain (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:18`).
-- A second motorcycle with the same plate is refused by a check before saving (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55`) and by a unique index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38`).
+- The plate format is validated in the request (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs:27`) and again in the domain (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:18`).
+- A second motorcycle with the same plate is refused by a check before saving (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`) and by a unique index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38`).
 - A motorcycle with rental records cannot be removed (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38`), and its plate cannot change during an active rental (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30`).
 
 **Missing or diverging**
@@ -35,13 +35,13 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- After saving, the service publishes a "motorcycle created" event (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87`) through an interface (`IMessagePublisher`), with a RabbitMQ implementation (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:76`).
+- After saving, the service publishes a "motorcycle created" event (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`) through an interface (`IMessagePublisher`), with a RabbitMQ implementation (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:76`).
 - A background consumer reads the queue, tries each message up to a fixed number of times with a growing wait (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:80`, line 105) and sends a message that keeps failing to a dead-letter queue (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:245`).
 - The event is stored when the year of the motorcycle matches (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`).
 
 **Missing or diverging**
 
-- **The event can be lost.** The motorcycle is committed first (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:68`) and the event is published afterwards, outside any transaction (line 87). If the publication fails after its retries, the motorcycle exists and no event ever will. Issue #56.
+- **The event can be lost.** The motorcycle is committed first (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:74`) and the event is published afterwards, outside any transaction (line 93). If the publication fails after its retries, the motorcycle exists and no event ever will. Issue #56.
 - **The cutoff year is fixed in code** as 2024 (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`). Issue #21.
 - **The consumer is tied to RabbitMQ and runs inside the API process.** It is a hosted service of the API registered next to the publisher (`MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:47`); only the publishing side is behind an interface. Issues #21 and #22.
 - **The broker is chosen by one setting.** With `RabbitMQ:HostName` filled, the RabbitMQ publisher and the consumer are used; empty, a publisher that only logs is used (`MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:44` to line 52). The versioned settings fill it with `localhost` (`MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:12`), the publisher connects in its constructor and rethrows on failure (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:36`, line 52), and the consumer connects when the host starts and rethrows too (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:43`, line 67). Read, not run: without a reachable broker the consumer fails at start, and an unhandled failure of a background service stops the host by default in this runtime. Issue #15.
@@ -53,22 +53,22 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 **Covered**
 
 - Sign-up and read exist under `api/drivers` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:47`, lines 21 and 34).
-- Company number and licence number are validated (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`), the driver must be 18 or older (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:26`), and both numbers are unique by check (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:46`, line 52) and by index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35`, line 52).
+- Company number and licence number are validated (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`), the driver must be 18 or older (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:31`), and both numbers are unique by check (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:51`, line 57) and by index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35`, line 52).
 - The photo is sent to its own endpoint (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:61`), and storage sits behind an interface (`IStorageService`).
 
 **Missing or diverging**
 
 - **Storage is temporary.** The only implementation writes to a folder beside the running process (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:18`), returns an address nothing serves (line 44), and its download returns an empty stream (line 56). In a container that scales to zero the files disappear. Issue #24.
-- **The file name comes from the client** and is joined to the folder path (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:149`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:28`). Read, not tested: a name with parent-folder segments is not rejected. Issue #24.
+- **The file name comes from the client** and is joined to the folder path (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:155`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:28`). Read, not tested: a name with parent-folder segments is not rejected. Issue #24.
 - **Only the extension is checked** (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62`); the content of the file is not inspected and no size limit is set beyond "not empty" (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:67`). Issue #24.
-- **The photo is not required to rent.** The rental checks the licence category and nothing about the photo (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:51`). Issue #57.
+- **The photo is not required to rent.** The rental checks the licence category and nothing about the photo (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:56`). Issue #57.
 
 ## Step 4: the driver sees available motorcycles and plans and starts a rental
 
 **Covered**
 
 - A rental is created by `POST api/rentals` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:46`).
-- Only a driver with category A or AB rents (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:50`); a driver with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:59`); a motorcycle with an active rental is refused (line 72).
+- Only a driver with category A or AB rents (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51`); a driver with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:64`); a motorcycle with an active rental is refused (line 77).
 - The plans are 7, 15, 30, 45 and 50 days (`Domain/Enums/RentalPlan.cs`) with a daily rate each (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:117`).
 
 **Missing or diverging**
@@ -76,7 +76,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 - **No endpoint lists available motorcycles.** The query exists only in the repository (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:45`) and no service or controller calls it (search saved in evidence). The only list is the administrator's (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21`). Issue #19.
 - **No endpoint lists plans and prices**; they exist only inside the entity (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:117`). Issue #19.
 - **The start date differed from the rule. Resolved by #5.** The code accepted any date after today, sent by the client; now the rental starts on the day after it is created and the request carries no date (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43`).
-- **Not safe under concurrent requests.** "Has an active rental" is read from memory after loading (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:56`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:48`), then the rental is saved (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:85`, line 86). The rental indexes are not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:92`, line 95), and there is no transaction, lock or concurrency token (search saved in evidence). Read, not reproduced: two requests at the same moment can both pass the check. Issue #64.
+- **Not safe under concurrent requests.** "Has an active rental" is read from memory after loading (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:57`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:48`), then the rental is saved (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:90`, line 91). The rental indexes are not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:92`, line 95), and there is no transaction, lock or concurrency token (search saved in evidence). Read, not reproduced: two requests at the same moment can both pass the check. Issue #64.
 
 ## Step 5: on return, the total with the penalty or the extra-day charge
 

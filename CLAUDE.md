@@ -16,7 +16,7 @@ This file is the onboarding document of the project and is read in full at the s
 
 A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its actors, business rules and known divergences, is in [docs/process.md](docs/process.md). The requirements are numbered in [docs/requirements-specification.md](docs/requirements-specification.md), the risks in [docs/risk-analysis.md](docs/risk-analysis.md), and the kinds of test and the quality gate in [docs/test-plan.md](docs/test-plan.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
 
-State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 10 solution (LTS, since #4; the SDK is pinned to 10.0.x by `global.json`) in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; unit tests cover the rental and return rules (#5); there is no authentication, no integration test, no CI and no container image for the API. The README states only what the code does, each claim with its file (#3).
+State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 10 solution (LTS, since #4; the SDK is pinned to 10.0.x by `global.json`) in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; unit tests cover the rental and return rules (#5), the value objects, the request validators and the use of the clock (#6); there is no authentication, no integration test, no CI and no container image for the API. The README states only what the code does, each claim with its file (#3).
 
 ## Commands
 
@@ -25,7 +25,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Purpose | Command | Checked |
 |---|---|---|
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
-| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`) | 2026-12-22: 24 pass |
+| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`) | 2026-12-22: 92 pass |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Characterize the API (golden master) | With `postgres` and `rabbitmq` of the Compose file up: `bash docs/issues/004-dotnet10/run.sh net10.0 <name>`; writes responses, rows, schema and the start with no broker to `docs/issues/004-dotnet10/evidence/<name>-*`, to compare with `diff` against a run made before a change. It drops the development database first | 2026-12-22: 35 steps, net9.0 and net10.0 identical |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
@@ -40,6 +40,7 @@ Run from the repository root. Each command here was run and worked on the date s
 - Application services return `ApiResponse<T>`; controllers translate it to HTTP.
 - Business rules with invariants live in the domain (value objects such as plate, CNPJ and licence; pricing in `Rental`), not in controllers.
 - Dates of the domain are days of the calendar: `RentalPeriod` removes the time of day and the time zone. The day a rental is created is a parameter of the entity, supplied by the service, so the rules are tested without a clock.
+- "Today" is asked in one place: `TimeProvider`, through the extension `Today()` of the application layer. Validators and services receive the clock in their constructor; an entity receives the day as a parameter. Audit timestamps (`CreatedAt`, `UpdatedAt`, the time of an event) are not rules and read the system time. In unit tests the clock is `FixedClock` and the repositories are the fakes of `Support/`.
 - Unit tests are named after the scenario they prove, in `MotorcycleRental/tests/MotorcycleRental.UnitTests` (xUnit v3). A test of behaviour that already exists starts green; it is then shown failing by changing the rule on purpose.
 - Diagrams are generated: change the model in `docs/process/build.mjs` and rebuild; do not edit `.bpmn` or `.svg` by hand.
 
@@ -56,6 +57,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | The API does not stay up without a reachable RabbitMQ (observed by running it in #4): it starts and answers `/health`, a registration answers 500 because the publisher connects in its constructor, and within seconds the consumer gives up and the host stops. `appsettings.json` points to `localhost`. | Start the Compose dependencies first, or set `RabbitMQ__HostName` to empty: a publisher that only logs is used and no consumer is registered (this second path was read, not run). Fixed for good by #15. |
 | Running the API locally writes the licence photos to `temp-storage/` under the folder it was started from. | The folder is ignored by git since #4; durable storage is #24. |
 | Swagger is only enabled in the Development environment. | Set `ASPNETCORE_ENVIRONMENT=Development` locally. Made configurable by #15. |
+| Three small edits showed as whole-file diffs (#6): the source files mix LF and CRLF, some with a byte order mark, and an editing tool rewrote every line ending. | After editing a source file, read `git diff --stat`; a small change with a diff the size of the file is a change of line endings. Restore the endings before committing. |
 | The diagrams in `docs/process.md` describe the code as it was when drawn; they go stale silently. | An issue that changes a drawn behaviour updates the model and the divergence table in the same pull request. |
 
 ## Method

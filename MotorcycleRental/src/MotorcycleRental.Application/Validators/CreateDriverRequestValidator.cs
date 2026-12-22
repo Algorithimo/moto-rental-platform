@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Domain.Enums;
 
@@ -6,8 +7,12 @@ namespace MotorcycleRental.Application.Validators
 {
     public class CreateDriverRequestValidator : AbstractValidator<CreateDriverRequest>
     {
-        public CreateDriverRequestValidator()
+        private readonly TimeProvider _clock;
+
+        public CreateDriverRequestValidator(TimeProvider clock)
         {
+            _clock = clock;
+
             RuleFor(x => x.Identifier)
                 .NotEmpty().WithMessage("Identifier is required")
                 .MaximumLength(50).WithMessage("Identifier must not exceed 50 characters");
@@ -53,7 +58,7 @@ namespace MotorcycleRental.Application.Validators
 
         private bool BeAtLeast18YearsOld(DateTime birthDate)
         {
-            var today = DateTime.Today;
+            var today = _clock.Today();
             var age = today.Year - birthDate.Year;
             if (birthDate.Date > today.AddYears(-age)) age--;
             return age >= 18;

@@ -1,0 +1,13 @@
+$ gh pr checks 126   (2026-12-22)
+Analyze (actions)	pass	48s
+Analyze (csharp)	pass	1m54s
+Build and test	pass	1m4s
+CodeQL	pass	2s
+Container smoke test	pass	1m12s
+
+Lines of the job "Container smoke test" on the runner:
+ok: GET /health answered 200
+ok: the API runs as user 1654, not root
+ok: a motorcycle was registered (database and broker reached)
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED

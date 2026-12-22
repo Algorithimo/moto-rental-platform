@@ -4,9 +4,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Domain.Events;
-using MotorcycleRental.Domain.Interfaces;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
@@ -178,36 +177,18 @@ namespace MotorcycleRental.Infrastructure.Messaging
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
             });
 
-            if (motorcycleCreatedEvent != null && motorcycleCreatedEvent.Year == 2024)
+            if (motorcycleCreatedEvent == null)
             {
-                await SaveMotorcycleEvent(motorcycleCreatedEvent);
-                _logger.LogInformation("Motorcycle event for year 2024 processed and saved");
+                _logger.LogWarning("Message with no event in it: nothing to handle");
+                return;
             }
-            else
-            {
-                _logger.LogInformation("Message processed but not saved (year != 2024)");
-            }
-        }
 
-        private async Task SaveMotorcycleEvent(MotorcycleCreatedEvent createdEvent)
-        {
+            // The rule is in the application; this class only carries the message from RabbitMQ to it
             using var scope = _serviceProvider.CreateScope();
-            var unitOfWork = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
+            var handler = scope.ServiceProvider.GetRequiredService<IMotorcycleCreatedHandler>();
+            var outcome = await handler.HandleAsync(motorcycleCreatedEvent);
 
-            var motorcycleEvent = new MotorcycleEvent(
-                createdEvent.MotorcycleId,
-                EventType.MotorcycleCreated,
-                createdEvent.Year,
-                JsonSerializer.Serialize(createdEvent)
-            );
-
-            var eventRepository = scope.ServiceProvider.GetRequiredService<IMotorcycleEventRepository>();
-            await eventRepository.AddAsync(motorcycleEvent);
-            await unitOfWork.CommitAsync();
-
-            motorcycleEvent.MarkAsProcessed();
-            await eventRepository.UpdateAsync(motorcycleEvent);
-            await unitOfWork.CommitAsync();
+            _logger.LogInformation("Motorcycle created event {EventId} handled: {Outcome}", motorcycleCreatedEvent.Id, outcome);
         }
 
         private void InitializeRabbitMQ()

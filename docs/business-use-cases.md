@@ -111,7 +111,7 @@ A business use case says what an actor achieves, in the language of the business
   - The announcement cannot be processed after the attempts allowed: it is set aside, not lost.
   - The same announcement arrives twice: stored once.
 - **Rules:** BR-04
-- **Today:** Partial. #56 (twice, lost), #21 (cutoff year in configuration), #22
+- **Today:** Partial. Since #21 the cutoff year is a setting and the same announcement is stored once. Left: #56 (an announcement lost), #22
 
 ## Package B: driver registration
 

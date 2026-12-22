@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
@@ -32,6 +33,10 @@ namespace MotorcycleRental.Infrastructure
             services.AddScoped<IDriverRepository, DriverRepository>();
             services.AddScoped<IRentalRepository, RentalRepository>();
             services.AddScoped<IMotorcycleEventRepository, MotorcycleEventRepository>();
+
+            // Which year produces a notification
+            services.AddSingleton(new MotorcycleNotificationSettings(
+                configuration.GetValue(MotorcycleNotificationSettings.CutoffYearKey, MotorcycleNotificationSettings.DefaultCutoffYear)));
 
             // RabbitMQ Configuration
             services.Configure<RabbitMQOptions>(

@@ -37,7 +37,7 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
 | BR-02 | A plate has the format ABC1234 or ABC1D23 | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:18` |
 | BR-03 | The year of a motorcycle is between 1900 and next year | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:65` |
-| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`. Divergences 1 and 8 |
+| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`. Divergence 1 |
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
 | BR-06 | A motorcycle that was ever rented cannot be removed | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38` |
 | BR-07 | A driver is 18 or older | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:31` |
@@ -94,7 +94,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 | 5 | Returning | **Resolved by #5 (2026-12-22).** The end date of the period was never recorded; now the return records it. | #5 |
 | 6 | Returning | A cancelled status exists but no flow leads to it. | Not covered by an issue; cancellation was never a requirement |
 | 7 | All | There is no authentication; the administrator and driver roles are not enforced. | #28, #29 |
-| 8 | Notification | The cutoff year is hardcoded in the consumer. | #21 |
+| 8 | Notification | **Resolved by #21 (2026-12-22).** The cutoff year was hardcoded in the consumer; now it is a setting, and the rule left the consumer for the application. | #21 |
 | 9 | Licence photo | Only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL. | #24 |
 | 10 | Starting a rental, returning, motorcycle registration | **Resolved by #64 (2026-12-22).** There was no protection against concurrent requests; now the database allows one active rental per motorcycle and per driver, a rental is returned once, and a repeated plate, company or licence number is refused with its own message ([ADR 0006](adr/0006-concurrency.md)). Before: one motorcycle can be rented twice, one driver can hold two active rentals, one rental can be returned twice, and two registrations of the same plate at the same moment end in an unhandled error of the unique index. Not drawn, because it is not a step of the flow. | #64 |
 

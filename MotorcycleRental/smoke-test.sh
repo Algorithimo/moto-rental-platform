@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test of the image: is the stack usable after "docker compose up"?
 # Builds the image, starts the API with its database and broker, and fails when:
-#   - GET /health does not answer 200;
+#   - GET /health/ready does not answer 200 (it asks the database and the broker);
 #   - the process in the container runs as root;
 #   - a motorcycle cannot be registered (the API does not reach the database or the broker);
 #   - the API is no longer running a little later (it stops by itself when it cannot reach the broker).
@@ -27,16 +27,17 @@ trap finish EXIT
 
 fail() { echo "FAIL: $1"; exit 1; }
 
+bash init-env.sh
 compose up --detach --build --wait api
 
 status=000
 for _ in $(seq 1 30); do
-  status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health" || true)
+  status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health/ready" || true)
   [ "$status" = "200" ] && break
   sleep 2
 done
-[ "$status" = "200" ] || fail "GET /health answered $status"
-echo "ok: GET /health answered 200"
+[ "$status" = "200" ] || fail "GET /health/ready answered $status"
+echo "ok: GET /health/ready answered 200"
 
 uid=$(compose exec -T api id -u | tr -d '\r')
 [ "$uid" != "0" ] || fail "the API runs as root"
@@ -51,7 +52,7 @@ echo "ok: a motorcycle was registered (database and broker reached)"
 sleep 15
 state=$(compose ps --format '{{.State}}' api)
 [ "$state" = "running" ] || fail "the API is $state 15 seconds later"
-status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health" || true)
-[ "$status" = "200" ] || fail "GET /health answered $status 15 seconds later"
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health/ready" || true)
+[ "$status" = "200" ] || fail "GET /health/ready answered $status 15 seconds later"
 echo "ok: the API is still running and healthy 15 seconds later"
 echo "SMOKE TEST PASSED"

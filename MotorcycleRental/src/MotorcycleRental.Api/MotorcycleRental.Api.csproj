@@ -6,6 +6,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<RootNamespace>MotorcycleRental.Api</RootNamespace>
 		<AssemblyName>MotorcycleRental.Api</AssemblyName>
+		<UserSecretsId>motorcycle-rental-api</UserSecretsId>
 	</PropertyGroup>
 
 	<ItemGroup>

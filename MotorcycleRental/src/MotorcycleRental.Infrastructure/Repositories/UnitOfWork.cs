@@ -37,6 +37,10 @@ namespace MotorcycleRental.Infrastructure.Repositories
             {
                 return await _context.SaveChangesAsync();
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                throw new ConcurrencyConflictException("The record was changed by another request");
+            }
             catch (DbUpdateException ex) when (
                 ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } violation
                 && UniqueViolations.TryGetRefusal(violation.ConstraintName, out var refusal))

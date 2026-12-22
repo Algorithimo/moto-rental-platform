@@ -83,6 +83,29 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task One_rental_returned_many_times_at_the_same_moment_is_completed_exactly_once()
+    {
+        var motorcycle = (await MotorcyclesAsync(1)).Single();
+        var driver = (await DriversAsync(1)).Single();
+        var rental = await api.Client.RentAsync(driver, motorcycle);
+
+        // Each request returns on a different day, so each would charge a different amount.
+        var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
+            api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = $"2030-06-{18 + i:00}" }))));
+
+        var accepted = answers.Where(a => a.Status == HttpStatusCode.OK).ToList();
+        Assert.True(accepted.Count == 1,
+            $"{accepted.Count} returns accepted, with final amounts {string.Join(", ", accepted.Select(a => a.Amount("finalAmount")))}. Answers: {Describe(answers)}");
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal(accepted.Single().Amount("finalAmount"), stored.FinalAmount);
+        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, a.Status);
+            Assert.Equal(["Rental is not active"], a.Errors);
+        });
+    }
+
+    [Fact]
     public async Task One_plate_registered_many_times_at_the_same_moment_is_stored_once_and_the_others_are_refused()
     {
         var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>

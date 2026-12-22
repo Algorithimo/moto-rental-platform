@@ -64,7 +64,11 @@ public class ApiFixture : IAsyncLifetime
 
         await OnDatabaseAsync(db => db.Database.MigrateAsync());
         Client = _factory.CreateClient();
+        await AfterStartAsync();
     }
+
+    /// <summary>What a fixture starts next to the API, once the database has its schema.</summary>
+    protected virtual Task AfterStartAsync() => Task.CompletedTask;
 
     /// <summary>No broker here: the messaging provider is none, so no consumer starts, and the publisher only records.</summary>
     protected virtual void ConfigureBroker(IWebHostBuilder builder)

@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj" />
+    <ProjectReference Include="..\..\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj" />
   </ItemGroup>
 
   <ItemGroup>

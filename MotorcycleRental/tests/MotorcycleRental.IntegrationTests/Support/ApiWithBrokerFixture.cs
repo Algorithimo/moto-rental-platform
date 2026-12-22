@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using MotorcycleRental.Infrastructure.Messaging;
+using MotorcycleRental.Worker;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Exceptions;
 using Testcontainers.RabbitMq;
@@ -9,7 +12,8 @@ using Testcontainers.RabbitMq;
 namespace MotorcycleRental.IntegrationTests.Support;
 
 /// <summary>
-/// The API against PostgreSQL and RabbitMQ in containers, with its real publisher and its real consumer.
+/// The API against PostgreSQL and RabbitMQ in containers, with its real publisher, and the worker next to it
+/// with the real consumer, as two processes would be.
 /// </summary>
 public sealed class ApiWithBrokerFixture : ApiFixture
 {
@@ -22,7 +26,31 @@ public sealed class ApiWithBrokerFixture : ApiFixture
 
     protected override Task StartBrokerAsync() => _rabbit.StartAsync();
 
-    protected override ValueTask StopBrokerAsync() => _rabbit.DisposeAsync();
+    private IHost? _worker;
+
+    protected override async Task AfterStartAsync()
+    {
+        _worker = WorkerHost.CreateBuilder([], settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:DefaultConnection"] = ConnectionString,
+            ["Messaging:Provider"] = "RabbitMQ",
+            ["RabbitMQ:HostName"] = _rabbit.Hostname,
+            ["RabbitMQ:Port"] = _rabbit.GetMappedPublicPort(5672).ToString(),
+            ["RabbitMQ:UserName"] = User,
+            ["RabbitMQ:Password"] = Secret,
+        })).Build();
+        await _worker.StartAsync();
+    }
+
+    protected override async ValueTask StopBrokerAsync()
+    {
+        if (_worker is not null)
+        {
+            await _worker.StopAsync();
+            _worker.Dispose();
+        }
+        await _rabbit.DisposeAsync();
+    }
 
     protected override void ConfigureBroker(IWebHostBuilder builder)
     {

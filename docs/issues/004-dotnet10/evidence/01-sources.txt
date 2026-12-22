@@ -1,0 +1,30 @@
+Official pages read on 2026-12-22 for this change.
+
+Support dates: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core (page last updated December 8, 2026)
+  .NET 9: released November 12, 2024; end of support November 10, 2026.
+  .NET 10: LTS; released November 11, 2025; end of support November 14, 2028; latest patch 10.0.16.
+
+Breaking changes:
+  https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes
+  https://www.npgsql.org/efcore/release-notes/10.0.html
+  https://learn.microsoft.com/en-us/dotnet/core/compatibility/10.0  (the index says it is not a complete list)
+  https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/10/overview
+  https://github.com/domaindrivendev/Swashbuckle.AspNetCore/blob/master/docs/migrating-to-v10.md
+
+What applies to this code, and how it was checked:
+  - BackgroundService runs all of ExecuteAsync as a task: the consumer already yields before connecting, and the start
+    with no broker behaves the same before and after (before/after-no-broker.txt).
+  - Null values preserved in configuration: the two appsettings files have no null value (count: MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:0 MotorcycleRental/src/MotorcycleRental.Api/appsettings.Development.json:0).
+  - Swashbuckle 6.9.0 to 10.3.1 (the last version that lists ASP.NET Core 10.0.x and depends on Microsoft.OpenApi 2.x, as
+    ASP.NET Core 10 does): the migration page asks for changes in custom filters and in code that names OpenAPI model
+    types; this project has neither, it compiled unchanged, and the document lists the same operations.
+  - EF Core 10 and the Npgsql provider: no listed change names owned types on the owner table, jsonb or date columns,
+    or EnsureCreated; the schema created by the API and by the migration is identical before and after, and the tool
+    reports no pending model change.
+  - EF tools on multi-targeted projects: not the case (one target framework per project).
+
+Not read: the entries of the .NET 10 index that were listed by title only (for example cookie login redirects, console
+log message duplication). None names something this code calls, judged by title.
+
+Package versions were taken from the NuGet index on the same day: Microsoft.* 10.0.16, Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4,
+Swashbuckle.AspNetCore 10.3.1.

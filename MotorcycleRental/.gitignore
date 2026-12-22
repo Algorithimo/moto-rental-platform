@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Files written by the temporary storage when the API runs locally
+temp-storage/

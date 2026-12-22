@@ -1,0 +1,17 @@
+$ node --test docs/tools/check-artifacts.test.mjs 2>&1 | grep -E "^(✔|✖|ℹ (tests|pass|fail))" | head -30
+✔ counts the identifiers defined in table rows and headings, per kind (2.4ms)
+✔ an identifier defined in a heading and repeated in an overview row of the same page is one definition (0.2743ms)
+✔ reports an identifier that is referenced and defined nowhere (0.1946ms)
+✖ a row that opens with an identifier of a kind the page does not own is a reference, not a second definition (1.3021ms)
+✖ reports a kind owned by two pages (0.4693ms)
+✔ does not confuse a system use case (SUC-) with a business use case (UC-), nor NFR- with FR- (0.221ms)
+✔ compares the counts a page states with the definitions found (0.199ms)
+✔ reports an item with no trace to the previous artifact, when the kind requires one (0.3445ms)
+✔ the trace of an item defined by a heading is looked for in its section (0.3826ms)
+ℹ tests 9
+ℹ pass 7
+ℹ fail 2
+✖ failing tests:
+✖ a row that opens with an identifier of a kind the page does not own is a reference, not a second definition (1.3021ms)
+✖ reports a kind owned by two pages (0.4693ms)
+[exit 0]

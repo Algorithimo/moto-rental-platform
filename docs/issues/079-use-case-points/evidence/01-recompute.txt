@@ -1,0 +1,8 @@
+$ node docs/issues/079-use-case-points/check.mjs; echo "exit code: $?"
+actors 5 (UAW 11); use cases 15 (UUCW 130); technical sum 36; environment sum 15
+recomputed: TCF 0.96, ECF 0.95, UCP 128.6
+stated:     UUCP 141, TCF 0.96, ECF 0.95, UCP 128.6
+backlog hours stated 189; parts 45+43+81+15+5 = 189
+0 problems
+exit code: 0
+[exit 0]

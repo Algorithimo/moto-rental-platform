@@ -1,12 +1,13 @@
 // Checks the artifacts of the method: identifiers, references between pages, stated counts and traces.
 // Usage: node docs/tools/check-artifacts.mjs [page.md ...]   (default: every .md directly under docs/)
-// Exit code 1 when a reference is broken, an identifier is defined in two pages, a stated count is wrong
+// Exit code 1 when a reference is broken, a kind is owned by two pages, a stated count is wrong
 // or an item has no trace to the previous artifact.
 //
 // Conventions it reads:
-// - an identifier is DEFINED where it opens a table row ("| BR-01 | ...") or a heading ("### UC-01 ...");
-//   anywhere else it is a reference;
-// - a page may state counts in a line "Counts by identifier: BR 22, UC 15"; they are compared with the definitions;
+// - a page OWNS a kind of identifier when it states its count in a line "Counts by identifier: BR 22, UC 15";
+// - in the page that owns its kind, an identifier is DEFINED where it opens a table row ("| BR-01 | ...")
+//   or a heading ("### UC-01 ..."); anywhere else, and in every other page, it is a reference;
+// - the stated counts are compared with the definitions;
 // - the trace of an item is looked for in its row, or in its section when it is defined by a heading.
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -23,14 +24,24 @@ export function checkArtifacts(pages, options = {}) {
   const problems = [];
   const definedIn = {};
   const blocks = {};
+  const owner = {};
+  const stated = {};
+  for (const [name, text] of Object.entries(pages)) {
+    const line = text.match(/^Counts by identifier: (.+)$/m);
+    if (!line) continue;
+    for (const m of line[1].matchAll(/([A-Z]+) (\d+)/g)) {
+      if (owner[m[1]]) problems.push(m[1] + ' is owned by ' + owner[m[1]] + ' and by ' + name);
+      else { owner[m[1]] = name; stated[m[1]] = Number(m[2]); }
+    }
+  }
   for (const [name, text] of Object.entries(pages)) {
     const lines = text.split('\n');
     lines.forEach((line, i) => {
       const m = line.match(DEFINITION);
       if (!m) return;
       const id = m[2];
-      if (definedIn[id] && definedIn[id] !== name) problems.push(id + ' is defined in ' + definedIn[id] + ' and in ' + name);
-      definedIn[id] = definedIn[id] || name;
+      if (owner[kindOf(id)] !== name) return;
+      definedIn[id] = name;
       let block = line;
       if (m[1]) {
         const end = lines.findIndex((l, j) => j > i && /^#{1,6} /.test(l) && l.match(/^#+/)[0].length <= m[1].length);
@@ -46,13 +57,9 @@ export function checkArtifacts(pages, options = {}) {
   }
   const counts = {};
   for (const id of Object.keys(definedIn).sort()) counts[kindOf(id)] = (counts[kindOf(id)] || 0) + 1;
-  for (const [name, text] of Object.entries(pages)) {
-    const stated = text.match(/^Counts by identifier: (.+)$/m);
-    if (!stated) continue;
-    for (const m of stated[1].matchAll(/([A-Z]+) (\d+)/g)) {
-      const found = counts[m[1]] || 0;
-      if (found !== Number(m[2])) problems.push(name + ': states ' + m[1] + ' ' + m[2] + ', found ' + found);
-    }
+  for (const kind of Object.keys(stated).sort()) {
+    const found = counts[kind] || 0;
+    if (found !== stated[kind]) problems.push(owner[kind] + ': states ' + kind + ' ' + stated[kind] + ', found ' + found);
   }
   for (const [kind, targets] of Object.entries(options.trace || {})) {
     for (const id of Object.keys(definedIn).sort()) {

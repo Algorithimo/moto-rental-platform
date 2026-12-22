@@ -30,13 +30,15 @@ namespace MotorcycleRental.Domain.Entities
             Guid motorcycleId,
             Guid driverId,
             RentalPlan plan,
-            DateTime startDate)
+            DateTime createdOn)
         {
             MotorcycleId = motorcycleId;
             DriverId = driverId;
             Plan = plan;
             DailyRate = GetDailyRate(plan);
 
+            // The rental starts on the first day after the day it is created
+            var startDate = createdOn.Date.AddDays(1);
             var days = (int)plan;
             var expectedEndDate = startDate.AddDays(days);
             Period = new RentalPeriod(startDate, expectedEndDate);

@@ -1,0 +1,32 @@
+$ node docs/issues/001-diagnosis/check-references.mjs docs/process.md
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55  |  if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87  |  await _messagePublisher.PublishAsync(motorcycleEvent);
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:59  |  if (driver.HasActiveRental())
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:72  |  if (!motorcycle.IsAvailable())
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:26  |  .Must(BeAtLeast18YearsOld).WithMessage("Driver must be at least 18 years old");
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:33  |  .IsInEnum().WithMessage("Invalid CNH type");
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateRentalRequestValidator.cs:27  |  return startDate.Date > DateTime.Today;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:50  |  public bool CanRent()
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30  |  if (HasActiveRental())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38  |  public bool CanBeDeleted()
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:65  |  if (year < 1900 || year > currentYear + 1)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:113  |  RentalPlan.Days7 => 30m,
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:126  |  RentalPlan.Days7 => 0.20m,  // 20%
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:128  |  _ => 0m // Outros planos não têm multa especificada
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:41  |  var expectedEndDate = startDate.AddDays(days);
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:44  |  TotalAmount = DailyRate * days;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:59  |  if (Status != RentalStatus.Active)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:96  |  additional = extraDays * 50m; // R$ 50 por dia adicional
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18  |  if (number.Length != 11)
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18  |  if (value.Length != 14)
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:18  |  if (!Regex.IsMatch(value, @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$"))
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35  |  cnpj.HasIndex(c => c.Value)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52  |  cnh.HasIndex(c => c.Number)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:78  |  builder.HasIndex(d => d.Identifier)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38  |  plate.HasIndex(p => p.Value)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:56  |  builder.HasIndex(m => m.Identifier)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181  |  if (motorcycleCreatedEvent != null && motorcycleCreatedEvent.Year == 2024)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62  |  return extension == ".png" || extension == ".bmp";
+
+28 references, 0 broken
+[exit 0]

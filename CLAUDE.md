@@ -14,7 +14,7 @@ This file is the onboarding document of the project and is read in full at the s
 
 ## The project
 
-A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its known divergences, is drawn in [docs/process.md](docs/process.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
+A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its actors, business rules and known divergences, is in [docs/process.md](docs/process.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
 
 State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 9 solution in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; there is no authentication, no automated test, no CI and no container image for the API, and the README still claims more than the code does (#3).
 
@@ -27,7 +27,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
-| Check the references of the diagnosis | `node docs/issues/001-diagnosis/check-references.mjs` | 2026-12-22: 97 references, 0 broken |
+| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 97 references, process model 28, 0 broken |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns

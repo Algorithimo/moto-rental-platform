@@ -15,6 +15,7 @@ Decision: **pending**.
 | Artifact | Version | State |
 |---|---|---|
 | [Scope of the method](scope.md) | 1.0 | Accepted under instruction on 2026-12-22 |
+| [Business process model](process.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 actors, 4 processes, 22 business rules, 10 divergences |
 
 ## LCA: end of Elaboration
 
@@ -34,3 +35,4 @@ To be confirmed by the owner at the next gate.
 | D2 | Scope | The technical and commercial proposal (steps 7 and 8) is not applicable | There is no external client and nothing is sold |
 | D3 | Scope | The memorial (step 39) is the `result.md` of each issue plus one closing page, proposed at the IOC gate | A closing page before the work is done would be invented |
 | D4 | Working rules | The first use of a practice no longer stops the loop; its review is written in `result.md` and shown at the next stop | Owner's instruction of 2026-12-22 to stop only at gates and at the prototype |
+| D5 | Process model | Rules that the code does not apply are listed as rules and marked "Not applied" (BR-16, BR-18, BR-22) | The goal needs them and an issue delivers each one |

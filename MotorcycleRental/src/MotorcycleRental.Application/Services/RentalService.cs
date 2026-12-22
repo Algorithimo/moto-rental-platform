@@ -8,6 +8,7 @@ using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Domain.Pricing;
 
 using MotorcycleRental.Application.Common;
 
@@ -249,6 +250,19 @@ namespace MotorcycleRental.Application.Services
                     "An error occurred while processing the return"
                 );
             }
+        }
+
+        public Task<ApiResponse<IEnumerable<RentalPlanResponse>>> GetPlansAsync()
+        {
+            var plans = RentalPlanCatalog.All.Select(t => new RentalPlanResponse(
+                t.Plan,
+                t.Days,
+                t.DailyRate,
+                t.TotalAmount,
+                t.EarlyReturnPenaltyRate * 100,
+                t.ExtraDayCharge)).ToList();
+
+            return Task.FromResult(ApiResponse<IEnumerable<RentalPlanResponse>>.SuccessResponse(plans));
         }
 
         public async Task<ApiResponse<IEnumerable<RentalResponse>>> GetByDriverIdAsync(Guid driverId)

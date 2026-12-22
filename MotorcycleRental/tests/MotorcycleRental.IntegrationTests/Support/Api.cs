@@ -33,8 +33,8 @@ public static class Api
         return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
     }
 
-    public static Task<Answer> RegisterMotorcycleAsync(this HttpClient client, string plate = "ABC1D23", string identifier = "MOTO-001") =>
-        client.PostAsync("/api/admin/motorcycles", new { identifier, year = 2030, model = "Model A", plate });
+    public static Task<Answer> RegisterMotorcycleAsync(this HttpClient client, string plate = "ABC1D23", string identifier = "MOTO-001", int year = 2030) =>
+        client.PostAsync("/api/admin/motorcycles", new { identifier, year, model = "Model A", plate });
 
     public static Task<Answer> SignUpDriverAsync(this HttpClient client, string cnhType = "A", string identifier = "DRV-001",
         string cnpj = "12345678000195", string cnhNumber = "12345678901") =>

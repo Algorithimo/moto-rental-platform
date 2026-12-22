@@ -1,0 +1,64 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using MotorcycleRental.Infrastructure.Messaging;
+using RabbitMQ.Client;
+using RabbitMQ.Client.Exceptions;
+using Testcontainers.RabbitMq;
+
+namespace MotorcycleRental.IntegrationTests.Support;
+
+/// <summary>
+/// The API against PostgreSQL and RabbitMQ in containers, with its real publisher and its real consumer.
+/// </summary>
+public sealed class ApiWithBrokerFixture : ApiFixture
+{
+    // Throwaway values of a container that lives for one test run.
+    private const string User = "suite";
+    private const string Secret = "suite-only";
+
+    private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder("rabbitmq:3-management-alpine")
+        .WithUsername(User).WithPassword(Secret).Build();
+
+    protected override Task StartBrokerAsync() => _rabbit.StartAsync();
+
+    protected override ValueTask StopBrokerAsync() => _rabbit.DisposeAsync();
+
+    protected override void ConfigureBroker(IWebHostBuilder builder)
+    {
+        builder.UseSetting("RabbitMQ:HostName", _rabbit.Hostname);
+        builder.UseSetting("RabbitMQ:Port", _rabbit.GetMappedPublicPort(5672).ToString());
+        builder.UseSetting("RabbitMQ:UserName", User);
+        builder.UseSetting("RabbitMQ:Password", Secret);
+    }
+
+    /// <summary>
+    /// Polls the broker until the queue of the consumer exists and one consumer listens to it. A message published
+    /// before that would be dropped by the exchange.
+    /// </summary>
+    public Task ConsumerIsListeningAsync()
+    {
+        var options = Services.GetRequiredService<IOptions<RabbitMQOptions>>().Value;
+        var factory = new ConnectionFactory { Uri = new Uri(_rabbit.GetConnectionString()) };
+
+        return Eventually.TrueAsync(() =>
+        {
+            try
+            {
+                using var connection = factory.CreateConnection();
+                using var channel = connection.CreateModel();
+                return Task.FromResult(channel.QueueDeclarePassive(options.QueueName).ConsumerCount == 1);
+            }
+            catch (OperationInterruptedException)
+            {
+                return Task.FromResult(false); // the queue does not exist yet
+            }
+        }, $"one consumer on the queue {options.QueueName}");
+    }
+}
+
+[CollectionDefinition(Name)]
+public sealed class ApiWithBrokerCollection : ICollectionFixture<ApiWithBrokerFixture>
+{
+    public const string Name = "API with a real database and a real broker";
+}

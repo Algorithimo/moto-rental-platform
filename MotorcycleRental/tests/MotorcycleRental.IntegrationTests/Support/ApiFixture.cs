@@ -15,38 +15,53 @@ namespace MotorcycleRental.IntegrationTests.Support;
 /// The API in memory against a PostgreSQL container, started once for the suite. The database is created by the
 /// migrations; the broker and the clock are replaced.
 /// </summary>
-public sealed class ApiFixture : IAsyncLifetime
+public class ApiFixture : IAsyncLifetime
 {
     public static readonly DateTime Today = new(2030, 6, 10);
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder().WithImage("postgres:16-alpine").Build();
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
 
     internal RecordingPublisher Publisher { get; } = new();
+
+    protected IServiceProvider Services => _factory!.Services;
 
     public HttpClient Client { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
-        await _postgres.StartAsync();
+        await Task.WhenAll(_postgres.StartAsync(), StartBrokerAsync());
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
-            builder.UseSetting("RabbitMQ:HostName", "");
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(new FixedClock(new DateTimeOffset(Today.AddHours(12), TimeSpan.Zero)));
-                services.RemoveAll<IMessagePublisher>();
-                services.AddSingleton<IMessagePublisher>(Publisher);
             });
+            ConfigureBroker(builder);
         });
 
         await OnDatabaseAsync(db => db.Database.MigrateAsync());
         Client = _factory.CreateClient();
     }
+
+    /// <summary>No broker here: the host name is empty, so no consumer starts, and the publisher only records.</summary>
+    protected virtual void ConfigureBroker(IWebHostBuilder builder)
+    {
+        builder.UseSetting("RabbitMQ:HostName", "");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IMessagePublisher>();
+            services.AddSingleton<IMessagePublisher>(Publisher);
+        });
+    }
+
+    protected virtual Task StartBrokerAsync() => Task.CompletedTask;
+
+    protected virtual ValueTask StopBrokerAsync() => ValueTask.CompletedTask;
 
     /// <summary>Runs something against the database with a context of its own, as another process would.</summary>
     public async Task<T> OnDatabaseAsync<T>(Func<AppDbContext, Task<T>> work)
@@ -60,7 +75,7 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public IReadOnlyList<Type> HostedServices()
     {
-        return _factory!.Services.GetServices<IHostedService>().Select(s => s.GetType()).ToList();
+        return Services.GetServices<IHostedService>().Select(s => s.GetType()).ToList();
     }
 
     /// <summary>Empties every table of the model and forgets what was published.</summary>
@@ -82,6 +97,8 @@ public sealed class ApiFixture : IAsyncLifetime
         Client?.Dispose();
         if (_factory is not null) await _factory.DisposeAsync();
         await _postgres.DisposeAsync();
+        await StopBrokerAsync();
+        GC.SuppressFinalize(this);
     }
 }
 

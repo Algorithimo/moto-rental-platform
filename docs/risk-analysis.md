@@ -1,0 +1,102 @@
+# Risk analysis
+
+Version 1.0, 2026-12-22. Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+
+Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the test plan (#82).
+
+## 1. Method
+
+Each risk has a probability and an impact from 1 to 3; the exposure is their product.
+
+| | 1 | 2 | 3 |
+|---|---|---|---|
+| **Probability** | Needs an unusual situation | Happens in normal use sooner or later | True today, or certain without the mitigation |
+| **Impact** | Something is untidy; no step of the happy path is affected | A step of the happy path gives a wrong result or stops | Money, security, or the public link itself |
+
+Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are judgements of the assistant from the diagnosis, not measurements; the owner may change any of them.
+
+## 2. Distribution
+
+| Level | Risks |
+|---|---|
+| High | 16 |
+| Medium | 9 |
+| Low | 1 |
+
+By category: Security 5, Product 12, Delivery 4, Cost 1, Reputation 1, Project 1, Process 2.
+
+## 3. Register
+
+Ordered by exposure. "Divergence" is the number in the [process model](process.md).
+
+| # | Risk | Category | P | I | Exposure | Requirement | Mitigation | Divergence |
+|---|---|---|---|---|---|---|---|---|
+| RK-01 | Anyone who reaches the API acts as the administrator or as any driver | Security | 3 | 3 | 9 High | FR-30, FR-31 | #26 to #30 | 7 |
+| RK-02 | A pricing rule changes by mistake and nobody notices, because no test covers the calculation | Product | 3 | 3 | 9 High | FR-23, FR-24, NFR-05 | #5, #6 | – |
+| RK-03 | Licence photos are lost when the container restarts, and a file is accepted by its name alone | Security | 3 | 3 | 9 High | FR-13, NFR-09 | #24 | 9 |
+| RK-04 | The API does not stay up in the cloud: it needs the broker at start, and its documentation page and schema depend on the Development environment | Delivery | 3 | 3 | 9 High | NFR-07 | #11, #15 | – |
+| RK-05 | A registered motorcycle never produces its notification, because the event is published after the commit and can be lost | Product | 2 | 3 | 6 High | FR-06 | #56 | 1 |
+| RK-06 | One motorcycle is rented twice, or one driver holds two rentals, when requests arrive at the same moment | Product | 2 | 3 | 6 High | FR-21 | #64 | 10 |
+| RK-07 | One rental is returned twice at the same moment | Product | 2 | 3 | 6 High | FR-26 | #64 | 10 |
+| RK-08 | A return dated before the start is accepted and the amount is calculated on negative days | Product | 2 | 3 | 6 High | FR-25 | #5 | 3 |
+| RK-09 | A rental starts on a date chosen by the client, not on the day after it is created | Product | 3 | 2 | 6 High | FR-18 | #5 | 2 |
+| RK-10 | A driver rents without having sent the licence photo | Product | 3 | 2 | 6 High | FR-20 | #57 | 4 |
+| RK-11 | User names and passwords stay in versioned settings and reach the public environment | Security | 2 | 3 | 6 High | NFR-03 | #10, #15 | – |
+| RK-12 | The cloud account produces a bill nobody expected | Cost | 2 | 3 | 6 High | NFR-02 | #12, #13 | – |
+| RK-13 | The runtime is out of support and stops receiving security fixes | Delivery | 3 | 2 | 6 High | NFR-04 | #4 | – |
+| RK-14 | A payment confirmation is forged, or the same one is processed twice | Security | 2 | 3 | 6 High | FR-28 | #67, #68 | – |
+| RK-15 | Public text claims what the code does not do | Reputation | 3 | 2 | 6 High | NFR-12 | #3, #50 | – |
+| RK-16 | The plan is larger than one person finishes, and the public link never arrives | Project | 3 | 2 | 6 High | NFR-01 | The order of work puts the first public URL before everything else (#16); Milestone 3 is optional | – |
+| RK-17 | The same notification is stored twice when the broker delivers an event twice | Product | 2 | 2 | 4 Medium | FR-08 | #56 | – |
+| RK-18 | A request sent twice by a client that got no answer has its effect twice | Product | 2 | 2 | 4 Medium | FR-22 | #73 | – |
+| RK-19 | With scale to zero, the consumer does not wake on a message or a live connection is dropped | Delivery | 2 | 2 | 4 Medium | FR-29, NFR-08 | #22, #23, #66 | – |
+| RK-20 | A free allowance of the cloud ends and the public link stops answering | Delivery | 2 | 2 | 4 Medium | NFR-01, NFR-15 | #12 records the limits; #13 the alert | – |
+| RK-21 | A dependency has a known vulnerability | Security | 2 | 2 | 4 Medium | NFR-06 | #10 | – |
+| RK-22 | A conclusion reached by reading the code is wrong when the code runs | Process | 2 | 2 | 4 Medium | NFR-05 | #11 and #15 observe the start; #64 reproduces the races before fixing | – |
+| RK-23 | A check of the artifacts passes on the first pages and gives a wrong answer on a later one | Process | 2 | 2 | 4 Medium | NFR-12 | Tests of the checker; each check is seen failing once (found in #79) | – |
+| RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
+| RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21 | 8 |
+| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | Proposed for #64 (finding 1 of the requirements) | 10 |
+
+## 4. The four highest, in plain words
+
+- **RK-01.** Anyone who reaches the API acts as the administrator or as any driver. Today this is simply true of the code, and it touches security. Mitigation: #26 to #30.
+- **RK-02.** A pricing rule changes by mistake and nobody notices, because no test covers the calculation. Today this is simply true of the code, and it touches what a driver is charged. Mitigation: #5, #6.
+- **RK-03.** Licence photos are lost when the container restarts, and a file is accepted by its name alone. Today this is simply true of the code, and it touches security. Mitigation: #24.
+- **RK-04.** The API does not stay up in the cloud: it needs the broker at start, and its documentation page and schema depend on the Development environment. Today this is simply true of the code, and it touches the public link. Mitigation: #11, #15.
+
+None of the four needs a new issue. Two are dealt with before the first public URL (#16): the pricing tests (#5) and the start in the cloud (#11, #15). The other two come after it: authentication (#26 to #30) and file storage (#24). Between #16 and those issues the public API is open to anyone and keeps files in a folder that disappears. The proposal is to accept this for that interval, because no real person or real data is involved, and to have the README say so while it lasts (NFR-12). The owner decides at the LCO gate.
+
+## 5. Divergences of the process model
+
+Every divergence is a risk here, or is explained.
+
+| Divergence | Risk |
+|---|---|
+| 1 | RK-05 |
+| 2 | RK-09 |
+| 3 | RK-08 |
+| 4 | RK-10 |
+| 5 | RK-24 |
+| 6 | Not a risk: a status that nothing sets cannot go wrong; it is dead code for #3 |
+| 7 | RK-01 |
+| 8 | RK-25 |
+| 9 | RK-03 |
+| 10 | RK-06, RK-07, RK-26 |
+
+## 6. How the register is kept
+
+- At the end of each GitHub milestone the risks are rated again: a mitigation that was delivered and tested lowers the probability, and the change is recorded with the date.
+- A defect found is compared with this register in the same pull request: either a risk foreseen happened (its row gains the reference), or nobody foresaw it and a row is added. The share of defects that nobody foresaw is the honest measure of this analysis; no such figure exists yet.
+- First entry of that kind: the defect of the artifact checker found in #79 was not foreseen. It is RK-23, added here.
+
+## 7. Traceability
+
+Counts by identifier: RK 26
+
+| From | To | Result |
+|---|---|---|
+| Risks | Requirements | 26 of 26 point to a requirement |
+| Risks | Mitigation | 26 of 26 have one, each naming at least one issue |
+| Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
+| Levels | Register | 16 high, 9 medium, 1 low |

@@ -1,0 +1,6 @@
+$ node docs/issues/081-risk-analysis/check.mjs; echo "exit code: $?"
+risks: 26 {"High":16,"Medium":9,"Low":1}
+divergences in the process model: 10; with a risk: 9; without: 6
+0 problems
+exit code: 0
+[exit 0]

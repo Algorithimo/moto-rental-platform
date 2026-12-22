@@ -94,6 +94,12 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
 
             builder.HasIndex(r => new { r.DriverId, r.Status })
                 .HasDatabaseName("IX_Rentals_DriverId_Status");
+
+            // One active rental per motorcycle: the database refuses a second one, whatever code sends it.
+            builder.HasIndex(r => r.MotorcycleId)
+                .IsUnique()
+                .HasFilter("\"Status\" = 'Active'")
+                .HasDatabaseName(UniqueViolations.ActiveRentalPerMotorcycle);
         }
     }
 }

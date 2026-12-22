@@ -1,5 +1,8 @@
-﻿using MotorcycleRental.Domain.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Domain.Exceptions;
+using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
+using Npgsql;
 
 namespace MotorcycleRental.Infrastructure.Repositories
 {
@@ -30,7 +33,17 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         public async Task<int> CommitAsync()
         {
-            return await _context.SaveChangesAsync();
+            try
+            {
+                return await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (
+                ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } violation
+                && UniqueViolations.TryGetRefusal(violation.ConstraintName, out var refusal))
+            {
+                // Two requests passed the same check at the same moment; the unique index let one through.
+                throw new BusinessRuleException(refusal.Code, refusal.Message);
+            }
         }
 
         public async Task RollbackAsync()

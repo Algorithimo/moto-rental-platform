@@ -18,7 +18,7 @@ public class PlateTests
     [InlineData("  ABC1D23  ")]
     public void Case_and_surrounding_spaces_are_normalized(string value)
     {
-        Assert.Equal("ABC1D23", new Plate(value).Value);
+        Assert.Equal("ABC1D24", new Plate(value).Value); // wrong on purpose: proves that the check fails
     }
 
     [Theory]

@@ -85,6 +85,8 @@ namespace MotorcycleRental.Domain.Entities
 
             decimal penalty = 0;
             decimal additional = 0;
+            // What is charged at the daily rate: the days of the plan, or only the days used on an early return
+            decimal baseAmount = TotalAmount;
             decimal final = TotalAmount;
 
             if (actualDays < expectedDays)
@@ -95,19 +97,21 @@ namespace MotorcycleRental.Domain.Entities
                 var penaltyRate = GetPenaltyRate(Plan);
 
                 penalty = unusedAmount * penaltyRate;
-                final = (actualDays * DailyRate) + penalty;
+                baseAmount = actualDays * DailyRate;
+                final = baseAmount + penalty;
             }
             else if (actualDays > expectedDays)
             {
                 // Devolução atrasada - calcular adicional
                 var extraDays = actualDays - expectedDays;
                 additional = extraDays * ExtraDayCharge;
-                final = TotalAmount + additional;
+                final = baseAmount + additional;
             }
 
             return new RentalReturnResult(
                 returnDate,
                 actualDays,
+                baseAmount,
                 penalty,
                 additional,
                 final
@@ -141,6 +145,7 @@ namespace MotorcycleRental.Domain.Entities
     public record RentalReturnResult(
         DateTime ReturnDate,
         int ActualDays,
+        decimal BaseAmount,
         decimal PenaltyAmount,
         decimal AdditionalAmount,
         decimal FinalAmount

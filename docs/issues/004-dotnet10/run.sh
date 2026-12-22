@@ -6,6 +6,8 @@
 set -u
 TFM="$1"; NAME="$2"; ROOT="$(pwd)"; OUT="${OUT_DIR:-$ROOT/docs/issues/004-dotnet10/evidence}"
 API="MotorcycleRental/src/MotorcycleRental.Api"; DLL="bin/Debug/$TFM/MotorcycleRental.Api.dll"
+# Since #22 the consumer is a process of its own, started next to the API for the scenario.
+WORKER="MotorcycleRental/src/MotorcycleRental.Worker"; WDLL="bin/Debug/$TFM/MotorcycleRental.Worker.dll"
 mkdir -p "$OUT"
 # Since #15 the settings files carry no credential: they come from the file the Compose file reads.
 [ -f "$ROOT/MotorcycleRental/.env" ] || { echo "MotorcycleRental/.env is missing: run bash MotorcycleRental/init-env.sh and start the Compose dependencies"; exit 1; }
@@ -20,12 +22,17 @@ cd "$API"
 ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5067 dotnet "$DLL" > "$OUT/.api-$NAME.log" 2>&1 &
 PID=$!
 for i in $(seq 1 60); do curl -s -o /dev/null http://127.0.0.1:5067/health && break; sleep 1; done
+cd "$ROOT/$WORKER"
+DOTNET_ENVIRONMENT=Development dotnet "$WDLL" > "$OUT/.worker-$NAME.log" 2>&1 &
+WPID=$!
 cd "$ROOT"
+sleep 3
 node docs/issues/004-dotnet10/scenario.mjs http://127.0.0.1:5067 > "$OUT/$NAME-responses.json"
 sleep 5
 { echo "events stored by the consumer (year, count):"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select "Year", count(*) from "MotorcycleEvents" group by 1 order by 1'; echo "rows: motorcycles, drivers, rentals:"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select (select count(*) from "Motorcycles"), (select count(*) from "Drivers"), (select count(*) from "Rentals")'; } > "$OUT/$NAME-database.txt"
 docker exec motorcycle_rental_db pg_dump -U postgres -s motorcycle_rental_dev | grep -v -E '^(--|\\(un)?restrict|$)' > "$OUT/$NAME-schema.sql"
 stop $PID
+stop $WPID
 # start with no broker reachable: the port is one where nothing listens
 cd "$API"
 ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://127.0.0.1:5067 RabbitMQ__Port=5999 dotnet "$DLL" > "$OUT/.api-$NAME-nobroker.log" 2>&1 &

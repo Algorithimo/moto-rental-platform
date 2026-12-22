@@ -1,0 +1,27 @@
+using Microsoft.Extensions.Configuration;
+using MotorcycleRental.Worker;
+
+namespace MotorcycleRental.IntegrationTests;
+
+/// <summary>The worker as a process of its own. What it does with an event is proven by the notification tests.</summary>
+public class WorkerTests
+{
+    [Fact]
+    public void The_worker_refuses_to_start_without_a_broker_to_read_from()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => WorkerHost.CreateBuilder([], settings =>
+            settings.AddInMemoryCollection(new Dictionary<string, string?> { ["Messaging:Provider"] = "None" })));
+
+        Assert.Contains("Messaging:Provider", error.Message);
+    }
+
+    [Fact]
+    public void The_worker_knows_nothing_of_the_API_or_of_HTTP()
+    {
+        var references = typeof(WorkerHost).Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToList();
+
+        Assert.Contains("MotorcycleRental.Application", references);
+        Assert.Contains("MotorcycleRental.Infrastructure", references);
+        Assert.DoesNotContain(references, name => name == "MotorcycleRental.Api" || name.StartsWith("Microsoft.AspNetCore"));
+    }
+}

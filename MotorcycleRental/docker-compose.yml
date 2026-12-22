@@ -78,6 +78,31 @@ services:
       - motorcycle_rental_network
       - client_agent_sandbox
 
+  # The worker (issue #22): the same code as the API in another image, with no HTTP endpoint. It reads the events
+  # the API publishes and stores the notifications. It waits for the API, which creates the schema at its start.
+  worker:
+    build:
+      context: .
+      target: worker
+    image: motorcycle-rental-worker
+    container_name: motorcycle_rental_worker
+    environment:
+      DOTNET_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=${POSTGRES_PASSWORD};Trust Server Certificate=true"
+      Messaging__Provider: RabbitMQ
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__UserName: admin
+      RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks:
+      - motorcycle_rental_network
+
   # The client agent (issue #59): an exploratory tester that plays a customer. It starts only on demand,
   # with "bash client-agent/run.sh". Its image is built from client-agent/ alone and nothing is mounted,
   # so the source code is not inside. Its network has no way out except the proxy below.

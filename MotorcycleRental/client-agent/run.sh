@@ -24,7 +24,7 @@ trap finish EXIT
 
 bash init-env.sh
 compose build
-compose up --detach --wait api egress-proxy
+compose up --detach --wait api worker egress-proxy
 status=0
 AGENT_ROLE="$role" compose run --name motorcycle_rental_client_agent client-agent || status=$?
 

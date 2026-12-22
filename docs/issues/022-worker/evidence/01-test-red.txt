@@ -1,0 +1,6 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~The_API_starts_no_consumer"   (2026-12-22, before the change)
+
+[xUnit.net 00:00:15.24]     MotorcycleRental.IntegrationTests.StartupWithBrokerTests.The_API_starts_no_consumer_even_with_a_broker_configured [FAIL]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+Collection: [typeof(MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer), typeof(Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService), typeof(Microsoft.AspNetCore.Hosting.GenericWebHostService)]
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 44 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

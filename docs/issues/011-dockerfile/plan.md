@@ -15,7 +15,7 @@ Approach of the issue: **verification, smoke test**. No scenarios and no unit te
 1. **The API of the Compose file runs in the Development environment.** Today the schema is only created at start in that environment, and Swagger is only on there. Without it the container would answer `/health` and refuse every request for lack of tables. #15 replaces both conditions (migrations, a setting for Swagger); the line in the Compose file changes then. The alternative, changing the start now, is the scope of #15.
 2. **The connection string of the container is written in the Compose file**, with the same local values the file already holds for the database service. Removing credentials from versioned files is out of scope here (the issue says so) and belongs to #15.
 3. **The smoke test goes further than the acceptance criteria ask**: it also registers a motorcycle and looks again after 15 seconds, because this API answers `/health` and then stops by itself when it cannot reach the broker (known hurdle of #4). A health check alone would pass on a stack that is not usable.
-4. **No health check of the API inside Compose**: whether the runtime image has a tool to ask with was not checked. The smoke test asks from outside. A health check in the orchestrator comes with the deploy (#16).
+4. **No health check of the API inside Compose**: whether the runtime image has a tool to ask with was not checked, and a check of `/health` would prove little (see the result). The smoke test asks from outside. A health check in the orchestrator comes with the deploy (#16).
 
 ## Verification list
 

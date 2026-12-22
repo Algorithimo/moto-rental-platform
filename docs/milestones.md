@@ -90,3 +90,6 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D38 | #9 | The proof that a failing test fails the check was a second pull request, closed without merging and with its branch deleted | The criterion can only be shown on GitHub; nothing of it reaches `main` |
 | D39 | #10 | CodeQL as a workflow file, not the default setup of the repository; C# analysed from source | Versioned, reviewed and pinned like the pipeline |
 | D40 | #10 | Dependabot weekly and grouped; major versions of the .NET SDK ignored | Less noise for one person; the LTS line is the decision of #4 |
+| D41 | #11 | The API of the Compose file runs in the Development environment | Only there the schema is created at start and Swagger is on; #15 replaces both conditions |
+| D42 | #11 | The smoke test registers a motorcycle and looks again after 15 seconds, beyond the health endpoint the issue asks for | `/health` answers 200 with no database and no broker; seen in the three deliberate breaks |
+| D43 | #11 | The smoke test is a second job of the pipeline; base images of .NET follow the SDK rule in Dependabot (no major) | Independent of the test job, about one minute; the LTS line is the decision of #4 |

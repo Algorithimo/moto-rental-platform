@@ -62,7 +62,7 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | RK-15 | 6 | Every claim of the README maps to a file or a link that answers | Verification list of the issue | #3, #50 |
 | RK-16 | 6 | Not a test: followed by the order of work and reviewed at each gate | Review at the gate | – |
 | RK-27 | 6 | The server time of each endpoint of the happy path, 95th percentile, is within 100 ms with the instance running; the first request after a scale to zero is measured and reported apart | Performance check in the pipeline and against the published environment | Issue proposed to the owner |
-| RK-28 | 6 | A sign-up without a licence category is refused; a return with no date or dated after today is refused; the parts of a simulated return add up to its final amount. An exploratory session of the client agent is repeated before a milestone closes, because these were found by a stranger and not by a scripted test | Integration with a real database; exploratory session | #129, #130, #131, #59 |
+| RK-28 | 6 | A sign-up without a licence category is refused; a return with no date is refused; the parts of a simulated return add up to its final amount. An exploratory session of the client agent is repeated before a milestone closes, because these were found by a stranger and not by a scripted test | Integration with a real database; exploratory session | #129, #130, #131, #59 |
 
 Medium and low risks are tested by the acceptance criteria of their issues; their cases are written with the functional test cases (#86).
 

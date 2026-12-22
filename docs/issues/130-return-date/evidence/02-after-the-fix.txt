@@ -1,0 +1,11 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (2026-12-22, after the fix; summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   107, Ignorado:     0, Total:   107, Duração: 1 s | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    36, Ignorado:     0, Total:    36, Duração: 8 s | MotorcycleRental.IntegrationTests.dll (net10.0)
+
+The characterization of the API (golden master of #4) against the one of #131, for each of
+after-responses.json, after-database.txt, after-schema.sql and after-no-broker.txt:
+$ diff docs/issues/131-quote-adds-up/evidence/after-<file> docs/issues/130-return-date/evidence/after-<file>
+(identical, all four)
+
+$ node docs/issues/001-diagnosis/check-references.mjs docs/diagnosis.md   -> 92 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/process.md     -> 28 references, 0 broken

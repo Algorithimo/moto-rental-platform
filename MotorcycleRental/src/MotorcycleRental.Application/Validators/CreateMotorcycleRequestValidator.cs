@@ -1,19 +1,22 @@
 ﻿using FluentValidation;
+using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 
 namespace MotorcycleRental.Application.Validators
 {
     public class CreateMotorcycleRequestValidator : AbstractValidator<CreateMotorcycleRequest>
     {
-        public CreateMotorcycleRequestValidator()
+        public CreateMotorcycleRequestValidator(TimeProvider clock)
         {
+            var nextYear = clock.Today().Year + 1;
+
             RuleFor(x => x.Identifier)
                 .NotEmpty().WithMessage("Identifier is required")
                 .MaximumLength(50).WithMessage("Identifier must not exceed 50 characters");
 
             RuleFor(x => x.Year)
-                .InclusiveBetween(1900, DateTime.Now.Year + 1)
-                .WithMessage($"Year must be between 1900 and {DateTime.Now.Year + 1}");
+                .InclusiveBetween(1900, nextYear)
+                .WithMessage($"Year must be between 1900 and {nextYear}");
 
             RuleFor(x => x.Model)
                 .NotEmpty().WithMessage("Model is required")

@@ -7,16 +7,16 @@
 <style>
 .viz-root {
   color-scheme: light;
-  --surface-1: #ffffff; --surface-2: #f6f6f6; --line: #d9d9d9;
+  --surface-1: #ffffff; --done: #1a7f37; --surface-2: #f6f6f6; --line: #d9d9d9;
   --text-primary: #191919; --text-secondary: #666666;
-  --infra: #257de0; --backend: #f47230; --frontend: #00b894; --tests: #f2a600; --docs: #ee7fac; --decision: #008a17;
+  --infra: #257de0; --backend: #f47230; --frontend: #00b894; --tests: #f2a600; --docs: #ee7fac; --decision: #7a5af8;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
-    --surface-1: #191919; --surface-2: #232323; --line: #3a3a3a;
+    --surface-1: #191919; --done: #3fb950; --surface-2: #232323; --line: #3a3a3a;
     --text-primary: #efefef; --text-secondary: #9c9c9c;
-    --infra: #338ced; --backend: #e76624; --frontend: #00a888; --tests: #d28e05; --docs: #e24d8b; --decision: #0aac23;
+    --infra: #338ced; --backend: #e76624; --frontend: #00a888; --tests: #d28e05; --docs: #e24d8b; --decision: #8f75fa;
   }
 }
 html, body { margin: 0; }
@@ -41,6 +41,17 @@ svg .num { font-size: 10.5px; font-weight: 600; text-anchor: middle; dominant-ba
 svg rect.act { stroke-width: 2; cursor: pointer; }
 svg rect.crit { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
 svg .head-bg { fill: var(--surface-2); }
+svg .ms-done { font-size: 11px; font-weight: 600; text-anchor: middle; }
+svg .flow-done { fill: none; stroke: var(--done); stroke-width: 3; }
+svg .flow-todo { fill: none; stroke: var(--text-secondary); stroke-width: 1.25; stroke-dasharray: 3 4; opacity: .8; }
+svg .ms-band { fill: var(--done); opacity: .1; }
+svg .next { font-size: 10.5px; font-weight: 700; fill: var(--done); text-anchor: middle; }
+svg .todo rect.act { stroke-dasharray: 4 3; }
+svg .todo .num { fill: var(--text-secondary); }
+#bar { height: 8px; max-width: 420px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 5px; margin: 6px 0 12px; overflow: hidden; }
+#bar i { display: block; height: 100%; background: var(--done); }
+td.done { color: var(--done); font-weight: 600; white-space: nowrap; }
+tr.todo td { color: var(--text-secondary); }
 #tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); padding: 8px 10px; border-radius: 6px; font-size: 12.5px; max-width: 320px; display: none; z-index: 5; }
 #tip b { display: block; margin-bottom: 2px; }
 details { margin-top: 26px; }
@@ -57,21 +68,25 @@ a { color: inherit; }
 <div class="keys">
 <span><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>start</span>
 <span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="4" fill="currentColor"/></svg>end</span>
-<span><svg width="22" height="18"><rect x="3" y="2" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>open issue</span>
-<span><svg width="22" height="18"><rect x="3" y="2" width="16" height="14" rx="3" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>closed issue (filled)</span>
+<span><svg width="22" height="18"><rect x="3" y="2" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/></svg>to do: empty, dashed border</span>
+<span><svg width="26" height="20"><rect x="3" y="5" width="16" height="14" rx="3" fill="currentColor" stroke="currentColor" stroke-width="2"/><circle cx="19" cy="6" r="5.5" fill="var(--done)" stroke="var(--surface-1)" stroke-width="1.5"/><path d="M16.5,6 L18.3,8 L21.5,4" fill="none" stroke="#fff" stroke-width="1.6"/></svg>done: filled, with a check</span>
+<span><svg width="34" height="14"><line x1="1" y1="7" x2="33" y2="7" stroke="var(--done)" stroke-width="3"/></svg>path already walked</span>
 <span><svg width="26" height="22"><rect x="6" y="5" width="14" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/><rect x="2.5" y="1.5" width="21" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>critical path to the first public URL (#16)</span>
 </div>
 <div id="live"></div>
-<div class="scroll"><svg id="chart" role="img" aria-label="Swimlane activity diagram of the 51 issues by kind of work"></svg></div>
+<div id="bar"><i id="barfill" style="width:0"></i></div>
+<div class="scroll"><svg id="chart" role="img" aria-label="Swimlane activity diagram of the 76 issues by kind of work"></svg></div>
 <details open><summary>Table view</summary><table id="tbl"><thead><tr><th>#</th><th>Milestone</th><th>Title</th><th>Type</th><th>Size</th><th>Approach</th><th>Status</th></tr></thead><tbody></tbody></table></details>
 <div id="tip"></div>
 <script>
 var REPO = 'Algorithimo/moto-rental-platform';
 var ISSUES = [{"n":1,"m":0,"t":"docs","s":"S","a":"Verification","title":"Write repository diagnosis against the happy path"},{"n":76,"m":0,"t":"docs","s":"M","a":"Verification","title":"Method scope: the complete roadmap next to the reduced one"},{"n":77,"m":0,"t":"docs","s":"S","a":"Verification","title":"Business process model v1.0: actors and business rules"},{"n":78,"m":0,"t":"docs","s":"M","a":"Verification","title":"Business use cases"},{"n":83,"m":0,"t":"tests","s":"S","a":"TDD","title":"Script that checks artifact counts and traceability"},{"n":79,"m":0,"t":"docs","s":"S","a":"Verification","title":"Use case points, with the commercial proposal recorded as not applicable"},{"n":80,"m":0,"t":"docs","s":"M","a":"Verification","title":"Requirements specification with traceability to use cases and issues"},{"n":81,"m":0,"t":"tests","s":"S","a":"Verification","title":"Risk analysis"},{"n":82,"m":0,"t":"tests","s":"M","a":"Verification","title":"Test plan: pyramid, non-functional checks and the quality gate of each milestone"},{"n":2,"m":0,"t":"decision","s":"S","a":"Verification","title":"Add ADR folder, ADR and issue templates, ADR-0001 (plan scope)"},{"n":3,"m":0,"t":"docs","s":"M","a":"Verification","title":"Clean repository: tracked build artifacts, dead code, unbacked README claims"},{"n":4,"m":0,"t":"backend","s":"L","a":"Verification","title":"Upgrade to .NET 10 LTS"},{"n":5,"m":0,"t":"tests","s":"M","a":"BDD + TDD","title":"Unit-test rental pricing and fix date rules"},{"n":6,"m":0,"t":"tests","s":"M","a":"TDD","title":"Unit-test value objects and validators with an injectable clock"},{"n":7,"m":0,"t":"tests","s":"L","a":"BDD + TDD","title":"Integration tests with real PostgreSQL (Testcontainers)"},{"n":8,"m":0,"t":"tests","s":"M","a":"TDD","title":"Integration test for the motorcycle-created event with real RabbitMQ"},{"n":64,"m":0,"t":"backend","s":"L","a":"BDD + TDD","title":"Prevent double rental and double return under concurrent requests"},{"n":58,"m":0,"t":"tests","s":"M","a":"TDD","title":"Architecture principles (ADR) enforced by architecture tests"},{"n":9,"m":0,"t":"infra","s":"M","a":"Verification","title":"CI: build, tests and coverage on every pull request"},{"n":10,"m":0,"t":"infra","s":"S","a":"Verification","title":"Enable Dependabot, CodeQL and secret scanning"},{"n":11,"m":0,"t":"infra","s":"M","a":"Verification","title":"Dockerfile for the API and the full stack in Compose"},{"n":59,"m":0,"t":"tests","s":"L","a":"Verification","title":"Client agent: exploratory test of the happy path in a sandbox"},{"n":12,"m":1,"t":"decision","s":"M","a":"Verification","title":"ADR-0002: Azure services and monthly cost"},{"n":13,"m":1,"t":"infra","s":"M","a":"Verification","title":"Azure bootstrap: resource group, budget alert and teardown command"},{"n":14,"m":1,"t":"infra","s":"S","a":"Verification","title":"GitHub to Azure federated identity (OIDC), no stored keys"},{"n":15,"m":1,"t":"backend","s":"M","a":"TDD","title":"Environment-safe startup: per-environment config, no credentials in repo"},{"n":16,"m":1,"t":"infra","s":"L","a":"Verification","title":"First deploy: API live with health endpoint and Swagger on a public URL"},{"n":17,"m":1,"t":"infra","s":"M","a":"Verification","title":"Continuous deploy on merge to main with a smoke test"},{"n":18,"m":1,"t":"infra","s":"L","a":"Verification","title":"Managed PostgreSQL with migrations applied by the pipeline"},{"n":19,"m":1,"t":"backend","s":"M","a":"BDD + TDD","title":"Expose available motorcycles and rental plans endpoints"},{"n":20,"m":1,"t":"backend","s":"S","a":"BDD + TDD","title":"Expose a notifications query endpoint"},{"n":21,"m":1,"t":"backend","s":"M","a":"BDD + TDD","title":"Messaging abstraction: transport-agnostic consumer and configurable cutoff year"},{"n":22,"m":1,"t":"backend","s":"M","a":"TDD","title":"Move the consumer to its own worker process"},{"n":23,"m":1,"t":"backend","s":"L","a":"TDD","title":"Azure Service Bus transport in the published environment"},{"n":24,"m":1,"t":"backend","s":"L","a":"BDD + TDD","title":"CNH photo in Azure Blob Storage, with a local equivalent in Compose"},{"n":56,"m":1,"t":"backend","s":"L","a":"BDD + TDD","title":"Publish events through a transactional outbox"},{"n":57,"m":1,"t":"backend","s":"M","a":"BDD + TDD","title":"Require the licence photo before a driver can rent"},{"n":73,"m":1,"t":"backend","s":"L","a":"BDD + TDD","title":"Idempotency key on the endpoints that create or settle a rental"},{"n":25,"m":1,"t":"docs","s":"S","a":"Verification","title":"README for phase 1: public URL, cloud diagram and local run"},{"n":26,"m":2,"t":"decision","s":"M","a":"Verification","title":"ADR-0003: identity provider"},{"n":27,"m":2,"t":"infra","s":"M","a":"Verification","title":"Local identity provider in Compose with seeded admin and driver users"},{"n":28,"m":2,"t":"backend","s":"L","a":"BDD + TDD","title":"Protect the API with OIDC JWT validation and role policies"},{"n":29,"m":2,"t":"backend","s":"M","a":"BDD + TDD","title":"Bind the driver identity to the token"},{"n":30,"m":2,"t":"infra","s":"M","a":"Verification","title":"Authentication in the published environment"},{"n":84,"m":2,"t":"docs","s":"M","a":"Verification","title":"Architecture overview: components, data model, endpoints and decisions"},{"n":85,"m":2,"t":"docs","s":"M","a":"Verification","title":"System use cases"},{"n":89,"m":2,"t":"docs","s":"M","a":"Verification","title":"Collaborations specification"},{"n":86,"m":2,"t":"tests","s":"M","a":"Verification","title":"Functional test cases"},{"n":87,"m":2,"t":"frontend","s":"L","a":"Verification","title":"Executable prototype of the administrator and driver screens"},{"n":88,"m":2,"t":"tests","s":"S","a":"Verification","title":"UI test cases"},{"n":31,"m":2,"t":"frontend","s":"L","a":"TDD","title":"Angular 21 skeleton: standalone, signals, CI build and published"},{"n":32,"m":2,"t":"frontend","s":"M","a":"TDD","title":"Angular login (OIDC) and role guards"},{"n":33,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Admin screen: motorcycle list and registration"},{"n":34,"m":2,"t":"frontend","s":"S","a":"BDD + TDD","title":"Admin screen: notifications list"},{"n":35,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Driver screen: sign-up with CNH upload"},{"n":36,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Driver screen: available motorcycles, plan choice and start rental"},{"n":37,"m":2,"t":"frontend","s":"M","a":"BDD + TDD","title":"Driver screen: return with simulated and final amount"},{"n":66,"m":2,"t":"decision","s":"M","a":"Verification","title":"ADR-0005: payment confirmation by webhook and live updates by WebSocket"},{"n":67,"m":2,"t":"backend","s":"L","a":"TDD","title":"Payment provider simulator that sends signed webhooks"},{"n":68,"m":2,"t":"backend","s":"L","a":"BDD + TDD","title":"Receive payment webhooks: signature check and idempotent processing"},{"n":69,"m":2,"t":"backend","s":"L","a":"BDD + TDD","title":"Live updates over WebSocket: payment confirmed, availability, notifications"},{"n":70,"m":2,"t":"frontend","s":"L","a":"BDD + TDD","title":"Angular: live payment status, availability and notifications"},{"n":38,"m":2,"t":"tests","s":"L","a":"BDD + TDD","title":"End-to-end happy path test in the pipeline"},{"n":39,"m":2,"t":"backend","s":"L","a":"BDD + TDD","title":"Redis cache for availability and plans with tested invalidation"},{"n":40,"m":2,"t":"infra","s":"M","a":"Verification","title":"Redis in the published environment"},{"n":41,"m":2,"t":"backend","s":"L","a":"TDD","title":"OpenTelemetry traces and metrics for HTTP and database"},{"n":42,"m":2,"t":"backend","s":"M","a":"TDD","title":"Propagate the trace through broker publish and consume"},{"n":43,"m":2,"t":"docs","s":"S","a":"Verification","title":"Monitoring view: follow one rental end to end"},{"n":44,"m":3,"t":"decision","s":"S","a":"Verification","title":"ADR-0004: infrastructure as code and remote state"},{"n":45,"m":3,"t":"infra","s":"L","a":"Verification","title":"Terraform: core resources and remote state"},{"n":46,"m":3,"t":"infra","s":"L","a":"Verification","title":"Terraform: database, messaging, storage and monitoring"},{"n":47,"m":3,"t":"infra","s":"M","a":"Verification","title":"Terraform plan on pull request and apply on merge"},{"n":48,"m":3,"t":"infra","s":"L","a":"Verification","title":"Local Kubernetes manifests: API, worker and dependencies"},{"n":49,"m":4,"t":"docs","s":"M","a":"Verification","title":"Demo walkthrough with demo users and data reset"},{"n":50,"m":4,"t":"docs","s":"M","a":"Verification","title":"Rewrite the README around what is live"},{"n":51,"m":4,"t":"docs","s":"S","a":"Verification","title":"Résumé and LinkedIn lines per completed phase"}];
+// Closed issues on the date below, so the diagram is right without the network; GitHub, when it answers, replaces it.
+var SNAPSHOT = {date: '2026-12-22', closed: [1,2,3,4,5,6,7,8,9,10,11,58,64,76,77,78,79,80,81,82,83]};
 var MS = [['Milestone 0', 'Reliable base'], ['Milestone 1', 'Cloud'], ['Milestone 2', 'Full stack'], ['Milestone 3', 'IaC (optional)'], ['M4', 'Wrap-up']];
 var LANES = ['decision', 'docs', 'infra', 'backend', 'tests', 'frontend'];
 var CRIT = [2, 3, 4, 11, 12, 13, 14, 15, 16];
-var LEFT = 112, STEP = 20, TOP = 54, LH = 50, BW = 17, BH = 24, RIGHT = 40;
+var LEFT = 112, STEP = 27, TOP = 72, LH = 50, BW = 20, BH = 24, RIGHT = 40;
 var NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs, text) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
 var svg = document.getElementById('chart');
@@ -89,23 +104,26 @@ LANES.forEach(function (t, k) {
   svg.appendChild(el('text', {class: 'lane-name', x: 24, y: y + LH / 2 - 7}, t));
   svg.appendChild(el('text', {class: 'lane-count', x: 24, y: y + LH / 2 + 9}, ISSUES.filter(function (i) { return i.t === t; }).length + ' issues'));
 });
+var MSV = [];
 MS.forEach(function (m, mi) {
   var list = ISSUES.filter(function (i) { return i.m === mi; });
   var a = cx(list[0].n) - STEP / 2, b = cx(list[list.length - 1].n) + STEP / 2;
   if (mi > 0) svg.appendChild(el('line', {class: 'ms-line', x1: a, y1: 6, x2: a, y2: H}));
   svg.appendChild(el('text', {class: 'ms-name', x: (a + b) / 2, y: 22}, m[0]));
-  svg.appendChild(el('text', {class: 'ms-sub', x: (a + b) / 2, y: 38}, list.length > 5 ? m[1] + ' (' + list.length + ' issues)' : m[1]));
+  svg.appendChild(el('text', {class: 'ms-sub', x: (a + b) / 2, y: 38}, m[1]));
+  var band = el('rect', {class: 'ms-band', x: a, y: 0, width: b - a, height: H, display: 'none'}); svg.insertBefore(band, svg.firstChild);
+  var cnt = el('text', {class: 'ms-done', x: (a + b) / 2, y: 57}, ''); svg.appendChild(cnt);
+  MSV.push({list: list, band: band, cnt: cnt});
 });
 var sx = LEFT - 11, sy = cy(ISSUES[0].t), ex = cx(ISSUES[ISSUES.length - 1].n) + STEP + 6, ey = cy(ISSUES[ISSUES.length - 1].t);
-var d = 'M' + sx + ',' + sy;
-ISSUES.forEach(function (i) { d += ' L' + cx(i.n) + ',' + cy(i.t); });
-d += ' L' + ex + ',' + ey;
-svg.appendChild(el('path', {class: 'flow', d: d}));
+var flowTodo = el('path', {class: 'flow-todo', d: ''}), flowDone = el('path', {class: 'flow-done', d: ''});
+svg.appendChild(flowTodo); svg.appendChild(flowDone);
+var nextMark = el('text', {class: 'next', x: 0, y: 0, display: 'none'}, 'next'); svg.appendChild(nextMark);
 svg.appendChild(el('circle', {cx: sx, cy: sy, r: 6, fill: 'var(--text-primary)'}));
 svg.appendChild(el('circle', {cx: ex, cy: ey, r: 8, fill: 'var(--surface-1)', stroke: 'var(--text-primary)', 'stroke-width': 1.5}));
 svg.appendChild(el('circle', {cx: ex, cy: ey, r: 4.5, fill: 'var(--text-primary)'}));
 var tip = document.getElementById('tip');
-var boxes = {};
+var boxes = {}, checks = {}, links = {};
 ISSUES.forEach(function (i) {
   var x = cx(i.n), y = cy(i.t);
   var a = el('a', {href: 'https://github.com/' + REPO + '/issues/' + i.n, target: '_blank', rel: 'noopener', 'aria-label': '#' + i.n + ' ' + i.title});
@@ -116,16 +134,51 @@ ISSUES.forEach(function (i) {
   var show = function (ev) { tip.innerHTML = '<b>#' + i.n + ' ' + i.title + '</b>' + i.t + ' &middot; ' + MS[i.m][0] + ' &middot; size ' + i.s + ' &middot; ' + i.a + (CRIT.indexOf(i.n) >= 0 ? ' &middot; critical path' : ''); tip.style.display = 'block'; var bb = a.getBoundingClientRect(); var px = (ev.clientX || bb.left) + 14, py = (ev.clientY || bb.bottom) + 14; tip.style.left = Math.min(px, window.innerWidth - 340) + 'px'; tip.style.top = py + 'px'; };
   a.addEventListener('mousemove', show); a.addEventListener('focus', show);
   a.addEventListener('mouseleave', function () { tip.style.display = 'none'; }); a.addEventListener('blur', function () { tip.style.display = 'none'; });
+  var g = el('g', {transform: 'translate(' + (x + BW / 2) + ',' + (y - BH / 2) + ')', display: 'none', 'pointer-events': 'none'});
+  g.appendChild(el('circle', {r: 6.5, fill: 'var(--done)', stroke: 'var(--surface-1)', 'stroke-width': 1.5}));
+  g.appendChild(el('path', {d: 'M-3,0 L-1,2.5 L3.2,-2.5', fill: 'none', stroke: '#fff', 'stroke-width': 1.7}));
+  a.appendChild(g); checks[i.n] = g; links[i.n] = a;
   svg.appendChild(a);
 });
 var tb = document.querySelector('#tbl tbody');
-ISSUES.forEach(function (i) { var tr = document.createElement('tr'); tr.innerHTML = '<td><a href="https://github.com/' + REPO + '/issues/' + i.n + '">#' + i.n + '</a></td><td>' + i.m + '</td><td>' + i.title + '</td><td>' + i.t + '</td><td>' + i.s + '</td><td>' + i.a + '</td><td id="st' + i.n + '">-</td>'; tb.appendChild(tr); });
+ISSUES.forEach(function (i) { var tr = document.createElement('tr'); tr.innerHTML = '<td><a href="https://github.com/' + REPO + '/issues/' + i.n + '">#' + i.n + '</a></td><td>' + MS[i.m][0] + ': ' + MS[i.m][1] + '</td><td>' + i.title + '</td><td>' + i.t + '</td><td>' + i.s + '</td><td>' + i.a + '</td><td id="st' + i.n + '">-</td>'; tb.appendChild(tr); });
 var live = document.getElementById('live');
-fetch('https://api.github.com/repos/' + REPO + '/issues?state=all&per_page=100').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (arr) {
-  var closed = 0;
-  arr.forEach(function (it) { if (it.pull_request || !boxes[it.number]) return; var c = it.state === 'closed'; if (c) { closed++; boxes[it.number].setAttribute('fill', boxes[it.number].getAttribute('stroke')); } document.getElementById('st' + it.number).textContent = c ? 'closed' : 'open'; });
-  live.textContent = 'Status read from GitHub just now: ' + closed + ' of ' + ISSUES.length + ' issues closed.';
-}).catch(function () { live.textContent = 'Status not loaded (offline or GitHub rate limit); the diagram shows structure only.'; });
+// One place draws what is done, from the saved status first and from GitHub when it answers.
+function paint(closed, source) {
+  var is = function (n) { return closed.indexOf(n) >= 0; };
+  ISSUES.forEach(function (i) {
+    var c = is(i.n), td = document.getElementById('st' + i.n);
+    boxes[i.n].setAttribute('fill', c ? boxes[i.n].getAttribute('stroke') : 'var(--surface-1)');
+    checks[i.n].setAttribute('display', c ? 'inline' : 'none');
+    links[i.n].setAttribute('class', c ? 'done' : 'todo');
+    td.textContent = c ? '✓ done' : 'to do'; td.className = c ? 'done' : ''; td.parentNode.className = c ? '' : 'todo';
+  });
+  MSV.forEach(function (m) {
+    var k = m.list.filter(function (i) { return is(i.n); }).length, all = k === m.list.length;
+    m.band.setAttribute('display', all ? 'inline' : 'none');
+    m.cnt.textContent = all ? '✓ done' : k + ' of ' + m.list.length + ' done';
+    m.cnt.style.fill = all ? 'var(--done)' : 'var(--text-secondary)';
+  });
+  var k = 0; while (k < ISSUES.length && is(ISSUES[k].n)) k++;
+  var pt = function (i) { return cx(i.n) + ',' + cy(i.t); };
+  var dd = 'M' + sx + ',' + sy; ISSUES.slice(0, k).forEach(function (i) { dd += ' L' + pt(i); });
+  var dt = 'M' + (k ? pt(ISSUES[k - 1]) : sx + ',' + sy); ISSUES.slice(k).forEach(function (i) { dt += ' L' + pt(i); });
+  if (k === ISSUES.length) dd += ' L' + ex + ',' + ey; else dt += ' L' + ex + ',' + ey;
+  flowDone.setAttribute('d', k ? dd : ''); flowTodo.setAttribute('d', k === ISSUES.length ? '' : dt);
+  if (k < ISSUES.length) { nextMark.setAttribute('x', cx(ISSUES[k].n)); nextMark.setAttribute('y', cy(ISSUES[k].t) - BH / 2 - 9); nextMark.setAttribute('display', 'inline'); } else nextMark.setAttribute('display', 'none');
+  var n = ISSUES.filter(function (i) { return is(i.n); }).length;
+  document.getElementById('barfill').style.width = (100 * n / ISSUES.length) + '%';
+  live.textContent = source + ': ' + n + ' of ' + ISSUES.length + ' issues done, ' + (ISSUES.length - n) + ' to do' + (k < ISSUES.length ? '. Next: #' + ISSUES[k].n + ' ' + ISSUES[k].title + '.' : '.');
+}
+paint(SNAPSHOT.closed, 'Status on ' + SNAPSHOT.date);
+// The list of GitHub mixes issues and pull requests, 100 a page: read every page before painting.
+function page(p, closed) {
+  return fetch('https://api.github.com/repos/' + REPO + '/issues?state=all&per_page=100&page=' + p).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (arr) {
+    arr.forEach(function (it) { if (!it.pull_request && boxes[it.number] && it.state === 'closed') closed.push(it.number); });
+    return arr.length === 100 && p < 10 ? page(p + 1, closed) : closed;
+  });
+}
+page(1, []).then(function (closed) { paint(closed, 'Status read from GitHub just now'); }).catch(function () { live.textContent += ' GitHub could not be read now (offline or rate limit), so this is the saved status.'; });
 </script>
 </body>
 </html>

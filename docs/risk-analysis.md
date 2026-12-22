@@ -1,6 +1,6 @@
 # Risk analysis
 
-Version 1.0, 2026-12-22. Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the [test plan](test-plan.md).
 
@@ -19,15 +19,15 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 
 | Level | Risks |
 |---|---|
-| High | 16 |
+| High | 17 |
 | Medium | 9 |
 | Low | 1 |
 
-By category: Security 5, Product 12, Delivery 4, Cost 1, Reputation 1, Project 1, Process 2.
+By category: Security 5, Product 12, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
 
 ## 3. Register
 
-Ordered by exposure. "Divergence" is the number in the [process model](process.md).
+Ordered by exposure; RK-27 was added after the first version and sits with its level. "Divergence" is the number in the [process model](process.md).
 
 | # | Risk | Category | P | I | Exposure | Requirement | Mitigation | Divergence |
 |---|---|---|---|---|---|---|---|---|
@@ -47,6 +47,7 @@ Ordered by exposure. "Divergence" is the number in the [process model](process.m
 | RK-14 | A payment confirmation is forged, or the same one is processed twice | Security | 2 | 3 | 6 High | FR-28 | #67, #68 | – |
 | RK-15 | Public text claims what the code does not do | Reputation | 3 | 2 | 6 High | NFR-12 | #3, #50 | – |
 | RK-16 | The plan is larger than one person finishes, and the public link never arrives | Project | 3 | 2 | 6 High | NFR-01 | The order of work puts the first public URL before everything else (#16); Milestone 3 is optional | – |
+| RK-27 | An endpoint answers slower than the target of 100 ms, and the first request after a scale to zero is slower still | Delivery | 3 | 2 | 6 High | NFR-16 | Measurement against the target in the pipeline (issue proposed to the owner); the cold start measured and reported apart | – |
 | RK-17 | The same notification is stored twice when the broker delivers an event twice | Product | 2 | 2 | 4 Medium | FR-08 | #56 | – |
 | RK-18 | A request sent twice by a client that got no answer has its effect twice | Product | 2 | 2 | 4 Medium | FR-22 | #73 | – |
 | RK-19 | With scale to zero, the consumer does not wake on a message or a live connection is dropped | Delivery | 2 | 2 | 4 Medium | FR-29, NFR-08 | #22, #23, #66 | – |
@@ -56,7 +57,7 @@ Ordered by exposure. "Divergence" is the number in the [process model](process.m
 | RK-23 | A check of the artifacts passes on the first pages and gives a wrong answer on a later one | Process | 2 | 2 | 4 Medium | NFR-12 | Tests of the checker; each check is seen failing once (found in #79) | – |
 | RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
 | RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21 | 8 |
-| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | Proposed for #64 (finding 1 of the requirements) | 10 |
+| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64 (already in its acceptance criteria) | 10 |
 
 ## 4. The four highest, in plain words
 
@@ -65,7 +66,7 @@ Ordered by exposure. "Divergence" is the number in the [process model](process.m
 - **RK-03.** Licence photos are lost when the container restarts, and a file is accepted by its name alone. Today this is simply true of the code, and it touches security. Mitigation: #24.
 - **RK-04.** The API does not stay up in the cloud: it needs the broker at start, and its documentation page and schema depend on the Development environment. Today this is simply true of the code, and it touches the public link. Mitigation: #11, #15.
 
-None of the four needs a new issue. Two are dealt with before the first public URL (#16): the pricing tests (#5) and the start in the cloud (#11, #15). The other two come after it: authentication (#26 to #30) and file storage (#24). Between #16 and those issues the public API is open to anyone and keeps files in a folder that disappears. The proposal is to accept this for that interval, because no real person or real data is involved, and to have the README say so while it lasts (NFR-12). The owner decides at the LCO gate.
+None of the four needs a new issue. Two are dealt with before the first public URL (#16): the pricing tests (#5) and the start in the cloud (#11, #15). The other two come after it: authentication (#26 to #30) and file storage (#24). Between #16 and those issues the public API is open to anyone and keeps files in a folder that disappears. At the LCO gate of 2026-12-22 the owner accepted this for that interval, because no real person or real data is involved; the README says so while it lasts (NFR-12).
 
 ## 5. Divergences of the process model
 
@@ -92,11 +93,11 @@ Every divergence is a risk here, or is explained.
 
 ## 7. Traceability
 
-Counts by identifier: RK 26
+Counts by identifier: RK 27
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 26 of 26 point to a requirement |
-| Risks | Mitigation | 26 of 26 have one, each naming at least one issue |
+| Risks | Requirements | 27 of 27 point to a requirement |
+| Risks | Mitigation | 27 of 27 have one; 26 name an issue, and RK-27 waits for the issue proposed to the owner |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 16 high, 9 medium, 1 low |
+| Levels | Register | 17 high, 9 medium, 1 low |

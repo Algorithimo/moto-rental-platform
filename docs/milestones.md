@@ -10,7 +10,20 @@ On 2026-12-22 the owner told the assistant to proceed with the recommended optio
 
 ## LCO: end of Conception
 
-Decision: **pending**.
+Decision: **go**, given by the owner on 2026-12-22, with decisions D1 to D19 confirmed.
+
+Answers of the owner to the points raised at the gate:
+
+| Point | Answer |
+|---|---|
+| The public API is open and keeps files in a temporary folder between the first public URL (#16) and the issues of authentication and file storage | Accepted for that interval; the README says so while it lasts |
+| Two registrations of one plate at the same moment | The owner agreed to add it to #64. On opening the issue, its acceptance criteria already cover it; the finding was a misreading by the assistant and #64 was not changed |
+| Plans of 30, 45 and 50 days have no early-return penalty | #5 fixes it as the rule, by test |
+| No separate contract test of the API | Kept; decided again in #84 |
+| No response-time target | **Changed by the owner: the target is 100 ms.** Recorded as NFR-16 and RK-27 (versions 1.1) |
+| End to end in one browser engine | Decided in #88 |
+
+What the phase established: 15 business use cases (5 exist in the code, 5 partly, 5 planned), 34 functional, 16 non-functional and 5 data requirements, a functional size of 128.6 use case points (an estimate), 27 risks of which 17 high, and a test plan ordered by those risks. No automated test exists yet and nothing was run except the build.
 
 | Artifact | Version | State |
 |---|---|---|
@@ -18,9 +31,9 @@ Decision: **pending**.
 | [Business process model](process.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 actors, 4 processes, 22 business rules, 10 divergences |
 | [Business use cases](business-use-cases.md) | 1.0 | Accepted under instruction on 2026-12-22: 15 use cases (5 exist, 5 partial, 5 planned), 40 steps, 26 exceptions |
 | [Use case points](use-case-points.md) | 1.0 | Accepted under instruction on 2026-12-22: 128.6 points, an estimate (UAW 11, UUCW 130, TCF 0.96, ECF 0.95) |
-| [Requirements specification](requirements-specification.md) | 1.0 | Accepted under instruction on 2026-12-22: 34 functional (11 met, 6 partial, 17 planned), 15 non-functional, 5 data |
-| [Risk analysis](risk-analysis.md) | 1.0 | Accepted under instruction on 2026-12-22: 26 risks (16 high, 9 medium, 1 low) |
-| [Test plan](test-plan.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 levels, 4 non-functional kinds, tests planned for the 16 high risks, the quality gate |
+| [Requirements specification](requirements-specification.md) | 1.0 | Accepted under instruction on 2026-12-22: 34 functional (11 met, 6 partial, 17 planned), 15 non-functional, 5 data; version 1.1 after the gate adds NFR-16 |
+| [Risk analysis](risk-analysis.md) | 1.0 | Accepted under instruction on 2026-12-22: 26 risks (16 high, 9 medium, 1 low); version 1.1 after the gate adds RK-27 |
+| [Test plan](test-plan.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 levels, 4 non-functional kinds, tests planned for the 16 high risks, the quality gate; version 1.1 after the gate adds the response-time target |
 | Technical and commercial proposal | – | Not applicable: no external client (decision D2) |
 
 ## LCA: end of Elaboration
@@ -33,7 +46,7 @@ Decision: **pending**.
 
 ## Decisions taken under the standing instruction
 
-To be confirmed by the owner at the next gate.
+D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later ones are to be confirmed at the next gate.
 
 | # | Artifact | Decision | Why |
 |---|---|---|---|
@@ -56,3 +69,4 @@ To be confirmed by the owner at the next gate.
 | D17 | Test plan | Before the pipeline exists, the quality gate is the local test command with its output saved | #9 comes after the first tests |
 | D18 | Test plan | A failing test is never switched off to pass a gate | A gate that can be bypassed is not a gate |
 | D19 | Test plan | The test library of each level is chosen in the first issue that needs it | Context before a decision: the options are shown to the owner there |
+| D20 | Requirements 1.1 | The target of 100 ms is read as server time, 95th percentile, per endpoint of the happy path, with the instance running; the first request after a scale to zero is outside it and reported apart | The owner gave the number; a target needs a place, a percentile and a condition to be testable, and a container that scales to zero cannot answer its first request in that time |

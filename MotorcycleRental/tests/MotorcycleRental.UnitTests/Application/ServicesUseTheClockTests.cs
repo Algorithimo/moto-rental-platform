@@ -46,4 +46,22 @@ public class ServicesUseTheClockTests
         Assert.Single(unitOfWork.Motorcycles.Items);
         Assert.Single(publisher.Published);
     }
+
+    [Fact]
+    public async Task The_rental_service_starts_the_rental_on_the_day_after_the_day_of_the_clock()
+    {
+        var today = new DateTime(2030, 6, 10);
+        var unitOfWork = new FakeUnitOfWork();
+        var driver = new Driver("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, today);
+        var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", today);
+        unitOfWork.Drivers.Items.Add(driver);
+        unitOfWork.Motorcycles.Items.Add(motorcycle);
+        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+
+        var response = await service.CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
+
+        Assert.True(response.Success, string.Join("; ", response.Errors));
+        Assert.Equal(new DateTime(2030, 6, 11), response.Data!.StartDate);
+        Assert.Equal(new DateTime(2030, 6, 18), response.Data.ExpectedEndDate);
+    }
 }

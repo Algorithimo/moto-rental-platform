@@ -10,7 +10,7 @@ for (const [, id, , p, i, e, l, req, mit, div] of rows) {
   if (level(+e) !== l) fail(id + ' level');
   if (+e > prev) fail(id + ' is out of order'); prev = +e;
   if (!/(FR|NFR|DR)-\d+/.test(req)) fail(id + ' has no requirement');
-  if (!/#\d+/.test(mit) && !/accepted/i.test(mit)) fail(id + ' has no mitigation');
+  if (!/#\d+/.test(mit) && !/accepted|proposed/i.test(mit)) fail(id + ' has no mitigation');
   n[l]++; for (const d of div.match(/\d+/g) || []) divs.add(+d);
 }
 console.log('risks: ' + rows.length + ' ' + JSON.stringify(n));

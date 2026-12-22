@@ -28,6 +28,21 @@ public class ApiFixture : IAsyncLifetime
 
     public HttpClient Client { get; private set; } = null!;
 
+    public string ConnectionString => _postgres.GetConnectionString();
+
+    /// <summary>
+    /// Another host of the API, for a test about how it starts: the same database, no broker, and the settings the
+    /// test adds. The caller disposes it.
+    /// </summary>
+    public WebApplicationFactory<Program> NewHost(Action<IWebHostBuilder> configure) =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing");
+            builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+            builder.UseSetting("Messaging:Provider", "None");
+            configure(builder);
+        });
+
     public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), StartBrokerAsync());
@@ -48,10 +63,10 @@ public class ApiFixture : IAsyncLifetime
         Client = _factory.CreateClient();
     }
 
-    /// <summary>No broker here: the host name is empty, so no consumer starts, and the publisher only records.</summary>
+    /// <summary>No broker here: the messaging provider is none, so no consumer starts, and the publisher only records.</summary>
     protected virtual void ConfigureBroker(IWebHostBuilder builder)
     {
-        builder.UseSetting("RabbitMQ:HostName", "");
+        builder.UseSetting("Messaging:Provider", "None");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IMessagePublisher>();

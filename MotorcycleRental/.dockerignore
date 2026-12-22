@@ -11,5 +11,8 @@ Dockerfile
 .dockerignore
 docker-compose.yml
 smoke-test.sh
+init-env.sh
+.env
+.env.example
 client-agent/
 *.md

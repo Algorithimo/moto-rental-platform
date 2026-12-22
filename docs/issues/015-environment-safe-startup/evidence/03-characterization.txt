@@ -1,0 +1,19 @@
+The characterization of the API (golden master of #4) against the one of #130, 2026-12-22.
+The script now reads the passwords from MotorcycleRental/.env and passes the connection and the broker by environment variables.
+
+after-responses.json   (identical)
+after-database.txt     (identical)
+after-no-broker.txt    (identical: with RabbitMQ chosen and unreachable, /health 200, the registration 500, the host stops)
+after-schema.sql       differs only by the table of the migrations, because the schema is no longer made by EnsureCreated:
+
+65a66,70
+> CREATE TABLE public."__EFMigrationsHistory" (
+>     "MigrationId" character varying(150) NOT NULL,
+>     "ProductVersion" character varying(32) NOT NULL
+> );
+> ALTER TABLE public."__EFMigrationsHistory" OWNER TO postgres;
+73a79,80
+> ALTER TABLE ONLY public."__EFMigrationsHistory"
+>     ADD CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId");
+
+Every table, column and index the API uses is the same whether made by EnsureCreated (before) or by the four migrations (now).

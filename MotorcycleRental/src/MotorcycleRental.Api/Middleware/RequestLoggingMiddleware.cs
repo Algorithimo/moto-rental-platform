@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Api.Middleware
 {
@@ -26,8 +27,8 @@ namespace MotorcycleRental.Api.Middleware
             // Log request
             _logger.LogInformation(
                 "Incoming request: {Method} {Path} - RequestId: {RequestId}",
-                context.Request.Method,
-                context.Request.Path,
+                LogValue.Clean(context.Request.Method),
+                LogValue.Clean(context.Request.Path.ToString()),
                 requestId
             );
 
@@ -42,8 +43,8 @@ namespace MotorcycleRental.Api.Middleware
                 // Log response
                 _logger.LogInformation(
                     "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - RequestId: {RequestId}",
-                    context.Request.Method,
-                    context.Request.Path,
+                    LogValue.Clean(context.Request.Method),
+                    LogValue.Clean(context.Request.Path.ToString()),
                     context.Response.StatusCode,
                     stopwatch.ElapsedMilliseconds,
                     requestId

@@ -30,7 +30,8 @@ public class ArchitectureTests
     [Fact]
     public void The_domain_depends_on_nothing_but_the_base_library()
     {
-        Assert.All(References(Domain), name => Assert.StartsWith("System.", name));
+        // "netstandard" is a facade of the base library; the coverage tool adds it when it instruments the assembly.
+        Assert.All(References(Domain), name => Assert.True(name.StartsWith("System.") || name is "netstandard" or "mscorlib", name));
     }
 
     [Fact]

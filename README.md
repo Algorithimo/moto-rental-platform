@@ -1,5 +1,7 @@
 # Motorcycle Rental API
 
+[![CI](https://github.com/Algorithimo/moto-rental-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Algorithimo/moto-rental-platform/actions/workflows/ci.yml)
+
 > Plano, método e decisões do projeto: [roadmap](docs/roadmap.md), [escopo do método](docs/scope.md), [registros de decisão de arquitetura](docs/adr/README.md). O que o código faz hoje, passo a passo e com arquivo e linha, está em [docs/diagnosis.md](docs/diagnosis.md).
 
 API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e RabbitMQ. Nasceu como solução de um desafio de back-end ([enunciado de origem](MotorcycleRental/docs/README.md)) e está sendo evoluída para um produto publicado.

@@ -1,8 +1,8 @@
 # 0002. Azure services and monthly cost
 
-- Status: proposed (waiting for the choice of the repository owner)
+- Status: accepted
 - Date: 2026-12-22
-- Decided by: the repository owner
+- Decided by: the repository owner (the options were shown with prices and what was not confirmed; the recommended combination was chosen on 2026-12-22)
 - Issue: #12
 
 Every page below was read on 2026-12-22. Every price is the retail price of the [Azure Retail Prices API](https://learn.microsoft.com/en-us/rest/api/cost-management/retail-prices/azure-retail-prices) read on the same day, in US dollars, kept in [the evidence of the issue](../issues/012-adr-azure/evidence/01-retail-prices.txt). A month is counted as 730 hours. The pricing pages did not show their figures to the tool that read them, so no price here comes from a page.
@@ -64,7 +64,7 @@ Source of the features: [Service Bus pricing](https://azure.microsoft.com/en-us/
 | Price | 0.016 an hour, 11.68 a month | 0.022 an hour, 16.06 a month | The consumption of one replica that never stops |
 | Scale to zero | Not found ([pricing](https://azure.microsoft.com/en-us/pricing/details/managed-redis/)) | No | No |
 
-## Decision (recommended, to be confirmed)
+## Decision
 
 | Need | Service | Why |
 |---|---|---|

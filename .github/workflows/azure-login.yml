@@ -1,0 +1,43 @@
+name: Azure sign-in check
+
+# Proves that the pipeline signs in to Azure with a federated credential and no stored key (issue #14),
+# and that the identity sees the resource group of the project and nothing else.
+# The credential trusts the main branch only, so this cannot run from a pull request.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - infra/**
+      - .github/workflows/azure-login.yml
+
+permissions:
+  contents: read
+  id-token: write   # the token GitHub signs and Azure exchanges; there is no client secret
+
+concurrency:
+  group: azure-login
+  cancel-in-progress: false
+
+jobs:
+  sign-in:
+    name: Sign in and list the resource group
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: The identity sees the resource group of the project and no other
+        env:
+          RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+        run: |
+          set -euo pipefail
+          visible=$(az group list --query "[].name" --output tsv)
+          echo "resource groups visible to the identity: $visible"
+          [ "$visible" = "$RESOURCE_GROUP" ] || { echo "FAIL: expected only $RESOURCE_GROUP"; exit 1; }
+          az resource list --resource-group "$RESOURCE_GROUP" --query "[].{name:name, type:type}" --output table

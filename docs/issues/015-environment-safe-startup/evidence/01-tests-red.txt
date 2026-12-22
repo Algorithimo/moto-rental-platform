@@ -1,0 +1,31 @@
+Before the change (2026-12-22). The nine new tests, all failing.
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter "FullyQualifiedName~VersionedSettingsTests"
+[xUnit.net 00:00:01.99]     MotorcycleRental.UnitTests.Application.VersionedSettingsTests.A_versioned_settings_file_has_no_password_and_no_connection_string(file: "appsettings.json") [FAIL]
+[xUnit.net 00:00:02.00]     MotorcycleRental.UnitTests.Application.VersionedSettingsTests.A_versioned_settings_file_has_no_password_and_no_connection_string(file: "appsettings.Development.json") [FAIL]
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 60 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~Startup"
+[xUnit.net 00:00:16.04]     MotorcycleRental.IntegrationTests.StartupTests.Swagger_is_served_outside_Development_only_when_its_flag_is_on [FAIL]
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   NotFound
+[xUnit.net 00:00:16.73]     MotorcycleRental.IntegrationTests.StartupWithBrokerTests.Ready_answers_200_when_the_database_and_the_broker_answer [FAIL]
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   NotFound
+[xUnit.net 00:00:20.16]     MotorcycleRental.IntegrationTests.StartupTests.The_schema_is_created_by_the_migrations_at_start_when_asked [FAIL]
+   Assert.NotEmpty() Failure: Collection was empty
+[xUnit.net 00:00:24.25]     MotorcycleRental.IntegrationTests.StartupTests.Ready_answers_503_when_the_database_is_unreachable_and_live_still_answers_200 [FAIL]
+   Assert.Equal() Failure: Values differ
+Expected: ServiceUnavailable
+Actual:   NotFound
+[xUnit.net 00:00:24.27]     MotorcycleRental.IntegrationTests.StartupTests.Ready_answers_503_when_a_configured_broker_is_unreachable [FAIL]
+[xUnit.net 00:00:24.28]     MotorcycleRental.IntegrationTests.StartupTests.Live_and_ready_answer_200_when_the_database_answers [FAIL]
+   Assert.Equal() Failure: Values differ
+Expected: ServiceUnavailable
+Actual:   NotFound
+[xUnit.net 00:00:28.39]     MotorcycleRental.IntegrationTests.StartupTests.An_unknown_messaging_provider_stops_the_start_and_names_the_accepted_ones [FAIL]
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+Com falha! – Com falha:     7, Aprovado:     0, Ignorado:     0, Total:     7, Duração: 16 s - MotorcycleRental.IntegrationTests.dll (net10.0)

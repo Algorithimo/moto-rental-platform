@@ -19,6 +19,7 @@ namespace MotorcycleRental.Application
             services.AddScoped<IMotorcycleService, MotorcycleService>();
             services.AddScoped<IDriverService, DriverService>();
             services.AddScoped<IRentalService, RentalService>();
+            services.AddScoped<INotificationService, NotificationService>();
 
             // Handlers of events, and their settings unless the host registered others
             services.AddScoped<IMotorcycleCreatedHandler, MotorcycleCreatedHandler>();

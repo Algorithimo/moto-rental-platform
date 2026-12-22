@@ -31,5 +31,27 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
             return await DbSet.AnyAsync(e => e.SourceEventId == sourceEventId);
         }
+
+        public async Task<(IReadOnlyList<MotorcycleEvent> Items, int Total)> GetPageNewestFirstAsync(int page, int pageSize)
+        {
+            var total = await DbSet.CountAsync();
+
+            // A page past the end, or so far that its offset does not fit an int, holds nothing
+            var skip = (long)(page - 1) * pageSize;
+            if (skip >= total)
+            {
+                return (Array.Empty<MotorcycleEvent>(), total);
+            }
+
+            var items = await DbSet
+                .AsNoTracking()
+                .OrderByDescending(e => e.CreatedAt)
+                .ThenByDescending(e => e.Id)
+                .Skip((int)skip)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, total);
+        }
     }
 }

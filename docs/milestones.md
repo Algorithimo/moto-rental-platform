@@ -19,6 +19,7 @@ Decision: **pending**.
 | [Business use cases](business-use-cases.md) | 1.0 | Accepted under instruction on 2026-12-22: 15 use cases (5 exist, 5 partial, 5 planned), 40 steps, 26 exceptions |
 | [Use case points](use-case-points.md) | 1.0 | Accepted under instruction on 2026-12-22: 128.6 points, an estimate (UAW 11, UUCW 130, TCF 0.96, ECF 0.95) |
 | [Requirements specification](requirements-specification.md) | 1.0 | Accepted under instruction on 2026-12-22: 34 functional (11 met, 6 partial, 17 planned), 15 non-functional, 5 data |
+| [Risk analysis](risk-analysis.md) | 1.0 | Accepted under instruction on 2026-12-22: 26 risks (16 high, 9 medium, 1 low) |
 | Technical and commercial proposal | – | Not applicable: no external client (decision D2) |
 
 ## LCA: end of Elaboration
@@ -49,3 +50,5 @@ To be confirmed by the owner at the next gate.
 | D12 | Requirements | The identifier of a motorcycle is not required to be unique | No rule, use case or step of the goal asks for it |
 | D13 | Requirements | The screens are two functional requirements (administrator, driver), not one per screen | The prototype (#87) details them |
 | D14 | Requirements | Following a request is a functional requirement of the operator; instrumenting has no separate requirement | It would say the same thing twice |
+| D15 | Risk analysis | Two factors, probability and impact from 1 to 3; no detection factor | There is no data to rate detection |
+| D16 | Risk analysis | Sixteen of 26 risks are rated high and the scale was kept | Most are true of the code today |

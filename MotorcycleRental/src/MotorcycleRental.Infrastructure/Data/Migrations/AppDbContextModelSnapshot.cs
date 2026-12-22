@@ -17,7 +17,7 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.0")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -146,6 +146,11 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MotorcycleId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Rentals_ActiveMotorcycle")
+                        .HasFilter("\"Status\" = 'Active'");
 
                     b.HasIndex("Status")
                         .HasDatabaseName("IX_Rentals_Status");

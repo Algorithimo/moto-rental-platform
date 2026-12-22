@@ -100,6 +100,17 @@ Os usuários desses serviços estão em `MotorcycleRental/docker-compose.yml`; a
 
 Sem `Messaging__Provider`, a API sobe sem broker e o evento da moto só vai para o log. Com `RabbitMQ` e sem alcançá-lo, a API continua de pé, `/health/ready` responde 503 e o cadastro de moto devolve erro 500. A API só publica; quem consome é o worker, que se recusa a subir sem `Messaging__Provider=RabbitMQ` e encerra quando não alcança o broker.
 
+### Nuvem (Azure)
+
+Os serviços e o custo estão decididos no [ADR 0002](docs/adr/0002-azure-services-and-cost.md). Com a Azure CLI instalada e `az login` feito:
+
+```bash
+bash infra/bootstrap.sh     # grupo de recursos em East US 2 e orçamento mensal com alertas por e-mail; pode rodar de novo
+bash infra/teardown.sh      # apaga tudo o que o projeto tem no Azure; pede o nome do grupo para confirmar
+```
+
+O orçamento só avisa (50%, 80% e 100% de 10 dólares por mês); quem interrompe o gasto é o `teardown.sh`. Nenhum identificador de assinatura fica no repositório: os scripts usam a conta em que a CLI está. Executado em 2026-12-22 ([docs/issues/013-azure-bootstrap](docs/issues/013-azure-bootstrap/result.md)).
+
 ### Configuração
 
 O que a API faz ao subir depende de configuração, e não do nome do ambiente (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs`). Os arquivos `appsettings` não trazem credenciais; um teste confere (`MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs`).

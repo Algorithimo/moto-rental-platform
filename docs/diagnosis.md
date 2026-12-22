@@ -13,7 +13,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | 1. Administrator signs in and registers a motorcycle | Registration, validation, unique plate | No authentication at all | #28, #29 |
 | 2. Event and notification for the cutoff year | Publish, consume, store | Event can be lost after the commit; year fixed in code; consumer tied to RabbitMQ; no way to read notifications | #56, #21, #22, #20 |
 | 3. Driver signs up and sends the licence photo | Sign-up, validation, upload endpoint | Storage is a local folder with an invented URL; photo not required to rent | #24, #57 |
-| 4. Driver sees motorcycles and plans, starts a rental | Rental creation with its rules | No endpoint for available motorcycles or plans; start date rule differed (resolved by #5); not safe under concurrent requests | #19, #5, #64 |
+| 4. Driver sees motorcycles and plans, starts a rental | Rental creation with its rules | No endpoint for available motorcycles or plans; start date rule differed (resolved by #5); not safe under concurrent requests (resolved by #64) | #19, #5, #64 |
 | 5. Return with penalty or extra days | The calculation | There was no test, a return before the start gave negative days and the end date was never recorded (all three resolved by #5) | #5 |
 | 6. Operator follows a rental end to end | Log lines and a request identifier | No traces, no metrics, nothing crosses the broker | #41, #42, #43 |
 
@@ -29,7 +29,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 **Missing or diverging**
 
 - **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:80`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
-- The check for a duplicate plate and the save are two separate steps; the unique index is what really protects, and its violation is not translated into a business answer (no handling of a unique violation anywhere: search saved in evidence). Read, not reproduced. Issue #64 covers the same pattern for rentals.
+- The check for a duplicate plate and the save are two separate steps; the unique index is what really protects, and its violation is not translated into a business answer (no handling of a unique violation anywhere: search saved in evidence). Read, not reproduced. **Resolved by #64:** the violation is now answered as "Plate already exists".
 
 ## Step 2: the registration publishes an event; a consumer stores a notification
 
@@ -76,7 +76,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 - **No endpoint lists available motorcycles.** The query exists only in the repository (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:45`) and no service or controller calls it (search saved in evidence). The only list is the administrator's (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21`). Issue #19.
 - **No endpoint lists plans and prices**; they exist only inside the entity (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:117`). Issue #19.
 - **The start date differed from the rule. Resolved by #5.** The code accepted any date after today, sent by the client; now the rental starts on the day after it is created and the request carries no date (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43`).
-- **Not safe under concurrent requests.** "Has an active rental" is read from memory after loading (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:57`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:48`), then the rental is saved (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:90`, line 91). The rental indexes are not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:92`, line 95), and there is no transaction, lock or concurrency token (search saved in evidence). Read, not reproduced: two requests at the same moment can both pass the check. Issue #64.
+- **Not safe under concurrent requests.** "Has an active rental" is read from memory after loading (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:57`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:48`), then the rental is saved (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:90`, line 91). The rental indexes are not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:97`, line 100), and there is no transaction, lock or concurrency token (search saved in evidence). Read, not reproduced: two requests at the same moment can both pass the check. **Reproduced and resolved by #64:** 12 requests gave 12 rentals; two partial unique indexes now allow one active rental per motorcycle and per driver (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104`).
 
 ## Step 5: on return, the total with the penalty or the extra-day charge
 
@@ -91,7 +91,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 - **A return before the start gave negative days. Resolved by #5:** it is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81`).
 - **The other plans have no penalty** for early return: 30, 45 and 50 days fall into a default of zero (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:136`). The original statement defines penalties only for 7 and 15 days, so this was recorded as a rule to confirm, not as a defect. Confirmed by the owner at the LCO gate and fixed by a test in #5.
 - **The end date was never recorded. Resolved by #5:** the return sets it (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:69`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31`).
-- **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:63`); two returns at the same moment can both pass. Read, not reproduced. Issue #64.
+- **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:63`); two returns at the same moment can both pass. Read, not reproduced. **Reproduced and resolved by #64:** 12 returns were accepted with 12 amounts; the version of the row now refuses the second writer.
 - The status "cancelled" exists (`Domain/Enums/RentalStatus.cs`) and nothing sets it. No issue: recorded as dead code for #3.
 
 ## Step 6: the operator follows a rental end to end
@@ -130,5 +130,5 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 ## Not verified
 
 - Nothing was run except the build. Whether the API starts, and how it fails without the broker, was read and not observed; #11 and #15 observe it.
-- The race conditions were concluded by reading. #64 reproduces them with a test before choosing a fix.
+- The race conditions were concluded by reading. #64 reproduced them with tests before the fix was chosen ([evidence](issues/064-concurrency/evidence/01-defect-reproduced.txt)).
 - The file name with parent-folder segments was not tried. #24 tests it.

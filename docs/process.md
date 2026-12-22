@@ -1,6 +1,6 @@
 # Business process model (as-is)
 
-Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.2, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved; 1.2 follows #64: divergence 10 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 These diagrams describe what the code does **today**, read from the source, not what the product should do. Where the code diverges from the challenge rules or from the happy path, the diagram carries a note marked "Divergence" and the table at the end points to the issue that addresses it.
 
@@ -96,7 +96,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 | 7 | All | There is no authentication; the administrator and driver roles are not enforced. | #28, #29 |
 | 8 | Notification | The cutoff year is hardcoded in the consumer. | #21 |
 | 9 | Licence photo | Only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL. | #24 |
-| 10 | Starting a rental, returning, motorcycle registration | No protection against concurrent requests: one motorcycle can be rented twice, one driver can hold two active rentals, one rental can be returned twice, and two registrations of the same plate at the same moment end in an unhandled error of the unique index. Not drawn, because it is not a step of the flow. | #64 |
+| 10 | Starting a rental, returning, motorcycle registration | **Resolved by #64 (2026-12-22).** There was no protection against concurrent requests; now the database allows one active rental per motorcycle and per driver, a rental is returned once, and a repeated plate, company or licence number is refused with its own message ([ADR 0006](adr/0006-concurrency.md)). Before: one motorcycle can be rented twice, one driver can hold two active rentals, one rental can be returned twice, and two registrations of the same plate at the same moment end in an unhandled error of the unique index. Not drawn, because it is not a step of the flow. | #64 |
 
 ## Gaps in the rules
 
@@ -115,5 +115,5 @@ Counts by identifier: BR 22
 | Actors | Processes | 4 actors, each in at least one process |
 | Lanes and pools of the diagrams | Actors | Administrator, Driver, API inside "Motorcycle rental platform", Notification consumer: all listed |
 | Business rules | Code or divergence | 22 rules: 20 point to code, 2 are not applied and name their divergence (BR-18, BR-22) |
-| Divergences | Issues | 10 divergences: 3 resolved (2, 3, 5), 6 with an open issue, 1 recorded as never a requirement (6) |
+| Divergences | Issues | 10 divergences: 4 resolved (2, 3, 5, 10), 5 with an open issue, 1 recorded as never a requirement (6) |
 | Source | [diagnosis.md](diagnosis.md) | Every reference was checked against the code on 2026-12-22 |

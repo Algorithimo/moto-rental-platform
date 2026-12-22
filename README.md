@@ -88,7 +88,6 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 A lista completa, com a issue que corrige cada item, é a tabela de divergências de [docs/process.md](docs/process.md). As que mais pesam:
 
 - O entregador aluga sem ter enviado a foto da CNH.
-- Requisições simultâneas podem criar duas locações para a mesma moto.
 
 ## Evento de moto cadastrada
 

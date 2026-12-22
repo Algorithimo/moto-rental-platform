@@ -36,8 +36,8 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-03 | Licence photos are lost when the container restarts, and a file is accepted by its name alone | Security | 3 | 3 | 9 High | FR-13, NFR-09 | #24 | 9 |
 | RK-04 | The API does not stay up in the cloud: it needs the broker at start, and its documentation page and schema depend on the Development environment | Delivery | 3 | 3 | 9 High | NFR-07 | #11, #15 | – |
 | RK-05 | A registered motorcycle never produces its notification, because the event is published after the commit and can be lost | Product | 2 | 3 | 6 High | FR-06 | #56 | 1 |
-| RK-06 | One motorcycle is rented twice, or one driver holds two rentals, when requests arrive at the same moment | Product | 2 | 3 | 6 High | FR-21 | #64 | 10 |
-| RK-07 | One rental is returned twice at the same moment | Product | 2 | 3 | 6 High | FR-26 | #64 | 10 |
+| RK-06 | One motorcycle is rented twice, or one driver holds two rentals, when requests arrive at the same moment | Product | 2 | 3 | 6 High | FR-21 | #64, done on 2026-12-22: reproduced (12 rentals from 12 requests) and closed by two partial unique indexes; kept by `ConcurrencyTests`. To re-rate at the review of the milestone | 10 |
+| RK-07 | One rental is returned twice at the same moment | Product | 2 | 3 | 6 High | FR-26 | #64, done on 2026-12-22: reproduced (12 returns accepted) and closed by the version of the row; kept by `ConcurrencyTests`. To re-rate at the review of the milestone | 10 |
 | RK-08 | A return dated before the start is accepted and the amount is calculated on negative days | Product | 2 | 3 | 6 High | FR-25 | #5 | 3 |
 | RK-09 | A rental starts on a date chosen by the client, not on the day after it is created | Product | 3 | 2 | 6 High | FR-18 | #5 | 2 |
 | RK-10 | A driver rents without having sent the licence photo | Product | 3 | 2 | 6 High | FR-20 | #57 | 4 |
@@ -57,7 +57,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-23 | A check of the artifacts passes on the first pages and gives a wrong answer on a later one | Process | 2 | 2 | 4 Medium | NFR-12 | Tests of the checker; each check is seen failing once (found in #79) | – |
 | RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
 | RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21 | 8 |
-| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64 (already in its acceptance criteria) | 10 |
+| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64, done on 2026-12-22: the violation of the unique index is answered as a refusal | 10 |
 
 ## 4. The four highest, in plain words
 

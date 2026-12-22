@@ -1,0 +1,16 @@
+$ echo "business rules:"; grep -c -E "^\| BR-[0-9]+ \|" docs/process.md; echo "rules not applied:"; grep -c -E "^\| BR-[0-9]+ .*Not applied" docs/process.md; echo "rules with no code reference and no divergence:"; grep -E "^\| BR-[0-9]+ \|" docs/process.md | grep -v -E "MotorcycleRental/|Divergence" | wc -l; echo "divergence rows:"; grep -c -E "^\| [0-9]+ \| " docs/process.md; echo "lanes and pools in the model of the diagrams:"; grep -E "(pools|lanes): \[" -A4 docs/process/build.mjs | grep -o -E "name: '(API|Administrator|Driver|Motorcycle rental platform|Notification consumer)'" | sort | uniq -c
+business rules:
+22
+rules not applied:
+3
+rules with no code reference and no divergence:
+0
+divergence rows:
+10
+lanes and pools in the model of the diagrams:
+      4 name: 'API'
+      1 name: 'Administrator'
+      3 name: 'Driver'
+      4 name: 'Motorcycle rental platform'
+      1 name: 'Notification consumer'
+[exit 0]

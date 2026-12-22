@@ -1,7 +1,7 @@
-// Checks every reference "path:line" of docs/diagnosis.md: the file exists and has that line.
+// Checks every reference "path:line" of a page (default docs/diagnosis.md; another page as first argument): the file exists and has that line.
 // Prints each reference with the line it points to. Exit code 1 if any reference is broken.
 import { readFileSync, existsSync } from 'node:fs';
-const text = readFileSync('docs/diagnosis.md', 'utf8');
+const text = readFileSync(process.argv[2] || 'docs/diagnosis.md', 'utf8');
 const refs = new Set();
 let last = null;
 for (const m of text.matchAll(/`((?:MotorcycleRental\/|README)[^`:]*):(\d+)`|\blines? (\d+)(?:(?:, | and )(\d+))?(?:(?:, | and )(\d+))?(?:(?:, | and )(\d+))?(?:(?:, | and )(\d+))?/g)) {

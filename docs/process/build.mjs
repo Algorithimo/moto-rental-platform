@@ -158,7 +158,7 @@ const models = [{
     { id: 'End_PublishFailed', type: 'end', name: 'Error returned to the administrator', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 6 },
     { id: 'End_Registered', type: 'end', name: 'Motorcycle registered', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 7 },
     { id: 'Start_Event', type: 'start', message: true, name: 'Motorcycle-registered event received', pool: 'Pool_Consumer', row: 'consumer', col: 5 },
-    { id: 'Gw_Year', type: 'gateway', name: 'Year is 2024?', pool: 'Pool_Consumer', row: 'consumer', col: 6 },
+    { id: 'Gw_Year', type: 'gateway', name: 'Year is the cutoff year?', pool: 'Pool_Consumer', row: 'consumer', col: 6 },
     { id: 'End_Discarded', type: 'end', name: 'Event discarded', pool: 'Pool_Consumer', row: 'consumerX', col: 6 },
     { id: 'Task_Store', type: 'service', name: 'Store notification for later consultation', pool: 'Pool_Consumer', row: 'consumer', col: 7 },
     { id: 'End_Stored', type: 'end', name: 'Notification stored', pool: 'Pool_Consumer', row: 'consumer', col: 8 }],
@@ -173,7 +173,7 @@ const models = [{
   notes: [
     { target: 'Task_Fill', x: 410, y: 44, w: 330, divergence: true, text: 'Divergence: there is no authentication today. Any caller can reach the admin endpoints (issue #28).' },
     { target: 'End_PublishFailed', x: 1100, y: 284, w: 320, divergence: true, text: 'Divergence: the motorcycle stays saved although an error is returned. No rollback and no outbox; a retry by the administrator is rejected as duplicate plate.' },
-    { target: 'Gw_Year', x: 620, y: 560, w: 250, divergence: true, text: 'Divergence: the cutoff year is hardcoded in the consumer (issue #21).' },
+    { target: 'Gw_Year', x: 620, y: 560, w: 250, text: 'The cutoff year is a setting (2024 when absent). The same event is stored once.' },
     { target: 'Task_Store', x: 1130, y: 560, w: 290, text: 'On failure: 3 attempts with increasing delay, then the message goes to a dead-letter queue.' }]
 }, {
   key: 'driver_signup',

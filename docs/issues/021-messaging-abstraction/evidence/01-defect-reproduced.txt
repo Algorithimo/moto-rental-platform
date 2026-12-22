@@ -1,0 +1,8 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~The_same_event_delivered_twice"   (2026-12-22, before the change)
+
+The same event, published twice through the real broker, was stored as two notifications:
+  The_same_event_delivered_twice_stores_one_notification
+   Assert.Single() Failure: The collection contained 2 matching items
+   (two rows with the same motorcycle and, inside the stored event, the same event id)
+
+Failed: 1, Passed: 0, Total: 1

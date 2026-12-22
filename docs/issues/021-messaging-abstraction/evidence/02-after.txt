@@ -1,0 +1,30 @@
+After the change (2026-12-22)
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   130, Ignorado:     0, Total:   130 | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    46, Ignorado:     0, Total:    46 | MotorcycleRental.IntegrationTests.dll (net10.0)
+
+The test of concurrent deliveries, with the translation of the unique index removed on purpose:
+$ dotnet test ... --filter "FullyQualifiedName~NotificationConcurrencyTests"
+[xUnit.net 00:00:07.48]     MotorcycleRental.IntegrationTests.NotificationConcurrencyTests.One_event_handled_many_times_at_the_same_moment_is_stored_exactly_once [FAIL]
+   Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.
+---- Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "UX_MotorcycleEvents_SourceEventId"
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 703 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+With the translation back:
+Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1, Duração: 774 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+The characterization of the API (golden master of #4) against the one of #15:
+== database.txt
+(identical)
+== no-broker.txt
+(identical)
+== responses.json
+(identical)
+== schema.sql
+34c34,35
+<     "UpdatedAt" timestamp with time zone NOT NULL
+---
+>     "UpdatedAt" timestamp with time zone NOT NULL,
+>     "SourceEventId" uuid
+91a93
+> CREATE UNIQUE INDEX "UX_MotorcycleEvents_SourceEventId" ON public."MotorcycleEvents" USING btree ("SourceEventId");

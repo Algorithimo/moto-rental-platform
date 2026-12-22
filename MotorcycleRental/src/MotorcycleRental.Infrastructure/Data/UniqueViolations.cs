@@ -8,6 +8,7 @@ namespace MotorcycleRental.Infrastructure.Data
     {
         public const string ActiveRentalPerMotorcycle = "UX_Rentals_ActiveMotorcycle";
         public const string ActiveRentalPerDriver = "UX_Rentals_ActiveDriver";
+        public const string NotificationPerEvent = "UX_MotorcycleEvents_SourceEventId";
 
         private static readonly Dictionary<string, (string Code, string Message)> Refusals = new()
         {
@@ -16,6 +17,7 @@ namespace MotorcycleRental.Infrastructure.Data
             ["IX_Motorcycles_Plate"] = ("PLATE_EXISTS", "Plate already exists"),
             ["IX_Drivers_CNPJ"] = ("CNPJ_EXISTS", "CNPJ already exists"),
             ["IX_Drivers_CNH"] = ("CNH_EXISTS", "CNH already exists"),
+            [NotificationPerEvent] = ("EVENT_ALREADY_HANDLED", "Event already handled"),
         };
 
         public static bool TryGetRefusal(string? index, out (string Code, string Message) refusal) =>

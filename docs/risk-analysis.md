@@ -57,7 +57,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-06 | One motorcycle is rented twice, or one driver holds two rentals, when requests arrive at the same moment | Product | 1 | 3 | 3 Medium | FR-21 | #64, done on 2026-12-22: reproduced (12 rentals from 12 requests) and closed by two partial unique indexes; kept by `ConcurrencyTests`. Re-rated at the review of Milestone 0 (2026-12-22): probability 2 to 1, because the protection is in the database and a test keeps it | 10 |
 | RK-07 | One rental is returned twice at the same moment | Product | 1 | 3 | 3 Medium | FR-26 | #64, done on 2026-12-22: reproduced (12 returns accepted) and closed by the version of the row; kept by `ConcurrencyTests`. Re-rated at the review of Milestone 0 (2026-12-22): probability 2 to 1, because the protection is in the database and a test keeps it | 10 |
 | RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
-| RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21 | 8 |
+| RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21, done on 2026-12-22: the year is a setting. To re-rate at the review of the milestone | 8 |
 | RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64, done on 2026-12-22: the violation of the unique index is answered as a refusal. Closed at the review of Milestone 0 (2026-12-22): delivered and kept by a test | 10 |
 
 ## 4. The four highest, in plain words

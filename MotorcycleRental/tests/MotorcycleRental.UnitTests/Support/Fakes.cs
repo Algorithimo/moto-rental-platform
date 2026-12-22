@@ -48,19 +48,35 @@ internal sealed class FakeRentals : FakeRepository<Rental>, IRentalRepository
     public Task<bool> HasActiveRentalAsync(Guid motorcycleId) => throw new NotSupportedException();
 }
 
+internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IMotorcycleEventRepository
+{
+    public Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year) => throw new NotSupportedException();
+    public Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync() => throw new NotSupportedException();
+    public Task<bool> ExistsBySourceEventIdAsync(Guid sourceEventId) => Task.FromResult(Items.Any(e => e.SourceEventId == sourceEventId));
+}
+
 internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public FakeMotorcycles Motorcycles { get; } = new();
     public FakeDrivers Drivers { get; } = new();
     public FakeRentals Rentals { get; } = new();
+    public FakeMotorcycleEvents MotorcycleEvents { get; } = new();
+
+    /// <summary>Set to make the next commit fail, as the database does when it refuses a row.</summary>
+    public Exception? NextCommitFailsWith { get; set; }
     public int Commits { get; private set; }
 
     IMotorcycleRepository IUnitOfWork.Motorcycles => Motorcycles;
     IDriverRepository IUnitOfWork.Drivers => Drivers;
     IRentalRepository IUnitOfWork.Rentals => Rentals;
-    IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => throw new NotSupportedException();
+    IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => MotorcycleEvents;
 
-    public Task<int> CommitAsync() { Commits++; return Task.FromResult(1); }
+    public Task<int> CommitAsync()
+    {
+        if (NextCommitFailsWith is { } failure) { NextCommitFailsWith = null; throw failure; }
+        Commits++;
+        return Task.FromResult(1);
+    }
     public Task RollbackAsync() => Task.CompletedTask;
     public void Dispose() { }
 }

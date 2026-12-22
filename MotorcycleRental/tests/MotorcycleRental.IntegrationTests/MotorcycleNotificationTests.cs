@@ -45,4 +45,23 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
         Assert.Equal([sentinel.Id], stored.Select(e => e.MotorcycleId));
         Assert.DoesNotContain(stored, e => e.MotorcycleId == other.Id);
     }
+
+    [Fact]
+    public async Task The_same_event_delivered_twice_stores_one_notification()
+    {
+        var delivered = new MotorcycleRental.Domain.Events.MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-TWICE", 2024, "Model A", "TWC1E23");
+
+        await api.PublishAsync(delivered);
+        await api.PublishAsync(delivered);
+        // Handled after the two deliveries above: when its notification is stored, both were handled.
+        var sentinel = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-AFTER", year: 2024);
+
+        await Eventually.TrueAsync(
+            async () => await api.OnDatabaseAsync(db => db.MotorcycleEvents.AnyAsync(e => e.MotorcycleId == sentinel.Id)),
+            "the notification of the motorcycle sent after");
+
+        var stored = await api.OnDatabaseAsync(db => db.MotorcycleEvents.AsNoTracking().ToListAsync());
+        Assert.Single(stored, e => e.MotorcycleId == delivered.MotorcycleId);
+        Assert.Equal(2, stored.Count);
+    }
 }

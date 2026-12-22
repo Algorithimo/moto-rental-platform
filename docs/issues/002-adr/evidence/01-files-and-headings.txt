@@ -1,0 +1,31 @@
+$ ls docs/adr .github/ISSUE_TEMPLATE; echo "--- headings of the template:"; grep -E "^##+ " docs/adr/0000-template.md | sed 's/Option [AB]$/Option/' | sort -u; echo "--- headings of ADR-0001 that are not in the template (options are named):"; grep -E "^## " docs/adr/0001-plan-scope.md | while read -r h; do grep -q -x -F "$h" docs/adr/0000-template.md || echo "$h"; done; echo "--- order of sections in the issue template:"; grep -E "^## " .github/ISSUE_TEMPLATE/issue.md; echo "--- README link:"; grep -c "docs/adr/README.md" README.md
+.github/ISSUE_TEMPLATE:
+config.yml
+issue.md
+
+docs/adr:
+0000-template.md
+0001-plan-scope.md
+README.md
+--- headings of the template:
+## Context and problem
+## Decision
+## Decision drivers
+## Options considered
+## Pros and cons of the options
+## Sources
+### Consequences
+### Option
+--- headings of ADR-0001 that are not in the template (options are named):
+--- order of sections in the issue template:
+## Approach
+## Behaviour (BDD)
+## Test plan (TDD)
+## Why
+## What to do
+## Out of scope
+## Acceptance criteria
+## Depends on
+--- README link:
+1
+[exit 0]

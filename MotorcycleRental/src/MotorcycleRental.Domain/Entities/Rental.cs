@@ -1,5 +1,6 @@
 ﻿using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
+using MotorcycleRental.Domain.Pricing;
 using MotorcycleRental.Domain.ValueObjects;
 
 namespace MotorcycleRental.Domain.Entities
@@ -24,8 +25,6 @@ namespace MotorcycleRental.Domain.Entities
         public virtual Motorcycle Motorcycle { get; private set; } = null!;
         public virtual Driver Driver { get; private set; } = null!;
 
-        private const decimal ExtraDayCharge = 50m;
-
         protected Rental() { } // EF Core
 
         public Rental(
@@ -37,7 +36,7 @@ namespace MotorcycleRental.Domain.Entities
             MotorcycleId = motorcycleId;
             DriverId = driverId;
             Plan = plan;
-            DailyRate = GetDailyRate(plan);
+            DailyRate = RentalPlanCatalog.For(plan).DailyRate;
 
             // The rental starts on the first day after the day it is created
             var startDate = createdOn.Date.AddDays(1);
@@ -94,7 +93,7 @@ namespace MotorcycleRental.Domain.Entities
                 // Devolução antecipada - calcular multa
                 var unusedDays = expectedDays - actualDays;
                 var unusedAmount = unusedDays * DailyRate;
-                var penaltyRate = GetPenaltyRate(Plan);
+                var penaltyRate = RentalPlanCatalog.For(Plan).EarlyReturnPenaltyRate;
 
                 penalty = unusedAmount * penaltyRate;
                 baseAmount = actualDays * DailyRate;
@@ -104,7 +103,7 @@ namespace MotorcycleRental.Domain.Entities
             {
                 // Devolução atrasada - calcular adicional
                 var extraDays = actualDays - expectedDays;
-                additional = extraDays * ExtraDayCharge;
+                additional = extraDays * RentalPlanCatalog.For(Plan).ExtraDayCharge;
                 final = baseAmount + additional;
             }
 
@@ -116,29 +115,6 @@ namespace MotorcycleRental.Domain.Entities
                 additional,
                 final
             );
-        }
-
-        private static decimal GetDailyRate(RentalPlan plan)
-        {
-            return plan switch
-            {
-                RentalPlan.Days7 => 30m,
-                RentalPlan.Days15 => 28m,
-                RentalPlan.Days30 => 22m,
-                RentalPlan.Days45 => 20m,
-                RentalPlan.Days50 => 18m,
-                _ => throw new BusinessRuleException("RENTAL_INVALID", "Invalid rental plan")
-            };
-        }
-
-        private static decimal GetPenaltyRate(RentalPlan plan)
-        {
-            return plan switch
-            {
-                RentalPlan.Days7 => 0.20m,  // 20%
-                RentalPlan.Days15 => 0.40m, // 40%
-                _ => 0m // Outros planos não têm multa especificada
-            };
         }
     }
 

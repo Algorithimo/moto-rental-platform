@@ -1,0 +1,18 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (2026-12-22, after the fix; summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   105, Ignorado:     0, Total:   105, Duração: 1 s | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    32, Ignorado:     0, Total:    32, Duração: 7 s | MotorcycleRental.IntegrationTests.dll (net10.0)
+The characterization of the API (golden master of #4) against the one of #129:
+$ diff docs/issues/129-licence-category/evidence/after-responses.json docs/issues/131-quote-adds-up/evidence/after-responses.json
+594c594
+<         "baseAmount": 270,
+---
+>         "baseAmount": 210,
+
+$ diff docs/issues/129-licence-category/evidence/after-database.txt docs/issues/131-quote-adds-up/evidence/after-database.txt
+(identical)
+
+$ diff docs/issues/129-licence-category/evidence/after-schema.sql docs/issues/131-quote-adds-up/evidence/after-schema.sql
+(identical)
+
+$ diff docs/issues/129-licence-category/evidence/after-no-broker.txt docs/issues/131-quote-adds-up/evidence/after-no-broker.txt
+(identical)

@@ -112,7 +112,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | Finding | Evidence | Issue |
 |---|---|---|
 | The runtime was .NET 9, out of support. **Resolved by #4**: .NET 10 | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4` | #4 |
-| No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker | `MotorcycleRental/docker-compose.yml:2`, lines 16 and 29; tracked files in evidence | #5 to #9, #11 |
+| No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker (resolved by #11: `MotorcycleRental/Dockerfile`, and the API is a service of the Compose file) | `MotorcycleRental/docker-compose.yml:2`, lines 21 and 34; tracked files in evidence | #5 to #9, #11 |
 | User names and passwords in versioned settings | `MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:9`, line 15; `MotorcycleRental/docker-compose.yml:7` | #15 |
 | The API documentation page is enabled only in the Development environment | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:68` | #15 |
 | The schema is created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:93` | #15, #18 |
@@ -129,6 +129,6 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 ## Not verified
 
-- Nothing was run except the build. Whether the API starts, and how it fails without the broker, was read and not observed; #11 and #15 observe it.
+- Nothing was run except the build. Whether the API starts, and how it fails without the broker, was read and not observed; #4 observed the start with no broker, #11 observed the API in a container with a wrong broker and a wrong database ([evidence](issues/011-dockerfile/evidence/02-smoke-test-can-fail.txt)), and #15 changes it.
 - The race conditions were concluded by reading. #64 reproduced them with tests before the fix was chosen ([evidence](issues/064-concurrency/evidence/01-defect-reproduced.txt)).
 - The file name with parent-folder segments was not tried. #24 tests it.

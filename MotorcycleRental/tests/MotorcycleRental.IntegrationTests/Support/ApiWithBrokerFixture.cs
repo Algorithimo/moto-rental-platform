@@ -13,9 +13,9 @@ namespace MotorcycleRental.IntegrationTests.Support;
 /// </summary>
 public sealed class ApiWithBrokerFixture : ApiFixture
 {
-    // Throwaway values of a container that lives for one test run.
+    // A container that lives for one test run: its secret is made up at each run.
     private const string User = "suite";
-    private const string Secret = "suite-only";
+    private static readonly string Secret = Guid.NewGuid().ToString("N");
 
     private readonly RabbitMqContainer _rabbit = new RabbitMqBuilder("rabbitmq:3-management-alpine")
         .WithUsername(User).WithPassword(Secret).Build();

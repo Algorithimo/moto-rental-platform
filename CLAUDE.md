@@ -16,7 +16,7 @@ This file is the onboarding document of the project and is read in full at the s
 
 A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its known divergences, is drawn in [docs/process.md](docs/process.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
 
-State on 2026-12-19, before issue #1 (the diagnosis of #1 replaces this paragraph): .NET 9 solution in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. There are no automated tests, no CI and no container image for the API yet.
+State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 9 solution in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; there is no authentication, no automated test, no CI and no container image for the API, and the README still claims more than the code does (#3).
 
 ## Commands
 
@@ -24,9 +24,10 @@ Run from the repository root. Each command here was run and worked on the date s
 
 | Purpose | Command | Checked |
 |---|---|---|
-| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-19: 0 errors, 13 warnings |
+| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
+| Check the references of the diagnosis | `node docs/issues/001-diagnosis/check-references.mjs` | 2026-12-22: 97 references, 0 broken |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns
@@ -42,7 +43,7 @@ Run from the repository root. Each command here was run and worked on the date s
 |---|---|
 | `docs/roadmap.html` does not discover issues: the list is embedded in the file and only open/closed status is read from GitHub. | When an issue is created, add it to `ISSUES` in `roadmap.html` at its place in the order of work, and update the phase row in `roadmap.md`. |
 | GitHub shows `.html` as source and does not render `.bpmn`. | Markdown pages embed the generated `.svg`; the HTML roadmap is opened locally. |
-| The API does not start without a reachable RabbitMQ: the publisher connects in its constructor and `appsettings.json` points to `localhost`. | Start the Compose dependencies first. Fixed for good by #15. |
+| The API does not stay up without a reachable RabbitMQ: the consumer connects when the host starts, the publisher in its constructor, and `appsettings.json` points to `localhost` (read in the code, not run). | Start the Compose dependencies first, or set `RabbitMQ__HostName` to empty: a publisher that only logs is used and no consumer is registered. Fixed for good by #15. |
 | Swagger is only enabled in the Development environment. | Set `ASPNETCORE_ENVIRONMENT=Development` locally. Made configurable by #15. |
 | The diagrams in `docs/process.md` describe the code as it was when drawn; they go stale silently. | An issue that changes a drawn behaviour updates the model and the divergence table in the same pull request. |
 

@@ -14,16 +14,23 @@ namespace MotorcycleRental.Domain.ValueObjects
                 throw new BusinessRuleException("RENTAL_PERIOD_INVALID",
                     "Start date must be before expected end date");
 
-            StartDate = startDate.Date;
-            ExpectedEndDate = expectedEndDate.Date;
+            StartDate = DateOnly(startDate);
+            ExpectedEndDate = DateOnly(expectedEndDate);
             EndDate = DateTime.MinValue; // Será definido na devolução
         }
+
+        // A day of the calendar: no time of day and no time zone
+
+        private static DateTime DateOnly(DateTime value) =>
+
+            DateTime.SpecifyKind(value.Date, DateTimeKind.Unspecified);
+
 
         public int TotalDays => (ExpectedEndDate - StartDate).Days;
 
         public RentalPeriod WithReturnDate(DateTime returnDate)
         {
-            return this with { EndDate = returnDate.Date };
+            return this with { EndDate = DateOnly(returnDate) };
         }
     }
 }

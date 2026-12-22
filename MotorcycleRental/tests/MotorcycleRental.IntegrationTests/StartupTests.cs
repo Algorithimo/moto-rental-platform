@@ -1,10 +1,8 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Infrastructure.Data;
-using MotorcycleRental.Infrastructure.Messaging;
 using MotorcycleRental.IntegrationTests.Support;
 using Npgsql;
 
@@ -45,12 +43,6 @@ public class StartupTests(ApiFixture api)
             b.UseSetting("Messaging:Provider", "RabbitMQ");
             b.UseSetting("RabbitMQ:HostName", "127.0.0.1");
             b.UseSetting("RabbitMQ:Port", "1");
-            // The consumer stops the whole host when it cannot connect (a known hurdle); this test is about the check.
-            b.ConfigureTestServices(services =>
-            {
-                foreach (var consumer in services.Where(d => d.ImplementationType == typeof(MotorcycleEventConsumer)).ToList())
-                    services.Remove(consumer);
-            });
         });
         using var client = host.CreateClient();
 
@@ -116,6 +108,12 @@ public class StartupTests(ApiFixture api)
 [Collection(ApiWithBrokerCollection.Name)]
 public class StartupWithBrokerTests(ApiWithBrokerFixture api)
 {
+    [Fact]
+    public void The_API_starts_no_consumer_even_with_a_broker_configured()
+    {
+        Assert.DoesNotContain(api.HostedServices(), type => type.Name.Contains("Consumer"));
+    }
+
     [Fact]
     public async Task Ready_answers_200_when_the_database_and_the_broker_answer()
     {

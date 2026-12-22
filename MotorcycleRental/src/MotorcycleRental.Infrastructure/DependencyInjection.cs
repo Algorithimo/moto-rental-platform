@@ -49,7 +49,6 @@ namespace MotorcycleRental.Infrastructure
                 case MessagingProvider.RabbitMQ:
                     services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
                     services.AddSingleton<RabbitMQConnectionProbe>();
-                    services.AddHostedService<MotorcycleEventConsumer>();
                     break;
                 default:
                     services.AddSingleton<IMessagePublisher, TempMessagePublisher>();
@@ -61,6 +60,26 @@ namespace MotorcycleRental.Infrastructure
             
             // Retry Pollicy
             services.AddScoped<IRetryService, RetryService>();
+
+            return services;
+        }
+
+        /// <summary>
+        /// The consumer of the events of the platform. Only the worker calls this: the API publishes and never reads.
+        /// </summary>
+        public static IServiceCollection AddMotorcycleEventConsumer(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            switch (MessagingProviderSetting.Read(configuration))
+            {
+                case MessagingProvider.RabbitMQ:
+                    services.AddHostedService<MotorcycleEventConsumer>();
+                    break;
+                default:
+                    throw new InvalidOperationException(
+                        $"The worker reads events from a broker, and the setting {MessagingProviderSetting.Key} names none. Set it to RabbitMQ.");
+            }
 
             return services;
         }

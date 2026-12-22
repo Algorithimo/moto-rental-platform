@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" Version="0.13.5" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
@@ -18,6 +19,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj" />
     <ProjectReference Include="..\..\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj" />
+    <!-- Only the architecture tests look at these two; the unit tests of rules use Domain and Application. -->
+    <ProjectReference Include="..\..\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

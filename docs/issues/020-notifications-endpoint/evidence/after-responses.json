@@ -1,0 +1,811 @@
+[
+  {
+    "step": "health",
+    "request": "GET /health",
+    "status": 200,
+    "contentType": "text/plain",
+    "body": "Healthy"
+  },
+  {
+    "step": "motorcycle: register, year 2024",
+    "request": "POST /api/admin/motorcycles",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-1>",
+        "identifier": "MOTO-001",
+        "year": 2024,
+        "model": "Model A",
+        "plate": "ABC1D23",
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Motorcycle created successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: register, year 2023",
+    "request": "POST /api/admin/motorcycles",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-2>",
+        "identifier": "MOTO-002",
+        "year": 2023,
+        "model": "Model B",
+        "plate": "XYZ9876",
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Motorcycle created successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: same plate",
+    "request": "POST /api/admin/motorcycles",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Plate already exists"
+      ]
+    }
+  },
+  {
+    "step": "motorcycle: invalid plate",
+    "request": "POST /api/admin/motorcycles",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Plate must be in format ABC1234 or ABC1D23"
+      ]
+    }
+  },
+  {
+    "step": "motorcycle: missing fields",
+    "request": "POST /api/admin/motorcycles",
+    "status": 400,
+    "contentType": "application/problem+json",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "Model": [
+          "The Model field is required."
+        ],
+        "Plate": [
+          "The Plate field is required."
+        ],
+        "Identifier": [
+          "The Identifier field is required."
+        ]
+      },
+      "traceId": "<trace>"
+    }
+  },
+  {
+    "step": "motorcycle: list",
+    "request": "GET /api/admin/motorcycles",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "motorcycles": [
+          {
+            "id": "<id-1>",
+            "identifier": "MOTO-001",
+            "year": 2024,
+            "model": "Model A",
+            "plate": "ABC1D23",
+            "createdAt": "<timestamp>",
+            "updatedAt": "<timestamp>"
+          },
+          {
+            "id": "<id-2>",
+            "identifier": "MOTO-002",
+            "year": 2023,
+            "model": "Model B",
+            "plate": "XYZ9876",
+            "createdAt": "<timestamp>",
+            "updatedAt": "<timestamp>"
+          }
+        ],
+        "totalCount": 2
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: filter by plate",
+    "request": "GET /api/admin/motorcycles?plate=XYZ9876",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "motorcycles": [
+          {
+            "id": "<id-2>",
+            "identifier": "MOTO-002",
+            "year": 2023,
+            "model": "Model B",
+            "plate": "XYZ9876",
+            "createdAt": "<timestamp>",
+            "updatedAt": "<timestamp>"
+          }
+        ],
+        "totalCount": 1
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: get by id",
+    "request": "GET /api/admin/motorcycles/<id-1>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-1>",
+        "identifier": "MOTO-001",
+        "year": 2024,
+        "model": "Model A",
+        "plate": "ABC1D23",
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: get unknown",
+    "request": "GET /api/admin/motorcycles/<id-3>",
+    "status": 404,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Motorcycle not found"
+      ]
+    }
+  },
+  {
+    "step": "motorcycle: change plate",
+    "request": "PUT /api/admin/motorcycles/<id-2>/plate",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-2>",
+        "identifier": "MOTO-002",
+        "year": 2023,
+        "model": "Model B",
+        "plate": "DEF4G56",
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Plate updated successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: change plate to one in use",
+    "request": "PUT /api/admin/motorcycles/<id-2>/plate",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Plate already exists"
+      ]
+    }
+  },
+  {
+    "step": "driver: sign up, licence A",
+    "request": "POST /api/drivers",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-4>",
+        "identifier": "DRV-001",
+        "name": "Driver One",
+        "cnpj": "12345678000195",
+        "birthDate": "1990-05-15T00:00:00",
+        "cnhNumber": "12345678901",
+        "cnhType": "A",
+        "cnhImageUrl": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Driver created successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "driver: sign up, licence B",
+    "request": "POST /api/drivers",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-5>",
+        "identifier": "DRV-002",
+        "name": "Driver Two",
+        "cnpj": "98765432000110",
+        "birthDate": "1985-01-20T00:00:00",
+        "cnhNumber": "10987654321",
+        "cnhType": "B",
+        "cnhImageUrl": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Driver created successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "driver: same company number",
+    "request": "POST /api/drivers",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "CNPJ already exists"
+      ]
+    }
+  },
+  {
+    "step": "driver: under 18",
+    "request": "POST /api/drivers",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Driver must be at least 18 years old"
+      ]
+    }
+  },
+  {
+    "step": "driver: invalid licence type",
+    "request": "POST /api/drivers",
+    "status": 400,
+    "contentType": "application/problem+json",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.cnhType": [
+          "The JSON value could not be converted to MotorcycleRental.Application.DTOs.Driver.CreateDriverRequest. Path: $.cnhType | LineNumber: 0 | BytePositionInLine: 133."
+        ]
+      },
+      "traceId": "<trace>"
+    }
+  },
+  {
+    "step": "driver: get by id",
+    "request": "GET /api/drivers/<id-4>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-4>",
+        "identifier": "DRV-001",
+        "name": "Driver One",
+        "cnpj": "12345678000195",
+        "birthDate": "1990-05-15T00:00:00",
+        "cnhNumber": "12345678901",
+        "cnhType": "A",
+        "cnhImageUrl": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "driver: get by identifier",
+    "request": "GET /api/drivers/by-identifier/DRV-001",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-4>",
+        "identifier": "DRV-001",
+        "name": "Driver One",
+        "cnpj": "12345678000195",
+        "birthDate": "1990-05-15T00:00:00",
+        "cnhNumber": "12345678901",
+        "cnhType": "A",
+        "cnhImageUrl": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "driver: licence photo, png",
+    "request": "POST /api/drivers/<id-4>/cnh-image",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-4>",
+        "identifier": "DRV-001",
+        "name": "Driver One",
+        "cnpj": "12345678000195",
+        "birthDate": "1990-05-15T00:00:00",
+        "cnhNumber": "12345678901",
+        "cnhType": "A",
+        "cnhImageUrl": "/temp-storage/cnh/<id-4>/licence.png",
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "CNH image updated successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "driver: licence photo, text file",
+    "request": "POST /api/drivers/<id-4>/cnh-image",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Invalid image format. Only PNG and BMP are allowed"
+      ]
+    }
+  },
+  {
+    "step": "rental: driver with licence B",
+    "request": "POST /api/rentals",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Driver cannot rent. Only drivers with CNH type A or AB are allowed"
+      ]
+    }
+  },
+  {
+    "step": "rental: invalid plan",
+    "request": "POST /api/rentals",
+    "status": 400,
+    "contentType": "application/problem+json",
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "request": [
+          "The request field is required."
+        ],
+        "$.plan": [
+          "The JSON value could not be converted to MotorcycleRental.Application.DTOs.Rental.CreateRentalRequest. Path: $.plan | LineNumber: 0 | BytePositionInLine: 120."
+        ]
+      },
+      "traceId": "<trace>"
+    }
+  },
+  {
+    "step": "rental: create, 7 days",
+    "request": "POST /api/rentals",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-6>",
+        "motorcycleId": "<id-1>",
+        "driverId": "<id-4>",
+        "plan": "Days7",
+        "startDate": "<today+1>",
+        "expectedEndDate": "<today+8>",
+        "endDate": null,
+        "dailyRate": 30,
+        "totalAmount": 210,
+        "status": "Active",
+        "returnDate": null,
+        "penaltyAmount": null,
+        "additionalAmount": null,
+        "finalAmount": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Rental created successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "rental: same motorcycle again",
+    "request": "POST /api/rentals",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Driver already has an active rental"
+      ]
+    }
+  },
+  {
+    "step": "rental: get by id",
+    "request": "GET /api/rentals/<id-6>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-6>",
+        "motorcycleId": "<id-1>",
+        "driverId": "<id-4>",
+        "plan": "Days7",
+        "startDate": "<today+1>",
+        "expectedEndDate": "<today+8>",
+        "endDate": null,
+        "dailyRate": 30,
+        "totalAmount": 210,
+        "status": "Active",
+        "returnDate": null,
+        "penaltyAmount": null,
+        "additionalAmount": null,
+        "finalAmount": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "rental: list of the driver",
+    "request": "GET /api/rentals/driver/<id-4>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": [
+        {
+          "id": "<id-6>",
+          "motorcycleId": "<id-1>",
+          "driverId": "<id-4>",
+          "plan": "Days7",
+          "startDate": "<today+1>",
+          "expectedEndDate": "<today+8>",
+          "endDate": null,
+          "dailyRate": 30,
+          "totalAmount": 210,
+          "status": "Active",
+          "returnDate": null,
+          "penaltyAmount": null,
+          "additionalAmount": null,
+          "finalAmount": null,
+          "createdAt": "<timestamp>",
+          "updatedAt": "<timestamp>"
+        }
+      ],
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "return: simulate, 3 days early",
+    "request": "POST /api/rentals/<id-6>/simulate-return",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "returnDate": "<today+5>",
+        "totalDays": 4,
+        "dailyRate": 30,
+        "baseAmount": 120,
+        "penaltyAmount": 18,
+        "additionalAmount": 0,
+        "finalAmount": 138,
+        "message": "Early return detected. A penalty of R$ 18,00 will be applied."
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "return: simulate, on the expected day",
+    "request": "POST /api/rentals/<id-6>/simulate-return",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "returnDate": "<today+8>",
+        "totalDays": 7,
+        "dailyRate": 30,
+        "baseAmount": 210,
+        "penaltyAmount": 0,
+        "additionalAmount": 0,
+        "finalAmount": 210,
+        "message": "Return on expected date. No additional charges."
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "return: simulate, 2 days late",
+    "request": "POST /api/rentals/<id-6>/simulate-return",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "returnDate": "<today+10>",
+        "totalDays": 9,
+        "dailyRate": 30,
+        "baseAmount": 210,
+        "penaltyAmount": 0,
+        "additionalAmount": 100,
+        "finalAmount": 310,
+        "message": "Late return detected. An additional fee of R$ 100,00 will be applied."
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "motorcycle: delete one with a rental",
+    "request": "DELETE /api/admin/motorcycles/<id-1>",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": false,
+      "message": null,
+      "errors": [
+        "Motorcycle cannot be deleted because it has rental records"
+      ]
+    }
+  },
+  {
+    "step": "return: process, 2 days late",
+    "request": "POST /api/rentals/<id-6>/return",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-6>",
+        "motorcycleId": "<id-1>",
+        "driverId": "<id-4>",
+        "plan": "Days7",
+        "startDate": "<today+1>",
+        "expectedEndDate": "<today+8>",
+        "endDate": "<today+10>",
+        "dailyRate": 30,
+        "totalAmount": 210,
+        "status": "Completed",
+        "returnDate": "<today+10>",
+        "penaltyAmount": 0,
+        "additionalAmount": 100,
+        "finalAmount": 310,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Rental returned successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "return: process again",
+    "request": "POST /api/rentals/<id-6>/return",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Rental is not active"
+      ]
+    }
+  },
+  {
+    "step": "motorcycle: delete one without rentals",
+    "request": "DELETE /api/admin/motorcycles/<id-2>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": true,
+      "message": "Motorcycle deleted successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "rental: create asking to start in 30 days",
+    "request": "POST /api/rentals",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-7>",
+        "motorcycleId": "<id-1>",
+        "driverId": "<id-4>",
+        "plan": "Days15",
+        "startDate": "<today+1>",
+        "expectedEndDate": "<today+16>",
+        "endDate": null,
+        "dailyRate": 28,
+        "totalAmount": 420,
+        "status": "Active",
+        "returnDate": null,
+        "penaltyAmount": null,
+        "additionalAmount": null,
+        "finalAmount": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": "Rental created successfully",
+      "errors": []
+    }
+  },
+  {
+    "step": "return: simulate, before the start",
+    "request": "POST /api/rentals/<id-7>/simulate-return",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Return date cannot be before the rental start date"
+      ]
+    }
+  },
+  {
+    "step": "return: process, before the start",
+    "request": "POST /api/rentals/<id-7>/return",
+    "status": 400,
+    "contentType": "application/json",
+    "body": {
+      "success": false,
+      "data": null,
+      "message": null,
+      "errors": [
+        "Return date cannot be before the rental start date"
+      ]
+    }
+  },
+  {
+    "step": "rental: still active after the refusals",
+    "request": "GET /api/rentals/<id-7>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-7>",
+        "motorcycleId": "<id-1>",
+        "driverId": "<id-4>",
+        "plan": "Days15",
+        "startDate": "<today+1>",
+        "expectedEndDate": "<today+16>",
+        "endDate": null,
+        "dailyRate": 28,
+        "totalAmount": 420,
+        "status": "Active",
+        "returnDate": null,
+        "penaltyAmount": null,
+        "additionalAmount": null,
+        "finalAmount": null,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "rental: the returned one, read again",
+    "request": "GET /api/rentals/<id-6>",
+    "status": 200,
+    "contentType": "application/json",
+    "body": {
+      "success": true,
+      "data": {
+        "id": "<id-6>",
+        "motorcycleId": "<id-1>",
+        "driverId": "<id-4>",
+        "plan": "Days7",
+        "startDate": "<today+1>",
+        "expectedEndDate": "<today+8>",
+        "endDate": "<today+10>",
+        "dailyRate": 30,
+        "totalAmount": 210,
+        "status": "Completed",
+        "returnDate": "<today+10>",
+        "penaltyAmount": 0,
+        "additionalAmount": 100,
+        "finalAmount": 310,
+        "createdAt": "<timestamp>",
+        "updatedAt": "<timestamp>"
+      },
+      "message": null,
+      "errors": []
+    }
+  },
+  {
+    "step": "swagger: document",
+    "status": 200,
+    "operations": [
+      "DELETE /api/admin/motorcycles/{id}",
+      "GET /api/admin/motorcycles",
+      "GET /api/admin/motorcycles/{id}",
+      "GET /api/admin/notifications",
+      "GET /api/drivers/by-identifier/{identifier}",
+      "GET /api/drivers/{id}",
+      "GET /api/motorcycles/available",
+      "GET /api/rentals/driver/{driverId}",
+      "GET /api/rentals/plans",
+      "GET /api/rentals/{id}",
+      "POST /api/admin/motorcycles",
+      "POST /api/drivers",
+      "POST /api/drivers/{id}/cnh-image",
+      "POST /api/rentals",
+      "POST /api/rentals/{id}/return",
+      "POST /api/rentals/{id}/simulate-return",
+      "PUT /api/admin/motorcycles/{id}/plate"
+    ]
+  }
+]

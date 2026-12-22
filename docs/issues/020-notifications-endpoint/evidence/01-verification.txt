@@ -1,0 +1,22 @@
+Run by the orchestrator on 2026-12-22, on the branch of the agent rebased on main (after #19).
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   162, Ignorado:     0, Total:   162 | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    67, Ignorado:     0, Total:    67 | MotorcycleRental.IntegrationTests.dll (net10.0)
+
+The order of the query was inverted on purpose (oldest first), then restored:
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~Notification"
+MotorcycleRental.IntegrationTests.NotificationListingTests.The_newest_notification_comes_first_with_the_motorcycle_data_kept_in_the_event [FAIL]
+MotorcycleRental.IntegrationTests.NotificationListingTests.Five_notifications_are_read_in_two_pages_with_the_same_total [FAIL]
+Com falha! – Com falha:     2, Aprovado:    15, Ignorado:     0, Total:    17, Duração: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+The characterization of the API (golden master of #4) against the one of #19, after a clean build:
+== database.txt
+(identical)
+== no-broker.txt
+(identical)
+== responses.json
+794a795
+>       "GET /api/admin/notifications",
+== schema.sql
+(identical)

@@ -97,7 +97,7 @@ A business use case says what an actor achieves, in the language of the business
 - **Exceptions:**
   - None stored: an empty list.
 - **Rules:** BR-04
-- **Today:** Planned. #20, #34
+- **Today:** Partial. The API lists the stored notifications since #20; the screen is #34
 
 ### UC-15 Store a notification
 

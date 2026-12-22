@@ -25,10 +25,10 @@ Run from the repository root. Each command here was run and worked on the date s
 | Purpose | Command | Checked |
 |---|---|---|
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
-| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-22: 143 unit and 55 integration pass |
+| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-22: 162 unit and 67 integration pass |
 | Run the steps of the pipeline locally | The commands of `.github/workflows/ci.yml`, in order, from the repository root (Release build, both test projects with coverage, `dotnet tool restore`, `dotnet reportgenerator ...`); output goes to `TestResults/` and `coverage/`, both ignored | 2026-12-22: all exit 0; line coverage 63.4% |
 | See the checks of a pull request | `gh pr checks <number> --watch` | 2026-12-22: "Build and test" and "Container smoke test" pass in about one minute each |
-| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-22: 143 pass |
+| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-22: 162 pass |
 | Write the local passwords | `bash MotorcycleRental/init-env.sh` writes `MotorcycleRental/.env` (ignored by git) with a random password for each local service; it keeps a file that exists. Every Compose command needs it | 2026-12-22 |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-22: postgres, pgadmin, rabbitmq, api, worker |
 | Start everything in containers | `bash init-env.sh` and then `docker compose up -d --build --wait`, in `MotorcycleRental/`; the API answers on port 8080 as Production, with the migrations at start, Swagger and RabbitMQ turned on by settings in the Compose file | 2026-12-22: `/health/ready` 200 (through the smoke test) |
@@ -39,7 +39,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Remove everything from Azure | `bash infra/teardown.sh` (asks for the name of the group; `--yes` does not ask) | 2026-12-22: 0 groups and 0 resources with the tag of the project left |
 | Create the identity of the pipeline | `GITHUB_REPOSITORY=<owner/name> bash infra/github-identity.sh`, after `infra/bootstrap.sh`, with `az` and `gh` signed in; safe to run again. Then `gh workflow run azure-login.yml --ref main` and `gh run list --workflow azure-login.yml --limit 1` | 2026-12-22: the workflow signs in on `main` and lists only the resource group of the project |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
-| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 95 references, process model 27, 0 broken |
+| Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 96 references, process model 27, 0 broken |
 | Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-22: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 28, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |

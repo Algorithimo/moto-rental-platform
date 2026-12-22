@@ -94,4 +94,19 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a => Assert.Equal(["Plate already exists"], a.Errors));
     }
 
+    [Theory]
+    [InlineData(true, "CNPJ already exists")]
+    [InlineData(false, "CNH already exists")]
+    public async Task One_company_or_licence_number_signed_up_many_times_at_the_same_moment_is_stored_once(bool sameCompany, string refusal)
+    {
+        var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
+            api.Client.SignUpDriverAsync(identifier: $"DRV-{i:000}",
+                cnpj: sameCompany ? "12345678000195" : $"{10000000000000 + i}",
+                cnhNumber: sameCompany ? $"{10000000000 + i}" : "12345678901"))));
+
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
+        Assert.True(answers.Count(a => a.Status == HttpStatusCode.OK) == 1 && answers.Count(a => a.Status == HttpStatusCode.BadRequest) == Requests - 1,
+            $"Answers: {Describe(answers)}");
+        Assert.True(answers.Where(a => a.Status != HttpStatusCode.OK).All(a => a.Errors.SequenceEqual([refusal])), $"Answers: {Describe(answers)}");
+    }
 }

@@ -1,0 +1,30 @@
+Each principle was broken on purpose, the unit tests were run (dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests),
+and the change was removed. The last two cannot reach a test: the build itself refuses them.
+
+== The domain uses a third-party package (FluentValidation)
+     Error: Assert.StartsWith() Failure: String start does not match
+   Assert.All() Failure: 1 out of 5 items in the collection did not pass.
+Com falha! – Com falha:     1, Aprovado:    98, Ignorado:     0, Total:    99, Duração: 852 ms - MotorcycleRental.UnitTests.dll (net10.0)
+MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_domain_depends_on_nothing_but_the_base_library [FAIL]
+
+== The application uses EF Core
+   Assert.DoesNotContain() Failure: Filter matched in collection
+Com falha! – Com falha:     1, Aprovado:    98, Ignorado:     0, Total:    99, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_application_depends_on_the_domain_and_on_no_technology_of_the_outside [FAIL]
+
+== A controller uses the database context of the infrastructure
+	MotorcycleRental.Api.Controllers.Violation does depend on "MotorcycleRental.Infrastructure.Data.AppDbContext"
+   ArchUnitNET.xUnitV3.FailedArchRuleException : "Types that reside in namespace with full name matching "^MotorcycleRental\.Api\.Controllers" should not depend on any Types that reside in assembly "MotorcycleRental.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"" failed:
+Com falha! – Com falha:     1, Aprovado:    98, Ignorado:     0, Total:    99, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+MotorcycleRental.UnitTests.Architecture.ArchitectureTests.Controllers_talk_to_the_application_and_never_to_the_infrastructure [FAIL]
+
+== A value object of the domain uses an entity (entities already use value objects)
+	Cycle found:
+Com falha! – Com falha:     1, Aprovado:    98, Ignorado:     0, Total:    99, Duração: 912 ms - MotorcycleRental.UnitTests.dll (net10.0)
+MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(project: "MotorcycleRental.Domain") [FAIL]
+
+== The domain references the infrastructure project
+<sdk>/NuGet.targets(1298,5): error MSB4006: Há uma dependência circular no elemento gráfico de dependência circular de destino envolvendo o destino "_GenerateRestoreProjectPathWalk". [MotorcycleRental.Infrastructure.csproj]
+
+== The infrastructure references the API project
+<sdk>/NuGet.targets(1298,5): error MSB4006: Há uma dependência circular no elemento gráfico de dependência circular de destino envolvendo o destino "_GenerateRestoreProjectPathWalk". [MotorcycleRental.Api.csproj]

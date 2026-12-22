@@ -13,6 +13,9 @@ namespace MotorcycleRental.Infrastructure.Data
         {
             [ActiveRentalPerMotorcycle] = ("MOTORCYCLE_UNAVAILABLE", "Motorcycle is not available"),
             [ActiveRentalPerDriver] = ("DRIVER_HAS_ACTIVE_RENTAL", "Driver already has an active rental"),
+            ["IX_Motorcycles_Plate"] = ("PLATE_EXISTS", "Plate already exists"),
+            ["IX_Drivers_CNPJ"] = ("CNPJ_EXISTS", "CNPJ already exists"),
+            ["IX_Drivers_CNH"] = ("CNH_EXISTS", "CNH already exists"),
         };
 
         public static bool TryGetRefusal(string? index, out (string Code, string Message) refusal) =>

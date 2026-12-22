@@ -50,8 +50,8 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | RK-03 | 9 | A file whose content is not an image is refused whatever its name; a name with folder segments cannot leave the storage; a stored file is read back after a restart | Unit for the checks; integration against the storage emulator | #24 |
 | RK-04 | 9 | The image starts with the configuration of the cloud and answers the health endpoint; it starts with no broker configured | Smoke test of the container and after each deploy | #11, #15, #16, #17 |
 | RK-05 | 6 | With the broker down, a registration succeeds and its event is delivered when the broker returns | Integration with a real broker | #8, #56 |
-| RK-06 | 6 | Many requests for the same motorcycle at the same moment: exactly one rental; the same for one driver; the test is proven by removing the protection and seeing it fail | Integration with a real database | #7, #64 |
-| RK-07 | 6 | Two returns of one rental at the same moment: one accepted | Integration with a real database | #64 |
+| RK-06 | 3 | Many requests for the same motorcycle at the same moment: exactly one rental; the same for one driver; the test is proven by removing the protection and seeing it fail | Integration with a real database | #7, #64 |
+| RK-07 | 3 | Two returns of one rental at the same moment: one accepted | Integration with a real database | #64 |
 | RK-08 | 6 | A simulation and a return dated before the start are refused | Unit | #5 |
 | RK-09 | 6 | A rental created today starts tomorrow, whatever the client sends; the clock is injected | Unit | #5, #6 |
 | RK-10 | 6 | A driver with no photo is refused; with a photo, accepted | API (integration through HTTP) | #57 |

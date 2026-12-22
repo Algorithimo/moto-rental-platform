@@ -1,0 +1,72 @@
+The tests of the other rules of the validators describe existing behaviour and passed on their first run. One rule was
+changed at a time, the suite was run, and the file was restored. Each line below is a test that failed.
+
+== CreateDriverRequestValidator.cs: a name of 2 characters is accepted
+  The_name_has_from_3_to_200_characters [FAIL]
+Com falha! – Com falha:     1, Aprovado:    91, Ignorado:     0, Total:    92, Duração: 158 ms
+
+== CreateDriverRequestValidator.cs: the identifier may have 60 characters
+  The_identifier_is_required_and_has_at_most_50_characters [FAIL]
+Com falha! – Com falha:     1, Aprovado:    91, Ignorado:     0, Total:    92, Duração: 153 ms
+
+== CreateDriverRequestValidator.cs: a company number has 13 digits
+  A_complete_request_is_accepted [FAIL]
+  A_driver_born_on_29_February_turns_18_on_1_March_of_a_common_year [FAIL]
+  A_driver_one_day_short_of_18_is_refused [FAIL]
+  A_driver_who_turns_18_today_is_accepted [FAIL]
+  The_company_number_has_14_digits(cnpj: "12.345.678/0001-95", accepted: True) [FAIL]
+  The_company_number_has_14_digits(cnpj: "1234567800019", accepted: False) [FAIL]
+  The_company_number_has_14_digits(cnpj: "12345678000195", accepted: True) [FAIL]
+  The_driver_service_checks_the_age_against_the_clock [FAIL]
+  The_identifier_is_required_and_has_at_most_50_characters [FAIL]
+  The_licence_category_is_one_of_the_known_ones [FAIL]
+  The_licence_number_has_11_digits(cnh: "1234567890", accepted: False) [FAIL]
+  The_licence_number_has_11_digits(cnh: "12345678901", accepted: True) [FAIL]
+  The_name_has_from_3_to_200_characters [FAIL]
+Com falha! – Com falha:    13, Aprovado:    79, Ignorado:     0, Total:    92, Duração: 142 ms
+
+== CreateDriverRequestValidator.cs: a licence has 10 digits
+  A_complete_request_is_accepted [FAIL]
+  A_driver_born_on_29_February_turns_18_on_1_March_of_a_common_year [FAIL]
+  A_driver_one_day_short_of_18_is_refused [FAIL]
+  A_driver_who_turns_18_today_is_accepted [FAIL]
+  The_company_number_has_14_digits(cnpj: "12.345.678/0001-95", accepted: True) [FAIL]
+  The_company_number_has_14_digits(cnpj: "1234567800019", accepted: False) [FAIL]
+  The_company_number_has_14_digits(cnpj: "12345678000195", accepted: True) [FAIL]
+  The_driver_service_checks_the_age_against_the_clock [FAIL]
+  The_identifier_is_required_and_has_at_most_50_characters [FAIL]
+  The_licence_category_is_one_of_the_known_ones [FAIL]
+  The_licence_number_has_11_digits(cnh: "1234567890", accepted: False) [FAIL]
+  The_licence_number_has_11_digits(cnh: "12345678901", accepted: True) [FAIL]
+  The_name_has_from_3_to_200_characters [FAIL]
+Com falha! – Com falha:    13, Aprovado:    79, Ignorado:     0, Total:    92, Duração: 198 ms
+
+== CreateDriverRequestValidator.cs: the age limit is 17
+  A_driver_born_on_29_February_turns_18_on_1_March_of_a_common_year [FAIL]
+  A_driver_one_day_short_of_18_is_refused [FAIL]
+Com falha! – Com falha:     2, Aprovado:    90, Ignorado:     0, Total:    92, Duração: 153 ms
+
+== CreateMotorcycleRequestValidator.cs: the model may have 200 characters
+  The_identifier_has_at_most_50_and_the_model_at_most_100_characters [FAIL]
+Com falha! – Com falha:     1, Aprovado:    91, Ignorado:     0, Total:    92, Duração: 197 ms
+
+== CreateMotorcycleRequestValidator.cs: the year may be two years ahead
+  A_year_before_1900_or_after_next_year_is_refused(year: 1899) [FAIL]
+  A_year_before_1900_or_after_next_year_is_refused(year: 2032) [FAIL]
+Com falha! – Com falha:     2, Aprovado:    90, Ignorado:     0, Total:    92, Duração: 248 ms
+
+== CreateMotorcycleRequestValidator.cs: only the old plate format is accepted
+  A_year_before_1900_or_after_next_year_is_refused(year: 1899) [FAIL]
+  A_year_before_1900_or_after_next_year_is_refused(year: 2032) [FAIL]
+  A_year_from_1900_to_next_year_is_accepted(year: 1900) [FAIL]
+  A_year_from_1900_to_next_year_is_accepted(year: 2030) [FAIL]
+  A_year_from_1900_to_next_year_is_accepted(year: 2031) [FAIL]
+  The_identifier_and_the_model_are_required [FAIL]
+  The_identifier_has_at_most_50_and_the_model_at_most_100_characters [FAIL]
+  The_motorcycle_service_checks_the_year_against_the_clock [FAIL]
+  The_plate_follows_one_of_the_two_formats(plate: "ABC1D23", accepted: True) [FAIL]
+Com falha! – Com falha:     9, Aprovado:    83, Ignorado:     0, Total:    92, Duração: 147 ms
+
+== CreateRentalRequestValidator.cs: any plan number is accepted
+  The_driver_the_motorcycle_and_a_known_plan_are_required [FAIL]
+Com falha! – Com falha:     1, Aprovado:    91, Ignorado:     0, Total:    92, Duração: 248 ms

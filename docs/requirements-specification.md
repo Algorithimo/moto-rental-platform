@@ -18,22 +18,22 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | # | The platform must | Use cases | Rules | State | Where, or delivered by |
 |---|---|---|---|---|---|
 | FR-01 | Register a motorcycle with identifier, year, model and plate, refusing an invalid year or plate | UC-01 | BR-02, BR-03 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:46` |
-| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Partial | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55`. Same moment: #64 |
+| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Partial | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`. Same moment: #64 |
 | FR-03 | List the motorcycles, all or filtered by part of the plate | UC-02 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21` |
 | FR-04 | Change the plate of a motorcycle that has no active rental | UC-03 | BR-05 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:60` |
 | FR-05 | Remove a motorcycle that was never rented | UC-04 | BR-06 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:74` |
-| FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Partial | Published after the commit: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87`. Not lost: #56 |
+| FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Partial | Published after the commit: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`. Not lost: #56 |
 | FR-07 | Store a notification when the year of the registered motorcycle is the cutoff year, read from configuration | UC-15 | BR-04 | Partial | Year fixed in code: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:181`. Configuration: #21 |
 | FR-08 | Store a notification once when the same event is delivered more than once | UC-15 | BR-04 | Planned | #56 |
 | FR-09 | Show the stored notifications, newest first | UC-05 | BR-04 | Planned | #20, #34 |
 | FR-10 | Sign up a driver with name, company number, birth date, licence number and category, refusing invalid data and anyone under 18 | UC-06 | BR-07, BR-10 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:47` |
-| FR-11 | Refuse a company number or a licence number that another driver has | UC-06 | BR-08, BR-09 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:46` |
+| FR-11 | Refuse a company number or a licence number that another driver has | UC-06 | BR-08, BR-09 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:51` |
 | FR-12 | Show a driver by its key or by its identifier | UC-06 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:21` |
 | FR-13 | Receive the licence photo as PNG or BMP, checking the content and not only the name, and keep it in file storage under a name the platform chooses | UC-07 | BR-11 | Partial | Extension only, local folder: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62`. #24 |
-| FR-14 | Replace the licence photo when the driver sends a new one | UC-07 | BR-11 | Partial | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:40`; the old file is not removed. #24 |
+| FR-14 | Replace the licence photo when the driver sends a new one | UC-07 | BR-11 | Partial | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:41`; the old file is not removed. #24 |
 | FR-15 | List the motorcycles that have no active rental | UC-08 | BR-14 | Planned | #19, #36 |
 | FR-16 | List the plans with their daily rates | UC-08 | BR-15 | Planned | #19, #36 |
-| FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:51` |
+| FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:56` |
 | FR-18 | Start every rental on the day after it is created | UC-09 | BR-16 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43` (#5) |
 | FR-19 | Record in the rental the daily rate of the plan, the expected end and the total | UC-09 | BR-15, BR-17 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48` |
 | FR-20 | Refuse a rental to a driver who has not sent the licence photo | UC-09 | BR-18 | Planned | #57 |

@@ -1,0 +1,29 @@
+The first session (2026-12-22, started by the owner) ended at once:
+
+  API Error: Unable to connect to API: Self-signed certificate detected (SELF_SIGNED_CERT_IN_CHAIN).
+
+Reproduced in the agent container with a key that is not real, so the credential was not the cause.
+
+== The chain the container sees, through the proxy (openssl s_client -proxy egress-proxy:8888 -connect api.anthropic.com:443)
+ 0 s:CN = api.anthropic.com
+   i:C = US, O = Google Trust Services, CN = WE1
+ 1 s:C = US, O = Google Trust Services, CN = WE1
+   i:C = US, O = Google Trust Services LLC, CN = GTS Root R4
+ 2 s:C = US, O = Google Trust Services LLC, CN = GTS Root R4
+   i:C = BE, O = GlobalSign nv-sa, OU = Root CA, CN = GlobalSign Root CA
+Verify return code: 0 (ok)
+
+== Who accepts it
+curl:    SSL certificate verify ok (CAfile /etc/ssl/certs/ca-certificates.crt)
+openssl: Verify return code: 0 (ok)
+node:    authorized: true
+claude:  SELF_SIGNED_CERT_IN_CHAIN
+
+Nothing intercepts the connection: the chain is the one of the provider. The CLI alone refuses it.
+
+== With the certificate store of the system given to the CLI (NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt)
+$ ANTHROPIC_API_KEY=<not a real key> claude -p "say hi" --max-turns 1
+Invalid API key · Fix external API key
+exit 1
+
+"Invalid API key" is the answer of the provider: the connection now works. The variable is set in the image.

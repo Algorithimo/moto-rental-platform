@@ -185,6 +185,8 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 | GET | `/api/drivers/by-identifier/{identifier}` | Busca entregador pelo identificador |
 | POST | `/api/drivers` | Cadastra entregador |
 | POST | `/api/drivers/{id}/cnh-image` | Envia a foto da CNH |
+| GET | `/api/motorcycles/available` | Motos sem locação ativa |
+| GET | `/api/rentals/plans` | Planos: dias, diária, total, multa da devolução antecipada e valor do dia extra |
 | GET | `/api/rentals/{id}` | Busca locação |
 | GET | `/api/rentals/driver/{driverId}` | Locações de um entregador |
 | POST | `/api/rentals` | Cria locação |

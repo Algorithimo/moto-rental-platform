@@ -79,5 +79,6 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-20 | Story added to Milestone 2: payment confirmed by webhook from a simulated provider (idempotent processing) and live updates on screen by WebSocket. Issues #66, #67, #68, #69, #70. Backlog: 61 issues. |
 | 2026-12-21 | Issue #73 added to Milestone 1: idempotency key, so a repeated request receives the same response as the first. Backlog: 62 issues. |
 | 2026-12-22 | Method adopted: a reduced OpenUP roadmap with a development process and a test process in parallel, each artifact derived from the previous approved one, and a go or no-go at the end of each phase. Conception artifacts added to Milestone 0 (#76 to #83) and Elaboration artifacts to the start of Milestone 2 (#84 to #89). Backlog: 76 issues. |
-| 2026-12-22 | Conception written (#1, #76 to #83): diagnosis of the code, scope of the method, business process model, business use cases, use case points, requirements, risk analysis and test plan, with a script that checks identifiers and counts. Waiting for the LCO gate. |
+| 2026-12-22 | Conception written (#1, #76 to #83): diagnosis of the code, scope of the method, business process model, business use cases, use case points, requirements, risk analysis and test plan, with a script that checks identifiers and counts. |
+| 2026-12-22 | LCO gate: go. The owner set a response-time target of 100 ms (NFR-16). |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

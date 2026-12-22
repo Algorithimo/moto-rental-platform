@@ -1,0 +1,30 @@
+Run by the orchestrator on 2026-12-22, on the branch of the agent rebased on main.
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   143, Ignorado:     0, Total:   143 | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    55, Ignorado:     0, Total:    55 | MotorcycleRental.IntegrationTests.dll (net10.0)
+
+Is the catalogue really the source? The daily rate of the 15-day plan was changed from 28 to 29 in the catalogue only, then restored:
+  Com falha MotorcycleRental.UnitTests.Domain.RentalPricingTests.Each_plan_has_its_daily_rate_and_total(plan: Days15, dailyRate: 28, total: 420) [3 ms]
+[xUnit.net 00:00:01.22]     MotorcycleRental.UnitTests.Domain.RentalPricingTests.The_base_amount_is_what_is_charged_at_the_daily_rate(plan: Days15, daysUntilReturn: 10, baseAmount: 280) [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.RentalPricingTests.The_base_amount_is_what_is_charged_at_the_daily_rate(plan: Days15, daysUntilReturn: 10, baseAmount: 280) [< 1 ms]
+[xUnit.net 00:00:01.23]     MotorcycleRental.UnitTests.Domain.RentalPricingTests.The_base_amount_is_what_is_charged_at_the_daily_rate(plan: Days15, daysUntilReturn: 18, baseAmount: 420) [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.RentalPricingTests.The_base_amount_is_what_is_charged_at_the_daily_rate(plan: Days15, daysUntilReturn: 18, baseAmount: 420) [< 1 ms]
+[xUnit.net 00:00:01.24]     MotorcycleRental.UnitTests.Domain.RentalPricingTests.Early_return_on_the_15_day_plan_charges_days_used_plus_40_percent_of_the_unused [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.RentalPricingTests.Early_return_on_the_15_day_plan_charges_days_used_plus_40_percent_of_the_unused [< 1 ms]
+Com falha! – Com falha:     5, Aprovado:   138, Ignorado:     0, Total:   143, Duração: 917 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    55, Ignorado:     0, Total:    55, Duração: 17 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Five tests of the rental calculation failed, written in #5 with the values of the business; the integration tests passed, because they compare the list with the rental and not with fixed values.
+
+The characterization of the API (golden master of #4) against the one of #22, after a clean build:
+== database.txt
+(identical)
+== no-broker.txt
+(identical)
+== responses.json
+796a797
+>       "GET /api/motorcycles/available",
+797a799
+>       "GET /api/rentals/plans",
+== schema.sql
+(identical)

@@ -1,0 +1,7 @@
+Sum of the upper bounds of the size labels (S 1h, M 2h, L 4h) of all 76 issues, read from GitHub on 2026-12-22:
+Milestone 0: 45h
+Milestone 1: 43h
+Milestone 2: 81h
+Milestone 3: 15h
+Milestone 4: 5h
+Total: 189h

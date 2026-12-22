@@ -17,6 +17,8 @@ Decision: **pending**.
 | [Scope of the method](scope.md) | 1.0 | Accepted under instruction on 2026-12-22 |
 | [Business process model](process.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 actors, 4 processes, 22 business rules, 10 divergences |
 | [Business use cases](business-use-cases.md) | 1.0 | Accepted under instruction on 2026-12-22: 15 use cases (5 exist, 5 partial, 5 planned), 40 steps, 26 exceptions |
+| [Use case points](use-case-points.md) | 1.0 | Accepted under instruction on 2026-12-22: 128.6 points, an estimate (UAW 11, UUCW 130, TCF 0.96, ECF 0.95) |
+| Technical and commercial proposal | – | Not applicable: no external client (decision D2) |
 
 ## LCA: end of Elaboration
 
@@ -40,3 +42,6 @@ To be confirmed by the owner at the next gate.
 | D6 | Business use cases | Use cases the code does not have yet are included and marked "Planned" (UC-05, UC-08, UC-12, UC-13, UC-14) | The goal needs them; they trace to a step of the goal |
 | D7 | Business use cases | Storing a notification is its own use case with the consumer as actor (UC-15) | Nobody asks for it; it is a consequence of UC-01 |
 | D8 | Business use cases | Cancelling a rental is not a use case | No rule or step of the goal asks for it |
+| D9 | Use case points | The notification consumer is not counted as an actor | It is part of the system being sized |
+| D10 | Use case points | A transaction is a step of the main flow or an exception of the business use case | The system use cases do not exist yet; the count is redone if they change a weight |
+| D11 | Use case points | No productivity figure is claimed until an issue of code has a real time | A ratio of an estimate to an upper bound would be an invented result |

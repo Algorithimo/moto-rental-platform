@@ -1,0 +1,28 @@
+Each break was made on purpose, the smoke test was run, and the file was restored with git checkout.
+
+== The image runs as root
+(1 file changed, 1 insertion(+), 1 deletion(-))
+ok: GET /health answered 200
+FAIL: the API runs as root
+exit code of the script: 1
+== The API is given a wrong host for the broker
+(1 file changed, 1 insertion(+), 1 deletion(-))
+ok: GET /health answered 200
+ok: the API runs as user 1654, not root
+FAIL: registering a motorcycle answered 500
+motorcycle_rental_api  |    --- End of inner exception stack trace ---
+motorcycle_rental_api  |    --- End of inner exception stack trace ---
+motorcycle_rental_api  |    --- End of inner exception stack trace ---
+motorcycle_rental_api  |    at MotorcycleRental.Api.Middleware.ErrorHandlingMiddleware.InvokeAsync(HttpContext context) in /src/src/MotorcycleRental.Api/Middleware/ErrorHandlingMiddleware.cs:line 28
+exit code of the script: 1
+== The API is given a wrong host for the database
+(1 file changed, 1 insertion(+), 1 deletion(-))
+ok: GET /health answered 200
+ok: the API runs as user 1654, not root
+FAIL: registering a motorcycle answered 400
+motorcycle_rental_api  |  ---> System.Net.Sockets.SocketException (00000001, 11): Resource temporarily unavailable
+motorcycle_rental_api  |    at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+motorcycle_rental_api  |    at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenInternalAsync(Boolean errorsExpected, CancellationToken cancellationToken)
+motorcycle_rental_api  |    at Microsoft.EntityFrameworkCore.Storage.RelationalConnection.OpenAsync(CancellationToken cancellationToken, Boolean errorsExpected)
+motorcycle_rental_api  |    --- End of inner exception stack trace ---
+exit code of the script: 1

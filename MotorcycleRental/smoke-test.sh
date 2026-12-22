@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Smoke test of the image: is the stack usable after "docker compose up"?
+# Builds the image, starts the API with its database and broker, and fails when:
+#   - GET /health does not answer 200;
+#   - the process in the container runs as root;
+#   - a motorcycle cannot be registered (the API does not reach the database or the broker);
+#   - the API is no longer running a little later (it stops by itself when it cannot reach the broker).
+# It uses its own Compose project, so its volumes are not the ones of the development stack, and removes
+# everything at the end. The development stack must be stopped: the names and ports of the containers are the same.
+# Usage: bash MotorcycleRental/smoke-test.sh
+set -euo pipefail
+cd "$(dirname "$0")"
+
+compose() { docker compose -p motorcycle-rental-smoke "$@"; }
+url="http://localhost:8080"
+
+finish() {
+  code=$?
+  if [ "$code" -ne 0 ]; then
+    echo "--- last lines of the API log ---"
+    compose logs --tail 40 api || true
+  fi
+  compose down --volumes --remove-orphans >/dev/null 2>&1 || true
+  exit "$code"
+}
+trap finish EXIT
+
+fail() { echo "FAIL: $1"; exit 1; }
+
+compose up --detach --build --wait api
+
+status=000
+for _ in $(seq 1 30); do
+  status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health" || true)
+  [ "$status" = "200" ] && break
+  sleep 2
+done
+[ "$status" = "200" ] || fail "GET /health answered $status"
+echo "ok: GET /health answered 200"
+
+uid=$(compose exec -T api id -u | tr -d '\r')
+[ "$uid" != "0" ] || fail "the API runs as root"
+echo "ok: the API runs as user $uid, not root"
+
+body='{"identifier":"smoke-1","year":2020,"model":"Smoke","plate":"SMK1A23"}'
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+  --header 'Content-Type: application/json' --data "$body" "$url/api/admin/motorcycles" || true)
+[ "$status" = "200" ] || fail "registering a motorcycle answered $status"
+echo "ok: a motorcycle was registered (database and broker reached)"
+
+sleep 15
+state=$(compose ps --format '{{.State}}' api)
+[ "$state" = "running" ] || fail "the API is $state 15 seconds later"
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health" || true)
+[ "$status" = "200" ] || fail "GET /health answered $status 15 seconds later"
+echo "ok: the API is still running and healthy 15 seconds later"
+echo "SMOKE TEST PASSED"

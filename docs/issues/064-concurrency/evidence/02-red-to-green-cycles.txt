@@ -1,0 +1,22 @@
+After each change, the integration suite was run three times in a row (dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests).
+The red of every scenario is in 01-defect-reproduced.txt.
+
+== Cycle 1: one active rental per motorcycle
+Aprovado!  – Com falha:     0, Aprovado:    20, Ignorado:     0, Total:    20, Duração: 7 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    20, Ignorado:     0, Total:    20, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    20, Ignorado:     0, Total:    20, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Cycle 2: one active rental per driver
+Aprovado!  – Com falha:     0, Aprovado:    21, Ignorado:     0, Total:    21, Duração: 7 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    21, Ignorado:     0, Total:    21, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    21, Ignorado:     0, Total:    21, Duração: 7 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Cycle 3: a repeated company or licence number is told so
+Aprovado!  – Com falha:     0, Aprovado:    23, Ignorado:     0, Total:    23, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    23, Ignorado:     0, Total:    23, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    23, Ignorado:     0, Total:    23, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Cycle 4: one rental is returned once
+Aprovado!  – Com falha:     0, Aprovado:    24, Ignorado:     0, Total:    24, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    24, Ignorado:     0, Total:    24, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    24, Ignorado:     0, Total:    24, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)

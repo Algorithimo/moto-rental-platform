@@ -197,4 +197,20 @@ public class RentalPricingTests
         Assert.Equal(DateTimeKind.Unspecified, rental.Period.ExpectedEndDate.Kind);
         Assert.Equal(March(2), rental.Period.StartDate);
     }
+
+    [Theory]
+    [InlineData(RentalPlan.Days7, 4, 120)]
+    [InlineData(RentalPlan.Days7, 7, 210)]
+    [InlineData(RentalPlan.Days7, 9, 210)]
+    [InlineData(RentalPlan.Days15, 10, 280)]
+    [InlineData(RentalPlan.Days15, 18, 420)]
+    public void The_base_amount_is_what_is_charged_at_the_daily_rate(RentalPlan plan, int daysUntilReturn, int baseAmount)
+    {
+        var rental = RentalStartingOn(plan, Start);
+
+        var result = rental.SimulateReturn(Start.AddDays(daysUntilReturn));
+
+        Assert.Equal(baseAmount, result.BaseAmount);
+        Assert.Equal(result.FinalAmount, result.BaseAmount + result.PenaltyAmount + result.AdditionalAmount);
+    }
 }

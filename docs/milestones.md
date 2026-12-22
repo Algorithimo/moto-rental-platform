@@ -83,3 +83,6 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D31 | #7 | `Infrastructure` declares `Microsoft.EntityFrameworkCore.Relational` at the version it compiles against | Found by the first run of the suite; without it only a host that references the design package can load the library |
 | D32 | #8 | The tests with a broker have a fixture of their own (PostgreSQL and RabbitMQ containers, real publisher and consumer); the fixture of #7 keeps no broker | The other tests stay fast and independent of RabbitMQ, as #7 asks |
 | D33 | #8 | "No notification for another year" is proven by a second motorcycle of the cutoff year sent after it, not by waiting | A single consumer handles messages in order; no fixed sleep and no management API |
+| D34 | #58 | Architecture principles in ADR 0005, enforced with ArchUnitNET and reflection, inside the unit test project | It checks cycles between namespaces, which the issue asks for; the issue wants one command with the unit tests |
+| D35 | #58 | `UnitOfWork` moved from `Infrastructure.Data` to `Infrastructure.Repositories` | The smallest change that removes the cycle the first run found |
+| D36 | #58 | New decision records are numbered from 0005; 0002 to 0004 stay with the issues whose titles name them | Renaming three issues would be a change of scope |

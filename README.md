@@ -175,7 +175,7 @@ Quatro tabelas: `Motorcycles`, `Drivers`, `Rentals` e `MotorcycleEvents`. Índic
 # Na raiz do repositório
 dotnet build MotorcycleRental/MotorcycleRental.sln
 dotnet test MotorcycleRental/MotorcycleRental.sln                      # precisa do Docker em execução
-dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # só os unitários, sem Docker
+dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # unitários e de arquitetura, sem Docker
 
 # Em MotorcycleRental/
 docker compose up -d

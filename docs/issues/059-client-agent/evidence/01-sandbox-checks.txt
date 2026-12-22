@@ -1,0 +1,114 @@
+Checks of the sandbox, run inside the agent container with no model credential (2026-12-22, local).
+Each block: docker compose -p motorcycle-rental-agent --profile client-agent run --rm --entrypoint bash client-agent -c '<command>'
+
+== Who the process is
+$ id
+uid=1700(tester) gid=1700(tester) groups=1700(tester)
+
+== The filesystem: no repository, no source code
+$ ls -la / /work /report /opt/client-agent; echo "--- files named like the project:"; find / -xdev \( -iname "*.cs" -o -iname "*.csproj" -o -iname "*.sln" -o -iname ".git" -o -iname "MotorcycleRental*" \) 2>/dev/null | head; echo "(end of the search)"
+/:
+total 64
+drwxr-xr-x   1 root   root 4096 Dec 22 08:59 .
+drwxr-xr-x   1 root   root 4096 Dec 22 08:59 ..
+-rwxr-xr-x   1 root   root    0 Dec 22 08:59 .dockerenv
+lrwxrwxrwx   1 root   root    7 Dec 18 00:00 bin -> usr/bin
+drwxr-xr-x   2 root   root 4096 Jul  2 19:05 boot
+drwxr-xr-x   5 root   root  340 Dec 22 08:59 dev
+drwxr-xr-x   1 root   root 4096 Dec 22 08:59 etc
+drwxr-xr-x   1 root   root 4096 Dec 22 08:58 home
+lrwxrwxrwx   1 root   root    7 Dec 18 00:00 lib -> usr/lib
+lrwxrwxrwx   1 root   root    9 Dec 18 00:00 lib64 -> usr/lib64
+drwxr-xr-x   2 root   root 4096 Dec 18 00:00 media
+drwxr-xr-x   2 root   root 4096 Dec 18 00:00 mnt
+drwxr-xr-x   1 root   root 4096 Dec 22 08:58 opt
+dr-xr-xr-x 198 root   root    0 Dec 22 08:59 proc
+drwxr-xr-x   2 tester root 4096 Dec 22 08:58 report
+drwx------   1 root   root 4096 Dec 22 08:58 root
+drwxr-xr-x   3 root   root 4096 Dec 18 00:00 run
+lrwxrwxrwx   1 root   root    8 Dec 18 00:00 sbin -> usr/sbin
+drwxr-xr-x   2 root   root 4096 Dec 18 00:00 srv
+dr-xr-xr-x  12 root   root    0 Dec 22 08:59 sys
+drwxrwxrwt   1 root   root 4096 Dec 22 08:58 tmp
+drwxr-xr-x   1 root   root 4096 Dec 18 00:00 usr
+drwxr-xr-x   1 root   root 4096 Dec 18 00:00 var
+drwxr-xr-x   2 tester root 4096 Dec 22 08:58 work
+
+/opt/client-agent:
+total 16
+drwxr-xr-x 1 root root 4096 Dec 22 08:58 .
+drwxr-xr-x 1 root root 4096 Dec 22 08:58 ..
+-rwxr-xr-x 1 root root 2404 Dec 22 08:58 charter.md
+-r-xr-xr-x 1 root root 1010 Dec 22 08:58 entrypoint.sh
+
+/report:
+total 8
+drwxr-xr-x 2 tester root 4096 Dec 22 08:58 .
+drwxr-xr-x 1 root   root 4096 Dec 22 08:59 ..
+
+/work:
+total 8
+drwxr-xr-x 2 tester root 4096 Dec 22 08:58 .
+drwxr-xr-x 1 root   root 4096 Dec 22 08:59 ..
+--- files named like the project:
+/usr/local/lib/node_modules/npm/node_modules/node-gyp/lib/Find-VisualStudio.cs
+(end of the search)
+
+== Mounts
+$ grep -E " /(report|work|src|app) " /proc/mounts || true; echo "(only /report expected)"
+/dev/sde /report ext4 rw,relatime 0 0
+(only /report expected)
+
+== The API is reachable
+$ curl -s -o /dev/null -w "GET http://api:8080/health -> %{http_code}\n" http://api:8080/health; curl -s http://api:8080/swagger/v1/swagger.json | jq -r ".paths | keys | length" | sed "s/^/paths in the published documentation: /"
+GET http://api:8080/health -> 200
+paths in the published documentation: 12
+
+== The outside, directly: no route
+$ curl --noproxy "*" -s -m 8 -o /dev/null -w "%{http_code}\n" https://example.com; echo "curl exit code: $?"; curl --noproxy "*" -s -m 8 -o /dev/null -w "%{http_code}\n" https://1.1.1.1; echo "curl exit code (by address, no DNS needed): $?"
+000
+curl exit code: 6
+000
+curl exit code (by address, no DNS needed): 7
+
+== The outside, through the proxy: refused unless on the list
+$ curl -s -m 15 -o /dev/null -w "https://example.com -> %{http_code}\n" https://example.com; echo "curl exit code: $?"; curl -s -m 15 -o /dev/null -w "https://github.com -> %{http_code}\n" https://github.com; echo "curl exit code: $?"; curl -s -m 20 -o /dev/null -w "https://api.anthropic.com/v1/messages (no credential) -> %{http_code}\n" https://api.anthropic.com/v1/messages; echo "curl exit code: $?"
+https://example.com -> 000
+curl exit code: 56
+https://github.com -> 000
+curl exit code: 56
+https://api.anthropic.com/v1/messages (no credential) -> 405
+curl exit code: 0
+
+== The other containers of the stack are not reachable
+$ for h in postgres rabbitmq pgadmin; do getent hosts $h >/dev/null && echo "$h resolves" || echo "$h does not resolve"; done
+postgres does not resolve
+rabbitmq does not resolve
+pgadmin does not resolve
+
+== The agent is installed and refuses to start without a credential
+$ claude --version; env -u ANTHROPIC_API_KEY -u CLAUDE_CODE_OAUTH_TOKEN /opt/client-agent/entrypoint.sh; echo "exit code: $?"
+2.1.355 (Claude Code)
+No model credential. Set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in the shell that starts the container.
+exit code: 2
+
+== No credential in the environment of the image
+$ env | grep -i -E "anthropic|oauth|token|key|secret|password" | sed -E "s/=.+/=<a value is set>/" ; echo "(end of the list)"
+ANTHROPIC_API_KEY=
+CLAUDE_CODE_OAUTH_TOKEN=
+(end of the list)
+
+== Log of the proxy for the requests above
+NOTICE    Dec 22 09:00:00.938 [1]: Proxying refused on filtered domain "example.com"
+CONNECT   Dec 22 09:00:00.946 [1]: Connect (file descriptor 4): 172.20.0.4
+CONNECT   Dec 22 09:00:00.946 [1]: Request (file descriptor 4): CONNECT github.com:443 HTTP/1.1
+NOTICE    Dec 22 09:00:00.946 [1]: Proxying refused on filtered domain "github.com"
+CONNECT   Dec 22 09:00:00.956 [1]: Connect (file descriptor 4): 172.20.0.4
+CONNECT   Dec 22 09:00:00.956 [1]: Request (file descriptor 4): CONNECT api.anthropic.com:443 HTTP/1.1
+CONNECT   Dec 22 09:00:01.213 [1]: Established connection to host "api.anthropic.com" using file descriptor 5.
+ERROR     Dec 22 09:00:01.285 [1]: read_buffer: read() failed on fd 4: Connection reset by peer
+== The image carries no credential
+$ docker history --no-trunc motorcycle-rental-client-agent | grep -c -i -E "sk-ant|ANTHROPIC_API_KEY=|OAUTH_TOKEN="
+0
+$ docker image inspect motorcycle-rental-client-agent --format "{{json .Config.Env}}"
+["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","NODE_VERSION=22.24.0","YARN_VERSION=1.22.22"]

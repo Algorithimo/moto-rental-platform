@@ -1,0 +1,10 @@
+$ echo "--- GetAvailableMotorcyclesAsync:"; grep -rn "GetAvailableMotorcyclesAsync" MotorcycleRental/src --include=*.cs; echo "--- WithReturnDate:"; grep -rn "WithReturnDate" MotorcycleRental/src --include=*.cs; echo "--- RentalStatus.Cancelled:"; grep -rn "Cancelled" MotorcycleRental/src --include=*.cs --exclude-dir=Migrations; echo "--- Polly in code:"; grep -rn "Polly" MotorcycleRental/src --include=*.cs
+--- GetAvailableMotorcyclesAsync:
+MotorcycleRental/src/MotorcycleRental.Domain/Interfaces/IMotorcycleRepository.cs:11:        Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync();
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:45:        public async Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync()
+--- WithReturnDate:
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:24:        public RentalPeriod WithReturnDate(DateTime returnDate)
+--- RentalStatus.Cancelled:
+MotorcycleRental/src/MotorcycleRental.Domain/Enums/RentalStatus.cs:7:        Cancelled
+--- Polly in code:
+[exit 1]

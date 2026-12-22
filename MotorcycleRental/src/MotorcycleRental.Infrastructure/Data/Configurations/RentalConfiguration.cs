@@ -86,6 +86,11 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Índices
+            // The version of the row (the xmin column of PostgreSQL): a save fails when someone else changed
+            // the rental after it was read, so one rental is returned once.
+            builder.Property<uint>("Version")
+                .IsRowVersion();
+
             builder.HasIndex(r => r.Status)
                 .HasDatabaseName("IX_Rentals_Status");
 
@@ -94,6 +99,18 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
 
             builder.HasIndex(r => new { r.DriverId, r.Status })
                 .HasDatabaseName("IX_Rentals_DriverId_Status");
+
+            // One active rental per motorcycle: the database refuses a second one, whatever code sends it.
+            builder.HasIndex(r => r.MotorcycleId)
+                .IsUnique()
+                .HasFilter("\"Status\" = 'Active'")
+                .HasDatabaseName(UniqueViolations.ActiveRentalPerMotorcycle);
+
+            // And one active rental per driver.
+            builder.HasIndex(r => r.DriverId)
+                .IsUnique()
+                .HasFilter("\"Status\" = 'Active'")
+                .HasDatabaseName(UniqueViolations.ActiveRentalPerDriver);
         }
     }
 }

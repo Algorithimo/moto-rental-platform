@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.1, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.2, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -170,7 +170,7 @@ A business use case says what an actor achieves, in the language of the business
   - Motorcycle rented by someone else, even at the same moment: refused.
   - No licence photo: refused.
 - **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18
-- **Today:** Partial. #57 (photo), #64 (same moment)
+- **Today:** Partial. #57 (photo). The same moment is covered since #64
 
 ### UC-10 Simulate a return
 
@@ -197,7 +197,7 @@ A business use case says what an actor achieves, in the language of the business
   - Rental already returned, even at the same moment: refused.
   - Date before the start of the rental: refused.
 - **Rules:** BR-19, BR-20, BR-21
-- **Today:** Partial. #64 (same moment)
+- **Today:** Exists (the same moment since #64)
 
 ### UC-12 Pay the amount due
 
@@ -266,7 +266,7 @@ Processes to use cases:
 
 Counts by identifier: UC 15
 
-Counts: 15 use cases (6 exist, 4 partial, 5 planned), 40 steps of main flow, 26 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
+Counts: 15 use cases (7 exist, 3 partial, 5 planned), 40 steps of main flow, 26 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document
 

@@ -1,0 +1,4 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests   (three times in a row, summary line of each)
+Aprovado!  – Com falha:     0, Aprovado:    18, Ignorado:     0, Total:    18, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    18, Ignorado:     0, Total:    18, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    18, Ignorado:     0, Total:    18, Duração: 7 s - MotorcycleRental.IntegrationTests.dll (net10.0)

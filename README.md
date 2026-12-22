@@ -22,7 +22,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
-| Docker | Imagem da API em dois estágios, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
+| Docker | Imagens da API e do worker, do mesmo Dockerfile, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
 | Docker Compose | A API, o PostgreSQL, o pgAdmin e o RabbitMQ locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
 ## Estrutura
@@ -33,7 +33,8 @@ MotorcycleRental/
 │   ├── MotorcycleRental.Domain/          entidades, objetos de valor, regras de preço, interfaces
 │   ├── MotorcycleRental.Application/     serviços, DTOs, validadores
 │   ├── MotorcycleRental.Infrastructure/  banco, repositórios, mensageria, arquivos
-│   └── MotorcycleRental.Api/             controllers, middleware, inicialização
+│   ├── MotorcycleRental.Api/             controllers, middleware, inicialização
+│   └── MotorcycleRental.Worker/          processo sem HTTP que consome os eventos
 ├── docs/                                 enunciado de origem, guia de cenários, diagrama do banco
 ├── Dockerfile
 ├── docker-compose.yml
@@ -63,7 +64,7 @@ O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada servi
 
 A API do Compose roda como rodará na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) constrói a imagem, sobe a API com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que o processo não roda como root, cadastra uma moto e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) constrói as imagens, sobe a API e o worker com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que os dois processos não rodam como root, cadastra uma moto do ano de corte, espera o worker gravar a notificação e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
 
 ### API pelo SDK, dependências no Compose
 
@@ -85,6 +86,10 @@ export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserN
 # No ambiente Development a API aplica as migrations ao subir
 cd src/MotorcycleRental.Api
 dotnet run
+
+# Em outro terminal, com as mesmas variáveis: o worker, que consome os eventos e grava as notificações
+cd src/MotorcycleRental.Worker
+dotnet run
 ```
 
 - Swagger: http://localhost:5067/swagger (porta em `MotorcycleRental/src/MotorcycleRental.Api/Properties/launchSettings.json`)
@@ -93,7 +98,7 @@ dotnet run
 
 Os usuários desses serviços estão em `MotorcycleRental/docker-compose.yml`; as senhas, no arquivo `MotorcycleRental/.env` que o `init-env.sh` gravou na sua máquina.
 
-Sem `Messaging__Provider`, a API sobe sem broker: o evento da moto só vai para o log e nenhum consumidor inicia. Com `RabbitMQ`, ela precisa alcançá-lo: sem ele, sobe e responde `/health`, mas o cadastro de moto devolve erro 500 e o processo encerra sozinho em segundos, quando o consumidor desiste de conectar.
+Sem `Messaging__Provider`, a API sobe sem broker e o evento da moto só vai para o log. Com `RabbitMQ` e sem alcançá-lo, a API continua de pé, `/health/ready` responde 503 e o cadastro de moto devolve erro 500. A API só publica; quem consome é o worker, que se recusa a subir sem `Messaging__Provider=RabbitMQ` e encerra quando não alcança o broker.
 
 ### Configuração
 
@@ -117,7 +122,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 **Motos (administrador)** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs`
 - Cadastra moto com identificador, ano, modelo e placa. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
 - Lista as motos, com filtro por placa; altera a placa; remove a moto que não tem locações.
-- O cadastro publica um evento no RabbitMQ. Um consumidor, no mesmo processo da API, entrega o evento à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
+- O cadastro publica um evento no RabbitMQ. Um consumidor, em um processo próprio (o worker, `MotorcycleRental/src/MotorcycleRental.Worker`), entrega o evento à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
 
 **Entregadores** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`
 - Cadastra com identificador, nome, CNPJ, data de nascimento, número e tipo da CNH (A, B ou AB). Identificador, CNPJ e número da CNH são únicos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`). Idade mínima de 18 anos.
@@ -226,7 +231,7 @@ dotnet test MotorcycleRental/MotorcycleRental.sln                      # precisa
 dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # unitários e de arquitetura, sem Docker
 
 # Em MotorcycleRental/
-docker compose up -d --build --wait    # a API e as dependências
+docker compose up -d --build --wait    # a API, o worker e as dependências
 docker compose down
 
 # Na raiz: teste de fumaça da imagem

@@ -1,0 +1,46 @@
+After the change (2026-12-22)
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (summary lines)
+Aprovado!  – Com falha:     0, Aprovado:   130, Ignorado:     0, Total:   130 | MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    49, Ignorado:     0, Total:    49 | MotorcycleRental.IntegrationTests.dll (net10.0)
+
+$ bash MotorcycleRental/smoke-test.sh
+ok: GET /health/ready answered 200
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: a motorcycle was registered (database and broker reached)
+ok: the worker stored the notification of the motorcycle
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+
+The same script with the worker pointed at a broker host that does not exist (changed on purpose, then restored):
+exit code 1
+FAIL: notifications stored for the motorcycle of the cutoff year: 0
+
+Who is connected to the broker, in a Compose project of its own
+$ docker exec motorcycle_rental_rabbitmq rabbitmqctl -q list_queues name consumers
+Only the API up (after one request to register a motorcycle): (no queue exists); connections listed: 0
+The worker started:
+name	consumers
+motorcycle.created.2024	1
+motorcycle.failed.dlq	0
+connections listed: 2
+
+The characterization of the API (golden master of #4) against the one of #21, with the worker started next to the API:
+== database.txt
+(identical)
+== no-broker.txt
+4,7c4,7
+< process alive 90 seconds later: no
+< log, consumer reported a fatal error: 1
+< log, host announced it is shutting down: 1
+< log, exception types: AggregateException BackgroundServiceException BrokerUnreachableException ConnectFailureException SocketException ThrowException 
+---
+> process alive 90 seconds later: yes
+> log, consumer reported a fatal error: 0
+> log, host announced it is shutting down: 0
+> log, exception types: AggregateException BrokerUnreachableException ConnectFailureException SocketException ThrowException 
+== responses.json
+(identical)
+== schema.sql
+(identical)

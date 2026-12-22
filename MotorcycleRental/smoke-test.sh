@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Smoke test of the image: is the stack usable after "docker compose up"?
-# Builds the image, starts the API with its database and broker, and fails when:
+# Builds the images, starts the API and the worker with their database and broker, and fails when:
 #   - GET /health/ready does not answer 200 (it asks the database and the broker);
-#   - the process in the container runs as root;
+#   - the process of the API or of the worker runs as root;
 #   - a motorcycle cannot be registered (the API does not reach the database or the broker);
+#   - no notification is stored for that motorcycle, which is of the cutoff year (the worker did not handle the event);
 #   - the API is no longer running a little later (it stops by itself when it cannot reach the broker).
 # It uses its own Compose project, so its volumes are not the ones of the development stack, and removes
 # everything at the end. The development stack must be stopped: the names and ports of the containers are the same.
@@ -28,7 +29,7 @@ trap finish EXIT
 fail() { echo "FAIL: $1"; exit 1; }
 
 bash init-env.sh
-compose up --detach --build --wait api
+compose up --detach --build --wait api worker
 
 status=000
 for _ in $(seq 1 30); do
@@ -42,16 +43,30 @@ echo "ok: GET /health/ready answered 200"
 uid=$(compose exec -T api id -u | tr -d '\r')
 [ "$uid" != "0" ] || fail "the API runs as root"
 echo "ok: the API runs as user $uid, not root"
+uid=$(compose exec -T worker id -u | tr -d '\r')
+[ "$uid" != "0" ] || fail "the worker runs as root"
+echo "ok: the worker runs as user $uid, not root"
 
-body='{"identifier":"smoke-1","year":2020,"model":"Smoke","plate":"SMK1A23"}'
+body='{"identifier":"smoke-1","year":2024,"model":"Smoke","plate":"SMK1A23"}'
 status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   --header 'Content-Type: application/json' --data "$body" "$url/api/admin/motorcycles" || true)
 [ "$status" = "200" ] || fail "registering a motorcycle answered $status"
 echo "ok: a motorcycle was registered (database and broker reached)"
 
+stored=0
+for _ in $(seq 1 30); do
+  stored=$(compose exec -T postgres psql -U postgres -d motorcycle_rental_dev -t -A -c 'select count(*) from "MotorcycleEvents"' | tr -d '\r' || true)
+  [ "$stored" = "1" ] && break
+  sleep 1
+done
+[ "$stored" = "1" ] || { compose logs --tail 40 worker || true; fail "notifications stored for the motorcycle of the cutoff year: ${stored:-none}"; }
+echo "ok: the worker stored the notification of the motorcycle"
+
 sleep 15
 state=$(compose ps --format '{{.State}}' api)
 [ "$state" = "running" ] || fail "the API is $state 15 seconds later"
+state=$(compose ps --format '{{.State}}' worker)
+[ "$state" = "running" ] || fail "the worker is $state 15 seconds later"
 status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/health/ready" || true)
 [ "$status" = "200" ] || fail "GET /health/ready answered $status 15 seconds later"
 echo "ok: the API is still running and healthy 15 seconds later"

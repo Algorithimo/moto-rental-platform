@@ -1,0 +1,4 @@
+$ grep -n -E "[0-9]+ ?%|users|requests per|latency" docs/diagnosis.md
+86:- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:126`, line 127). Late return: the plan total plus a fixed amount per extra day (line 96).
+121:| The README claims "100%" and readiness for production, and its sample plate is rejected by the validation | `README.md:427`, `README.md:492`, `README.md:398` | #3 |
+[exit 0]

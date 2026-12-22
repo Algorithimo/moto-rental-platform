@@ -1,0 +1,7 @@
+$ grep -rn -E "Authorize|AddAuthentication|JwtBearer" MotorcycleRental/src --include=*.cs --include=*.csproj; echo "--- unique violation, transaction, lock, concurrency token:"; grep -rn -E "BeginTransaction|IsolationLevel|FOR UPDATE|DbUpdateConcurrency|DbUpdateException|23505|IsRowVersion|ConcurrencyToken" MotorcycleRental/src --include=*.cs; echo "--- stored events in Api or Application:"; grep -rln --include=*.cs -E "MotorcycleEventRepository|IMotorcycleEventRepository|MotorcycleEvents" MotorcycleRental/src/MotorcycleRental.Api MotorcycleRental/src/MotorcycleRental.Application; echo "--- OpenTelemetry:"; grep -rn "OpenTelemetry" MotorcycleRental/src --include=*.csproj --include=*.cs; echo "--- test projects, pipeline, Dockerfile among tracked files:"; git ls-files | grep -i -E "dockerfile|tests?/|\.github|Test.*\.csproj"; echo "(end: no line under a separator means no match)"
+--- unique violation, transaction, lock, concurrency token:
+--- stored events in Api or Application:
+--- OpenTelemetry:
+--- test projects, pipeline, Dockerfile among tracked files:
+(end: no line under a separator means no match)
+[exit 0]

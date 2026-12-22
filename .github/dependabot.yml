@@ -39,3 +39,13 @@ updates:
     schedule:
       interval: weekly
       day: monday
+
+  # The base images of the Dockerfile of the API. A new major of .NET is a decision, as for the SDK.
+  - package-ecosystem: docker
+    directory: /MotorcycleRental
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

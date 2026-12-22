@@ -12,6 +12,11 @@ services:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - motorcycle_rental_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d motorcycle_rental_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   pgadmin:
     image: dpage/pgadmin4:latest
@@ -44,6 +49,26 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # The API, built from the Dockerfile of this folder. It starts only after the database and the broker are healthy.
+  # Development environment on purpose: it creates the schema at start and turns Swagger on (both change in #15).
+  api:
+    build: .
+    image: motorcycle-rental-api
+    container_name: motorcycle_rental_api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=postgres;Trust Server Certificate=true"
+      RabbitMQ__HostName: rabbitmq
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - motorcycle_rental_network
 
 volumes:
   postgres_data:

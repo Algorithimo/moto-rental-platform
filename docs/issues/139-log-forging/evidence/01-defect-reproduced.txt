@@ -1,0 +1,17 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter "FullyQualifiedName~LoggedRequestValuesTests"   (2026-12-22, before the fix)
+
+A method with a line break wrote two lines in both entries of the request log:
+  A_request_method_with_a_line_break_is_logged_as_one_line
+   Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+   [0]: Item:  "Incoming request: GET\nFAKE /health - RequestId: ..."
+   [1]: Item:  "Request completed: GET\nFAKE /health - Status: 200 ..."
+
+A driver identifier with a line break, followed by a text shaped like a log entry, wrote that text as a line of its own:
+  A_driver_identifier_with_a_line_break_is_logged_as_one_line
+   Assert.DoesNotContain() Failure: Item found in collection
+   Collection: [..., 'c', '\r', '\n', '[', '1', ...]
+
+The path did not reproduce: the type that holds it writes itself percent-encoded, so a line break arrives in the log as %0D%0A.
+  A_request_path_with_a_line_break_is_logged_as_one_line   passed
+
+Failed: 2, Passed: 1, Total: 3

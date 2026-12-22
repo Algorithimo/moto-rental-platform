@@ -127,7 +127,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting driver by identifier: {Identifier}", identifier);
+                _logger.LogError(ex, "Error getting driver by identifier: {Identifier}", LogValue.Clean(identifier));
                 return ApiResponse<DriverResponse>.FailureResponse("An error occurred while retrieving the driver");
             }
         }

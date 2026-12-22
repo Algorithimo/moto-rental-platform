@@ -1,0 +1,36 @@
+# Milestones of the method
+
+Each phase of the method ends in a gate decided by the repository owner: go, or no-go with what must change. This page records each decision and what it was based on. Nothing is written here before it happens.
+
+How the phases relate to the GitHub milestones is in [scope.md](scope.md).
+
+## Standing instruction
+
+On 2026-12-22 the owner told the assistant to proceed with the recommended option of each artifact without waiting for an approval of each one. Artifacts written under it are marked "accepted under instruction" and are confirmed or rejected together at the gate of their phase. The decisions taken inside them are listed below as they are taken.
+
+## LCO: end of Conception
+
+Decision: **pending**.
+
+| Artifact | Version | State |
+|---|---|---|
+| [Scope of the method](scope.md) | 1.0 | Accepted under instruction on 2026-12-22 |
+
+## LCA: end of Elaboration
+
+Decision: **pending**. No artifact yet.
+
+## IOC: end of Construction
+
+Decision: **pending**.
+
+## Decisions taken under the standing instruction
+
+To be confirmed by the owner at the next gate.
+
+| # | Artifact | Decision | Why |
+|---|---|---|---|
+| D1 | Scope | The Elaboration artifacts are written at the start of Milestone 2, and Milestones 0 and 1 are built before the LCA gate | The walking skeleton comes first; the screens are the part of the product that does not exist yet |
+| D2 | Scope | The technical and commercial proposal (steps 7 and 8) is not applicable | There is no external client and nothing is sold |
+| D3 | Scope | The memorial (step 39) is the `result.md` of each issue plus one closing page, proposed at the IOC gate | A closing page before the work is done would be invented |
+| D4 | Working rules | The first use of a practice no longer stops the loop; its review is written in `result.md` and shown at the next stop | Owner's instruction of 2026-12-22 to stop only at gates and at the prototype |

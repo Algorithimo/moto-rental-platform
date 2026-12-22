@@ -52,7 +52,7 @@ Run from the repository root. Each command here was run and worked on the date s
 The project follows a reduced OpenUP roadmap: 40 steps in four phases (Conception, Elaboration, Construction, Transition), with a development process and a test process in parallel that exchange artifacts. `docs/scope.md` lists the artifacts, complete and reduced, and `docs/milestones.md` records each go or no-go (both written by #76).
 
 - Every artifact is derived from the previous approved one, never from memory, and ends with a traceability table. Counts stated in an artifact are checked by script (#83) before being shown.
-- The repository owner approves or rejects each artifact before the next one starts. There is no standing instruction to proceed without that approval.
+- On 2026-12-22 the owner told the assistant to proceed with the recommended option of each artifact without waiting for an approval of each one. Such artifacts are marked "accepted under the owner's standing instruction", every decision taken inside them is added to the list in `docs/milestones.md`, and the owner confirms or rejects them together at the gate of the phase. The other stops below still apply.
 - A phase ends in a gate decided by the owner: LCO (end of Conception), LCA (end of Elaboration), IOC (end of Construction). The quality gate of IOC is the whole suite green.
 - The code and the backlog existed before the method was adopted, so Conception is written from the diagnosis of #1 and the as-is processes, and Milestones 0 and 1 are built before LCA because the walking skeleton comes first.
 - An issue of code follows the short path of the method: `plan.md` is the execution plan, and the diff is reviewed against it before merging.
@@ -114,10 +114,9 @@ The repository owner authorizes, inside the loop and without asking: commit on t
 | Stop | What is shown to the owner |
 |---|---|
 | Start of a milestone | Its issues, the practice named in each, the alternatives and trade-offs. The owner chooses; the loop starts after the answer. |
-| First time a practice is used in the project | After finishing that issue: how the practice worked, with the issue folder as material. Later issues with the same practice do not stop. |
+| First time a practice is used in the project | No stop of its own since 2026-12-22: how the practice worked is written in `result.md` of that issue ("What was learned about the practice") and shown together at the next stop. |
 | End of a milestone | Review of what was delivered, issue by issue, the test results per requirement and the risk register re-rated. |
-| An artifact of the method is written | The artifact and what it was derived from. The owner approves or rejects; the next artifact starts after the answer. |
-| End of a phase of the method (LCO, LCA, IOC) | The artifacts of the phase, the decisions taken in them, and the question: go or no-go. |
+| End of a phase of the method (LCO, LCA, IOC) | The artifacts of the phase, the decisions taken under the standing instruction, the practices used for the first time, and the question: go or no-go. |
 | The prototype of the screens | The prototype running, before UI test cases or screen code are written from it. |
 | The problem shows that another practice fits better | The practice found and why. The choices made at the start of the milestone stay open to change. |
 | Creating or changing any Azure resource | What will be created and what it costs. |
@@ -159,4 +158,4 @@ The folder is the place to review the issue later. No secrets or personal data g
 
 ## Learning is a goal
 
-Learning the practices is a goal of this project. At the start of each milestone, assess for every issue whether another practice fits better than the one named, show the options and trade-offs to the repository owner, and wait for the choice. The note "Before starting" in each issue is answered at that moment, for the whole milestone. The first use of each practice ends with a stop to review it (see "Where the loop stops").
+Learning the practices is a goal of this project. At the start of each milestone, assess for every issue whether another practice fits better than the one named, show the options and trade-offs to the repository owner, and wait for the choice. The note "Before starting" in each issue is answered at that moment, for the whole milestone. The first use of each practice is reviewed in the `result.md` of its issue and shown at the next stop (see "Where the loop stops").

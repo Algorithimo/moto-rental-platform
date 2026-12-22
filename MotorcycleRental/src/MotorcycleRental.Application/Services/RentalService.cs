@@ -214,6 +214,12 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Cannot process return");
                 return ApiResponse<RentalResponse>.FailureResponse(ex.Message);
             }
+            catch (ConcurrencyConflictException ex)
+            {
+                // Another request returned this rental between our read and our save.
+                _logger.LogWarning(ex, "Rental returned by another request at the same moment");
+                return ApiResponse<RentalResponse>.FailureResponse("Rental is not active");
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing rental return");

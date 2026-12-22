@@ -110,4 +110,23 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
             simulation.Amount("finalAmount"),
             simulation.Amount("baseAmount") + simulation.Amount("penaltyAmount") + simulation.Amount("additionalAmount"));
     }
+
+    [Theory]
+    [InlineData("return", "{}")]
+    [InlineData("return", "{\"returnDate\":null}")]
+    [InlineData("simulate-return", "{}")]
+    [InlineData("simulate-return", "{\"returnDate\":null}")]
+    public async Task A_return_with_no_date_is_refused_and_the_rental_stays_active(string action, string body)
+    {
+        var rental = await RentForSevenDaysAsync();
+
+        var answer = await api.Client.PostAsync($"/api/rentals/{rental.Id}/{action}", System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(body));
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
+        Assert.Equal(["Return date is required"], answer.Errors);
+
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal(RentalStatus.Active, stored.Status);
+        Assert.Null(stored.FinalAmount);
+    }
 }

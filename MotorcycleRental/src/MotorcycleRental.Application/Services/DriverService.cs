@@ -8,6 +8,8 @@ using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 
+using MotorcycleRental.Application.Common;
+
 namespace MotorcycleRental.Application.Services
 {
     public class DriverService : IDriverService
@@ -16,13 +18,16 @@ namespace MotorcycleRental.Application.Services
         private readonly IStorageService _storageService;
         private readonly IValidator<CreateDriverRequest> _createValidator;
         private readonly ILogger<DriverService> _logger;
+        private readonly TimeProvider _clock;
 
         public DriverService(
             IUnitOfWork unitOfWork,
             IStorageService storageService,
             IValidator<CreateDriverRequest> createValidator,
-            ILogger<DriverService> logger)
+            ILogger<DriverService> logger,
+            TimeProvider clock)
         {
+            _clock = clock;
             _unitOfWork = unitOfWork;
             _storageService = storageService;
             _createValidator = createValidator;
@@ -61,7 +66,8 @@ namespace MotorcycleRental.Application.Services
                     request.CNPJ,
                     request.BirthDate,
                     request.CNHNumber,
-                    request.CNHType
+                    request.CNHType,
+                    today: _clock.Today()
                 );
 
                 await _unitOfWork.Drivers.AddAsync(driver);

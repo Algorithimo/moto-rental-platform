@@ -17,10 +17,10 @@ namespace MotorcycleRental.Domain.Entities
 
         protected Motorcycle() { } // EF Core
 
-        public Motorcycle(string identifier, int year, string model, string plate)
+        public Motorcycle(string identifier, int year, string model, string plate, DateTime today)
         {
             SetIdentifier(identifier);
-            SetYear(year);
+            SetYear(year, today);
             SetModel(model);
             Plate = new Plate(plate);
         }
@@ -59,9 +59,9 @@ namespace MotorcycleRental.Domain.Entities
             Identifier = identifier.Trim();
         }
 
-        private void SetYear(int year)
+        private void SetYear(int year, DateTime today)
         {
-            var currentYear = DateTime.UtcNow.Year;
+            var currentYear = today.Year;
             if (year < 1900 || year > currentYear + 1)
                 throw new BusinessRuleException("MOTORCYCLE_INVALID",
                     $"Year must be between 1900 and {currentYear + 1}");

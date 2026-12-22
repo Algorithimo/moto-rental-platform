@@ -1,0 +1,45 @@
+The tests of the value objects describe existing behaviour and passed on their first run. One rule was changed at a
+time, the suite was run, and the file was restored. Each line below is a test that failed.
+
+== Plate.cs: the Mercosul format is no longer accepted
+  Case_and_surrounding_spaces_are_normalized(value: "  ABC1D23  ") [FAIL]
+  Case_and_surrounding_spaces_are_normalized(value: "abc1d23") [FAIL]
+  The_old_format_and_the_Mercosul_format_are_accepted(value: "ABC1D23") [FAIL]
+  Two_plates_with_the_same_value_are_equal [FAIL]
+Com falha! – Com falha:     4, Aprovado:    48, Ignorado:     0, Total:    52, Duração: 79 ms
+
+== Plate.cs: the plate is no longer upper-cased
+  Case_and_surrounding_spaces_are_normalized(value: "abc1d23") [FAIL]
+  Two_plates_with_the_same_value_are_equal [FAIL]
+Com falha! – Com falha:     2, Aprovado:    50, Ignorado:     0, Total:    52, Duração: 67 ms
+
+== Plate.cs: the plate is no longer trimmed
+  Case_and_surrounding_spaces_are_normalized(value: "  ABC1D23  ") [FAIL]
+Com falha! – Com falha:     1, Aprovado:    51, Ignorado:     0, Total:    52, Duração: 74 ms
+
+== CNPJ.cs: a company number has 13 digits
+  Empty_wrong_length_and_one_repeated_digit_are_refused(value: "1234567800019") [FAIL]
+  Fourteen_digits_are_accepted_and_punctuation_is_removed(value: "12.345.678/0001-95") [FAIL]
+  Fourteen_digits_are_accepted_and_punctuation_is_removed(value: "12345678000195") [FAIL]
+  It_is_shown_with_its_punctuation [FAIL]
+Com falha! – Com falha:     4, Aprovado:    48, Ignorado:     0, Total:    52, Duração: 79 ms
+
+== CNPJ.cs: a repeated digit is accepted
+  Empty_wrong_length_and_one_repeated_digit_are_refused(value: "11111111111111") [FAIL]
+Com falha! – Com falha:     1, Aprovado:    51, Ignorado:     0, Total:    52, Duração: 70 ms
+
+== CNPJ.cs: punctuation is kept
+  Fourteen_digits_are_accepted_and_punctuation_is_removed(value: "12.345.678/0001-95") [FAIL]
+Com falha! – Com falha:     1, Aprovado:    51, Ignorado:     0, Total:    52, Duração: 68 ms
+
+== CNH.cs: a licence has 10 digits
+  Eleven_digits_are_accepted_and_other_characters_are_removed(value: " 12345678901 ") [FAIL]
+  Eleven_digits_are_accepted_and_other_characters_are_removed(value: "123.456.789-01") [FAIL]
+  Eleven_digits_are_accepted_and_other_characters_are_removed(value: "12345678901") [FAIL]
+  Empty_and_wrong_length_are_refused(value: "1234567890") [FAIL]
+Com falha! – Com falha:     4, Aprovado:    48, Ignorado:     0, Total:    52, Duração: 70 ms
+
+== CNH.cs: other characters are kept
+  Eleven_digits_are_accepted_and_other_characters_are_removed(value: " 12345678901 ") [FAIL]
+  Eleven_digits_are_accepted_and_other_characters_are_removed(value: "123.456.789-01") [FAIL]
+Com falha! – Com falha:     2, Aprovado:    50, Ignorado:     0, Total:    52, Duração: 68 ms

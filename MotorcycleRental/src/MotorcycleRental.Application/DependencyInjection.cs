@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using MotorcycleRental.Application.Interfaces;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
@@ -10,6 +11,9 @@ namespace MotorcycleRental.Application
     {
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
+            // The clock: the system one, unless the host registered another before
+            services.TryAddSingleton(TimeProvider.System);
+
             // Registrar Services
             services.AddScoped<IMotorcycleService, MotorcycleService>();
             services.AddScoped<IDriverService, DriverService>();

@@ -133,3 +133,6 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D57 | #22 | One Dockerfile with two final stages (`worker` and the default, the API) instead of two files | The two images share the build stage and its cache; the commands of the API did not change |
 | D58 | #22 | The worker refuses to start when `Messaging:Provider` is `None`, instead of idling | A worker with nothing to read is a mistake of configuration and should be seen at the start |
 | D59 | #22 | The schema is still created by the API at its start in Compose; the worker waits for the API to start | Migrations move to the pipeline in #18; a second process applying them would race the first |
+| D60 | #12 | Chosen by the owner on 2026-12-22, not under the standing instruction: the services and the region of ADR 0002 | Recorded here so the list is complete |
+| D61 | #13 | Chosen by the owner on 2026-12-22: a budget of 10 dollars a month on the resource group, alerts at 50%, 80% and 100% | – |
+| D62 | #13 | The scripts are Bash with the Azure CLI, and the budget is written through the REST interface | The CLI command for budgets cannot set who is alerted; infrastructure as code is Milestone 3 |

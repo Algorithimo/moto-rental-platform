@@ -1,7 +1,7 @@
 ﻿using MotorcycleRental.Domain.Interfaces;
-using MotorcycleRental.Infrastructure.Repositories;
+using MotorcycleRental.Infrastructure.Data;
 
-namespace MotorcycleRental.Infrastructure.Data
+namespace MotorcycleRental.Infrastructure.Repositories
 {
     public class UnitOfWork : IUnitOfWork
     {

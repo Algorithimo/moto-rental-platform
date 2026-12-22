@@ -1,0 +1,64 @@
+Run on 2026-12-22 against the subscription of the owner. The subscription identifier was removed from this record.
+
+$ bash -n infra/github-identity.sh
+syntax ok
+
+$ GITHUB_REPOSITORY=<owner/name> bash infra/github-identity.sh     (first run)
+ok: managed identity id-moto-rental-deploy in rg-moto-rental
+ok: federated credential for Algorithimo/moto-rental-platform, branch main
+ok: Contributor on rg-moto-rental only
+ok: repository variables set (identifiers, no secret) [exit 0]
+(second run)
+ok: managed identity id-moto-rental-deploy in rg-moto-rental
+ok: federated credential for Algorithimo/moto-rental-platform, branch main
+ok: Contributor on rg-moto-rental only
+ok: repository variables set (identifiers, no secret) [exit 0]
+
+Every role assignment of the identity, at any scope:
+[
+  {
+    "role": "Contributor",
+    "scope": "/subscriptions/<subscription>/resourceGroups/rg-moto-rental"
+  }
+]
+$ gh variable list      (names only)
+AZURE_CLIENT_ID
+AZURE_RESOURCE_GROUP
+AZURE_SUBSCRIPTION_ID
+AZURE_TENANT_ID
+$ gh secret list
+(no secret)
+
+First run of the workflow on main (push, after the merge of the first pull request): FAILED
+  subject claim - repo:Algorithimo@86740920/moto-rental-platform@1503562934:ref:refs/heads/main
+  AADSTS700213: No matching federated identity record found for presented assertion subject
+The credential had been written as:
+[
+  {
+    "audiences": [
+      "api://AzureADTokenExchange"
+    ],
+    "issuer": "https://token.actions.githubusercontent.com",
+    "name": "github-main",
+    "subject": "repo:Algorithimo/moto-rental-platform:ref:refs/heads/main"
+  }
+]
+The script was changed to read the identifiers of the repository and run again:
+ok: managed identity id-moto-rental-deploy in rg-moto-rental
+ok: federated credential for Algorithimo/moto-rental-platform, branch main
+ok: Contributor on rg-moto-rental only
+ok: repository variables set (identifiers, no secret) [exit 0]
+[
+  {
+    "audiences": [
+      "api://AzureADTokenExchange"
+    ],
+    "issuer": "https://token.actions.githubusercontent.com",
+    "name": "github-main",
+    "subject": "repo:Algorithimo@86740920/moto-rental-platform@1503562934:ref:refs/heads/main"
+  }
+]
+Second run of the workflow on main (workflow_dispatch, run 51196561901): success
+ subject claim - repo:Algorithimo@86740920/moto-rental-platform@1503562934:ref:refs/heads/main
+resource groups visible to the identity: rg-moto-rental
+id-moto-rental-deploy

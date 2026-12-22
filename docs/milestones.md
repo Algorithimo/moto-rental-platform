@@ -136,3 +136,5 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D60 | #12 | Chosen by the owner on 2026-12-22, not under the standing instruction: the services and the region of ADR 0002 | Recorded here so the list is complete |
 | D61 | #13 | Chosen by the owner on 2026-12-22: a budget of 10 dollars a month on the resource group, alerts at 50%, 80% and 100% | – |
 | D62 | #13 | The scripts are Bash with the Azure CLI, and the budget is written through the REST interface | The CLI command for budgets cannot set who is alerted; infrastructure as code is Milestone 3 |
+| D63 | #14 | Chosen by the owner on 2026-12-22: a managed identity inside the resource group (not an app registration), trusted for the main branch only, with Contributor on the resource group | The teardown removes it; a pull request cannot act on the cloud |
+| D64 | #19, #20 | Chosen by the owner on 2026-12-22: the code and the tests of #19 and #20 are done before #18, by two agents; "verified at the public URL" stays open until the deploy exists | The path of the cloud is sequential and these two only need it for that last check |

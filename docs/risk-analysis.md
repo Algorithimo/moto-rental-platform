@@ -1,6 +1,6 @@
 # Risk analysis
 
-Version 1.2, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.3, 2026-12-22 (1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the [test plan](test-plan.md).
 
@@ -19,11 +19,11 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 
 | Level | Risks |
 |---|---|
-| High | 17 |
-| Medium | 9 |
+| High | 16 |
+| Medium | 11 |
 | Low | 1 |
 
-By category: Security 5, Product 12, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
+By category: Security 5, Product 13, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
 
 ## 3. Register
 
@@ -36,8 +36,6 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-03 | Licence photos are lost when the container restarts, and a file is accepted by its name alone | Security | 3 | 3 | 9 High | FR-13, NFR-09 | #24 | 9 |
 | RK-04 | The API does not stay up in the cloud: it needs the broker at start, and its documentation page and schema depend on the Development environment | Delivery | 3 | 3 | 9 High | NFR-07 | #11, done on 2026-12-22: the image exists and a smoke test in the pipeline registers a motorcycle through it; it showed that `/health` answers 200 with no database and no broker, so a health check alone does not see this risk. Open until #15 | – |
 | RK-05 | A registered motorcycle never produces its notification, because the event is published after the commit and can be lost | Product | 2 | 3 | 6 High | FR-06 | #56 | 1 |
-| RK-06 | One motorcycle is rented twice, or one driver holds two rentals, when requests arrive at the same moment | Product | 2 | 3 | 6 High | FR-21 | #64, done on 2026-12-22: reproduced (12 rentals from 12 requests) and closed by two partial unique indexes; kept by `ConcurrencyTests`. To re-rate at the review of the milestone | 10 |
-| RK-07 | One rental is returned twice at the same moment | Product | 2 | 3 | 6 High | FR-26 | #64, done on 2026-12-22: reproduced (12 returns accepted) and closed by the version of the row; kept by `ConcurrencyTests`. To re-rate at the review of the milestone | 10 |
 | RK-08 | A return dated before the start is accepted and the amount is calculated on negative days | Product | 2 | 3 | 6 High | FR-25 | #5 | 3 |
 | RK-09 | A rental starts on a date chosen by the client, not on the day after it is created | Product | 3 | 2 | 6 High | FR-18 | #5 | 2 |
 | RK-10 | A driver rents without having sent the licence photo | Product | 3 | 2 | 6 High | FR-20 | #57 | 4 |
@@ -47,18 +45,20 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-14 | A payment confirmation is forged, or the same one is processed twice | Security | 2 | 3 | 6 High | FR-28 | #67, #68 | – |
 | RK-15 | Public text claims what the code does not do | Reputation | 3 | 2 | 6 High | NFR-12 | #3, #50 | – |
 | RK-16 | The plan is larger than one person finishes, and the public link never arrives | Project | 3 | 2 | 6 High | NFR-01 | The order of work puts the first public URL before everything else (#16); Milestone 3 is optional | – |
-| RK-27 | An endpoint answers slower than the target of 100 ms, and the first request after a scale to zero is slower still | Delivery | 3 | 2 | 6 High | NFR-16 | Measurement against the target in the pipeline (issue proposed to the owner); the cold start measured and reported apart | – |
+| RK-27 | An endpoint answers slower than the target of 100 ms, and the first request after a scale to zero is slower still | Delivery | 3 | 2 | 6 High | NFR-16 | Measurement against the target in the pipeline (#138); the cold start measured and reported apart | – |
 | RK-28 | Input that no validator covers is accepted with a meaning nobody chose: a sign-up without a licence category is stored as category A, a return with no date is answered as a date before the start, and the parts of a late-return quote do not add up to its total | Product | 3 | 2 | 6 High | FR-10, FR-23, FR-24 | Not foreseen; found by the client agent on 2026-12-22 (#59). #129, #130 and #131 (done on 2026-12-22: reproduced and fixed), each starting with the test that reproduces it. A return dated in the future is accepted by decision (D47). The session is repeated before a milestone closes | – |
 | RK-17 | The same notification is stored twice when the broker delivers an event twice | Product | 2 | 2 | 4 Medium | FR-08 | #56 | – |
 | RK-18 | A request sent twice by a client that got no answer has its effect twice | Product | 2 | 2 | 4 Medium | FR-22 | #73 | – |
 | RK-19 | With scale to zero, the consumer does not wake on a message or a live connection is dropped | Delivery | 2 | 2 | 4 Medium | FR-29, NFR-08 | #22, #23, #66 | – |
 | RK-20 | A free allowance of the cloud ends and the public link stops answering | Delivery | 2 | 2 | 4 Medium | NFR-01, NFR-15 | #12 records the limits; #13 the alert | – |
 | RK-21 | A dependency has a known vulnerability | Security | 2 | 2 | 4 Medium | NFR-06 | #10 | – |
-| RK-22 | A conclusion reached by reading the code is wrong when the code runs | Process | 2 | 2 | 4 Medium | NFR-05 | #11 and #15 observe the start; #64 reproduces the races before fixing. Happened once, in #5 (2026-12-22): unit tests were green and the answer of the API had changed (a date with a time zone); caught by the characterization run before the merge. Happened again in #7 (2026-12-22): the solution built and the API ran, and a second host of the same code could not load a library whose version only the API declared; caught by the first run of the integration suite | – |
+| RK-22 | A conclusion reached by reading the code is wrong when the code runs | Process | 2 | 2 | 4 Medium | NFR-05 | #11 and #15 observe the start; #64 reproduces the races before fixing. Happened once, in #5 (2026-12-22): unit tests were green and the answer of the API had changed (a date with a time zone); caught by the characterization run before the merge. Happened again in #7 (2026-12-22): the solution built and the API ran, and a second host of the same code could not load a library whose version only the API declared; caught by the first run of the integration suite. And in #59 (2026-12-22): the sandbox was checked with `curl` and the agent itself refused the certificate chain; caught by the first real session | – |
 | RK-23 | A check of the artifacts passes on the first pages and gives a wrong answer on a later one | Process | 2 | 2 | 4 Medium | NFR-12 | Tests of the checker; each check is seen failing once (found in #79) | – |
+| RK-06 | One motorcycle is rented twice, or one driver holds two rentals, when requests arrive at the same moment | Product | 1 | 3 | 3 Medium | FR-21 | #64, done on 2026-12-22: reproduced (12 rentals from 12 requests) and closed by two partial unique indexes; kept by `ConcurrencyTests`. Re-rated at the review of Milestone 0 (2026-12-22): probability 2 to 1, because the protection is in the database and a test keeps it | 10 |
+| RK-07 | One rental is returned twice at the same moment | Product | 1 | 3 | 3 Medium | FR-26 | #64, done on 2026-12-22: reproduced (12 returns accepted) and closed by the version of the row; kept by `ConcurrencyTests`. Re-rated at the review of Milestone 0 (2026-12-22): probability 2 to 1, because the protection is in the database and a test keeps it | 10 |
 | RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
 | RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21 | 8 |
-| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64, done on 2026-12-22: the violation of the unique index is answered as a refusal | 10 |
+| RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64, done on 2026-12-22: the violation of the unique index is answered as a refusal. Closed at the review of Milestone 0 (2026-12-22): delivered and kept by a test | 10 |
 
 ## 4. The four highest, in plain words
 
@@ -92,6 +92,7 @@ Every divergence is a risk here, or is explained.
 - A defect found is compared with this register in the same pull request: either a risk foreseen happened (its row gains the reference), or nobody foresaw it and a row is added. The share of defects that nobody foresaw is the honest measure of this analysis; no such figure exists yet.
 - First entry of that kind: the defect of the artifact checker found in #79 was not foreseen. It is RK-23, added here.
 - 2026-12-22, #5: a date of a new rental was returned with a time zone offset. Foreseen as RK-22; the row carries the reference.
+- 2026-12-22, review of Milestone 0, approved by the owner: RK-06 and RK-07 go from high to medium (the mitigation of #64 was delivered and is kept by `ConcurrencyTests`); RK-26 is closed; RK-28 stays high, because the cases sent to #132 are open; RK-22 stays medium, because it happened a third time (#59). Defects of the milestone that nobody foresaw: the three cases of RK-28 and the one of RK-23.
 
 ## 7. Traceability
 
@@ -99,7 +100,7 @@ Counts by identifier: RK 28
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 27 of 27 point to a requirement |
-| Risks | Mitigation | 27 of 27 have one; 26 name an issue, and RK-27 waits for the issue proposed to the owner |
+| Risks | Requirements | 28 of 28 point to a requirement |
+| Risks | Mitigation | 28 of 28 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 18 high, 9 medium, 1 low |
+| Levels | Register | 16 high, 11 medium, 1 low |

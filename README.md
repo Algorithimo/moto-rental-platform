@@ -1,5 +1,7 @@
 # Motorcycle Rental API
 
+[![CI](https://github.com/Algorithimo/moto-rental-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Algorithimo/moto-rental-platform/actions/workflows/ci.yml)
+
 > Plano, método e decisões do projeto: [roadmap](docs/roadmap.md), [escopo do método](docs/scope.md), [registros de decisão de arquitetura](docs/adr/README.md). O que o código faz hoje, passo a passo e com arquivo e linha, está em [docs/diagnosis.md](docs/diagnosis.md).
 
 API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e RabbitMQ. Nasceu como solução de um desafio de back-end ([enunciado de origem](MotorcycleRental/docs/README.md)) e está sendo evoluída para um produto publicado.
@@ -7,7 +9,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ## Estado atual
 
 - Roda em uma máquina, com as dependências no Docker Compose. Não está publicada.
-- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando por um RabbitMQ em contêiner (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Não tem autenticação, pipeline nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando por um RabbitMQ em contêiner (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias

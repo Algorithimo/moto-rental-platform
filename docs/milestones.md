@@ -86,3 +86,5 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D34 | #58 | Architecture principles in ADR 0005, enforced with ArchUnitNET and reflection, inside the unit test project | It checks cycles between namespaces, which the issue asks for; the issue wants one command with the unit tests |
 | D35 | #58 | `UnitOfWork` moved from `Infrastructure.Data` to `Infrastructure.Repositories` | The smallest change that removes the cycle the first run found |
 | D36 | #58 | New decision records are numbered from 0005; 0002 to 0004 stay with the issues whose titles name them | Renaming three issues would be a change of scope |
+| D37 | #9 | One workflow with one job; the tests start their own containers on the runner; coverage by coverlet and ReportGenerator, shown in the job summary and kept as an artifact, with no threshold | The issue puts thresholds out of scope; a second definition of the containers would drift from the tests |
+| D38 | #9 | The proof that a failing test fails the check was a second pull request, closed without merging and with its branch deleted | The criterion can only be shown on GitHub; nothing of it reaches `main` |

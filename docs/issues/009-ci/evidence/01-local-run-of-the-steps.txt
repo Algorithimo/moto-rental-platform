@@ -1,0 +1,47 @@
+The commands of the workflow, run locally in the same order before the first push (lines with local paths removed).
+A first run failed one architecture test: with coverage on, the instrumented domain assembly references "netstandard".
+The test now accepts the facades of the base library. This is the run after that change.
+
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln
+  Todos os projetos estão atualizados para restauração.
+[exit 0]
+
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-restore --configuration Release
+    0 Aviso(s)
+    0 Erro(s)
+[exit 0]
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --no-build --configuration Release --collect "XPlat Code Coverage" --results-directory TestResults/unit --logger "trx;LogFileName=unit.trx"
+Aprovado!  – Com falha:     0, Aprovado:    99, Ignorado:     0, Total:    99, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+[exit 0]
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --no-build --configuration Release --collect "XPlat Code Coverage" --results-directory TestResults/integration --logger "trx;LogFileName=integration.trx"
+Aprovado!  – Com falha:     0, Aprovado:    18, Ignorado:     0, Total:    18, Duração: 7 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+[exit 0]
+
+$ dotnet tool restore
+A ferramenta 'dotnet-reportgenerator-globaltool' (versão '5.6.3') foi restaurada. Comandos disponíveis: reportgenerator
+[exit 0]
+
+$ dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-targetdir:coverage" "-reporttypes:MarkdownSummaryGithub;Cobertura;Html" "-assemblyfilters:+MotorcycleRental.*;-MotorcycleRental.*Tests" "-classfilters:-MotorcycleRental.Infrastructure.Data.Migrations.*"
+2026-12-22T04:17:42: Writing report file 'coverage\Cobertura.xml'
+2026-12-22T04:17:42: Writing report file 'coverage\index.html'
+2026-12-22T04:17:42: Writing report file 'coverage\SummaryGithub.md'
+2026-12-22T04:17:42: Report generation took 0,5 seconds
+[exit 0]
+
+From coverage/SummaryGithub.md:
+|:---|:---|
+| Parser: | MultiReport (4x Cobertura) |
+| Assemblies: | 4 |
+| Classes: | 67 |
+| Files: | 65 |
+| **Line coverage:** | 63.4% (1207 of 1902) |
+| Covered lines: | 1207 |
+| Uncovered lines: | 695 |
+| Coverable lines: | 1902 |
+| Total lines: | 4122 |
+| **Branch coverage:** | 30.2% (130 of 430) |
+| Covered branches: | 130 |
+| Total branches: | 430 |
+| **Method coverage:** | [Feature is only available for sponsors](https://reportgenerator.io/pro) |

@@ -88,4 +88,12 @@ public class CreateDriverRequestValidatorTests
     {
         Assert.Equal(["Invalid CNH type"], Errors(Valid() with { CNHType = (CNHType)99 }));
     }
+
+    [Fact]
+    public void The_licence_category_is_required()
+    {
+        var result = Validate(BornOn(1990, 5, 15) with { CNHType = null });
+
+        Assert.Equal(["CNH type is required: A, B or AB"], result.Errors.Select(e => e.ErrorMessage));
+    }
 }

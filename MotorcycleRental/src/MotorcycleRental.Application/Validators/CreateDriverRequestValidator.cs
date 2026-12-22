@@ -34,7 +34,9 @@ namespace MotorcycleRental.Application.Validators
                 .NotEmpty().WithMessage("CNH number is required")
                 .Must(BeValidCNHFormat).WithMessage("CNH must have 11 digits");
 
+            // A request without the category must not become category A, the first value of the enumeration.
             RuleFor(x => x.CNHType)
+                .NotNull().WithMessage("CNH type is required: A, B or AB")
                 .IsInEnum().WithMessage("Invalid CNH type");
         }
 

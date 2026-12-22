@@ -16,6 +16,7 @@ Decision: **pending**.
 |---|---|---|
 | [Scope of the method](scope.md) | 1.0 | Accepted under instruction on 2026-12-22 |
 | [Business process model](process.md) | 1.0 | Accepted under instruction on 2026-12-22: 4 actors, 4 processes, 22 business rules, 10 divergences |
+| [Business use cases](business-use-cases.md) | 1.0 | Accepted under instruction on 2026-12-22: 15 use cases (5 exist, 5 partial, 5 planned), 40 steps, 26 exceptions |
 
 ## LCA: end of Elaboration
 
@@ -36,3 +37,6 @@ To be confirmed by the owner at the next gate.
 | D3 | Scope | The memorial (step 39) is the `result.md` of each issue plus one closing page, proposed at the IOC gate | A closing page before the work is done would be invented |
 | D4 | Working rules | The first use of a practice no longer stops the loop; its review is written in `result.md` and shown at the next stop | Owner's instruction of 2026-12-22 to stop only at gates and at the prototype |
 | D5 | Process model | Rules that the code does not apply are listed as rules and marked "Not applied" (BR-16, BR-18, BR-22) | The goal needs them and an issue delivers each one |
+| D6 | Business use cases | Use cases the code does not have yet are included and marked "Planned" (UC-05, UC-08, UC-12, UC-13, UC-14) | The goal needs them; they trace to a step of the goal |
+| D7 | Business use cases | Storing a notification is its own use case with the consumer as actor (UC-15) | Nobody asks for it; it is a consequence of UC-01 |
+| D8 | Business use cases | Cancelling a rental is not a use case | No rule or step of the goal asks for it |

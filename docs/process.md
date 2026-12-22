@@ -108,6 +108,8 @@ Found while listing the rules; none is fixed here.
 
 ## Traceability
 
+Counts by identifier: BR 22
+
 | From | To | Result |
 |---|---|---|
 | Actors | Processes | 4 actors, each in at least one process |

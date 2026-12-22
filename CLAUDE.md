@@ -28,6 +28,8 @@ Run from the repository root. Each command here was run and worked on the date s
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
 | Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 97 references, process model 28, 0 broken |
+| Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-22: BR 22, UC 15, 0 problems |
+| Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 8 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns
@@ -51,7 +53,7 @@ Run from the repository root. Each command here was run and worked on the date s
 
 The project follows a reduced OpenUP roadmap: 40 steps in four phases (Conception, Elaboration, Construction, Transition), with a development process and a test process in parallel that exchange artifacts. `docs/scope.md` lists the artifacts, complete and reduced, and `docs/milestones.md` records each go or no-go (both written by #76).
 
-- Every artifact is derived from the previous approved one, never from memory, and ends with a traceability table. Counts stated in an artifact are checked by script (#83) before being shown.
+- Every artifact is derived from the previous approved one, never from memory, and ends with a traceability table. Counts stated in an artifact are checked by script before being shown: the page states them in a line "Counts by identifier: BR 22", and `node docs/tools/check-artifacts.mjs` compares.
 - On 2026-12-22 the owner told the assistant to proceed with the recommended option of each artifact without waiting for an approval of each one. Such artifacts are marked "accepted under the owner's standing instruction", every decision taken inside them is added to the list in `docs/milestones.md`, and the owner confirms or rejects them together at the gate of the phase. The other stops below still apply.
 - A phase ends in a gate decided by the owner: LCO (end of Conception), LCA (end of Elaboration), IOC (end of Construction). The quality gate of IOC is the whole suite green.
 - The code and the backlog existed before the method was adopted, so Conception is written from the diagnosis of #1 and the as-is processes, and Milestones 0 and 1 are built before LCA because the walking skeleton comes first.

@@ -1,0 +1,9 @@
+dotnet ef migrations has-pending-model-changes:
+The Entity Framework tools version '9.0.8' is older than that of the runtime '10.0.16'. Update the tools for the latest features and bug fixes. See https://aka.ms/AAc1fbw for more information.
+No changes have been made to the model since the last migration.
+
+dotnet ef database update on an empty database:
+The Entity Framework tools version '9.0.8' is older than that of the runtime '10.0.16'. Update the tools for the latest features and bug fixes. See https://aka.ms/AAc1fbw for more information.
+[ERR] An error occurred using the connection to database 'motorcycle_rental_dev' on server 'tcp://localhost:5432'.
+[INF] Applying migration '20250812210856_InitialCreate'.
+Done.

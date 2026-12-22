@@ -1,0 +1,33 @@
+Characterization of the API before (net9.0, packages 9.x) and after (net10.0, packages 10.x), 2026-12-22.
+Both runs: SDK 10.0.405, PostgreSQL 16 and RabbitMQ 3 from the Compose file, empty database, the same 35 steps.
+
+Build (--no-incremental), before and after: 0 errors, 13 warnings, four projects.
+Target framework in the runtime configuration of the API after the change: net10.0.
+
+diff before-X after-X:
+
+== responses.json
+diff exit code: 0
+
+== database.txt
+diff exit code: 0
+
+== schema.sql
+diff exit code: 0
+
+== schema-migrations.sql
+diff exit code: 0
+
+== no-broker.txt
+diff exit code: 0
+
+== migrations.txt
+1a2
+> The Entity Framework tools version '9.0.8' is older than that of the runtime '10.0.16'. Update the tools for the latest features and bug fixes. See https://aka.ms/AAc1fbw for more information.
+4a6
+> The Entity Framework tools version '9.0.8' is older than that of the runtime '10.0.16'. Update the tools for the latest features and bug fixes. See https://aka.ms/AAc1fbw for more information.
+diff exit code: 1
+
+The only difference is the notice of the dotnet-ef tool (version 9.0.8 installed on the machine, older than the runtime).
+
+What the scenario covers: 14 operations appear in the Swagger document in both runs; the 35 steps call the 14 routes of the controllers and /health, with the refusals of each (duplicate, invalid, not found, not allowed).

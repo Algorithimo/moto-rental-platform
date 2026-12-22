@@ -59,7 +59,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | NFR-01 | The whole happy path runs for anyone through a public link | The goal | #16, #17, #38 |
 | NFR-02 | Cost is bounded: a budget alert, scale to zero where the service offers it, and one command that removes everything | Constraint of the owner | #12, #13, #40 |
 | NFR-03 | No secret is in the repository, and the pipeline reaches the cloud by federated identity, with no stored key | Constraint of the owner | #14, #15 |
-| NFR-04 | The runtime is a supported long-term version | Diagnosis: the current one is out of support | #4 |
+| NFR-04 | The runtime is a supported long-term version | Diagnosis: the one found was out of support. Met since #4: .NET 10, supported until 2028-11-14 | #4 |
 | NFR-05 | Rules are covered by automated tests at each level of the pyramid, run on every pull request; the happy path is tested end to end and explored by a client agent | Constraint of the owner | #5, #6, #7, #8, #9, #38, #59 |
 | NFR-06 | Dependencies and code are scanned for known vulnerabilities and for secrets | Public repository | #10 |
 | NFR-07 | The same image runs locally and in the cloud; configuration comes from the environment; the schema changes only by migrations applied by the pipeline | Diagnosis: startup depends on the Development environment | #11, #15, #18 |

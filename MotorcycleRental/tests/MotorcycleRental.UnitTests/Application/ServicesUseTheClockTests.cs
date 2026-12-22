@@ -56,7 +56,7 @@ public class ServicesUseTheClockTests
         var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", today);
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);
-        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
 
         var response = await service.CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
 

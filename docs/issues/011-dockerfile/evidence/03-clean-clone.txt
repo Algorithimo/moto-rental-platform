@@ -1,0 +1,36 @@
+A clone of the branch into an empty folder, then the one command (2026-12-22, local).
+The project name is given only so that this run has its own volumes; "docker compose up -d --build --wait" alone does the same.
+
+$ git clone --branch issue/11-dockerfile <this repository> clean-clone && cd clean-clone/MotorcycleRental
+$ docker compose -p clean-clone up -d --build --wait
+Container motorcycle_rental_api  Waiting
+ Container motorcycle_rental_db  Waiting
+ Container motorcycle_rental_pgadmin  Waiting
+ Container motorcycle_rental_rabbitmq  Waiting
+ Container motorcycle_rental_db  Healthy
+ Container motorcycle_rental_api  Healthy
+ Container motorcycle_rental_pgadmin  Healthy
+ Container motorcycle_rental_rabbitmq  Healthy
+exit code: 0
+
+$ docker compose -p clean-clone ps
+api: running 
+postgres: running healthy
+pgadmin: running 
+rabbitmq: running healthy
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/health
+200
+
+$ docker compose -p clean-clone exec -T api id
+uid=1654(app) gid=1654(app) groups=1654(app)
+User of the image: 1654 | size: 101830690 bytes
+
+$ curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/swagger/index.html
+200
+
+$ curl -s -H "Content-Type: application/json" -d '{"identifier":"clone-1","year":2024,"model":"Clone","plate":"CLN1A23"}' http://localhost:8080/api/admin/motorcycles
+{"success":true,"data":{"id":"eed8b7e4-1ccd-4daf-8a9b-fcb77426353a","identifier":"clone-1","year":2024,"model":"Clone","plate":"CLN1A23","createdAt":"2026-12-22T08:46:30.7539043Z","updatedAt":"2026-12-22T08:46:30.7539047Z"},"message":"Motorcycle created successfully","errors":[]}
+
+$ docker compose -p clean-clone down --volumes
+Network clean-clone_motorcycle_rental_network  Removed

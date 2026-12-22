@@ -17,18 +17,24 @@ namespace MotorcycleRental.Application.Services
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateRentalRequest> _createValidator;
+        private readonly IValidator<SimulateReturnRequest> _simulateReturnValidator;
+        private readonly IValidator<ProcessReturnRequest> _returnValidator;
         private readonly ILogger<RentalService> _logger;
         private readonly TimeProvider _clock;
 
         public RentalService(
             IUnitOfWork unitOfWork,
             IValidator<CreateRentalRequest> createValidator,
+            IValidator<SimulateReturnRequest> simulateReturnValidator,
+            IValidator<ProcessReturnRequest> returnValidator,
             ILogger<RentalService> logger,
             TimeProvider clock)
         {
             _clock = clock;
             _unitOfWork = unitOfWork;
             _createValidator = createValidator;
+            _simulateReturnValidator = simulateReturnValidator;
+            _returnValidator = returnValidator;
             _logger = logger;
         }
 
@@ -135,6 +141,14 @@ namespace MotorcycleRental.Application.Services
         {
             try
             {
+                var validationResult = await _simulateReturnValidator.ValidateAsync(request);
+                if (!validationResult.IsValid)
+                {
+                    return ApiResponse<RentalReturnSimulationResponse>.FailureResponse(
+                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                    );
+                }
+
                 var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
 
                 if (rental == null)
@@ -148,7 +162,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Simular devolução
-                var result = rental.SimulateReturn(request.ReturnDate);
+                var result = rental.SimulateReturn(request.ReturnDate!.Value);
 
                 // Criar mensagem explicativa
                 string message;
@@ -189,6 +203,14 @@ namespace MotorcycleRental.Application.Services
         {
             try
             {
+                var validationResult = await _returnValidator.ValidateAsync(request);
+                if (!validationResult.IsValid)
+                {
+                    return ApiResponse<RentalResponse>.FailureResponse(
+                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                    );
+                }
+
                 var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
 
                 if (rental == null)
@@ -197,7 +219,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Processar devolução
-                rental.ProcessReturn(request.ReturnDate);
+                rental.ProcessReturn(request.ReturnDate!.Value);
 
                 await _unitOfWork.Rentals.UpdateAsync(rental);
                 await _unitOfWork.CommitAsync();
@@ -213,6 +235,12 @@ namespace MotorcycleRental.Application.Services
             {
                 _logger.LogWarning(ex, "Cannot process return");
                 return ApiResponse<RentalResponse>.FailureResponse(ex.Message);
+            }
+            catch (ConcurrencyConflictException ex)
+            {
+                // Another request returned this rental between our read and our save.
+                _logger.LogWarning(ex, "Rental returned by another request at the same moment");
+                return ApiResponse<RentalResponse>.FailureResponse("Rental is not active");
             }
             catch (Exception ex)
             {

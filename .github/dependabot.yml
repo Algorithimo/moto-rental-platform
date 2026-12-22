@@ -15,11 +15,15 @@ updates:
       nuget-minor-and-patch:
         update-types: [minor, patch]
 
+  # The SDK stays on the LTS line chosen in #4: a new major is a decision, not an update.
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -35,3 +39,16 @@ updates:
     schedule:
       interval: weekly
       day: monday
+
+  # The base images of the Dockerfile of the API. A new major of .NET is a decision, as for the SDK.
+  - package-ecosystem: docker
+    directories:
+      - /MotorcycleRental
+      - /MotorcycleRental/client-agent
+      - /MotorcycleRental/client-agent/proxy
+    schedule:
+      interval: weekly
+      day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

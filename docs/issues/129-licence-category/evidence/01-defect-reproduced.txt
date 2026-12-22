@@ -1,0 +1,12 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~DriverSignUpTests"   (2026-12-22, before the fix)
+
+A sign-up without the licence category was accepted (the finding of the client agent, reproduced):
+  A_sign_up_without_a_licence_category_is_refused_and_nothing_is_stored(sentAsNull: False)
+   Assert.Equal() Failure: Values differ
+   Expected: BadRequest
+   Actual:   OK
+
+With the category sent as null the request was refused, but in the shape of the framework (no list of messages of the application), so the test fails on reading the errors:
+  A_sign_up_without_a_licence_category_is_refused_and_nothing_is_stored(sentAsNull: True)
+
+Failed: 2, Passed: 7 (the three known categories among them), Total: 9

@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 1.2, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.3, 2026-12-22 (1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Purpose and reading
 
@@ -18,7 +18,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | # | The platform must | Use cases | Rules | State | Where, or delivered by |
 |---|---|---|---|---|---|
 | FR-01 | Register a motorcycle with identifier, year, model and plate, refusing an invalid year or plate | UC-01 | BR-02, BR-03 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:46` |
-| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Partial | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`. Same moment: #64 |
+| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Met | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`. Same moment: the unique index, answered as a refusal since #64 |
 | FR-03 | List the motorcycles, all or filtered by part of the plate | UC-02 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21` |
 | FR-04 | Change the plate of a motorcycle that has no active rental | UC-03 | BR-05 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:60` |
 | FR-05 | Remove a motorcycle that was never rented | UC-04 | BR-06 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:74` |
@@ -33,16 +33,16 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-14 | Replace the licence photo when the driver sends a new one | UC-07 | BR-11 | Partial | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:41`; the old file is not removed. #24 |
 | FR-15 | List the motorcycles that have no active rental | UC-08 | BR-14 | Planned | #19, #36 |
 | FR-16 | List the plans with their daily rates | UC-08 | BR-15 | Planned | #19, #36 |
-| FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:56` |
+| FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:62` |
 | FR-18 | Start every rental on the day after it is created | UC-09 | BR-16 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43` (#5) |
 | FR-19 | Record in the rental the daily rate of the plan, the expected end and the total | UC-09 | BR-15, BR-17 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48` |
 | FR-20 | Refuse a rental to a driver who has not sent the licence photo | UC-09 | BR-18 | Planned | #57 |
-| FR-21 | When requests arrive at the same moment, create at most one active rental per motorcycle and per driver | UC-09 | BR-13, BR-14 | Planned | #64 |
+| FR-21 | When requests arrive at the same moment, create at most one active rental per motorcycle and per driver | UC-09 | BR-13, BR-14 | Met | Two partial unique indexes, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104` (#64) |
 | FR-22 | Answer a repeated request that carries the same idempotency key with the response of the first one, with no second effect | UC-09, UC-11 | BR-13, BR-21 | Planned | #73 |
 | FR-23 | Simulate a return on a given date, showing days used, penalty or extra charge and final amount, without changing the rental | UC-10 | BR-19, BR-20 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:60` |
 | FR-24 | Return a motorcycle: calculate the final amount, close the rental and record the end date | UC-11 | BR-19, BR-20, BR-21 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:75`; the end date is recorded since #5 |
-| FR-25 | Refuse a simulation or a return dated before the start of the rental | UC-10, UC-11 | BR-19 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` (#5) |
-| FR-26 | When two returns of one rental arrive at the same moment, accept one | UC-11 | BR-21 | Planned | #64 |
+| FR-25 | Refuse a simulation or a return with no date, or dated before the start of the rental | UC-10, UC-11 | BR-19 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` (#5); the missing date by the validators of the two requests (#130) |
+| FR-26 | When two returns of one rental arrive at the same moment, accept one | UC-11 | BR-21 | Met | The version of the rental row refuses the second writer (#64) |
 | FR-27 | Show a rental, and the rentals of a driver | UC-11 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:21` |
 | FR-28 | Receive the confirmation of a payment from the payment provider, accept it only with a valid signature and record it once | UC-12 | – | Planned | #66, #67, #68 |
 | FR-29 | Show on screen, without refreshing, a confirmed payment, a motorcycle that stopped being available and a new notification | UC-12, UC-08, UC-05 | – | Planned | #66, #69, #70 |
@@ -105,6 +105,6 @@ Counts by identifier: FR 34, NFR 16, DR 5
 |---|---|---|
 | Business use cases | Functional requirements | 15 of 15 use cases have at least one requirement |
 | Functional requirements | Use cases | 34 of 34 trace to a use case |
-| Functional requirements | State | 14 met, 5 partial, 15 planned |
+| Functional requirements | State | 17 met, 4 partial, 13 planned |
 | Business rules | Requirements | 22 of 22 rules are cited by a functional or a data requirement |
 | Issues of the backlog | Requirements | 60 of 76 issues trace to a requirement; 16 are listed above with the reason |

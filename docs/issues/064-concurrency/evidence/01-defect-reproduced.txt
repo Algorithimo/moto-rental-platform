@@ -1,0 +1,16 @@
+Concurrency tests written first, before any fix, and run against the code of main (2026-12-22).
+12 requests fired together, API in memory, PostgreSQL in a container.
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~ConcurrencyTests"   (failures and their first lines)
+  Com falha Many_drivers_asking_for_one_motorcycle_at_the_same_moment_get_exactly_one_rental
+   12 active rentals for one motorcycle. Answers: 12x 200 
+  Com falha One_rental_returned_many_times_at_the_same_moment_is_completed_exactly_once
+   12 returns accepted, with final amounts 210,00, 260,00, 310,00, 360,00, 410,00, 460,00, 510,00, 560,00, 610,00, 660,00, 710,00, 760,00. Answers: 12x 200 
+  Com falha One_company_or_licence_number_signed_up_many_times_at_the_same_moment_is_stored_once(sameCompany: True, refusal: "CNPJ already exists")
+   Answers: 7x 400 An error occurred while creating the driver | 4x 400 CNPJ already exists | 1x 200 
+  Com falha One_company_or_licence_number_signed_up_many_times_at_the_same_moment_is_stored_once(sameCompany: False, refusal: "CNH already exists")
+   Answers: 8x 400 An error occurred while creating the driver | 3x 400 CNH already exists | 1x 200 
+  Com falha One_driver_asking_for_many_motorcycles_at_the_same_moment_gets_exactly_one_rental
+   12 active rentals for one driver. Answers: 12x 200 
+Com falha! – Com falha:     5, Aprovado:     1, Ignorado:     0, Total:     6, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+The numbers vary a little between runs (three runs: 10 to 12 rentals for one driver); the motorcycle and the return cases gave 12 of 12 every time.

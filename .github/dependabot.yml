@@ -15,11 +15,15 @@ updates:
       nuget-minor-and-patch:
         update-types: [minor, patch]
 
+  # The SDK stays on the LTS line chosen in #4: a new major is a decision, not an update.
   - package-ecosystem: dotnet-sdk
     directory: /
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

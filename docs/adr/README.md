@@ -6,5 +6,6 @@ One file per decision, in MADR format (context, options considered with the good
 |---|---|---|---|
 | [0001](0001-plan-scope.md) | Evolve the challenge API into a published full-stack product, along one happy path | Accepted | 2026-12-22 |
 | [0005](0005-architecture-principles.md) | Four modules with dependencies pointing inward, enforced by tests | Accepted | 2026-12-22 |
+| [0006](0006-concurrency.md) | Rules that must hold under concurrent requests are kept by the database | Accepted | 2026-12-22 |
 
 Numbers 0002, 0003 and 0004 are taken by the titles of issues #12 (cloud services and cost), #26 (identity provider) and #44 (infrastructure as code).

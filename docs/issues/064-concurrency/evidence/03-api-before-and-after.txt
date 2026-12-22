@@ -1,0 +1,16 @@
+Characterization of the API (golden master of #4), run after the change and compared with the run of #6.
+Command: OUT_DIR=docs/issues/064-concurrency/evidence bash docs/issues/004-dotnet10/run.sh net10.0 after
+
+$ diff docs/issues/006-clock-and-validators/evidence/after-responses.json docs/issues/064-concurrency/evidence/after-responses.json
+(identical)
+
+$ diff docs/issues/006-clock-and-validators/evidence/after-database.txt docs/issues/064-concurrency/evidence/after-database.txt
+(identical)
+
+$ diff docs/issues/006-clock-and-validators/evidence/after-schema.sql docs/issues/064-concurrency/evidence/after-schema.sql
+84a85,86
+> CREATE UNIQUE INDEX "UX_Rentals_ActiveDriver" ON public."Rentals" USING btree ("DriverId") WHERE (("Status")::text = 'Active'::text);
+> CREATE UNIQUE INDEX "UX_Rentals_ActiveMotorcycle" ON public."Rentals" USING btree ("MotorcycleId") WHERE (("Status")::text = 'Active'::text);
+
+$ diff docs/issues/006-clock-and-validators/evidence/after-no-broker.txt docs/issues/064-concurrency/evidence/after-no-broker.txt
+(identical)

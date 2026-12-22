@@ -1,0 +1,12 @@
+The report is in `/report/report.md`. I completed steps 1–5, but not step 6: I found no way to see what the service recorded about the 2024 motorcycle. The documentation has no endpoint for it, and my two guesses at one returned 404.
+
+The most important findings:
+
+1. **Licence photo:** a text file renamed to `licence.png` was accepted. For step 3 that is the only upload that succeeded, so a real PNG or BMP was never tested.
+2. **Renting without a photo:** a driver who never uploaded one could still rent.
+3. **Missing licence category:** signing up without it registers the driver as category `A`.
+4. **Future return dates:** a rental can be closed with a future date before it has even started, and a second return is refused.
+5. **No login:** driver names, birth dates and licence numbers can be read by anyone who can reach the service and knows or guesses an identifier.
+6. **Late-return quote:** it shows a base of 270 plus a fee of 100, but a final amount of 310.
+
+The session took 53 requests, within the limit of 60. It left three test motorcycles, four drivers and two completed rentals on the service.

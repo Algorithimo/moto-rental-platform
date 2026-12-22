@@ -1,0 +1,179 @@
+Azure Retail Prices API, read on 2026-12-22
+GET https://prices.azure.com/api/retail/prices?$filter=serviceName eq '<service>' and armRegionName eq '<region>' and priceType eq 'Consumption'
+Columns: product | SKU | meter | retail price | start of the price tier | date the price took effect
+
+# Region eastus2
+## Azure Container Apps
+Azure Container Apps | Standard | Standard Requests | 0.4 USD per 1M | from 0 units | effective 2022-06-01
+Azure Container Apps | Environment | Environment Management Hour | 0.1 USD per 1 Hour | from 0 units | effective 2026-09-01
+Azure Container Apps | Environment | Environment Planned Maintenance Hour | 0.1 USD per 1 Hour | from 0 units | effective 2026-09-01
+Azure Container Apps | Standard | Standard vCPU Active Usage | 0.000024 USD per 1 Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Sandboxes | Sandboxes Cold Storage | 0.023 USD per 1 GiB/Month | from 0 units | effective 2026-12-01
+Azure Container Apps | Dynamic Sessions | Dynamic Sessions | 0.03 USD per 1 Hour | from 0 units | effective 2026-04-01
+Azure Container Apps | Standard | Standard NC A100 v4 GPU Usage | 0.000529 USD per 1 Second | from 0 units | effective 2026-04-01
+Azure Container Apps | Standard | Standard vCPU Idle Usage | 0.000003 USD per 1 Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Dedicated | Dedicated GPU Usage | 4.4076 USD per 1 Hour | from 0 units | effective 2026-04-01
+Azure Container Apps | Dedicated | Dedicated Plan Management | 0.1 USD per 1 Hour | from 0 units | effective 2023-08-01
+Azure Container Apps | Dedicated | Dedicated vCPU Usage | 0.057077 USD per 1 Hour | from 0 units | effective 2023-08-01
+Azure Container Apps | Sandboxes | Sandboxes Hot Storage | 0.12 USD per 1 GiB/Month | from 0 units | effective 2026-12-01
+Azure Container Apps | Environment | Environment Private Endpoint | 0.1 USD per 1 Hour | from 0 units | effective 2026-09-01
+Azure Container Apps | Standard | Standard Memory Idle Usage | 0.000003 USD per 1 GiB Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Dedicated | Dedicated Memory Usage | 0.004978 USD per 1 Hour | from 0 units | effective 2023-08-01
+Azure Container Apps | Standard | Standard NC T4 v3 GPU Usage | 0.000073 USD per 1 Second | from 0 units | effective 2026-04-01
+Azure Container Apps | Hybrid | Hybrid vCPU Usage | 0.18 USD per 1 Hour | from 0 units | effective 2024-12-01
+Azure Container Apps | Standard | Standard Memory Active Usage | 0.000003 USD per 1 GiB Second | from 0 units | effective 2022-06-01
+
+## Azure Database for PostgreSQL (B1MS)
+Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute | B1MS | B1MS | 0.017 USD per 1 Hour | from 0 units | effective 2021-12-01
+
+## Azure Database for PostgreSQL (storage products)
+Azure Database for PostgreSQL Flex Server Storage | Premium SSD v2 Storage | Premium SSD v2 Storage Data Stored | 0.115 USD per 1 GiB/Month | from 0 units | effective 2023-10-01
+Azure Database for PostgreSQL Flex Server Storage | Ultra Disk Throughput | Ultra Disk Throughput Prov Throughput (MBps) | 0.6 USD per 1/Month | from 0 units | effective 2026-08-01
+Azure Database for PostgreSQL Flex Server Storage | Premium SSD v2 IOPS | Premium SSD v2 IOPS Provisioned IOPS | 0.02 USD per 1/Month | from 0 units | effective 2023-10-01
+Azure Database for PostgreSQL Flexible Server Backup Storage | Backup Storage LRS | Backup Storage LRS Data Stored | 0.095 USD per 1 GB/Month | from 0 units | effective 2021-06-01
+Azure Database for PostgreSQL Flex Server Storage | IOPS Scaling | IOPS Scaling Provisioned IOPS | 0.05 USD per 1/Month | from 0 units | effective 2023-03-01
+Azure Database for PostgreSQL Flex Server Storage | Premium SSDv2 Throughput | Premium SSDv2 Throughput Prov Throughput (MBps) | 0.08 USD per 1/Month | from 0 units | effective 2023-10-01
+Azure Database for PostgreSQL Flex Server Storage | Ultra Disk Storage | Ultra Disk Storage Data Stored | 0.135 USD per 1 GB/Month | from 0 units | effective 2026-08-01
+Azure Database for PostgreSQL Flex Server Storage | Storage | Storage Data Stored | 0.115 USD per 1 GB/Month | from 0 units | effective 2021-06-01
+Azure Database for PostgreSQL Flex Server Storage | Ultra Disk IOPS | Ultra Disk IOPS Provisioned IOPS | 0.09 USD per 1/Month | from 0 units | effective 2026-08-01
+
+## Service Bus
+Service Bus | Geo Replication Zone 1 | Geo Replication Zone 1 Data Transfer | 0.09 USD per 1 GB | from 0 units | effective 2024-10-01
+Service Bus | Hybrid Connections | Hybrid Connections Data Transfer | 0 USD per 1 GB | from 0 units | effective 2017-05-01
+Service Bus | Hybrid Connections | Hybrid Connections Data Transfer | 1 USD per 1 GB | from 5 units | effective 2017-05-01
+Service Bus | Premium | Premium Messaging Unit | 0.9275 USD per 1/Hour | from 0 units | effective 2018-05-01
+Service Bus | Standard | Standard Base Unit | 0.013441 USD per 1/Hour | from 0 units | effective 2018-05-01
+Service Bus | Basic | Basic Messaging Operations | 0.05 USD per 1M | from 0 units | effective 2014-11-01
+Service Bus | Hybrid Connections | Hybrid Connections Listener Unit | 0.0134 USD per 1 Hour | from 0 units | effective 2017-05-01
+Service Bus | Standard | Standard Brokered Connection | 0 USD per 1 | from 0 units | effective 2014-12-01
+Service Bus | Standard | Standard Brokered Connection | 0.03 USD per 1 | from 1000 units | effective 2014-12-01
+Service Bus | Standard | Standard Brokered Connection | 0.025 USD per 1 | from 100000 units | effective 2014-12-01
+Service Bus | Standard | Standard Brokered Connection | 0.015 USD per 1 | from 500000 units | effective 2014-12-01
+Service Bus | WCF Relay | WCF Relay | 0.1 USD per 100 Hours | from 0 units | effective 2015-10-01
+Service Bus | Standard | Standard Base Unit | 10 USD per 1/Month | from 0 units | effective 2018-05-01
+Service Bus | WCF Relay | WCF Relay Message | 0.01 USD per 10K | from 0 units | effective 2015-10-01
+Service Bus | Standard | Standard Messaging Operations | 0 USD per 1M | from 0 units | effective 2017-08-15
+Service Bus | Standard | Standard Messaging Operations | 0.5 USD per 1M | from 100 units | effective 2017-08-15
+Service Bus | Standard | Standard Messaging Operations | 0.8 USD per 1M | from 13 units | effective 2017-08-15
+Service Bus | Standard | Standard Messaging Operations | 0.2 USD per 1M | from 2500 units | effective 2017-08-15
+
+## Container Registry
+Container Registry | Basic | Task vCPU Duration | 0 USD per 1 Second | from 0 units | effective 2019-04-01
+Container Registry | Basic | Task vCPU Duration | 0.0001 USD per 1 Second | from 6000 units | effective 2019-04-01
+Container Registry | Basic | Basic Registry Unit | 0.1666 USD per 1/Day | from 0 units | effective 2018-01-01
+Container Registry | Standard | Standard Registry Unit | 0.6666 USD per 1/Day | from 0 units | effective 2018-01-01
+Container Registry | Standard | Task vCPU Duration | 0 USD per 1 Second | from 0 units | effective 2019-04-01
+Container Registry | Standard | Task vCPU Duration | 0.0001 USD per 1 Second | from 6000 units | effective 2019-04-01
+Container Registry | Premium | Premium Registry Unit | 1.6666 USD per 1/Day | from 0 units | effective 2018-01-01
+Container Registry | Basic | Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2018-02-20
+Container Registry | Premium | Premium Registry Replication Unit | 1.6666 USD per 1/Day | from 0 units | effective 2023-05-01
+Container Registry | Premium | Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2018-02-20
+Container Registry | Premium | Premium Connected registry | 0.33333 USD per 1/Day | from 0 units | effective 2025-08-01
+Container Registry | Standard | Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2018-02-20
+Container Registry | Premium | Task vCPU Duration | 0 USD per 1 Second | from 0 units | effective 2019-04-01
+Container Registry | Premium | Task vCPU Duration | 0.0001 USD per 1 Second | from 6000 units | effective 2019-04-01
+Container Registry | Premium | Premium GB Registry Replication Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2023-05-01
+
+## Storage, General Block Blob v2, Hot LRS
+General Block Blob v2 | Hot LRS | LRS List and Create Container Operations | 0.05 USD per 10K | from 0 units | effective 2016-05-09
+General Block Blob v2 | Hot LRS | Hot LRS Blob Inventory | 0.0025 USD per 1M | from 0 units | effective 2021-10-01
+General Block Blob v2 | Hot LRS | Hot LRS Data Stored | 0.0184 USD per 1 GB/Month | from 0 units | effective 2017-02-03
+General Block Blob v2 | Hot LRS | Hot LRS Data Stored | 0.017664 USD per 1 GB/Month | from 51200 units | effective 2017-02-03
+General Block Blob v2 | Hot LRS | Hot LRS Data Stored | 0.016928 USD per 1 GB/Month | from 512000 units | effective 2017-02-03
+General Block Blob v2 | Hot LRS | Index Tags | 0.03 USD per 10K/Month | from 0 units | effective 2021-02-01
+General Block Blob v2 | Hot LRS | Hot LRS Write Operations | 0.05 USD per 10K | from 0 units | effective 2016-05-09
+General Block Blob v2 | Hot LRS | Hot Read Operations | 0.004 USD per 10K | from 0 units | effective 2016-05-09
+General Block Blob v2 | Hot LRS | All Other Operations | 0.004 USD per 10K | from 0 units | effective 2017-10-01
+
+## Log Analytics
+Log Analytics | Premium | Premium Data Analyzed | 3.5 USD per 1 GB | from 0 units | effective 2015-06-01
+Log Analytics | Standard | Standard Data Analyzed | 2.3 USD per 1 GB | from 0 units | effective 2015-06-01
+Log Analytics | Free | Free Data Analyzed | 0 USD per 1 GB | from 0 units | effective 2016-10-01
+Log Analytics | Analytics Logs | Analytics Logs Data Analyzed | 2.3 USD per 1 GB | from 0 units | effective 2016-10-01
+Log Analytics | Analytics Logs | Analytics Logs Data Retention | 0.12 USD per 1 GB/Month | from 0 units | effective 2018-02-01
+Log Analytics | Analytics Logs | Analytics Logs Data Ingestion | 0 USD per 1 GB | from 0 units | effective 2018-02-01
+Log Analytics | Analytics Logs | Analytics Logs Data Ingestion | 2.76 USD per 1 GB | from 5 units | effective 2018-02-01
+
+## Redis (smallest SKUs)
+Azure Managed Redis - Balanced | B0 | B0 Cache Instance | 0.016 USD per 1 Hour | from 0 units | effective 2026-01-01
+Azure Redis Cache Standard | C0 | C0 Cache | 0.055 USD per 1 Hour | from 0 units | effective 2014-11-01
+Azure Redis Cache Standard | C0 | C0 Cache Instance | 0.0275 USD per 1 Hour | from 0 units | effective 2019-05-01
+Azure Redis Cache Basic | C0 | C0 Cache | 0.022 USD per 1 Hour | from 0 units | effective 2014-11-01
+
+## Azure App Service, Linux, F1 and B1
+Azure App Service Basic Plan - Linux | B1 | B1 | 0.017 USD per 1 Hour | from 0 units | effective 2019-06-01
+Azure App Service Free Plan - Linux | F1 | F1 App | 0 USD per 1 Hour | from 0 units | effective 2019-05-01
+
+
+# Region brazilsouth
+## Azure Container Apps
+Azure Container Apps | Environment | Environment Management Hour | 0.1 USD per 1 Hour | from 0 units | effective 2026-11-01
+Azure Container Apps | Dedicated | Dedicated vCPU Usage | 0.057077 USD per 1 Hour | from 0 units | effective 2023-08-01
+Azure Container Apps | Dedicated | Dedicated Memory Usage | 0.004978 USD per 1 Hour | from 0 units | effective 2023-08-01
+Azure Container Apps | Standard | Standard Requests | 0.4 USD per 1M | from 0 units | effective 2022-06-01
+Azure Container Apps | Sandboxes | Sandboxes Cold Storage | 0.04075 USD per 1 GiB/Month | from 0 units | effective 2026-12-01
+Azure Container Apps | Environment | Environment Private Endpoint | 0.1 USD per 1 Hour | from 0 units | effective 2026-11-01
+Azure Container Apps | Sandboxes | Sandboxes Hot Storage | 0.24 USD per 1 GiB/Month | from 0 units | effective 2026-12-01
+Azure Container Apps | Standard | Standard Memory Idle Usage | 0.000003 USD per 1 GiB Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Standard | Standard vCPU Active Usage | 0.000024 USD per 1 Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Standard | Standard Memory Active Usage | 0.000003 USD per 1 GiB Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Dynamic Sessions | Dynamic Sessions | 0.03 USD per 1 Hour | from 0 units | effective 2026-04-01
+Azure Container Apps | Standard | Standard vCPU Idle Usage | 0.000003 USD per 1 Second | from 0 units | effective 2022-06-01
+Azure Container Apps | Standard | Standard NC A100 v4 GPU Usage | 0.001058 USD per 1 Second | from 0 units | effective 2026-04-01
+Azure Container Apps | Hybrid | Hybrid vCPU Usage | 0.36 USD per 1 Hour | from 0 units | effective 2024-12-01
+Azure Container Apps | Dedicated | Dedicated Plan Management | 0.1 USD per 1 Hour | from 0 units | effective 2023-08-01
+Azure Container Apps | Standard | Standard NC T4 v3 GPU Usage | 0.000146 USD per 1 Second | from 0 units | effective 2026-04-01
+Azure Container Apps | Dedicated | Dedicated GPU Usage | 8.8152 USD per 1 Hour | from 0 units | effective 2026-04-01
+Azure Container Apps | Environment | Environment Planned Maintenance Hour | 0.1 USD per 1 Hour | from 0 units | effective 2026-11-01
+
+## Azure Database for PostgreSQL (B1MS)
+Azure Database for PostgreSQL Flexible Server Burstable BS Series Compute | B1MS | B1MS | 0.035 USD per 1 Hour | from 0 units | effective 2021-12-01
+
+## Azure Database for PostgreSQL (storage products)
+Azure Database for PostgreSQL Flex Server Storage | Ultra Disk IOPS | Ultra Disk IOPS Provisioned IOPS | 0.18 USD per 1/Month | from 0 units | effective 2026-08-01
+Azure Database for PostgreSQL Flex Server Storage | Premium SSDv2 Throughput | Premium SSDv2 Throughput Prov Throughput (MBps) | 0.16 USD per 1/Month | from 0 units | effective 2023-10-01
+Azure Database for PostgreSQL Flex Server Storage | Premium SSD v2 Storage | Premium SSD v2 Storage Data Stored | 0.2185 USD per 1 GiB/Month | from 0 units | effective 2023-10-01
+Azure Database for PostgreSQL Flex Server Storage | Storage | Storage Data Stored | 0.2185 USD per 1 GB/Month | from 0 units | effective 2021-06-01
+Azure Database for PostgreSQL Flexible Server Backup Storage | Backup Storage LRS | Backup Storage LRS Data Stored | 0.095 USD per 1 GB/Month | from 0 units | effective 2021-06-01
+Azure Database for PostgreSQL Flex Server Storage | Premium SSD v2 IOPS | Premium SSD v2 IOPS Provisioned IOPS | 0.04 USD per 1/Month | from 0 units | effective 2023-10-01
+Azure Database for PostgreSQL Flex Server Storage | Ultra Disk Throughput | Ultra Disk Throughput Prov Throughput (MBps) | 1.2 USD per 1/Month | from 0 units | effective 2026-08-01
+Azure Database for PostgreSQL Flex Server Storage | Ultra Disk Storage | Ultra Disk Storage Data Stored | 0.27 USD per 1 GB/Month | from 0 units | effective 2026-08-01
+Azure Database for PostgreSQL Flex Server Storage | IOPS Scaling | IOPS Scaling Provisioned IOPS | 0.095 USD per 1/Month | from 0 units | effective 2023-03-01
+
+## Service Bus
+Service Bus | Standard | Standard Brokered Connection | 0 USD per 1 | from 0 units | effective 2014-12-01
+Service Bus | Standard | Standard Brokered Connection | 0.03 USD per 1 | from 1000 units | effective 2014-12-01
+Service Bus | Standard | Standard Brokered Connection | 0.025 USD per 1 | from 100000 units | effective 2014-12-01
+Service Bus | Standard | Standard Brokered Connection | 0.015 USD per 1 | from 500000 units | effective 2014-12-01
+Service Bus | Hybrid Connections | Hybrid Connections Listener Unit | 0.0134 USD per 1 Hour | from 0 units | effective 2017-05-01
+Service Bus | Hybrid Connections | Hybrid Connections Data Transfer | 0 USD per 1 GB | from 0 units | effective 2017-05-01
+Service Bus | Hybrid Connections | Hybrid Connections Data Transfer | 1 USD per 1 GB | from 5 units | effective 2017-05-01
+Service Bus | Premium | Premium Messaging Unit | 0.9275 USD per 1/Hour | from 0 units | effective 2018-05-01
+Service Bus | Basic | Basic Messaging Operations | 0.05 USD per 1M | from 0 units | effective 2014-11-01
+Service Bus | Standard | Standard Base Unit | 10 USD per 1/Month | from 0 units | effective 2018-05-01
+Service Bus | WCF Relay | WCF Relay Message | 0.01 USD per 10K | from 0 units | effective 2015-10-01
+Service Bus | WCF Relay | WCF Relay | 0.1 USD per 100 Hours | from 0 units | effective 2015-10-01
+Service Bus | Standard | Standard Messaging Operations | 0 USD per 1M | from 0 units | effective 2017-08-15
+Service Bus | Standard | Standard Messaging Operations | 0.5 USD per 1M | from 100 units | effective 2017-08-15
+Service Bus | Standard | Standard Messaging Operations | 0.8 USD per 1M | from 13 units | effective 2017-08-15
+Service Bus | Standard | Standard Messaging Operations | 0.2 USD per 1M | from 2500 units | effective 2017-08-15
+Service Bus | Geo Replication Zone 3 | Geo Replication Zone 3 Data Transfer | 0.23 USD per 1 GB | from 0 units | effective 2024-10-01
+Service Bus | Standard | Standard Base Unit | 0.013441 USD per 1/Hour | from 0 units | effective 2018-05-01
+
+## Container Registry
+Container Registry | Standard | Task vCPU Duration | 0 USD per 1 Second | from 0 units | effective 2019-04-01
+Container Registry | Standard | Task vCPU Duration | 0.0001 USD per 1 Second | from 6000 units | effective 2019-04-01
+Container Registry | Standard | Standard Registry Unit | 0.6666 USD per 1/Day | from 0 units | effective 2018-01-01
+Container Registry | Basic | Task vCPU Duration | 0 USD per 1 Second | from 0 units | effective 2019-04-01
+Container Registry | Basic | Task vCPU Duration | 0.0001 USD per 1 Second | from 6000 units | effective 2019-04-01
+Container Registry | Basic | Basic Registry Unit | 0.1666 USD per 1/Day | from 0 units | effective 2018-01-01
+Container Registry | Premium | Task vCPU Duration | 0 USD per 1 Second | from 0 units | effective 2019-04-01
+Container Registry | Premium | Task vCPU Duration | 0.0001 USD per 1 Second | from 6000 units | effective 2019-04-01
+Container Registry | Premium | Premium GB Registry Replication Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2023-05-01
+Container Registry | Premium | Premium Registry Unit | 1.6666 USD per 1/Day | from 0 units | effective 2018-01-01
+Container Registry | Standard | Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2018-02-20
+Container Registry | Premium | Premium Connected registry | 0.33333 USD per 1/Day | from 0 units | effective 2025-08-01
+Container Registry | Basic | Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2018-02-20
+Container Registry | Premium | Premium Registry Replication Unit | 1.6666 USD per 1/Day | from 0 units | effective 2023-05-01
+Container Registry | Premium | Data Stored | 0.1 USD per 1 GB/Month | from 0 units | effective 2018-02-20
+

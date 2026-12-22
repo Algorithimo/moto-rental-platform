@@ -53,6 +53,12 @@ internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IM
     public Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year) => throw new NotSupportedException();
     public Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync() => throw new NotSupportedException();
     public Task<bool> ExistsBySourceEventIdAsync(Guid sourceEventId) => Task.FromResult(Items.Any(e => e.SourceEventId == sourceEventId));
+    public Task<(IReadOnlyList<MotorcycleEvent> Items, int Total)> GetPageNewestFirstAsync(int page, int pageSize)
+    {
+        var newestFirst = Items.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id).ToList();
+        IReadOnlyList<MotorcycleEvent> pageItems = newestFirst.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+        return Task.FromResult((pageItems, newestFirst.Count));
+    }
 }
 
 internal sealed class FakeUnitOfWork : IUnitOfWork

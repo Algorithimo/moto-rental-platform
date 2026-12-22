@@ -5,7 +5,6 @@ namespace MotorcycleRental.Application.DTOs.Rental
     public record CreateRentalRequest(
         Guid DriverId,
         Guid MotorcycleId,
-        RentalPlan Plan,
-        DateTime StartDate
+        RentalPlan Plan
     );
 }

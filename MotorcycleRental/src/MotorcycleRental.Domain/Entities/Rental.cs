@@ -24,19 +24,23 @@ namespace MotorcycleRental.Domain.Entities
         public virtual Motorcycle Motorcycle { get; private set; } = null!;
         public virtual Driver Driver { get; private set; } = null!;
 
+        private const decimal ExtraDayCharge = 50m;
+
         protected Rental() { } // EF Core
 
         public Rental(
             Guid motorcycleId,
             Guid driverId,
             RentalPlan plan,
-            DateTime startDate)
+            DateTime createdOn)
         {
             MotorcycleId = motorcycleId;
             DriverId = driverId;
             Plan = plan;
             DailyRate = GetDailyRate(plan);
 
+            // The rental starts on the first day after the day it is created
+            var startDate = createdOn.Date.AddDays(1);
             var days = (int)plan;
             var expectedEndDate = startDate.AddDays(days);
             Period = new RentalPeriod(startDate, expectedEndDate);
@@ -62,6 +66,7 @@ namespace MotorcycleRental.Domain.Entities
             var result = CalculateReturnValues(returnDate);
 
             ReturnDate = returnDate;
+            Period = Period.WithReturnDate(returnDate);
             PenaltyAmount = result.PenaltyAmount;
             AdditionalAmount = result.AdditionalAmount;
             FinalAmount = result.FinalAmount;
@@ -72,6 +77,9 @@ namespace MotorcycleRental.Domain.Entities
 
         private RentalReturnResult CalculateReturnValues(DateTime returnDate)
         {
+            if (returnDate.Date < Period.StartDate)
+                throw new InvalidDomainOperationException("Return date cannot be before the rental start date");
+
             var expectedDays = (int)Plan;
             var actualDays = (returnDate.Date - Period.StartDate).Days;
 
@@ -93,7 +101,7 @@ namespace MotorcycleRental.Domain.Entities
             {
                 // Devolução atrasada - calcular adicional
                 var extraDays = actualDays - expectedDays;
-                additional = extraDays * 50m; // R$ 50 por dia adicional
+                additional = extraDays * ExtraDayCharge;
                 final = TotalAmount + additional;
             }
 

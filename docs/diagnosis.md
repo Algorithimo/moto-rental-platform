@@ -13,8 +13,8 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | 1. Administrator signs in and registers a motorcycle | Registration, validation, unique plate | No authentication at all | #28, #29 |
 | 2. Event and notification for the cutoff year | Publish, consume, store | Event can be lost after the commit; year fixed in code; consumer tied to RabbitMQ; no way to read notifications | #56, #21, #22, #20 |
 | 3. Driver signs up and sends the licence photo | Sign-up, validation, upload endpoint | Storage is a local folder with an invented URL; photo not required to rent | #24, #57 |
-| 4. Driver sees motorcycles and plans, starts a rental | Rental creation with its rules | No endpoint for available motorcycles or plans; start date rule differs; not safe under concurrent requests | #19, #5, #64 |
-| 5. Return with penalty or extra days | The calculation | No test; a return before the start gives negative days; end date never recorded | #5 |
+| 4. Driver sees motorcycles and plans, starts a rental | Rental creation with its rules | No endpoint for available motorcycles or plans; start date rule differed (resolved by #5); not safe under concurrent requests | #19, #5, #64 |
+| 5. Return with penalty or extra days | The calculation | There was no test, a return before the start gave negative days and the end date was never recorded (all three resolved by #5) | #5 |
 | 6. Operator follows a rental end to end | Log lines and a request identifier | No traces, no metrics, nothing crosses the broker | #41, #42, #43 |
 
 ## Step 1: the administrator signs in and registers a motorcycle
@@ -69,29 +69,29 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 - A rental is created by `POST api/rentals` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:46`).
 - Only a driver with category A or AB rents (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:50`); a driver with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:59`); a motorcycle with an active rental is refused (line 72).
-- The plans are 7, 15, 30, 45 and 50 days (`Domain/Enums/RentalPlan.cs`) with a daily rate each (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:109`).
+- The plans are 7, 15, 30, 45 and 50 days (`Domain/Enums/RentalPlan.cs`) with a daily rate each (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:117`).
 
 **Missing or diverging**
 
 - **No endpoint lists available motorcycles.** The query exists only in the repository (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:45`) and no service or controller calls it (search saved in evidence). The only list is the administrator's (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21`). Issue #19.
-- **No endpoint lists plans and prices**; they exist only inside the entity (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:109`). Issue #19.
-- **The start date differs from the rule.** The rule of the original statement is that a rental starts on the day after it is created; the code accepts any date after today, sent by the client (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateRentalRequestValidator.cs:27`). Issue #5.
+- **No endpoint lists plans and prices**; they exist only inside the entity (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:117`). Issue #19.
+- **The start date differed from the rule. Resolved by #5.** The code accepted any date after today, sent by the client; now the rental starts on the day after it is created and the request carries no date (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:43`).
 - **Not safe under concurrent requests.** "Has an active rental" is read from memory after loading (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:56`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:48`), then the rental is saved (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:85`, line 86). The rental indexes are not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:92`, line 95), and there is no transaction, lock or concurrency token (search saved in evidence). Read, not reproduced: two requests at the same moment can both pass the check. Issue #64.
 
 ## Step 5: on return, the total with the penalty or the extra-day charge
 
 **Covered**
 
-- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:60`, line 75) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:73`).
-- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:126`, line 127). Late return: the plan total plus a fixed amount per extra day (line 96).
+- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:60`, line 75) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:78`).
+- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:134`, line 135). Late return: the plan total plus a fixed amount per extra day (line 104).
 
 **Missing or diverging**
 
-- **No test** covers any of it: the solution has no test project (search of tracked files saved in evidence). Issue #5.
-- **A return before the start gives negative days.** The days used are the difference between the return date and the start date, with no lower bound (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:76`); a negative value flows into the amount. Issue #5.
-- **The other plans have no penalty** for early return: 30, 45 and 50 days fall into a default of zero (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:128`). The original statement defines penalties only for 7 and 15 days, so this is recorded as a rule to confirm, not as a defect. Issue #5.
-- **The end date is never recorded.** The period starts with a placeholder end date (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:19`) and the method that would set it (line 24) is never called (search saved in evidence); the return stores its date in another field (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:64`). Issue #5.
-- **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:59`); two returns at the same moment can both pass. Read, not reproduced. Issue #64.
+- **No test covered any of it. Resolved by #5** for the rental rules: unit tests by example (`MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/RentalPricingTests.cs:11`).
+- **A return before the start gave negative days. Resolved by #5:** it is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81`).
+- **The other plans have no penalty** for early return: 30, 45 and 50 days fall into a default of zero (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:136`). The original statement defines penalties only for 7 and 15 days, so this was recorded as a rule to confirm, not as a defect. Confirmed by the owner at the LCO gate and fixed by a test in #5.
+- **The end date was never recorded. Resolved by #5:** the return sets it (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:69`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31`).
+- **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:63`); two returns at the same moment can both pass. Read, not reproduced. Issue #64.
 - The status "cancelled" exists (`Domain/Enums/RentalStatus.cs`) and nothing sets it. No issue: recorded as dead code for #3.
 
 ## Step 6: the operator follows a rental end to end

@@ -1,0 +1,19 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln 2>&1 | grep -E "Aprovado|Com falha|error" | sed -E 's/ - MotorcycleRental\.UnitTests\.dll.*//' | cut -c1-200; echo "--- tests by name:"; dotnet test MotorcycleRental/MotorcycleRental.sln --no-build --list-tests 2>&1 | grep -E "^\s+MotorcycleRental\.UnitTests|^\s+[A-Z][a-z_A-Z0-9]+\(" | sed -E 's/^\s+//; s/\(.*//' | sort -u
+Aprovado!  – Com falha:     0, Aprovado:    24, Ignorado:     0, Total:    24, Duração: 311 ms
+--- tests by name:
+MotorcycleRental.UnitTests.Application.CreateRentalRequestValidatorTests.A_request_to_rent_needs_no_start_date
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.A_processed_return_is_recorded_with_its_end_date
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.A_rental_is_returned_only_once
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.A_rental_starts_on_the_day_after_it_is_created
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.A_simulation_does_not_change_the_rental
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Each_plan_has_its_daily_rate_and_total
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Early_return_on_the_15_day_plan_charges_days_used_plus_40_percent_of_the_unused
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Early_return_on_the_30_45_and_50_day_plans_has_no_penalty
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Early_return_on_the_7_day_plan_charges_days_used_plus_20_percent_of_the_unused
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Expected_end_is_the_start_plus_the_days_of_the_plan
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Late_return_adds_50_for_each_extra_day
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Return_before_the_start_is_refused_and_nothing_is_recorded
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Return_on_the_expected_day_charges_the_total_of_the_plan
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.Return_on_the_first_day_charges_only_the_penalty
+MotorcycleRental.UnitTests.Domain.RentalPricingTests.The_dates_of_a_rental_carry_no_time_zone_even_when_the_clock_is_local
+[exit 0]

@@ -222,8 +222,8 @@ const models = [{
     { id: 'Lane_Api', name: 'API', y: 130, h: 250 }] }],
   nodes: [
     { id: 'Start_Rent', type: 'start', name: 'Driver wants a motorcycle', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 0 },
-    { id: 'Task_Choose', type: 'user', name: 'Choose motorcycle, plan and start date', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 1 },
-    { id: 'Task_ValidateRental', type: 'service', name: 'Validate plan and start date', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 1 },
+    { id: 'Task_Choose', type: 'user', name: 'Choose motorcycle and plan', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 1 },
+    { id: 'Task_ValidateRental', type: 'service', name: 'Validate plan', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 1 },
     { id: 'Gw_RentalValid', type: 'gateway', name: 'Data valid?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 2 },
     { id: 'End_RentalInvalid', type: 'end', name: 'Rejected: validation errors', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 2 },
     { id: 'Gw_DriverFound', type: 'gateway', name: 'Driver found?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
@@ -247,7 +247,7 @@ const models = [{
   notes: [
     { target: 'Task_Choose', x: 400, y: 44, w: 300, divergence: true, text: 'Divergence: no authentication. The driver id comes from the request (issues #28 and #29).' },
     { target: 'Task_Create', x: 1010, y: 44, w: 330, divergence: true, text: 'Divergence: the rental is created without checking that the licence photo was sent (issue #57).' },
-    { target: 'Task_ValidateRental', x: 80, y: 284, w: 280, divergence: true, text: 'Divergence: any future start date is accepted; the rule is the first day after creation (issue #5).' },
+    { target: 'Task_ValidateRental', x: 80, y: 284, w: 280, text: 'The rental starts on the day after it is created; the client does not choose the date.' },
     { target: 'Task_Create', x: 1130, y: 284, w: 290, text: 'Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.' }]
 }, {
   key: 'rental_return',
@@ -278,8 +278,8 @@ const models = [{
   notes: [
     { target: 'Task_Inform', x: 380, y: 44, w: 340, text: 'The driver can simulate the return any number of times first: the same calculation runs and nothing is saved.' },
     { target: 'Task_Early', x: 760, y: 44, w: 340, text: 'Penalty on unused days: 20% on the 7-day plan, 40% on the 15-day plan, none on the 30, 45 and 50-day plans.' },
-    { target: 'Gw_RentalActive', x: 96, y: 336, w: 140, h: 90, divergence: true, text: 'Divergence: a return date before the start date is accepted and yields negative days (issue #5).' },
-    { target: 'Task_Complete', x: 810, y: 356, w: 310, divergence: true, text: 'Divergence: the end date of the period is never recorded, and no flow leads to the cancelled status.' }]
+    { target: 'Gw_RentalActive', x: 96, y: 336, w: 140, h: 90, text: 'A return date before the start of the rental is refused.' },
+    { target: 'Task_Complete', x: 810, y: 356, w: 310, divergence: true, text: 'Divergence: no flow leads to the cancelled status.' }]
 }];
 
 for (const m of models) {

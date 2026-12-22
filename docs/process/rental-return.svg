@@ -30,14 +30,13 @@
 <path d="M760,106 L632,166" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
 <path d="M772,44 L760,44 L760,106 L772,106" fill="none" stroke="#5f6672" stroke-width="1.5"/>
 <text x="770" y="68" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Penalty on unused days: 20% on the 7-day plan, 40% on</text><text x="770" y="82" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">the 15-day plan, none on the 30, 45 and 50-day plans.</text>
-<path d="M236,336 L270,304" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
-<rect x="96" y="336" width="140" height="90" fill="#fff7ed"/>
-<path d="M108,336 L96,336 L96,426 L108,426" fill="none" stroke="#b45309" stroke-width="1.5"/>
-<text x="106" y="353" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: a return</text><text x="106" y="367" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">date before the start</text><text x="106" y="381" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">date is accepted and</text><text x="106" y="395" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">yields negative days</text><text x="106" y="409" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">(issue #5).</text>
+<path d="M236,336 L270,304" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
+<path d="M108,336 L96,336 L96,426 L108,426" fill="none" stroke="#5f6672" stroke-width="1.5"/>
+<text x="106" y="367" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">A return date before</text><text x="106" y="381" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">the start of the</text><text x="106" y="395" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">rental is refused.</text>
 <path d="M810,356 L772,318" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
 <rect x="810" y="356" width="310" height="62" fill="#fff7ed"/>
 <path d="M822,356 L810,356 L810,418 L822,418" fill="none" stroke="#b45309" stroke-width="1.5"/>
-<text x="820" y="373" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: the end date of the period is never</text><text x="820" y="387" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">recorded, and no flow leads to the cancelled</text><text x="820" y="401" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">status.</text>
+<text x="820" y="380" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Divergence: no flow leads to the cancelled</text><text x="820" y="394" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">status.</text>
 <circle cx="140" cy="75" r="18" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>
 <text x="140" y="103" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">Driver returns the</text><text x="140" y="117" font-size="11" fill="#22242a" text-anchor="middle" dominant-baseline="central">motorcycle</text>
 <rect x="235" y="43" width="110" height="64" rx="9" fill="#ffffff" stroke="#22242a" stroke-width="1.5"/>

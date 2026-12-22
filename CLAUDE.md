@@ -16,7 +16,7 @@ This file is the onboarding document of the project and is read in full at the s
 
 A motorcycle rental API that started as a back-end coding challenge and is being evolved into a published full-stack product. The goal, the phases and the order of work are in [docs/roadmap.md](docs/roadmap.md); what the code does today, with its actors, business rules and known divergences, is in [docs/process.md](docs/process.md). The requirements are numbered in [docs/requirements-specification.md](docs/requirements-specification.md), the risks in [docs/risk-analysis.md](docs/risk-analysis.md), and the kinds of test and the quality gate in [docs/test-plan.md](docs/test-plan.md). The scenario is fictional; what is built is real. Never write invented usage numbers as if they were results, and keep public text free of the name of the company that issued the challenge.
 
-State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 10 solution (LTS, since #4; the SDK is pinned to 10.0.x by `global.json`) in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; there is no authentication, no automated test, no CI and no container image for the API. The README states only what the code does, each claim with its file (#3).
+State on 2026-12-22, from the diagnosis of #1 ([docs/diagnosis.md](docs/diagnosis.md), the code against the six steps of the goal, with file and line): .NET 10 solution (LTS, since #4; the SDK is pinned to 10.0.x by `global.json`) in `MotorcycleRental/` with four projects. `Api` (controllers, startup) and `Infrastructure` (EF Core with PostgreSQL, RabbitMQ, file storage) depend on `Application` (services, validators) and `Domain` (entities, value objects, pricing rules); `Domain` depends on nothing. Registration, sign-up, rental and return work as code; unit tests cover the rental and return rules (#5); there is no authentication, no integration test, no CI and no container image for the API. The README states only what the code does, each claim with its file (#3).
 
 ## Commands
 
@@ -25,6 +25,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Purpose | Command | Checked |
 |---|---|---|
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
+| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`) | 2026-12-22: 24 pass |
 | List local dependencies | `docker compose -f MotorcycleRental/docker-compose.yml config --services` | 2026-12-19: postgres, pgadmin, rabbitmq (no API container until #11) |
 | Characterize the API (golden master) | With `postgres` and `rabbitmq` of the Compose file up: `bash docs/issues/004-dotnet10/run.sh net10.0 <name>`; writes responses, rows, schema and the start with no broker to `docs/issues/004-dotnet10/evidence/<name>-*`, to compare with `diff` against a run made before a change. It drops the development database first | 2026-12-22: 35 steps, net9.0 and net10.0 identical |
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
@@ -38,12 +39,16 @@ Run from the repository root. Each command here was run and worked on the date s
 - External services sit behind an interface defined outside `Infrastructure` (`IMessagePublisher`, `IStorageService`); a new provider is a new implementation, selected by configuration.
 - Application services return `ApiResponse<T>`; controllers translate it to HTTP.
 - Business rules with invariants live in the domain (value objects such as plate, CNPJ and licence; pricing in `Rental`), not in controllers.
+- Dates of the domain are days of the calendar: `RentalPeriod` removes the time of day and the time zone. The day a rental is created is a parameter of the entity, supplied by the service, so the rules are tested without a clock.
+- Unit tests are named after the scenario they prove, in `MotorcycleRental/tests/MotorcycleRental.UnitTests` (xUnit v3). A test of behaviour that already exists starts green; it is then shown failing by changing the rule on purpose.
 - Diagrams are generated: change the model in `docs/process/build.mjs` and rebuild; do not edit `.bpmn` or `.svg` by hand.
 
 ## Known hurdles
 
 | Hurdle | Solution |
 |---|---|
+| Unit tests passed while the answer of the API changed: a date gained a time zone offset, because `DateTime.Today` is a local time (#5). | After a change in the domain, run the characterization script and read the `diff`; a difference nobody intended is a defect. |
+| The characterization recorded an empty file because RabbitMQ was not accepting connections yet and the API stopped. | `run.sh` now refuses to start until PostgreSQL and RabbitMQ answer; wait and run again. |
 | Adding or removing a line in a source file moves every `path:line` reference to it in `docs/` (removing one `using` from `Program.cs` moved six). | After changing a file that the pages cite, run the reference checker for each page and read the printed lines. |
 | A finding about an issue written from its title was wrong (#80 said #64 did not cover a case that its acceptance criteria name). | Before saying what an issue does or does not cover, read its body with `gh issue view`. |
 | `docs/roadmap.html` does not discover issues: the list is embedded in the file and only open/closed status is read from GitHub. | When an issue is created, add it to `ISSUES` in `roadmap.html` at its place in the order of work, and update the phase row in `roadmap.md`. |

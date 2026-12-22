@@ -79,7 +79,7 @@ namespace MotorcycleRental.Application.Services
                     motorcycle.Id,
                     driver.Id,
                     request.Plan,
-                    request.StartDate
+                    createdOn: DateTime.Today
                 );
 
                 await _unitOfWork.Rentals.AddAsync(rental);

@@ -4,9 +4,11 @@
 # Usage (from the repository root, with postgres and rabbitmq of the Compose file up):
 #   bash docs/issues/004-dotnet10/run.sh net9.0 before
 set -u
-TFM="$1"; NAME="$2"; ROOT="$(pwd)"; OUT="$ROOT/docs/issues/004-dotnet10/evidence"
+TFM="$1"; NAME="$2"; ROOT="$(pwd)"; OUT="${OUT_DIR:-$ROOT/docs/issues/004-dotnet10/evidence}"
 API="MotorcycleRental/src/MotorcycleRental.Api"; DLL="bin/Debug/$TFM/MotorcycleRental.Api.dll"
 mkdir -p "$OUT"
+docker exec motorcycle_rental_db pg_isready -U postgres >/dev/null 2>&1 || { echo "PostgreSQL is not accepting connections: start the Compose dependencies and wait"; exit 1; }
+docker exec motorcycle_rental_rabbitmq rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1 || { echo "RabbitMQ is not accepting connections: start the Compose dependencies and wait"; exit 1; }
 stop() { kill "$1" 2>/dev/null; W=$(cat /proc/$1/winpid 2>/dev/null); [ -n "$W" ] && taskkill //PID "$W" //F >/dev/null 2>&1; wait "$1" 2>/dev/null; }
 docker exec motorcycle_rental_db psql -U postgres -q -c "DROP DATABASE IF EXISTS motorcycle_rental_dev WITH (FORCE)" >/dev/null
 cd "$API"

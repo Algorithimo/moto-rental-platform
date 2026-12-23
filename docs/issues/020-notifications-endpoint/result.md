@@ -9,7 +9,7 @@
 | Criterion | State | Proof |
 |---|---|---|
 | An integration test registers a cutoff-year motorcycle and finds the notification through the endpoint | Met | `NotificationEndpointWithBrokerTests`, with the real broker and the host of the worker |
-| Verified at the public URL after the pipeline deploys it | **Open** | There is no deploy yet (#16, #17). The issue stays open until then |
+| Verified at the public URL after the pipeline deploys it | Met on 2026-12-23 | With the database published (#18), `/api/admin/notifications` answers 200 with an empty page: the published environment has no broker until #23, so nothing is stored yet ([evidence](../018-managed-postgres/evidence/04-pipeline-and-running.txt)) |
 
 Suite: 162 unit and 67 integration. The characterization gained the route and nothing else changed (`evidence/01-verification.txt`).
 

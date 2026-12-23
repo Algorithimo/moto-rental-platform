@@ -18,12 +18,21 @@ namespace MotorcycleRental.Infrastructure
             IConfiguration configuration)
         {
             // Database
-            services.AddDbContext<AppDbContext>(options =>
-                options.UseNpgsql(
-                    configuration.GetConnectionString("DefaultConnection"),
-                    b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)
-                )
-            );
+            // How the application signs in is the setting "Database:Authentication" (Password or ManagedIdentity)
+            switch (DatabaseAuthenticationSetting.Read(configuration))
+            {
+                case DatabaseAuthentication.ManagedIdentity:
+                    services.AddDbContextSignedInWithManagedIdentity(configuration);
+                    break;
+                default:
+                    services.AddDbContext<AppDbContext>(options =>
+                        options.UseNpgsql(
+                            configuration.GetConnectionString("DefaultConnection"),
+                            b => b.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)
+                        )
+                    );
+                    break;
+            }
 
             // Unit of Work
             services.AddScoped<IUnitOfWork, UnitOfWork>();

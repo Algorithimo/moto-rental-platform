@@ -1,0 +1,29 @@
+Issue #18: why the region changed. 2026-12-23.
+
+$ bash infra/database.sh          (LOCATION eastus2)
+ok: resource provider Microsoft.DBforPostgreSQL registered
+ERROR: DeploymentFailed ... ParameterOutOfRange: The value of the 'Version' should be in: []. Verify that the specified parameter value is correct.
+
+$ az rest --method get --url ".../providers/Microsoft.DBforPostgreSQL/locations/eastus2/capabilities?api-version=2025-08-01"
+reason: "Subscriptions are restricted from provisioning in this region. Please choose a different region. For exceptions
+to this rule please open a support request with Issue type of 'Service and subscription limits'."
+supportedServerEditions: none        supportedServerVersions: none        feature OfferRestricted: Enabled
+
+The same question for other regions (subscription of quota "FreeTrial_2014-09-01"):
+restricted:      eastus2, eastus, westus2, southcentralus, westeurope
+not restricted:  northcentralus, centralus, westus3, westus, westcentralus, canadacentral, brazilsouth, mexicocentral,
+                 uksouth, northeurope   (Burstable Standard_B1ms offered, versions 11 to 18 or 19)
+
+Smallest disk offered for Burstable: 32768 MB (then 65536, 131072, ...).
+
+Nothing was created by the failed deployment: the resource group held the six resources of #16 and no server.
+
+Retail price list, read on 2026-12-23 (US dollars):
+                                         eastus2          northcentralus
+PostgreSQL B1MS                          0.017 an hour    0.017 an hour      (centralus 0.01921, canadacentral 0.0185)
+Container Apps vCPU active               0.000024 a s     0.000024 a s
+Container Apps requests                  0.40 a million   0.40 a million
+Registry, Standard / Basic, a day        0.6666 / 0.1666  0.6666 / 0.1666
+Service Bus Basic, a million operations  0.05             0.05
+Managed Redis B0                         0.016 an hour    0.016 an hour
+Blob, Hot LRS, first tier, a GB a month  0.0184           0.0208

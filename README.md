@@ -105,7 +105,7 @@ Sem `Messaging__Provider`, a API sobe sem broker e o evento da moto só vai para
 Os serviços e o custo estão decididos no [ADR 0002](docs/adr/0002-azure-services-and-cost.md). Com a Azure CLI instalada e `az login` feito:
 
 ```bash
-bash infra/bootstrap.sh     # grupo de recursos em East US 2 e orçamento mensal com alertas por e-mail; pode rodar de novo
+bash infra/bootstrap.sh     # grupo de recursos em North Central US e orçamento mensal com alertas por e-mail; pode rodar de novo
 bash infra/teardown.sh      # apaga tudo o que o projeto tem no Azure; pede o nome do grupo para confirmar
 
 # Identidade do pipeline: credencial federada (OIDC) para a branch main, sem chave guardada
@@ -114,18 +114,21 @@ GITHUB_REPOSITORY=dono/repositorio bash infra/github-identity.sh
 # Onde a API roda: registro de imagens, ambiente do Container Apps e logs; pode rodar de novo
 bash infra/platform.sh
 
-# Publicar: acontece sozinho a cada merge na main, depois que o CI passa. � m�o, o mesmo workflow:
+# Banco: PostgreSQL gerenciado, sem senha (entra-se com token do Microsoft Entra); pode rodar de novo
+bash infra/database.sh
+
+# Publicar: acontece sozinho a cada merge na main, depois que o CI passa. À mão, o mesmo workflow:
 gh workflow run deploy.yml --ref main
 
-# Voltar para uma vers�o anterior: publica uma imagem que j� est� no registro (a tag � o commit)
-gh workflow run deploy.yml --ref main -f tag=<commit completo da vers�o anterior>
+# Voltar para uma versão anterior: publica uma imagem que já está no registro (a tag é o commit)
+gh workflow run deploy.yml --ref main -f tag=<commit completo da versão anterior>
 ```
 
 O pipeline entra no Azure com um token que o GitHub assina; não existe segredo no repositório. A identidade só enxerga o grupo de recursos do projeto, e o workflow `.github/workflows/azure-login.yml` confere isso a cada mudança em `infra/` ([docs/issues/014-oidc](docs/issues/014-oidc/result.md)).
 
 O orçamento só avisa (50%, 80% e 100% de 10 dólares por mês); quem interrompe o gasto é o `teardown.sh`. Nenhum identificador de assinatura fica no repositório: os scripts usam a conta em que a CLI está. Executado em 2026-12-22 ([docs/issues/013-azure-bootstrap](docs/issues/013-azure-bootstrap/result.md)).
 
-A API roda no Azure Container Apps, de zero a uma r�plica do menor tamanho, por enquanto sem banco e sem broker: `/health` e o Swagger respondem na URL p�blica, e `/health/ready` responde 503 at� o banco existir (#18). Depois de alguns minutos sem requisi��es a r�plica � desligada; a primeira requisi��o seguinte espera a subida (27 segundos na medi��o de 2026-12-22). A imagem � puxada do registro com identidade gerenciada, sem senha. Cada merge na `main` � publicado sem passo manual: quando o CI passa, o workflow `deploy.yml` constr�i a imagem, marca com o commit, publica e roda `infra/smoke-test-api.sh`, que falha se a revis�o nova n�o ficar pronta ou se o `/health` dela n�o responder 200. Para voltar atr�s, o mesmo workflow publica a imagem de um commit anterior; os commits publicados aparecem em `gh run list --workflow deploy.yml` ([docs/issues/017-continuous-deploy](docs/issues/017-continuous-deploy/result.md)). O `teardown.sh` apaga tudo isso junto com o grupo e leva perto de meia hora ([docs/issues/016-first-deploy](docs/issues/016-first-deploy/result.md)).
+A API roda no Azure Container Apps, de zero a uma réplica do menor tamanho, com banco gerenciado e por enquanto sem broker: `/health`, `/health/ready` e o Swagger respondem na URL pública. Depois de alguns minutos sem requisições a réplica é desligada; a primeira requisição seguinte espera a subida (27 segundos na medição de 2026-12-22). A imagem é puxada do registro com identidade gerenciada, sem senha. Cada merge na `main` é publicado sem passo manual: quando o CI passa, o workflow `deploy.yml` constrói a imagem, marca com o commit, publica e roda `infra/smoke-test-api.sh`, que falha se a revisão nova não ficar pronta ou se o `/health` dela não responder 200. Para voltar atrás, o mesmo workflow publica a imagem de um commit anterior; os commits publicados aparecem em `gh run list --workflow deploy.yml` ([docs/issues/017-continuous-deploy](docs/issues/017-continuous-deploy/result.md)). O banco é um PostgreSQL gerenciado que não tem senha: o servidor só aceita tokens do Microsoft Entra, a API entra com a identidade gerenciada dela (um papel que lê e grava linhas, sem poder alterar tabelas) e o pipeline entra com a dele para aplicar as migrations antes de cada publicação (`infra/migrate-database.sh`). O smoke test da publicação pergunta `/health/ready`, que consulta o banco ([docs/issues/018-managed-postgres](docs/issues/018-managed-postgres/result.md)). O `teardown.sh` apaga tudo isso junto com o grupo e leva perto de meia hora ([docs/issues/016-first-deploy](docs/issues/016-first-deploy/result.md)).
 
 ### Configuração
 
@@ -139,6 +142,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
+| `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
 
 Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 

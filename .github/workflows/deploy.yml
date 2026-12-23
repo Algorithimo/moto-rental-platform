@@ -2,7 +2,8 @@ name: Deploy the API
 
 # Every merge to main reaches the published environment with no manual step (issue #17): when the CI workflow
 # passes on main, this one builds the image of that commit, pushes it tagged with the commit, deploys it to
-# the container app (issue #16) and runs a smoke test against the new revision.
+# the container app (issue #16) and runs a smoke test against the new revision. Before the deploy it applies
+# the migrations to the database (issue #18), signed in as the same identity: no password exists.
 # By hand: with no input it deploys the newest commit of main; with a tag it deploys an image that is already
 # in the registry, which is how a deploy is rolled back.
 # The sign-in is the federated identity of issue #14, which trusts the main branch only.
@@ -73,6 +74,16 @@ jobs:
             docker push "$image"
           fi
           echo "name=$image" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Apply the migrations before the new revision takes traffic
+        env:
+          DOTNET_NOLOGO: true
+          DOTNET_CLI_TELEMETRY_OPTOUT: true
+        run: bash infra/migrate-database.sh
 
       - name: Deploy the image to the container app
         env:

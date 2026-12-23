@@ -1,0 +1,67 @@
+Issue #18, the migration job (2026-12-23). Identifiers of the subscription are replaced.
+
+== Why: the deploy after the merge of the first pull request ==
+run 51346448831, step "Apply the migrations before the new revision takes traffic":
+psql: error: connection to server at "psql-moto-rental-2s4j7l6z6oisi.postgres.database.azure.com" (74.249.185.21), port 5432 failed: Connection timed out
+
+== Local: the image of the migrator against a throwaway PostgreSQL 16 (SSL_MODE=disable, a password in place of the token) ==
+$ docker build --target migrator -t moto-rental-migrator:check MotorcycleRental        built; the script of the migrations has 245 lines
+$ docker run ... moto-rental-migrator:check                                             (the role of the applications does not exist)
+FAIL: the role id-moto-rental-app does not exist; outside Azure create it first
+exit 1
+$ docker run ... moto-rental-migrator:check                                             (role made by hand; first run)
+ok: role id-moto-rental-app exists, with no administration
+ok: migrations applied: 0 before, 5 after
+ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+exit 0
+$ docker run ... moto-rental-migrator:check                                             (second run)
+ok: role id-moto-rental-app exists, with no administration
+psql:migrations.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+ok: migrations applied: 5 before, 5 after
+ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+exit 0
+$ docker run ... -e PGHOST=nowhere ...
+psql: error: could not translate host name "nowhere" to address: Try again
+exit 2
+$ docker run ... (no PGPASSWORD, outside Azure)
+/migrator/run.sh: line 17: IDENTITY_ENDPOINT: no managed identity here
+exit 1
+The process of the image: uid=65532 gid=65532
+As the role of the applications:  select count(*) from "Motorcycles" -> 0
+                                  create table x(i int)              -> ERROR: permission denied for schema public
+                                  delete from "__EFMigrationsHistory" -> ERROR: permission denied for table __EFMigrationsHistory
+
+== Static: the template of the job ==
+$ az deployment group validate --template-file infra/migration-job.json ...      Succeeded
+$ az deployment group what-if ...
+Create  .../providers/Microsoft.App/jobs/caj-moto-rental-migrate
+Ignore  the environment, the registry, the server, the two identities, the workspace
+
+== Deploy: by hand, from the machine of the owner, the image pushed with the tag check1 ==
+$ bash infra/migrate-database.sh <registry>.azurecr.io/moto-rental-migrator:check1      (first run; the query of the log was wrong and printed nothing)
+ok: job caj-moto-rental-migrate runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-migrator:check1
+ok: execution caj-moto-rental-migrate-x6n90m0 started
+the log of the job has not reached the workspace yet
+ok: the migration job succeeded
+Read from the workspace afterwards (execution caj-moto-rental-migrate-x6n90m0, Succeeded, 20:14:09 to 20:15:00 UTC):
+ok: role id-moto-rental-app exists, with no administration
+ok: migrations applied: 0 before, 5 after
+ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+
+$ bash infra/migrate-database.sh <registry>.azurecr.io/moto-rental-migrator:check1      (second run, the query fixed)
+ok: job caj-moto-rental-migrate runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-migrator:check1
+ok: execution caj-moto-rental-migrate-t4945dl started
+  job: ok: role id-moto-rental-app exists, with no administration
+  job: psql:migrations.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+  job: ok: migrations applied: 5 before, 5 after
+  job: ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+ok: the migration job succeeded
+
+$ DATABASE=no_such_database bash infra/migrate-database.sh <registry>.azurecr.io/moto-rental-migrator:check1     (a failure on purpose)
+ok: job caj-moto-rental-migrate runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-migrator:check1
+ok: execution caj-moto-rental-migrate-slkaypa started
+  job: ok: role id-moto-rental-app exists, with no administration
+  job: psql: error: connection to server at "psql-moto-rental-2s4j7l6z6oisi.postgres.database.azure.com" (74.249.185.21), port 5432 failed: FATAL:  database "no_such_database" does not exist
+  job: psql: error: connection to server at "psql-moto-rental-2s4j7l6z6oisi.postgres.database.azure.com" (74.249.185.21), port 5432 failed: FATAL:  database "no_such_database" does not exist
+FAIL: the execution caj-moto-rental-migrate-slkaypa of the job ended as 'Failed'
+exit 1

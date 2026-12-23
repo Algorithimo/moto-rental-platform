@@ -1,42 +1,64 @@
 #!/usr/bin/env bash
 # Applies the migrations to the database of the published environment (issue #18) and gives the applications
-# their role. The pipeline runs it before a deploy, signed in as its own identity, which is the administrator
-# of the server; the password of each connection is a token of that sign-in, valid for minutes.
+# their role. It does not connect to the database: a runner of GitHub is not admitted by the firewall of the
+# server, which accepts Azure only. It deploys the migration job (migration-job.json) with the image given,
+# starts it, waits for the end and prints what the job wrote. The job signs in as the identity of the
+# pipeline, the administrator of the server; no password exists.
 # Safe to run again: a migration already applied is skipped.
 #
-#   bash infra/migrate-database.sh
+#   bash infra/migrate-database.sh <registry>.azurecr.io/moto-rental-migrator:<tag>
 set -euo pipefail
 cd "$(dirname "$0")"
 . ./common.sh
 
-ADMIN_ROLE="${ADMIN_ROLE:-id-moto-rental-deploy}"   # the name of the identity that is signed in
-APP_ROLE="${APP_ROLE:-id-moto-rental-app}"          # the identity of the applications
-DATABASE="${DATABASE:-motorcycle_rental}"
+image="${1:?give the full name of the image of the migrator, registry and tag included}"
+job_name="${JOB_NAME:-caj-moto-rental-migrate}"
+workspace_name="${WORKSPACE_NAME:-log-moto-rental}"
+database="${DATABASE:-motorcycle_rental}"   # another name exists to see the job fail on purpose
+job_url="https://management.azure.com/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.App/jobs/$job_name"
+api="api-version=2025-07-01"
 
-host=$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].fullyQualifiedDomainName" --output tsv | tr -d '\r')
-[ -n "$host" ] || fail "no PostgreSQL server in $RESOURCE_GROUP: run infra/database.sh"
+database_host=$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].fullyQualifiedDomainName" --output tsv | tr -d '\r')
+[ -n "$database_host" ] || fail "no PostgreSQL server in $RESOURCE_GROUP: run infra/database.sh"
 
-token=$(az account get-access-token --resource-type oss-rdbms --query accessToken --output tsv | tr -d '\r')
-[ -n "$token" ] || fail "could not get a token for the database"
-if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::add-mask::$token"; fi
-export PGPASSWORD="$token"
-sql() { psql "host=$host dbname=$1 user=$ADMIN_ROLE sslmode=require" --no-psqlrc --quiet --set ON_ERROR_STOP=1 "${@:2}"; }
+az deployment group create --resource-group "$RESOURCE_GROUP" --name migration-job \
+  --template-file migration-job.json --parameters image="$image" databaseHost="$database_host" databaseName="$database" --output none
+echo "ok: job $job_name runs $image"
 
-# The role of the applications is made in the database "postgres", where the function of the server lives.
-exists=$(sql postgres --tuples-only --no-align --set role="$APP_ROLE" <<< "select count(*) from pg_roles where rolname = :'role';")
-if [ "$exists" = "0" ]; then
-  sql postgres --set role="$APP_ROLE" <<< "select pgaadauth_create_principal(:'role', false, false);" > /dev/null
-fi
-echo "ok: role $APP_ROLE exists, with no administration"
+execution=$(az rest --method post --url "$job_url/start?$api" --query name --output tsv | tr -d '\r')
+[ -n "$execution" ] || fail "the job did not start"
+echo "ok: execution $execution started"
 
-before=$(sql "$DATABASE" --tuples-only --no-align <<< "select case when to_regclass('public.\"__EFMigrationsHistory\"') is null then 0 else (select count(*) from \"__EFMigrationsHistory\") end;" 2> /dev/null || echo 0)
-( cd .. && dotnet tool restore > /dev/null \
-  && ConnectionStrings__DefaultConnection="Host=$host;Database=$DATABASE;Username=$ADMIN_ROLE;Password=$token;SSL Mode=Require" \
-     dotnet ef database update \
-       --project MotorcycleRental/src/MotorcycleRental.Infrastructure \
-       --startup-project MotorcycleRental/src/MotorcycleRental.Api > /dev/null )
-after=$(sql "$DATABASE" --tuples-only --no-align <<< 'select count(*) from "__EFMigrationsHistory";')
-echo "ok: migrations applied: $before before, $after after"
+status=""
+for _ in $(seq 1 80); do   # the job itself gives up after ten minutes
+  status=$(az rest --method get --url "$job_url/executions?$api" --query "value[?name=='$execution'].properties.status | [0]" --output tsv | tr -d '\r')
+  case "$status" in Succeeded|Failed|Stopped|Degraded) break ;; esac
+  sleep 10
+done
 
-sql "$DATABASE" --set app_role="$APP_ROLE" --set database="$DATABASE" --file database-roles.sql
-echo "ok: $APP_ROLE reads and writes rows in $DATABASE"
+# What the job wrote reaches the workspace of the logs some minutes later; it is the only place to read
+# why a migration failed, so it is worth the wait.
+workspace=$(az monitor log-analytics workspace show --resource-group "$RESOURCE_GROUP" --workspace-name "$workspace_name" --query customerId --output tsv | tr -d '\r')
+query=$(mktemp ./query.XXXXXX.json)
+trap 'rm -f "$query"' EXIT
+printf '{"query": "ContainerAppConsoleLogs_CL | where ContainerGroupName_s startswith \\"%s\\" | order by TimeGenerated asc | project Log_s"}' "$execution" > "$query"
+read_log() {
+  az rest --method post --url "https://api.loganalytics.azure.com/v1/workspaces/$workspace/query" --resource "https://api.loganalytics.io" \
+    --body "@$query" --headers "Content-Type=application/json" --query "tables[0].rows[*][0]" --output tsv 2> /dev/null | tr -d '\r' || true
+}
+lines=""
+for _ in $(seq 1 30); do
+  lines=$(read_log)
+  if [ "$status" = "Succeeded" ]; then
+    if grep --quiet "reads and writes rows" <<< "$lines"; then break; fi
+  elif [ -n "$lines" ]; then
+    sleep 20   # a failure: give the last lines time to arrive too
+    lines=$(read_log)
+    break
+  fi
+  sleep 10
+done
+if [ -n "$lines" ]; then sed 's/^/  job: /' <<< "$lines"; else echo "the log of the job has not reached the workspace yet"; fi
+
+[ "$status" = "Succeeded" ] || fail "the execution $execution of the job ended as '${status:-still running}'"
+echo "ok: the migration job succeeded"

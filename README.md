@@ -114,15 +114,18 @@ GITHUB_REPOSITORY=dono/repositorio bash infra/github-identity.sh
 # Onde a API roda: registro de imagens, ambiente do Container Apps e logs; pode rodar de novo
 bash infra/platform.sh
 
-# Publicar: o workflow constrói a imagem, envia ao registro, publica e confere a URL
+# Publicar: acontece sozinho a cada merge na main, depois que o CI passa. À mão, o mesmo workflow:
 gh workflow run deploy.yml --ref main
+
+# Voltar para uma versão anterior: publica uma imagem que já está no registro (a tag é o commit)
+gh workflow run deploy.yml --ref main -f tag=<commit completo da versão anterior>
 ```
 
 O pipeline entra no Azure com um token que o GitHub assina; nÃ£o existe segredo no repositÃ³rio. A identidade sÃ³ enxerga o grupo de recursos do projeto, e o workflow `.github/workflows/azure-login.yml` confere isso a cada mudanÃ§a em `infra/` ([docs/issues/014-oidc](docs/issues/014-oidc/result.md)).
 
 O orÃ§amento sÃ³ avisa (50%, 80% e 100% de 10 dÃ³lares por mÃªs); quem interrompe o gasto Ã© o `teardown.sh`. Nenhum identificador de assinatura fica no repositÃ³rio: os scripts usam a conta em que a CLI estÃ¡. Executado em 2026-12-22 ([docs/issues/013-azure-bootstrap](docs/issues/013-azure-bootstrap/result.md)).
 
-A API roda no Azure Container Apps, de zero a uma réplica do menor tamanho, por enquanto sem banco e sem broker: `/health` e o Swagger respondem na URL pública, e `/health/ready` responde 503 até o banco existir (#18). Depois de alguns minutos sem requisições a réplica é desligada; a primeira requisição seguinte espera a subida (27 segundos na medição de 2026-12-22). A imagem é puxada do registro com identidade gerenciada, sem senha. O `teardown.sh` apaga tudo isso junto com o grupo e leva perto de meia hora ([docs/issues/016-first-deploy](docs/issues/016-first-deploy/result.md)).
+A API roda no Azure Container Apps, de zero a uma réplica do menor tamanho, por enquanto sem banco e sem broker: `/health` e o Swagger respondem na URL pública, e `/health/ready` responde 503 até o banco existir (#18). Depois de alguns minutos sem requisições a réplica é desligada; a primeira requisição seguinte espera a subida (27 segundos na medição de 2026-12-22). A imagem é puxada do registro com identidade gerenciada, sem senha. Cada merge na `main` é publicado sem passo manual: quando o CI passa, o workflow `deploy.yml` constrói a imagem, marca com o commit, publica e roda `infra/smoke-test-api.sh`, que falha se a revisão nova não ficar pronta ou se o `/health` dela não responder 200. Para voltar atrás, o mesmo workflow publica a imagem de um commit anterior; os commits publicados aparecem em `gh run list --workflow deploy.yml` ([docs/issues/017-continuous-deploy](docs/issues/017-continuous-deploy/result.md)). O `teardown.sh` apaga tudo isso junto com o grupo e leva perto de meia hora ([docs/issues/016-first-deploy](docs/issues/016-first-deploy/result.md)).
 
 ### ConfiguraÃ§Ã£o
 

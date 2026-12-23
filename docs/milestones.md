@@ -144,3 +144,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D68 | #16 | The workspace of the logs has a daily cap of 0.15 GB and 30 days of retention | A month stays under the 5 GB that are free |
 | D69 | #16 | The teardown was proven by running it against the first deployment, and everything was created again by the scripts | The criterion is only verifiable that way; the public URL changes when the environment is created again |
 | D70 | #16 | The first request after the idle time waits for a replica to start (27 seconds measured); scale to zero is kept | It is what the issue and ADR 0002 ask; keeping one replica always on would leave the free grant. Shown to the owner at the next stop |
+| D71 | #17 | The deploy starts by `workflow_run` when CI passes for a push to `main`, in its own workflow | The CI workflow, which runs on pull requests, gets no token for Azure |
+| D72 | #17 | The smoke test requires the newest revision to be ready and asks `/health` at the address of that revision, then at the public URL | With one active revision the public URL answers with the old one while the new one fails |
+| D73 | #17 | Roll back is the same workflow started by hand with the tag of an older image; a failed smoke test does not roll back by itself | One active revision is kept; going back is a decision of a person |
+| D74 | #17 | The job is seen failing through an input of the workflow that changes the path the smoke test asks, not by merging a broken API | Breaking the published environment on purpose is not worth the proof |

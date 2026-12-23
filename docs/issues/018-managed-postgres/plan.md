@@ -33,6 +33,29 @@ That did not hold either. In North Central US the server was accepted and then f
 6. **The smoke test of a deploy now asks `/health/ready`**, which asks the database: a deploy whose application cannot reach its database fails.
 7. **Division of the work**: the code of item 5 and its tests were written by an agent on the branch of the issue; the diff was read in full, the suite and a deliberate break were run again before it was accepted.
 
+## Change of 2026-12-23: the migrations run in a job inside Azure
+
+Item 3 and item 4 above did not hold. The first deploy after the merge stopped at the migrations: the runner could not connect to the server ("Connection timed out"). Item 4 said the runners of the pipeline come from Azure. Since 2026-10-28 that is no longer true: a Linux runner of GitHub [may run outside Azure](https://github.blog/changelog/2026-10-28-github-actions-adds-multi-cloud-compute-to-improve-reliability), and the rule of the firewall admits Azure only. The address of the runner of that run was not read, so this is the cause the documentation gives, not one measured.
+
+The options shown to the owner: a firewall rule for the address of the runner, made and removed at each deploy (what the action of Microsoft for PostgreSQL does, which signs in with a password only); a job inside Azure; the API applying the migrations at its start. The owner chose the job (stop of the loop: it creates a resource) and asked that the security of this path be evaluated before a beta version (RK-29).
+
+| Resource | Name | Where it is declared |
+|---|---|---|
+| Manual job of Container Apps, 0.25 vCPU and 0.5 GiB, no retry, ten minutes at most, in the environment that exists | `caj-moto-rental-migrate` | `infra/migration-job.json` |
+
+- The image of the job is the target `migrator` of the Dockerfile: `psql`, the migrations as one idempotent SQL script made when the image is built, the grants (`MotorcycleRental/migrator/database-roles.sql`, moved from `infra/`) and `run.sh`. It has no .NET.
+- The job signs in to the database with the identity of the pipeline, read from the endpoint of the managed identity, and checks the certificate of the server (`sslmode=verify-full`). It pulls its image with the identity of the applications.
+- `infra/migrate-database.sh <image>` deploys the job with the image, starts it, waits for the status of the execution and prints the log of the job, read from the workspace. The workflow builds and pushes the image and calls the script; it no longer needs the .NET SDK.
+- A roll back applies no migration.
+
+| # | Layer | Check | Expected |
+|---|---|---|---|
+| 10 | Static | `bash -n`, the template parses, `validate` and `what-if` of `migration-job.json` | one resource to create |
+| 11 | Local | the image of the migrator against a throwaway PostgreSQL 16, twice; with no role; with a host that does not exist | 0 to 5 migrations, then 5 to 5; the grants hold; the two failures exit with an error |
+| 12 | Deploy | `infra/migrate-database.sh` by hand, twice, and once with a database that does not exist | the job succeeds and its log is printed; the third fails and prints the message of `psql` |
+
+Items 5 to 9 of the list below stay as they are; item 5 is now proved by the job started by the workflow.
+
 ## Test plan of the code (TDD)
 
 | Test | Level | Proves |

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "The migration job (issue #18): a manual job of Container Apps that applies the migrations from inside Azure, because a runner of GitHub is not admitted by the firewall of the database. It signs in to the database as the identity of the pipeline, the administrator of the server, and pulls its image with the identity of the applications. Deployed and started by infra/migrate-database.sh; it grants no role."
+  },
+  "parameters": {
+    "image": {
+      "type": "string",
+      "metadata": {
+        "description": "Full name of the image of the migrator, registry and tag included."
+      }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "databaseName": {
+      "type": "string",
+      "defaultValue": "motorcycle_rental"
+    },
+    "databaseHost": {
+      "type": "string",
+      "metadata": {
+        "description": "Host name of the PostgreSQL server; infra/migrate-database.sh reads it from the resource group."
+      }
+    }
+  },
+  "variables": {
+    "tags": {
+      "project": "moto-rental-platform",
+      "managed-by": "infra-migrate-database"
+    },
+    "registryName": "[concat('crmotorental', uniqueString(resourceGroup().id))]",
+    "environmentName": "cae-moto-rental",
+    "appIdentityName": "id-moto-rental-app",
+    "adminIdentityName": "id-moto-rental-deploy",
+    "jobName": "caj-moto-rental-migrate",
+    "appIdentityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('appIdentityName'))]",
+    "adminIdentityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('adminIdentityName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.App/jobs",
+      "apiVersion": "2025-07-01",
+      "name": "[variables('jobName')]",
+      "location": "[parameters('location')]",
+      "tags": "[variables('tags')]",
+      "identity": {
+        "type": "UserAssigned",
+        "userAssignedIdentities": {
+          "[variables('appIdentityId')]": {},
+          "[variables('adminIdentityId')]": {}
+        }
+      },
+      "properties": {
+        "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('environmentName'))]",
+        "workloadProfileName": "Consumption",
+        "configuration": {
+          "triggerType": "Manual",
+          "replicaTimeout": 600,
+          "replicaRetryLimit": 0,
+          "manualTriggerConfig": {
+            "parallelism": 1,
+            "replicaCompletionCount": 1
+          },
+          "registries": [
+            {
+              "server": "[concat(variables('registryName'), '.azurecr.io')]",
+              "identity": "[variables('appIdentityId')]"
+            }
+          ]
+        },
+        "template": {
+          "containers": [
+            {
+              "name": "migrator",
+              "image": "[parameters('image')]",
+              "resources": {
+                "cpu": "[json('0.25')]",
+                "memory": "0.5Gi"
+              },
+              "env": [
+                {
+                  "name": "PGHOST",
+                  "value": "[parameters('databaseHost')]"
+                },
+                {
+                  "name": "DATABASE",
+                  "value": "[parameters('databaseName')]"
+                },
+                {
+                  "name": "ADMIN_ROLE",
+                  "value": "[variables('adminIdentityName')]"
+                },
+                {
+                  "name": "APP_ROLE",
+                  "value": "[variables('appIdentityName')]"
+                },
+                {
+                  "name": "AZURE_CLIENT_ID",
+                  "value": "[reference(variables('adminIdentityId'), '2023-01-31').clientId]"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

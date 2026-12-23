@@ -2,8 +2,9 @@
 # The database (issue #18, ADR 0002), inside the resource group of the project:
 #   - one PostgreSQL flexible server, B1MS with 32 GB (the smallest of both), no high availability;
 #   - sign-in with Microsoft Entra tokens only: the server has no password, so there is none to keep;
-#   - the identity of the pipeline as its administrator (it applies the migrations);
-#   - one database, and the firewall rule that admits Azure services (the applications and the pipeline).
+#   - the identity of the pipeline as its administrator (the migration job signs in as it);
+#   - one database, and the firewall rule that admits Azure services (the applications and the migration job;
+#     a runner of GitHub is not admitted).
 # Safe to run again. Run infra/bootstrap.sh and infra/github-identity.sh first.
 #
 #   az login && bash infra/database.sh

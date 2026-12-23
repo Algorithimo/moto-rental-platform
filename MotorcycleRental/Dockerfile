@@ -1,6 +1,7 @@
 # Images of the platform. Build from this folder.
 #   The API (the last stage, so it is the default):   docker build -t motorcycle-rental-api .
 #   The worker that reads the events:                 docker build --target worker -t motorcycle-rental-worker .
+#   What applies the migrations when published:      docker build --target migrator -t motorcycle-rental-migrator .
 # The SDK compiles and publishes both; each final image has only its runtime and its published files.
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
@@ -27,6 +28,25 @@ WORKDIR /app
 COPY --from=build /app/worker .
 USER $APP_UID
 ENTRYPOINT ["dotnet", "MotorcycleRental.Worker.dll"]
+
+# The migrations as one SQL script that skips what a database already has. Only the migrator needs this
+# stage, so a build of the API or of the worker does not run it. The version of the tool is the one of
+# dotnet-tools.json, at the root of the repository, which the build of the image does not see.
+FROM build AS migrations
+RUN dotnet tool install dotnet-ef --version 10.0.16 --tool-path /tools \
+    && ConnectionStrings__DefaultConnection="Host=unused" /tools/dotnet-ef migrations script --idempotent \
+    --project src/MotorcycleRental.Infrastructure --startup-project src/MotorcycleRental.Api \
+    --configuration Release --output /migrations/migrations.sql
+
+# The migrator is what the migration job of the published environment runs (infra/migration-job.json):
+# psql, the script above and migrator/run.sh. It has no .NET.
+FROM alpine:3.23 AS migrator
+RUN apk add --no-cache bash ca-certificates curl jq postgresql-client
+WORKDIR /migrator
+COPY --from=migrations /migrations/migrations.sql .
+COPY migrator/ .
+USER 65532:65532
+ENTRYPOINT ["bash", "/migrator/run.sh"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

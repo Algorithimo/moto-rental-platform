@@ -1,10 +1,26 @@
 name: Deploy the API
 
-# Builds the image of the API, pushes it to the registry of the project and deploys it to its container app
-# (issue #16). Started by hand; the deploy on every merge is issue #17.
-# The sign-in is the federated identity of issue #14, which trusts the main branch only: run it on main.
+# Every merge to main reaches the published environment with no manual step (issue #17): when the CI workflow
+# passes on main, this one builds the image of that commit, pushes it tagged with the commit, deploys it to
+# the container app (issue #16) and runs a smoke test against the new revision.
+# By hand: with no input it deploys the newest commit of main; with a tag it deploys an image that is already
+# in the registry, which is how a deploy is rolled back.
+# The sign-in is the federated identity of issue #14, which trusts the main branch only.
 on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Roll back: the commit (tag) of an image already in the registry. Empty builds the newest commit."
+        required: false
+        default: ""
+      health_path:
+        description: "Path the smoke test asks on the new revision. Change it only to see the job fail."
+        required: false
+        default: "/health"
 
 permissions:
   contents: read
@@ -16,13 +32,21 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build, push and deploy
+    name: Build, push, deploy and smoke test
+    # Only a CI run that passed for a push to main, never one of a pull request.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      ROLLBACK_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Sign in to Azure (OIDC)
         uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
@@ -31,47 +55,35 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Build the image and push it to the registry
+      - name: Build the image and push it tagged with the commit, or find the image of a roll back
         id: image
         run: |
           set -euo pipefail
           registry=$(az acr list --resource-group "$RESOURCE_GROUP" --query "[0].name" --output tsv)
           [ -n "$registry" ] || { echo "FAIL: no registry in $RESOURCE_GROUP; run infra/platform.sh"; exit 1; }
-          image="$registry.azurecr.io/moto-rental-api:$GITHUB_SHA"
-          az acr login --name "$registry"
-          docker build --tag "$image" MotorcycleRental
-          docker push "$image"
+          if [ -n "$ROLLBACK_TAG" ]; then
+            image="$registry.azurecr.io/moto-rental-api:$ROLLBACK_TAG"
+            az acr repository show --name "$registry" --image "moto-rental-api:$ROLLBACK_TAG" --output none \
+              || { echo "FAIL: the registry has no image with the tag $ROLLBACK_TAG"; exit 1; }
+            echo "Roll back to an image already in the registry: $image"
+          else
+            image="$registry.azurecr.io/moto-rental-api:$COMMIT"
+            az acr login --name "$registry"
+            docker build --tag "$image" MotorcycleRental
+            docker push "$image"
+          fi
           echo "name=$image" >> "$GITHUB_OUTPUT"
 
       - name: Deploy the image to the container app
-        id: deploy
         env:
           IMAGE: ${{ steps.image.outputs.name }}
         run: |
           set -euo pipefail
           url=$(bash infra/deploy-api.sh "$IMAGE" | tail -n 1)
-          echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed $IMAGE to $url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: The public URL answers with the image just deployed
+      - name: Smoke test of the new revision and of the public URL
         env:
-          URL: ${{ steps.deploy.outputs.url }}
           IMAGE: ${{ steps.image.outputs.name }}
-        run: |
-          set -euo pipefail
-          running=$(az resource show --resource-group "$RESOURCE_GROUP" --name ca-moto-rental-api \
-            --resource-type Microsoft.App/containerApps --query "properties.template.containers[0].image" --output tsv)
-          [ "$running" = "$IMAGE" ] || { echo "FAIL: the app runs $running, expected $IMAGE"; exit 1; }
-          check() {   # path, expected status; a start from zero replicas takes some seconds
-            for _ in $(seq 1 20); do
-              status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$URL$1" || true)
-              [ "$status" = "$2" ] && { echo "ok: $1 $status"; return 0; }
-              sleep 6
-            done
-            echo "FAIL: $1 answered $status, expected $2"; return 1
-          }
-          check /health 200
-          check /swagger/index.html 200
-          curl --silent --fail --max-time 30 "$URL/swagger/v1/swagger.json" | grep --quiet '"/api/rentals/plans"' \
-            || { echo "FAIL: the Swagger document does not list the routes"; exit 1; }
-          echo "ok: the Swagger document lists the routes of the API"
+          HEALTH_PATH: ${{ inputs.health_path || '/health' }}
+        run: bash infra/smoke-test-api.sh "$IMAGE"

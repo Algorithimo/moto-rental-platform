@@ -1,0 +1,33 @@
+Issue #16, layers 1 to 3 of the verification list. 2026-12-22 (UTC 2026-12-23).
+
+== 1. Static ==
+$ bash -n infra/platform.sh && bash -n infra/deploy-api.sh && bash -n infra/teardown.sh
+$ node -e "JSON.parse(...)" for infra/platform.json and infra/api.json
+syntax-ok
+$ python -c "yaml.safe_load(open('.github/workflows/deploy.yml'))"
+yaml-ok, 5 steps
+
+== 2. Validate and what-if, before anything existed ==
+$ az deployment group validate -g rg-moto-rental --template-file infra/platform.json
+Succeeded
+$ az deployment group what-if -g rg-moto-rental --template-file infra/platform.json
+Create  Microsoft.App/managedEnvironments/cae-moto-rental
+Create  Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6
+Create  Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6/providers/Microsoft.Authorization/roleAssignments/<id>
+Create  Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app
+Ignore  Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+Create  Microsoft.OperationalInsights/workspaces/log-moto-rental
+$ az deployment group what-if -g rg-moto-rental --template-file infra/api.json --parameters image=<image>
+Create  Microsoft.App/containerApps/ca-moto-rental-api
+
+Subscription: quota "FreeTrial_2014-09-01", spending limit "On".
+
+== 3. The image with the settings of the cloud, no database, on the local Docker ==
+$ docker run -e Messaging__Provider=None -e Swagger__Enabled=true -e Database__MigrateOnStartup=false <image>
+/health 200
+/health/ready 503            (there is no database: expected until #18)
+/swagger/index.html 200
+/swagger/v1/swagger.json 200
+/api/rentals/plans 200       (the catalogue of plans needs no database)
+/api/admin/motorcycles 400   (needs the database; the shape of this error is #132)
+user of the process: 1654

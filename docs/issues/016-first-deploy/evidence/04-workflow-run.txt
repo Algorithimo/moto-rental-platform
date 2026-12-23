@@ -1,0 +1,30 @@
+Issue #16, layer 10: the workflow on main. 2026-12-22 (UTC 2026-12-23).
+
+$ gh workflow run deploy.yml --ref main
+run 51231915592, commit a55fe64 (the merge of pull request #151): completed, success, in about 80 seconds
+success  Sign in to Azure (OIDC)
+success  Build the image and push it to the registry
+success  Deploy the image to the container app
+success  The public URL answers with the image just deployed
+  ok: /health 200
+  ok: /swagger/index.html 200
+  ok: the Swagger document lists the routes of the API
+
+The same merge started the sign-in check of #14 (run 51231878345, push): success. It is the first run with the identity
+that the teardown removed and the scripts created again.
+
+Read back with the sign-in of the owner, not by the workflow:
+container app image:  crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+latest ready revision: ca-moto-rental-api--0000001
+tags in the registry:  a55fe64e53a0a722b73eab25f287065607319bc4, local-21c71ce (the deploy made by hand)
+
+https://ca-moto-rental-api.victoriousbay-8e2c9249.eastus2.azurecontainerapps.io
+/health 200 0.415725s
+/swagger/index.html 200 0.404124s           (05-swagger-public-url.png: the page opened in a browser)
+/swagger/v1/swagger.json 200 0.530396s      (15 routes, /api/rentals/plans and /api/admin/notifications among them)
+/api/rentals/plans 200 0.905313s            (five plans; Days7 30 a day, 20% penalty)
+/api/motorcycles/available 400 3.970481s    (needs the database, #18)
+/api/admin/notifications 400 0.950126s      (needs the database, #18)
+/health/ready 503 0.569678s                 (no database, #18)
+
+Not done: the check of the URL was not seen failing on purpose in the pipeline.

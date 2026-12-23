@@ -3,7 +3,7 @@
 # the Azure CLI is signed in to, and the address of the alerts comes from the environment or from that sign-in.
 
 RESOURCE_GROUP="${RESOURCE_GROUP:-rg-moto-rental}"
-LOCATION="${LOCATION:-eastus2}"                 # ADR 0002
+LOCATION="${LOCATION:-northcentralus}"          # ADR 0002, changed by #18: the free trial cannot create PostgreSQL in East US 2
 BUDGET_NAME="${BUDGET_NAME:-budget-moto-rental}"
 BUDGET_AMOUNT="${BUDGET_AMOUNT:-10}"            # US dollars a month, chosen by the owner on 2026-12-22
 BUDGET_API="2023-05-01"

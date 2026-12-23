@@ -4,7 +4,8 @@
 #   - the container app does not run the image given;
 #   - the newest revision is not ready within two minutes (the old one would go on answering at the public URL);
 #   - the health endpoint of that revision, asked at the address of the revision itself, does not answer 200;
-#   - the public URL does not answer 200 on the health endpoint and on Swagger.
+#   - the public URL does not answer 200 on the health endpoint, on the readiness endpoint (which asks the
+#     database, issue #18) and on Swagger.
 # Broad coverage belongs to the tests; this only says whether the deploy can be used.
 #
 #   bash infra/smoke-test-api.sh <registry>.azurecr.io/moto-rental-api:<tag>
@@ -52,5 +53,6 @@ check() {   # label, url, expected status; a start from zero replicas takes some
 
 check "$health of revision $revision" "https://$revision_host$health" 200
 check "/health at the public URL" "https://$public_host/health" 200
+check "/health/ready at the public URL (the database answers)" "https://$public_host/health/ready" 200
 check "/swagger/index.html at the public URL" "https://$public_host/swagger/index.html" 200
 echo "https://$public_host"

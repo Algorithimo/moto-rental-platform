@@ -115,6 +115,14 @@ What scales to zero: the API and the worker. What charges by the hour whatever t
 4. **Free allowance of Application Insights**: not found apart from the 5 GB of the workspace.
 5. A public registry outside Azure would cost nothing in Azure, and Container Apps accepts "any public or private container registry" ([containers](https://learn.microsoft.com/en-us/azure/container-apps/containers)); its own terms were not read, so it is not an option of this record.
 
+## Change of 2026-12-23: the region is North Central US
+
+Decided by the repository owner on 2026-12-23, in #18. The free trial subscription cannot create a PostgreSQL flexible server in East US 2: the service answers "Subscriptions are restricted from provisioning in this region" ([evidence](../issues/018-managed-postgres/evidence/01-region.txt)). The options shown were to move everything to a region that is not restricted, to put only the database elsewhere, or to ask support for an exception. The owner chose to move everything to North Central US: the price list has the same prices there for the database (0.017 an hour), Container Apps, the registry, Service Bus Basic and Managed Redis B0; blob storage is 0.0208 instead of 0.0184 per GB a month. The estimate above stands. Brazil South was offered again and declined for its price after the free months (about 38 dollars a month instead of 21). Wherever this record says East US 2, read North Central US.
+
+The database alone is in Central US. North Central US accepted the request and then answered twice "We do not have sufficient capacity for the requested compute size in this region" for B1MS. With the leave of the owner to try the next regions in order (Central US, West US 3, Canada Central), the first one worked. B1MS costs 0.01921 an hour there, 14.02 a month after the free months instead of 12.41. The API and the database are in neighbouring regions; the time this adds to a request is measured in #18 and written in its result.
+
+The database has no password: the server accepts Microsoft Entra tokens only, the applications sign in with their managed identity and the pipeline with its own (#18).
+
 ## Links
 
 - Issue #12; requirements NFR-02 and NFR-08; risks RK-19 and RK-27.

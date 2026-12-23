@@ -1,4 +1,4 @@
--- The role of the applications in the database (issue #18). Run by infra/migrate-database.sh as the
+-- The role of the applications in the database (issue #18). Run by the migration job (run.sh) as the
 -- administrator, after the migrations, connected to the database of the application. Safe to run again.
 -- The role is the managed identity of the applications: it signs in with a token and has no password.
 -- It reads and writes rows and nothing else: it cannot create, change or drop a table.

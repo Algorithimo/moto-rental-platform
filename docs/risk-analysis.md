@@ -20,10 +20,10 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 | Level | Risks |
 |---|---|
 | High | 16 |
-| Medium | 11 |
+| Medium | 12 |
 | Low | 1 |
 
-By category: Security 5, Product 13, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
+By category: Security 6, Product 13, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
 
 ## 3. Register
 
@@ -58,6 +58,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-07 | One rental is returned twice at the same moment | Product | 1 | 3 | 3 Medium | FR-26 | #64, done on 2026-12-22: reproduced (12 returns accepted) and closed by the version of the row; kept by `ConcurrencyTests`. Re-rated at the review of Milestone 0 (2026-12-22): probability 2 to 1, because the protection is in the database and a test keeps it | 10 |
 | RK-24 | The end date of a rental is never recorded | Product | 3 | 1 | 3 Medium | FR-24, DR-03 | #5 | 5 |
 | RK-25 | The cutoff year is fixed in code and cannot follow the business | Product | 3 | 1 | 3 Medium | FR-07 | #21, done on 2026-12-22: the year is a setting. To re-rate at the review of the milestone | 8 |
+| RK-29 | The published database is reached by someone who is not the platform: its firewall admits every address of Azure, and the migration job carries an identity that administers the database and can change every resource of the group | Security | 1 | 3 | 3 Medium | NFR-03 | #18 (2026-12-23): no password exists, the server accepts tokens of two identities only and the certificate of the server is verified. To evaluate before a beta version, as the owner asked: a private network, an identity of its own for the job, a role that owns the schema without administering the server (list in [milestones](milestones.md), under IOC) | – |
 | RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64, done on 2026-12-22: the violation of the unique index is answered as a refusal. Closed at the review of Milestone 0 (2026-12-22): delivered and kept by a test | 10 |
 
 ## 4. The four highest, in plain words
@@ -94,13 +95,15 @@ Every divergence is a risk here, or is explained.
 - 2026-12-22, #5: a date of a new rental was returned with a time zone offset. Foreseen as RK-22; the row carries the reference.
 - 2026-12-22, review of Milestone 0, approved by the owner: RK-06 and RK-07 go from high to medium (the mitigation of #64 was delivered and is kept by `ConcurrencyTests`); RK-26 is closed; RK-28 stays high, because the cases sent to #132 are open; RK-22 stays medium, because it happened a third time (#59). Defects of the milestone that nobody foresaw: the three cases of RK-28 and the one of RK-23.
 
+- 2026-12-23, #18: the first deploy with the database failed because the runner of the pipeline could not reach it. Not foreseen. No row of its own: nothing was exposed, the deploy stopped. What it showed about the path to the database is RK-29, added here at the request of the owner.
+
 ## 7. Traceability
 
-Counts by identifier: RK 28
+Counts by identifier: RK 29
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 28 of 28 point to a requirement |
-| Risks | Mitigation | 28 of 28 have one, and each names an issue |
+| Risks | Requirements | 29 of 29 point to a requirement |
+| Risks | Mitigation | 29 of 29 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 16 high, 11 medium, 1 low |
+| Levels | Register | 16 high, 12 medium, 1 low |

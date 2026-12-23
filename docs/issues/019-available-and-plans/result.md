@@ -12,7 +12,7 @@
 |---|---|---|
 | Integration tests cover both endpoints, including a rented motorcycle not being listed | Met | `AvailableAndPlansTests`, 6 tests |
 | Plan values come from the same place the rental calculation uses | Met | `RentalPlanCatalogTests`; changing one value in the catalogue breaks five tests of the calculation (`evidence/01-verification.txt`) |
-| Verified at the public URL after the pipeline deploys it | **Open** | There is no deploy yet (#16, #17). The issue stays open until then |
+| Verified at the public URL after the pipeline deploys it | Met on 2026-12-23 | With the database published (#18), `/api/motorcycles/available` listed a motorcycle just registered and `/api/rentals/plans` answered the plans, both 200 ([evidence](../018-managed-postgres/evidence/04-pipeline-and-running.txt)) |
 
 Suite: 143 unit and 55 integration. The characterization gained the two routes and nothing else changed.
 

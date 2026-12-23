@@ -139,6 +139,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
+| `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
 
 Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 

@@ -1,0 +1,77 @@
+name: Deploy the API
+
+# Builds the image of the API, pushes it to the registry of the project and deploys it to its container app
+# (issue #16). Started by hand; the deploy on every merge is issue #17.
+# The sign-in is the federated identity of issue #14, which trusts the main branch only: run it on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # the token GitHub signs and Azure exchanges; there is no client secret
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, push and deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build the image and push it to the registry
+        id: image
+        run: |
+          set -euo pipefail
+          registry=$(az acr list --resource-group "$RESOURCE_GROUP" --query "[0].name" --output tsv)
+          [ -n "$registry" ] || { echo "FAIL: no registry in $RESOURCE_GROUP; run infra/platform.sh"; exit 1; }
+          image="$registry.azurecr.io/moto-rental-api:$GITHUB_SHA"
+          az acr login --name "$registry"
+          docker build --tag "$image" MotorcycleRental
+          docker push "$image"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the image to the container app
+        id: deploy
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: |
+          set -euo pipefail
+          url=$(bash infra/deploy-api.sh "$IMAGE" | tail -n 1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed $IMAGE to $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: The public URL answers with the image just deployed
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          IMAGE: ${{ steps.image.outputs.name }}
+        run: |
+          set -euo pipefail
+          running=$(az resource show --resource-group "$RESOURCE_GROUP" --name ca-moto-rental-api \
+            --resource-type Microsoft.App/containerApps --query "properties.template.containers[0].image" --output tsv)
+          [ "$running" = "$IMAGE" ] || { echo "FAIL: the app runs $running, expected $IMAGE"; exit 1; }
+          check() {   # path, expected status; a start from zero replicas takes some seconds
+            for _ in $(seq 1 20); do
+              status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$URL$1" || true)
+              [ "$status" = "$2" ] && { echo "ok: $1 $status"; return 0; }
+              sleep 6
+            done
+            echo "FAIL: $1 answered $status, expected $2"; return 1
+          }
+          check /health 200
+          check /swagger/index.html 200
+          curl --silent --fail --max-time 30 "$URL/swagger/v1/swagger.json" | grep --quiet '"/api/rentals/plans"' \
+            || { echo "FAIL: the Swagger document does not list the routes"; exit 1; }
+          echo "ok: the Swagger document lists the routes of the API"

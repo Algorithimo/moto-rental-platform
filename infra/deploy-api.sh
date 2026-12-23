@@ -10,8 +10,11 @@ cd "$(dirname "$0")"
 
 image="${1:?give the full name of the image, registry and tag included}"
 
+database_host=$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].fullyQualifiedDomainName" --output tsv | tr -d '\r')
+[ -n "$database_host" ] || fail "no PostgreSQL server in $RESOURCE_GROUP: run infra/database.sh"
+
 az deployment group create --resource-group "$RESOURCE_GROUP" --name api \
-  --template-file api.json --parameters image="$image" location="$LOCATION" --output none
+  --template-file api.json --parameters image="$image" databaseHost="$database_host" --output none   # the region is the one of the resource group
 
 az deployment group show --resource-group "$RESOURCE_GROUP" --name api \
   --query properties.outputs.url.value --output tsv | tr -d '\r'

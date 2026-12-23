@@ -1,0 +1,40 @@
+Issue #18, layers 1 to 3: static and local checks. 2026-12-23.
+
+== Static ==
+$ bash -n infra/database.sh infra/migrate-database.sh infra/smoke-test-api.sh      no error
+$ az deployment group validate -g rg-moto-rental --template-file infra/database.json --parameters adminPrincipalId=<id>
+Succeeded
+$ az deployment group what-if ...
+Create  Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-<suffix>
+Create  .../administrators/<id>
+Create  .../databases/motorcycle_rental
+Create  .../firewallRules/AllowAllAzureServices
+(The first version of the template was refused by validate: the function "reference" is not accepted in the name of a
+resource. The object id of the administrator became a parameter that the script reads from Azure.)
+
+== The migrations and the role, against a throwaway PostgreSQL 16 on the local Docker ==
+$ dotnet tool restore && ConnectionStrings__DefaultConnection=<local> dotnet ef database update --project ... --startup-project ...
+Applying migration '20261222212201_NotificationPerEvent'.
+Done.
+$ psql ... -f infra/database-roles.sql          (as the owner of the tables; the role made by hand, the function of Azure does not exist here)
+roles-ok
+roles-again-ok                                   (safe to run again)
+As the role of the applications:
+rows the app reads: 0 motorcycles, 5 migrations
+insert into "MotorcycleEvents" ...               INSERT 0 0
+create table x (a int)                           ERROR: permission denied for schema public
+drop table "Motorcycles"                         ERROR: must be owner of table Motorcycles
+delete from "__EFMigrationsHistory"              ERROR: permission denied for table __EFMigrationsHistory
+insert into a table created after the grants     INSERT 0 1     (the default privileges cover later migrations)
+
+== The code (written by an agent; run again before it was accepted) ==
+$ dotnet build MotorcycleRental/MotorcycleRental.sln            0 errors
+$ dotnet test MotorcycleRental/MotorcycleRental.sln
+Aprovado!  - Com falha: 0, Aprovado: 173 - MotorcycleRental.UnitTests.dll
+Aprovado!  - Com falha: 0, Aprovado:  70 - MotorcycleRental.IntegrationTests.dll
+Deliberate break: the data source given a fixed wrong value instead of the token of the provider:
+  With_a_managed_identity_the_password_of_the_connection_is_the_token_of_the_provider [FAIL]
+  Expected: OK   Actual: ServiceUnavailable          (1 failed, 2 passed of the 3 of the class)
+Restored: 3 pass.
+Red seen by the agent before each implementation (its report): the setting read always as Password, 4 of 8 failed;
+the registration missing, 2 of 3 integration tests failed and 2 of 3 unit tests failed.

@@ -1,0 +1,75 @@
+Issue #18, the pipeline and the running environment (2026-12-23). Identifiers of the subscription are replaced.
+
+== Pipeline: the merge of pull request #156 (checks: Build and test, Container smoke test, CodeQL, Analyze x2: pass) ==
+head: 314fd462d13123aa29520767ff1b5d09205815dd
+run: 51431692687 completed success
+steps: success	Sign in to Azure (OIDC)
+success	Build the images and push them tagged with the commit, or find the image of a roll back
+success	Apply the migrations before the new revision takes traffic
+success	Deploy the image to the container app
+success	Smoke test of the new revision and of the public URL
+ok: job caj-moto-rental-migrate runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-migrator:314fd462d13123aa29520767ff1b5d09205815dd
+ok: execution caj-moto-rental-migrate-5xoz0bw started
+  job: ok: role id-moto-rental-app exists, with no administration
+  job: ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+  job: ok: migrations applied: 5 before, 5 after
+ok: the migration job succeeded
+ok: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:314fd462d13123aa29520767ff1b5d09205815dd
+ok: revision ca-moto-rental-api--tkvhae1 is ready
+ok: /health of revision ca-moto-rental-api--tkvhae1 200
+ok: /health at the public URL 200
+ok: /health/ready at the public URL (the database answers) 200
+ok: /swagger/index.html at the public URL 200
+
+== No credential ==
+Settings of the container app (name, value):
+Messaging__Provider	None
+Database__MigrateOnStartup	false
+Database__Authentication	ManagedIdentity
+AZURE_CLIENT_ID	<id>
+ConnectionStrings__DefaultConnection	Host=psql-moto-rental-2s4j7l6z6oisi.postgres.database.azure.com;Database=motorcycle_rental;Username=id-moto-rental-app;SSL Mode=VerifyFull
+Swagger__Enabled	true
+Secrets of the container app: none
+The server: passwordAuth Disabled, activeDirectoryAuth Enabled, administratorLogin null, state Ready
+
+== Running: at the public URL (the address belongs to the environment and is read from the deployment) ==
+POST /api/admin/motorcycles {"identifier":"check-18","year":2023,"model":"Check of issue 18","plate":"CHK1A18"}
+{"success":true,"data":{"id":"<id>","identifier":"check-18","year":2023,"model":"Check of issue 18","plate":"CHK1A18","createdAt":"2026-12-23T20:37:04.2304261Z","updatedAt":"2026-12-23T20:37:04.2304267Z"},"message":"Motorcycle created successfully","errors":[]}
+[200 2.887538s]
+GET /api/admin/motorcycles
+{"success":true,"data":{"motorcycles":[{"id":"<id>","identifier":"check-18","year":2023,"model":"Check of issue 18","plate":"CHK1A18","createdAt":"2026-12-23T20:37:04.230426Z","updatedAt":"2026-12-23T20:37:04.230426Z"}],"totalCount":1},"message":null,"errors":[]}
+[200 1.095892s]
+Replicas of revision ca-moto-rental-api--tkvhae1 before:
+ca-moto-rental-api--tkvhae1-6b759967d4-458dv	2026-12-23T20:35:17Z
+POST .../revisions/ca-moto-rental-api--tkvhae1/restart -> "Restart succeeded"
+GET /api/admin/motorcycles, 45 seconds later
+{"success":true,"data":{"motorcycles":[{"id":"<id>","identifier":"check-18","year":2023,"model":"Check of issue 18","plate":"CHK1A18","createdAt":"2026-12-23T20:37:04.230426Z","updatedAt":"2026-12-23T20:37:04.230426Z"}],"totalCount":1},"message":null,"errors":[]}
+[200 7.386511s]
+Replicas after (a new one, made after the restart):
+ca-moto-rental-api--tkvhae1-6b759967d4-458dv	2026-12-23T20:35:17Z
+ca-moto-rental-api--tkvhae1-789c97998-dsqjv	2026-12-23T20:37:11Z
+
+== The open criterion of #19 and #20 ==
+GET /api/motorcycles/available
+{"success":true,"data":{"motorcycles":[{"id":"<id>","identifier":"check-18","year":2023,"model":"Check of issue 18","plate":"CHK1A18","createdAt":"2026-12-23T20:37:04.230426Z","updatedAt":"2026-12-23T20:37:04.230426Z"}],"totalCount":1},"message":null,"errors":[]}
+[200 1.036247s]
+GET /api/rentals/plans
+{"success":true,"data":[{"plan":"Days7","days":7,"dailyRate":30,"totalAmount":210,"earlyReturnPenaltyPercent":20.00,"extraDayCharge":50},{"plan":"Days15","days":15,"dailyRate":28,"totalAmount":420,"earlyReturnPenaltyPercent":40.00,"extraDayCharge":50},{"plan":"Days30","days":30,"dailyRate":22,"totalAmount":660,"earlyReturnPenaltyPercent":0,"extraDayCharge":50},{"plan":"Days45","days":45,"dailyRate...
+GET /api/admin/notifications      (empty: the published environment has no broker until #23, so no notification is stored)
+{"success":true,"data":{"items":[],"page":1,"pageSize":20,"total":0},"message":null,"errors":[]}
+[200 0.743159s]
+
+== Time of a request, warm, 12 requests each, from a machine in Brazil ==
+"wait" is the time between the end of the TLS handshake and the first byte: one round trip to the region plus the server.
+/health (no database):              wait min 138 median 140 max 149 ms; whole request median 437 ms
+/health/ready (asks the database):  wait min 150 median 155 max 709 ms; whole request median 459 ms
+/api/admin/motorcycles (one query): wait min 152 median 157 max 705 ms; whole request median 470 ms
+On one connection kept open (seconds to the first byte): /health 0.137 and 0.138; /api/admin/motorcycles 0.151, 0.151, 0.186
+
+== The row of the check removed ==
+DELETE /api/admin/motorcycles/<id>
+{"success":true,"data":true,"message":"Motorcycle deleted successfully","errors":[]}
+[200 1.242789s]
+GET /api/admin/motorcycles
+{"success":true,"data":{"motorcycles":[],"totalCount":0},"message":null,"errors":[]}
+[200 0.508690s]

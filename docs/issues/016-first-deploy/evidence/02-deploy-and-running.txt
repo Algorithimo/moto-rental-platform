@@ -1,0 +1,53 @@
+Issue #16, layers 4 to 8: the real deployment and the checks against it. 2026-12-22 (times in UTC, 2026-12-23).
+This is the second creation, after the teardown of 03-teardown.txt: everything below was made by the scripts on an empty subscription.
+
+== 4. infra/platform.sh ==
+ok: resource provider Microsoft.App registered
+ok: resource provider Microsoft.ContainerRegistry registered
+ok: resource provider Microsoft.OperationalInsights registered
+ok: resource provider Microsoft.ManagedIdentity registered
+ok: registry crmotorentalsxzzuaxjtcrs6, pulled by the identity of the applications (AcrPull on the registry only)
+ok: Container Apps environment cae-moto-rental, Consumption profile only
+Run again after the deploy: the same two last lines, exit 0.
+
+== 5. Image pushed and infra/deploy-api.sh ==
+$ az acr login --name crmotorentalsxzzuaxjtcrs6 && docker push crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:local-21c71ce
+$ bash infra/deploy-api.sh crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:local-21c71ce
+https://ca-moto-rental-api.victoriousbay-8e2c9249.eastus2.azurecontainerapps.io
+
+== 6 and 7. The public URL (criteria 1 and 2) ==
+/health 200 1.594930s
+/swagger/index.html 200 0.475064s
+/swagger/v1/swagger.json 200 1.069046s      ("title": "Motorcycle Rental API", the routes listed)
+/api/rentals/plans 200 1.911850s
+/health/ready 503 3.133417s                  (no database until #18)
+http://.../health  301 to https              (first creation)
+
+== What exists, read back ==
+$ az resource list -g rg-moto-rental
+cae-moto-rental            Microsoft.App/managedEnvironments
+id-moto-rental-deploy      Microsoft.ManagedIdentity/userAssignedIdentities
+id-moto-rental-app         Microsoft.ManagedIdentity/userAssignedIdentities
+crmotorentalsxzzuaxjtcrs6  Microsoft.ContainerRegistry/registries
+log-moto-rental            Microsoft.OperationalInsights/workspaces
+ca-moto-rental-api         Microsoft.App/containerApps
+resource groups in the subscription: rg-moto-rental   (the environment made no group of its own)
+role assignments on the group or below it:
+  Contributor  resourceGroups/rg-moto-rental                                   (identity of the pipeline, #14)
+  AcrPull      .../Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6   (identity of the applications)
+registry:   sku Standard, adminUserEnabled false, anonymousPullEnabled false, authentication-as-arm enabled
+workspace:  PerGB2018, retention 30 days, daily cap 0.15 GB
+container app:
+  provisioningState Succeeded, workloadProfileName Consumption
+  ingress external true, targetPort 8080, allowInsecure false
+  registries[0] server crmotorentalsxzzuaxjtcrs6.azurecr.io, identity .../userAssignedIdentities/id-moto-rental-app, username ""
+  resources cpu 0.25, memory 0.5Gi
+  scale minReplicas 0, maxReplicas 1, cooldownPeriod 300
+
+== 8. Scale to zero (criterion 3) ==
+last request at 02:33:00
+02:40:01  revision ca-moto-rental-api--u288plf  replicas 1  RunningAtMaxScale
+02:45:01  revision ca-moto-rental-api--u288plf  replicas 0  ScaledToZero
+02:45:11  GET /health  200 in 27.215554s     (a start from zero replicas)
+          GET /health  200 in 0.415921s
+          revision ca-moto-rental-api--u288plf  replicas 1  RunningAtMaxScale

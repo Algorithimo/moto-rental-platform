@@ -1,0 +1,104 @@
+Issue #17: the smoke test by hand and the runs of the workflow on main. 2026-12-22 (UTC 2026-12-23).
+
+== 1 to 3. infra/smoke-test-api.sh by hand, against the published environment ==
+$ bash infra/smoke-test-api.sh <registry>.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+ok: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+ok: revision ca-moto-rental-api--0000001 is ready
+ok: /health of revision ca-moto-rental-api--0000001 200
+ok: /health at the public URL 200
+ok: /swagger/index.html at the public URL 200
+https://ca-moto-rental-api.victoriousbay-8e2c9249.eastus2.azurecontainerapps.io
+exit=0
+
+$ bash infra/smoke-test-api.sh <registry>.azurecr.io/moto-rental-api:other
+FAIL: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4, expected crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:other
+exit=1
+
+$ HEALTH_PATH=/health-broken bash infra/smoke-test-api.sh <registry>.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+ok: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+ok: revision ca-moto-rental-api--0000001 is ready
+FAIL: /health-broken of revision ca-moto-rental-api--0000001 answered 404, expected 200 (https://ca-moto-rental-api--0000001.victoriousbay-8e2c9249.eastus2.azurecontainerapps.io/health-broken)
+exit=1
+
+== 4. A merge publishes a new revision with no manual step (criterion 1) ==
+Pull request #153 merged: commit 88d37768ff596d2c2587d8aa7964798af21d5335 on main.
+CI run 51233802281 (push): success.
+Deploy run 51234013721, started by the event workflow_run, nobody started it:
+workflow_run success 88d37768ff596d2c2587d8aa7964798af21d5335
+success	Set up job
+success	Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+success	Sign in to Azure (OIDC)
+success	Build the image and push it tagged with the commit, or find the image of a roll back
+success	Deploy the image to the container app
+success	Smoke test of the new revision and of the public URL
+success	Post Sign in to Azure (OIDC)
+success	Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+success	Complete job
+ok: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:88d37768ff596d2c2587d8aa7964798af21d5335
+ok: revision ca-moto-rental-api--0000002 is ready
+ok: /health of revision ca-moto-rental-api--0000002 200
+ok: /health at the public URL 200
+ok: /swagger/index.html at the public URL 200
+Read back with the sign-in of the owner:
+{
+  "image": "crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:88d37768ff596d2c2587d8aa7964798af21d5335",
+  "rev": "ca-moto-rental-api--0000002"
+}
+
+== 5. A broken health endpoint makes the workflow fail (criterion 2) ==
+$ gh workflow run deploy.yml --ref main -f health_path=/health-broken
+run 51235356314
+workflow_dispatch failure
+success	Sign in to Azure (OIDC)
+success	Build the image and push it tagged with the commit, or find the image of a roll back
+success	Deploy the image to the container app
+failure	Smoke test of the new revision and of the public URL
+ok: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:88d37768ff596d2c2587d8aa7964798af21d5335
+ok: revision ca-moto-rental-api--0000004 is ready
+FAIL: /health-broken of revision ca-moto-rental-api--0000004 answered 404, expected 200 (https://ca-moto-rental-api--0000004.victoriousbay-8e2c9249.eastus2.azurecontainerapps.io/health-broken)
+
+(A first attempt, run 51234384447, failed for the wrong reason: Git Bash on Windows rewrote the value that starts
+with a slash into a path of the local disk before gh sent it. Repeated with MSYS_NO_PATHCONV=1; recorded as a hurdle.)
+
+== 6. Roll back ==
+$ gh workflow run deploy.yml --ref main -f tag=a55fe64e53a0a722b73eab25f287065607319bc4
+run 51234971883
+workflow_dispatch success
+success	Sign in to Azure (OIDC)
+success	Build the image and push it tagged with the commit, or find the image of a roll back
+success	Deploy the image to the container app
+success	Smoke test of the new revision and of the public URL
+Roll back to an image already in the registry: crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+ok: the app runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4
+ok: revision ca-moto-rental-api--0000003 is ready
+ok: /health of revision ca-moto-rental-api--0000003 200
+ok: /health at the public URL 200
+ok: /swagger/index.html at the public URL 200
+Read back:
+{
+  "image": "crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:a55fe64e53a0a722b73eab25f287065607319bc4",
+  "rev": "ca-moto-rental-api--0000003"
+}
+
+A tag the registry does not have:
+$ gh workflow run deploy.yml --ref main -f tag=0000000000000000000000000000000000000000
+run 51235220781
+workflow_dispatch failure
+success	Sign in to Azure (OIDC)
+failure	Build the image and push it tagged with the commit, or find the image of a roll back
+skipped	Deploy the image to the container app
+skipped	Smoke test of the new revision and of the public URL
+FAIL: the registry has no image with the tag 0000000000000000000000000000000000000000
+
+== 7. The public URL after the pipeline deployed (criterion 3) ==
+After run 51235356314 (which deployed the newest commit again before its smoke test failed on the path asked):
+{
+  "image": "crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-api:88d37768ff596d2c2587d8aa7964798af21d5335",
+  "rev": "ca-moto-rental-api--0000004"
+}
+https://ca-moto-rental-api.victoriousbay-8e2c9249.eastus2.azurecontainerapps.io
+/health 200 0.415913s
+/swagger/index.html 200 0.513240s
+
+Revisions made today, one per deploy that changed the image: 0000001 (a55fe64, #16), 0000002 (88d3776, the merge),
+0000003 (a55fe64, the roll back), 0000004 (88d3776, forward again).

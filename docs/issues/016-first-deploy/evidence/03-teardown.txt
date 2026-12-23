@@ -1,0 +1,27 @@
+Issue #16, layer 9: the teardown, run against the first creation (criterion 4). 2026-12-22 (UTC 2026-12-23).
+
+Before: the six resources of 02-deploy-and-running.txt, the budget, two role assignments; /health 200 at the first public URL.
+
+$ bash infra/teardown.sh --yes
+exit code 0, after about 27 minutes (the Container Apps environment was the last resource, in the state "Deleting" for most of that time)
+
+After:
+resource groups in the subscription: 0
+resources with the tag project=moto-rental-platform: 0
+role assignments on the group or below it: 0
+GET /health at the first public URL: no answer (the name no longer resolves)
+
+$ bash infra/teardown.sh --yes        (again)
+ok: resource group rg-moto-rental does not exist; nothing to remove
+exit code 0
+
+Then created again, in this order, each with exit 0:
+$ bash infra/bootstrap.sh
+ok: resource group rg-moto-rental in eastus2
+ok: budget budget-moto-rental of 10 a month on rg-moto-rental, alerts at 50%, 80% and 100%
+$ GITHUB_REPOSITORY=<owner/name> bash infra/github-identity.sh
+ok: managed identity id-moto-rental-deploy in rg-moto-rental
+ok: federated credential for <owner/name>, branch main
+ok: Contributor on rg-moto-rental only
+ok: repository variables set (identifiers, no secret)
+$ bash infra/platform.sh              (02-deploy-and-running.txt)

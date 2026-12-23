@@ -24,6 +24,9 @@ az rest --method delete --url "$BUDGET_URL" --output none 2> /dev/null || true
 az group delete --name "$RESOURCE_GROUP" --yes --output none
 
 [ "$(az group exists --name "$RESOURCE_GROUP" | tr -d '\r')" = "false" ] || fail "the resource group still exists"
+# A Container Apps environment can keep its infrastructure in a group of its own, named after this one (#16).
+managed=$(az group list --query "[?contains(name, '$RESOURCE_GROUP')].name" --output tsv | tr -d '\r')
+[ -z "$managed" ] || fail "resource groups left: $managed"
 left=$(az resource list --tag project=moto-rental-platform --query "length(@)" --output tsv | tr -d '\r')
 [ "$left" = "0" ] || fail "$left resources with the tag of the project are left in the subscription"
 echo "ok: resource group $RESOURCE_GROUP removed; no resource of the project is left"

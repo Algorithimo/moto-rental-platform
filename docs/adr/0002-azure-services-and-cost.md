@@ -123,6 +123,8 @@ The database alone is in Central US. North Central US accepted the request and t
 
 The database has no password: the server accepts Microsoft Entra tokens only, the applications sign in with their managed identity and the pipeline with its own (#18).
 
+The migrations are applied by a manual job of Container Apps (`caj-moto-rental-migrate`), in the environment that exists. The firewall rule of the database admits Azure only, and since 2026-10-28 a runner of GitHub [may run outside Azure](https://docs.github.com/en/actions/reference/runners/github-hosted-runners); GitHub advises against allowing the address ranges of its runners. A job is charged like an application, by the second while it runs, inside the same free monthly allowance: one run of 0.25 vCPU and 0.5 GiB took 51 seconds. The security of this path is evaluated before a beta version ([milestones](../milestones.md), under IOC).
+
 ## Links
 
 - Issue #12; requirements NFR-02 and NFR-08; risks RK-19 and RK-27.

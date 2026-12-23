@@ -44,6 +44,15 @@ Decision: **pending**. No artifact yet.
 
 Decision: **pending**.
 
+### To evaluate before a beta version
+
+Asked by the owner on 2026-12-23, in #18: before a beta version is launched, the security of the path to the database is evaluated. It is RK-29 in the [risk analysis](risk-analysis.md). What is known today:
+
+- The firewall rule of the server admits every address of Azure, the subscriptions of other customers included. What protects the data is the sign-in: tokens of Microsoft Entra only, the certificate of the server verified. The alternative is a private network, which brings a fixed charge (ADR 0002).
+- The migration job carries the identity of the pipeline, which is the administrator of the database and also holds Contributor on the resource group. An identity of its own, with the database and nothing else, would be narrower.
+- The administrator of the server owns the tables. A role that owns the schema and is not the administrator of the server would be narrower.
+- The registry keeps the image of the migrator of every commit; whoever can start the job chooses which one runs.
+
 ## Review of Milestone 0 (2026-12-22)
 
 Not a gate of the method: the stop at the end of a GitHub milestone. Shown to the owner and answered on the same day.
@@ -154,4 +163,8 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D78 | #18 | Chosen by the owner on 2026-12-23: public endpoint with the firewall open to Azure services only | A private network brings the fixed charge of the environment; the rule admits other customers of Azure, so the sign-in is what protects the data |
 | D79 | #18 | PostgreSQL 16, the version of the Compose file and of the tests | The same engine in every environment |
 | D80 | #18 | The smoke test of a deploy asks `/health/ready` | A deploy whose application cannot reach its database must fail |
+| D82 | #18 | Chosen by the owner on 2026-12-23: the migrations are applied by a manual job of Container Apps, inside Azure, which the workflow deploys, starts and waits for | The deploy timed out connecting from the runner: since 2026-10-28 a runner of GitHub may be outside Azure and the firewall admits Azure only. Against opening the firewall to the address of the runner at each deploy (simpler, but the database is reachable from outside Azure for minutes and a rule may be left behind) and against the API applying the migrations (its role could then change the schema). Changes D77 in where the migrations run, not in who applies them |
+| D83 | #18 | The migrations go to the job as one idempotent SQL script, made by `dotnet ef migrations script` when the image is built and applied with `psql`; the image of the job has no .NET | The form the documentation of the tool recommends for production; a small image; the script can be read before it runs |
+| D84 | #18 | A roll back of the API applies no migration | The schema is not rolled back by an older image; a migration that must be undone is a new migration |
+| D85 | #18 | The job signs in as the identity of the pipeline; the security of this path is evaluated before a beta version (the list is under IOC above) | Asked by the owner on 2026-12-23; it is RK-29 |
 | D81 | #18 | The code of the sign-in by token was written by an agent on the branch of the issue and accepted after the diff was read and the suite and a deliberate break were run again | The owner asked for agents; the infrastructure, which needs the sign-in of the owner, stayed with the main session |

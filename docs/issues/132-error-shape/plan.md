@@ -79,7 +79,7 @@ Order: the tests that exist are first made to read refusals through one helper (
 | 16 | `EveryEndpointTests`: `With_the_database_unreachable_...`; unit `ErrorAnswerTests` | `04` (break) |
 | 17 | `RequestLimitTests` | `01` |
 | 18, 19, 20 | `ValuesTheDatabaseRefusesTests` | `03` |
-| 21 | `MotorcycleRegistrationTests`, `DriverSignUpTests`, `RentalFlowTests` (`AssertCreated` checks that `Location` ends with the id) | `01` |
+| 21 | `MotorcycleRegistrationTests`, `DriverSignUpTests`, `RentalFlowTests`, there also `Each_creation_gives_the_address_where_its_record_is_read` | `01`, `04` (break) |
 | 22 | unit `ReturnMessageTests` | in the session: `¤18.00`, `$18.00`, `R$ 18,00` |
 | 23 | `EveryEndpointTests` | `04` (break) |
 

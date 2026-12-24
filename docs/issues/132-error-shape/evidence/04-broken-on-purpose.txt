@@ -44,3 +44,7 @@ POST /api/drivers/b1f13484-aeea-45d8-a205-0388738f951d/cnh-image {} -> 415
 PATCH /api/rentals/plans  -> 405  
 GET /  -> 404  
 Com falha! – Com falha:     4, Aprovado:    10, Ignorado:     0, Total:    14, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## The address of a creation is another one (Location = /wrong/<id>); test Each_creation_gives_the_address_where_its_record_is_read
+   /wrong/294e4c34-5dee-4bde-a4e5-d02655f0dadd: 404 application/problem+json {"title":"Not Found","status":404,"detail":"There is nothing at this address","traceId":"..."}
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -39,6 +39,21 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Each_creation_gives_the_address_where_its_record_is_read()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+
+        foreach (var created in new[] { motorcycle, driver, rental })
+        {
+            var read = await api.Client.ReadAsync(created.Location!);
+            Assert.True(read.Status == HttpStatusCode.OK, $"{created.Location}: {read}");
+            Assert.Equal(created.Id, read.Id);
+        }
+    }
+
+    [Fact]
     public async Task A_driver_with_category_B_cannot_rent()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();

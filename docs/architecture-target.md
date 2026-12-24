@@ -2,7 +2,7 @@
 
 Esta página mostra o destino, não o estado atual. O que existe hoje está em [architecture-review.md](architecture-review.md), conferido no código. O que está aqui vem do [ADR 0002](adr/0002-azure-services-and-cost.md) e das issues abertas: cada peça nova traz a issue que a cria, e o desenho muda quando a issue mudar.
 
-Legenda: em cinza, o que já existe; em verde, o que ainda não existe (com a issue); em amarelo tracejado, o que ainda depende de uma decisão registrada em ADR.
+Legenda: na cor padrão do diagrama, o que já existe; em verde, o que ainda não existe (com a issue); em amarelo tracejado, o que ainda depende de uma decisão registrada em ADR.
 
 ## 1. Implantação ao fim do Milestone 2
 

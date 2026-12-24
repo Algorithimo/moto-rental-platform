@@ -44,8 +44,9 @@ namespace MotorcycleRental.Api.Controllers.Admin
         /// </summary>
         /// <param name="request">Motorcycle data</param>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Create([FromBody] CreateMotorcycleRequest request)
         {
             var result = await _motorcycleService.CreateAsync(request);
@@ -61,6 +62,7 @@ namespace MotorcycleRental.Api.Controllers.Admin
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> UpdatePlate(Guid id, [FromBody] UpdateMotorcyclePlateRequest request)
         {
             var result = await _motorcycleService.UpdatePlateAsync(id, request);
@@ -75,6 +77,7 @@ namespace MotorcycleRental.Api.Controllers.Admin
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Delete(Guid id)
         {
             var result = await _motorcycleService.DeleteAsync(id);

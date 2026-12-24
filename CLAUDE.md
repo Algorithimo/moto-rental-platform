@@ -112,6 +112,8 @@ Run from the repository root. Each command here was run and worked on the date s
 | Deleting the resource group takes close to half an hour once it holds a Container Apps environment, and a command awaited for ten minutes looks hung (#16). | Let `infra/teardown.sh` run in the background and poll `az group exists`; the script itself waits and then checks that nothing is left. |
 | The first request after the idle time took 27 seconds: the API scales to zero and a replica has to start (#16). | A check of the public URL retries for up to two minutes (the workflow does); a time of answer is measured on the second request. |
 | The diagrams in `docs/process.md` describe the code as it was when drawn; they go stale silently. | An issue that changes a drawn behaviour updates the model and the divergence table in the same pull request. |
+| The characterization and the API failed with "password authentication failed for user postgres" although `MotorcycleRental/.env` and the setting of the container held the same password, while `psql` inside the container signed in: the volume had been initialised with another password, and a connection from inside the container is trusted without one (#158). | Set the password of the volume from the file, keeping the data: `docker exec motorcycle_rental_db sh -c 'psql -U postgres -c "ALTER USER postgres PASSWORD '\''$POSTGRES_PASSWORD'\''"'`. Only when the data can go: `docker compose down --volumes`. |
+| After the machine shut down during a build, tests failed reading `appsettings.json` ("'0x00' is an invalid start of a value") and the index of a worktree was corrupt (#158). | Delete `bin/` and `obj/` of the solution and build again; rebuild a corrupt index with `git reset` (it keeps the working tree). |
 
 ## Method
 

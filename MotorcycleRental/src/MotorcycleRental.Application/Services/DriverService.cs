@@ -149,10 +149,11 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<DriverResponse>.FailureResponse("Invalid image format. Only PNG and BMP are allowed");
                 }
 
-                // Upload da imagem
+                // The server makes the name; the name sent is read only for its extension, already validated (#158)
+                var extension = Path.GetExtension(request.FileName).ToLowerInvariant();
                 var imageUrl = await _storageService.UploadFileAsync(
                     request.ImageStream,
-                    $"cnh/{driver.Id}/{request.FileName}",
+                    $"cnh/{driver.Id}/{Guid.NewGuid():N}{extension}",
                     request.ContentType
                 );
 

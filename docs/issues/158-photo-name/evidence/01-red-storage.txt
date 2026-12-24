@@ -1,0 +1,7 @@
+# dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter FullyQualifiedName~TempStorageServiceTests
+# before the path check in the storage (2026-12-24)
+[xUnit.net 00:00:01.11]     MotorcycleRental.UnitTests.Infrastructure.TempStorageServiceTests.A_name_that_resolves_outside_the_storage_folder_is_refused(fileName: "../escaped.png") [FAIL]
+[xUnit.net 00:00:01.11]     MotorcycleRental.UnitTests.Infrastructure.TempStorageServiceTests.A_name_that_resolves_outside_the_storage_folder_is_refused(fileName: "cnh/driver/../../../escaped.png") [FAIL]
+[xUnit.net 00:00:01.12]     MotorcycleRental.UnitTests.Infrastructure.TempStorageServiceTests.A_name_of_a_sibling_folder_that_starts_like_the_storage_folder_is_refused [FAIL]
+[xUnit.net 00:00:01.12]     MotorcycleRental.UnitTests.Infrastructure.TempStorageServiceTests.An_absolute_name_is_refused [FAIL]
+Com falha! – Com falha:     4, Aprovado:     5, Ignorado:     0, Total:     9, Duração: 108 ms - MotorcycleRental.UnitTests.dll (net10.0)

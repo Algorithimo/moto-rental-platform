@@ -54,7 +54,7 @@ The notification consumer is an actor of the business use cases and is not count
 | UC-12 | Pay the amount due | 3 | 2 | 5 | Average | 10 | Planned |
 | UC-13 | Sign in | 3 | 2 | 5 | Average | 10 | Planned |
 | UC-14 | Follow a rental end to end | 2 | 1 | 3 | Simple | 5 | Planned |
-| UC-15 | Store a notification | 3 | 2 | 5 | Average | 10 | Partial |
+| UC-15 | Store a notification | 3 | 2 | 5 | Average | 10 | Exists |
 | **Total** | | | | | | **130** | |
 
 ## 4. Technical complexity (TCF)

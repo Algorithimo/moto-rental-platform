@@ -20,7 +20,7 @@ flowchart TB
     ACR["Container Registry"]
     subgraph CAE["Ambiente Container Apps"]
       API["API<br/>valida o token (#28), limite de taxa (#161),<br/>CORS só do front (#159, #31)"]
-      Worker["Worker<br/>escala pela fila, até zero (#23)"]
+      Worker["Worker<br/>como acorda é decidido na #23"]
       Job["Job das migrations<br/>com identidade própria (#162)"]
     end
     subgraph DADOS["Serviços gerenciados de dados e mensagens"]
@@ -44,7 +44,7 @@ flowchart TB
   Deploy --> Worker
   Deploy --> Web
   API -->|"grava moto + evento na mesma transação"| PG
-  API -->|"publica o evento da outbox"| SB
+  Worker -->|"publica o evento da outbox"| SB
   SB -->|"entrega"| Worker
   Worker -->|"grava a notificação"| PG
   API -->|"foto"| Blob
@@ -75,18 +75,19 @@ sequenceDiagram
   participant W as Worker
   Adm->>API: cadastra a moto (com token)
   API->>PG: grava a moto e o evento na outbox, na mesma transação — issue 56
-  API-->>Adm: 200, moto criada
+  API-->>Adm: 201, moto criada
   Note over API,SB: a publicação sai do caminho da requisição
-  API->>SB: publicador em segundo plano envia o evento, com o mesmo ID em toda tentativa — issue 160
-  API->>PG: marca o evento como enviado
-  SB->>W: entrega: o Worker acorda pela fila — issue 23
+  W->>PG: lê os eventos à espera, em ordem — issue 56
+  W->>SB: envia o evento, com o mesmo ID em toda tentativa
+  W->>PG: marca o evento como enviado
+  SB->>W: entrega — issue 23
   W->>PG: se a moto é do ano de corte e o ID é novo, grava a notificação
   Note over PG,W: se falhar várias vezes, a mensagem vai para a fila de mensagens mortas
   Adm->>API: consulta as notificações
   API-->>Adm: lista com a notificação
 ```
 
-Hoje, no ambiente local, a API publica no RabbitMQ depois do commit, sem outbox, e o Worker consome. Se o Service Bus Basic não tiver fila de mensagens mortas (ponto não confirmado no ADR 0002), a escolha entre o plano Standard e uma segunda fila volta ao dono do repositório na #23.
+Hoje, no ambiente local, isso já funciona com o RabbitMQ no lugar do Service Bus (#56, [ADR 0008](adr/0008-transactional-outbox.md)). A primeira versão desta página punha o envio na API e o Worker acordando só pela fila. Com o envio no Worker, a fila sozinha não o acorda: ela só recebe algo quando ele já está de pé. A #23 precisa escolher entre acordá-lo também pela outbox e manter uma réplica ligada. Se o Service Bus Basic não tiver fila de mensagens mortas (ponto não confirmado no ADR 0002), a escolha entre o plano Standard e uma segunda fila volta ao dono do repositório na #23.
 
 ## 3. Identidades
 

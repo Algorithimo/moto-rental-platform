@@ -5,6 +5,7 @@ using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.Interfaces;
 using MotorcycleRental.Application.Mappings;
+using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Exceptions;
@@ -17,7 +18,6 @@ namespace MotorcycleRental.Application.Services
     public class MotorcycleService : IMotorcycleService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IMessagePublisher _messagePublisher;
         private readonly IRetryService _retryService;
         private readonly IValidator<CreateMotorcycleRequest> _createValidator;
         private readonly IValidator<UpdateMotorcyclePlateRequest> _plateValidator;
@@ -26,7 +26,6 @@ namespace MotorcycleRental.Application.Services
 
         public MotorcycleService(
             IUnitOfWork unitOfWork,
-            IMessagePublisher messagePublisher,
             IRetryService retryService,
             IValidator<CreateMotorcycleRequest> createValidator,
             IValidator<UpdateMotorcyclePlateRequest> plateValidator,
@@ -35,7 +34,6 @@ namespace MotorcycleRental.Application.Services
         {
             _clock = clock;
             _unitOfWork = unitOfWork;
-            _messagePublisher = messagePublisher;
             _retryService = retryService;
             _createValidator = createValidator;
             _plateValidator = plateValidator;
@@ -74,21 +72,20 @@ namespace MotorcycleRental.Application.Services
                         today: _clock.Today()
                     );
 
+                    var registered = new MotorcycleCreatedEvent(
+                        moto.Id,
+                        moto.Identifier,
+                        moto.Year,
+                        moto.Model,
+                        moto.Plate.Value
+                    );
+
+                    // Stored together or not at all; the worker sends the event later (ADR 0008)
                     await _unitOfWork.Motorcycles.AddAsync(moto);
+                    await _unitOfWork.Outbox.AddAsync(registered.ToOutboxMessage());
                     await _unitOfWork.CommitAsync();
                     return moto;
                 });
-
-                // One event for all the attempts to publish it, so the consumer recognises a repeated one by its id
-                var motorcycleEvent = new MotorcycleCreatedEvent(
-                    motorcycle.Id,
-                    motorcycle.Identifier,
-                    motorcycle.Year,
-                    motorcycle.Model,
-                    motorcycle.Plate.Value
-                );
-
-                await _retryService.ExecuteAsync(() => _messagePublisher.PublishAsync(motorcycleEvent));
 
                 _logger.LogInformation("Motorcycle created: {MotorcycleId}", motorcycle.Id);
 

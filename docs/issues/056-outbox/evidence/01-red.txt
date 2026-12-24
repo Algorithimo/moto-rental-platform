@@ -113,3 +113,30 @@ Com falha! – Com falha:     8, Aprovado:     1, Ignorado:     0, Total:     9,
 Expected: <generated>                                 ["MotorcycleEventConsumer", "OutboxDispatcherService"]
 Actual:   ArraySelectIterator<IHostedService, string> ["MotorcycleEventConsumer"]
 Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 487 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the registration, before it stores its event
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_whose_answer_is_lost_stores_one_motorcycle_and_one_event [161 ms]
+  Mensagem de erro:
+   The failure was not injected
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle_and_one_event [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Com falha MotorcycleRental.IntegrationTests.ConcurrencyTests.One_plate_registered_many_times_at_the_same_moment_is_stored_once_and_the_others_are_refused [101 ms]
+  Mensagem de erro:
+   Assert.Single() Failure: The collection was empty
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_with_its_event_and_can_be_read_back [358 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : Sequence contains no elements.
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.A_second_motorcycle_with_the_same_plate_is_refused_and_leaves_no_event [40 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   0
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.When_the_event_cannot_be_stored_the_motorcycle_is_not_stored_either [36 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: InternalServerError
+Actual:   Created
+Com falha! – Com falha:     6, Aprovado:     3, Ignorado:     0, Total:     9, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

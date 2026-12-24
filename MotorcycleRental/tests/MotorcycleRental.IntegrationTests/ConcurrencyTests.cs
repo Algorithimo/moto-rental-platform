@@ -102,6 +102,9 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
         Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
         Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Plate already exists"));
+        // The refused ones leave no event behind
+        var waiting = await api.OnDatabaseAsync(db => db.OutboxMessages.AsNoTracking().ToListAsync());
+        Assert.Contains(answers.Single(a => a.IsCreated()).Id.ToString(), Assert.Single(waiting).Payload);
     }
 
     [Theory]

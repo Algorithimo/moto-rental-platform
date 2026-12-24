@@ -5,7 +5,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
     /// <summary>Where the events of the application go. Chosen by the setting "Messaging:Provider".</summary>
     public enum MessagingProvider
     {
-        /// <summary>No broker: events are only logged and no consumer starts.</summary>
+        /// <summary>No broker: events wait in the outbox, and the worker does not start.</summary>
         None,
         RabbitMQ
     }

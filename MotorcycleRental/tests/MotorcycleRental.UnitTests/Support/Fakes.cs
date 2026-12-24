@@ -6,8 +6,8 @@ using MotorcycleRental.Domain.Interfaces;
 
 namespace MotorcycleRental.UnitTests.Support;
 
-// Small stand-ins for what sits outside the application in unit tests: repositories in memory, a publisher that
-// only records, a retry that runs once. A member that no test needs throws, so a new use is noticed.
+// Small stand-ins for what sits outside the application in unit tests: repositories in memory,
+// a retry that runs once. A member that no test needs throws, so a new use is noticed.
 
 internal interface IFakeChangeTracking
 {
@@ -132,17 +132,6 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox];
     public Task RollbackAsync() => Task.CompletedTask;
     public void Dispose() { }
-}
-
-internal sealed class RecordingPublisher : IMessagePublisher
-{
-    public List<IDomainEvent> Published { get; } = [];
-
-    public Task PublishAsync<T>(T message, string? routingKey = null) where T : IDomainEvent
-    {
-        Published.Add(message);
-        return Task.CompletedTask;
-    }
 }
 
 internal sealed class RunOnce : IRetryService

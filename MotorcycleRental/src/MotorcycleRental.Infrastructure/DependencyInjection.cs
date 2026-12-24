@@ -53,17 +53,11 @@ namespace MotorcycleRental.Infrastructure
             services.Configure<RabbitMQOptions>(
                 configuration.GetSection("RabbitMQ"));
 
-            // Messaging - Usar RabbitMQ se configurado, senão usar temporário
-            // The provider is chosen by the setting "Messaging:Provider" (None or RabbitMQ), not by a host name
-            switch (MessagingProviderSetting.Read(configuration))
+            // The provider is chosen by the setting "Messaging:Provider" (None or RabbitMQ), not by a host name.
+            // Nothing here publishes: events are stored in the outbox, and the worker sends them.
+            if (MessagingProviderSetting.Read(configuration) == MessagingProvider.RabbitMQ)
             {
-                case MessagingProvider.RabbitMQ:
-                    services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
-                    services.AddSingleton<RabbitMQConnectionProbe>();
-                    break;
-                default:
-                    services.AddSingleton<IMessagePublisher, TempMessagePublisher>();
-                    break;
+                services.AddSingleton<RabbitMQConnectionProbe>();
             }
 
             // Storage (temporário)
@@ -76,7 +70,7 @@ namespace MotorcycleRental.Infrastructure
         }
 
         /// <summary>
-        /// The consumer of the events of the platform. Only the worker calls this: the API publishes and never reads.
+        /// The consumer of the events of the platform. Only the worker calls this.
         /// </summary>
         public static IServiceCollection AddMotorcycleEventConsumer(
             this IServiceCollection services,
@@ -102,6 +96,15 @@ namespace MotorcycleRental.Infrastructure
             this IServiceCollection services,
             IConfiguration configuration)
         {
+            switch (MessagingProviderSetting.Read(configuration))
+            {
+                case MessagingProvider.RabbitMQ:
+                    services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
+                    break;
+                default:
+                    throw NoBroker();
+            }
+
             services.AddSingleton(OutboxSetting.Read(configuration));
             services.AddScoped<OutboxDispatcher>();
             services.AddHostedService<OutboxDispatcherService>();

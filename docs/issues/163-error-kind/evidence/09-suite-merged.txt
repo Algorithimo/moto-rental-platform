@@ -1,0 +1,4 @@
+# dotnet test MotorcycleRental/MotorcycleRental.sln, branch of #163 rebased on main (with #165), run by the orchestrator, 2026-12-24 (baseline on main: 235 unit, 89 integration)
+Aprovado!  – Com falha:     0, Aprovado:   242, Ignorado:     0, Total:   242, Duração: 5 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   107, Ignorado:     0, Total:   107, Duração: 50 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+# Characterization against main after the corrections of the review: responses, database, schema and the start with no broker identical.

@@ -1,0 +1,6 @@
+$ node docs/issues/001-diagnosis/check-references.mjs docs/diagnosis.md
+96 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/process.md
+27 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/requirements-specification.md
+24 references, 0 broken

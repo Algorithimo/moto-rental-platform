@@ -1,0 +1,2 @@
+# Characterization: main 61412bf against this branch, 2026-12-24, with the generated name of the photo masked in the scenario
+# responses, database, schema and the start with no broker: identical (diff printed nothing)

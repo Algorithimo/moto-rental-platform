@@ -6,6 +6,7 @@ const ids = new Map();
 const mark = v => {
   if (typeof v === 'string') {
     v = v.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, g => { g = g.toLowerCase(); if (!ids.has(g)) ids.set(g, '<id-' + (ids.size + 1) + '>'); return ids.get(g); });
+    v = v.replace(/\/[0-9a-f]{32}(\.[a-z]+)$/, '/<generated-name>$1'); // since #158 the server makes the name of a stored file
     return v.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+(Z|[+-]\d{2}:\d{2})?/g, '<timestamp>');
   }
   if (Array.isArray(v)) return v.map(mark);

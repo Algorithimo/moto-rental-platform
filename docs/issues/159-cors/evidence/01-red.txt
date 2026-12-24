@@ -1,0 +1,43 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~CorsTests"   (against main: policy AllowAll)
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:09.62]     MotorcycleRental.IntegrationTests.CorsTests.A_preflight_from_an_unknown_origin_gets_no_allow_header [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_preflight_from_an_unknown_origin_gets_no_allow_header [71 ms]
+  Mensagem de erro:
+   Access-Control-Allow-Origin: *
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.CorsTests.A_preflight_from_an_unknown_origin_gets_no_allow_header() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\CorsTests.cs:line 24
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 94 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Deliberate break 1: Program.cs back to AllowAnyOrigin (tests 2 and 3 were written after the fix and started green)
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_preflight_from_an_unknown_origin_gets_no_allow_header
+  Mensagem de erro:
+   Access-Control-Allow-Origin: *
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_listed_origin_is_allowed_and_only_it
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_simple_request_from_any_origin_gets_no_allow_header_by_default
+  Mensagem de erro:
+   Access-Control-Allow-Origin: *
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 200 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Deliberate break 2: the reader reads another key, so the listed origin is not allowed
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_listed_origin_is_allowed_and_only_it
+  Mensagem de erro:
+   no Access-Control-Allow-Origin for the listed origin
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 218 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Unit tests. Deliberate break 3: an origin added to the versioned appsettings.json
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter "FullyQualifiedName~CorsSettings|FullyQualifiedName~VersionedSettings"
+  Com falha MotorcycleRental.UnitTests.Application.VersionedSettingsTests.The_versioned_settings_allow_no_origin
+  Mensagem de erro:
+   Assert.Empty() Failure: Collection was not empty
+Com falha! – Com falha:     1, Aprovado:     4, Ignorado:     0, Total:     5, Duração: 90 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+## Deliberate break 4: the reader keeps blank entries
+  Com falha MotorcycleRental.UnitTests.Api.CorsSettingsTests.Blank_origins_in_the_setting_are_ignored
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Com falha! – Com falha:     1, Aprovado:     4, Ignorado:     0, Total:     5, Duração: 314 ms - MotorcycleRental.UnitTests.dll (net10.0)

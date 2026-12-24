@@ -1,6 +1,7 @@
 // src/MotorcycleRental.Api/Program.cs
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Api.Health;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Application;
@@ -49,12 +50,12 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// Configure CORS
+// CORS: only the origins of the setting; none when it is empty, as in the versioned settings
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
+    options.AddPolicy(CorsSettings.PolicyName, policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.WithOrigins(CorsSettings.AllowedOrigins(builder.Configuration))
               .AllowAnyMethod()
               .AllowAnyHeader();
     });
@@ -87,7 +88,7 @@ app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.UseHttpsRedirection();
-app.UseCors("AllowAll");
+app.UseCors(CorsSettings.PolicyName);
 app.UseAuthorization();
 
 app.MapControllers();

@@ -50,6 +50,11 @@ namespace MotorcycleRental.Infrastructure.Repositories
             }
         }
 
+        public void DiscardChanges()
+        {
+            _context.ChangeTracker.Clear();
+        }
+
         public async Task RollbackAsync()
         {
             await Task.CompletedTask;

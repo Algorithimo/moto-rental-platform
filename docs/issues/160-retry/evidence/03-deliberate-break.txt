@@ -1,0 +1,7 @@
+# Deliberate break, 2026-12-24: the call to DiscardChanges removed from CreateAsync
+[xUnit.net 00:00:01.65]     MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_save_that_fails_once_for_a_passing_reason_starts_clean_and_stores_one_motorcycle [FAIL]
+   Assert.Single() Failure: The collection contained 2 items
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 196 ms - MotorcycleRental.UnitTests.dll (net10.0)
+[xUnit.net 00:00:10.87]     MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle [FAIL]
+   BadRequest: {"success":false,"data":null,"message":null,"errors":["Plate already exists"]}
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

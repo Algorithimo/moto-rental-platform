@@ -75,6 +75,7 @@ public class LoggedRequestValuesTests
         public IRentalRepository Rentals => throw new InvalidOperationException("database unreachable");
         public IMotorcycleEventRepository MotorcycleEvents => throw new InvalidOperationException("database unreachable");
         public Task<int> CommitAsync() => throw new InvalidOperationException("database unreachable");
+        public void DiscardChanges() { }
         public Task RollbackAsync() => Task.CompletedTask;
         public void Dispose() { }
     }

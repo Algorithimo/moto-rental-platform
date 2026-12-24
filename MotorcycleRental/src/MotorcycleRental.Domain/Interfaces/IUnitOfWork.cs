@@ -8,6 +8,10 @@
         IMotorcycleEventRepository MotorcycleEvents { get; }
 
         Task<int> CommitAsync();
+
+        /// <summary>Forgets every change not yet committed, so an attempt tried again starts clean.</summary>
+        void DiscardChanges();
+
         Task RollbackAsync();
     }
 }

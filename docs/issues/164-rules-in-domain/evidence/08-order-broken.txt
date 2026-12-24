@@ -1,0 +1,17 @@
+Deliberate break: the service does not ask driver.EnsureCanRent() before looking for the motorcycle
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:11.08]     MotorcycleRental.IntegrationTests.RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle [1 s]
+  Mensagem de erro:
+   409 expected: 404 application/problem+json {"title":"Not Found","status":404,"detail":"Motorcycle not found","traceId":"00-7d871cb547409c4dda960cea8b00190d-ed8e10d2e17a8577-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertProblem(Answer answer, HttpStatusCode status, String message) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 36
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertRefused(Answer answer, String message) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 15
+   at MotorcycleRental.IntegrationTests.RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RentalFlowTests.cs:line 81
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

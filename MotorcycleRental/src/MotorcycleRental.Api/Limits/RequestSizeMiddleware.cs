@@ -1,5 +1,5 @@
 using System.Buffers;
-using MotorcycleRental.Application.DTOs.Common;
+using MotorcycleRental.Api.Errors;
 
 namespace MotorcycleRental.Api.Limits
 {
@@ -23,9 +23,7 @@ namespace MotorcycleRental.Api.Limits
 
             if (tooLarge)
             {
-                context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
-                await context.Response.WriteAsJsonAsync(
-                    ApiResponse<object>.Refusal("The request body is too large"), context.RequestAborted);
+                await ErrorAnswer.Of(StatusCodes.Status413PayloadTooLarge, "The request body is too large").WriteAsync(context);
                 return;
             }
 

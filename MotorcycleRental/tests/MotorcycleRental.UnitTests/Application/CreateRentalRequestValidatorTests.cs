@@ -23,8 +23,18 @@ public class CreateRentalRequestValidatorTests
         var valid = new CreateRentalRequest(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7);
         IEnumerable<string> Errors(CreateRentalRequest request) => validator.Validate(request).Errors.Select(e => e.ErrorMessage);
 
-        Assert.Equal(["Driver ID is required"], Errors(valid with { DriverId = Guid.Empty }));
-        Assert.Equal(["Motorcycle ID is required"], Errors(valid with { MotorcycleId = Guid.Empty }));
+        Assert.Equal(["Driver ID is required"], Errors(valid with { DriverId = null }));
+        Assert.Equal(["Motorcycle ID is required"], Errors(valid with { MotorcycleId = null }));
+        Assert.Equal(["Plan is required: Days7, Days15, Days30, Days45 or Days50"], Errors(valid with { Plan = null }));
         Assert.Equal(["Invalid rental plan"], Errors(valid with { Plan = (RentalPlan)10 }));
+    }
+
+    [Fact]
+    public void An_id_of_zeros_is_not_the_id_of_anything_and_is_not_called_missing()
+    {
+        var request = new CreateRentalRequest(Guid.Empty, Guid.Empty, RentalPlan.Days7);
+
+        Assert.Equal(["Driver ID cannot be all zeros", "Motorcycle ID cannot be all zeros"],
+            new CreateRentalRequestValidator().Validate(request).Errors.Select(e => e.ErrorMessage));
     }
 }

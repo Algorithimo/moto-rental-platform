@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.IntegrationTests.Support;
@@ -62,7 +61,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (body is not null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
 
-        await AssertAnswers404Async(await api.Client.SendAsync(request, TestContext.Current.CancellationToken), message);
+        (await Answer.FromAsync(await api.Client.SendAsync(request, TestContext.Current.CancellationToken))).AssertNotFound(message);
     }
 
     [Fact]
@@ -70,8 +69,8 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     {
         using var form = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "cnh.png" } };
 
-        await AssertAnswers404Async(
-            await api.Client.PostAsync($"/api/drivers/{UnknownId}/cnh-image", form, TestContext.Current.CancellationToken), "Driver not found");
+        (await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{UnknownId}/cnh-image", form, TestContext.Current.CancellationToken)))
+            .AssertNotFound("Driver not found");
     }
 
     [Fact]
@@ -83,21 +82,18 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
         var noDriver = await api.Client.RentAsync(Guid.Parse(UnknownId), motorcycle.Id);
         var noMotorcycle = await api.Client.RentAsync(driver.Id, Guid.Parse(UnknownId));
 
-        Assert.Equal(HttpStatusCode.NotFound, noDriver.Status);
-        Assert.Equal(["Driver not found"], noDriver.Errors);
-        Assert.Equal(HttpStatusCode.NotFound, noMotorcycle.Status);
-        Assert.Equal(["Motorcycle not found"], noMotorcycle.Errors);
+        noDriver.AssertNotFound("Driver not found");
+        noMotorcycle.AssertNotFound("Motorcycle not found");
     }
 
     [Fact]
-    public async Task A_second_driver_with_the_same_identifier_is_still_refused_with_400_and_the_same_message()
+    public async Task A_second_driver_with_the_same_identifier_is_refused_with_the_same_message()
     {
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
 
         var second = await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
 
-        Assert.Equal(HttpStatusCode.BadRequest, second.Status);
-        Assert.Equal(["An error occurred while creating the driver"], second.Errors);
+        second.AssertRefused("An error occurred while creating the driver");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
     }
 
@@ -110,25 +106,14 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
             (await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken)).StatusCode));
 
         Assert.Single(answers, HttpStatusCode.OK);
-        Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.BadRequest, HttpStatusCode.NotFound }));
-    }
-
-    private static async Task AssertAnswers404Async(HttpResponseMessage response, string message)
-    {
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-        Assert.Equal(message, Assert.Single(body.GetProperty("errors").EnumerateArray()).GetString());
+        Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.NotFound }));
     }
 
     private static async Task AssertAnswersTheGeneric500Async(HttpResponseMessage response)
     {
         var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
-        var body = JsonDocument.Parse(text).RootElement;
-        Assert.Equal(["success", "data", "message", "errors"], body.EnumerateObject().Select(p => p.Name));
-        Assert.False(body.GetProperty("success").GetBoolean());
-        Assert.Equal("An error occurred while processing your request", Assert.Single(body.GetProperty("errors").EnumerateArray()).GetString());
+        (await Answer.FromAsync(response)).AssertProblem(HttpStatusCode.InternalServerError, "An error occurred while processing your request");
         Assert.All(InternalDetails, detail => Assert.DoesNotContain(detail, text, StringComparison.OrdinalIgnoreCase));
     }
 }

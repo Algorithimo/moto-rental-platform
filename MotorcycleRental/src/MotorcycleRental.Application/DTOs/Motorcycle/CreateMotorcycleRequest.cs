@@ -2,7 +2,7 @@
 {
     public record CreateMotorcycleRequest(
         string Identifier,
-        int Year,
+        int? Year,
         string Model,
         string Plate
     );

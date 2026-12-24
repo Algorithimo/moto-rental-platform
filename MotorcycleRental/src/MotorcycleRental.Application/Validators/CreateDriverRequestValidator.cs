@@ -2,6 +2,7 @@
 using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Domain.ValueObjects;
 
 namespace MotorcycleRental.Application.Validators
 {
@@ -12,23 +13,29 @@ namespace MotorcycleRental.Application.Validators
         public CreateDriverRequestValidator(TimeProvider clock)
         {
             _clock = clock;
+            // of a field that is missing, only that it is required
+            RuleLevelCascadeMode = CascadeMode.Stop;
 
             RuleFor(x => x.Identifier)
                 .NotEmpty().WithMessage("Identifier is required")
-                .MaximumLength(50).WithMessage("Identifier must not exceed 50 characters");
+                .MaximumLength(50).WithMessage("Identifier must not exceed 50 characters")
+                .CanBeStored("Identifier");
 
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("Name is required")
                 .MinimumLength(3).WithMessage("Name must have at least 3 characters")
-                .MaximumLength(200).WithMessage("Name must not exceed 200 characters");
+                .MaximumLength(200).WithMessage("Name must not exceed 200 characters")
+                .CanBeStored("Name");
 
             RuleFor(x => x.CNPJ)
                 .NotEmpty().WithMessage("CNPJ is required")
-                .Must(BeValidCNPJFormat).WithMessage("CNPJ must have 14 digits");
+                .Must(BeValidCNPJFormat).WithMessage("CNPJ must have 14 digits")
+                .Must(cnpj => CNPJ.IsValid(Digits(cnpj))).WithMessage("CNPJ is not valid");
 
             RuleFor(x => x.BirthDate)
                 .NotEmpty().WithMessage("Birth date is required")
-                .Must(BeAtLeast18YearsOld).WithMessage("Driver must be at least 18 years old");
+                .Must(BeAtLeast18YearsOld).WithMessage("Driver must be at least 18 years old")
+                .Must(birthDate => birthDate >= _clock.Today().AddYears(-100)).WithMessage("Birth date cannot be more than 100 years ago");
 
             RuleFor(x => x.CNHNumber)
                 .NotEmpty().WithMessage("CNH number is required")
@@ -45,8 +52,7 @@ namespace MotorcycleRental.Application.Validators
             if (string.IsNullOrWhiteSpace(cnpj))
                 return false;
 
-            var cleanCnpj = System.Text.RegularExpressions.Regex.Replace(cnpj, @"[^\d]", "");
-            return cleanCnpj.Length == 14;
+            return Digits(cnpj).Length == 14;
         }
 
         private bool BeValidCNHFormat(string cnh)
@@ -54,12 +60,14 @@ namespace MotorcycleRental.Application.Validators
             if (string.IsNullOrWhiteSpace(cnh))
                 return false;
 
-            var cleanCnh = System.Text.RegularExpressions.Regex.Replace(cnh, @"[^\d]", "");
-            return cleanCnh.Length == 11;
+            return Digits(cnh).Length == 11;
         }
 
-        private bool BeAtLeast18YearsOld(DateTime birthDate)
+        private static string Digits(string value) => System.Text.RegularExpressions.Regex.Replace(value, @"[^\d]", "");
+
+        private bool BeAtLeast18YearsOld(DateTime? sent)
         {
+            var birthDate = sent!.Value;
             var today = _clock.Today();
             var age = today.Year - birthDate.Year;
             if (birthDate.Date > today.AddYears(-age)) age--;

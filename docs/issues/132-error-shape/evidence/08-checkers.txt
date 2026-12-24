@@ -1,0 +1,9 @@
+$ node docs/issues/001-diagnosis/check-references.mjs <page>
+docs/diagnosis.md: 97 references, 0 broken
+docs/process.md: 27 references, 0 broken
+docs/requirements-specification.md: 24 references, 0 broken
+
+$ node docs/tools/check-artifacts.mjs
+14 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 29, UC 15
+0 problems

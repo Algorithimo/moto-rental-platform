@@ -1,0 +1,59 @@
+# The API of this branch on its own web server (Kestrel), environment Production, 2026-12-24
+
+$ curl -H Content-Type: application/json -d {} http://127.0.0.1:5067/api/drivers
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{"title":"Bad Request","status":400,"errors":{"cnpj":["CNPJ is required"],"name":["Name is required"],"cnhType":["CNH type is required: A, B or AB"],"birthDate":["Birth date is required"],"cnhNumber":["CNH number is required"],"identifier":["Identifier is required"]},"traceId":"..."}
+
+
+$ curl -H Content-Type: application/json -d {"identifier":"DRV-900","cnpj":"123","birthDate":"10/05/1995","cnhNumber":"12345678901","cnhType":"C"} http://127.0.0.1:5067/api/drivers
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{"title":"Bad Request","status":400,"errors":{"cnpj":["CNPJ must have 14 digits"],"name":["Name is required"],"cnhType":["Must be one of: A, B, AB"],"birthDate":["Must be a date in the format yyyy-MM-dd, for example 2026-12-31"]},"traceId":"..."}
+
+
+$ curl -H Content-Type: application/json -d {"identifier":"K-1","year":2024,"model":"M","plate":"KES1A23"} http://127.0.0.1:5067/api/admin/motorcycles
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Location: /api/admin/motorcycles/dfae08df-fd18-4182-b309-efde38943f38
+
+{"success":true,"data":{"id":"dfae08df-fd18-4182-b309-efde38943f38","identifier":"K-1","year":2024,"model":"M","plate":"KES1A23","createdAt":"2026-12-24T22:12:04.9139287Z","updatedAt":"2026-12-24T22:12:04.9139292Z"},"message":"Motorcycle created successfully","errors":[]}
+
+
+$ curl -H Content-Type: application/json -d {"identifier":"K-1","year":2024,"model":"M","plate":"KES1A23"} http://127.0.0.1:5067/api/admin/motorcycles
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{"title":"Conflict","status":409,"detail":"Plate already exists","traceId":"..."}
+
+
+$ curl -X PATCH http://127.0.0.1:5067/api/drivers
+HTTP/1.1 405 Method Not Allowed
+Content-Type: application/problem+json
+Allow: POST
+
+{"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"..."}
+
+
+$ curl -I http://127.0.0.1:5067/nothing
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+
+
+
+$ curl http://127.0.0.1:5067/api/drivers/by-identifier/a%00b
+HTTP/1.1 400 Bad Request
+Content-Length: 0
+Connection: close
+
+
+
+$ curl -H Transfer-Encoding: chunked -H Content-Type: application/json --data-binary {"identifier":"é"} http://127.0.0.1:5067/api/drivers
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{"title":"Bad Request","status":400,"errors":{"cnpj":["CNPJ is required"],"name":["Name is required"],"cnhType":["CNH type is required: A, B or AB"],"birthDate":["Birth date is required"],"cnhNumber":["CNH number is required"],"identifier":["Must be a text"]},"traceId":"..."}
+
+

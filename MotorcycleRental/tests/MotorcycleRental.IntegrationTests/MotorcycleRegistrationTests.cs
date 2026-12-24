@@ -19,7 +19,7 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
     {
         var created = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
 
-        Assert.Equal(HttpStatusCode.OK, created.Status);
+        created.AssertCreated();
         Assert.Equal("ABC1D23", created.Data.GetProperty("plate").GetString());
 
         var read = await api.Client.ReadAsync($"/api/admin/motorcycles/{created.Id}");
@@ -42,8 +42,7 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
 
         var second = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-002");
 
-        Assert.Equal(HttpStatusCode.BadRequest, second.Status);
-        Assert.Equal(["Plate already exists"], second.Errors);
+        second.AssertRefused("Plate already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
         Assert.Single(api.Publisher.Published);
     }

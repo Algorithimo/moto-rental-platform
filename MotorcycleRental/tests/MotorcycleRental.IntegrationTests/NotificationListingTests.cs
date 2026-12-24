@@ -98,20 +98,18 @@ public class NotificationListingTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("?page=0", "Page must be at least 1")]
-    [InlineData("?page=-1", "Page must be at least 1")]
-    [InlineData("?pageSize=0", "Page size must be between 1 and 100")]
-    [InlineData("?pageSize=-5", "Page size must be between 1 and 100")]
-    [InlineData("?pageSize=101", "Page size must be between 1 and 100")]
-    public async Task A_page_or_a_size_out_of_range_is_refused_with_the_envelope_of_the_other_validations(string query, string error)
+    [InlineData("?page=0", "page", "Page must be at least 1")]
+    [InlineData("?page=-1", "page", "Page must be at least 1")]
+    [InlineData("?pageSize=0", "pageSize", "Page size must be between 1 and 100")]
+    [InlineData("?pageSize=-5", "pageSize", "Page size must be between 1 and 100")]
+    [InlineData("?pageSize=101", "pageSize", "Page size must be between 1 and 100")]
+    public async Task A_page_or_a_size_out_of_range_is_refused_with_the_shape_of_the_other_validations(string query, string field, string error)
     {
         await StoreAsync("AAA1A11");
 
         var answer = await api.Client.ReadAsync(Path + query);
 
-        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
-        Assert.False(answer.Body.GetProperty("success").GetBoolean());
-        Assert.Equal([error], answer.Errors);
+        answer.AssertInvalid(field, error);
     }
 
     [Fact]

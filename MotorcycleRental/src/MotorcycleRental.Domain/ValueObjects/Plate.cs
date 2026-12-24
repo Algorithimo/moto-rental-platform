@@ -12,14 +12,17 @@ namespace MotorcycleRental.Domain.ValueObjects
             if (string.IsNullOrWhiteSpace(value))
                 throw new BusinessRuleException("PLATE_INVALID", "Plate cannot be empty");
 
-            value = value.ToUpper().Trim();
-
-            // Validar formato brasileiro: ABC1234 ou ABC1D23 (Mercosul)
-            if (!Regex.IsMatch(value, @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$"))
+            if (!HasValidFormat(value))
                 throw new BusinessRuleException("PLATE_INVALID", "Plate format is invalid");
 
-            Value = value;
+            Value = Normalized(value);
         }
+
+        // Formato brasileiro: ABC1234 ou ABC1D23 (Mercosul)
+        public static bool HasValidFormat(string value) =>
+            Regex.IsMatch(Normalized(value), @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$");
+
+        private static string Normalized(string value) => value.ToUpper().Trim();
 
         public override string ToString() => Value;
     }

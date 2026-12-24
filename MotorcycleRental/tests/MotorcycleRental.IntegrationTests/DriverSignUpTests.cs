@@ -19,7 +19,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     {
         var created = await api.Client.SignUpDriverAsync(cnhType: "A");
 
-        Assert.Equal(HttpStatusCode.OK, created.Status);
+        created.AssertCreated();
 
         var read = await api.Client.ReadAsync($"/api/drivers/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, read.Status);
@@ -40,8 +40,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
 
         var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002", cnpj: "12345678000195", cnhNumber: "10987654321");
 
-        Assert.Equal(HttpStatusCode.BadRequest, second.Status);
-        Assert.Equal(["CNPJ already exists"], second.Errors);
+        second.AssertRefused("CNPJ already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
     }
 
@@ -73,8 +72,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
 
         var answer = await api.Client.PostAsync("/api/drivers", request);
 
-        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
-        Assert.Equal(["CNH type is required: A, B or AB"], answer.Errors);
+        answer.AssertInvalid("cnhType", "CNH type is required: A, B or AB");
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
     }
 
@@ -86,7 +84,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     {
         var created = await api.Client.SignUpDriverAsync(cnhType: sent);
 
-        Assert.Equal(HttpStatusCode.OK, created.Status);
+        created.AssertCreated();
         Assert.Equal(stored, (await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHType);
     }
 }

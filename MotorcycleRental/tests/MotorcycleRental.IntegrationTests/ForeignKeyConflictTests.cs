@@ -1,6 +1,3 @@
-using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -38,11 +35,10 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
         using var client = host.CreateClient();
 
         var response = await client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken);
-        var answer = new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        var answer = await Answer.FromAsync(response);
 
         Assert.True(other.Played, "The other request was not played");
-        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
-        Assert.Equal(["Motorcycle cannot be deleted because it has rental records"], answer.Errors);
+        answer.AssertRefused("Motorcycle cannot be deleted because it has rental records");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
     }
 
@@ -61,8 +57,7 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
         var answer = await client.RentAsync(driver.Id, motorcycle.Id);
 
         Assert.True(other.Played, "The other request was not played");
-        Assert.Equal(HttpStatusCode.NotFound, answer.Status);
-        Assert.Equal([message], answer.Errors);
+        answer.AssertNotFound(message);
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }
 

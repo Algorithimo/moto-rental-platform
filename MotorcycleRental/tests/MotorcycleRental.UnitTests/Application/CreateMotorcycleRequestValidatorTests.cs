@@ -34,8 +34,9 @@ public class CreateMotorcycleRequestValidatorTests
     private static IEnumerable<string> Errors(CreateMotorcycleRequest request) => Validate(request).Errors.Select(e => e.ErrorMessage);
 
     [Fact]
-    public void The_identifier_and_the_model_are_required()
+    public void The_identifier_the_year_and_the_model_are_required()
     {
+        Assert.Equal(["Year is required"], Errors(OfYear(2030) with { Year = null }));
         Assert.Equal(["Identifier is required"], Errors(OfYear(2030) with { Identifier = "" }));
         Assert.Equal(["Model is required"], Errors(OfYear(2030) with { Model = "" }));
     }

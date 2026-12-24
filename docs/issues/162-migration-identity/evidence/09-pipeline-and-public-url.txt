@@ -1,0 +1,13 @@
+Step 5 of the runbook of #162, 2026-12-24: the deploy by the pipeline after the merge.
+
+Pull request #176 merged into main as c1f17a9. Checks before the merge: Build and test, Container smoke test,
+CodeQL (actions, csharp): pass.
+Workflows on c1f17a9: CI success, CodeQL success, Azure sign-in check success,
+"Deploy the API" success (job "Build, push, deploy and smoke test": success). The migration job of that run
+signed in as id-moto-rental-migrate, the only administrator of the database.
+
+At the public URL, after the deploy:
+GET  /health                  200
+GET  /health/ready            200
+POST /api/admin/motorcycles   200  "Motorcycle created successfully" (identifier m162-20566)
+GET  /api/admin/motorcycles   200

@@ -57,7 +57,7 @@ public class MotorcycleRetryTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle()
+    public async Task A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle_and_one_event()
     {
         var firstInsertFails = new FirstMotorcycleInsertFails();
         await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
@@ -70,6 +70,36 @@ public class MotorcycleRetryTests(ApiFixture api) : IAsyncLifetime
         created.AssertCreated();
         var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().ToListAsync());
         Assert.Equal(created.Id, Assert.Single(stored).Id);
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync()));
+    }
+
+    [Fact]
+    public async Task A_save_whose_answer_is_lost_stores_one_motorcycle_and_one_event()
+    {
+        var firstAnswerIsLost = new FirstAnswerIsLost();
+        await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(firstAnswerIsLost))));
+        using var client = host.CreateClient();
+
+        await client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2020);
+
+        Assert.True(firstAnswerIsLost.Lost, "The failure was not injected");
+        var motorcycle = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync());
+        var waiting = await api.OnDatabaseAsync(db => db.OutboxMessages.AsNoTracking().SingleAsync());
+        Assert.Contains(motorcycle.Id.ToString(), waiting.Payload);
+    }
+
+    /// <summary>Lets the first save reach the database and then fails as a connection that dropped before the answer.</summary>
+    private sealed class FirstAnswerIsLost : SaveChangesInterceptor
+    {
+        private int _lost;
+
+        public bool Lost => _lost == 1;
+
+        public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default) =>
+            Interlocked.CompareExchange(ref _lost, 1, 0) == 0
+                ? throw new NpgsqlException("The connection was dropped", new TimeoutException("No answer in time"))
+                : ValueTask.FromResult(result);
     }
 
     /// <summary>

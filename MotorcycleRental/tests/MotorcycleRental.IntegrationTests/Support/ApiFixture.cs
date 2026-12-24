@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Infrastructure.Data;
 using Testcontainers.PostgreSql;
 
@@ -21,8 +20,6 @@ public class ApiFixture : IAsyncLifetime
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
-
-    internal RecordingPublisher Publisher { get; } = new();
 
     protected IServiceProvider Services => _factory!.Services;
 
@@ -73,16 +70,8 @@ public class ApiFixture : IAsyncLifetime
     /// <summary>What a fixture starts next to the API, once the database has its schema.</summary>
     protected virtual Task AfterStartAsync() => Task.CompletedTask;
 
-    /// <summary>No broker here: the messaging provider is none, so no consumer starts, and the publisher only records.</summary>
-    protected virtual void ConfigureBroker(IWebHostBuilder builder)
-    {
-        builder.UseSetting("Messaging:Provider", "None");
-        builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<IMessagePublisher>();
-            services.AddSingleton<IMessagePublisher>(Publisher);
-        });
-    }
+    /// <summary>No broker here and no worker: the events of the API stay in the outbox.</summary>
+    protected virtual void ConfigureBroker(IWebHostBuilder builder) => builder.UseSetting("Messaging:Provider", "None");
 
     protected virtual Task StartBrokerAsync() => Task.CompletedTask;
 
@@ -103,10 +92,9 @@ public class ApiFixture : IAsyncLifetime
         return Services.GetServices<IHostedService>().Select(s => s.GetType()).ToList();
     }
 
-    /// <summary>Empties every table of the model and forgets what was published.</summary>
+    /// <summary>Empties every table of the model.</summary>
     public async Task ResetAsync()
     {
-        Publisher.Published.Clear();
         await OnDatabaseAsync(async db =>
         {
             var tables = db.Model.GetEntityTypes().Select(t => t.GetTableName()).Where(t => t is not null).Distinct();

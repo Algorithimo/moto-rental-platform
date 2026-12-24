@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Domain.Events;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
 
 /// <summary>
-/// Step 2 of the happy path through a real broker: the API publishes, RabbitMQ routes, the consumer stores.
+/// Step 2 of the happy path through a real broker: the API stores the event with the motorcycle, the dispatcher of the
+/// worker sends it, RabbitMQ routes, the consumer stores the notification.
 /// </summary>
 [Collection(ApiWithBrokerCollection.Name)]
 public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifetime
@@ -17,10 +19,16 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
+    private Task<OutboxMessage> EventOfAsync(Answer motorcycle) => api.OnDatabaseAsync(async db =>
+        (await db.OutboxMessages.AsNoTracking().ToListAsync()).Single(m => m.Payload.Contains(motorcycle.Id.ToString())));
+
+    private Task<int> NotificationsOfAsync(Answer motorcycle) =>
+        api.OnDatabaseAsync(db => db.MotorcycleEvents.CountAsync(e => e.MotorcycleId == motorcycle.Id));
+
     private Task<int> NotificationsAsync() => api.OnDatabaseAsync(db => db.MotorcycleEvents.CountAsync());
 
     [Fact]
-    public async Task A_motorcycle_of_the_cutoff_year_produces_one_stored_notification()
+    public async Task A_motorcycle_of_the_cutoff_year_produces_one_stored_notification_and_its_event_is_marked_as_sent()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2024);
 
@@ -29,6 +37,50 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
         var stored = await api.OnDatabaseAsync(db => db.MotorcycleEvents.AsNoTracking().SingleAsync());
         Assert.Equal(motorcycle.Id, stored.MotorcycleId);
         Assert.Equal(2024, stored.Year);
+
+        // The notification may be stored before the dispatcher marks what it sent
+        await Eventually.TrueAsync(async () => (await EventOfAsync(motorcycle)).SentAt is not null, "the event marked as sent");
+        var sent = await EventOfAsync(motorcycle);
+        Assert.Equal((1, (string?)null, (Guid?)sent.Id), (sent.Attempts, sent.LastError, stored.SourceEventId));
+    }
+
+    [Fact]
+    public async Task With_the_broker_stopped_a_registration_succeeds_and_its_notification_appears_after_the_broker_returns()
+    {
+        Answer motorcycle = null!;
+        await api.WithTheBrokerStoppedAsync(async () =>
+        {
+            motorcycle = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2024);
+
+            motorcycle.AssertCreated();
+            await Eventually.TrueAsync(async () => (await EventOfAsync(motorcycle)).Attempts >= 2, "two failed attempts to send the event");
+            var waiting = await EventOfAsync(motorcycle);
+            Assert.Null(waiting.SentAt);
+            Assert.False(string.IsNullOrWhiteSpace(waiting.LastError));
+            Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
+            Assert.Equal(0, await NotificationsAsync());
+        });
+
+        // The clients of the broker connect again by themselves every five seconds
+        await Eventually.TrueAsync(async () => await NotificationsOfAsync(motorcycle) == 1, "the notification after the broker returned", timeoutSeconds: 60);
+        await Eventually.TrueAsync(async () => (await EventOfAsync(motorcycle)).SentAt is not null, "the event marked as sent");
+    }
+
+    [Fact]
+    public async Task An_event_published_twice_because_marking_it_failed_produces_one_notification()
+    {
+        api.FirstMarkingFails.Arm();
+
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(plate: "TWC1E23", identifier: "MOTO-TWICE", year: 2024);
+        await Eventually.TrueAsync(async () => (await EventOfAsync(motorcycle)).SentAt is not null, "the event marked as sent the second time");
+        // Handled after the two deliveries above: when its notification is stored, both were handled.
+        var sentinel = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-AFTER", year: 2024);
+        await Eventually.TrueAsync(async () => await NotificationsOfAsync(sentinel) == 1, "the notification of the motorcycle sent after");
+
+        Assert.False(api.FirstMarkingFails.Armed, "The failure was not injected");
+        var id = (await EventOfAsync(motorcycle)).Id;
+        Assert.Equal([id, id], api.PublishedByTheWorker().OfType<MotorcycleCreatedEvent>().Where(e => e.MotorcycleId == motorcycle.Id).Select(e => e.Id));
+        Assert.Equal(1, await NotificationsOfAsync(motorcycle));
     }
 
     [Fact]

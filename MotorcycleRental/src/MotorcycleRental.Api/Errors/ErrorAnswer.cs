@@ -52,6 +52,15 @@ namespace MotorcycleRental.Api.Errors
                 showMessage ? exception.Message : "An error occurred while processing your request")
         };
 
+        /// <summary>A status that the framework chose before any code of the API ran, and answered with no body.</summary>
+        public static ErrorAnswer From(int status) => Of(status, status switch
+        {
+            StatusCodes.Status404NotFound => "There is nothing at this address",
+            StatusCodes.Status405MethodNotAllowed => "This address does not accept this method",
+            StatusCodes.Status415UnsupportedMediaType => "This type of content is not accepted: send application/json, or multipart/form-data for a file",
+            _ => "The request was refused"
+        });
+
         public Task ExecuteResultAsync(ActionContext context) => WriteAsync(context.HttpContext);
 
         public Task WriteAsync(HttpContext context)

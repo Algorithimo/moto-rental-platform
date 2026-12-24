@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Api.Cors;
+using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Health;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
@@ -92,6 +93,7 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 // Middleware pipeline
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.StatusCode).WriteAsync(context.HttpContext));
 
 app.UseHttpsRedirection();
 app.UseCors(CorsSettings.PolicyName);

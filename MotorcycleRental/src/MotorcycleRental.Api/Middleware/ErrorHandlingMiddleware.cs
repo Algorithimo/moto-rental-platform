@@ -1,7 +1,4 @@
-﻿using System.Net;
-using System.Text.Json;
-using MotorcycleRental.Application.DTOs.Common;
-using MotorcycleRental.Domain.Exceptions;
+﻿using MotorcycleRental.Api.Errors;
 
 namespace MotorcycleRental.Api.Middleware
 {
@@ -37,45 +34,7 @@ namespace MotorcycleRental.Api.Middleware
         {
             _logger.LogError(exception, "An unhandled exception occurred");
 
-            var response = context.Response;
-            response.ContentType = "application/json";
-
-            var errorResponse = new ApiResponse<object>();
-
-            switch (exception)
-            {
-                case BusinessRuleException businessEx:
-                    response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    errorResponse = ApiResponse<object>.Refusal($"{businessEx.Code}: {businessEx.Message}");
-                    break;
-
-                case EntityNotFoundException notFoundEx:
-                    response.StatusCode = (int)HttpStatusCode.NotFound;
-                    errorResponse = ApiResponse<object>.NotFound(notFoundEx.Message);
-                    break;
-
-                case InvalidDomainOperationException invalidEx:
-                    response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    errorResponse = ApiResponse<object>.Refusal(invalidEx.Message);
-                    break;
-
-                default:
-                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    errorResponse = ApiResponse<object>.Failure(
-                        _environment.IsDevelopment()
-                            ? exception.Message
-                            : "An error occurred while processing your request"
-                    );
-                    break;
-            }
-
-            var jsonOptions = new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            };
-
-            var json = JsonSerializer.Serialize(errorResponse, jsonOptions);
-            await response.WriteAsync(json);
+            await ErrorAnswer.From(exception, showMessage: _environment.IsDevelopment()).WriteAsync(context);
         }
     }
 }

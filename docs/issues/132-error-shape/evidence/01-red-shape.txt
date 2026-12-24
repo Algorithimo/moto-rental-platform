@@ -1,0 +1,31 @@
+# Red of the first cycle, 2026-12-24: the helper of the tests asks for the new shape and status codes, the API still has the old ones
+# command: dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests
+
+      2 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","identifier":"DRV-001","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":null,"createdAt":"<time>","updatedAt":"<time>"},"message":"Driver created successfully","errors":[]}
+      1 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","identifier":"DRV-001","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"AB","cnhImageUrl":null,"createdAt":"<time>","updatedAt":"<time>"},"message":"Driver created successfully","errors":[]}
+      1 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","identifier":"DRV-001","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"B","cnhImageUrl":null,"createdAt":"<time>","updatedAt":"<time>"},"message":"Driver created successfully","errors":[]}
+      1 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","identifier":"MOTO-001","year":2020,"model":"Model A","plate":"ABC1D23","createdAt":"<time>","updatedAt":"<time>"},"message":"Motorcycle created successfully","errors":[]}
+      1 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","identifier":"MOTO-001","year":2024,"model":"Model A","plate":"ABC1D23","createdAt":"<time>","updatedAt":"<time>"},"message":"Motorcycle created successfully","errors":[]}
+      2 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"ABC1D23","createdAt":"<time>","updatedAt":"<time>"},"message":"Motorcycle created successfully","errors":[]}
+      2 201 expected: 200 application/json {"success":true,"data":{"id":"<id>","motorcycleId":"<id>","driverId":"<id>","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"<time>","updatedAt":"<time>"},"message":"Rental created successfully","errors":[]}
+      1 409 expected: 400 application/json {"success":false,"data":false,"message":null,"errors":["Motorcycle cannot be deleted because it has rental records"]}
+      1 409 expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["An error occurred while creating the driver"]}
+      1 409 expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["CNPJ already exists"]}
+      1 409 expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Driver cannot rent. Only drivers with CNH type A or AB are allowed"]}
+      2 409 expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Plate already exists"]}
+      1 409 expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Plate format is invalid"]}
+     11 Error: 409 expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Rental is not active"]}
+      2 problem details expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["CNH type is required: A, B or AB"]}
+      2 problem details expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Page must be at least 1"]}
+      3 problem details expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Page size must be between 1 and 100"]}
+      4 problem details expected: 400 application/json {"success":false,"data":null,"message":null,"errors":["Return date is required"]}
+      1 problem details expected: 404 application/json {"success":false,"data":false,"message":null,"errors":["Motorcycle not found"]}
+      5 problem details expected: 404 application/json {"success":false,"data":null,"message":null,"errors":["Driver not found"]}
+      3 problem details expected: 404 application/json {"success":false,"data":null,"message":null,"errors":["Motorcycle not found"]}
+      3 problem details expected: 404 application/json {"success":false,"data":null,"message":null,"errors":["Rental not found"]}
+      2 problem details expected: 413 application/json {"success":false,"data":null,"message":null,"errors":["The photo is larger than 5242880 bytes"]}
+      4 problem details expected: 413 application/json {"success":false,"data":null,"message":null,"errors":["The request body is too large"]}
+      1 problem details expected: 429 application/json {"success":false,"data":null,"message":null,"errors":["Too many requests. Try again in 5 seconds"]}
+      3 problem details expected: 500 application/json {"success":false,"data":null,"message":null,"errors":["An error occurred while processing your request"]}
+
+Com falha! – Com falha:    57, Aprovado:    50, Ignorado:     0, Total:   107, Duração: 29 s - MotorcycleRental.IntegrationTests.dll (net10.0)

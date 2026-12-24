@@ -25,7 +25,7 @@ public class ErrorKindTests
         NullLogger<DriverService>.Instance, TenthOfJune2030);
 
     private MotorcycleService Motorcycles() => new(_unitOfWork, new RecordingPublisher(), new RunOnce(),
-        new CreateMotorcycleRequestValidator(TenthOfJune2030), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+        new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
         new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
@@ -90,7 +90,7 @@ public class ErrorKindTests
         Assert.Equal(ErrorKind.Validation, (await Motorcycles().CreateAsync(new CreateMotorcycleRequest("", 2030, "Model A", "XYZ9876"))).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Motorcycles().CreateAsync(new CreateMotorcycleRequest("MOTO-002", 2030, "Model A", "ABC1D23"))).Kind);
         Assert.Equal(ErrorKind.NotFound, (await Motorcycles().DeleteAsync(Guid.NewGuid())).Kind);
-        Assert.Equal(ErrorKind.Refusal, (await Motorcycles().UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("NOT-A-PLATE"))).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Motorcycles().UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("NOT-A-PLATE"))).Kind);
         Assert.Equal(ErrorKind.None, (await Motorcycles().DeleteAsync(motorcycle.Id)).Kind);
     }
 
@@ -124,7 +124,7 @@ public class ErrorKindTests
         var drivers = new DriverService(database, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
         var motorcycles = new MotorcycleService(database, new RecordingPublisher(), new RunOnce(),
-            new CreateMotorcycleRequestValidator(TenthOfJune2030), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
         var rentals = new RentalService(database, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
         var notifications = new NotificationService(database, new ListNotificationsRequestValidator());

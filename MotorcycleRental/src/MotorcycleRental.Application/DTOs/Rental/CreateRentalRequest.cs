@@ -3,8 +3,8 @@
 namespace MotorcycleRental.Application.DTOs.Rental
 {
     public record CreateRentalRequest(
-        Guid DriverId,
-        Guid MotorcycleId,
-        RentalPlan Plan
+        Guid? DriverId,
+        Guid? MotorcycleId,
+        RentalPlan? Plan
     );
 }

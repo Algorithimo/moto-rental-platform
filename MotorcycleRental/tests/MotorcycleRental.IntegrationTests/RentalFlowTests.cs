@@ -25,7 +25,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     {
         var rental = await RentForSevenDaysAsync();
 
-        Assert.Equal(HttpStatusCode.OK, rental.Status);
+        rental.AssertCreated();
         Assert.Equal(new DateTime(2030, 6, 11), rental.Day("startDate"));
         Assert.Equal(new DateTime(2030, 6, 18), rental.Day("expectedEndDate"));
         Assert.Equal(210m, rental.Amount("totalAmount"));
@@ -39,6 +39,21 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Each_creation_gives_the_address_where_its_record_is_read()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+
+        foreach (var created in new[] { motorcycle, driver, rental })
+        {
+            var read = await api.Client.ReadAsync(created.Location!);
+            Assert.True(read.Status == HttpStatusCode.OK, $"{created.Location}: {read}");
+            Assert.Equal(created.Id, read.Id);
+        }
+    }
+
+    [Fact]
     public async Task A_driver_with_category_B_cannot_rent()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
@@ -46,8 +61,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
 
         var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
 
-        Assert.Equal(HttpStatusCode.BadRequest, rental.Status);
-        Assert.Equal(["Driver cannot rent. Only drivers with CNH type A or AB are allowed"], rental.Errors);
+        rental.AssertRefused("Driver cannot rent. Only drivers with CNH type A or AB are allowed");
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }
 
@@ -122,8 +136,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
 
         var answer = await api.Client.PostAsync($"/api/rentals/{rental.Id}/{action}", System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(body));
 
-        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
-        Assert.Equal(["Return date is required"], answer.Errors);
+        answer.AssertInvalid("returnDate", "Return date is required");
 
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
         Assert.Equal(RentalStatus.Active, stored.Status);

@@ -75,6 +75,19 @@ public class CreateDriverRequestValidatorTests
         Assert.Equal(accepted ? [] : ["CNPJ must have 14 digits"], Errors(Valid() with { CNPJ = cnpj }));
     }
 
+    [Fact]
+    public void A_company_number_of_one_repeated_digit_is_not_valid()
+    {
+        Assert.Equal(["CNPJ is not valid"], Errors(Valid() with { CNPJ = "11.111.111/1111-11" }));
+    }
+
+    [Fact]
+    public void A_birth_date_of_more_than_100_years_ago_is_told_so_and_not_as_a_driver_under_18()
+    {
+        Assert.Empty(Errors(BornOn(1930, 6, 10)));
+        Assert.Equal(["Birth date cannot be more than 100 years ago"], Errors(BornOn(1930, 6, 9)));
+    }
+
     [Theory]
     [InlineData("12345678901", true)]
     [InlineData("1234567890", false)]
@@ -87,6 +100,15 @@ public class CreateDriverRequestValidatorTests
     public void The_licence_category_is_one_of_the_known_ones()
     {
         Assert.Equal(["Invalid CNH type"], Errors(Valid() with { CNHType = (CNHType)99 }));
+    }
+
+    [Fact]
+    public void A_field_that_is_missing_is_called_required_and_nothing_else()
+    {
+        Assert.Equal(["Birth date is required"], Errors(Valid() with { BirthDate = null }));
+        Assert.Equal(["CNPJ is required"], Errors(Valid() with { CNPJ = "" }));
+        Assert.Equal(["CNH number is required"], Errors(Valid() with { CNHNumber = "" }));
+        Assert.Equal(["Name is required"], Errors(Valid() with { Name = "" }));
     }
 
     [Fact]

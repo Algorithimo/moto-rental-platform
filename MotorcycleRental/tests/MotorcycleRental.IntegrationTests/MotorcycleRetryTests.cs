@@ -1,8 +1,6 @@
 using System.Data.Common;
 using System.Diagnostics;
-using System.Net;
 using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -36,8 +34,7 @@ public class MotorcycleRetryTests(ApiFixture api) : IAsyncLifetime
         var second = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-002");
         watch.Stop();
 
-        Assert.Equal(HttpStatusCode.BadRequest, second.Status);
-        Assert.Equal(["Plate already exists"], second.Errors);
+        second.AssertRefused("Plate already exists");
         Assert.True(watch.Elapsed < AtOnce, $"The refusal took {watch.ElapsedMilliseconds} ms");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
     }
@@ -51,10 +48,9 @@ public class MotorcycleRetryTests(ApiFixture api) : IAsyncLifetime
         var response = await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{created.Id}/plate", new { plate = "NOT-A-PLATE" },
             TestContext.Current.CancellationToken);
         watch.Stop();
-        var answer = new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        var answer = await Answer.FromAsync(response);
 
-        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
-        Assert.Equal(["Plate format is invalid"], answer.Errors);
+        answer.AssertInvalid("plate", "Plate must be in format ABC1234 or ABC1D23");
         Assert.True(watch.Elapsed < AtOnce, $"The refusal took {watch.ElapsedMilliseconds} ms");
         var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync());
         Assert.Equal("ABC1D23", stored.Plate.Value);
@@ -71,7 +67,7 @@ public class MotorcycleRetryTests(ApiFixture api) : IAsyncLifetime
         var created = await client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2020);
 
         Assert.True(firstInsertFails.Failed, "The failure was not injected");
-        Assert.True(created.Status == HttpStatusCode.OK, $"{created.Status}: {created.Body}");
+        created.AssertCreated();
         var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().ToListAsync());
         Assert.Equal(created.Id, Assert.Single(stored).Id);
     }

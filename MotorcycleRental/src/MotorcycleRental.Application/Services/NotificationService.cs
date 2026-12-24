@@ -3,6 +3,7 @@ using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Notification;
 using MotorcycleRental.Application.Interfaces;
 using MotorcycleRental.Application.Mappings;
+using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Domain.Interfaces;
 
 namespace MotorcycleRental.Application.Services
@@ -24,7 +25,7 @@ namespace MotorcycleRental.Application.Services
             if (!validationResult.IsValid)
             {
                 return ApiResponse<NotificationListResponse>.ValidationFailure(
-                    validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                    validationResult.FieldErrors()
                 );
             }
 

@@ -2,23 +2,20 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Api.Cors;
+using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Health;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
+using MotorcycleRental.Api.Requests;
 using MotorcycleRental.Application;
 using MotorcycleRental.Infrastructure;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
 using Serilog;
-using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers()
-    .AddJsonOptions(options =>
-    {
-        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-    });
+builder.Services.AddApiControllers();
 
 // Configure Serilog
 builder.Logging.ClearProviders();
@@ -34,7 +31,6 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 // Add services to the container
-builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -90,8 +86,9 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 }
 
 // Middleware pipeline
-app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<ErrorHandlingMiddleware>();
+app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.StatusCode).WriteAsync(context.HttpContext));
 
 app.UseHttpsRedirection();
 app.UseCors(CorsSettings.PolicyName);

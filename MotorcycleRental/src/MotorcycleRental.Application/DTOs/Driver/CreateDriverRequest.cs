@@ -6,7 +6,7 @@ namespace MotorcycleRental.Application.DTOs.Driver
         string Identifier,
         string Name,
         string CNPJ,
-        DateTime BirthDate,
+        DateTime? BirthDate,
         string CNHNumber,
         CNHType? CNHType
     );

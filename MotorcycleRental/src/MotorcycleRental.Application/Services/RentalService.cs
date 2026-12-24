@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using System.Globalization;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Rental;
@@ -9,13 +10,16 @@ using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Domain.Pricing;
-
+using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Application.Services
 {
     public class RentalService : IRentalService
     {
+        private static readonly FieldError TooFarInTheFuture =
+            new(nameof(ProcessReturnRequest.ReturnDate), "Return date is too far in the future");
+
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateRentalRequest> _createValidator;
         private readonly IValidator<SimulateReturnRequest> _simulateReturnValidator;
@@ -48,12 +52,12 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<RentalResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 
                 // Buscar entregador
-                var driver = await _unitOfWork.Drivers.GetByIdAsync(request.DriverId);
+                var driver = await _unitOfWork.Drivers.GetByIdAsync(request.DriverId!.Value);
                 if (driver == null)
                 {
                     return ApiResponse<RentalResponse>.NotFound("Driver not found");
@@ -74,7 +78,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Buscar moto
-                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId);
+                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId!.Value);
                 if (motorcycle == null)
                 {
                     return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
@@ -90,7 +94,7 @@ namespace MotorcycleRental.Application.Services
                 var rental = new Rental(
                     motorcycle.Id,
                     driver.Id,
-                    request.Plan,
+                    request.Plan!.Value,
                     createdOn: _clock.Today()
                 );
 
@@ -139,7 +143,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<RentalReturnSimulationResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 
@@ -157,16 +161,20 @@ namespace MotorcycleRental.Application.Services
 
                 // Simular devolução
                 var result = rental.SimulateReturn(request.ReturnDate!.Value);
+                if (result.FinalAmount > Rental.LargestAmount)
+                {
+                    return ApiResponse<RentalReturnSimulationResponse>.ValidationFailure(TooFarInTheFuture);
+                }
 
                 // Criar mensagem explicativa
                 string message;
                 if (result.PenaltyAmount > 0)
                 {
-                    message = $"Early return detected. A penalty of {result.PenaltyAmount:C} will be applied.";
+                    message = $"Early return detected. A penalty of {InReais(result.PenaltyAmount)} will be applied.";
                 }
                 else if (result.AdditionalAmount > 0)
                 {
-                    message = $"Late return detected. An additional fee of {result.AdditionalAmount:C} will be applied.";
+                    message = $"Late return detected. An additional fee of {InReais(result.AdditionalAmount)} will be applied.";
                 }
                 else
                 {
@@ -184,6 +192,9 @@ namespace MotorcycleRental.Application.Services
             }
         }
 
+        // The currency is the one of the business, not the one of the machine
+        private static string InReais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");
+
         public async Task<ApiResponse<RentalResponse>> ProcessReturnAsync(
             Guid id,
             ProcessReturnRequest request)
@@ -194,7 +205,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<RentalResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 
@@ -205,8 +216,14 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<RentalResponse>.NotFound("Rental not found");
                 }
 
+                // An amount that no column holds is a mistake in the date, not a failure of the save
+                if (rental.SimulateReturn(request.ReturnDate!.Value).FinalAmount > Rental.LargestAmount)
+                {
+                    return ApiResponse<RentalResponse>.ValidationFailure(TooFarInTheFuture);
+                }
+
                 // Processar devolução
-                rental.ProcessReturn(request.ReturnDate!.Value);
+                rental.ProcessReturn(request.ReturnDate.Value);
 
                 await _unitOfWork.Rentals.UpdateAsync(rental);
                 await _unitOfWork.CommitAsync();

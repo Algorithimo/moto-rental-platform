@@ -14,7 +14,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T4 | #161 limits of rate and size | done | +12 unit, +12 integration | PA-1, PA-2, PA-6 |
 | T5 | #162 identity of its own for the migration job | done | none (a local script proves the hand-over) | PA-11, PA-12 |
 | T6 | #163 results carry the kind of error | done | +7 unit, +18 integration | PA-9, PA-10 |
-| T7 | #132 one shape of error | planned (after T6) | | |
+| T7 | #132 one shape of error | done | +13 unit, +71 integration | PA-13, PA-14, PA-15, PA-16 |
 | T8 | #164 rules back in the domain | planned (after T3) | | |
 | T9 | #24 licence photo in Blob Storage | planned; stops before Azure | | |
 | T10 | #23 Service Bus | planned; stops before Azure | | |
@@ -122,14 +122,14 @@ Learned: the golden master does not protect a path its scenario does not take; e
 Changed in the plan: the foreign key between a motorcycle and its rentals is translated into the answer of the sequential check (ADR 0006).
 
 ### PA-9 - Values only the database refuses answer 500
-State: OPEN
+State: RESOLVED in T7 (#132), without a decision of the owner: validators refuse them with the name of the field
 Chosen: leave 500 (a NUL character, a date that overflows a column) until #132 adds the validations, because a new validation is a new rule, out of the scope of #163.
 Other options: validate now (cost: rules and messages that #132 decides).
 Where: `issues/163-error-kind/evidence/03-values-the-database-refuses.txt`, RK-28.
 If changed: validators and their tests; T7 (#132) is where it belongs.
 
 ### PA-10 - The request log writes status 200 for an answer 500
-State: OPEN
+State: RESOLVED in T7 (#132), without a decision of the owner: the order of the middlewares was changed, with a test
 Chosen: leave, it existed before and is out of scope.
 Other options: swap the two middlewares in `Program.cs` (cost: a few lines and a test; moves the line references of the docs).
 Where: `Program.cs`, the order of `ErrorHandlingMiddleware` and `RequestLoggingMiddleware`.
@@ -154,3 +154,37 @@ Chosen: leave; the local script `issues/162-migration-identity/local-transition-
 Other options: build the target `migrator` and run that script in the pipeline (cost: about a minute more in each run).
 Where: `.github/workflows/ci.yml`.
 If changed: one step in the workflow.
+
+## T7 - #132
+
+Entered: pull request of #132. Review: APPROVED at the first reading, no return; six breaks of the reviewer, each caught. Built by the coding agent on the larger model, by decision of the orchestrator (a large task).
+Learned: the reader of the request of the framework stops at the first field it cannot convert, so answering every mistake together needs a reader of the project; a finished design handed to the agent (decisions, scenarios, the one translator) came back approved at once.
+Changed in the plan: PA-9 and PA-10 of T6 were done here.
+
+### PA-13 - Problem details or the envelope for a refusal
+State: OPEN
+Chosen: problem details (RFC 9457) for everything that is not a success, the envelope kept for a success, because the envelope had no place for the name of a field and would have to change anyway, and no screen reads the answers yet.
+Other options: the envelope with fields added (cost: a shape of the project that every client and the OpenAPI document must learn; smaller change).
+Where: `MotorcycleRental.Api/Errors/ErrorAnswer.cs`, ADR 0007.
+If changed: that class and the helper of the tests `Support/Refusals.cs`; T17 (#133) describes the shape and Milestone 2 reads it.
+
+### PA-14 - 409 for a refusal of a business rule, 201 for a creation
+State: OPEN
+Chosen: 409 and 201, because a refusal of a rule is not a mistake of the request and a client can then tell the two apart by the code.
+Other options: 422 for a refusal; 400 for everything as before (cost: the client reads the body to tell them apart).
+Where: `ErrorAnswer.cs`, `BaseController.HandleCreation`, ADR 0007.
+If changed: two lines and the tests that read the code through the helper.
+
+### PA-15 - Four generic sentences kept
+State: OPEN
+Chosen: keep "An error occurred while creating the driver" (repeated identifier), "...updating the CNH image", "...updating the plate" and "...deleting the motorcycle", now with 409, because the task was to keep the sentences of the refusals.
+Other options: write what the customer can do in each (cost: four sentences and their tests). Recommended by the coding agent; it serves the title of the issue.
+Where: the services of drivers and motorcycles.
+If changed: a small task; nothing depends on it.
+
+### PA-16 - Smaller choices of the shape
+State: OPEN
+Chosen: a return before the start is 409 in `detail` (not 400 on `returnDate`); an id of a route that is not an id is 400 with `errors.id` (not 404); `title` is the name of the status and there is no `type`; `/health` and `/health/ready` answer plain text; amounts are `R$ 18.00` with a point; a number sent as text (`"year": "2024"`) is accepted as before; a birth date of more than 100 years ago, an invalid new plate and a CNPJ of one repeated digit are 400 by field (they were refusals of the domain).
+Other options: each has its alternative in the plan of the issue, all small.
+Where: `docs/issues/132-error-shape/plan.md`, ADR 0007.
+If changed: one rule or one line each, with its test.

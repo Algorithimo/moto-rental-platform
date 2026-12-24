@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Application.DTOs.Common;
 
 namespace MotorcycleRental.Api.Controllers
@@ -9,17 +10,15 @@ namespace MotorcycleRental.Api.Controllers
     {
         protected IActionResult HandleResponse<T>(ApiResponse<T> response)
         {
-            if (response.Success)
-            {
-                return Ok(response);
-            }
+            return response.Success ? Ok(response) : ErrorAnswer.From(response);
+        }
 
-            return response.Kind switch
-            {
-                ErrorKind.NotFound => NotFound(response),
-                ErrorKind.Validation or ErrorKind.Refusal => BadRequest(response),
-                _ => StatusCode(StatusCodes.Status500InternalServerError, response)
-            };
+        /// <summary>For an operation that creates a record: 201 with the address where the action GetById reads it.</summary>
+        protected IActionResult HandleCreation<T>(ApiResponse<T> response, Func<T, Guid> id)
+        {
+            return response.Success
+                ? Created(Url.Action("GetById", new { id = id(response.Data!) }), response)
+                : ErrorAnswer.From(response);
         }
     }
 }

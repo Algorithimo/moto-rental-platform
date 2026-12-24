@@ -50,7 +50,7 @@ echo "ok: the worker runs as user $uid, not root"
 body='{"identifier":"smoke-1","year":2024,"model":"Smoke","plate":"SMK1A23"}'
 status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
   --header 'Content-Type: application/json' --data "$body" "$url/api/admin/motorcycles" || true)
-[ "$status" = "200" ] || fail "registering a motorcycle answered $status"
+[ "$status" = "201" ] || fail "registering a motorcycle answered $status"
 echo "ok: a motorcycle was registered (database and broker reached)"
 
 stored=0

@@ -71,3 +71,45 @@ Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1,
    Assert.Throws() Failure: No exception was thrown
 Expected: typeof(System.InvalidOperationException)
 Com falha! – Com falha:     1, Aprovado:     3, Ignorado:     0, Total:     4, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the loop and its settings, first with one round and no reading
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxSettingTests.A_pace_that_would_never_send_or_never_rest_stops_the_start_and_names_the_setting(key: "Outbox:BatchSize", value: "-1") [46 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxSettingTests.A_pace_that_would_never_send_or_never_rest_stops_the_start_and_names_the_setting(key: "Outbox:BatchSize", value: "0") [< 1 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxSettingTests.A_pace_that_would_never_send_or_never_rest_stops_the_start_and_names_the_setting(key: "Outbox:MaxRetryDelaySeconds", value: "0") [< 1 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxSettingTests.A_pace_that_would_never_send_or_never_rest_stops_the_start_and_names_the_setting(key: "Outbox:PollingIntervalSeconds", value: "0") [< 1 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxSettingTests.The_pace_comes_from_the_settings [8 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: OutboxSettings { PollingInterval = 00:00:00.5000000, BatchSize = 7, MaxRetryDelay = 00:00:09 }
+Actual:   OutboxSettings { PollingInterval = 00:00:01, BatchSize = 20, MaxRetryDelay = 00:01:00 }
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxDispatcherServiceTests.While_the_batches_are_full_the_next_one_is_sent_without_waiting [20 s]
+  Mensagem de erro:
+   System.TimeoutException : The operation has timed out.
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxDispatcherServiceTests.While_the_database_fails_the_loop_goes_on_and_after_it_answers_the_event_is_sent [20 s]
+  Mensagem de erro:
+   System.TimeoutException : The operation has timed out.
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxDispatcherServiceTests.While_the_broker_fails_each_wait_is_longer_up_to_the_ceiling_and_the_event_is_sent_in_the_end [20 s]
+  Mensagem de erro:
+   System.TimeoutException : The operation has timed out.
+Com falha! – Com falha:     8, Aprovado:     1, Ignorado:     0, Total:     9, Duração: 1 m - MotorcycleRental.UnitTests.dll (net10.0)
+
+== the worker, before it hosts the dispatcher
+  Com falha MotorcycleRental.IntegrationTests.WorkerTests.The_worker_hosts_the_dispatcher_of_the_outbox_and_the_consumer [361 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                                                  ↓ (pos 1)
+Expected: <generated>                                 ["MotorcycleEventConsumer", "OutboxDispatcherService"]
+Actual:   ArraySelectIterator<IHostedService, string> ["MotorcycleEventConsumer"]
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 487 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

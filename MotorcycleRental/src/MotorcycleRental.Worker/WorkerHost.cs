@@ -8,7 +8,8 @@ namespace MotorcycleRental.Worker
     public static class WorkerHost
     {
         /// <summary>
-        /// The host of the worker: the application and the infrastructure of the API, plus the consumer of events.
+        /// The host of the worker: the application and the infrastructure of the API, plus the consumer of events
+        /// and the dispatcher that sends the events the API stored in the outbox.
         /// A test adds its own settings through <paramref name="configure"/>, before anything reads them.
         /// </summary>
         public static HostApplicationBuilder CreateBuilder(string[] args, Action<IConfigurationBuilder>? configure = null)
@@ -19,6 +20,7 @@ namespace MotorcycleRental.Worker
             builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddApplication();
             builder.Services.AddMotorcycleEventConsumer(builder.Configuration);
+            builder.Services.AddOutboxDispatcher(builder.Configuration);
 
             return builder;
         }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Notifications;
+using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
@@ -87,11 +88,28 @@ namespace MotorcycleRental.Infrastructure
                     services.AddHostedService<MotorcycleEventConsumer>();
                     break;
                 default:
-                    throw new InvalidOperationException(
-                        $"The worker reads events from a broker, and the setting {MessagingProviderSetting.Key} names none. Set it to RabbitMQ.");
+                    throw NoBroker();
             }
 
             return services;
         }
+
+        /// <summary>
+        /// What sends the events that wait in the outbox. Only the worker calls this: the API stores them and never
+        /// talks to a broker.
+        /// </summary>
+        public static IServiceCollection AddOutboxDispatcher(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            services.AddSingleton(OutboxSetting.Read(configuration));
+            services.AddScoped<OutboxDispatcher>();
+            services.AddHostedService<OutboxDispatcherService>();
+
+            return services;
+        }
+
+        private static InvalidOperationException NoBroker() => new(
+            $"The worker sends and reads events through a broker, and the setting {MessagingProviderSetting.Key} names none. Set it to RabbitMQ.");
     }
 }

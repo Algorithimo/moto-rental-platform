@@ -62,8 +62,8 @@ public sealed class ApiWithBrokerFixture : ApiFixture
     }
 
     /// <summary>Publishes an event with the publisher of the API, as the registration of a motorcycle does.</summary>
-    public Task PublishAsync(MotorcycleRental.Domain.Events.MotorcycleCreatedEvent motorcycleCreated) =>
-        Services.GetRequiredService<MotorcycleRental.Application.ExternalServices.IMessagePublisher>().PublishAsync(motorcycleCreated);
+    public Task PublishAsync(MotorcycleRental.Domain.Events.MotorcycleCreatedEvent motorcycleCreated, string? routingKey = null) =>
+        Services.GetRequiredService<MotorcycleRental.Application.ExternalServices.IMessagePublisher>().PublishAsync(motorcycleCreated, routingKey);
 
     /// <summary>
     /// Polls the broker until the queue of the consumer exists and one consumer listens to it. A message published

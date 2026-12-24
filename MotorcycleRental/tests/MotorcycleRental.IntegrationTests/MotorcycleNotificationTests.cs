@@ -64,4 +64,14 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
         Assert.Single(stored, e => e.MotorcycleId == delivered.MotorcycleId);
         Assert.Equal(2, stored.Count);
     }
+
+    [Fact]
+    public async Task An_event_that_no_queue_receives_is_not_taken_as_published()
+    {
+        var registered = new MotorcycleRental.Domain.Events.MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-LOST", 2024, "Model A", "LST1A23");
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => api.PublishAsync(registered, routingKey: "no.queue.is.bound.to.this"));
+
+        Assert.Contains("no.queue.is.bound.to.this", error.Message);
+    }
 }

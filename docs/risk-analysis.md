@@ -63,7 +63,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 
 ## 4. The four highest, in plain words
 
-- **RK-01.** Anyone who reaches the API acts as the administrator or as any driver. Today this is simply true of the code, and it touches security. Mitigation: #26 to #30.
+- **RK-01.** Anyone who reaches the API acts as the administrator or as any driver. Today this is simply true of the code, and it touches security. Since #159 a browser on another origin is not allowed to call the API (CORS allows no origin by default, and the list is a setting), but that does not stop a client that is not a browser. Mitigation: #26 to #30.
 - **RK-02.** A pricing rule changes by mistake and nobody notices, because no test covers the calculation. Today this is simply true of the code, and it touches what a driver is charged. Mitigation: #5, #6.
 - **RK-03.** Licence photos are lost when the container restarts, and a file is accepted by its name alone. Today this is simply true of the code, and it touches security. Since #158 (2026-12-24) the name of the stored file is made by the server, so a name sent by the client cannot write outside the storage folder. Mitigation of the rest: #24.
 - **RK-04.** The API does not stay up in the cloud: it needs the broker at start, and its documentation page and schema depend on the Development environment. Today this is simply true of the code, and it touches the public link. Mitigation: #11, #15.

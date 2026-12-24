@@ -86,8 +86,8 @@ if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 }
 
 // Middleware pipeline
-app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.StatusCode).WriteAsync(context.HttpContext));
 
 app.UseHttpsRedirection();

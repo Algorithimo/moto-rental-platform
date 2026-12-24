@@ -13,6 +13,10 @@ namespace MotorcycleRental.Application.DTOs.Common
         [JsonIgnore]
         public ErrorKind Kind { get; private init; }
 
+        /// <summary>For a request that is not valid, what is wrong with each field; it is not part of the answer.</summary>
+        [JsonIgnore]
+        public IReadOnlyList<FieldError> FieldErrors { get; private init; } = [];
+
         public static ApiResponse<T> SuccessResponse(T data, string? message = null)
         {
             return new ApiResponse<T>
@@ -23,7 +27,8 @@ namespace MotorcycleRental.Application.DTOs.Common
             };
         }
 
-        public static ApiResponse<T> ValidationFailure(params List<string> errors) => Error(ErrorKind.Validation, errors);
+        public static ApiResponse<T> ValidationFailure(params IReadOnlyList<FieldError> errors) =>
+            Error(ErrorKind.Validation, [.. errors.Select(e => e.Message)]) with { FieldErrors = errors };
 
         public static ApiResponse<T> NotFound(string error) => Error(ErrorKind.NotFound, [error]);
 

@@ -87,7 +87,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_second_driver_with_the_same_identifier_is_still_refused_with_400_and_the_same_message()
+    public async Task A_second_driver_with_the_same_identifier_is_refused_with_the_same_message()
     {
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
 
@@ -106,7 +106,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
             (await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken)).StatusCode));
 
         Assert.Single(answers, HttpStatusCode.OK);
-        Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.BadRequest, HttpStatusCode.NotFound }));
+        Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.NotFound }));
     }
 
     private static async Task AssertAnswersTheGeneric500Async(HttpResponseMessage response)

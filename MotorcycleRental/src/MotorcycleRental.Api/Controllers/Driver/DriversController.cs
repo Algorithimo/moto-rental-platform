@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
@@ -55,7 +56,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         public async Task<IActionResult> Register([FromBody] CreateDriverRequest request)
         {
             var result = await _driverService.CreateAsync(request);
-            return HandleResponse(result);
+            return HandleCreation(result, created => created.Id);
         }
 
         /// <summary>
@@ -73,13 +74,13 @@ namespace MotorcycleRental.Api.Controllers.Driver
         {
             if (file == null || file.Length == 0)
             {
-                return BadRequest(new { success = false, errors = new[] { "File is required" } });
+                return HandleResponse(ApiResponse<DriverResponse>.ValidationFailure(new FieldError(nameof(file), "File is required")));
             }
 
             if (file.Length > _limits.MaxPhotoBytes)
             {
-                return StatusCode(StatusCodes.Status413PayloadTooLarge,
-                    ApiResponse<object>.Refusal($"The photo is larger than {_limits.MaxPhotoBytes} bytes"));
+                return ErrorAnswer.Of(StatusCodes.Status413PayloadTooLarge,
+                    $"The photo is larger than {_limits.MaxPhotoBytes} bytes");
             }
 
             using var stream = file.OpenReadStream();

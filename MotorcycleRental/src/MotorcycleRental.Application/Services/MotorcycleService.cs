@@ -98,76 +98,43 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Business rule violation");
                 return ApiResponse<MotorcycleResponse>.Refusal(ex.Message);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "❌ Error creating motorcycle after all retries");
-                return ApiResponse<MotorcycleResponse>.Failure(
-                    "An error occurred while creating the motorcycle");
-            }
         }
 
         public async Task<ApiResponse<MotorcycleResponse>> GetByIdAsync(Guid id)
         {
-            try
-            {
-                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(id);
+            var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(id);
 
-                if (motorcycle == null)
-                {
-                    return ApiResponse<MotorcycleResponse>.NotFound("Motorcycle not found");
-                }
-
-                return ApiResponse<MotorcycleResponse>.SuccessResponse(motorcycle.ToResponse());
-            }
-            catch (Exception ex)
+            if (motorcycle == null)
             {
-                _logger.LogError(ex, "Error getting motorcycle by id: {MotorcycleId}", id);
-                return ApiResponse<MotorcycleResponse>.Failure(
-                    "An error occurred while retrieving the motorcycle");
+                return ApiResponse<MotorcycleResponse>.NotFound("Motorcycle not found");
             }
+
+            return ApiResponse<MotorcycleResponse>.SuccessResponse(motorcycle.ToResponse());
         }
 
         public async Task<ApiResponse<MotorcycleListResponse>> GetAllAsync(string? plateFilter = null)
         {
-            try
-            {
-                var motorcycles = await _unitOfWork.Motorcycles.GetByPlateFilterAsync(plateFilter);
-                var motorcyclesList = motorcycles.ToList();
+            var motorcycles = await _unitOfWork.Motorcycles.GetByPlateFilterAsync(plateFilter);
+            var motorcyclesList = motorcycles.ToList();
 
-                var response = new MotorcycleListResponse(
-                    motorcyclesList.ToResponse(),
-                    motorcyclesList.Count
-                );
+            var response = new MotorcycleListResponse(
+                motorcyclesList.ToResponse(),
+                motorcyclesList.Count
+            );
 
-                return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting motorcycles");
-                return ApiResponse<MotorcycleListResponse>.Failure(
-                    "An error occurred while retrieving motorcycles");
-            }
+            return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
         }
 
         public async Task<ApiResponse<MotorcycleListResponse>> GetAvailableAsync()
         {
-            try
-            {
-                var motorcycles = (await _unitOfWork.Motorcycles.GetAvailableMotorcyclesAsync()).ToList();
+            var motorcycles = (await _unitOfWork.Motorcycles.GetAvailableMotorcyclesAsync()).ToList();
 
-                var response = new MotorcycleListResponse(
-                    motorcycles.ToResponse(),
-                    motorcycles.Count
-                );
+            var response = new MotorcycleListResponse(
+                motorcycles.ToResponse(),
+                motorcycles.Count
+            );
 
-                return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting available motorcycles");
-                return ApiResponse<MotorcycleListResponse>.Failure(
-                    "An error occurred while retrieving available motorcycles");
-            }
+            return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
         }
 
         public async Task<ApiResponse<MotorcycleResponse>> UpdatePlateAsync(Guid id, UpdateMotorcyclePlateRequest request)
@@ -214,12 +181,6 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Conflict with another request");
                 return ApiResponse<MotorcycleResponse>.Refusal("An error occurred while updating the plate");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "❌ Error updating motorcycle plate after retries");
-                return ApiResponse<MotorcycleResponse>.Failure(
-                    "An error occurred while updating the plate");
-            }
         }
 
         public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
@@ -260,12 +221,6 @@ namespace MotorcycleRental.Application.Services
                 // Another request deleted the motorcycle between our read and our save.
                 _logger.LogWarning(ex, "Conflict with another request");
                 return ApiResponse<bool>.Refusal("An error occurred while deleting the motorcycle");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "❌ Error deleting motorcycle after retries");
-                return ApiResponse<bool>.Failure(
-                    "An error occurred while deleting the motorcycle");
             }
         }
     }

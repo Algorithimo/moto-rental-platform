@@ -53,3 +53,18 @@ Actual:   404
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
 
 Com falha! – Com falha:     1, Aprovado:   234, Ignorado:     0, Total:   235, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+
+# Red of the third cycle: the catch-all blocks still turn an exception into a result
+# dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests
+
+[xUnit.net 00:00:04.54]     MotorcycleRental.UnitTests.Application.ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is [16 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(MotorcycleRental.UnitTests.Application.ErrorKindTests+DatabaseUnreachableException)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\ErrorKindTests.cs:line 156
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:   239, Ignorado:     0, Total:   240, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)

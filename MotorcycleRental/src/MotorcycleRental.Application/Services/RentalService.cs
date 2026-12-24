@@ -109,31 +109,18 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Business rule violation");
                 return ApiResponse<RentalResponse>.Refusal(ex.Message);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating rental");
-                return ApiResponse<RentalResponse>.Failure("An error occurred while creating the rental");
-            }
         }
 
         public async Task<ApiResponse<RentalResponse>> GetByIdAsync(Guid id)
         {
-            try
-            {
-                var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
+            var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
 
-                if (rental == null)
-                {
-                    return ApiResponse<RentalResponse>.NotFound("Rental not found");
-                }
-
-                return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
-            }
-            catch (Exception ex)
+            if (rental == null)
             {
-                _logger.LogError(ex, "Error getting rental by id: {RentalId}", id);
-                return ApiResponse<RentalResponse>.Failure("An error occurred while retrieving the rental");
+                return ApiResponse<RentalResponse>.NotFound("Rental not found");
             }
+
+            return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
         }
 
         public async Task<ApiResponse<RentalReturnSimulationResponse>> SimulateReturnAsync(
@@ -189,13 +176,6 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Cannot simulate return");
                 return ApiResponse<RentalReturnSimulationResponse>.Refusal(ex.Message);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error simulating rental return");
-                return ApiResponse<RentalReturnSimulationResponse>.Failure(
-                    "An error occurred while simulating the return"
-                );
-            }
         }
 
         public async Task<ApiResponse<RentalResponse>> ProcessReturnAsync(
@@ -243,13 +223,6 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Rental returned by another request at the same moment");
                 return ApiResponse<RentalResponse>.Refusal("Rental is not active");
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error processing rental return");
-                return ApiResponse<RentalResponse>.Failure(
-                    "An error occurred while processing the return"
-                );
-            }
         }
 
         public Task<ApiResponse<IEnumerable<RentalPlanResponse>>> GetPlansAsync()
@@ -267,20 +240,10 @@ namespace MotorcycleRental.Application.Services
 
         public async Task<ApiResponse<IEnumerable<RentalResponse>>> GetByDriverIdAsync(Guid driverId)
         {
-            try
-            {
-                var rentals = await _unitOfWork.Rentals.GetByDriverIdAsync(driverId);
-                var rentalResponses = rentals.Select(r => r.ToResponse());
+            var rentals = await _unitOfWork.Rentals.GetByDriverIdAsync(driverId);
+            var rentalResponses = rentals.Select(r => r.ToResponse());
 
-                return ApiResponse<IEnumerable<RentalResponse>>.SuccessResponse(rentalResponses);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting rentals by driver id: {DriverId}", driverId);
-                return ApiResponse<IEnumerable<RentalResponse>>.Failure(
-                    "An error occurred while retrieving rentals"
-                );
-            }
+            return ApiResponse<IEnumerable<RentalResponse>>.SuccessResponse(rentalResponses);
         }
     }
 }

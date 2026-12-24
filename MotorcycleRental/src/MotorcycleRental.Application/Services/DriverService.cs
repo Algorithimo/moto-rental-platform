@@ -85,51 +85,30 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Business rule violation");
                 return ApiResponse<DriverResponse>.Refusal(ex.Message);
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating driver");
-                return ApiResponse<DriverResponse>.Failure("An error occurred while creating the driver");
-            }
         }
 
         public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id)
         {
-            try
-            {
-                var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
+            var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
 
-                if (driver == null)
-                {
-                    return ApiResponse<DriverResponse>.NotFound("Driver not found");
-                }
-
-                return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
-            }
-            catch (Exception ex)
+            if (driver == null)
             {
-                _logger.LogError(ex, "Error getting driver by id: {DriverId}", id);
-                return ApiResponse<DriverResponse>.Failure("An error occurred while retrieving the driver");
+                return ApiResponse<DriverResponse>.NotFound("Driver not found");
             }
+
+            return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
         public async Task<ApiResponse<DriverResponse>> GetByIdentifierAsync(string identifier)
         {
-            try
-            {
-                var driver = await _unitOfWork.Drivers.GetByIdentifierAsync(identifier);
+            var driver = await _unitOfWork.Drivers.GetByIdentifierAsync(identifier);
 
-                if (driver == null)
-                {
-                    return ApiResponse<DriverResponse>.NotFound("Driver not found");
-                }
-
-                return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
-            }
-            catch (Exception ex)
+            if (driver == null)
             {
-                _logger.LogError(ex, "Error getting driver by identifier: {Identifier}", LogValue.Clean(identifier));
-                return ApiResponse<DriverResponse>.Failure("An error occurred while retrieving the driver");
+                return ApiResponse<DriverResponse>.NotFound("Driver not found");
             }
+
+            return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
         public async Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request)
@@ -180,11 +159,6 @@ namespace MotorcycleRental.Application.Services
                 // Another request changed the driver or a rental of the driver between our read and our save.
                 _logger.LogWarning(ex, "Conflict with another request");
                 return ApiResponse<DriverResponse>.Refusal("An error occurred while updating the CNH image");
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating driver CNH image");
-                return ApiResponse<DriverResponse>.Failure("An error occurred while updating the CNH image");
             }
         }
     }

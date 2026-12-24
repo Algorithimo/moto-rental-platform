@@ -1,0 +1,13 @@
+# dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter FullyQualifiedName~LicencePhotoNameTests
+# before the fix (2026-12-24); build warnings omitted, local path shortened
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:01.05]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_named_with_parent_folders_is_stored_inside_the_folder_of_its_driver [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_named_with_parent_folders_is_stored_inside_the_folder_of_its_driver [59 ms]
+  Mensagem de erro:
+   stored as cnh/536ba11a-d4e2-4d83-9c3d-106fc5ddb3e0/../../../../x.png
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_named_with_parent_folders_is_stored_inside_the_folder_of_its_driver() in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\LicencePhotoNameTests.cs:line 54
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 86 ms - MotorcycleRental.UnitTests.dll (net10.0)

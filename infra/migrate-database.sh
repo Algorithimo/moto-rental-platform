@@ -3,10 +3,14 @@
 # their role. It does not connect to the database: a runner of GitHub is not admitted by the firewall of the
 # server, which accepts Azure only. It deploys the migration job (migration-job.json) with the image given,
 # starts it, waits for the end and prints what the job wrote. The job signs in as the identity of the
-# pipeline, the administrator of the server; no password exists.
+# migrations, the administrator of the server, which has no role on any resource (issue #162); no password
+# exists.
 # Safe to run again: a migration already applied is skipped.
 #
 #   bash infra/migrate-database.sh <registry>.azurecr.io/moto-rental-migrator:<tag>
+#
+# Once, when the administrator of the database changes: PREVIOUS_ADMIN_IDENTITY=<name of the identity that
+# owns the tables until then> puts that identity in the job too, and the job hands over what it owns.
 set -euo pipefail
 cd "$(dirname "$0")"
 . ./common.sh
@@ -15,6 +19,7 @@ image="${1:?give the full name of the image of the migrator, registry and tag in
 job_name="${JOB_NAME:-caj-moto-rental-migrate}"
 workspace_name="${WORKSPACE_NAME:-log-moto-rental}"
 database="${DATABASE:-motorcycle_rental}"   # another name exists to see the job fail on purpose
+previous_admin="${PREVIOUS_ADMIN_IDENTITY:-}"
 job_url="https://management.azure.com/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.App/jobs/$job_name"
 api="api-version=2025-07-01"
 
@@ -22,8 +27,16 @@ database_host=$(az postgres flexible-server list --resource-group "$RESOURCE_GRO
 [ -n "$database_host" ] || fail "no PostgreSQL server in $RESOURCE_GROUP: run infra/database.sh"
 
 az deployment group create --resource-group "$RESOURCE_GROUP" --name migration-job \
-  --template-file migration-job.json --parameters image="$image" databaseHost="$database_host" databaseName="$database" --output none
+  --template-file migration-job.json --parameters image="$image" databaseHost="$database_host" databaseName="$database" \
+  previousAdminIdentityName="$previous_admin" --output none
 echo "ok: job $job_name runs $image"
+
+# Read back from Azure: an identity left in the job by an older deploy would keep its rights in there.
+carried=$(az containerapp job show --resource-group "$RESOURCE_GROUP" --name "$job_name" \
+  --query "keys(identity.userAssignedIdentities)" --output tsv | tr -d '\r' | sed 's|.*/||' | sort | paste -sd ' ' -)
+expected=$(printf '%s\n' id-moto-rental-app id-moto-rental-migrate $previous_admin | sort | paste -sd ' ' -)
+[ "$carried" = "$expected" ] || fail "the job carries the identities '$carried' and should carry '$expected'"
+echo "ok: the job carries $carried"
 
 execution=$(az rest --method post --url "$job_url/start?$api" --query name --output tsv | tr -d '\r')
 [ -n "$execution" ] || fail "the job did not start"

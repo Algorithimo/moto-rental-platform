@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "The migration job (issue #18): a manual job of Container Apps that applies the migrations from inside Azure, because a runner of GitHub is not admitted by the firewall of the database. It signs in to the database as the identity of the pipeline, the administrator of the server, and pulls its image with the identity of the applications. Deployed and started by infra/migrate-database.sh; it grants no role."
+    "description": "The migration job (issue #18): a manual job of Container Apps that applies the migrations from inside Azure, because a runner of GitHub is not admitted by the firewall of the database. It signs in to the database as the identity of the migrations, the administrator of the server, which has no role on any resource (issue #162), and pulls its image with the identity of the applications. Both identities are only referenced here: the owner creates them (infra/platform.json, infra/database.json). Deployed and started by infra/migrate-database.sh; it grants no role."
   },
   "parameters": {
     "image": {
@@ -24,6 +24,13 @@
       "metadata": {
         "description": "Host name of the PostgreSQL server; infra/migrate-database.sh reads it from the resource group."
       }
+    },
+    "previousAdminIdentityName": {
+      "type": "string",
+      "defaultValue": "",
+      "metadata": {
+        "description": "Only for the run that changes the administrator of the database: the identity that owns the tables until then. The job carries it too and hands over what it owns. Empty in every other run."
+      }
     }
   },
   "variables": {
@@ -34,10 +41,13 @@
     "registryName": "[concat('crmotorental', uniqueString(resourceGroup().id))]",
     "environmentName": "cae-moto-rental",
     "appIdentityName": "id-moto-rental-app",
-    "adminIdentityName": "id-moto-rental-deploy",
+    "adminIdentityName": "id-moto-rental-migrate",
     "jobName": "caj-moto-rental-migrate",
     "appIdentityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('appIdentityName'))]",
-    "adminIdentityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('adminIdentityName'))]"
+    "adminIdentityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('adminIdentityName'))]",
+    "changesAdmin": "[not(empty(parameters('previousAdminIdentityName')))]",
+    "previousIdentityId": "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', if(variables('changesAdmin'), parameters('previousAdminIdentityName'), 'none'))]",
+    "identities": "[createObject(variables('appIdentityId'), json('{}'), variables('adminIdentityId'), json('{}'))]"
   },
   "resources": [
     {
@@ -48,10 +58,7 @@
       "tags": "[variables('tags')]",
       "identity": {
         "type": "UserAssigned",
-        "userAssignedIdentities": {
-          "[variables('appIdentityId')]": {},
-          "[variables('adminIdentityId')]": {}
-        }
+        "userAssignedIdentities": "[if(variables('changesAdmin'), union(variables('identities'), createObject(variables('previousIdentityId'), json('{}'))), variables('identities'))]"
       },
       "properties": {
         "environmentId": "[resourceId('Microsoft.App/managedEnvironments', variables('environmentName'))]",
@@ -80,28 +87,7 @@
                 "cpu": "[json('0.25')]",
                 "memory": "0.5Gi"
               },
-              "env": [
-                {
-                  "name": "PGHOST",
-                  "value": "[parameters('databaseHost')]"
-                },
-                {
-                  "name": "DATABASE",
-                  "value": "[parameters('databaseName')]"
-                },
-                {
-                  "name": "ADMIN_ROLE",
-                  "value": "[variables('adminIdentityName')]"
-                },
-                {
-                  "name": "APP_ROLE",
-                  "value": "[variables('appIdentityName')]"
-                },
-                {
-                  "name": "AZURE_CLIENT_ID",
-                  "value": "[reference(variables('adminIdentityId'), '2023-01-31').clientId]"
-                }
-              ]
+              "env": "[concat(createArray(createObject('name', 'PGHOST', 'value', parameters('databaseHost')), createObject('name', 'DATABASE', 'value', parameters('databaseName')), createObject('name', 'ADMIN_ROLE', 'value', variables('adminIdentityName')), createObject('name', 'APP_ROLE', 'value', variables('appIdentityName')), createObject('name', 'AZURE_CLIENT_ID', 'value', reference(variables('adminIdentityId'), '2023-01-31').clientId)), if(variables('changesAdmin'), createArray(createObject('name', 'PREVIOUS_ADMIN_ROLE', 'value', parameters('previousAdminIdentityName')), createObject('name', 'PREVIOUS_AZURE_CLIENT_ID', 'value', reference(variables('previousIdentityId'), '2023-01-31').clientId)), createArray()))]"
             }
           ]
         }

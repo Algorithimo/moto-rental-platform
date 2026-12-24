@@ -55,4 +55,60 @@ public class LicencePhotoNameTests
         Assert.DoesNotContain("..", storedName);
         Assert.DoesNotContain("..", _driver.CNHImageUrl);
     }
+
+    [Fact]
+    public async Task A_photo_is_stored_under_a_name_the_server_made_with_the_extension_sent()
+    {
+        var response = await SendPhotoAsync("cnh.png");
+
+        Assert.True(response.Success, string.Join("; ", response.Errors));
+        var storedName = Assert.Single(_storage.Uploaded);
+        Assert.StartsWith($"cnh/{_driver.Id}/", storedName);
+        Assert.EndsWith(".png", storedName);
+        var madeName = Path.GetFileNameWithoutExtension(storedName);
+        Assert.True(Guid.TryParseExact(madeName, "N", out _), $"stored as {storedName}");
+        Assert.DoesNotContain("cnh.png", storedName);
+        Assert.Equal($"/temp-storage/{storedName}", response.Data!.CNHImageUrl);
+        Assert.Equal(response.Data.CNHImageUrl, _driver.CNHImageUrl);
+    }
+
+    [Theory]
+    [InlineData("/tmp/x.png")]
+    [InlineData(@"C:\x.png")]
+    [InlineData(@"..\..\x.bmp")]
+    [InlineData(@"..\..\..\..\..\Windows\x.png")]
+    public async Task A_photo_named_with_an_absolute_path_or_backslashes_is_stored_inside_the_folder_of_its_driver(string sentName)
+    {
+        var response = await SendPhotoAsync(sentName);
+
+        Assert.True(response.Success, string.Join("; ", response.Errors));
+        var storedName = Assert.Single(_storage.Uploaded);
+        Assert.True(IsInsideTheFolderOfTheDriver(storedName), $"stored as {storedName}");
+        Assert.Matches($"^cnh/{_driver.Id}/[0-9a-f]{{32}}\\.(png|bmp)$", storedName);
+    }
+
+    [Theory]
+    [InlineData("cnh.bmp")]
+    [InlineData("CNH.BMP")]
+    public async Task A_BMP_photo_is_accepted_in_any_letter_case(string sentName)
+    {
+        var response = await SendPhotoAsync(sentName);
+
+        Assert.True(response.Success, string.Join("; ", response.Errors));
+        Assert.EndsWith(".bmp", Assert.Single(_storage.Uploaded), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("cnh.gif")]
+    [InlineData("cnh")]
+    [InlineData("../../cnh")]
+    public async Task A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(string sentName)
+    {
+        var response = await SendPhotoAsync(sentName);
+
+        Assert.False(response.Success);
+        Assert.Equal(["Invalid image format. Only PNG and BMP are allowed"], response.Errors);
+        Assert.Empty(_storage.Uploaded);
+        Assert.Null(_driver.CNHImageUrl);
+    }
 }

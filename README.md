@@ -142,6 +142,9 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin` | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31) |
+| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. `/health` e `/health/ready` não contam. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
+| `RequestLimits:MaxJsonBodyBytes` | Maior corpo de uma requisição, em bytes; acima disso a resposta é 413 e nada é gravado | `65536` | `65536` |
+| `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
 | `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
 

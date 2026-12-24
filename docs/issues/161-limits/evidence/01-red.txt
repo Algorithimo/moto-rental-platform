@@ -1,0 +1,102 @@
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~RequestLimitTests"   (against main: no limiter, no size limit of our own)
+  Determinando os projetos a serem restaurados...
+  MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj restaurado (em 158 ms).
+  MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj restaurado (em 468 ms).
+  MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj restaurado (em 568 ms).
+  MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj restaurado (em 604 ms).
+  MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj restaurado (em 604 ms).
+  MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj restaurado (em 609 ms).
+  MotorcycleRental.Domain -> MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.IntegrationTests -> MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:15.96]     MotorcycleRental.IntegrationTests.RequestLimitTests.Two_clients_do_not_share_a_limit_and_the_rightmost_forwarded_address_is_the_client [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.Two_clients_do_not_share_a_limit_and_the_rightmost_forwarded_address_is_the_client [396 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.Two_clients_do_not_share_a_limit_and_the_rightmost_forwarded_address_is_the_client() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 102
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.Two_clients_do_not_share_a_limit_and_the_rightmost_forwarded_address_is_the_client() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 106
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:17.34]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 10485760, lengthDeclared: False) [FAIL]
+[xUnit.net 00:00:17.78]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 10485760, lengthDeclared: True) [FAIL]
+[xUnit.net 00:00:17.96]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: False) [FAIL]
+[xUnit.net 00:00:18.13]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: True) [FAIL]
+[xUnit.net 00:00:18.34]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited [FAIL]
+[xUnit.net 00:00:18.40]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored(lengthDeclared: True) [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 10485760, lengthDeclared: False) [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(Int32 bytes, Boolean lengthDeclared) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 190
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 10485760, lengthDeclared: True) [432 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(Int32 bytes, Boolean lengthDeclared) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 190
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: False) [172 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(Int32 bytes, Boolean lengthDeclared) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 190
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: True) [166 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(Int32 bytes, Boolean lengthDeclared) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 190
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited [209 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 124
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 125
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored(lengthDeclared: True) [61 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   BadRequest
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored(Boolean lengthDeclared) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 148
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:18.47]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored(lengthDeclared: False) [FAIL]
+[xUnit.net 00:00:18.67]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored(lengthDeclared: False) [66 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RequestEntityTooLarge
+Actual:   BadRequest
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored(Boolean lengthDeclared) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 148
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window [190 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 84
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 89
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     9, Aprovado:     3, Ignorado:     0, Total:    12, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)

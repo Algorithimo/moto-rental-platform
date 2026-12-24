@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Api.Health;
+using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Application;
 using MotorcycleRental.Infrastructure;
@@ -61,6 +62,11 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Limits of the public API: requests of each client address in a window, and the size of a body
+var limits = LimitSettings.Read(builder.Configuration);
+builder.Services.AddSingleton(limits);
+builder.Services.AddClientRateLimiter(limits);
+
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
@@ -89,11 +95,13 @@ app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.UseHttpsRedirection();
 app.UseCors(CorsSettings.PolicyName);
+app.UseRateLimiter();
+app.UseMiddleware<RequestSizeMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false });
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).DisableRateLimiting();
 
 // The schema comes from the migrations. They run here only when asked (local and Compose);
 // where a pipeline applies them, the setting stays off.

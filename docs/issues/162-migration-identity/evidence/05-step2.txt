@@ -1,0 +1,14 @@
+# Runbook step 2, 2026-12-24: the transition, the job with both identities
+$ PREVIOUS_ADMIN_IDENTITY=id-moto-rental-deploy bash infra/migrate-database.sh <registry>.azurecr.io/moto-rental-migrator:<commit>
+ok: job caj-moto-rental-migrate runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-migrator:97e366ad2778c712433d69af55ed23e0bba0eae6
+ok: the job carries id-moto-rental-app id-moto-rental-deploy id-moto-rental-migrate
+ok: execution caj-moto-rental-migrate-0r5bzah started
+  job: ok: role id-moto-rental-app exists, with no administration
+  job: ok: role migrations_owner exists, cannot sign in, and id-moto-rental-migrate works as it
+  job: ok: what id-moto-rental-deploy owned in motorcycle_rental belongs to migrations_owner
+  job: ok: id-moto-rental-deploy owns nothing and has no privilege in any database: it can be removed
+  job: psql:migrations.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+  job: ok: migrations applied: 5 before, 5 after
+  job: ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+ok: the migration job succeeded
+exit 0

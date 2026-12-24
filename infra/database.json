@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "The database (issue #18, ADR 0002): one PostgreSQL flexible server of the smallest size, signed in to with Microsoft Entra tokens only (there is no password), reachable from Azure services. The identity of the pipeline is its administrator, and the migration job signs in as it (infra/migration-job.json); the identity of the applications gets a role with no administration from MotorcycleRental/migrator/database-roles.sql."
+    "description": "The database (issue #18, ADR 0002): one PostgreSQL flexible server of the smallest size, signed in to with Microsoft Entra tokens only (there is no password), reachable from Azure services. The identity of the migrations, which has no role on any resource, is its administrator (issue #162), and the migration job signs in as it (infra/migration-job.json); the identity of the applications gets a role with no administration from MotorcycleRental/migrator/database-roles.sql."
   },
   "parameters": {
     "location": {
@@ -15,9 +15,9 @@
     },
     "adminIdentityName": {
       "type": "string",
-      "defaultValue": "id-moto-rental-deploy",
+      "defaultValue": "id-moto-rental-migrate",
       "metadata": {
-        "description": "The managed identity of the pipeline (infra/github-identity.sh)."
+        "description": "The managed identity of the migrations (infra/platform.json). An administrator that is not named here is left as it is: infra/remove-database-administrator.sh removes one."
       }
     },
     "postgresVersion": {

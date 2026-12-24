@@ -1,0 +1,330 @@
+Read-only checks of the templates against rg-moto-rental, before any deployment (2026-12-24). Every GUID is masked.
+
+== platform.json, as infra/platform.sh passes it ==
+$ az deployment group validate
+Succeeded
+$ az deployment group what-if
+Note: The result may contain false positive predictions (noise).
+You can help us improve the accuracy of the result by opening an issue here: https://aka.ms/WhatIfIssues
+NOTICE! - Want to get What-if without noise? Move to Deployment Stacks What-If https://aka.ms/stackswhatifGA
+
+Resource and property changes are indicated with these symbols:
+  - Delete
+  + Create
+  ~ Modify
+  = Nochange
+  * Ignore
+  x Noeffect
+
+The deployment will update the following scope:
+
+Scope: /subscriptions/<guid>/resourceGroups/rg-moto-rental
+
+  + Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-migrate [2023-01-31]
+
+      apiVersion:      "2023-01-31"
+      id:              "/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-migrate"
+      location:        "northcentralus"
+      name:            "id-moto-rental-migrate"
+      tags.managed-by: "infra-platform"
+      tags.project:    "moto-rental-platform"
+      type:            "Microsoft.ManagedIdentity/userAssignedIdentities"
+
+  ~ Microsoft.App/managedEnvironments/cae-moto-rental [2025-07-01]
+    - properties.peerAuthentication:
+
+        mtls.enabled: false
+
+    - properties.peerTrafficConfiguration:
+
+        encryption.enabled: false
+
+    - properties.publicNetworkAccess:                                       "Enabled"
+    ~ properties.appLogsConfiguration.logAnalyticsConfiguration.customerId: "<guid>" => "[reference('/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.OperationalInsights/workspaces/log-moto-rental', '2023-09-01').customerId]"
+    ~ properties.workloadProfiles: [
+      ~ 0:
+
+        - enableFips: false
+
+      ]
+
+  ~ Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6 [2023-07-01]
+    - properties.dataEndpointEnabled: false
+    - properties.encryption:
+
+        status: "disabled"
+
+    - properties.policies.azureADAuthenticationAsArmPolicy:
+
+        status: "enabled"
+
+
+  ~ Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6/providers/Microsoft.Authorization/roleAssignments/<guid> [2022-04-01]
+    ~ properties.principalId:   "<guid>" => "[reference('/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app', '2023-01-31').principalId]"
+    x properties.principalType: "ServicePrincipal"
+
+  = Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app [2023-01-31]
+  = Microsoft.OperationalInsights/workspaces/log-moto-rental [2023-09-01]
+  * Microsoft.App/containerApps/ca-moto-rental-api
+  * Microsoft.App/jobs/caj-moto-rental-migrate
+  * Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+
+Resource changes: 1 to create, 3 to modify, 2 no change, 4 to ignore.
+
+== database.json, the server as it is; the new identity does not exist yet, so a made-up object id stands in ==
+$ az deployment group validate
+Succeeded
+$ az deployment group what-if
+Note: The result may contain false positive predictions (noise).
+You can help us improve the accuracy of the result by opening an issue here: https://aka.ms/WhatIfIssues
+NOTICE! - Want to get What-if without noise? Move to Deployment Stacks What-If https://aka.ms/stackswhatifGA
+
+Resource and property changes are indicated with these symbols:
+  - Delete
+  + Create
+  ~ Modify
+  = Nochange
+  * Ignore
+
+The deployment will update the following scope:
+
+Scope: /subscriptions/<guid>/resourceGroups/rg-moto-rental
+
+  + Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/administrators/<guid> [2025-08-01]
+
+      apiVersion:               "2025-08-01"
+      id:                       "/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/administrators/<guid>"
+      name:                     "<guid>"
+      properties.principalName: "id-moto-rental-migrate"
+      properties.principalType: "ServicePrincipal"
+      properties.tenantId:      "<guid>"
+      type:                     "Microsoft.DBforPostgreSQL/flexibleServers/administrators"
+
+  ~ Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi [2025-08-01]
+    - properties.dataEncryption:
+
+        type: "SystemManaged"
+
+    - properties.replica:
+
+        role: "Primary"
+
+    - properties.replicationRole: "Primary"
+    - properties.storage.iops:    120
+    - properties.storage.tier:    "P4"
+    - properties.storage.type:    "Premium_LRS"
+    + properties.createMode:      "Default"
+
+  = Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/databases/motorcycle_rental [2025-08-01]
+  = Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/firewallRules/AllowAllAzureServices [2025-08-01]
+  * Microsoft.App/containerApps/ca-moto-rental-api
+  * Microsoft.App/jobs/caj-moto-rental-migrate
+  * Microsoft.App/managedEnvironments/cae-moto-rental
+  * Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+  * Microsoft.OperationalInsights/workspaces/log-moto-rental
+
+Resource changes: 1 to create, 1 to modify, 2 no change, 7 to ignore.
+
+== database.json, with the present administrator (going back) ==
+$ az deployment group validate
+Succeeded
+$ az deployment group what-if
+Note: The result may contain false positive predictions (noise).
+You can help us improve the accuracy of the result by opening an issue here: https://aka.ms/WhatIfIssues
+NOTICE! - Want to get What-if without noise? Move to Deployment Stacks What-If https://aka.ms/stackswhatifGA
+
+Resource and property changes are indicated with these symbols:
+  - Delete
+  + Create
+  ~ Modify
+  = Nochange
+  * Ignore
+
+The deployment will update the following scope:
+
+Scope: /subscriptions/<guid>/resourceGroups/rg-moto-rental
+
+  ~ Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi [2025-08-01]
+    - properties.dataEncryption:
+
+        type: "SystemManaged"
+
+    - properties.replica:
+
+        role: "Primary"
+
+    - properties.replicationRole: "Primary"
+    - properties.storage.iops:    120
+    - properties.storage.tier:    "P4"
+    - properties.storage.type:    "Premium_LRS"
+    + properties.createMode:      "Default"
+
+  = Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/administrators/<guid> [2025-08-01]
+  = Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/databases/motorcycle_rental [2025-08-01]
+  = Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi/firewallRules/AllowAllAzureServices [2025-08-01]
+  * Microsoft.App/containerApps/ca-moto-rental-api
+  * Microsoft.App/jobs/caj-moto-rental-migrate
+  * Microsoft.App/managedEnvironments/cae-moto-rental
+  * Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+  * Microsoft.OperationalInsights/workspaces/log-moto-rental
+
+Resource changes: 1 to modify, 3 no change, 7 to ignore.
+
+== migration-job.json, before the identity exists ==
+$ az deployment group validate
+Succeeded
+$ az deployment group what-if
+Note: The result may contain false positive predictions (noise).
+You can help us improve the accuracy of the result by opening an issue here: https://aka.ms/WhatIfIssues
+NOTICE! - Want to get What-if without noise? Move to Deployment Stacks What-If https://aka.ms/stackswhatifGA
+
+Resource and property changes are indicated with these symbols:
+  - Delete
+  + Create
+  ~ Modify
+  * Ignore
+
+The deployment will update the following scope:
+
+Scope: /subscriptions/<guid>/resourceGroups/rg-moto-rental
+
+  ~ Microsoft.App/jobs/caj-moto-rental-migrate [2025-07-01]
+    - identity.userAssignedIdentities./subscriptions/<guid>/resourcegroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy:  {}
+    + identity.userAssignedIdentities./subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-migrate: {}
+    ~ properties.template.containers: [
+      ~ 0:
+
+        ~ env: [
+          ~ 2:
+
+            ~ value: "id-moto-rental-deploy" => "id-moto-rental-migrate"
+
+          ~ 4:
+
+            ~ value: "<guid>" => "[reference('/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-migrate', '2023-01-31').clientId]"
+
+          ]
+
+      ]
+
+  * Microsoft.App/containerApps/ca-moto-rental-api
+  * Microsoft.App/managedEnvironments/cae-moto-rental
+  * Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6
+  * Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+  * Microsoft.OperationalInsights/workspaces/log-moto-rental
+
+Resource changes: 1 to modify, 7 to ignore.
+
+== a copy of migration-job.json with the present identity as the administrator, no previous one ==
+$ az deployment group validate
+Succeeded
+$ az deployment group what-if
+Note: The result may contain false positive predictions (noise).
+You can help us improve the accuracy of the result by opening an issue here: https://aka.ms/WhatIfIssues
+NOTICE! - Want to get What-if without noise? Move to Deployment Stacks What-If https://aka.ms/stackswhatifGA
+
+Resource and property changes are indicated with these symbols:
+  ~ Modify
+  * Ignore
+
+The deployment will update the following scope:
+
+Scope: /subscriptions/<guid>/resourceGroups/rg-moto-rental
+
+  ~ Microsoft.App/jobs/caj-moto-rental-migrate [2025-07-01]
+    ~ properties.template.containers: [
+      ~ 0:
+
+        ~ env: [
+          ~ 4:
+
+            ~ value: "<guid>" => "[reference('/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy', '2023-01-31').clientId]"
+
+          ]
+
+      ]
+
+  * Microsoft.App/containerApps/ca-moto-rental-api
+  * Microsoft.App/managedEnvironments/cae-moto-rental
+  * Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6
+  * Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+  * Microsoft.OperationalInsights/workspaces/log-moto-rental
+
+Resource changes: 1 to modify, 7 to ignore.
+
+== migration-job.json with previousAdminIdentityName=id-moto-rental-deploy (the transition) ==
+$ az deployment group validate
+Succeeded
+$ az deployment group what-if
+Note: The result may contain false positive predictions (noise).
+You can help us improve the accuracy of the result by opening an issue here: https://aka.ms/WhatIfIssues
+NOTICE! - Want to get What-if without noise? Move to Deployment Stacks What-If https://aka.ms/stackswhatifGA
+
+Resource and property changes are indicated with these symbols:
+  + Create
+  ~ Modify
+  * Ignore
+
+The deployment will update the following scope:
+
+Scope: /subscriptions/<guid>/resourceGroups/rg-moto-rental
+
+  ~ Microsoft.App/jobs/caj-moto-rental-migrate [2025-07-01]
+    + identity.userAssignedIdentities./subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-migrate: {}
+    ~ properties.template.containers: [
+      ~ 0:
+
+        ~ env: [
+          ~ 2:
+
+            ~ value: "id-moto-rental-deploy" => "id-moto-rental-migrate"
+
+          ~ 4:
+
+            ~ value: "<guid>" => "[reference('/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-migrate', '2023-01-31').clientId]"
+
+          + 5:
+
+              name:  "PREVIOUS_ADMIN_ROLE"
+              value: "id-moto-rental-deploy"
+
+          + 6:
+
+              name:  "PREVIOUS_AZURE_CLIENT_ID"
+              value: "[reference('/subscriptions/<guid>/resourceGroups/rg-moto-rental/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy', '2023-01-31').clientId]"
+
+          ]
+
+      ]
+
+  * Microsoft.App/containerApps/ca-moto-rental-api
+  * Microsoft.App/managedEnvironments/cae-moto-rental
+  * Microsoft.ContainerRegistry/registries/crmotorentalsxzzuaxjtcrs6
+  * Microsoft.DBforPostgreSQL/flexibleServers/psql-moto-rental-2s4j7l6z6oisi
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-app
+  * Microsoft.ManagedIdentity/userAssignedIdentities/id-moto-rental-deploy
+  * Microsoft.OperationalInsights/workspaces/log-moto-rental
+
+Resource changes: 1 to modify, 7 to ignore.
+
+== bash -n of infra/*.sh and migrator/run.sh ==
+ok bootstrap.sh
+ok common.sh
+ok database.sh
+ok deploy-api.sh
+ok github-identity.sh
+ok migrate-database.sh
+ok platform.sh
+ok remove-database-administrator.sh
+ok smoke-test-api.sh
+ok teardown.sh
+ok ../MotorcycleRental/migrator/run.sh

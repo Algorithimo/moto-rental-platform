@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using System.Globalization;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Rental;
@@ -169,11 +170,11 @@ namespace MotorcycleRental.Application.Services
                 string message;
                 if (result.PenaltyAmount > 0)
                 {
-                    message = $"Early return detected. A penalty of {result.PenaltyAmount:C} will be applied.";
+                    message = $"Early return detected. A penalty of {InReais(result.PenaltyAmount)} will be applied.";
                 }
                 else if (result.AdditionalAmount > 0)
                 {
-                    message = $"Late return detected. An additional fee of {result.AdditionalAmount:C} will be applied.";
+                    message = $"Late return detected. An additional fee of {InReais(result.AdditionalAmount)} will be applied.";
                 }
                 else
                 {
@@ -190,6 +191,9 @@ namespace MotorcycleRental.Application.Services
                 return ApiResponse<RentalReturnSimulationResponse>.Refusal(ex.Message);
             }
         }
+
+        // The currency is the one of the business, not the one of the machine
+        private static string InReais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");
 
         public async Task<ApiResponse<RentalResponse>> ProcessReturnAsync(
             Guid id,

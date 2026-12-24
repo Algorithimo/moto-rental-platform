@@ -47,7 +47,7 @@ namespace MotorcycleRental.Application.Services
                 var validationResult = await _createValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse(
+                    return ApiResponse<RentalResponse>.ValidationFailure(
                         validationResult.Errors.Select(e => e.ErrorMessage).ToList()
                     );
                 }
@@ -56,13 +56,13 @@ namespace MotorcycleRental.Application.Services
                 var driver = await _unitOfWork.Drivers.GetByIdAsync(request.DriverId);
                 if (driver == null)
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse("Driver not found");
+                    return ApiResponse<RentalResponse>.NotFound("Driver not found");
                 }
 
                 // Verificar se entregador pode alugar
                 if (!driver.CanRent())
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse(
+                    return ApiResponse<RentalResponse>.Refusal(
                         "Driver cannot rent. Only drivers with CNH type A or AB are allowed"
                     );
                 }
@@ -70,20 +70,20 @@ namespace MotorcycleRental.Application.Services
                 // Verificar se entregador já tem locação ativa
                 if (driver.HasActiveRental())
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse("Driver already has an active rental");
+                    return ApiResponse<RentalResponse>.Refusal("Driver already has an active rental");
                 }
 
                 // Buscar moto
                 var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId);
                 if (motorcycle == null)
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse("Motorcycle not found");
+                    return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
                 }
 
                 // Verificar se moto está disponível
                 if (!motorcycle.IsAvailable())
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse("Motorcycle is not available");
+                    return ApiResponse<RentalResponse>.Refusal("Motorcycle is not available");
                 }
 
                 // Criar locação
@@ -107,12 +107,12 @@ namespace MotorcycleRental.Application.Services
             catch (BusinessRuleException ex)
             {
                 _logger.LogWarning(ex, "Business rule violation");
-                return ApiResponse<RentalResponse>.FailureResponse(ex.Message);
+                return ApiResponse<RentalResponse>.Refusal(ex.Message);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating rental");
-                return ApiResponse<RentalResponse>.FailureResponse("An error occurred while creating the rental");
+                return ApiResponse<RentalResponse>.Failure("An error occurred while creating the rental");
             }
         }
 
@@ -124,7 +124,7 @@ namespace MotorcycleRental.Application.Services
 
                 if (rental == null)
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse("Rental not found");
+                    return ApiResponse<RentalResponse>.NotFound("Rental not found");
                 }
 
                 return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
@@ -132,7 +132,7 @@ namespace MotorcycleRental.Application.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting rental by id: {RentalId}", id);
-                return ApiResponse<RentalResponse>.FailureResponse("An error occurred while retrieving the rental");
+                return ApiResponse<RentalResponse>.Failure("An error occurred while retrieving the rental");
             }
         }
 
@@ -145,7 +145,7 @@ namespace MotorcycleRental.Application.Services
                 var validationResult = await _simulateReturnValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
                 {
-                    return ApiResponse<RentalReturnSimulationResponse>.FailureResponse(
+                    return ApiResponse<RentalReturnSimulationResponse>.ValidationFailure(
                         validationResult.Errors.Select(e => e.ErrorMessage).ToList()
                     );
                 }
@@ -154,12 +154,12 @@ namespace MotorcycleRental.Application.Services
 
                 if (rental == null)
                 {
-                    return ApiResponse<RentalReturnSimulationResponse>.FailureResponse("Rental not found");
+                    return ApiResponse<RentalReturnSimulationResponse>.NotFound("Rental not found");
                 }
 
                 if (rental.Status != RentalStatus.Active)
                 {
-                    return ApiResponse<RentalReturnSimulationResponse>.FailureResponse("Rental is not active");
+                    return ApiResponse<RentalReturnSimulationResponse>.Refusal("Rental is not active");
                 }
 
                 // Simular devolução
@@ -187,12 +187,12 @@ namespace MotorcycleRental.Application.Services
             catch (InvalidDomainOperationException ex)
             {
                 _logger.LogWarning(ex, "Cannot simulate return");
-                return ApiResponse<RentalReturnSimulationResponse>.FailureResponse(ex.Message);
+                return ApiResponse<RentalReturnSimulationResponse>.Refusal(ex.Message);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error simulating rental return");
-                return ApiResponse<RentalReturnSimulationResponse>.FailureResponse(
+                return ApiResponse<RentalReturnSimulationResponse>.Failure(
                     "An error occurred while simulating the return"
                 );
             }
@@ -207,7 +207,7 @@ namespace MotorcycleRental.Application.Services
                 var validationResult = await _returnValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse(
+                    return ApiResponse<RentalResponse>.ValidationFailure(
                         validationResult.Errors.Select(e => e.ErrorMessage).ToList()
                     );
                 }
@@ -216,7 +216,7 @@ namespace MotorcycleRental.Application.Services
 
                 if (rental == null)
                 {
-                    return ApiResponse<RentalResponse>.FailureResponse("Rental not found");
+                    return ApiResponse<RentalResponse>.NotFound("Rental not found");
                 }
 
                 // Processar devolução
@@ -235,18 +235,18 @@ namespace MotorcycleRental.Application.Services
             catch (InvalidDomainOperationException ex)
             {
                 _logger.LogWarning(ex, "Cannot process return");
-                return ApiResponse<RentalResponse>.FailureResponse(ex.Message);
+                return ApiResponse<RentalResponse>.Refusal(ex.Message);
             }
             catch (ConcurrencyConflictException ex)
             {
                 // Another request returned this rental between our read and our save.
                 _logger.LogWarning(ex, "Rental returned by another request at the same moment");
-                return ApiResponse<RentalResponse>.FailureResponse("Rental is not active");
+                return ApiResponse<RentalResponse>.Refusal("Rental is not active");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error processing rental return");
-                return ApiResponse<RentalResponse>.FailureResponse(
+                return ApiResponse<RentalResponse>.Failure(
                     "An error occurred while processing the return"
                 );
             }
@@ -277,7 +277,7 @@ namespace MotorcycleRental.Application.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting rentals by driver id: {DriverId}", driverId);
-                return ApiResponse<IEnumerable<RentalResponse>>.FailureResponse(
+                return ApiResponse<IEnumerable<RentalResponse>>.Failure(
                     "An error occurred while retrieving rentals"
                 );
             }

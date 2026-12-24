@@ -14,12 +14,12 @@ namespace MotorcycleRental.Api.Controllers
                 return Ok(response);
             }
 
-            if (response.Errors.Any(e => e.Contains("not found", StringComparison.OrdinalIgnoreCase)))
+            return response.Kind switch
             {
-                return NotFound(response);
-            }
-
-            return BadRequest(response);
+                ErrorKind.NotFound => NotFound(response),
+                ErrorKind.Validation or ErrorKind.Refusal => BadRequest(response),
+                _ => StatusCode(StatusCodes.Status500InternalServerError, response)
+            };
         }
     }
 }

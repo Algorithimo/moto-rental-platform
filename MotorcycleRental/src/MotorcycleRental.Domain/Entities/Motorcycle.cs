@@ -45,6 +45,16 @@ namespace MotorcycleRental.Domain.Entities
             return !HasActiveRental();
         }
 
+        /// <summary>Refuses a motorcycle that is rented.</summary>
+        public void EnsureAvailable()
+        {
+            if (!IsAvailable())
+                throw new BusinessRuleException("MOTORCYCLE_UNAVAILABLE",
+                    "Motorcycle is not available");
+        }
+
+        internal void AddRental(Rental rental) => _rentals.Add(rental);
+
         private bool HasActiveRental()
         {
             return _rentals.Any(r => r.Status == Enums.RentalStatus.Active);

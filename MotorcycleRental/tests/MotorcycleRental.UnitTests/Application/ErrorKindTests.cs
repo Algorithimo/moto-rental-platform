@@ -99,7 +99,7 @@ public class ErrorKindTests
     {
         var driver = StoredDriver(CNHType.B);
         var motorcycle = StoredMotorcycle();
-        var rental = new Rental(motorcycle.Id, driver.Id, RentalPlan.Days7, new DateTime(2030, 6, 10));
+        var rental = Renting.Rental(RentalPlan.Days7, new DateTime(2030, 6, 10));
         _unitOfWork.Rentals.Items.Add(rental);
         var beforeTheStart = new DateTime(2030, 6, 1);
 

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using MotorcycleRental.Domain.Events;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 
 namespace MotorcycleRental.Infrastructure.Messaging
 {

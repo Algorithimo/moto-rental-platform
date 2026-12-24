@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 
 namespace MotorcycleRental.Infrastructure.Services
 {

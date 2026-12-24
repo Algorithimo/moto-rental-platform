@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.Logging;
+using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.Interfaces;
@@ -7,6 +8,7 @@ using MotorcycleRental.Application.Mappings;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Domain.ValueObjects;
 using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Application.Common;
 
@@ -123,9 +125,9 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Validar formato do arquivo
-                if (!_storageService.IsValidImageFormat(request.FileName))
+                if (!LicencePhotoFormats.Accept(request.FileName))
                 {
-                    return ApiResponse<DriverResponse>.ValidationFailure(new FieldError("file", "Invalid image format. Only PNG and BMP are allowed"));
+                    return ApiResponse<DriverResponse>.ValidationFailure(new FieldError("file", LicencePhotoFormats.Refusal));
                 }
 
                 // The server makes the name; the name sent is read only for its extension, already validated (#158)

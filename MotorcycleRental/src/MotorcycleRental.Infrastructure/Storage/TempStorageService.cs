@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 
 namespace MotorcycleRental.Infrastructure.Storage
 {
@@ -78,12 +78,6 @@ namespace MotorcycleRental.Infrastructure.Storage
         {
             var memoryStream = new MemoryStream();
             return Task.FromResult<Stream?>(memoryStream);
-        }
-
-        public bool IsValidImageFormat(string fileName)
-        {
-            var extension = Path.GetExtension(fileName)?.ToLower();
-            return extension == ".png" || extension == ".bmp";
         }
     }
 }

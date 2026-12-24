@@ -1,0 +1,9 @@
+== diff before-responses.json after-responses.json
+exit 0
+== diff before-database.txt after-database.txt
+exit 0
+== diff before-schema.sql after-schema.sql
+exit 0
+== diff before-no-broker.txt after-no-broker.txt
+exit 0
+steps in the scenario: 45

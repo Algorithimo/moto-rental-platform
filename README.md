@@ -30,8 +30,8 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ```
 MotorcycleRental/
 ├── src/
-│   ├── MotorcycleRental.Domain/          entidades, objetos de valor, regras de preço, interfaces
-│   ├── MotorcycleRental.Application/     serviços, DTOs, validadores
+│   ├── MotorcycleRental.Domain/          entidades, objetos de valor, regras do negócio, interfaces dos repositórios
+│   ├── MotorcycleRental.Application/     serviços, DTOs, validadores, interfaces dos serviços externos
 │   ├── MotorcycleRental.Infrastructure/  banco, repositórios, mensageria, arquivos
 │   ├── MotorcycleRental.Api/             controllers, middleware, inicialização
 │   └── MotorcycleRental.Worker/          processo sem HTTP que consome os eventos

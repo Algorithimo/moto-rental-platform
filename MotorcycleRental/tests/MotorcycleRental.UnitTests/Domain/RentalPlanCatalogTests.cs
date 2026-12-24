@@ -1,6 +1,7 @@
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Pricing;
+using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Domain;
 
@@ -12,7 +13,7 @@ public class RentalPlanCatalogTests
     private static readonly DateTime Start = new(2026, 3, 2);
 
     private static Rental RentalOf(RentalPlan plan) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), plan, createdOn: Start.AddDays(-1));
+        Renting.Rental(plan, createdOn: Start.AddDays(-1));
 
     [Fact]
     public void The_catalogue_lists_the_five_plans_in_order_of_days()

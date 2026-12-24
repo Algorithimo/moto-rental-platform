@@ -65,6 +65,28 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }
 
+    [Fact]
+    public async Task With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle()
+    {
+        var rented = await api.Client.RegisterMotorcycleAsync();
+        var renting = await api.Client.SignUpDriverAsync();
+        (await api.Client.RentAsync(renting.Id, rented.Id)).AssertCreated();
+        var categoryB = await api.Client.SignUpDriverAsync("B", "DRV-002", "98765432000110", "10987654321");
+        var free = await api.Client.SignUpDriverAsync("A", "DRV-003", "11222333000181", "11122233344");
+        var unknown = Guid.NewGuid();
+
+        (await api.Client.RentAsync(unknown, unknown)).AssertNotFound("Driver not found");
+        foreach (var motorcycle in new[] { unknown, rented.Id })
+        {
+            (await api.Client.RentAsync(categoryB.Id, motorcycle)).AssertRefused("Driver cannot rent. Only drivers with CNH type A or AB are allowed");
+            (await api.Client.RentAsync(renting.Id, motorcycle)).AssertRefused("Driver already has an active rental");
+        }
+        (await api.Client.RentAsync(free.Id, unknown)).AssertNotFound("Motorcycle not found");
+        (await api.Client.RentAsync(free.Id, rented.Id)).AssertRefused("Motorcycle is not available");
+
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+    }
+
     [Theory]
     [InlineData("2030-06-15", 18, 0, 138)]
     [InlineData("2030-06-18", 0, 0, 210)]

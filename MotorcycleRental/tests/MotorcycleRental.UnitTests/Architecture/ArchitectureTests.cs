@@ -5,6 +5,8 @@ using ArchUnitNET.xUnitV3;
 using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Domain.Entities;
+using MotorcycleRental.Domain.Events;
+using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Worker;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
@@ -45,6 +47,42 @@ public class ArchitectureTests
 
         Assert.Contains("MotorcycleRental.Domain", References(Application));
         Assert.DoesNotContain(References(Application), name => forbidden.Any(name.StartsWith));
+    }
+
+    // What reads and stores the entities: the repositories and the unit of work.
+    private static bool IsPersistence(System.Type contract) =>
+        contract == typeof(IUnitOfWork)
+        || new[] { contract }.Concat(contract.GetInterfaces())
+            .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IBaseRepository<>));
+
+    [Fact]
+    public void The_interfaces_of_the_domain_are_the_persistence_of_its_entities()
+    {
+        // IDomainEvent describes a fact of the business; nobody outside implements it.
+        var others = Domain.GetTypes()
+            .Where(t => t.IsInterface && t != typeof(IDomainEvent) && !IsPersistence(t))
+            .Select(t => t.FullName);
+
+        Assert.Empty(others);
+    }
+
+    [Fact]
+    public void What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application()
+    {
+        var contracts = Infrastructure.GetTypes()
+            .Where(t => t.IsClass)
+            .SelectMany(t => t.GetInterfaces())
+            .Where(i => i.Assembly == Domain || i.Assembly == Application)
+            .Select(i => i.IsGenericType ? i.GetGenericTypeDefinition() : i)
+            .Distinct()
+            .ToList();
+        var persistence = contracts.Where(IsPersistence).ToList();
+        var externalServices = contracts.Except(persistence).ToList();
+
+        Assert.NotEmpty(persistence);
+        Assert.NotEmpty(externalServices);
+        Assert.All(persistence, i => Assert.Equal("MotorcycleRental.Domain.Interfaces", i.Namespace));
+        Assert.All(externalServices, i => Assert.Equal("MotorcycleRental.Application.ExternalServices", i.Namespace));
     }
 
     [Fact]

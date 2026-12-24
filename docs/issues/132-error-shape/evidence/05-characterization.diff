@@ -1,0 +1,420 @@
+--- docs/issues/132-error-shape/evidence/before-responses.json	2026-12-24 18:38:25.250740800 -0300
++++ docs/issues/132-error-shape/evidence/after-responses.json	2026-12-24 19:09:58.683562500 -0300
+@@ -9,7 +9,7 @@
+   {
+     "step": "motorcycle: register, year 2024",
+     "request": "POST /api/admin/motorcycles",
+-    "status": 200,
++    "status": 201,
+     "contentType": "application/json",
+     "body": {
+       "success": true,
+@@ -29,7 +29,7 @@
+   {
+     "step": "motorcycle: register, year 2023",
+     "request": "POST /api/admin/motorcycles",
+-    "status": 200,
++    "status": 201,
+     "contentType": "application/json",
+     "body": {
+       "success": true,
+@@ -49,29 +49,29 @@
+   {
+     "step": "motorcycle: same plate",
+     "request": "POST /api/admin/motorcycles",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Plate already exists"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Plate already exists",
++      "traceId": "<trace>"
+     }
+   },
+   {
+     "step": "motorcycle: invalid plate",
+     "request": "POST /api/admin/motorcycles",
+     "status": 400,
+-    "contentType": "application/json",
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Plate must be in format ABC1234 or ABC1D23"
+-      ]
++      "title": "Bad Request",
++      "status": 400,
++      "errors": {
++        "plate": [
++          "Plate must be in format ABC1234 or ABC1D23"
++        ]
++      },
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -80,18 +80,17 @@
+     "status": 400,
+     "contentType": "application/problem+json",
+     "body": {
+-      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+-      "title": "One or more validation errors occurred.",
++      "title": "Bad Request",
+       "status": 400,
+       "errors": {
+-        "Model": [
+-          "The Model field is required."
++        "model": [
++          "Model is required"
+         ],
+-        "Plate": [
+-          "The Plate field is required."
++        "plate": [
++          "Plate is required"
+         ],
+-        "Identifier": [
+-          "The Identifier field is required."
++        "identifier": [
++          "Identifier is required"
+         ]
+       },
+       "traceId": "<trace>"
+@@ -180,14 +179,12 @@
+     "step": "motorcycle: get unknown",
+     "request": "GET /api/admin/motorcycles/<id-3>",
+     "status": 404,
+-    "contentType": "application/json",
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Motorcycle not found"
+-      ]
++      "title": "Not Found",
++      "status": 404,
++      "detail": "Motorcycle not found",
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -213,21 +210,19 @@
+   {
+     "step": "motorcycle: change plate to one in use",
+     "request": "PUT /api/admin/motorcycles/<id-2>/plate",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Plate already exists"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Plate already exists",
++      "traceId": "<trace>"
+     }
+   },
+   {
+     "step": "driver: sign up, licence A",
+     "request": "POST /api/drivers",
+-    "status": 200,
++    "status": 201,
+     "contentType": "application/json",
+     "body": {
+       "success": true,
+@@ -250,7 +245,7 @@
+   {
+     "step": "driver: sign up, licence B",
+     "request": "POST /api/drivers",
+-    "status": 200,
++    "status": 201,
+     "contentType": "application/json",
+     "body": {
+       "success": true,
+@@ -273,29 +268,29 @@
+   {
+     "step": "driver: same company number",
+     "request": "POST /api/drivers",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "CNPJ already exists"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "CNPJ already exists",
++      "traceId": "<trace>"
+     }
+   },
+   {
+     "step": "driver: under 18",
+     "request": "POST /api/drivers",
+     "status": 400,
+-    "contentType": "application/json",
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Driver must be at least 18 years old"
+-      ]
++      "title": "Bad Request",
++      "status": 400,
++      "errors": {
++        "birthDate": [
++          "Driver must be at least 18 years old"
++        ]
++      },
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -304,15 +299,11 @@
+     "status": 400,
+     "contentType": "application/problem+json",
+     "body": {
+-      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+-      "title": "One or more validation errors occurred.",
++      "title": "Bad Request",
+       "status": 400,
+       "errors": {
+-        "request": [
+-          "The request field is required."
+-        ],
+-        "$.cnhType": [
+-          "The JSON value could not be converted to MotorcycleRental.Application.DTOs.Driver.CreateDriverRequest. Path: $.cnhType | LineNumber: 0 | BytePositionInLine: 133."
++        "cnhType": [
++          "Must be one of: A, B, AB"
+         ]
+       },
+       "traceId": "<trace>"
+@@ -391,28 +382,28 @@
+     "step": "driver: licence photo, text file",
+     "request": "POST /api/drivers/<id-4>/cnh-image",
+     "status": 400,
+-    "contentType": "application/json",
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Invalid image format. Only PNG and BMP are allowed"
+-      ]
++      "title": "Bad Request",
++      "status": 400,
++      "errors": {
++        "file": [
++          "Invalid image format. Only PNG and BMP are allowed"
++        ]
++      },
++      "traceId": "<trace>"
+     }
+   },
+   {
+     "step": "rental: driver with licence B",
+     "request": "POST /api/rentals",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Driver cannot rent. Only drivers with CNH type A or AB are allowed"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Driver cannot rent. Only drivers with CNH type A or AB are allowed",
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -421,15 +412,11 @@
+     "status": 400,
+     "contentType": "application/problem+json",
+     "body": {
+-      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+-      "title": "One or more validation errors occurred.",
++      "title": "Bad Request",
+       "status": 400,
+       "errors": {
+-        "request": [
+-          "The request field is required."
+-        ],
+-        "$.plan": [
+-          "The JSON value could not be converted to MotorcycleRental.Application.DTOs.Rental.CreateRentalRequest. Path: $.plan | LineNumber: 0 | BytePositionInLine: 120."
++        "plan": [
++          "Must be one of: Days7, Days15, Days30, Days45, Days50"
+         ]
+       },
+       "traceId": "<trace>"
+@@ -438,7 +425,7 @@
+   {
+     "step": "rental: create, 7 days",
+     "request": "POST /api/rentals",
+-    "status": 200,
++    "status": 201,
+     "contentType": "application/json",
+     "body": {
+       "success": true,
+@@ -467,15 +454,13 @@
+   {
+     "step": "rental: same motorcycle again",
+     "request": "POST /api/rentals",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Driver already has an active rental"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Driver already has an active rental",
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -553,7 +538,7 @@
+         "penaltyAmount": 18,
+         "additionalAmount": 0,
+         "finalAmount": 138,
+-        "message": "Early return detected. A penalty of R$ 18,00 will be applied."
++        "message": "Early return detected. A penalty of R$ 18.00 will be applied."
+       },
+       "message": null,
+       "errors": []
+@@ -595,7 +580,7 @@
+         "penaltyAmount": 0,
+         "additionalAmount": 100,
+         "finalAmount": 310,
+-        "message": "Late return detected. An additional fee of R$ 100,00 will be applied."
++        "message": "Late return detected. An additional fee of R$ 100.00 will be applied."
+       },
+       "message": null,
+       "errors": []
+@@ -604,15 +589,13 @@
+   {
+     "step": "motorcycle: delete one with a rental",
+     "request": "DELETE /api/admin/motorcycles/<id-1>",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": false,
+-      "message": null,
+-      "errors": [
+-        "Motorcycle cannot be deleted because it has rental records"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Motorcycle cannot be deleted because it has rental records",
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -647,15 +630,13 @@
+   {
+     "step": "return: process again",
+     "request": "POST /api/rentals/<id-6>/return",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Rental is not active"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Rental is not active",
++      "traceId": "<trace>"
+     }
+   },
+   {
+@@ -673,7 +654,7 @@
+   {
+     "step": "rental: create asking to start in 30 days",
+     "request": "POST /api/rentals",
+-    "status": 200,
++    "status": 201,
+     "contentType": "application/json",
+     "body": {
+       "success": true,
+@@ -702,29 +683,25 @@
+   {
+     "step": "return: simulate, before the start",
+     "request": "POST /api/rentals/<id-7>/simulate-return",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Return date cannot be before the rental start date"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Return date cannot be before the rental start date",
++      "traceId": "<trace>"
+     }
+   },
+   {
+     "step": "return: process, before the start",
+     "request": "POST /api/rentals/<id-7>/return",
+-    "status": 400,
+-    "contentType": "application/json",
++    "status": 409,
++    "contentType": "application/problem+json",
+     "body": {
+-      "success": false,
+-      "data": null,
+-      "message": null,
+-      "errors": [
+-        "Return date cannot be before the rental start date"
+-      ]
++      "title": "Conflict",
++      "status": 409,
++      "detail": "Return date cannot be before the rental start date",
++      "traceId": "<trace>"
+     }
+   },
+   {

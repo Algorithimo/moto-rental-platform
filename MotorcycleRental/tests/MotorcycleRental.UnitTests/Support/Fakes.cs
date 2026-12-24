@@ -8,16 +8,33 @@ namespace MotorcycleRental.UnitTests.Support;
 // Small stand-ins for what sits outside the application in unit tests: repositories in memory, a publisher that
 // only records, a retry that runs once. A member that no test needs throws, so a new use is noticed.
 
-internal abstract class FakeRepository<T> : IBaseRepository<T> where T : BaseEntity
+internal interface IFakeChangeTracking
+{
+    void Committed();
+    void Discard();
+}
+
+internal abstract class FakeRepository<T> : IBaseRepository<T>, IFakeChangeTracking where T : BaseEntity
 {
     public List<T> Items { get; } = [];
 
+    // What was added and not yet committed, as the change tracker of the object mapper holds it.
+    private readonly List<T> _uncommitted = [];
+
     public Task<T?> GetByIdAsync(Guid id) => Task.FromResult(Items.FirstOrDefault(x => x.Id == id));
     public Task<IEnumerable<T>> GetAllAsync() => Task.FromResult<IEnumerable<T>>(Items);
-    public Task<T> AddAsync(T entity) { Items.Add(entity); return Task.FromResult(entity); }
+    public Task<T> AddAsync(T entity) { Items.Add(entity); _uncommitted.Add(entity); return Task.FromResult(entity); }
     public Task UpdateAsync(T entity) => Task.CompletedTask;
     public Task DeleteAsync(T entity) { Items.Remove(entity); return Task.CompletedTask; }
     public Task<bool> ExistsAsync(Guid id) => Task.FromResult(Items.Any(x => x.Id == id));
+
+    public void Committed() => _uncommitted.Clear();
+
+    public void Discard()
+    {
+        foreach (var entity in _uncommitted) Items.Remove(entity);
+        _uncommitted.Clear();
+    }
 }
 
 internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleRepository
@@ -89,8 +106,14 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     {
         if (NextCommitFailsWith is { } failure) { NextCommitFailsWith = null; throw failure; }
         Commits++;
+        foreach (var repository in Repositories) repository.Committed();
         return Task.FromResult(1);
     }
+    public void DiscardChanges()
+    {
+        foreach (var repository in Repositories) repository.Discard();
+    }
+    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents];
     public Task RollbackAsync() => Task.CompletedTask;
     public void Dispose() { }
 }

@@ -1,0 +1,109 @@
+# First red, 2026-12-24, on origin/main 0eb09fc with only the new tests and the clock passed to RetryService (it still retries everything)
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --no-build --filter "FullyQualifiedName~RetryServiceTests|FullyQualifiedName~MotorcycleServiceRetryTests"
+Execução de teste para C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:02.04]     MotorcycleRental.UnitTests.Infrastructure.RetryServiceTests.An_error_of_the_program_is_tried_once_with_a_value [FAIL]
+[xUnit.net 00:00:02.05]     MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_save_that_fails_once_for_a_passing_reason_starts_clean_and_stores_one_motorcycle [FAIL]
+[xUnit.net 00:00:02.05]     MotorcycleRental.UnitTests.Infrastructure.RetryServiceTests.A_refusal_of_a_business_rule_is_tried_once_and_thrown_at_once [FAIL]
+[xUnit.net 00:00:02.05]     MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_repeated_plate_is_refused_after_one_check [FAIL]
+[xUnit.net 00:00:02.06]     MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_publish_that_fails_once_for_a_passing_reason_is_tried_again_with_the_same_event [FAIL]
+[xUnit.net 00:00:02.07]     MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.An_invalid_new_plate_is_refused_at_once_with_the_reason_of_the_domain [FAIL]
+  Com falha MotorcycleRental.UnitTests.Infrastructure.RetryServiceTests.An_error_of_the_program_is_tried_once_with_a_value [10 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   3
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Infrastructure.RetryServiceTests.An_error_of_the_program_is_tried_once_with_a_value() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\Infrastructure\RetryServiceTests.cs:line 76
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_save_that_fails_once_for_a_passing_reason_starts_clean_and_stores_one_motorcycle [128 ms]
+  Mensagem de erro:
+   Plate already exists
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_save_that_fails_once_for_a_passing_reason_starts_clean_and_stores_one_motorcycle() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\MotorcycleServiceRetryTests.cs:line 72
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Infrastructure.RetryServiceTests.A_refusal_of_a_business_rule_is_tried_once_and_thrown_at_once [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   3
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Infrastructure.RetryServiceTests.A_refusal_of_a_business_rule_is_tried_once_and_thrown_at_once() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\Infrastructure\RetryServiceTests.cs:line 46
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_repeated_plate_is_refused_after_one_check [5 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   3
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_repeated_plate_is_refused_after_one_check() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\MotorcycleServiceRetryTests.cs:line 36
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_publish_that_fails_once_for_a_passing_reason_is_tried_again_with_the_same_event [7 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 4b01444a-7a53-4e60-8510-23f2b5dba4ed
+Actual:   66763dd7-5635-423b-9949-825e4f3ad76a
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.A_publish_that_fails_once_for_a_passing_reason_is_tried_again_with_the_same_event() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\MotorcycleServiceRetryTests.cs:line 62
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.An_invalid_new_plate_is_refused_at_once_with_the_reason_of_the_domain [6 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+           ↓ (pos 0)
+Expected: "Plate format is invalid"
+Actual:   "An error occurred while updating the plate"
+           ↑ (pos 0)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.MotorcycleServiceRetryTests.An_invalid_new_plate_is_refused_at_once_with_the_reason_of_the_domain() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\MotorcycleServiceRetryTests.cs:line 49
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     6, Aprovado:     2, Ignorado:     0, Total:     8, Duração: 160 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --no-build --filter "FullyQualifiedName~MotorcycleRetryTests"
+Execução de teste para C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:13.51]     MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_repeated_plate_is_refused_without_waiting_for_a_retry [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_repeated_plate_is_refused_without_waiting_for_a_retry [3 s]
+  Mensagem de erro:
+   The refusal took 2055 ms
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_repeated_plate_is_refused_without_waiting_for_a_retry() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRetryTests.cs:line 41
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:15.73]     MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle [2 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   BadRequest
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRetryTests.cs:line 74
+   at MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRetryTests.cs:line 76
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:18.00]     MotorcycleRental.IntegrationTests.MotorcycleRetryTests.An_invalid_new_plate_is_refused_at_once_with_the_reason [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.An_invalid_new_plate_is_refused_at_once_with_the_reason [2 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+           ↓ (pos 0)
+Expected: "Plate format is invalid"
+Actual:   "An error occurred while updating the plate"
+           ↑ (pos 0)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.MotorcycleRetryTests.An_invalid_new_plate_is_refused_at_once_with_the_reason() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRetryTests.cs:line 57
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 7 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# The same test again, with the answer in its message
+Execução de teste para C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:11.71]     MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle [3 s]
+  Mensagem de erro:
+   BadRequest: {"success":false,"data":null,"message":null,"errors":["Plate already exists"]}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRetryTests.cs:line 74
+   at MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_that_fails_once_for_a_passing_reason_stores_one_motorcycle() in C:\Users\souza\OneDrive\Documentos\Projetos\Projeto-Mottu-Selecao\.claude\worktrees\agent-a231857315cc69719\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRetryTests.cs:line 76
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

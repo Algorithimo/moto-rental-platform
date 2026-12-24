@@ -2,9 +2,11 @@ using System.Reflection;
 using ArchUnitNET.Fluent.Slices;
 using ArchUnitNET.Loader;
 using ArchUnitNET.xUnitV3;
+using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.Worker;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
 
@@ -19,10 +21,12 @@ public class ArchitectureTests
     private static readonly Assembly Domain = typeof(Rental).Assembly;
     private static readonly Assembly Application = typeof(RentalService).Assembly;
     private static readonly Assembly Infrastructure = typeof(AppDbContext).Assembly;
-    private static readonly Assembly Api = typeof(Program).Assembly;
+    // A type of its own name: "Program" would be ambiguous the day the worker referenced the API.
+    private static readonly Assembly Api = typeof(CorsSettings).Assembly;
+    private static readonly Assembly Worker = typeof(WorkerHost).Assembly;
 
     private static readonly ArchUnitNET.Domain.Architecture Code =
-        new ArchLoader().LoadAssemblies(Domain, Application, Infrastructure, Api).Build();
+        new ArchLoader().LoadAssemblies(Domain, Application, Infrastructure, Api, Worker).Build();
 
     private static string[] References(Assembly assembly) =>
         assembly.GetReferencedAssemblies().Select(a => a.Name!).Order().ToArray();
@@ -51,11 +55,21 @@ public class ArchitectureTests
             .Check(Code);
     }
 
+    [Fact]
+    public void The_worker_does_not_depend_on_the_API()
+    {
+        Assert.DoesNotContain("MotorcycleRental.Api", References(Worker));
+        Types().That().ResideInAssembly(Worker)
+            .Should().NotDependOnAny(Types().That().ResideInAssembly(Api))
+            .Check(Code);
+    }
+
     [Theory]
     [InlineData("MotorcycleRental.Domain")]
     [InlineData("MotorcycleRental.Application")]
     [InlineData("MotorcycleRental.Infrastructure")]
     [InlineData("MotorcycleRental.Api")]
+    [InlineData("MotorcycleRental.Worker")]
     public void The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(string project)
     {
         SliceRuleDefinition.Slices().Matching(project + ".(*)").Should().BeFreeOfCycles().Check(Code);

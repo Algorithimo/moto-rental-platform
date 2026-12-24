@@ -54,7 +54,7 @@ The refusals become `BusinessRuleException`, which the service already turns int
 | 6 | A rented motorcycle is refused; after the return, accepted | Unit, domain |
 | 7 | With several rules broken, the driver is told first | Unit, domain |
 | 8 | A rental has no public constructor | Unit, domain |
-| 9 | `RentalRefusalOrderTests`: the precedence of the service, with a driver who cannot rent and a motorcycle that does not exist. Starts green, written before the change | Unit, application |
+| 9 | `RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle`: the precedence of the answers over the real database, which the scenario of the characterization does not walk through. Starts green, written before the change | Integration |
 
 Deliberate violation: a contract of an external service declared in the domain and implemented by the infrastructure must fail tests 2 and 3. A type declaration survives compilation.
 

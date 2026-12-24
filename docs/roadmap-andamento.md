@@ -15,7 +15,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T5 | #162 identity of its own for the migration job | done | none (a local script proves the hand-over) | PA-11, PA-12 |
 | T6 | #163 results carry the kind of error | done | +7 unit, +18 integration | PA-9, PA-10 |
 | T7 | #132 one shape of error | done | +13 unit, +71 integration | PA-13, PA-14, PA-15, PA-16 |
-| T8 | #164 rules back in the domain | planned (after T3) | | |
+| T8 | #164 rules back in the domain | done | +19 unit, +1 integration | PA-17, PA-18, PA-19 |
 | T9 | #24 licence photo in Blob Storage | planned; stops before Azure | | |
 | T10 | #23 Service Bus | planned; stops before Azure | | |
 | T11 | #56 transactional outbox | planned | | |
@@ -188,3 +188,30 @@ Chosen: a return before the start is 409 in `detail` (not 400 on `returnDate`); 
 Other options: each has its alternative in the plan of the issue, all small.
 Where: `docs/issues/132-error-shape/plan.md`, ADR 0007.
 If changed: one rule or one line each, with its test.
+
+## T8 - #164
+
+Entered: pull request of #164. Review: APPROVED at the first reading, no return.
+Learned: a refactoring is held by the characterization and, where its scenario does not walk, by a test written green before the change and then seen failing (the order of the refusals).
+Changed in the plan: nothing.
+
+### PA-17 - A factory of the domain builds the rental
+State: OPEN
+Chosen: `Rental.Create` receives the driver and the motorcycle and asks them, because the rule then cannot be skipped by a new caller.
+Other options: keep the checks in the service (cost: none now; the rule is held by the order of the lines).
+Where: `Domain/Entities/Rental.cs`.
+If changed: the service and the tests of the creation; T14 (#57) adds its rule to the same place.
+
+### PA-18 - A refused rental is logged as a warning with the exception
+State: OPEN
+Chosen: leave; the refusals of the rental travel as the exception of the domain that other rules already use, and the answer is the same.
+Other options: the entity returns the reason instead of throwing (cost: small, in `Driver`, `Motorcycle` and `RentalService`), or log without the stack.
+Where: `RentalService.CreateAsync`.
+If changed: a few lines and their tests.
+
+### PA-19 - A driver or a motorcycle read without its rentals looks free to the factory
+State: OPEN
+Chosen: leave; the only path that rents reads both with their rentals, and the unique indexes of ADR 0006 are the guard under concurrency.
+Other options: the factory receives the facts as parameters (cost: the caller may state a wrong fact), or a test that a repository method without the rentals is not used to rent.
+Where: `Rental.Create`, `plan.md` of the issue.
+If changed: the signature of the factory and its tests.

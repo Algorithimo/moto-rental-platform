@@ -1,4 +1,4 @@
-﻿namespace MotorcycleRental.Domain.Interfaces
+﻿namespace MotorcycleRental.Application.ExternalServices
 {
     public interface IStorageService
     {

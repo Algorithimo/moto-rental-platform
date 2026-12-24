@@ -1,0 +1,43 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:03.48]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities [FAIL]
+  Com falha MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities [1 s]
+  Mensagem de erro:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["MotorcycleRental.Domain.Interfaces.IMessagePublish"···, "MotorcycleRental.Domain.Interfaces.IRetryService", "MotorcycleRental.Domain.Interfaces.IStorageService"]
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 66
+[xUnit.net 00:00:03.56]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application [FAIL]
+  Com falha MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application [15 ms]
+  Mensagem de erro:
+   Assert.All() Failure: 3 out of 3 items in the collection did not pass.
+[0]: Item:  typeof(MotorcycleRental.Domain.Interfaces.IStorageService)
+     Error: Assert.Equal() Failure: Strings differ
+                                        ↓ (pos 17)
+            Expected: "MotorcycleRental.Application.ExternalServices"
+            Actual:   "MotorcycleRental.Domain.Interfaces"
+                                        ↑ (pos 17)
+[1]: Item:  typeof(MotorcycleRental.Domain.Interfaces.IRetryService)
+     Error: Assert.Equal() Failure: Strings differ
+                                        ↓ (pos 17)
+            Expected: "MotorcycleRental.Application.ExternalServices"
+            Actual:   "MotorcycleRental.Domain.Interfaces"
+                                        ↑ (pos 17)
+[2]: Item:  typeof(MotorcycleRental.Domain.Interfaces.IMessagePublisher)
+     Error: Assert.Equal() Failure: Strings differ
+                                        ↓ (pos 17)
+            Expected: "MotorcycleRental.Application.ExternalServices"
+            Actual:   "MotorcycleRental.Domain.Interfaces"
+                                        ↑ (pos 17)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 85
+
+Com falha! – Com falha:     2, Aprovado:    10, Ignorado:     0, Total:    12, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)

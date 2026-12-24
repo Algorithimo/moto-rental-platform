@@ -1,6 +1,6 @@
 ﻿using MotorcycleRental.Domain.Events;
 
-namespace MotorcycleRental.Domain.Interfaces
+namespace MotorcycleRental.Application.ExternalServices
 {
     public interface IMessagePublisher
     {

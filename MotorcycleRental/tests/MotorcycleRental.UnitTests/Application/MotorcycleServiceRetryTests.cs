@@ -5,7 +5,7 @@ using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Events;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Infrastructure.Services;
 using MotorcycleRental.UnitTests.Support;
 

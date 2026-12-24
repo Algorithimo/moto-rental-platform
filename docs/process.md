@@ -44,7 +44,7 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-08 | A company number has 14 digits, is valid and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35` |
 | BR-09 | A licence number has 11 digits and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52` |
 | BR-10 | A licence category is A, B or AB | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:38` |
-| BR-11 | The licence photo is a PNG or BMP file | P2 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62`. Divergence 9 |
+| BR-11 | The licence photo is a PNG or BMP file | P2 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:86`. Divergence 9 |
 | BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51` |
 | BR-13 | A driver has at most one active rental | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:70`. Divergence 10 |
 | BR-14 | A motorcycle with an active rental cannot be rented | P3 | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:83`. Divergence 10 |

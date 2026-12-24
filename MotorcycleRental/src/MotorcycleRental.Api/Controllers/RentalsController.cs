@@ -55,8 +55,10 @@ namespace MotorcycleRental.Api.Controllers
         /// </summary>
         /// <param name="request">Rental data</param>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Create([FromBody] CreateRentalRequest request)
         {
             var result = await _rentalService.CreateAsync(request);
@@ -72,6 +74,7 @@ namespace MotorcycleRental.Api.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> SimulateReturn(Guid id, [FromBody] SimulateReturnRequest request)
         {
             var result = await _rentalService.SimulateReturnAsync(id, request);
@@ -87,6 +90,7 @@ namespace MotorcycleRental.Api.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> ProcessReturn(Guid id, [FromBody] ProcessReturnRequest request)
         {
             var result = await _rentalService.ProcessReturnAsync(id, request);

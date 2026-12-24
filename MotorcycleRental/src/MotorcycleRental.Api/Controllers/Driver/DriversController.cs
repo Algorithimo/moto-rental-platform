@@ -51,8 +51,9 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// </summary>
         /// <param name="request">Driver registration data</param>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Register([FromBody] CreateDriverRequest request)
         {
             var result = await _driverService.CreateAsync(request);
@@ -69,6 +70,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
         public async Task<IActionResult> UploadCNHImage(Guid id, IFormFile file)
         {

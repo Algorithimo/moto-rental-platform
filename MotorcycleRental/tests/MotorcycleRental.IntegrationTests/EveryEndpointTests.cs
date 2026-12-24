@@ -190,4 +190,24 @@ public partial class EveryEndpointTests(ApiFixture api) : IAsyncLifetime
 
         Assert.True(failures > 0, "no endpoint reached the database");
     }
+
+    [Theory]
+    [InlineData("/api/admin/motorcycles", "post", "201,400,409")]
+    [InlineData("/api/admin/motorcycles/{id}/plate", "put", "200,400,404,409")]
+    [InlineData("/api/admin/motorcycles/{id}", "delete", "200,400,404,409")]
+    [InlineData("/api/drivers", "post", "201,400,409")]
+    [InlineData("/api/drivers/{id}/cnh-image", "post", "200,400,404,409,413")]
+    [InlineData("/api/rentals", "post", "201,400,404,409")]
+    [InlineData("/api/rentals/{id}/simulate-return", "post", "200,400,404,409")]
+    [InlineData("/api/rentals/{id}/return", "post", "200,400,404,409")]
+    public async Task The_document_of_the_API_states_the_status_codes_of_each_change(string path, string method, string codes)
+    {
+        await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+
+        var document = await client.ReadAsync("/swagger/v1/swagger.json");
+
+        var responses = document.Body.GetProperty("paths").GetProperty(path).GetProperty(method).GetProperty("responses");
+        Assert.Equal(codes, string.Join(",", responses.EnumerateObject().Select(r => r.Name).Order(StringComparer.Ordinal)));
+    }
 }

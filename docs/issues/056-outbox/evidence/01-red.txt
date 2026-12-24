@@ -1,0 +1,56 @@
+== the line of waiting events, first with a repository that has no transaction, no lock and no order
+  Com falha MotorcycleRental.IntegrationTests.OutboxTests.While_one_caller_works_another_gets_nothing_and_does_not_wait [1 s]
+  Mensagem de erro:
+   System.InvalidOperationException : The second caller was given events
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the dispatcher and its pace, before they exist
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 0, seconds: 1) [20 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 3, seconds: 4) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 1, seconds: 1) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 100000, seconds: 60) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 7, seconds: 60) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 2, seconds: 2) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxSettingsTests.The_wait_doubles_at_each_failure_up_to_the_ceiling(failures: 6, seconds: 32) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.A_long_error_is_cut_to_what_the_row_holds [168 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_that_fails_keeps_its_place_and_the_ones_after_it_wait [3 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.When_the_process_is_stopping_the_event_being_sent_is_finished_and_no_other_is_started [40 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [MotorcycleCreatedEvent { Id = 70089228-668a-46a7-94f2-72664bb442c2, OccurredAt = 24/12/2026 23:23:46, MotorcycleId = 00014c8b-4fe0-4d3c-b2e1-c869f536e5de, Identifier = MOTO-001, Year = 2024, Model = Model A, Plate = ABC1D01 }]
+Actual:   []
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_of_an_unknown_type_is_a_failure_that_says_so [1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.A_waiting_event_is_published_as_it_happened_and_marked_as_sent [3 ms]
+  Mensagem de erro:
+   Assert.Single() Failure: The collection was empty
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.A_full_batch_says_that_more_may_wait [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: DispatchResult { Sent = 2, Failed = False, MayHaveMore = True }
+Actual:   DispatchResult { Sent = 0, Failed = False, MayHaveMore = False }
+Com falha! – Com falha:    13, Aprovado:     0, Ignorado:     0, Total:    13, Duração: 253 ms - MotorcycleRental.UnitTests.dll (net10.0)

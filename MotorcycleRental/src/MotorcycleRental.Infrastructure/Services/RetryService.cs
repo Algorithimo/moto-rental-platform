@@ -5,11 +5,15 @@ namespace MotorcycleRental.Infrastructure.Services
 {
     public class RetryService : IRetryService 
     {
-        private readonly ILogger<RetryService> _logger;
+        private static readonly TimeSpan Delay = TimeSpan.FromSeconds(1);
 
-        public RetryService(ILogger<RetryService> logger)
+        private readonly ILogger<RetryService> _logger;
+        private readonly TimeProvider _clock;
+
+        public RetryService(ILogger<RetryService> logger, TimeProvider clock)
         {
             _logger = logger;
+            _clock = clock;
         }
 
         public async Task ExecuteAsync(Func<Task> operation)
@@ -33,7 +37,7 @@ namespace MotorcycleRental.Infrastructure.Services
                         throw; //Última tentativa falhou
                     }
 
-                    await Task.Delay(1000); // ⏱️ Espera 1s
+                    await Task.Delay(Delay, _clock);
                 }
             }
         }
@@ -58,7 +62,7 @@ namespace MotorcycleRental.Infrastructure.Services
                         throw; // Última tentativa falhou
                     }
 
-                    await Task.Delay(1000); // Espera 1s
+                    await Task.Delay(Delay, _clock);
                 }
             }
 

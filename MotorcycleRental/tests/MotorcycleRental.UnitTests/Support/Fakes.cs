@@ -23,7 +23,15 @@ internal abstract class FakeRepository<T> : IBaseRepository<T> where T : BaseEnt
 internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleRepository
 {
     public Task<Motorcycle?> GetByPlateAsync(string plate) => Task.FromResult(Items.FirstOrDefault(m => m.Plate.Value == plate));
-    public Task<bool> ExistsByPlateAsync(string plate) => Task.FromResult(Items.Any(m => m.Plate.Value == plate));
+    /// <summary>How many times the service asked whether a plate is taken.</summary>
+    public int PlateChecks { get; private set; }
+
+    public Task<bool> ExistsByPlateAsync(string plate)
+    {
+        PlateChecks++;
+        return Task.FromResult(Items.Any(m => m.Plate.Value == plate));
+    }
+
     public Task<IEnumerable<Motorcycle>> GetByPlateFilterAsync(string? plateFilter) => throw new NotSupportedException();
     public Task<bool> HasRentalsAsync(Guid motorcycleId) => throw new NotSupportedException();
     public Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync() => throw new NotSupportedException();

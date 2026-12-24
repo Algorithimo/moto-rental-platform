@@ -1,0 +1,53 @@
+Public URL after the deploy of d3d3da56fba2a3de6af67e1d97befd277a15bd76 (#132), 2026-12-24
+--- POST /api/drivers {} : every missing field at once
+HTTP/1.1 400 Bad Request
+content-type: application/problem+json
+
+{"title":"Bad Request","status":400,"errors":{"cnpj":["CNPJ is required"],"name":["Name is required"],"cnhType":["CNH type is required: A, B or AB"],"birthDate":["Birth date is required"],"cnhNumber":["CNH number is required"],"identifier":["Identifier is required"]},"traceId":"00-eab8f5bf9b1c5e152b68dfa22a2fa9a4-2408bbdf88ff6fc0-02"}
+
+--- POST /api/drivers wrong format, not allowed and missing together
+HTTP/1.1 400 Bad Request
+content-type: application/problem+json
+
+{"title":"Bad Request","status":400,"errors":{"cnpj":["CNPJ is required"],"cnhType":["Must be one of: A, B, AB"],"birthDate":["Must be a date in the format yyyy-MM-dd, for example 2026-12-31"],"cnhNumber":["CNH number is required"],"identifier":["Identifier is required"]},"traceId":"00-7774aa34cf4bf5e524f60c02a71550ba-aa80944b1b07f9e4-02"}
+
+--- POST /api/rentals plan as a number, all-zero id
+HTTP/1.1 400 Bad Request
+content-type: application/problem+json
+
+{"title":"Bad Request","status":400,"errors":{"plan":["Must be one of: Days7, Days15, Days30, Days45, Days50"],"driverId":["Driver ID is required"],"motorcycleId":["Motorcycle ID cannot be all zeros"]},"traceId":"00-b02c1341506bf6edd1efbed33f2f17cc-2468c967936a553f-02"}
+
+--- POST /api/admin/motorcycles : creation
+HTTP/1.1 201 Created
+content-type: application/json; charset=utf-8
+location: /api/admin/motorcycles/8aa2bafc-861b-451b-8c1e-fb506fd0fbce
+
+{"success":true,"data":{"id":"8aa2bafc-861b-451b-8c1e-fb506fd0fbce","identifier":"m132-20291","year":2025,"model":"Check 132","plate":"QAZ2A23","createdAt":"2026-12-24T22:49:38.7955621Z","updatedAt":"2026-12-24T22:49:38.7955627Z"},"message":"Motorcycle created successfully","errors":[]}
+
+--- POST the same plate again : refusal of a rule
+HTTP/1.1 409 Conflict
+content-type: application/problem+json
+
+{"title":"Conflict","status":409,"detail":"Plate already exists","traceId":"00-c8aacfe066a16cc0a9fc2a90b305162f-edffc4c13c8747ea-02"}
+
+--- GET unknown id
+HTTP/1.1 404 Not Found
+content-type: application/problem+json
+
+{"title":"Not Found","status":404,"detail":"Motorcycle not found","traceId":"00-3ed80cd773e23be0aff2b5dd08be3cc3-dfe5b5861248222b-02"}
+
+--- GET an address that does not exist
+HTTP/1.1 404 Not Found
+content-type: application/problem+json
+
+{"title":"Not Found","status":404,"detail":"There is nothing at this address","traceId":"00-e2cdc21c797b4a5af30c727adfc72638-c09ddf258e2fb1b9-02"}
+
+--- GET /health/ready
+HTTP/1.1 200 OK
+content-type: text/plain
+cache-control: no-store, no-cache
+expires: Thu, 01 Jan 1970 00:00:00 GMT
+pragma: no-cache
+
+Healthy
+

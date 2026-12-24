@@ -9,3 +9,5 @@ Command (as in .github/workflows/ci.yml, after a Release build): dotnet test Mot
 Aprovado!  – Com falha:     0, Aprovado:   235, Ignorado:     0, Total:   235, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
 
 The integration suite was not run: nothing it runs changed.
+
+# Whole solution, run by the reviewing agent on this branch, 2026-12-24: 235 unit and 89 integration pass; also 235 unit in Release with coverage collection.

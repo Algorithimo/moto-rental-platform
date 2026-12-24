@@ -116,6 +116,8 @@ Run from the repository root. Each command here was run and worked on the date s
 | After the machine shut down during a build, tests failed reading `appsettings.json` ("'0x00' is an invalid start of a value") and the index of a worktree was corrupt (#158). | Delete `bin/` and `obj/` of the solution and build again; rebuild a corrupt index with `git reset` (it keeps the working tree). |
 | Two runs of the characterization over the same code differed: since #158 the name of a stored photo is random (#160). | The scenario masks it as `<generated-name>`. A value made at random by the server is masked in `scenario.mjs` in the pull request that introduces it. |
 | A rebase stopped with "Aborting commit due to empty commit message": the messages of the commits started with `#160`, and git reads a line that starts with `#` as a comment (#160). | Start a commit message with a word, not with `#`; to continue such a rebase, `git commit --cleanup=verbatim -m "..."` and `git -c core.commentChar=';' rebase --continue`. |
+| A test of the versioned settings failed after the unit tests referenced the worker: the `appsettings.json` of the second host overwrote the one of the API in the output folder (#165). | A test project that references two hosts turns off the transitive copy of content and copies by name the files it reads (`MotorcycleRental.UnitTests.csproj`). |
+| A deliberate violation written as `_ = typeof(X)` was erased by the compiler, and the architecture test passed proving nothing (#165). | Make the violation use the type in a way that survives compilation: pass it to a method or call a member. |
 
 ## Method
 

@@ -34,10 +34,10 @@ Each rule points to the place where the code applies it, or says that it does no
 
 | # | Rule | Process | Where the code applies it |
 |---|---|---|---|
-| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
+| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
 | BR-02 | A plate has the format ABC1234 or ABC1D23 | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:18` |
 | BR-03 | The year of a motorcycle is between 1900 and next year | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:65` |
-| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`. Divergence 1 |
+| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`. Divergence 1 |
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
 | BR-06 | A motorcycle that was ever rented cannot be removed | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38` |
 | BR-07 | A driver is 18 or older | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:31` |

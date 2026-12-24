@@ -28,7 +28,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     private static string Describe(Answer[] answers) =>
-        string.Join(" | ", answers.GroupBy(a => $"{(int)a.Status} {string.Join(",", a.Errors)}").Select(g => $"{g.Count()}x {g.Key}"));
+        string.Join(" | ", answers.GroupBy(a => $"{(int)a.Status} {a.Body}").Select(g => $"{g.Count()}x {g.Key}"));
 
     private async Task<List<Guid>> DriversAsync(int count)
     {
@@ -56,12 +56,8 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.MotorcycleId == motorcycle && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one motorcycle. Answers: {Describe(answers)}");
-        Assert.Equal(1, answers.Count(a => a.Status == HttpStatusCode.OK));
-        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, a.Status);
-            Assert.Equal(["Motorcycle is not available"], a.Errors);
-        });
+        Assert.Equal(1, answers.Count(a => a.IsCreated()));
+        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Motorcycle is not available"));
     }
 
     [Fact]
@@ -74,12 +70,8 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.DriverId == driver && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one driver. Answers: {Describe(answers)}");
-        Assert.Equal(1, answers.Count(a => a.Status == HttpStatusCode.OK));
-        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, a.Status);
-            Assert.Equal(["Driver already has an active rental"], a.Errors);
-        });
+        Assert.Equal(1, answers.Count(a => a.IsCreated()));
+        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Driver already has an active rental"));
     }
 
     [Fact]
@@ -98,11 +90,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
             $"{accepted.Count} returns accepted, with final amounts {string.Join(", ", accepted.Select(a => a.Amount("finalAmount")))}. Answers: {Describe(answers)}");
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
         Assert.Equal(accepted.Single().Amount("finalAmount"), stored.FinalAmount);
-        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
-        {
-            Assert.Equal(HttpStatusCode.BadRequest, a.Status);
-            Assert.Equal(["Rental is not active"], a.Errors);
-        });
+        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a => a.AssertRefused("Rental is not active"));
     }
 
     [Fact]
@@ -112,9 +100,8 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
             api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: $"MOTO-{i:000}"))));
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
-        Assert.True(answers.Count(a => a.Status == HttpStatusCode.OK) == 1 && answers.Count(a => a.Status == HttpStatusCode.BadRequest) == Requests - 1,
-            $"Answers: {Describe(answers)}");
-        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a => Assert.Equal(["Plate already exists"], a.Errors));
+        Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
+        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Plate already exists"));
     }
 
     [Theory]
@@ -128,8 +115,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
                 cnhNumber: sameCompany ? $"{10000000000 + i}" : "12345678901"))));
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
-        Assert.True(answers.Count(a => a.Status == HttpStatusCode.OK) == 1 && answers.Count(a => a.Status == HttpStatusCode.BadRequest) == Requests - 1,
-            $"Answers: {Describe(answers)}");
-        Assert.True(answers.Where(a => a.Status != HttpStatusCode.OK).All(a => a.Errors.SequenceEqual([refusal])), $"Answers: {Describe(answers)}");
+        Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
+        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused(refusal));
     }
 }

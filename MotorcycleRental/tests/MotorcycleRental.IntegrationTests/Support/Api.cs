@@ -4,14 +4,19 @@ using System.Text.Json;
 
 namespace MotorcycleRental.IntegrationTests.Support;
 
-/// <summary>What the API answered: the status and the envelope (success, data, errors).</summary>
-public sealed record Answer(HttpStatusCode Status, JsonElement Body)
+/// <summary>What the API answered: the status, the type of the body and the body. A refusal is read through <see cref="Refusals"/>.</summary>
+public sealed record Answer(HttpStatusCode Status, string? MediaType, JsonElement Body)
 {
+    public static async Task<Answer> FromAsync(HttpResponseMessage response) => new(
+        response.StatusCode,
+        response.Content.Headers.ContentType?.MediaType,
+        await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+
+    public override string ToString() => $"{(int)Status} {MediaType} {Body}";
+
     public JsonElement Data => Body.GetProperty("data");
 
     public Guid Id => Data.GetProperty("id").GetGuid();
-
-    public string[] Errors => Body.GetProperty("errors").EnumerateArray().Select(e => e.GetString()!).ToArray();
 
     public decimal Amount(string name) => Data.GetProperty(name).GetDecimal();
 
@@ -24,13 +29,13 @@ public static class Api
     public static async Task<Answer> PostAsync(this HttpClient client, string path, object body)
     {
         var response = await client.PostAsJsonAsync(path, body, TestContext.Current.CancellationToken);
-        return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        return await Answer.FromAsync(response);
     }
 
     public static async Task<Answer> ReadAsync(this HttpClient client, string path)
     {
         var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
-        return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        return await Answer.FromAsync(response);
     }
 
     public static Task<Answer> RegisterMotorcycleAsync(this HttpClient client, string plate = "ABC1D23", string identifier = "MOTO-001", int year = 2030) =>

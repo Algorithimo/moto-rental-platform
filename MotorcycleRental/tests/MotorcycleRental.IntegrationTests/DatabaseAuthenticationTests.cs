@@ -65,7 +65,7 @@ public class DatabaseAuthenticationTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, await ReadyAsync(client));
 
         var created = await client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2024);
-        Assert.Equal(HttpStatusCode.OK, created.Status);
+        created.AssertCreated();
 
         var listed = await client.ReadAsync("/api/admin/motorcycles");
         Assert.Equal(HttpStatusCode.OK, listed.Status);

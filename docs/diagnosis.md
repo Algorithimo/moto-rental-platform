@@ -58,9 +58,9 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Missing or diverging**
 
-- **Storage is temporary.** The only implementation writes to a folder beside the running process (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:18`), returns an address nothing serves (line 44), and its download returns an empty stream (line 56). In a container that scales to zero the files disappear. Issue #24.
-- **The file name comes from the client** and is joined to the folder path (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:155`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:28`). Read, not tested: a name with parent-folder segments is not rejected. Issue #24.
-- **Only the extension is checked** (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:62`); the content of the file is not inspected and no size limit is set beyond "not empty" (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:67`). Issue #24.
+- **Storage is temporary.** The only implementation writes to a folder beside the running process (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:16`), returns an address nothing serves (line 50), and its download returns an empty stream (line 79). In a container that scales to zero the files disappear. Issue #24.
+- **The file name comes from the client** and is joined to the folder path. Read, not tested: a name with parent-folder segments is not rejected. Issue #24. Fixed by #158: the server makes the name, reading only the extension of the one sent (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:156`), and the storage refuses a name that resolves outside its folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:60`).
+- **Only the extension is checked** (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:86`); the content of the file is not inspected and no size limit is set beyond "not empty" (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:67`). Issue #24.
 - **The photo is not required to rent.** The rental checks the licence category and nothing about the photo (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:62`). Issue #57.
 
 ## Step 4: the driver sees available motorcycles and plans and starts a rental

@@ -8,7 +8,7 @@ using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
-
+using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Application.Services
@@ -47,7 +47,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<MotorcycleResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 

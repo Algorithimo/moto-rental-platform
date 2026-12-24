@@ -9,7 +9,7 @@ using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Domain.Pricing;
-
+using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Application.Services
@@ -48,7 +48,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<RentalResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 
@@ -139,7 +139,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<RentalReturnSimulationResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 
@@ -194,7 +194,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<RentalResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 

@@ -49,7 +49,7 @@ namespace MotorcycleRental.Api.Controllers.Admin
         public async Task<IActionResult> Create([FromBody] CreateMotorcycleRequest request)
         {
             var result = await _motorcycleService.CreateAsync(request);
-            return HandleResponse(result);
+            return HandleCreation(result, created => created.Id);
         }
 
         /// <summary>

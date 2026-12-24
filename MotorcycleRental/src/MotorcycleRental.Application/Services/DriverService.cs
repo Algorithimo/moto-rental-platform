@@ -7,7 +7,7 @@ using MotorcycleRental.Application.Mappings;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
-
+using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Application.Services
@@ -43,7 +43,7 @@ namespace MotorcycleRental.Application.Services
                 if (!validationResult.IsValid)
                 {
                     return ApiResponse<DriverResponse>.ValidationFailure(
-                        validationResult.Errors.Select(e => e.ErrorMessage).ToList()
+                        validationResult.FieldErrors()
                     );
                 }
 
@@ -125,7 +125,7 @@ namespace MotorcycleRental.Application.Services
                 // Validar formato do arquivo
                 if (!_storageService.IsValidImageFormat(request.FileName))
                 {
-                    return ApiResponse<DriverResponse>.ValidationFailure("Invalid image format. Only PNG and BMP are allowed");
+                    return ApiResponse<DriverResponse>.ValidationFailure(new FieldError("file", "Invalid image format. Only PNG and BMP are allowed"));
                 }
 
                 // The server makes the name; the name sent is read only for its extension, already validated (#158)

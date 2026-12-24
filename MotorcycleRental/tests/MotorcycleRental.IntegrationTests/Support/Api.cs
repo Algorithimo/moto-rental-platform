@@ -5,11 +5,12 @@ using System.Text.Json;
 namespace MotorcycleRental.IntegrationTests.Support;
 
 /// <summary>What the API answered: the status, the type of the body and the body. A refusal is read through <see cref="Refusals"/>.</summary>
-public sealed record Answer(HttpStatusCode Status, string? MediaType, JsonElement Body)
+public sealed record Answer(HttpStatusCode Status, string? MediaType, string? Location, JsonElement Body)
 {
     public static async Task<Answer> FromAsync(HttpResponseMessage response) => new(
         response.StatusCode,
         response.Content.Headers.ContentType?.MediaType,
+        response.Headers.Location?.OriginalString,
         await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
 
     public override string ToString() => $"{(int)Status} {MediaType} {Body}";

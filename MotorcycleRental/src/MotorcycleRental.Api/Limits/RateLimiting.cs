@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
-using MotorcycleRental.Application.DTOs.Common;
+using MotorcycleRental.Api.Errors;
 
 namespace MotorcycleRental.Api.Limits
 {
@@ -24,8 +24,7 @@ namespace MotorcycleRental.Api.Limits
                             QueueLimit = 0,
                         }));
 
-                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-                options.OnRejected = async (rejected, cancellationToken) =>
+                options.OnRejected = async (rejected, _) =>
                 {
                     var wait = rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
                         ? retryAfter
@@ -33,9 +32,8 @@ namespace MotorcycleRental.Api.Limits
                     var seconds = ((int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
 
                     rejected.HttpContext.Response.Headers.RetryAfter = seconds;
-                    await rejected.HttpContext.Response.WriteAsJsonAsync(
-                        ApiResponse<object>.Refusal($"Too many requests. Try again in {seconds} seconds"),
-                        cancellationToken);
+                    await ErrorAnswer.Of(StatusCodes.Status429TooManyRequests, $"Too many requests. Try again in {seconds} seconds")
+                        .WriteAsync(rejected.HttpContext);
                 };
             });
     }

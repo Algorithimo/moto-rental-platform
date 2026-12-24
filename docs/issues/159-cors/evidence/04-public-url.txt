@@ -1,0 +1,6 @@
+# Public URL check of #159, 2026-12-24, after the deploy of main 61412bf
+# Preflight from an unknown origin asking for DELETE: status and every access-control header answered (none expected)
+HTTP/1.1 204 No Content
+# GET /health with the same origin:
+HTTP/1.1 200 OK
+# count of access-control headers above: see lines; expected 0

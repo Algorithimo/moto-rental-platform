@@ -1,0 +1,5 @@
+# Public URL check of #158, 2026-12-24, after the deploy of main d68143a
+POST /api/drivers -> 200
+POST /api/drivers/<id>/cnh-image (file licence.png) -> 200
+cnhImageUrl: /temp-storage/cnh/<driver id>/019fe16263ee47e8ba2c6d0e712378c8.png
+server-made name (32 hex + .png), no part of "licence": true

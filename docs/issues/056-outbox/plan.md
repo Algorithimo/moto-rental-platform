@@ -63,6 +63,8 @@ Taken in the "recommended" mode of the owner; each is an open point to confirm.
 | The worker, next to the consumer | Where no worker runs, events wait. That is the published environment until #23 | Yes |
 | The API | Works with no worker, but the API scales to zero: an event would wait for the next visitor, and a sleeping replica would have to be kept awake to send | No |
 
+**Consequence for #23, found while writing this plan.** ADR 0002 and the target architecture have the worker at zero replicas, woken by the length of the queue. With the dispatcher in the worker that never happens: nothing enters the queue while the worker sleeps. #23 has to wake it by the outbox as well (a scale rule that queries the database, which has no password: not checked here) or keep one replica on. Hosting the dispatcher in the API avoids this and has the cost in the table. No worker is published today, so nothing breaks now; it is an open point for the owner before #23.
+
 What is sent and what a failure does is a use case of the application (`Application/Outbox/OutboxDispatcher`), which knows `IMessagePublisher` only. The loop that calls it is in the infrastructure (`OutboxDispatcherService`) and names no broker; the worker registers it.
 
 ### 4. One dispatcher at a time, by a lock of the transaction
@@ -103,11 +105,12 @@ By principle 8 of ADR 0005, what stores rows through the unit of work is persist
 
 One migration, `OutboxMessages`: one table with its identity column, and one partial index over the waiting events. Nothing that exists changes. The API of the version before works with the table there, so a roll back of the image needs no roll back of the database.
 
-No new grant is needed: `MotorcycleRental/migrator/database-roles.sql` gives the role of the applications select, insert, update and delete on every table of the owner, and has default privileges for tables and sequences created later; an identity column needs no privilege on its sequence. The proof is in `evidence/`.
+No new grant is needed: `MotorcycleRental/migrator/database-roles.sql` gives the role of the applications select, insert, update and delete on every table of the owner, and has default privileges for tables and sequences created later; an identity column needs no privilege on its sequence. Proven by `migration-check.sh` of this folder: the migrator of `main`, then the one of this branch, then a write as the role of the applications (`evidence/03-migration-grants.txt`). The local test of #162 counted the tables and the migrations, so its numbers went up by one; it passes.
 
 ## Out of scope
 
 - **Cleaning the events already sent.** The table grows by one row (well under 1 KB) for each motorcycle registered, for ever. The index holds only the waiting ones, so the dispatcher does not get slower. An open point for the owner.
+- `MotorcycleRental/docs/database_model_diagram.svg`, drawn by hand, does not show the new table; the README says so.
 - `/health/ready` still asks the broker when one is configured, although the API no longer needs it. An open point.
 - The answer of PA-3 (a commit whose answer is lost). The event is no longer lost in that case; the message to the client is #73.
 - The public URL: no worker is published yet (#23), so events wait there.

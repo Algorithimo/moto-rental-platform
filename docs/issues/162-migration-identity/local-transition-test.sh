@@ -100,7 +100,7 @@ sql the-app <<'SQL'
 insert into "Motorcycles" ("Id", "Identifier", "Year", "Model", "Plate", "CreatedAt", "UpdatedAt")
   select gen_random_uuid(), 'moto-' || n, 2024, 'Model', 'ABC1D' || n, now(), now() from generate_series(10, 14) n;
 SQL
-equal "tables owned by old-admin" "$(sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner = 'old-admin'")" 5
+equal "tables owned by old-admin" "$(sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner = 'old-admin'")" 6
 rows_before=$(rows); sed 's/^/  /' <<< "$rows_before"
 
 step "Seen failing first: what the transition is for"
@@ -119,7 +119,7 @@ equal "rows after the refusals" "$([ "$(rows)" = "$rows_before" ] && echo identi
 step "The transition: the job with both identities"
 transition
 equal "tables not owned by migrations_owner" "$(sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner <> 'migrations_owner'")" 0
-equal "tables owned by migrations_owner" "$(sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner = 'migrations_owner'")" 5
+equal "tables owned by migrations_owner" "$(sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner = 'migrations_owner'")" 6
 equal "rows" "$([ "$(rows)" = "$rows_before" ] && echo identical)" identical
 equal "members of migrations_owner" "$(sql postgres <<< "select string_agg(distinct member::regrole::text, ',') from pg_auth_members where roleid = 'migrations_owner'::regrole")" '"new-admin"'
 equal "migrations_owner signs in, administers" "$(sql postgres <<< "select rolcanlogin, rolsuper or rolcreaterole or rolcreatedb from pg_roles where rolname = 'migrations_owner'")" "f|f"
@@ -156,7 +156,7 @@ ok "the four are named, in every database"
 step "new-admin alone applies a migration that changes a table of the past"
 migrate next new-admin "$new_password"
 equal "owner of the new table" "$(sql postgres <<< "select tableowner from pg_tables where tablename = 'LocalTest'")" migrations_owner
-equal "migrations in the history" "$(sql postgres <<< 'select count(*) from "__EFMigrationsHistory"')" 6
+equal "migrations in the history" "$(sql postgres <<< 'select count(*) from "__EFMigrationsHistory"')" 7
 
 step "The applications still read and write, the new table included, and nothing else"
 equal "rows of the applications" "$(sql the-app <<'SQL'
@@ -180,6 +180,6 @@ migrate next new-admin "$new_password"
 
 step "An empty database: the first installation"
 DB=fresh_rental migrate now new-admin "$new_password"
-equal "tables of the empty database owned by migrations_owner" "$(DB=fresh_rental sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner = 'migrations_owner'")" 5
+equal "tables of the empty database owned by migrations_owner" "$(DB=fresh_rental sql postgres <<< "select count(*) from pg_tables where schemaname = 'public' and tableowner = 'migrations_owner'")" 6
 
 printf '\nPASS: the transition holds on a local PostgreSQL 16\n'

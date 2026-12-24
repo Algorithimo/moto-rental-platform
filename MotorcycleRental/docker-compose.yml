@@ -78,8 +78,8 @@ services:
       - motorcycle_rental_network
       - client_agent_sandbox
 
-  # The worker (issue #22): the same code as the API in another image, with no HTTP endpoint. It reads the events
-  # the API publishes and stores the notifications. It waits for the API, which creates the schema at its start.
+  # The worker (issue #22): the same code as the API in another image, with no HTTP endpoint. It sends the
+  # events the API stored in the outbox, reads them from the broker and stores the notifications. It waits for the API, which creates the schema at its start.
   worker:
     build:
       context: .

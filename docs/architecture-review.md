@@ -11,8 +11,8 @@ flowchart TD
   Api["<b>Api</b><br/>controllers, início, middleware"]
   Worker["<b>Worker</b><br/>processo sem HTTP<br/>hospeda o consumidor de eventos"]
   Infra["<b>Infrastructure</b><br/>EF Core e PostgreSQL, RabbitMQ,<br/>arquivo em disco, retry"]
-  App["<b>Application</b><br/>serviços, validadores,<br/>handler da notificação"]
-  Dom["<b>Domain</b><br/>entidades, objetos de valor, preços,<br/>interfaces (repositórios, mensageria,<br/>arquivos, retry)"]
+  App["<b>Application</b><br/>serviços, validadores,<br/>handler da notificação,<br/>interfaces dos serviços externos<br/>(mensageria, arquivos, retry)"]
+  Dom["<b>Domain</b><br/>entidades, objetos de valor, preços,<br/>interfaces dos repositórios"]
   Api --> App
   Api --> Infra
   Api --> Dom
@@ -32,7 +32,7 @@ flowchart TD
   IT -.-> Worker
 ```
 
-Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165).
+Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165). As interfaces de mensageria, arquivos e retry saíram do Domain para a Application na #164 (princípio 8).
 
 ## 2. Implantação: o que existe hoje no GitHub e no Azure
 

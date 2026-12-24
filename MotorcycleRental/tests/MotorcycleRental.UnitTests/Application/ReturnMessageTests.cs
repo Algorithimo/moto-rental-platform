@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.DTOs.Rental;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
-using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.UnitTests.Support;
 
@@ -22,7 +21,7 @@ public class ReturnMessageTests
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
         var unitOfWork = new FakeUnitOfWork();
         // starts on 11 June and is expected back on the 18th
-        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, new DateTime(2030, 6, 10));
+        var rental = Renting.Rental(RentalPlan.Days7, new DateTime(2030, 6, 10));
         unitOfWork.Rentals.Items.Add(rental);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 10));

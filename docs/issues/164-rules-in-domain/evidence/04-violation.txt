@@ -1,0 +1,52 @@
+== Violation 1: the contract of an external service (ISmsSender) declared in the domain, implemented by the infrastructure
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:03.86]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities [FAIL]
+  Com falha MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities [1 s]
+  Mensagem de erro:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["MotorcycleRental.Domain.Interfaces.ISmsSender"]
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 66
+[xUnit.net 00:00:03.94]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application [FAIL]
+  Com falha MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application [16 ms]
+  Mensagem de erro:
+   Assert.All() Failure: 1 out of 4 items in the collection did not pass.
+[2]: Item:  typeof(MotorcycleRental.Domain.Interfaces.ISmsSender)
+     Error: Assert.Equal() Failure: Strings differ
+                                        ↓ (pos 17)
+            Expected: "MotorcycleRental.Application.ExternalServices"
+            Actual:   "MotorcycleRental.Domain.Interfaces"
+                                        ↑ (pos 17)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 85
+
+Com falha! – Com falha:     2, Aprovado:    10, Ignorado:     0, Total:    12, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+== Violation 2: the same contract among the use cases of the application, out of ExternalServices
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:03.00]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application [FAIL]
+  Com falha MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application [24 ms]
+  Mensagem de erro:
+   Assert.All() Failure: 1 out of 4 items in the collection did not pass.
+[2]: Item:  typeof(MotorcycleRental.Application.Interfaces.ISmsSender)
+     Error: Assert.Equal() Failure: Strings differ
+                                                    ↓ (pos 29)
+            Expected: "MotorcycleRental.Application.ExternalServices"
+            Actual:   "MotorcycleRental.Application.Interfaces"
+                                                    ↑ (pos 29)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 85
+
+Com falha! – Com falha:     1, Aprovado:    11, Ignorado:     0, Total:    12, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+== Both removed
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+
+Aprovado!  – Com falha:     0, Aprovado:    12, Ignorado:     0, Total:    12, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Infrastructure.Data;
 using Testcontainers.PostgreSql;
 

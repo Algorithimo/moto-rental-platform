@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.Logging;
+using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.Interfaces;

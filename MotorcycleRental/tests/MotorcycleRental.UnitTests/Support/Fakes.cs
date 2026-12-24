@@ -1,3 +1,4 @@
+using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Events;
@@ -140,10 +141,9 @@ internal sealed class NoStorage : IStorageService
     public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType) => throw new NotSupportedException();
     public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
     public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
-    public bool IsValidImageFormat(string fileName) => throw new NotSupportedException();
 }
 
-/// <summary>A storage that keeps nothing and records the name it was asked to write; it accepts PNG and BMP, as the real one.</summary>
+/// <summary>A storage that keeps nothing and records the name it was asked to write.</summary>
 internal sealed class RecordingStorage : IStorageService
 {
     public List<string> Uploaded { get; } = [];
@@ -156,5 +156,4 @@ internal sealed class RecordingStorage : IStorageService
 
     public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
     public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
-    public bool IsValidImageFormat(string fileName) => Path.GetExtension(fileName).ToLowerInvariant() is ".png" or ".bmp";
 }

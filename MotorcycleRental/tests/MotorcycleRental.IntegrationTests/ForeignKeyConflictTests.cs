@@ -28,7 +28,9 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
         var driver = await api.Client.SignUpDriverAsync();
         var other = new AnotherRequestBeforeTheSave(() => api.OnDatabaseAsync(async db =>
         {
-            db.Rentals.Add(new Rental(motorcycle.Id, driver.Id, RentalPlan.Days7, ApiFixture.Today));
+            var storedDriver = await db.Drivers.Include(d => d.Rentals).SingleAsync(d => d.Id == driver.Id);
+            var storedMotorcycle = await db.Motorcycles.Include(m => m.Rentals).SingleAsync(m => m.Id == motorcycle.Id);
+            db.Rentals.Add(Rental.Create(storedDriver, storedMotorcycle, RentalPlan.Days7, ApiFixture.Today));
             await db.SaveChangesAsync();
         }));
         await using var host = HostWith(other);

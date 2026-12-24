@@ -175,6 +175,12 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Business rule violation");
                 return ApiResponse<DriverResponse>.FailureResponse(ex.Message);
             }
+            catch (ConcurrencyConflictException ex)
+            {
+                // Another request changed the driver or a rental of the driver between our read and our save.
+                _logger.LogWarning(ex, "Conflict with another request");
+                return ApiResponse<DriverResponse>.FailureResponse("An error occurred while updating the CNH image");
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating driver CNH image");

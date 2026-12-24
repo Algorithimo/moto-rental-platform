@@ -34,7 +34,7 @@ namespace MotorcycleRental.Api.Limits
 
                     rejected.HttpContext.Response.Headers.RetryAfter = seconds;
                     await rejected.HttpContext.Response.WriteAsJsonAsync(
-                        ApiResponse<object>.FailureResponse($"Too many requests. Try again in {seconds} seconds"),
+                        ApiResponse<object>.Refusal($"Too many requests. Try again in {seconds} seconds"),
                         cancellationToken);
                 };
             });

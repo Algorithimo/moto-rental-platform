@@ -28,7 +28,7 @@ namespace MotorcycleRental.Application.Services
                 var validationResult = await _listValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
                 {
-                    return ApiResponse<NotificationListResponse>.FailureResponse(
+                    return ApiResponse<NotificationListResponse>.ValidationFailure(
                         validationResult.Errors.Select(e => e.ErrorMessage).ToList()
                     );
                 }
@@ -47,7 +47,7 @@ namespace MotorcycleRental.Application.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error listing notifications");
-                return ApiResponse<NotificationListResponse>.FailureResponse(
+                return ApiResponse<NotificationListResponse>.Failure(
                     "An error occurred while retrieving the notifications");
             }
         }

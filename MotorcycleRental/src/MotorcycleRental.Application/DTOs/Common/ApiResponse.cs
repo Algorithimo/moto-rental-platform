@@ -1,4 +1,6 @@
-﻿namespace MotorcycleRental.Application.DTOs.Common
+﻿using System.Text.Json.Serialization;
+
+namespace MotorcycleRental.Application.DTOs.Common
 {
     public record ApiResponse<T>
     {
@@ -6,6 +8,10 @@
         public T? Data { get; init; }
         public string? Message { get; init; }
         public List<string> Errors { get; init; } = new();
+
+        /// <summary>For the code that answers the request; it is not part of the answer.</summary>
+        [JsonIgnore]
+        public ErrorKind Kind { get; private init; }
 
         public static ApiResponse<T> SuccessResponse(T data, string? message = null)
         {
@@ -17,20 +23,20 @@
             };
         }
 
-        public static ApiResponse<T> FailureResponse(string error)
-        {
-            return new ApiResponse<T>
-            {
-                Success = false,
-                Errors = new List<string> { error }
-            };
-        }
+        public static ApiResponse<T> ValidationFailure(params List<string> errors) => Error(ErrorKind.Validation, errors);
 
-        public static ApiResponse<T> FailureResponse(List<string> errors)
+        public static ApiResponse<T> NotFound(string error) => Error(ErrorKind.NotFound, [error]);
+
+        public static ApiResponse<T> Refusal(string error) => Error(ErrorKind.Refusal, [error]);
+
+        public static ApiResponse<T> Failure(string error) => Error(ErrorKind.Failure, [error]);
+
+        private static ApiResponse<T> Error(ErrorKind kind, List<string> errors)
         {
             return new ApiResponse<T>
             {
                 Success = false,
+                Kind = kind,
                 Errors = errors
             };
         }

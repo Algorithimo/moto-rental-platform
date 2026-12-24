@@ -42,7 +42,7 @@ namespace MotorcycleRental.Application.Services
                 var validationResult = await _createValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse(
+                    return ApiResponse<DriverResponse>.ValidationFailure(
                         validationResult.Errors.Select(e => e.ErrorMessage).ToList()
                     );
                 }
@@ -50,13 +50,13 @@ namespace MotorcycleRental.Application.Services
                 // Verificar se CNPJ já existe
                 if (await _unitOfWork.Drivers.ExistsByCNPJAsync(request.CNPJ))
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse("CNPJ already exists");
+                    return ApiResponse<DriverResponse>.Refusal("CNPJ already exists");
                 }
 
                 // Verificar se CNH já existe
                 if (await _unitOfWork.Drivers.ExistsByCNHAsync(request.CNHNumber))
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse("CNH already exists");
+                    return ApiResponse<DriverResponse>.Refusal("CNH already exists");
                 }
 
                 // Criar entregador
@@ -83,12 +83,12 @@ namespace MotorcycleRental.Application.Services
             catch (BusinessRuleException ex)
             {
                 _logger.LogWarning(ex, "Business rule violation");
-                return ApiResponse<DriverResponse>.FailureResponse(ex.Message);
+                return ApiResponse<DriverResponse>.Refusal(ex.Message);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating driver");
-                return ApiResponse<DriverResponse>.FailureResponse("An error occurred while creating the driver");
+                return ApiResponse<DriverResponse>.Failure("An error occurred while creating the driver");
             }
         }
 
@@ -100,7 +100,7 @@ namespace MotorcycleRental.Application.Services
 
                 if (driver == null)
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse("Driver not found");
+                    return ApiResponse<DriverResponse>.NotFound("Driver not found");
                 }
 
                 return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
@@ -108,7 +108,7 @@ namespace MotorcycleRental.Application.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting driver by id: {DriverId}", id);
-                return ApiResponse<DriverResponse>.FailureResponse("An error occurred while retrieving the driver");
+                return ApiResponse<DriverResponse>.Failure("An error occurred while retrieving the driver");
             }
         }
 
@@ -120,7 +120,7 @@ namespace MotorcycleRental.Application.Services
 
                 if (driver == null)
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse("Driver not found");
+                    return ApiResponse<DriverResponse>.NotFound("Driver not found");
                 }
 
                 return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
@@ -128,7 +128,7 @@ namespace MotorcycleRental.Application.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting driver by identifier: {Identifier}", LogValue.Clean(identifier));
-                return ApiResponse<DriverResponse>.FailureResponse("An error occurred while retrieving the driver");
+                return ApiResponse<DriverResponse>.Failure("An error occurred while retrieving the driver");
             }
         }
 
@@ -140,13 +140,13 @@ namespace MotorcycleRental.Application.Services
 
                 if (driver == null)
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse("Driver not found");
+                    return ApiResponse<DriverResponse>.NotFound("Driver not found");
                 }
 
                 // Validar formato do arquivo
                 if (!_storageService.IsValidImageFormat(request.FileName))
                 {
-                    return ApiResponse<DriverResponse>.FailureResponse("Invalid image format. Only PNG and BMP are allowed");
+                    return ApiResponse<DriverResponse>.ValidationFailure("Invalid image format. Only PNG and BMP are allowed");
                 }
 
                 // The server makes the name; the name sent is read only for its extension, already validated (#158)
@@ -173,18 +173,18 @@ namespace MotorcycleRental.Application.Services
             catch (BusinessRuleException ex)
             {
                 _logger.LogWarning(ex, "Business rule violation");
-                return ApiResponse<DriverResponse>.FailureResponse(ex.Message);
+                return ApiResponse<DriverResponse>.Refusal(ex.Message);
             }
             catch (ConcurrencyConflictException ex)
             {
                 // Another request changed the driver or a rental of the driver between our read and our save.
                 _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<DriverResponse>.FailureResponse("An error occurred while updating the CNH image");
+                return ApiResponse<DriverResponse>.Refusal("An error occurred while updating the CNH image");
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating driver CNH image");
-                return ApiResponse<DriverResponse>.FailureResponse("An error occurred while updating the CNH image");
+                return ApiResponse<DriverResponse>.Failure("An error occurred while updating the CNH image");
             }
         }
     }

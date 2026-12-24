@@ -1,6 +1,9 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.DTOs.Motorcycle;
+using MotorcycleRental.Application.DTOs.Notification;
+using MotorcycleRental.Application.DTOs.Rental;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Domain.Entities;
@@ -22,6 +25,11 @@ public class ErrorKindTests
 
     private MotorcycleService Motorcycles() => new(_unitOfWork, new RecordingPublisher(), new RunOnce(),
         new CreateMotorcycleRequestValidator(TenthOfJune2030), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+
+    private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
+        new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+
+    private NotificationService Notifications() => new(_unitOfWork, new ListNotificationsRequestValidator(), NullLogger<NotificationService>.Instance);
 
     private Driver StoredDriver(CNHType category = CNHType.A)
     {
@@ -57,5 +65,54 @@ public class ErrorKindTests
         Assert.Equal(["An error occurred while updating the CNH image"], photo.Errors);
         Assert.Equal(["An error occurred while updating the plate"], plate.Errors);
         Assert.Equal(["An error occurred while deleting the motorcycle"], delete.Errors);
+        Assert.Equal([ErrorKind.Refusal, ErrorKind.Refusal, ErrorKind.Refusal], new[] { photo.Kind, plate.Kind, delete.Kind });
+    }
+
+    [Fact]
+    public async Task The_driver_service_states_the_kind_of_each_answer_that_is_not_a_success()
+    {
+        var driver = StoredDriver();
+        var valid = new CreateDriverRequest("DRV-002", "Driver Two", "12345678000195", new DateTime(1990, 5, 15), "10987654321", CNHType.A);
+
+        Assert.Equal(ErrorKind.Validation, (await Drivers().CreateAsync(valid with { Identifier = "" })).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Drivers().CreateAsync(valid)).Kind);
+        Assert.Equal(ErrorKind.NotFound, (await Drivers().GetByIdAsync(Guid.NewGuid())).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Drivers().UpdateCNHImageAsync(driver.Id, Photo("cnh.gif"))).Kind);
+        Assert.Equal(ErrorKind.None, (await Drivers().GetByIdAsync(driver.Id)).Kind);
+    }
+
+    [Fact]
+    public async Task The_motorcycle_service_states_the_kind_of_each_answer_that_is_not_a_success()
+    {
+        var motorcycle = StoredMotorcycle();
+
+        Assert.Equal(ErrorKind.Validation, (await Motorcycles().CreateAsync(new CreateMotorcycleRequest("", 2030, "Model A", "XYZ9876"))).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Motorcycles().CreateAsync(new CreateMotorcycleRequest("MOTO-002", 2030, "Model A", "ABC1D23"))).Kind);
+        Assert.Equal(ErrorKind.NotFound, (await Motorcycles().DeleteAsync(Guid.NewGuid())).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Motorcycles().UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("NOT-A-PLATE"))).Kind);
+        Assert.Equal(ErrorKind.None, (await Motorcycles().DeleteAsync(motorcycle.Id)).Kind);
+    }
+
+    [Fact]
+    public async Task The_rental_service_states_the_kind_of_each_answer_that_is_not_a_success()
+    {
+        var driver = StoredDriver(CNHType.B);
+        var motorcycle = StoredMotorcycle();
+        var rental = new Rental(motorcycle.Id, driver.Id, RentalPlan.Days7, new DateTime(2030, 6, 10));
+        _unitOfWork.Rentals.Items.Add(rental);
+        var beforeTheStart = new DateTime(2030, 6, 1);
+
+        Assert.Equal(ErrorKind.Validation, (await Rentals().CreateAsync(new CreateRentalRequest(Guid.Empty, motorcycle.Id, RentalPlan.Days7))).Kind);
+        Assert.Equal(ErrorKind.NotFound, (await Rentals().CreateAsync(new CreateRentalRequest(Guid.NewGuid(), motorcycle.Id, RentalPlan.Days7))).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7))).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().SimulateReturnAsync(rental.Id, new SimulateReturnRequest(beforeTheStart))).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().ProcessReturnAsync(rental.Id, new ProcessReturnRequest(beforeTheStart))).Kind);
+        Assert.Equal(ErrorKind.NotFound, (await Rentals().ProcessReturnAsync(Guid.NewGuid(), new ProcessReturnRequest(beforeTheStart))).Kind);
+    }
+
+    [Fact]
+    public async Task The_notification_service_states_that_a_wrong_page_is_an_invalid_request()
+    {
+        Assert.Equal(ErrorKind.Validation, (await Notifications().ListAsync(new ListNotificationsRequest(Page: 0))).Kind);
     }
 }

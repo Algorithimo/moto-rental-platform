@@ -3,7 +3,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MotorcycleRental.Domain.Events;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 using RabbitMQ.Client;
 
 namespace MotorcycleRental.Infrastructure.Messaging

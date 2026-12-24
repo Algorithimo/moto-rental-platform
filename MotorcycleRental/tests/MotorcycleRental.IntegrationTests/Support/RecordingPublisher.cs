@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using MotorcycleRental.Domain.Events;
-using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Application.ExternalServices;
 
 namespace MotorcycleRental.IntegrationTests.Support;
 

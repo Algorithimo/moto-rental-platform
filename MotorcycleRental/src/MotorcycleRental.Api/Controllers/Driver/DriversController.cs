@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Limits;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.Interfaces;
 
@@ -9,9 +11,12 @@ namespace MotorcycleRental.Api.Controllers.Driver
     {
         private readonly IDriverService _driverService;
 
-        public DriversController(IDriverService driverService)
+        private readonly LimitSettings _limits;
+
+        public DriversController(IDriverService driverService, LimitSettings limits)
         {
             _driverService = driverService;
+            _limits = limits;
         }
 
         /// <summary>
@@ -59,14 +64,22 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <param name="id">Driver ID</param>
         /// <param name="file">CNH image file (PNG or BMP)</param>
         [HttpPost("{id}/cnh-image")]
+        [PhotoUpload]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
         public async Task<IActionResult> UploadCNHImage(Guid id, IFormFile file)
         {
             if (file == null || file.Length == 0)
             {
                 return BadRequest(new { success = false, errors = new[] { "File is required" } });
+            }
+
+            if (file.Length > _limits.MaxPhotoBytes)
+            {
+                return StatusCode(StatusCodes.Status413PayloadTooLarge,
+                    ApiResponse<object>.FailureResponse($"The photo is larger than {_limits.MaxPhotoBytes} bytes"));
             }
 
             using var stream = file.OpenReadStream();

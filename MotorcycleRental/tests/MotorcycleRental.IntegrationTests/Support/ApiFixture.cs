@@ -43,6 +43,7 @@ public class ApiFixture : IAsyncLifetime
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
             builder.UseSetting("Messaging:Provider", "None");
+            builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             configure(builder);
         });
 
@@ -54,6 +55,8 @@ public class ApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
+            // every test of the suite is the same client: the tests of the limiter have hosts of their own
+            builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<TimeProvider>();

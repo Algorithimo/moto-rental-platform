@@ -13,9 +13,15 @@ namespace MotorcycleRental.Infrastructure.Storage
         private readonly string _basePath;
 
         public TempStorageService(ILogger<TempStorageService> logger)
+            : this(logger, Path.Combine(Directory.GetCurrentDirectory(), "temp-storage"))
+        {
+        }
+
+        /// <summary>Stores under the folder given; the tests use a temporary one.</summary>
+        public TempStorageService(ILogger<TempStorageService> logger, string basePath)
         {
             _logger = logger;
-            _basePath = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage");
+            _basePath = basePath;
 
             if (!Directory.Exists(_basePath))
             {

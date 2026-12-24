@@ -3,7 +3,7 @@
 - Status: accepted (under the owner's standing instruction of 2026-12-22; to be confirmed at the next gate)
 - Date: 2026-12-22
 - Decided by: the repository owner
-- Issue: #58
+- Issue: #58; principle 7 added by #165 (2026-12-24)
 
 ## Context and problem
 
@@ -33,16 +33,18 @@ Chosen: **option 2**.
 | 4 | **API** (controllers, startup) depends on the others; its controllers talk to the application and never to the infrastructure. Only the startup wires the infrastructure in | `ArchitectureTests.Controllers_talk_to_the_application_and_never_to_the_infrastructure` |
 | 5 | No dependency cycle between projects | The build |
 | 6 | No dependency cycle between the namespaces of one project, which the build does not see | `ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle`, once per project |
+| 7 | **Worker** (the process that hosts the consumer of events) depends on the application and the infrastructure, never on the API, and holds no rule: it only hosts | `ArchitectureTests.The_worker_does_not_depend_on_the_API` and `ArchitectureTests.The_worker_holds_no_rule_and_only_hosts` (no reference to the domain; no type besides `Program` and `WorkerHost`) |
 
 The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests/Architecture` and run with `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests`.
 
 ### Consequences
 
 - Good: a change that breaks a principle fails the unit tests, with the two types involved named in the message.
-- Good: each principle was seen failing against a deliberate violation ([evidence](../issues/058-architecture-tests/evidence/02-deliberate-violations.txt)).
+- Good: each principle was seen failing against a deliberate violation ([evidence](../issues/058-architecture-tests/evidence/02-deliberate-violations.txt); principle 7: [evidence](../issues/165-worker-architecture/evidence/)).
 - Good: the first run found a real cycle (`Infrastructure.Data` and `Infrastructure.Repositories`), fixed by moving one class.
-- Bad: the unit test project now references the infrastructure and the API, so that the tests can load them. A unit test of a rule could start using them by mistake; no test prevents that.
+- Bad: the unit test project now references the infrastructure, the API and the worker, so that the tests can load them. A unit test of a rule could start using them by mistake; no test prevents that.
 - Bad: principle 2 is a list of forbidden names. A technology that is not on the list passes until someone adds it.
+- Bad: principle 7 does not see a rule written inside `Program` or `WorkerHost` without a type of the domain, and a new class of hosting has to be added to the list of the test.
 - Bad: ArchUnitNET is at version 0.x; its interface may change between versions.
 - What it costs: no money. About one second more in the unit tests.
 

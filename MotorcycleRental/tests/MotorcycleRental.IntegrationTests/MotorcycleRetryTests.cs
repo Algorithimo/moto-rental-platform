@@ -50,7 +50,7 @@ public class MotorcycleRetryTests(ApiFixture api) : IAsyncLifetime
         watch.Stop();
         var answer = await Answer.FromAsync(response);
 
-        answer.AssertRefused("Plate format is invalid");
+        answer.AssertInvalid("plate", "Plate must be in format ABC1234 or ABC1D23");
         Assert.True(watch.Elapsed < AtOnce, $"The refusal took {watch.ElapsedMilliseconds} ms");
         var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync());
         Assert.Equal("ABC1D23", stored.Plate.Value);

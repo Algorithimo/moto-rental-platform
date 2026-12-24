@@ -7,6 +7,9 @@ namespace MotorcycleRental.Domain.Entities
 {
     public class Rental : BaseEntity
     {
+        /// <summary>The largest amount a rental can hold: ten digits, two of them cents.</summary>
+        public const decimal LargestAmount = 99_999_999.99m;
+
         public Guid MotorcycleId { get; private set; }
         public Guid DriverId { get; private set; }
         public RentalPlan Plan { get; private set; }

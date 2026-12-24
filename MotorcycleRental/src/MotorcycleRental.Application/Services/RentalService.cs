@@ -16,6 +16,9 @@ namespace MotorcycleRental.Application.Services
 {
     public class RentalService : IRentalService
     {
+        private static readonly FieldError TooFarInTheFuture =
+            new(nameof(ProcessReturnRequest.ReturnDate), "Return date is too far in the future");
+
         private readonly IUnitOfWork _unitOfWork;
         private readonly IValidator<CreateRentalRequest> _createValidator;
         private readonly IValidator<SimulateReturnRequest> _simulateReturnValidator;
@@ -157,6 +160,10 @@ namespace MotorcycleRental.Application.Services
 
                 // Simular devolução
                 var result = rental.SimulateReturn(request.ReturnDate!.Value);
+                if (result.FinalAmount > Rental.LargestAmount)
+                {
+                    return ApiResponse<RentalReturnSimulationResponse>.ValidationFailure(TooFarInTheFuture);
+                }
 
                 // Criar mensagem explicativa
                 string message;
@@ -205,8 +212,14 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<RentalResponse>.NotFound("Rental not found");
                 }
 
+                // An amount that no column holds is a mistake in the date, not a failure of the save
+                if (rental.SimulateReturn(request.ReturnDate!.Value).FinalAmount > Rental.LargestAmount)
+                {
+                    return ApiResponse<RentalResponse>.ValidationFailure(TooFarInTheFuture);
+                }
+
                 // Processar devolução
-                rental.ProcessReturn(request.ReturnDate!.Value);
+                rental.ProcessReturn(request.ReturnDate.Value);
 
                 await _unitOfWork.Rentals.UpdateAsync(rental);
                 await _unitOfWork.CommitAsync();

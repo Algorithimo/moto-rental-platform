@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
@@ -22,7 +23,7 @@ public class MotorcycleServiceRetryTests
 
     private MotorcycleService Service(IMessagePublisher publisher) =>
         new(_unitOfWork, publisher, new RetryService(NullLogger<RetryService>.Instance, new InstantDelays()),
-            new CreateMotorcycleRequestValidator(TenthOfJune2030), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     [Fact]
     public async Task A_repeated_plate_is_refused_after_one_check()
@@ -38,7 +39,7 @@ public class MotorcycleServiceRetryTests
     }
 
     [Fact]
-    public async Task An_invalid_new_plate_is_refused_at_once_with_the_reason_of_the_domain()
+    public async Task An_invalid_new_plate_is_refused_at_once_with_the_format()
     {
         var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", new DateTime(2030, 6, 10));
         _unitOfWork.Motorcycles.Items.Add(motorcycle);
@@ -46,7 +47,7 @@ public class MotorcycleServiceRetryTests
         var response = await Service(new RecordingPublisher()).UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("NOT-A-PLATE"));
 
         Assert.False(response.Success);
-        Assert.Equal(["Plate format is invalid"], response.Errors);
+        Assert.Equal([new FieldError("Plate", "Plate must be in format ABC1234 or ABC1D23")], response.FieldErrors);
         Assert.Equal(0, _unitOfWork.Commits);
     }
 

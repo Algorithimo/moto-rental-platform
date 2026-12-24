@@ -24,7 +24,7 @@ namespace MotorcycleRental.Domain.ValueObjects
             Value = value;
         }
 
-        private static bool IsValid(string cnpj)
+        public static bool IsValid(string cnpj)
         {
             // Validação simplificada - em produção, usar algoritmo completo
             // Verifica se todos os dígitos são iguais

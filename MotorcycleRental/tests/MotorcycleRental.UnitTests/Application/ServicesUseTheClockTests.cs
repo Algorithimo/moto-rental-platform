@@ -37,7 +37,7 @@ public class ServicesUseTheClockTests
     {
         var unitOfWork = new FakeUnitOfWork();
         var publisher = new RecordingPublisher();
-        var service = new MotorcycleService(unitOfWork, publisher, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030),
+        var service = new MotorcycleService(unitOfWork, publisher, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(),
             NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
         var response = await service.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2031, "Model A", "ABC1D23"));

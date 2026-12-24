@@ -19,6 +19,7 @@ namespace MotorcycleRental.Application.Services
         private readonly IMessagePublisher _messagePublisher;
         private readonly IRetryService _retryService;
         private readonly IValidator<CreateMotorcycleRequest> _createValidator;
+        private readonly IValidator<UpdateMotorcyclePlateRequest> _plateValidator;
         private readonly ILogger<MotorcycleService> _logger;
         private readonly TimeProvider _clock;
 
@@ -27,6 +28,7 @@ namespace MotorcycleRental.Application.Services
             IMessagePublisher messagePublisher,
             IRetryService retryService,
             IValidator<CreateMotorcycleRequest> createValidator,
+            IValidator<UpdateMotorcyclePlateRequest> plateValidator,
             ILogger<MotorcycleService> logger,
             TimeProvider clock)
         {
@@ -35,6 +37,7 @@ namespace MotorcycleRental.Application.Services
             _messagePublisher = messagePublisher;
             _retryService = retryService;
             _createValidator = createValidator;
+            _plateValidator = plateValidator;
             _logger = logger;
         }
 
@@ -114,6 +117,11 @@ namespace MotorcycleRental.Application.Services
 
         public async Task<ApiResponse<MotorcycleListResponse>> GetAllAsync(string? plateFilter = null)
         {
+            if (!StoredText.CanHold(plateFilter))
+            {
+                return ApiResponse<MotorcycleListResponse>.ValidationFailure(new FieldError("plate", StoredText.Refusal("Plate")));
+            }
+
             var motorcycles = await _unitOfWork.Motorcycles.GetByPlateFilterAsync(plateFilter);
             var motorcyclesList = motorcycles.ToList();
 
@@ -141,6 +149,12 @@ namespace MotorcycleRental.Application.Services
         {
             try
             {
+                var validationResult = await _plateValidator.ValidateAsync(request);
+                if (!validationResult.IsValid)
+                {
+                    return ApiResponse<MotorcycleResponse>.ValidationFailure(validationResult.FieldErrors());
+                }
+
                 var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(id);
 
                 if (motorcycle == null)
@@ -154,7 +168,7 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<MotorcycleResponse>.Refusal("Plate already exists");
                 }
 
-                // A plate the domain refuses is answered at once, before anything is tried
+                // A change the domain refuses is answered at once, before anything is tried
                 motorcycle.UpdatePlate(request.Plate);
 
                 await _retryService.ExecuteAsync(async () =>

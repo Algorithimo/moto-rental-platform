@@ -12,14 +12,14 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T2 | #159 CORS with no origin by default | done | +3 unit, +3 integration | none |
 | T3 | #160 retry only what can pass, one id for an event | done | +24 unit, +3 integration | PA-3, PA-4, PA-5 |
 | T4 | #161 limits of rate and size | done | +12 unit, +12 integration | PA-1, PA-2, PA-6 |
-| T5 | #162 identity of its own for the migration job | planned; stops before Azure | | |
-| T6 | #163 results carry the kind of error | planned | | |
+| T5 | #162 identity of its own for the migration job | approved by the owner on 2026-12-24 (no cost); being designed: the tables are owned by the old administrator | | |
+| T6 | #163 results carry the kind of error | in review | | |
 | T7 | #132 one shape of error | planned (after T6) | | |
 | T8 | #164 rules back in the domain | planned (after T3) | | |
 | T9 | #24 licence photo in Blob Storage | planned; stops before Azure | | |
 | T10 | #23 Service Bus | planned; stops before Azure | | |
 | T11 | #56 transactional outbox | planned | | |
-| T12 | #165 the worker under the architecture tests | planned | | |
+| T12 | #165 the worker under the architecture tests | done (brought forward: it touches only tests, built next to T6) | +3 unit | PA-7, PA-8 |
 | T13 | #166 alerts of the API and of the deploy | planned; stops before Azure | | |
 | T14 | #57 licence photo required to rent | planned | | |
 | T15 | #73 idempotency key | planned | | |
@@ -94,3 +94,23 @@ Chosen: leave it, because the criterion (413 and nothing stored) is proven and t
 Other options: a test on the real server that counts the bytes read (cost: a slower test of a new kind).
 Where: `Api/Limits/RequestSizeMiddleware.cs`.
 If changed: one test; nothing depends on it.
+
+## T12 - #165
+
+Entered: pull request of #165. Review: APPROVED, no return.
+Learned: a second host referenced by a test project overwrites the settings file of the first; a deliberate violation must survive the compiler (both in the known hurdles).
+Changed in the plan: three changes in the project file of the unit tests (see `issues/165-worker-architecture/result.md`).
+
+### PA-7 - How strict the test "the worker holds no rule" is
+State: OPEN
+Chosen: strict (no reference to the domain, only `Program` and `WorkerHost` declared), because a false alarm is cheap to answer and a missed rule is not.
+Other options: allow types of the domain used only to register dependencies (cost: a longer rule that proves less).
+Where: `tests/MotorcycleRental.UnitTests/Architecture/ArchitectureTests.cs`.
+If changed: one test.
+
+### PA-8 - The settings file of the worker is not guarded by the test of versioned settings
+State: OPEN
+Chosen: leave, it holds only logging and the issue forbids changing the worker.
+Other options: extend `VersionedSettingsTests` to the worker (cost: a small issue).
+Where: `MotorcycleRental/src/MotorcycleRental.Worker/appsettings.json`.
+If changed: one test.

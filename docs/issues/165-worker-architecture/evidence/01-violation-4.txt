@@ -1,0 +1,26 @@
+Violation: a type of the domain (Entities.Rental) used inside WorkerHost, with no new class
+Command: dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter ArchitectureTests
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MotorcycleRental.Domain -> MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Test run for MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:03.80]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_worker_holds_no_rule_and_only_hosts [FAIL]
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_worker_holds_no_rule_and_only_hosts [1 s]
+  Error Message:
+   Assert.DoesNotContain() Failure: Item found in collection
+                                                                                               ↓ (pos 7)
+Collection: [···, "Microsoft.Extensions.Hosting.Abstractions", "MotorcycleRental.Application", "MotorcycleRental.Domain", "MotorcycleRental.Infrastructure", "System.Runtime"]
+Found:      "MotorcycleRental.Domain"
+  Stack Trace:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_worker_holds_no_rule_and_only_hosts() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 71
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)

@@ -1,0 +1,34 @@
+Violation: a class with a rule of the business, written in the worker (LateFeeRule, with primitive types only)
+Command: dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter ArchitectureTests
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  MotorcycleRental.Domain -> MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Test run for MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:04.63]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_worker_holds_no_rule_and_only_hosts [FAIL]
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_worker_holds_no_rule_and_only_hosts [2 s]
+  Error Message:
+   Assert.Equal() Failure: Collections differ at index 0
+                                   ↓ (pos 24)
+Expected: "MotorcycleRental.Worker.WorkerHost"
+Actual:   "MotorcycleRental.Worker.LateFeeRule"
+                                   ↑ (pos 24)
+  Stack Trace:
+     at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_worker_holds_no_rule_and_only_hosts() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 79
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+Also seen, for the filter of the test itself: with `&& !name.StartsWith("Coverlet.")` removed and the coverage
+command of the pipeline (--collect "XPlat Code Coverage", Release), the same test fails on the tracker that the
+coverage tool adds to the worker:
+  Expected: "MotorcycleRental.Worker.WorkerHost"
+  Actual:   "Coverlet.Core.Instrumentation.Tracker.MotorcycleRe"...
+  Failed: 1, Passed: 234

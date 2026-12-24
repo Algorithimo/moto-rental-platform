@@ -24,16 +24,15 @@ flowchart TD
   UT["UnitTests<br/>(inclui os testes de arquitetura)"]
   IT["IntegrationTests"]
   UT -.-> Api
+  UT -.-> Worker
   UT -.-> Infra
   UT -.-> App
   UT -.-> Dom
   IT -.-> Api
   IT -.-> Worker
-  classDef fora fill:#fff3cd,stroke:#b8860b
-  class Worker fora
 ```
 
-Em amarelo: o Worker não é carregado pelos testes de arquitetura e o projeto UnitTests não o referencia (#165).
+Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165).
 
 ## 2. Implantação: o que existe hoje no GitHub e no Azure
 

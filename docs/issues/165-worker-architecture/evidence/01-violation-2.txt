@@ -1,0 +1,35 @@
+Violation: two namespaces of the worker (Worker.Alpha and Worker.Beta) depend on each other
+Command: dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter ArchitectureTests
+
+  Determining projects to restore...
+  Restored MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj (in 482 ms).
+  Restored MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj (in 506 ms).
+  4 of 6 projects are up-to-date for restore.
+  MotorcycleRental.Domain -> MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Test run for MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:02.98]     MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(project: "MotorcycleRental.Worker") [FAIL]
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(project: "MotorcycleRental.Worker") [7 ms]
+  Error Message:
+   ArchUnitNET.xUnitV3.FailedArchRuleException : "Slices matching "MotorcycleRental.Worker.(*)" should be free of cycles" failed:
+	Cycle found:
+Alpha -> Beta
+	MotorcycleRental.Worker.Alpha.First -> MotorcycleRental.Worker.Beta.Second
+Beta -> Alpha
+	MotorcycleRental.Worker.Beta.Second -> MotorcycleRental.Worker.Alpha.First
+
+
+
+  Stack Trace:
+     at ArchUnitNET.xUnitV3.ArchRuleAssert.CheckRule(Architecture architecture, IArchRule archRule)
+   at ArchUnitNET.xUnitV3.ArchRuleExtensions.Check(IArchRule archRule, Architecture architecture)
+   at MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(String project) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Architecture\ArchitectureTests.cs:line 75
+   at InvokeStub_ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithOneArg(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Failed!  - Failed:     1, Passed:     8, Skipped:     0, Total:     9, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)

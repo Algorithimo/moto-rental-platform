@@ -1,0 +1,11 @@
+Command: dotnet build MotorcycleRental/MotorcycleRental.sln
+    14 Aviso(s)
+    0 Erro(s)
+
+Command: dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests
+Aprovado!  – Com falha:     0, Aprovado:   235, Ignorado:     0, Total:   235, Duração: 4 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+Command (as in .github/workflows/ci.yml, after a Release build): dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --no-build --configuration Release --collect "XPlat Code Coverage"
+Aprovado!  – Com falha:     0, Aprovado:   235, Ignorado:     0, Total:   235, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+The integration suite was not run: nothing it runs changed.

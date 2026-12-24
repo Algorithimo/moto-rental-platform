@@ -25,7 +25,7 @@ namespace MotorcycleRental.Api.Limits
             {
                 context.Response.StatusCode = StatusCodes.Status413PayloadTooLarge;
                 await context.Response.WriteAsJsonAsync(
-                    ApiResponse<object>.FailureResponse("The request body is too large"), context.RequestAborted);
+                    ApiResponse<object>.Refusal("The request body is too large"), context.RequestAborted);
                 return;
             }
 

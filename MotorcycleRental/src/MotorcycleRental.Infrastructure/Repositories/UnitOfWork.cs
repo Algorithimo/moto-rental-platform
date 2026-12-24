@@ -48,6 +48,13 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 // Two requests passed the same check at the same moment; the unique index let one through.
                 throw new BusinessRuleException(refusal.Code, refusal.Message);
             }
+            catch (DbUpdateException ex) when (
+                ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } violation
+                && ForeignKeyViolations.For(violation.ConstraintName, deleting: ex.Entries.Any(e => e.State == EntityState.Deleted)) is { } conflict)
+            {
+                // A motorcycle was deleted and rented at the same moment; the foreign key let one through.
+                throw conflict;
+            }
         }
 
         public void DiscardChanges()

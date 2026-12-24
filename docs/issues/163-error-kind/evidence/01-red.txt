@@ -1,0 +1,70 @@
+# Red, on the code of main (9cc4739), before any production change:
+# dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~ErrorStatusTests
+
+[xUnit.net 00:00:15.81]     MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail [2 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: InternalServerError
+Actual:   BadRequest
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ErrorStatusTests.AssertAnswersTheGeneric500Async(HttpResponseMessage response) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 45
+   at MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 45
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:18.57]     MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(environment: "Production") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(environment: "Production") [2 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: InternalServerError
+Actual:   BadRequest
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ErrorStatusTests.AssertAnswersTheGeneric500Async(HttpResponseMessage response) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(String environment) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(String environment) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 36
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:20.72]     MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(environment: "Testing") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(environment: "Testing") [2 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: InternalServerError
+Actual:   BadRequest
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ErrorStatusTests.AssertAnswersTheGeneric500Async(HttpResponseMessage response) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(String environment) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail(String environment) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ErrorStatusTests.cs:line 36
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     4, Aprovado:     5, Ignorado:     0, Total:     9 (one of the 4 failures and of the 9 is a temporary probe, not part of the branch), Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+
+# Red of the second cycle: the results have a kind, BaseController still searches the text
+# dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests
+
+[xUnit.net 00:00:03.06]     MotorcycleRental.UnitTests.Api.BaseControllerTests.The_status_of_an_answer_does_not_depend_on_the_words_of_its_message [FAIL]
+  Com falha MotorcycleRental.UnitTests.Api.BaseControllerTests.The_status_of_an_answer_does_not_depend_on_the_words_of_its_message [303 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 400
+Actual:   404
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Api.BaseControllerTests.The_status_of_an_answer_does_not_depend_on_the_words_of_its_message() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Api\BaseControllerTests.cs:line 22
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Com falha! – Com falha:     1, Aprovado:   234, Ignorado:     0, Total:   235, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+
+# Red of the third cycle: the catch-all blocks still turn an exception into a result
+# dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests
+
+[xUnit.net 00:00:04.54]     MotorcycleRental.UnitTests.Application.ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is [16 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(MotorcycleRental.UnitTests.Application.ErrorKindTests+DatabaseUnreachableException)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\ErrorKindTests.cs:line 156
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:   239, Ignorado:     0, Total:   240, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)

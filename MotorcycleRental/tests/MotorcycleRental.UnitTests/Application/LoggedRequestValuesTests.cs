@@ -1,10 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Api.Middleware;
-using MotorcycleRental.Application.Services;
-using MotorcycleRental.Application.Validators;
-using MotorcycleRental.Domain.Interfaces;
-using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Application;
 
@@ -44,21 +40,6 @@ public class LoggedRequestValuesTests
         Assert.All(log.Lines, line => Assert.DoesNotContain('\n', line));
     }
 
-    [Fact]
-    public async Task A_driver_identifier_with_a_line_break_is_logged_as_one_line()
-    {
-        var log = new RecordingLogger<DriverService>();
-        var service = new DriverService(new UnreachableDatabase(), new NoStorage(), new CreateDriverRequestValidator(new FixedClock(new DateTime(2030, 6, 10))), log, new FixedClock(new DateTime(2030, 6, 10)));
-
-        var response = await service.GetByIdentifierAsync(Forged);
-
-        Assert.False(response.Success);
-        var line = Assert.Single(log.Lines);
-        Assert.DoesNotContain('\n', line);
-        Assert.DoesNotContain('\r', line);
-        Assert.Contains("abc", line);
-    }
-
     private sealed class RecordingLogger<T> : ILogger<T>
     {
         public List<string> Lines { get; } = [];
@@ -66,17 +47,5 @@ public class LoggedRequestValuesTests
         public bool IsEnabled(LogLevel logLevel) => true;
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
             Lines.Add(formatter(state, exception));
-    }
-
-    private sealed class UnreachableDatabase : IUnitOfWork
-    {
-        public IMotorcycleRepository Motorcycles => throw new InvalidOperationException("database unreachable");
-        public IDriverRepository Drivers => throw new InvalidOperationException("database unreachable");
-        public IRentalRepository Rentals => throw new InvalidOperationException("database unreachable");
-        public IMotorcycleEventRepository MotorcycleEvents => throw new InvalidOperationException("database unreachable");
-        public Task<int> CommitAsync() => throw new InvalidOperationException("database unreachable");
-        public void DiscardChanges() { }
-        public Task RollbackAsync() => Task.CompletedTask;
-        public void Dispose() { }
     }
 }

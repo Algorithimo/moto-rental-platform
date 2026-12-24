@@ -64,6 +64,21 @@ public class ArchitectureTests
             .Check(Code);
     }
 
+    [Fact]
+    public void The_worker_holds_no_rule_and_only_hosts()
+    {
+        // A rule of the business is written with the types of the domain; the compiler records that use as a reference.
+        Assert.DoesNotContain("MotorcycleRental.Domain", References(Worker));
+
+        // The only types are the entry point and the host. Left out: what the compiler generates ("<" in the name)
+        // and the tracker that the coverage tool adds when it instruments the assembly.
+        var declared = Worker.GetTypes()
+            .Select(t => t.FullName!)
+            .Where(name => !name.Contains('<') && !name.StartsWith("Coverlet."))
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(["MotorcycleRental.Worker.WorkerHost", "Program"], declared);
+    }
+
     [Theory]
     [InlineData("MotorcycleRental.Domain")]
     [InlineData("MotorcycleRental.Application")]

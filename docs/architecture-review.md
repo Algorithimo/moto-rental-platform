@@ -86,6 +86,7 @@ flowchart TD
   GHA(["GitHub Actions<br/>só na branch main"])
   Anon(["Qualquer pessoa na internet"])
   IdDeploy{{"id-moto-rental-deploy<br/>identidade do pipeline"}}
+  IdMig{{"id-moto-rental-migrate<br/>identidade das migrations"}}
   IdApp{{"id-moto-rental-app<br/>identidade das aplicações"}}
   RG["Grupo de recursos<br/>rg-moto-rental"]
   ACR["Container Registry"]
@@ -95,17 +96,17 @@ flowchart TD
   Dono -->|"roda os scripts de infra/:<br/>cria tudo e concede os papéis"| RG
   GHA -->|"OIDC federado, sem segredo"| IdDeploy
   IdDeploy -->|"Contributor<br/>(cria, muda e apaga qualquer recurso do grupo)"| RG
-  IdDeploy -->|"administrador do Entra<br/>(tudo no banco)"| PG
-  Job -.->|"usa para entrar no banco"| IdDeploy
+  IdMig -->|"administrador do Entra<br/>(tudo no banco);<br/>nenhum papel no grupo"| PG
+  Job -.->|"usa para entrar no banco"| IdMig
   Job -.->|"usa para baixar a imagem"| IdApp
   API -.->|"usa para baixar a imagem<br/>e entrar no banco"| IdApp
   IdApp -->|"AcrPull (só baixar imagem)"| ACR
   IdApp -->|"lê e grava linhas;<br/>não cria nem altera tabela;<br/>não escreve no histórico de migrations"| PG
   Anon -->|"sem identidade: todos os endpoints,<br/>inclusive os de /api/admin"| API
   classDef risco fill:#f8d7da,stroke:#b02a37
-  class IdDeploy,Anon risco
+  class Anon risco
 ```
 
-Em vermelho, os dois pontos que a revisão marca: o job roda dentro do Azure com a identidade que é ao mesmo tempo Contributor do grupo e administradora do banco (#162); e a API pública não tem login (#26 a #30).
+Em vermelho, o ponto que a revisão marca e continua aberto: a API pública não tem login (#26 a #30). O outro foi resolvido na #162: o job rodava com a identidade do pipeline, ao mesmo tempo Contributor do grupo e administradora do banco; agora entra no banco com `id-moto-rental-migrate`, que não tem papel no grupo. As tabelas pertencem a `migrations_owner`, um papel sem login. O que resta: como Contributor, o pipeline ainda pode mudar o job ou os administradores do servidor.
 
 Como a implantação, a fila e as identidades devem ficar está em [architecture-target.md](architecture-target.md).

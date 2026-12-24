@@ -12,7 +12,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T2 | #159 CORS with no origin by default | done | +3 unit, +3 integration | none |
 | T3 | #160 retry only what can pass, one id for an event | done | +24 unit, +3 integration | PA-3, PA-4, PA-5 |
 | T4 | #161 limits of rate and size | done | +12 unit, +12 integration | PA-1, PA-2, PA-6 |
-| T5 | #162 identity of its own for the migration job | approved by the owner on 2026-12-24 (no cost); being designed: the tables are owned by the old administrator | | |
+| T5 | #162 identity of its own for the migration job | done | none (a local script proves the hand-over) | PA-11, PA-12 |
 | T6 | #163 results carry the kind of error | done | +7 unit, +18 integration | PA-9, PA-10 |
 | T7 | #132 one shape of error | planned (after T6) | | |
 | T8 | #164 rules back in the domain | planned (after T3) | | |
@@ -134,3 +134,23 @@ Chosen: leave, it existed before and is out of scope.
 Other options: swap the two middlewares in `Program.cs` (cost: a few lines and a test; moves the line references of the docs).
 Where: `Program.cs`, the order of `ErrorHandlingMiddleware` and `RequestLoggingMiddleware`.
 If changed: one small issue or a task inside #132.
+
+## T5 - #162
+
+Entered: pull request of #162. Review: APPROVED before anything ran in Azure, no return. The owner approved the creation of the identity and the change of administrator on 2026-12-24 (no cost). The four steps of the runbook ran in Azure, each read before the next.
+Learned: a research task before the design of a change in a managed service; the tables belong to whoever created them, and the service refuses to remove an administrator that owns something.
+Changed in the plan: the hand-over of the ownership to a group role, which the issue had not foreseen.
+
+### PA-11 - The pipeline, as Contributor, can still reach the database through the Resource Manager
+State: OPEN
+Chosen: accept for now and note it in RK-29, because the finding of the review (what runs inside the job holds the group) is closed, and a narrower role for the pipeline is a change of its own.
+Other options: a custom role for the pipeline in place of Contributor (cost: an issue; every new kind of resource needs the role reviewed).
+Where: `infra/github-identity.sh`, `docs/risk-analysis.md` RK-29.
+If changed: a new issue; T9, T10 and T13 create resources and would need the role to allow them.
+
+### PA-12 - The migrator is built and run only by a deploy
+State: OPEN
+Chosen: leave; the local script `issues/162-migration-identity/local-transition-test.sh` is run by hand.
+Other options: build the target `migrator` and run that script in the pipeline (cost: about a minute more in each run).
+Where: `.github/workflows/ci.yml`.
+If changed: one step in the workflow.

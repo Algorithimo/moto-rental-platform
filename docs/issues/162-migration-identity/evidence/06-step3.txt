@@ -1,0 +1,11 @@
+# Runbook step 3, 2026-12-24: the job with the new identity only
+ok: job caj-moto-rental-migrate runs crmotorentalsxzzuaxjtcrs6.azurecr.io/moto-rental-migrator:97e366ad2778c712433d69af55ed23e0bba0eae6
+ok: the job carries id-moto-rental-app id-moto-rental-migrate
+ok: execution caj-moto-rental-migrate-fyn0t3w started
+  job: ok: role id-moto-rental-app exists, with no administration
+  job: psql:migrations.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+  job: ok: role migrations_owner exists, cannot sign in, and id-moto-rental-migrate works as it
+  job: ok: migrations applied: 5 before, 5 after
+  job: ok: id-moto-rental-app reads and writes rows in motorcycle_rental
+ok: the migration job succeeded
+exit 0

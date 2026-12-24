@@ -1,0 +1,29 @@
+
+== Images: the migrator of this branch, and the one of main before the issue ==
+ok: built
+
+== The published state of today, made by the migrator of main as old-admin ==
+  job: ok: role the-app exists, with no administration
+  job: ok: migrations applied: 0 before, 5 after
+  job: ok: the-app reads and writes rows in motorcycle_rental
+ok: tables owned by old-admin: 5
+  Drivers|0|d41d8cd98f00b204e9800998ecf8427e
+  MotorcycleEvents|0|d41d8cd98f00b204e9800998ecf8427e
+  Motorcycles|5|eb46b76c4bf9e51939251ddb93a1744f
+  Rentals|0|d41d8cd98f00b204e9800998ecf8427e
+  __EFMigrationsHistory|5|ab6cba0fd1e2aabe5af8e6bd6eae224f
+
+== Seen failing first: what the transition is for ==
+refused as expected: new-admin changes a table of old-admin
+    ERROR:  must be owner of table Motorcycles
+refused as expected: old-admin is removed as it is today
+    ERROR:  role "old-admin" cannot be dropped because some objects depend on it
+    DETAIL:  owner of table "__EFMigrationsHistory"
+    owner of table "Drivers"
+    owner of table "MotorcycleEvents"
+    owner of table "Motorcycles"
+    owner of table "Rentals"
+    owner of default privileges on new relations belonging to role old-admin in schema public
+    owner of default privileges on new sequences belonging to role old-admin in schema public
+FAIL: the migrator does not say what to do:   job: ok: role the-app exists, with no administration
+  job: ERROR:  permission denied for table __EFMigrationsHistory

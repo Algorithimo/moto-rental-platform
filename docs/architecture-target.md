@@ -122,7 +122,7 @@ flowchart TB
   class IdP decidir
 ```
 
-Hoje o job das migrations usa a identidade do pipeline, que é Contributor do grupo de recursos e administradora do banco (risco RK-29, issue #162), e a API não exige identidade de quem chama (risco RK-01, issues #26 a #30).
+Desde a #162 o job das migrations usa uma identidade própria, `id-moto-rental-migrate`, administradora do banco e sem papel no grupo de recursos (risco RK-29); a API não exige identidade de quem chama (risco RK-01, issues #26 a #30).
 
 ## 4. Camadas do código
 

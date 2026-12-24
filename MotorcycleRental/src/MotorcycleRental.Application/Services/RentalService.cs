@@ -63,19 +63,9 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<RentalResponse>.NotFound("Driver not found");
                 }
 
-                // Verificar se entregador pode alugar
-                if (!driver.CanRent())
-                {
-                    return ApiResponse<RentalResponse>.Refusal(
-                        "Driver cannot rent. Only drivers with CNH type A or AB are allowed"
-                    );
-                }
-
-                // Verificar se entregador já tem locação ativa
-                if (driver.HasActiveRental())
-                {
-                    return ApiResponse<RentalResponse>.Refusal("Driver already has an active rental");
-                }
+                // Asked again by the factory of the rental; here so that what is wrong with the driver is told
+                // before the motorcycle is looked for
+                driver.EnsureCanRent();
 
                 // Buscar moto
                 var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId!.Value);
@@ -84,16 +74,10 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
                 }
 
-                // Verificar se moto está disponível
-                if (!motorcycle.IsAvailable())
-                {
-                    return ApiResponse<RentalResponse>.Refusal("Motorcycle is not available");
-                }
-
                 // Criar locação
-                var rental = new Rental(
-                    motorcycle.Id,
-                    driver.Id,
+                var rental = Rental.Create(
+                    driver,
+                    motorcycle,
                     request.Plan!.Value,
                     createdOn: _clock.Today()
                 );

@@ -1,0 +1,46 @@
+# Breaks made on purpose, 2026-12-24, each undone after its run. Command: dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter EveryEndpoint
+
+## The translator writes another media type (ErrorAnswer.MediaType = application/json)
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.A_body_that_is_not_the_one_of_the_endpoint_is_answered_in_the_shape_with_every_field_that_is_wrong
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_address_in_a_wrong_format_is_answered_400_and_never_500
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_upload_with_no_file_or_with_a_file_that_is_not_a_photo_is_answered_in_the_shape
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.With_the_database_unreachable_no_endpoint_tells_anything_internal
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_address_that_does_not_exist_is_answered_404_in_the_shape
+POST /api/rentals  -> 400 application/json {"title":"Bad Request","status":400,"detail":"The request has no body: send a JSON object with the fields","traceId":"..."}
+GET /api/rentals/not-an-id  -> 400 application/json {"title":"Bad Request","status":400,"errors":{"id":["Must be an id in the format 3fa85f64-5717-4562-b3fc-2c963f66afa6"]},"traceId":"..."}
+POST /api/drivers/65c2aa17-b404-45d9-b147-0cc592b93407/cnh-image --a56a96c0-f315-42de-873c-962b61c575fa
+GET /api/rentals/11111111-1111-1111-1111-111111111111  -> 500 application/json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"..."}
+PATCH /api/rentals/plans  -> 405 application/json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"..."}
+GET /  -> 404 application/json {"title":"Not Found","status":404,"detail":"There is nothing at this address","traceId":"..."}
+Com falha! – Com falha:     6, Aprovado:     8, Ignorado:     0, Total:    14, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## The translator gives another name to the errors by field
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.A_body_that_is_not_the_one_of_the_endpoint_is_answered_in_the_shape_with_every_field_that_is_wrong
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_address_in_a_wrong_format_is_answered_400_and_never_500
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_upload_with_no_file_or_with_a_file_that_is_not_a_photo_is_answered_in_the_shape
+Assert.All() Failure: 1 out of 4 items in the collection did not pass.
+Assert.All() Failure: 1 out of 4 items in the collection did not pass.
+Assert.All() Failure: 1 out of 4 items in the collection did not pass.
+Com falha! – Com falha:     3, Aprovado:    11, Ignorado:     0, Total:    14, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## The translator puts the class of the exception in the answer
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.With_the_database_unreachable_no_endpoint_tells_anything_internal
+GET /api/rentals/11111111-1111-1111-1111-111111111111  -> 500 {"title":"Internal Server Error","status":500,"detail":"System.InvalidOperationExceptionAn error occurred while processing your request","traceId":"..."}
+Com falha! – Com falha:     1, Aprovado:    13, Ignorado:     0, Total:    14, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## The reader of the framework reads the body again (the formatters are not cleared)
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.A_body_that_is_not_the_one_of_the_endpoint_is_answered_in_the_shape_with_every_field_that_is_wrong
+POST /api/rentals not json -> 400 {"title":"Bad Request","status":400,"errors":{"$":["'not json' is an invalid JSON literal. Expected the literal 'null'. Path: $ | LineNumber: 0 | BytePositionInLine: 1."]},"traceId":"..."}
+Com falha! – Com falha:     1, Aprovado:    13, Ignorado:     0, Total:    14, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## A status chosen by the framework is not translated (UseStatusCodePages removed)
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.A_body_that_is_not_the_one_of_the_endpoint_is_answered_in_the_shape_with_every_field_that_is_wrong
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_upload_with_no_file_or_with_a_file_that_is_not_a_photo_is_answered_in_the_shape
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape
+Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.An_address_that_does_not_exist_is_answered_404_in_the_shape
+POST /api/rentals x -> 415  
+POST /api/drivers/b1f13484-aeea-45d8-a205-0388738f951d/cnh-image {} -> 415  
+PATCH /api/rentals/plans  -> 405  
+GET /  -> 404  
+Com falha! – Com falha:     4, Aprovado:    10, Ignorado:     0, Total:    14, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)

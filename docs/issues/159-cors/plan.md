@@ -25,7 +25,7 @@ The environment `Testing` of the integration tests has no settings file of its o
 | 2 | `A_simple_request_from_any_origin_gets_no_allow_header_by_default`: `GET /health` with an `Origin` | Integration | Red with `AllowAll` |
 | 3 | `A_listed_origin_is_allowed_and_only_it`: a host from `ApiFixture.NewHost` with `Cors:AllowedOrigins:0 = https://app.example`; a preflight from it gets that origin back, one from another origin gets none | Integration | Red after 1 and 2 are green (the empty list allows nobody) |
 | 4 | `The_versioned_settings_allow_no_origin`: the versioned `appsettings.json` read by the same reader gives an empty list | Unit, in `VersionedSettingsTests` (the file is already copied next to the unit tests) | Green with the setting written; shown failing by adding an origin to the file |
-| 5 | `Blank_origins_in_the_setting_are_ignored` | Unit of the reader | Red (the reader does not exist) |
+| 5 | `CorsSettingsTests`: `No_setting_allows_no_origin`, `Blank_origins_in_the_setting_are_ignored` | Unit of the reader | Red (the reader does not exist) |
 
 Then the whole suite, and after the merge the public URL: a preflight from an unknown origin gets no allow header (acceptance criterion 3, checked by the orchestrator after the deploy).
 

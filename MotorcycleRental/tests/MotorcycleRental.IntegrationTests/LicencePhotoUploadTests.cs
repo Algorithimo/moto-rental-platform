@@ -1,7 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.IntegrationTests.Support;
 
@@ -28,7 +26,7 @@ public class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
         form.Add(file, "file", fileName);
 
         var response = await client.PostAsync($"/api/drivers/{driverId}/cnh-image", form, TestContext.Current.CancellationToken);
-        return new Answer(response.StatusCode, await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        return await Answer.FromAsync(response);
     }
 
     [Fact]

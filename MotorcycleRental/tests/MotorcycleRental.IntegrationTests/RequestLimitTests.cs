@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text;
-using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -49,13 +47,6 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
         return answer.StatusCode;
     }
 
-    private static async Task AssertFailureEnvelopeAsync(HttpResponseMessage response)
-    {
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
-        Assert.False(body.GetProperty("success").GetBoolean());
-        Assert.NotEmpty(body.GetProperty("errors").EnumerateArray());
-    }
-
     [Fact]
     public async Task A_client_under_the_limit_is_served()
     {
@@ -81,11 +72,10 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
         using var refused = await GetAsync(client, Plans);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
         var retryAfter = refused.Headers.RetryAfter?.Delta;
         Assert.NotNull(retryAfter);
         Assert.InRange(retryAfter.Value.TotalSeconds, 1, windowSeconds);
-        await AssertFailureEnvelopeAsync(refused);
+        (await Answer.FromAsync(refused)).AssertProblem(HttpStatusCode.TooManyRequests, $"Too many requests. Try again in {retryAfter.Value.TotalSeconds} seconds");
         await Eventually.TrueAsync(async () => await StatusAsync(client, Plans) == HttpStatusCode.OK, "served again after the window");
     }
 
@@ -145,8 +135,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
         using var response = await api.Client.SendAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
-        await AssertFailureEnvelopeAsync(response);
+        (await Answer.FromAsync(response)).AssertProblem(HttpStatusCode.RequestEntityTooLarge, "The request body is too large");
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
     }
 
@@ -158,7 +147,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
         using var response = await api.Client.PostAsync("/api/admin/motorcycles", new ChunkedContent(content), TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        (await Answer.FromAsync(response)).AssertCreated();
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
     }
 
@@ -187,8 +176,8 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
         using var response = await UploadAsync(driverId, bytes, lengthDeclared);
 
-        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
-        await AssertFailureEnvelopeAsync(response);
+        (await Answer.FromAsync(response)).AssertProblem(HttpStatusCode.RequestEntityTooLarge,
+            bytes == MaxPhotoBytes + 1 ? $"The photo is larger than {MaxPhotoBytes} bytes" : "The request body is too large");
         Assert.False(Directory.Exists(folderOfTheDriver), "no file was written");
         var driver = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
         Assert.Null(driver.CNHImageUrl);

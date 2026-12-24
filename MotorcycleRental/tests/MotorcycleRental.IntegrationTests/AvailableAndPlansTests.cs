@@ -45,7 +45,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
         await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-002");
         var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
         var rental = await api.Client.RentAsync(driver.Id, rented.Id);
-        Assert.Equal(HttpStatusCode.OK, rental.Status);
+        rental.AssertCreated();
 
         var answer = await api.Client.ReadAsync("/api/motorcycles/available");
 

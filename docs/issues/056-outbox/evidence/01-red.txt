@@ -54,3 +54,20 @@ Actual:   False
 Expected: DispatchResult { Sent = 2, Failed = False, MayHaveMore = True }
 Actual:   DispatchResult { Sent = 0, Failed = False, MayHaveMore = False }
 Com falha! – Com falha:    13, Aprovado:     0, Ignorado:     0, Total:    13, Duração: 253 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== the publisher, before it waits for the broker
+  Com falha MotorcycleRental.UnitTests.Infrastructure.RabbitMQPublisherTests.An_unreachable_broker_is_a_failed_publication_and_not_a_failure_to_build_the_publisher [2 s]
+  Mensagem de erro:
+   RabbitMQ.Client.Exceptions.BrokerUnreachableException : None of the specified endpoints were reachable
+---- System.AggregateException : One or more errors occurred. (Connection failed)
+-------- RabbitMQ.Client.Exceptions.ConnectFailureException : Connection failed
+------------ System.Net.Sockets.SocketException : Nenhuma conexão pôde ser feita porque a máquina de destino as recusou ativamente.
+----- Inner Stack Trace -----
+----- Inner Stack Trace -----
+----- Inner Stack Trace -----
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.An_event_that_no_queue_receives_is_not_taken_as_published [32 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+Com falha! – Com falha:     1, Aprovado:     3, Ignorado:     0, Total:     4, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -7,13 +7,19 @@ namespace MotorcycleRental.Application.Validators
     {
         public CreateRentalRequestValidator()
         {
+            // of a field that is missing, only that it is required
+            RuleLevelCascadeMode = CascadeMode.Stop;
+
             RuleFor(x => x.DriverId)
-                .NotEmpty().WithMessage("Driver ID is required");
+                .NotNull().WithMessage("Driver ID is required")
+                .NotEqual(Guid.Empty).WithMessage("Driver ID cannot be all zeros");
 
             RuleFor(x => x.MotorcycleId)
-                .NotEmpty().WithMessage("Motorcycle ID is required");
+                .NotNull().WithMessage("Motorcycle ID is required")
+                .NotEqual(Guid.Empty).WithMessage("Motorcycle ID cannot be all zeros");
 
             RuleFor(x => x.Plan)
+                .NotNull().WithMessage("Plan is required: Days7, Days15, Days30, Days45 or Days50")
                 .IsInEnum().WithMessage("Invalid rental plan");
         }
     }

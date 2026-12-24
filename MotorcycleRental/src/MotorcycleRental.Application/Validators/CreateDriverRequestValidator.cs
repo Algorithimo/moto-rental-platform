@@ -12,6 +12,8 @@ namespace MotorcycleRental.Application.Validators
         public CreateDriverRequestValidator(TimeProvider clock)
         {
             _clock = clock;
+            // of a field that is missing, only that it is required
+            RuleLevelCascadeMode = CascadeMode.Stop;
 
             RuleFor(x => x.Identifier)
                 .NotEmpty().WithMessage("Identifier is required")
@@ -58,8 +60,9 @@ namespace MotorcycleRental.Application.Validators
             return cleanCnh.Length == 11;
         }
 
-        private bool BeAtLeast18YearsOld(DateTime birthDate)
+        private bool BeAtLeast18YearsOld(DateTime? sent)
         {
+            var birthDate = sent!.Value;
             var today = _clock.Today();
             var age = today.Year - birthDate.Year;
             if (birthDate.Date > today.AddYears(-age)) age--;

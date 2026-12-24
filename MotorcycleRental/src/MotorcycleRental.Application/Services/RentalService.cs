@@ -53,7 +53,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Buscar entregador
-                var driver = await _unitOfWork.Drivers.GetByIdAsync(request.DriverId);
+                var driver = await _unitOfWork.Drivers.GetByIdAsync(request.DriverId!.Value);
                 if (driver == null)
                 {
                     return ApiResponse<RentalResponse>.NotFound("Driver not found");
@@ -74,7 +74,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Buscar moto
-                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId);
+                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId!.Value);
                 if (motorcycle == null)
                 {
                     return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
@@ -90,7 +90,7 @@ namespace MotorcycleRental.Application.Services
                 var rental = new Rental(
                     motorcycle.Id,
                     driver.Id,
-                    request.Plan,
+                    request.Plan!.Value,
                     createdOn: _clock.Today()
                 );
 

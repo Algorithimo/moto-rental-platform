@@ -10,11 +10,15 @@ namespace MotorcycleRental.Application.Validators
         {
             var nextYear = clock.Today().Year + 1;
 
+            // of a field that is missing, only that it is required
+            RuleLevelCascadeMode = CascadeMode.Stop;
+
             RuleFor(x => x.Identifier)
                 .NotEmpty().WithMessage("Identifier is required")
                 .MaximumLength(50).WithMessage("Identifier must not exceed 50 characters");
 
             RuleFor(x => x.Year)
+                .NotNull().WithMessage("Year is required")
                 .InclusiveBetween(1900, nextYear)
                 .WithMessage($"Year must be between 1900 and {nextYear}");
 

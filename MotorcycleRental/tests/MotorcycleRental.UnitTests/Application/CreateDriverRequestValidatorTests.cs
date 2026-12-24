@@ -90,6 +90,15 @@ public class CreateDriverRequestValidatorTests
     }
 
     [Fact]
+    public void A_field_that_is_missing_is_called_required_and_nothing_else()
+    {
+        Assert.Equal(["Birth date is required"], Errors(Valid() with { BirthDate = null }));
+        Assert.Equal(["CNPJ is required"], Errors(Valid() with { CNPJ = "" }));
+        Assert.Equal(["CNH number is required"], Errors(Valid() with { CNHNumber = "" }));
+        Assert.Equal(["Name is required"], Errors(Valid() with { Name = "" }));
+    }
+
+    [Fact]
     public void The_licence_category_is_required()
     {
         var result = Validate(BornOn(1990, 5, 15) with { CNHType = null });

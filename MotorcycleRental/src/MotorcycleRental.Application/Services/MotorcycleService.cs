@@ -51,16 +51,16 @@ namespace MotorcycleRental.Application.Services
                     );
                 }
 
-                // USAR RETRY PARA TODAS AS OPERAÇÕES DE BANCO (incluindo validação)
+                // A refusal is answered at once; the unique index stays the guard when two requests pass this check together
+                if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+                {
+                    throw new BusinessRuleException("PLATE_EXISTS", "Plate already exists");
+                }
+
+                // Only a failure that can pass is tried again, and each attempt starts without what the failed one tracked
                 var motorcycle = await _retryService.ExecuteAsync(async () =>
                 {
-                    _logger.LogInformation("💾 Tentando validar e salvar moto no banco...");
-
-                    // Verificar se placa já existe (dentro do retry)
-                    if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
-                    {
-                        throw new BusinessRuleException("PLATE_EXISTS", "Plate already exists");
-                    }
+                    _unitOfWork.DiscardChanges();
 
                     var moto = new Motorcycle(
                         request.Identifier,
@@ -72,28 +72,19 @@ namespace MotorcycleRental.Application.Services
 
                     await _unitOfWork.Motorcycles.AddAsync(moto);
                     await _unitOfWork.CommitAsync();
-
-                    _logger.LogInformation("✅ Moto salva com sucesso!");
                     return moto;
                 });
 
-                // USAR RETRY PARA PUBLICAR EVENTO
-                await _retryService.ExecuteAsync(async () =>
-                {
-                    _logger.LogInformation("📤 Tentando publicar evento...");
+                // One event for all the attempts to publish it, so the consumer recognises a repeated one by its id
+                var motorcycleEvent = new MotorcycleCreatedEvent(
+                    motorcycle.Id,
+                    motorcycle.Identifier,
+                    motorcycle.Year,
+                    motorcycle.Model,
+                    motorcycle.Plate.Value
+                );
 
-                    var motorcycleEvent = new MotorcycleCreatedEvent(
-                        motorcycle.Id,
-                        motorcycle.Identifier,
-                        motorcycle.Year,
-                        motorcycle.Model,
-                        motorcycle.Plate.Value
-                    );
-
-                    await _messagePublisher.PublishAsync(motorcycleEvent);
-
-                    _logger.LogInformation("✅ Evento publicado com sucesso!");
-                });
+                await _retryService.ExecuteAsync(() => _messagePublisher.PublishAsync(motorcycleEvent));
 
                 _logger.LogInformation("Motorcycle created: {MotorcycleId}", motorcycle.Id);
 
@@ -196,18 +187,13 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<MotorcycleResponse>.FailureResponse("Plate already exists");
                 }
 
-                // USAR RETRY PARA ATUALIZAÇÃO
+                // A plate the domain refuses is answered at once, before anything is tried
+                motorcycle.UpdatePlate(request.Plate);
+
                 await _retryService.ExecuteAsync(async () =>
                 {
-                    _logger.LogInformation("🔄 Tentando atualizar placa da moto...");
-
-                    // Atualizar placa
-                    motorcycle.UpdatePlate(request.Plate);
-
                     await _unitOfWork.Motorcycles.UpdateAsync(motorcycle);
                     await _unitOfWork.CommitAsync();
-
-                    _logger.LogInformation("✅ Placa atualizada com sucesso!");
                 });
 
                 _logger.LogInformation("Motorcycle plate updated: {MotorcycleId}", id);
@@ -217,7 +203,7 @@ namespace MotorcycleRental.Application.Services
                     "Plate updated successfully"
                 );
             }
-            catch (InvalidDomainOperationException ex)
+            catch (Exception ex) when (ex is InvalidDomainOperationException or BusinessRuleException)
             {
                 _logger.LogWarning(ex, "Cannot update motorcycle plate");
                 return ApiResponse<MotorcycleResponse>.FailureResponse(ex.Message);

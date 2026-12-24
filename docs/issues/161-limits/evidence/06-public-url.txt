@@ -1,0 +1,5 @@
+# Public URL check of #161, 2026-12-24, after the deploy of main 9cc4739. One client, one burst over the limit of 100 a minute.
+130 requests GET /api/rentals/plans in 1452 ms; statuses: {"200":100,"429":30}
+a 429: Retry-After = 60 ; body = {"success":false,"data":null,"message":null,"errors":["Too many requests. Try again in 60 seconds"]}
+while limited: /health 200 /health/ready 200
+one more request while limited: 429

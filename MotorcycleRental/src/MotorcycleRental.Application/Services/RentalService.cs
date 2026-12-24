@@ -104,6 +104,12 @@ namespace MotorcycleRental.Application.Services
                     "Rental created successfully"
                 );
             }
+            catch (EntityNotFoundException ex)
+            {
+                // Another request deleted the motorcycle or the driver between our read and our save.
+                _logger.LogWarning(ex, "Rental of a record deleted at the same moment");
+                return ApiResponse<RentalResponse>.NotFound(ex.Message);
+            }
             catch (BusinessRuleException ex)
             {
                 _logger.LogWarning(ex, "Business rule violation");

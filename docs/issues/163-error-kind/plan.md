@@ -22,9 +22,11 @@ Integration (`tests/MotorcycleRental.IntegrationTests/ErrorStatusTests.cs`, real
 |---|---|---|
 | 1 | `With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail` (as Testing and as Production) | Red: 400 |
 | 2 | `With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail` | Red: 400 |
-| 3 | `An_unknown_id_still_answers_404` (motorcycle, driver by key and by identifier, rental) | Green (behaviour kept) |
+| 3 | `An_unknown_id_still_answers_404` (eight requests), `A_photo_of_an_unknown_driver_still_answers_404`, `A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404`: the 11 places where a service says not found | Green (behaviour kept); each place changed to a refusal on purpose fails one of them ([output](evidence/07-not-found-broken-on-purpose.txt)) |
 | 4 | `A_second_driver_with_the_same_identifier_is_still_refused_with_400_and_the_same_message` | Green (behaviour kept) |
 | 5 | `Of_twelve_deletes_of_one_motorcycle_together_one_is_done_and_the_others_are_refusals` | Green (behaviour kept) |
+| 11 | `ForeignKeyConflictTests.A_motorcycle_rented_while_it_is_deleted_is_kept_and_the_delete_is_refused_as_the_check_does` | Red: 500 ([output](evidence/08-foreign-key-red.txt)) |
+| 12 | `ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does` (motorcycle, driver) | Red: 500 |
 
 The refusals that stay 400 with the same message are already asserted by `DriverSignUpTests`, `MotorcycleRegistrationTests`, `RentalFlowTests` and `ConcurrencyTests`; they are not repeated.
 
@@ -58,16 +60,19 @@ By what it is, not by its text. A validator of the request, and the format of th
 
 ### 3. Refusals that only the catch-all answered
 
-Two conflicts reached the client only through the catch-all blocks and would have become 500 with them. Each is now named and keeps its status and its sentence; the sentences are #132.
+Three conflicts reached the client only through the catch-all blocks and would have become 500 with them. Each is now named. The first two keep their status and their sentence; the sentences are #132. The third was found by the review and follows ADR 0006: the loser gets the answer of the check it would have met one after the other.
 
 | Conflict | Now |
 |---|---|
 | A second driver with an identifier in use (no check in the service; the unique index refuses it) | In `UniqueViolations`, with the other indexes |
 | A record that another request changed or deleted between the read and the save (two deletes of one motorcycle, a change of plate, a photo) | `ConcurrencyConflictException` caught in the three methods |
+| A motorcycle deleted and rented at the same moment: a foreign key of `Rentals` refuses the save (23503) | `ForeignKeyViolations`, used by `UnitOfWork` next to the unique indexes. The delete is refused with 400 and "Motorcycle cannot be deleted because it has rental records" (it was 400 with a generic sentence). The rental answers 404 "Motorcycle not found" or "Driver not found" (it was 400 with a generic sentence) |
+
+The rental uses `EntityNotFoundException`, not `BusinessRuleException`: the check in turn answers 404, and a business rule would make it 400. One key refuses both sides and PostgreSQL names the same table for both, so the side is read from the entry that was being saved. No operation deletes a driver today; that key is translated for the rental only.
 
 ### 4. Values that only the database refuses
 
-A NUL character in a text, and a return date so far away that the amount does not fit its column, were answered 400 by the same catch-all and are now answered 500 ([before and after](evidence/03-values-the-database-refuses.txt)). They are not refusals that somebody decided: no validator covers them. Refusing them needs new validation rules, which the issue leaves out; recorded in RK-28 for #132.
+A NUL character in a text, and a return date so far away that the amount does not fit its column, were answered 400 by the same catch-all and are now answered 500 ([before and after](evidence/03-values-the-database-refuses.txt)). They are not refusals that somebody decided: no validator covers them. Refusing them needs new validation rules, which the issue leaves out; recorded in RK-28 for #132. Until then they answer 500.
 
 ## Out of scope
 

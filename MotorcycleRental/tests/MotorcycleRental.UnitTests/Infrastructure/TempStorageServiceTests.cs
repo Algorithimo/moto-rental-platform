@@ -64,14 +64,4 @@ public sealed class TempStorageServiceTests : IDisposable
 
         Assert.False(Directory.Exists(Path.Combine(_root, "temp-storage-other")));
     }
-
-    [Theory]
-    [InlineData("photo.png")]
-    [InlineData("photo.BMP")]
-    public void PNG_and_BMP_are_accepted_formats(string fileName) => Assert.True(_storage.IsValidImageFormat(fileName));
-
-    [Theory]
-    [InlineData("photo.gif")]
-    [InlineData("photo")]
-    public void Other_formats_are_refused(string fileName) => Assert.False(_storage.IsValidImageFormat(fileName));
 }

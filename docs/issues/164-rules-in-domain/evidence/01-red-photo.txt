@@ -1,0 +1,69 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Execução de teste para MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:02.57]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_refusal_names_the_accepted_formats [FAIL]
+[xUnit.net 00:00:02.60]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.BMP") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_refusal_names_the_accepted_formats [32 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "Invalid image format. Only PNG and BMP are allowed"
+Actual:   ""
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_refusal_names_the_accepted_formats() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 30
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.BMP") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(String fileName) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 15
+[xUnit.net 00:00:02.61]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.jpg.png") [FAIL]
+[xUnit.net 00:00:02.61]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "../../photo.png") [FAIL]
+[xUnit.net 00:00:02.61]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.PNG") [FAIL]
+[xUnit.net 00:00:02.61]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.png") [FAIL]
+[xUnit.net 00:00:02.62]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.bmp") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.jpg.png") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(String fileName) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 15
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "../../photo.png") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(String fileName) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 15
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.PNG") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(String fileName) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 15
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.png") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(String fileName) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 15
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(fileName: "photo.bmp") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.PNG_and_BMP_are_accepted_formats(String fileName) in MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\LicencePhotoFormatsTests.cs:line 15
+
+Com falha! – Com falha:     7, Aprovado:     7, Ignorado:     0, Total:    14, Duração: 91 ms - MotorcycleRental.UnitTests.dll (net10.0)

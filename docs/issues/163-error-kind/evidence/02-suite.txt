@@ -3,7 +3,7 @@ $ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental
     0 Erro(s)
 
 $ dotnet test MotorcycleRental/MotorcycleRental.sln
-Aprovado!  – Com falha:     0, Aprovado:   239, Ignorado:     0, Total:   239, Duração: 5 s - MotorcycleRental.UnitTests.dll (net10.0)
-Aprovado!  – Com falha:     0, Aprovado:    98, Ignorado:     0, Total:    98, Duração: 1 m 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   239, Ignorado:     0, Total:   239, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   107, Ignorado:     0, Total:   107, Duração: 44 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
 # main 9cc4739: 232 unit and 89 integration

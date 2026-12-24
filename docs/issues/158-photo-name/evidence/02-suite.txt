@@ -1,0 +1,3 @@
+# dotnet test MotorcycleRental/MotorcycleRental.sln (2026-12-24, branch issue/158-photo-name, exit 0)
+Aprovado!  – Com falha:     0, Aprovado:   193, Ignorado:     0, Total:   193, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    71, Ignorado:     0, Total:    71, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)

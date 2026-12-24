@@ -1,0 +1,18 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> <repository>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repository>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repository>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repository>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repository>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> <repository>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Execução de teste para <repository>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+  MotorcycleRental.IntegrationTests -> <repository>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para <repository>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+1 arquivos de teste no total corresponderam ao padrão especificado.
+
+Aprovado!  – Com falha:     0, Aprovado:   255, Ignorado:     0, Total:   255, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+Aprovado!  – Com falha:     0, Aprovado:   177, Ignorado:     0, Total:   177, Duração: 1 m - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

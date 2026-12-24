@@ -217,6 +217,35 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 
 Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 
+### Respostas e erros
+
+Uma resposta de sucesso tem o envelope `success`, `data`, `message` e `errors` (`MotorcycleRental/src/MotorcycleRental.Application/DTOs/Common/ApiResponse.cs`). Toda recusa tem um só formato, *problem details* (RFC 9457, `application/problem+json`), escrito por uma classe (`MotorcycleRental/src/MotorcycleRental.Api/Errors/ErrorAnswer.cs`); a decisão está no [ADR 0007](docs/adr/0007-error-shape-and-status-codes.md).
+
+| Status | Quando |
+|---|---|
+| 200 | Consulta, alteração, simulação e devolução |
+| 201 | Cadastro de moto, de entregador e de locação, com o endereço do registro em `Location` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/BaseController.cs`) |
+| 400 | Erro no pedido. `errors` traz cada campo errado e o que é aceito, todos na mesma resposta (`MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`) |
+| 404, 405, 415 | Registro ou endereço que não existe, método ou tipo de conteúdo não aceito |
+| 409 | O pedido está certo e uma regra de negócio o recusa; o motivo está em `detail` |
+| 413, 429 | Corpo grande demais, requisições demais (`MotorcycleRental/src/MotorcycleRental.Api/Limits`) |
+| 500 | O sistema não conseguiu fazer; o texto da exceção só aparece em `Development` |
+
+```json
+{
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "name": ["Name is required"],
+    "cnhType": ["Must be one of: A, B, AB"],
+    "birthDate": ["Must be a date in the format yyyy-MM-dd, for example 2026-12-31"]
+  },
+  "traceId": "..."
+}
+```
+
+Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs`). `/health` e `/health/ready` respondem em texto.
+
 ### Exemplos
 
 ```json

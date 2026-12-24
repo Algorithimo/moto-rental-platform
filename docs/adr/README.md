@@ -8,5 +8,6 @@ One file per decision, in MADR format (context, options considered with the good
 | [0002](0002-azure-services-and-cost.md) | Azure: Container Apps, PostgreSQL flexible server, Service Bus Basic, Blob storage, Container Registry and Azure Monitor, in East US 2 | Accepted | 2026-12-22 |
 | [0005](0005-architecture-principles.md) | Four modules with dependencies pointing inward, enforced by tests | Accepted | 2026-12-22 |
 | [0006](0006-concurrency.md) | Rules that must hold under concurrent requests are kept by the database | Accepted | 2026-12-22 |
+| [0007](0007-error-shape-and-status-codes.md) | Every refusal is problem details, with a status for each kind | Accepted under the standing instruction | 2026-12-24 |
 
 Numbers 0003 and 0004 are taken by the titles of issues #26 (identity provider) and #44 (infrastructure as code).

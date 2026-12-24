@@ -110,7 +110,7 @@ POST /api/drivers
   "cnpj": "12345678000195",
   "birthDate": "1990-05-15",
   "cnhNumber": "12345678901",
-  "cnhType": 0  // A = 0, B = 1, AB = 2
+  "cnhType": "A"  // "A", "B" ou "AB"; um número é recusado
 }
 ```
 
@@ -180,7 +180,7 @@ POST /api/rentals
 {
   "driverId": "guid-do-entregador",
   "motorcycleId": "guid-da-moto",
-  "plan": 0,  // Days7 = 0, Days15 = 1, Days30 = 2, Days45 = 3, Days50 = 4
+  "plan": "Days7",  // "Days7", "Days15", "Days30", "Days45" ou "Days50"; um número é recusado
   "startDate": "2024-08-15"  // Deve ser dia seguinte ou posterior
 }
 ```
@@ -217,19 +217,19 @@ POST /api/rentals
 
 #### **💰 Tabela de Preços:**
 
-| Plano | Enum | Dias | Preço/Dia | Total Exemplo |
-|-------|------|------|-----------|---------------|
-| Days7 | 0 | 7 dias | R$ 30,00 | R$ 210,00 |
-| Days15 | 1 | 15 dias | R$ 28,00 | R$ 420,00 |
-| Days30 | 2 | 30 dias | R$ 22,00 | R$ 660,00 |
-| Days45 | 3 | 45 dias | R$ 20,00 | R$ 900,00 |
-| Days50 | 4 | 50 dias | R$ 18,00 | R$ 900,00 |
+| Plano | Dias | Preço/Dia | Total Exemplo |
+|-------|------|-----------|---------------|
+| Days7 | 7 dias | R$ 30,00 | R$ 210,00 |
+| Days15 | 15 dias | R$ 28,00 | R$ 420,00 |
+| Days30 | 30 dias | R$ 22,00 | R$ 660,00 |
+| Days45 | 45 dias | R$ 20,00 | R$ 900,00 |
+| Days50 | 50 dias | R$ 18,00 | R$ 900,00 |
 
 #### **🗓️ Cálculo de Datas:**
 ```json
 // Exemplo: Plano de 7 dias iniciando 15/08/2024
 {
-  "plan": 0,
+  "plan": "Days7",
   "startDate": "2024-08-15"
 }
 
@@ -282,7 +282,7 @@ POST /api/rentals/{id}/simulate-return
   "penaltyAmount": 12.00,    // 20% sobre 2 dias não usados (R$ 60 × 20%)
   "additionalAmount": 0.00,
   "finalAmount": 162.00,
-  "message": "Early return detected. A penalty of R$ 12,00 will be applied."
+  "message": "Early return detected. A penalty of R$ 12.00 will be applied."
 }
 ```
 
@@ -297,7 +297,7 @@ POST /api/rentals/{id}/simulate-return
 // Resposta:
 {
   "penaltyAmount": 56.00,    // 40% sobre 5 dias não usados (R$ 140 × 40%)
-  "message": "Early return detected. A penalty of R$ 56,00 will be applied."
+  "message": "Early return detected. A penalty of R$ 56.00 will be applied."
 }
 ```
 
@@ -316,7 +316,7 @@ POST /api/rentals/{id}/simulate-return
   "penaltyAmount": 0.00,
   "additionalAmount": 150.00, // 3 dias × R$ 50,00
   "finalAmount": 360.00,     // R$ 210 + R$ 150
-  "message": "Late return detected. An additional fee of R$ 150,00 will be applied."
+  "message": "Late return detected. An additional fee of R$ 150.00 will be applied."
 }
 ```
 
@@ -384,7 +384,7 @@ POST /api/rentals
 {
   "driverId": "driver-cnh-tipo-b",
   "motorcycleId": "any-moto",
-  "plan": 0
+  "plan": "Days7"
 }
 
 // ❌ Erro: "Driver cannot rent. Only drivers with CNH type A or AB are allowed"
@@ -503,10 +503,12 @@ POST /api/admin/motorcycles
 |---------|-------------|----------|
 | Sucesso | 200 | `{"success": true, "data": {...}}` |
 | Criação | 201 | `{"success": true, "data": {...}}` |
-| Validação | 400 | `{"success": false, "errors": [...]}` |
-| Não encontrado | 404 | `{"success": false, "errors": ["Not found"]}` |
-| Regra de negócio | 400 | `{"success": false, "errors": ["Business rule violation"]}` |
-| Erro interno | 500 | `{"success": false, "errors": ["Internal error"]}` |
+| Erro no pedido | 400 | `{"title": "Bad Request", "status": 400, "errors": {"plate": ["..."]}}` |
+| Não encontrado | 404 | `{"title": "Not Found", "status": 404, "detail": "Rental not found"}` |
+| Regra de negócio | 409 | `{"title": "Conflict", "status": 409, "detail": "Plate already exists"}` |
+| Erro interno | 500 | `{"title": "Internal Server Error", "status": 500, "detail": "..."}` |
+
+Toda recusa é `application/problem+json`; a tabela completa está no [README](../../README.md#respostas-e-erros).
 
 ---
 

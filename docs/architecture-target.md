@@ -1,0 +1,129 @@
+# Arquitetura alvo: como a implantação, a fila e as identidades devem ficar
+
+Esta página mostra o destino, não o estado atual. O que existe hoje está em [architecture-review.md](architecture-review.md), conferido no código. O que está aqui vem do [ADR 0002](adr/0002-azure-services-and-cost.md) e das issues abertas: cada peça nova traz a issue que a cria, e o desenho muda quando a issue mudar.
+
+Legenda: na cor padrão do diagrama, o que já existe; em verde, o que ainda não existe (com a issue); em amarelo tracejado, o que ainda depende de uma decisão registrada em ADR.
+
+## 1. Implantação ao fim do Milestone 2
+
+```mermaid
+flowchart TB
+  Admin(["Administrador"])
+  Driver(["Entregador"])
+  subgraph GH["GitHub — repositório público"]
+    direction LR
+    Main["branch main"] --> CI["ci.yml<br/>+ lint, testes e build do front (#31)<br/>+ teste ponta a ponta (#38)"] --> Deploy["deploy.yml<br/>API, Worker, migrations e front"]
+  end
+  IdP["Provedor de identidade OIDC<br/>login e papéis (ADR 0003: #26, #30)"]
+  Web["Front-end Angular<br/>hospedagem estática (#31)"]
+  subgraph AZ["Azure — grupo de recursos rg-moto-rental"]
+    ACR["Container Registry"]
+    subgraph CAE["Ambiente Container Apps"]
+      API["API<br/>valida o token (#28), limite de taxa (#161),<br/>CORS só do front (#159, #31)"]
+      Worker["Worker<br/>escala pela fila, até zero (#23)"]
+      Job["Job das migrations<br/>com identidade própria (#162)"]
+    end
+    subgraph DADOS["Serviços gerenciados de dados e mensagens"]
+      SB[["Service Bus Basic<br/>1 fila + mensagens mortas (#23)"]]
+      Blob[("Blob Storage<br/>fotos da CNH, container privado (#24)")]
+      Redis[("Azure Managed Redis<br/>cache de disponibilidade e planos (#40)")]
+      PG[("PostgreSQL<br/>+ tabela outbox (#56)")]
+    end
+    Mon["Azure Monitor<br/>Log Analytics + Application Insights:<br/>traces e métricas (#41, #42)"]
+    Alert["Alerta de falha da API e do deploy (#166)"]
+    Budget["Orçamento com 3 alertas de custo"]
+  end
+  Admin --> Web
+  Driver --> Web
+  Web -->|"login"| IdP
+  Web -->|"HTTPS + token"| API
+  API -.->|"confere o token"| IdP
+  Deploy -->|OIDC| ACR
+  Deploy --> Job
+  Deploy --> API
+  Deploy --> Worker
+  Deploy --> Web
+  API -->|"grava moto + evento na mesma transação"| PG
+  API -->|"publica o evento da outbox"| SB
+  SB -->|"entrega"| Worker
+  Worker -->|"grava a notificação"| PG
+  API -->|"foto"| Blob
+  API <-->|"cache"| Redis
+  Job -->|"migrations"| PG
+  API --> Mon
+  Worker --> Mon
+  Mon --> Alert
+  classDef novo fill:#d1e7dd,stroke:#0f5132
+  classDef decidir fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
+  class Worker,SB,Blob,Redis,Alert novo
+  class IdP,Web decidir
+```
+
+A decidir: qual provedor de identidade (ADR 0003, issue #26) e qual hospedagem estática para o front (issue #31). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) é opcional e não muda este desenho.
+
+Cada ambiente usa um broker só: RabbitMQ no Docker Compose local, Azure Service Bus na nuvem. Os dois ficam atrás da mesma interface e a configuração `Messaging:Provider` escolhe qual usar. Hoje a API publicada roda com `Messaging:Provider=None`: não há fila na nuvem até a #23.
+
+## 2. A fila: do cadastro da moto até a notificação
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Adm as Administrador
+  participant API
+  participant PG as PostgreSQL
+  participant SB as Service Bus (fila)
+  participant W as Worker
+  Adm->>API: cadastra a moto (com token)
+  API->>PG: grava a moto e o evento na outbox, na mesma transação — issue 56
+  API-->>Adm: 200, moto criada
+  Note over API,SB: a publicação sai do caminho da requisição
+  API->>SB: publicador em segundo plano envia o evento, com o mesmo ID em toda tentativa — issue 160
+  API->>PG: marca o evento como enviado
+  SB->>W: entrega: o Worker acorda pela fila — issue 23
+  W->>PG: se a moto é do ano de corte e o ID é novo, grava a notificação
+  Note over PG,W: se falhar várias vezes, a mensagem vai para a fila de mensagens mortas
+  Adm->>API: consulta as notificações
+  API-->>Adm: lista com a notificação
+```
+
+Hoje, no ambiente local, a API publica no RabbitMQ depois do commit, sem outbox, e o Worker consome. Se o Service Bus Basic não tiver fila de mensagens mortas (ponto não confirmado no ADR 0002), a escolha entre o plano Standard e uma segunda fila volta ao dono do repositório na #23.
+
+## 3. Identidades
+
+```mermaid
+flowchart TB
+  GHA(["GitHub Actions, só na main"])
+  Dono(["Dono da conta (az login)"])
+  Pessoa(["Administrador ou entregador"])
+  IdDeploy{{"id do pipeline"}}
+  IdMig{{"id das migrations (#162)"}}
+  IdApp{{"id das aplicações"}}
+  IdP["Provedor de identidade OIDC (#26 a #30)"]
+  RG["Grupo de recursos"]
+  PG[("PostgreSQL")]
+  ACR["Container Registry"]
+  SB[["Service Bus"]]
+  Blob[("Blob Storage")]
+  API["API"]
+  Dono -->|"roda os scripts que concedem papéis"| RG
+  GHA -->|"OIDC federado"| IdDeploy
+  IdDeploy -->|"Contributor do grupo;<br/>deixa de administrar o banco"| RG
+  IdMig -->|"administra o banco;<br/>nenhum papel no grupo"| PG
+  IdApp -->|"AcrPull"| ACR
+  IdApp -->|"lê e grava linhas"| PG
+  IdApp -->|"envia e recebe na fila (#23)"| SB
+  IdApp -->|"lê e grava fotos (#24)"| Blob
+  Pessoa -->|"login"| IdP
+  Pessoa -->|"token com papel: admin ou entregador"| API
+  API -.->|"usa"| IdApp
+  classDef novo fill:#d1e7dd,stroke:#0f5132
+  classDef decidir fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
+  class IdMig,SB,Blob novo
+  class IdP decidir
+```
+
+Hoje o job das migrations usa a identidade do pipeline, que é Contributor do grupo de recursos e administradora do banco (risco RK-29, issue #162), e a API não exige identidade de quem chama (risco RK-01, issues #26 a #30).
+
+## 4. Camadas do código
+
+A forma das camadas não muda; o desenho está em [architecture-review.md](architecture-review.md). O que muda por dentro: Service Bus e Blob Storage entram como novas implementações na Infrastructure (#23, #24); as interfaces de serviços externos saem do Domain para a Application e a regra dos formatos da foto vai para o Domain (#164); o Worker entra nos testes de arquitetura (#165).

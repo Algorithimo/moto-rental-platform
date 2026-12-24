@@ -59,6 +59,20 @@ namespace MotorcycleRental.Domain.Entities
             return _rentals.Any(r => r.Status == RentalStatus.Active);
         }
 
+        /// <summary>Refuses a driver who has no category A or who already has an active rental.</summary>
+        public void EnsureCanRent()
+        {
+            if (!CanRent())
+                throw new BusinessRuleException("DRIVER_CANNOT_RENT",
+                    "Driver cannot rent. Only drivers with CNH type A or AB are allowed");
+
+            if (HasActiveRental())
+                throw new BusinessRuleException("DRIVER_HAS_ACTIVE_RENTAL",
+                    "Driver already has an active rental");
+        }
+
+        internal void AddRental(Rental rental) => _rentals.Add(rental);
+
         private void SetIdentifier(string identifier)
         {
             if (string.IsNullOrWhiteSpace(identifier))

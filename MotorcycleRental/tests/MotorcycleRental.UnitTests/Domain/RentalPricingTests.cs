@@ -1,6 +1,7 @@
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
+using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Domain;
 
@@ -12,7 +13,7 @@ public class RentalPricingTests
     private static readonly DateTime Start = new(2026, 3, 2);
 
     private static Rental RentalStartingOn(RentalPlan plan, DateTime start) =>
-        new(Guid.NewGuid(), Guid.NewGuid(), plan, createdOn: start.AddDays(-1));
+        Renting.Rental(plan, createdOn: start.AddDays(-1));
 
     private static DateTime March(int day) => new(2026, 3, day);
 
@@ -180,7 +181,7 @@ public class RentalPricingTests
     {
         var createdOn = new DateTime(2026, 3, 1, hour, minute, 0);
 
-        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, createdOn: createdOn);
+        var rental = Renting.Rental(RentalPlan.Days7, createdOn: createdOn);
 
         Assert.Equal(March(2), rental.Period.StartDate);
         Assert.Equal(March(9), rental.Period.ExpectedEndDate);
@@ -191,7 +192,7 @@ public class RentalPricingTests
     {
         var createdOn = new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Local);
 
-        var rental = new Rental(Guid.NewGuid(), Guid.NewGuid(), RentalPlan.Days7, createdOn: createdOn);
+        var rental = Renting.Rental(RentalPlan.Days7, createdOn: createdOn);
 
         Assert.Equal(DateTimeKind.Unspecified, rental.Period.StartDate.Kind);
         Assert.Equal(DateTimeKind.Unspecified, rental.Period.ExpectedEndDate.Kind);

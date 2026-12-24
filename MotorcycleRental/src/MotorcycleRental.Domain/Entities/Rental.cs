@@ -28,9 +28,9 @@ namespace MotorcycleRental.Domain.Entities
         public virtual Motorcycle Motorcycle { get; private set; } = null!;
         public virtual Driver Driver { get; private set; } = null!;
 
-        protected Rental() { } // EF Core
+        private Rental() { } // EF Core
 
-        public Rental(
+        private Rental(
             Guid motorcycleId,
             Guid driverId,
             RentalPlan plan,
@@ -49,6 +49,22 @@ namespace MotorcycleRental.Domain.Entities
 
             TotalAmount = DailyRate * days;
             Status = RentalStatus.Active;
+        }
+
+        /// <summary>
+        /// The only way to build a rental: refused when the driver cannot rent or the motorcycle is not available.
+        /// Both must have been read with their rentals. Two requests at the same moment are the database's to refuse
+        /// (ADR 0006).
+        /// </summary>
+        public static Rental Create(Driver driver, Motorcycle motorcycle, RentalPlan plan, DateTime createdOn)
+        {
+            driver.EnsureCanRent();
+            motorcycle.EnsureAvailable();
+
+            var rental = new Rental(motorcycle.Id, driver.Id, plan, createdOn);
+            driver.AddRental(rental);
+            motorcycle.AddRental(rental);
+            return rental;
         }
 
         public RentalReturnResult SimulateReturn(DateTime returnDate)

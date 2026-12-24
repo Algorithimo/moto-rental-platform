@@ -87,12 +87,26 @@ internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IM
     }
 }
 
+internal sealed class FakeOutbox : FakeRepository<OutboxMessage>, IOutboxRepository
+{
+    /// <summary>Set to make the outbox unreachable, as when the database does not answer.</summary>
+    public Queue<Exception> NextReadsFailWith { get; } = new();
+
+    public async Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work)
+    {
+        if (NextReadsFailWith.TryDequeue(out var failure)) throw failure;
+        await work(Items.Where(m => m.SentAt is null).Take(max).ToList());
+        return true;
+    }
+}
+
 internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public FakeMotorcycles Motorcycles { get; } = new();
     public FakeDrivers Drivers { get; } = new();
     public FakeRentals Rentals { get; } = new();
     public FakeMotorcycleEvents MotorcycleEvents { get; } = new();
+    public FakeOutbox Outbox { get; } = new();
 
     /// <summary>Set to make the next commit fail, as the database does when it refuses a row.</summary>
     public Exception? NextCommitFailsWith { get; set; }
@@ -102,6 +116,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     IDriverRepository IUnitOfWork.Drivers => Drivers;
     IRentalRepository IUnitOfWork.Rentals => Rentals;
     IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => MotorcycleEvents;
+    IOutboxRepository IUnitOfWork.Outbox => Outbox;
 
     public Task<int> CommitAsync()
     {
@@ -114,7 +129,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     {
         foreach (var repository in Repositories) repository.Discard();
     }
-    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents];
+    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox];
     public Task RollbackAsync() => Task.CompletedTask;
     public void Dispose() { }
 }

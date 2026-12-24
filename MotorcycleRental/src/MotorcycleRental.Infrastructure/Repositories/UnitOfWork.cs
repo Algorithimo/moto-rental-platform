@@ -13,6 +13,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
         private IDriverRepository? _drivers;
         private IRentalRepository? _rentals;
         private IMotorcycleEventRepository? _motorcycleEvents;
+        private IOutboxRepository? _outbox;
 
         public UnitOfWork(AppDbContext context)
         {
@@ -30,6 +31,9 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         public IMotorcycleEventRepository MotorcycleEvents =>
             _motorcycleEvents ??= new MotorcycleEventRepository(_context);
+
+        public IOutboxRepository Outbox =>
+            _outbox ??= new OutboxRepository(_context);
 
         public async Task<int> CommitAsync()
         {

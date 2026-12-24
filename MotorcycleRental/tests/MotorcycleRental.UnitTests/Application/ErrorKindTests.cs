@@ -165,6 +165,7 @@ public class ErrorKindTests
         public IDriverRepository Drivers => throw new DatabaseUnreachableException();
         public IRentalRepository Rentals => throw new DatabaseUnreachableException();
         public IMotorcycleEventRepository MotorcycleEvents => throw new DatabaseUnreachableException();
+        public IOutboxRepository Outbox => throw new DatabaseUnreachableException();
         public Task<int> CommitAsync() => throw new DatabaseUnreachableException();
         public void DiscardChanges() { }
         public Task RollbackAsync() => Task.CompletedTask;

@@ -6,6 +6,7 @@
         IDriverRepository Drivers { get; }
         IRentalRepository Rentals { get; }
         IMotorcycleEventRepository MotorcycleEvents { get; }
+        IOutboxRepository Outbox { get; }
 
         Task<int> CommitAsync();
 

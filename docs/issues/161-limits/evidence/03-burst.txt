@@ -1,0 +1,21 @@
+Local burst, API under Kestrel on 127.0.0.1 as Production, versioned limits (100 per minute, 65536 bytes of JSON, 5242880 bytes of photo). Never the public URL.
+
+$ 130 x GET /api/rentals/plans in a row: count per status
+    100 200
+     30 429
+
+$ the next GET (headers and body)
+HTTP/1.1 429 Too Many Requests
+Retry-After: 60
+{"success":false,"data":null,"message":null,"errors":["Too many requests. Try again in 60 seconds"]}
+
+$ GET /health while over the limit
+200
+
+Another client address (X-Forwarded-For), sizes over the limit
+JSON of 70000 bytes, declared length: 413
+JSON of 70000 bytes, chunked: 413
+photo over (5242881 bytes), declared length: 413
+photo over, chunked: 413
+photo far (10485760 bytes), declared length: 413
+photo far, chunked: 413

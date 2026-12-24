@@ -1,0 +1,17 @@
+# The scripts run again after step 4, 2026-12-24 (criterion: nothing changes)
+$ bash infra/platform.sh
+ok: registry crmotorentalsxzzuaxjtcrs6, pulled by the identity of the applications (AcrPull on the registry only)
+ok: identity id-moto-rental-migrate for the migration job, with no role
+ok: Container Apps environment cae-moto-rental, Consumption profile only
+exit 0
+$ bash infra/database.sh
+ok: resource provider Microsoft.DBforPostgreSQL registered
+ok: PostgreSQL server psql-moto-rental-2s4j7l6z6oisi.postgres.database.azure.com, Microsoft Entra sign-in only, administrator id-moto-rental-migrate
+exit 0
+$ bash infra/remove-database-administrator.sh id-moto-rental-deploy
+ok: id-moto-rental-deploy is not an administrator of the database; nothing to remove
+ok: administrators: id-moto-rental-migrate
+exit 0
+$ administrators:
+id-moto-rental-migrate
+role assignments of id-moto-rental-migrate: 0

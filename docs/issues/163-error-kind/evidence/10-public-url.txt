@@ -1,0 +1,6 @@
+# Public URL check of #163, 2026-12-24, after its deploy. An unknown id still answers 404; a validation still answers 400.
+GET /api/admin/motorcycles/00000000-0000-0000-0000-000000000001 -> 404 {"success":false,"data":null,"message":null,"errors":["Motorcycle not found"]}
+GET /api/drivers/00000000-0000-0000-0000-000000000001 -> 404 {"success":false,"data":null,"message":null,"errors":["Driver not found"]}
+GET /api/rentals/00000000-0000-0000-0000-000000000001 -> 404 {"success":false,"data":null,"message":null,"errors":["Rental not found"]}
+POST /api/admin/motorcycles {} -> 400 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Model":["The Model field 
+GET /health/ready -> 200

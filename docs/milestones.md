@@ -49,8 +49,8 @@ Decision: **pending**.
 Asked by the owner on 2026-12-23, in #18: before a beta version is launched, the security of the path to the database is evaluated. It is RK-29 in the [risk analysis](risk-analysis.md). What is known today:
 
 - The firewall rule of the server admits every address of Azure, the subscriptions of other customers included. What protects the data is the sign-in: tokens of Microsoft Entra only, the certificate of the server verified. The alternative is a private network, which brings a fixed charge (ADR 0002).
-- The migration job carries the identity of the pipeline, which is the administrator of the database and also holds Contributor on the resource group. An identity of its own, with the database and nothing else, would be narrower.
-- The administrator of the server owns the tables. A role that owns the schema and is not the administrator of the server would be narrower.
+- The migration job carries the identity of the pipeline, which is the administrator of the database and also holds Contributor on the resource group. An identity of its own, with the database and nothing else, would be narrower. Done by #162 on 2026-12-24: the job signs in as `id-moto-rental-migrate`, the only administrator, with no role on the resource group.
+- The administrator of the server owns the tables. A role that owns the schema and is not the administrator of the server would be narrower. Done by #162: the tables belong to `migrations_owner`, a role that cannot sign in.
 - The registry keeps the image of the migrator of every commit; whoever can start the job chooses which one runs.
 
 ## Review of Milestone 0 (2026-12-22)

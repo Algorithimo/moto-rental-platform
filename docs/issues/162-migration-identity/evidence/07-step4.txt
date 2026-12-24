@@ -1,0 +1,10 @@
+# Runbook step 4, 2026-12-24
+$ bash infra/remove-database-administrator.sh id-moto-rental-deploy
+ok: id-moto-rental-deploy is no longer an administrator of the database
+ok: administrators: id-moto-rental-migrate
+exit 0
+$ role assignments of id-moto-rental-migrate (az role assignment list --all --assignee-object-id ...): count
+0
+$ identities of the job:
+id-moto-rental-app
+id-moto-rental-migrate

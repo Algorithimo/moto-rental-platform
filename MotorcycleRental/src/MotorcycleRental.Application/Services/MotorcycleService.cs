@@ -64,7 +64,7 @@ namespace MotorcycleRental.Application.Services
 
                     var moto = new Motorcycle(
                         request.Identifier,
-                        request.Year,
+                        request.Year!.Value,
                         request.Model,
                         request.Plate,
                         today: _clock.Today()

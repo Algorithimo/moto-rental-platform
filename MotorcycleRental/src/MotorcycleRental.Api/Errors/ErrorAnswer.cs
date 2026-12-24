@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.WebUtilities;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Domain.Exceptions;
@@ -51,6 +52,28 @@ namespace MotorcycleRental.Api.Errors
             _ => Of(StatusCodes.Status500InternalServerError,
                 showMessage ? exception.Message : "An error occurred while processing your request")
         };
+
+        /// <summary>A request that could not be read or is not valid: everything that was found wrong in it.</summary>
+        public static ErrorAnswer From(ActionContext context)
+        {
+            var parameters = context.ActionDescriptor.Parameters;
+            var mistakes = context.ModelState.Where(entry => entry.Value!.Errors.Count > 0).ToList();
+
+            // no field: the body itself. What the framework says of a form is not for the person who sent it.
+            var takesAFile = parameters.Any(p => p.BindingInfo?.BindingSource == BindingSource.FormFile);
+            var detail = mistakes.Where(m => m.Key.Length == 0)
+                .Select(m => takesAFile
+                    ? "The form could not be read: send multipart/form-data with the file in the field \"file\""
+                    : m.Value!.Errors[0].ErrorMessage)
+                .FirstOrDefault();
+
+            var fieldErrors = mistakes.Where(m => m.Key.Length > 0).SelectMany(m =>
+                parameters.FirstOrDefault(p => p.Name == m.Key) is { } ofTheAddress
+                    ? [new FieldError(m.Key, AcceptedFormat.Of(ofTheAddress.ParameterType))]
+                    : m.Value!.Errors.Select(e => new FieldError(m.Key, e.ErrorMessage)));
+
+            return new(StatusCodes.Status400BadRequest, detail, [.. fieldErrors]);
+        }
 
         /// <summary>A status that the framework chose before any code of the API ran, and answered with no body.</summary>
         public static ErrorAnswer From(int status) => Of(status, status switch

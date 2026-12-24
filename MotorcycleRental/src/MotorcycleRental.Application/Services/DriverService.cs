@@ -64,7 +64,7 @@ namespace MotorcycleRental.Application.Services
                     request.Identifier,
                     request.Name,
                     request.CNPJ,
-                    request.BirthDate,
+                    request.BirthDate!.Value,
                     request.CNHNumber,
                     request.CNHType!.Value,
                     today: _clock.Today()

@@ -208,6 +208,12 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogWarning(ex, "Cannot update motorcycle plate");
                 return ApiResponse<MotorcycleResponse>.FailureResponse(ex.Message);
             }
+            catch (ConcurrencyConflictException ex)
+            {
+                // Another request deleted the motorcycle or changed a rental of it between our read and our save.
+                _logger.LogWarning(ex, "Conflict with another request");
+                return ApiResponse<MotorcycleResponse>.FailureResponse("An error occurred while updating the plate");
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "❌ Error updating motorcycle plate after retries");
@@ -248,6 +254,12 @@ namespace MotorcycleRental.Application.Services
                 _logger.LogInformation("Motorcycle deleted: {MotorcycleId}", id);
 
                 return ApiResponse<bool>.SuccessResponse(true, "Motorcycle deleted successfully");
+            }
+            catch (ConcurrencyConflictException ex)
+            {
+                // Another request deleted the motorcycle between our read and our save.
+                _logger.LogWarning(ex, "Conflict with another request");
+                return ApiResponse<bool>.FailureResponse("An error occurred while deleting the motorcycle");
             }
             catch (Exception ex)
             {

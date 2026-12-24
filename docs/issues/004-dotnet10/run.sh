@@ -16,6 +16,12 @@ export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=m
 export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
 docker exec motorcycle_rental_db pg_isready -U postgres >/dev/null 2>&1 || { echo "PostgreSQL is not accepting connections: start the Compose dependencies and wait"; exit 1; }
 docker exec motorcycle_rental_rabbitmq rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1 || { echo "RabbitMQ is not accepting connections: start the Compose dependencies and wait"; exit 1; }
+# Since #56 the events pass through a table; a build from before it has none, and nothing is printed.
+outbox() {
+  [ "$(docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c "select to_regclass('\"OutboxMessages\"') is not null")" = "t" ] || return 0
+  echo "events in the outbox: sent, waiting:"
+  docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select count("SentAt"), count(*) - count("SentAt") from "OutboxMessages"'
+}
 stop() { kill "$1" 2>/dev/null; W=$(cat /proc/$1/winpid 2>/dev/null); [ -n "$W" ] && taskkill //PID "$W" //F >/dev/null 2>&1; wait "$1" 2>/dev/null; }
 docker exec motorcycle_rental_db psql -U postgres -q -c "DROP DATABASE IF EXISTS motorcycle_rental_dev WITH (FORCE)" >/dev/null
 cd "$API"
@@ -29,7 +35,7 @@ cd "$ROOT"
 sleep 3
 node docs/issues/004-dotnet10/scenario.mjs http://127.0.0.1:5067 > "$OUT/$NAME-responses.json"
 sleep 5
-{ echo "events stored by the consumer (year, count):"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select "Year", count(*) from "MotorcycleEvents" group by 1 order by 1'; echo "rows: motorcycles, drivers, rentals:"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select (select count(*) from "Motorcycles"), (select count(*) from "Drivers"), (select count(*) from "Rentals")'; } > "$OUT/$NAME-database.txt"
+{ echo "events stored by the consumer (year, count):"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select "Year", count(*) from "MotorcycleEvents" group by 1 order by 1'; echo "rows: motorcycles, drivers, rentals:"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select (select count(*) from "Motorcycles"), (select count(*) from "Drivers"), (select count(*) from "Rentals")'; outbox; } > "$OUT/$NAME-database.txt"
 docker exec motorcycle_rental_db pg_dump -U postgres -s motorcycle_rental_dev | grep -v -E '^(--|\\(un)?restrict|$)' > "$OUT/$NAME-schema.sql"
 stop $PID
 stop $WPID
@@ -43,6 +49,6 @@ for i in $(seq 1 40); do HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://
 for i in $(seq 1 90); do kill -0 $PID 2>/dev/null || { ALIVE=no; break; }; sleep 1; done
 cd "$ROOT"
 L="$OUT/.api-$NAME-nobroker.log"
-{ echo "start with no broker reachable:"; echo "health answered: $HEALTH"; echo "registration of a motorcycle answered: $POST"; echo "process alive 90 seconds later: $ALIVE"; echo "log, consumer reported a fatal error: $(grep -c 'Fatal error in MotorcycleEventConsumer' "$L")"; echo "log, host announced it is shutting down: $(grep -c -i 'Application is shutting down' "$L")"; echo "log, exception types: $(grep -o -E '[A-Za-z]+Exception' "$L" | sort -u | tr '\n' ' ')"; } > "$OUT/$NAME-no-broker.txt"
+{ echo "start with no broker reachable:"; echo "health answered: $HEALTH"; echo "registration of a motorcycle answered: $POST"; echo "process alive 90 seconds later: $ALIVE"; echo "log, consumer reported a fatal error: $(grep -c 'Fatal error in MotorcycleEventConsumer' "$L")"; echo "log, host announced it is shutting down: $(grep -c -i 'Application is shutting down' "$L")"; echo "log, exception types: $(grep -o -E '[A-Za-z]+Exception' "$L" | sort -u | tr '\n' ' ')"; outbox; } > "$OUT/$NAME-no-broker.txt"
 stop $PID
 echo "done $NAME"

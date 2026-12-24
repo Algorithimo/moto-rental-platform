@@ -1,0 +1,14 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln, three times in a row (main before the change: 274 unit, 179 integration)
+== run 1
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   296, Ignorado:     0, Total:   296, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   190, Ignorado:     0, Total:   190, Duração: 1 m 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== run 2
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   296, Ignorado:     0, Total:   296, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   190, Ignorado:     0, Total:   190, Duração: 1 m 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== run 3
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   296, Ignorado:     0, Total:   296, Duração: 4 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   190, Ignorado:     0, Total:   190, Duração: 1 m 10 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

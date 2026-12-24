@@ -1,0 +1,23 @@
+== Images: the migrator of main (0eae9cf) and the one of this branch
+== The database as it is published
+  job: ok: role the-app exists, with no administration
+  job: ok: role migrations_owner exists, cannot sign in, and the-admin works as it
+  job: ok: migrations applied: 0 before, 5 after
+  job: ok: the-app reads and writes rows in motorcycle_rental
+== The migrator of this branch
+  job: ok: role the-app exists, with no administration
+  job: ok: role migrations_owner exists, cannot sign in, and the-admin works as it
+  job: psql:migrations.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+  job: ok: migrations applied: 5 before, 6 after
+  job: ok: the-app reads and writes rows in motorcycle_rental
+== And again
+  job: ok: role the-app exists, with no administration
+  job: ok: role migrations_owner exists, cannot sign in, and the-admin works as it
+  job: psql:migrations.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+  job: ok: migrations applied: 6 before, 6 after
+  job: ok: the-app reads and writes rows in motorcycle_rental
+== The role of the applications on the new table
+rows, positions, waiting: 3, 1 2 3, 2
+the lock of the dispatcher: true
+refused as expected, the applications change the table: ERROR:  must be owner of table OutboxMessages
+PASS

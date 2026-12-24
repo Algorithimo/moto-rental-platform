@@ -18,13 +18,13 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | # | The platform must | Use cases | Rules | State | Where, or delivered by |
 |---|---|---|---|---|---|
 | FR-01 | Register a motorcycle with identifier, year, model and plate, refusing an invalid year or plate | UC-01 | BR-02, BR-03 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:46` |
-| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Met | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:59`. Same moment: the unique index, answered as a refusal since #64 |
+| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Met | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:57`. Same moment: the unique index, answered as a refusal since #64 |
 | FR-03 | List the motorcycles, all or filtered by part of the plate | UC-02 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21` |
 | FR-04 | Change the plate of a motorcycle that has no active rental | UC-03 | BR-05 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:61` |
 | FR-05 | Remove a motorcycle that was never rented | UC-04 | BR-06 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:76` |
-| FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Partial | Published after the commit: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:91`. Not lost: #56 |
+| FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Met | Stored with the motorcycle: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:85`; sent by the worker (#56). Not yet in the published environment, which has no worker until #23 |
 | FR-07 | Store a notification when the year of the registered motorcycle is the cutoff year, read from configuration | UC-15 | BR-04 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`; the year is the setting `Notifications:CutoffYear` (#21) |
-| FR-08 | Store a notification once when the same event is delivered more than once | UC-15 | BR-04 | Planned | #56 |
+| FR-08 | Store a notification once when the same event is delivered more than once | UC-15 | BR-04 | Met | The id of the event is checked and guarded by a unique index (#21), and is the same in every delivery (#56) |
 | FR-09 | Show the stored notifications, newest first | UC-05 | BR-04 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/NotificationsController.cs:22` (#20); the screen is #34 |
 | FR-10 | Sign up a driver with name, company number, birth date, licence number and category, refusing invalid data and anyone under 18 | UC-06 | BR-07, BR-10 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:53` |
 | FR-11 | Refuse a company number or a licence number that another driver has | UC-06 | BR-08, BR-09 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:53` |
@@ -80,7 +80,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | DR-01 | Motorcycle: identifier, year, model, plate (unique) | BR-01, BR-02, BR-03 | Exists |
 | DR-02 | Driver: identifier (unique), name, company number (unique), birth date, licence number (unique), licence category, reference to the licence photo | BR-07, BR-08, BR-09, BR-10, BR-11 | Exists |
 | DR-03 | Rental: motorcycle, driver, plan, daily rate, start, expected end, end, total, penalty, extra charge, final amount, status | BR-15, BR-17, BR-19, BR-20, BR-21 | Exists; the end is never filled (#5) |
-| DR-04 | Notification: motorcycle, year, when it was received, and the identifier of the event that caused it | BR-04 | Exists without the event identifier (#56) |
+| DR-04 | Notification: motorcycle, year, when it was received, and the identifier of the event that caused it | BR-04 | Exists, with the event identifier since #21 |
 | DR-05 | Payment: rental, amount, status, and the identifier of the confirmation received | UC-12 | Planned (#68) |
 
 ## 5. Findings
@@ -105,6 +105,6 @@ Counts by identifier: FR 34, NFR 16, DR 5
 |---|---|---|
 | Business use cases | Functional requirements | 15 of 15 use cases have at least one requirement |
 | Functional requirements | Use cases | 34 of 34 trace to a use case |
-| Functional requirements | State | 21 met, 3 partial, 10 planned |
+| Functional requirements | State | 23 met, 2 partial, 9 planned |
 | Business rules | Requirements | 22 of 22 rules are cited by a functional or a data requirement |
 | Issues of the backlog | Requirements | 60 of 76 issues trace to a requirement; 16 are listed above with the reason |

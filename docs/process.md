@@ -12,7 +12,7 @@ Notation: BPMN 2.0. Each process has two files in [process/](process/): a `.bpmn
 |---|---|---|---|
 | Administrator | The person who manages the fleet | To register motorcycles and keep their data right | P1 |
 | Driver | A delivery worker who rents a motorcycle to work | To sign up once, rent a motorcycle and return it knowing what will be charged | P2, P3, P4 |
-| Rental platform | The API of this repository; in the diagrams, the pool "Motorcycle rental platform" and its lane "API" | To apply the rules and keep the records | P1, P2, P3, P4 |
+| Rental platform | The code of this repository; in the diagrams, the pool "Motorcycle rental platform" with its lane "API" and, since #56, its lane "Event dispatcher", which runs in the worker | To apply the rules and keep the records | P1, P2, P3, P4 |
 | Notification consumer | The part of the platform that reads events | To store a notification for each motorcycle of the cutoff year | P1 |
 
 Each lane or pool of the diagrams is one of these actors.
@@ -23,7 +23,7 @@ Actors of the goal that no process drawn today has, because the code does not ha
 
 | # | Process | What happens |
 |---|---|---|
-| P1 | Motorcycle registration and notification | The administrator sends the data of a motorcycle. The platform validates it, refuses a plate that already exists, saves the motorcycle and publishes an event. The consumer receives the event and stores a notification when the year is the cutoff year. |
+| P1 | Motorcycle registration and notification | The administrator sends the data of a motorcycle. The platform validates it, refuses a plate that already exists, and saves the motorcycle together with its event. The event dispatcher sends the waiting events to the broker, in order, and tries again when it fails. The consumer receives the event and stores a notification when the year is the cutoff year. |
 | P2 | Driver sign-up and licence photo | The driver sends personal, company and licence data. The platform validates it and refuses a company or licence number that already exists. Then the driver sends the photo of the licence, which the platform stores. |
 | P3 | Starting a rental | The driver chooses a motorcycle, a plan and a start date. The platform checks the licence category, that the driver has no active rental and that the motorcycle is free, then creates the rental with its daily rate, expected end and total. |
 | P4 | Returning a motorcycle | The driver informs the return date, first as a simulation if wanted. The platform calculates the amount with the penalty for an early return or the charge for extra days, and closes the rental. |
@@ -34,10 +34,10 @@ Each rule points to the place where the code applies it, or says that it does no
 
 | # | Rule | Process | Where the code applies it |
 |---|---|---|---|
-| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:59`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
+| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:57`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
 | BR-02 | A plate has the format ABC1234 or ABC1D23 | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:23` |
 | BR-03 | The year of a motorcycle is between 1900 and next year | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:75` |
-| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:91`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`. Divergence 1 |
+| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:85`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25` |
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
 | BR-06 | A motorcycle that was ever rented cannot be removed | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38` |
 | BR-07 | A driver is 18 or older | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:37` |
@@ -63,7 +63,7 @@ Each rule points to the place where the code applies it, or says that it does no
 
 ![Motorcycle registration and notification](process/motorcycle-registration.svg)
 
-Source: `MotorcycleService.CreateAsync`, `CreateMotorcycleRequestValidator`, `RabbitMQPublisher`, `MotorcycleEventConsumer`.
+Source: `MotorcycleService.CreateAsync`, `CreateMotorcycleRequestValidator`, `OutboxDispatcher`, `OutboxRepository`, `RabbitMQPublisher`, `MotorcycleEventConsumer`.
 
 ### P2. Driver sign-up and licence photo
 
@@ -87,7 +87,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 
 | # | Process | What the code does today | Addressed by |
 |---|---|---|---|
-| 1 | Motorcycle registration | If publishing the event fails after the motorcycle is saved, the API returns an error but the motorcycle stays saved. There is no rollback and no outbox. | #56 |
+| 1 | Motorcycle registration | **Resolved by #56 (2026-12-24).** The event was published after the motorcycle was saved, so a failure returned an error with the motorcycle saved and its event lost; now both are stored in one transaction and the event is sent afterwards, until the broker confirms it ([ADR 0008](adr/0008-transactional-outbox.md)). Where no worker runs, the events wait. | #56 |
 | 2 | Starting a rental | **Resolved by #5 (2026-12-22).** The start date accepted any future date; now a rental starts on the day after it is created and the client does not choose it. | #5 |
 | 3 | Returning | **Resolved by #5 (2026-12-22).** A return date before the start date was accepted and yielded negative days; now it is refused. | #5 |
 | 4 | Starting a rental | The licence photo is not required to rent. | #57 |
@@ -113,7 +113,7 @@ Counts by identifier: BR 22
 | From | To | Result |
 |---|---|---|
 | Actors | Processes | 4 actors, each in at least one process |
-| Lanes and pools of the diagrams | Actors | Administrator, Driver, API inside "Motorcycle rental platform", Notification consumer: all listed |
+| Lanes and pools of the diagrams | Actors | Administrator, Driver, API and Event dispatcher inside "Motorcycle rental platform", Notification consumer: all listed |
 | Business rules | Code or divergence | 22 rules: 20 point to code, 2 are not applied and name their divergence (BR-18, BR-22) |
-| Divergences | Issues | 10 divergences: 4 resolved (2, 3, 5, 10), 5 with an open issue, 1 recorded as never a requirement (6) |
+| Divergences | Issues | 10 divergences: 6 resolved (1, 2, 3, 5, 8, 10), 3 with an open issue (4, 7, 9), 1 recorded as never a requirement (6) |
 | Source | [diagnosis.md](diagnosis.md) | Every reference was checked against the code on 2026-12-22 |

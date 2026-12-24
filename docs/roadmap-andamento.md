@@ -1,6 +1,6 @@
 # Progress: close the open issues of Milestone 1 in the order set by the architecture review
 
-Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 232 unit and 89 integration tests after #161 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL.
+Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 242 unit and 107 integration tests after #163 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL.
 
 The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 2026-12-24); each issue is its own specification, with `plan.md` and `result.md` in its folder. This page is where a session resumes from. Roles: the orchestrator plans, integrates and records; a coding agent builds one issue in its own worktree with the test first; a reviewing agent approves or rejects with proof.
 
@@ -13,7 +13,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T3 | #160 retry only what can pass, one id for an event | done | +24 unit, +3 integration | PA-3, PA-4, PA-5 |
 | T4 | #161 limits of rate and size | done | +12 unit, +12 integration | PA-1, PA-2, PA-6 |
 | T5 | #162 identity of its own for the migration job | approved by the owner on 2026-12-24 (no cost); being designed: the tables are owned by the old administrator | | |
-| T6 | #163 results carry the kind of error | in review | | |
+| T6 | #163 results carry the kind of error | done | +7 unit, +18 integration | PA-9, PA-10 |
 | T7 | #132 one shape of error | planned (after T6) | | |
 | T8 | #164 rules back in the domain | planned (after T3) | | |
 | T9 | #24 licence photo in Blob Storage | planned; stops before Azure | | |
@@ -114,3 +114,23 @@ Chosen: leave, it holds only logging and the issue forbids changing the worker.
 Other options: extend `VersionedSettingsTests` to the worker (cost: a small issue).
 Where: `MotorcycleRental/src/MotorcycleRental.Worker/appsettings.json`.
 If changed: one test.
+
+## T6 - #163
+
+Entered: pull request of #163. Review: REJECTED once (four places that answer 404 with no test; a foreign key refusal changed from 400 to 500 unrecorded), APPROVED at the second reading.
+Learned: the golden master does not protect a path its scenario does not take; each place classified by hand needs its own test (in the known hurdles and in the patterns).
+Changed in the plan: the foreign key between a motorcycle and its rentals is translated into the answer of the sequential check (ADR 0006).
+
+### PA-9 - Values only the database refuses answer 500
+State: OPEN
+Chosen: leave 500 (a NUL character, a date that overflows a column) until #132 adds the validations, because a new validation is a new rule, out of the scope of #163.
+Other options: validate now (cost: rules and messages that #132 decides).
+Where: `issues/163-error-kind/evidence/03-values-the-database-refuses.txt`, RK-28.
+If changed: validators and their tests; T7 (#132) is where it belongs.
+
+### PA-10 - The request log writes status 200 for an answer 500
+State: OPEN
+Chosen: leave, it existed before and is out of scope.
+Other options: swap the two middlewares in `Program.cs` (cost: a few lines and a test; moves the line references of the docs).
+Where: `Program.cs`, the order of `ErrorHandlingMiddleware` and `RequestLoggingMiddleware`.
+If changed: one small issue or a task inside #132.

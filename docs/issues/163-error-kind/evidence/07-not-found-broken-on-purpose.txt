@@ -1,0 +1,71 @@
+# Each of the 11 NotFound of the services changed to Refusal, one at a time, and the tests of ErrorStatusTests run; then restored.
+# dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~ErrorStatusTests&FullyQualifiedName~404"
+
+DriverService.cs:96
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "GET", path: "/api/drivers/11111111-1111-1111-1111-111111111111", body: null, message: "Driver not found") [55 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+DriverService.cs:108
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "GET", path: "/api/drivers/by-identifier/nobody", body: null, message: "Driver not found") [133 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+DriverService.cs:122
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.A_photo_of_an_unknown_driver_still_answers_404 [67 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+MotorcycleService.cs:109
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "GET", path: "/api/admin/motorcycles/11111111-1111-1111-1111-111"···, body: null, message: "Motorcycle not found") [112 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+MotorcycleService.cs:148
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "PUT", path: "/api/admin/motorcycles/11111111-1111-1111-1111-111"···, body: "{\"plate\":\"XYZ9876\"}", message: "Motorcycle not found") [66 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+MotorcycleService.cs:194
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "DELETE", path: "/api/admin/motorcycles/11111111-1111-1111-1111-111"···, body: null, message: "Motorcycle not found") [1 s]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+RentalService.cs:59
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404 [732 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+RentalService.cs:80
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404 [780 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+RentalService.cs:120
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "GET", path: "/api/rentals/11111111-1111-1111-1111-111111111111", body: null, message: "Rental not found") [124 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+RentalService.cs:144
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "POST", path: "/api/rentals/11111111-1111-1111-1111-111111111111/"···, body: "{\"returnDate\":\"2030-06-20\"}", message: "Rental not found") [66 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+RentalService.cs:199
+   Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.An_unknown_id_still_answers_404(method: "POST", path: "/api/rentals/11111111-1111-1111-1111-111111111111/"···, body: "{\"returnDate\":\"2030-06-20\"}", message: "Rental not found") [35 ms]
+   Expected: NotFound
+   Actual:   BadRequest
+   Com falha! – Com falha:     1, Aprovado:     9, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+restored
+   Aprovado!  – Com falha:     0, Aprovado:    10, Ignorado:     0, Total:    10, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

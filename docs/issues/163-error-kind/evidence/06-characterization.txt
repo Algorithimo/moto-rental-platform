@@ -1,0 +1,5 @@
+# Characterization (docs/issues/004-dotnet10/run.sh): main 9cc4739 against this branch, 2026-12-24, same machine and day
+responses.json: identical
+database.txt: identical
+schema.sql: identical
+no-broker.txt: identical

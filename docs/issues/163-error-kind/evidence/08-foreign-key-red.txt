@@ -1,0 +1,35 @@
+# Red, before the translation of the foreign keys:
+# dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~ForeignKeyConflictTests
+
+[xUnit.net 00:00:11.50]     MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_motorcycle_rented_while_it_is_deleted_is_kept_and_the_delete_is_refused_as_the_check_does [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_motorcycle_rented_while_it_is_deleted_is_kept_and_the_delete_is_refused_as_the_check_does [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   InternalServerError
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_motorcycle_rented_while_it_is_deleted_is_kept_and_the_delete_is_refused_as_the_check_does() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ForeignKeyConflictTests.cs:line 44
+   at MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_motorcycle_rented_while_it_is_deleted_is_kept_and_the_delete_is_refused_as_the_check_does() in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ForeignKeyConflictTests.cs:line 46
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:11.77]     MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(table: "Drivers", message: "Driver not found") [FAIL]
+[xUnit.net 00:00:11.88]     MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(table: "Motorcycles", message: "Motorcycle not found") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(table: "Drivers", message: "Driver not found") [267 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   InternalServerError
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(String table, String message) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ForeignKeyConflictTests.cs:line 64
+   at MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(String table, String message) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ForeignKeyConflictTests.cs:line 66
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(table: "Motorcycles", message: "Motorcycle not found") [109 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: NotFound
+Actual:   InternalServerError
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(String table, String message) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ForeignKeyConflictTests.cs:line 64
+   at MotorcycleRental.IntegrationTests.ForeignKeyConflictTests.A_rental_of_what_is_deleted_before_the_save_answers_404_as_the_check_does(String table, String message) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ForeignKeyConflictTests.cs:line 66
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -46,22 +46,22 @@ namespace MotorcycleRental.Api.Middleware
             {
                 case BusinessRuleException businessEx:
                     response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    errorResponse = ApiResponse<object>.FailureResponse($"{businessEx.Code}: {businessEx.Message}");
+                    errorResponse = ApiResponse<object>.Refusal($"{businessEx.Code}: {businessEx.Message}");
                     break;
 
                 case EntityNotFoundException notFoundEx:
                     response.StatusCode = (int)HttpStatusCode.NotFound;
-                    errorResponse = ApiResponse<object>.FailureResponse(notFoundEx.Message);
+                    errorResponse = ApiResponse<object>.NotFound(notFoundEx.Message);
                     break;
 
                 case InvalidDomainOperationException invalidEx:
                     response.StatusCode = (int)HttpStatusCode.BadRequest;
-                    errorResponse = ApiResponse<object>.FailureResponse(invalidEx.Message);
+                    errorResponse = ApiResponse<object>.Refusal(invalidEx.Message);
                     break;
 
                 default:
                     response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    errorResponse = ApiResponse<object>.FailureResponse(
+                    errorResponse = ApiResponse<object>.Failure(
                         _environment.IsDevelopment()
                             ? exception.Message
                             : "An error occurred while processing your request"

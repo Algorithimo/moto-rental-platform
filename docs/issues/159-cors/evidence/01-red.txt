@@ -10,3 +10,21 @@ Execução de teste para MotorcycleRental\tests\MotorcycleRental.IntegrationTest
 --- End of stack trace from previous location ---
 
 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 94 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Deliberate break 1: Program.cs back to AllowAnyOrigin (tests 2 and 3 were written after the fix and started green)
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_preflight_from_an_unknown_origin_gets_no_allow_header
+  Mensagem de erro:
+   Access-Control-Allow-Origin: *
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_listed_origin_is_allowed_and_only_it
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_simple_request_from_any_origin_gets_no_allow_header_by_default
+  Mensagem de erro:
+   Access-Control-Allow-Origin: *
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 200 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Deliberate break 2: the reader reads another key, so the listed origin is not allowed
+  Com falha MotorcycleRental.IntegrationTests.CorsTests.A_listed_origin_is_allowed_and_only_it
+  Mensagem de erro:
+   no Access-Control-Allow-Origin for the listed origin
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 218 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

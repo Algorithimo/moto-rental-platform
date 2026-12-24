@@ -18,11 +18,11 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | # | The platform must | Use cases | Rules | State | Where, or delivered by |
 |---|---|---|---|---|---|
 | FR-01 | Register a motorcycle with identifier, year, model and plate, refusing an invalid year or plate | UC-01 | BR-02, BR-03 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:46` |
-| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Met | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`. Same moment: the unique index, answered as a refusal since #64 |
+| FR-02 | Refuse a plate that another motorcycle has, also when two registrations arrive at the same moment | UC-01, UC-03 | BR-01 | Met | Single request: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:55`. Same moment: the unique index, answered as a refusal since #64 |
 | FR-03 | List the motorcycles, all or filtered by part of the plate | UC-02 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:21` |
 | FR-04 | Change the plate of a motorcycle that has no active rental | UC-03 | BR-05 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:60` |
 | FR-05 | Remove a motorcycle that was never rented | UC-04 | BR-06 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:74` |
-| FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Partial | Published after the commit: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:93`. Not lost: #56 |
+| FR-06 | Announce every registered motorcycle by an event that is not lost when the broker is unavailable | UC-01, UC-15 | BR-04 | Partial | Published after the commit: `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:87`. Not lost: #56 |
 | FR-07 | Store a notification when the year of the registered motorcycle is the cutoff year, read from configuration | UC-15 | BR-04 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25`; the year is the setting `Notifications:CutoffYear` (#21) |
 | FR-08 | Store a notification once when the same event is delivered more than once | UC-15 | BR-04 | Planned | #56 |
 | FR-09 | Show the stored notifications, newest first | UC-05 | BR-04 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/NotificationsController.cs:22` (#20); the screen is #34 |

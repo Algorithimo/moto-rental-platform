@@ -186,7 +186,7 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 
 ## Novas tentativas
 
-`MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` é um laço escrito à mão: até 3 tentativas, com 1 segundo de espera entre elas, para qualquer exceção. É usado nas operações de moto (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`), e não nas de entregador e de locação. Nenhuma biblioteca de resiliência é usada.
+`MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` é um laço escrito à mão: até 3 tentativas, com 1 segundo de espera entre elas, só para uma falha que pode passar (tempo esgotado, conexão perdida com o banco ou com o broker), reconhecida por `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/TransientFailures.cs`. A recusa de uma regra de negócio ou do domínio é respondida na primeira tentativa. É usado nas operações de moto (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`), e não nas de entregador e de locação. Nenhuma biblioteca de resiliência é usada.
 
 ## Endpoints
 

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.DTOs.Notification;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
@@ -17,7 +16,7 @@ public class NotificationServiceTests
     private readonly FakeUnitOfWork _unitOfWork = new();
 
     private NotificationService Service() =>
-        new(_unitOfWork, new ListNotificationsRequestValidator(), NullLogger<NotificationService>.Instance);
+        new(_unitOfWork, new ListNotificationsRequestValidator());
 
     /// <summary>Stores a notification as the handler does, made `minutes` after noon.</summary>
     private MotorcycleEvent Stored(string plate, int minutes, string? eventData = null)

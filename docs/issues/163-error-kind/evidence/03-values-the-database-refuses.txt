@@ -1,0 +1,22 @@
+# Values of a request that the database refuses, 2026-12-24: a temporary probe of the integration suite (not in the branch)
+# before: main 9cc4739
+GET /api/admin/motorcycles?plate=%00 -> 400 {"success":false,"data":null,"message":null,"errors":["An error occurred while retrieving motorcycles"]}
+motorcycle identifier with NUL -> 400 {"success":false,"data":null,"message":null,"errors":["An error occurred while creating the motorcycle"]}
+driver identifier with NUL -> 400 {"success":false,"data":null,"message":null,"errors":["An error occurred while creating the driver"]}
+plate with NUL -> 400 {"success":false,"data":null,"message":null,"errors":["An error occurred while updating the plate"]}
+simulate year 9999 -> 200 {"success":true,"data":{"returnDate":"9999-12-31T00:00:00","totalDays":2910820,"dailyRate":30.00,"baseAmount":210.00,"penaltyAmount":0,"additionalAmount":145540650,"finalAmount":145540860.00,"message":"Late return detected. An additional fee of R$ 145.540.650,00 will be applied."},"message":null,"errors":[]}
+return year 9999 -> 400 {"success":false,"data":null,"message":null,"errors":["An error occurred while processing the return"]}
+12 deletes together: 8 x 400 {"success":false,"data":false,"message":null,"errors":["An error occurred while deleting the motorcycle"]}
+12 deletes together: 3 x 404 {"success":false,"data":false,"message":null,"errors":["Motorcycle not found"]}
+12 deletes together: 1 x 200 {"success":true,"data":true,"message":"Motorcycle deleted successfully","errors":[]}
+
+# after: this branch
+GET /api/admin/motorcycles?plate=%00 -> 500 {"success":false,"data":null,"message":null,"errors":["An error occurred while processing your request"]}
+motorcycle identifier with NUL -> 500 {"success":false,"data":null,"message":null,"errors":["An error occurred while processing your request"]}
+driver identifier with NUL -> 500 {"success":false,"data":null,"message":null,"errors":["An error occurred while processing your request"]}
+plate with NUL -> 500 {"success":false,"data":null,"message":null,"errors":["An error occurred while processing your request"]}
+simulate year 9999 -> 200 {"success":true,"data":{"returnDate":"9999-12-31T00:00:00","totalDays":2910820,"dailyRate":30.00,"baseAmount":210.00,"penaltyAmount":0,"additionalAmount":145540650,"finalAmount":145540860.00,"message":"Late return detected. An additional fee of R$ 145.540.650,00 will be applied."},"message":null,"errors":[]}
+return year 9999 -> 500 {"success":false,"data":null,"message":null,"errors":["An error occurred while processing your request"]}
+12 deletes together: 8 x 404 {"success":false,"data":false,"message":null,"errors":["Motorcycle not found"]}
+12 deletes together: 3 x 400 {"success":false,"data":false,"message":null,"errors":["An error occurred while deleting the motorcycle"]}
+12 deletes together: 1 x 200 {"success":true,"data":true,"message":"Motorcycle deleted successfully","errors":[]}

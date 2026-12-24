@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -48,16 +49,44 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("/api/admin/motorcycles/" + UnknownId, "Motorcycle not found")]
-    [InlineData("/api/drivers/" + UnknownId, "Driver not found")]
-    [InlineData("/api/drivers/by-identifier/nobody", "Driver not found")]
-    [InlineData("/api/rentals/" + UnknownId, "Rental not found")]
-    public async Task An_unknown_id_still_answers_404(string path, string message)
+    [InlineData("GET", "/api/admin/motorcycles/" + UnknownId, null, "Motorcycle not found")]
+    [InlineData("PUT", "/api/admin/motorcycles/" + UnknownId + "/plate", """{"plate":"XYZ9876"}""", "Motorcycle not found")]
+    [InlineData("DELETE", "/api/admin/motorcycles/" + UnknownId, null, "Motorcycle not found")]
+    [InlineData("GET", "/api/drivers/" + UnknownId, null, "Driver not found")]
+    [InlineData("GET", "/api/drivers/by-identifier/nobody", null, "Driver not found")]
+    [InlineData("GET", "/api/rentals/" + UnknownId, null, "Rental not found")]
+    [InlineData("POST", "/api/rentals/" + UnknownId + "/simulate-return", """{"returnDate":"2030-06-20"}""", "Rental not found")]
+    [InlineData("POST", "/api/rentals/" + UnknownId + "/return", """{"returnDate":"2030-06-20"}""", "Rental not found")]
+    public async Task An_unknown_id_still_answers_404(string method, string path, string? body, string message)
     {
-        var answer = await api.Client.ReadAsync(path);
+        using var request = new HttpRequestMessage(new HttpMethod(method), path);
+        if (body is not null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
 
-        Assert.Equal(HttpStatusCode.NotFound, answer.Status);
-        Assert.Equal([message], answer.Errors);
+        await AssertAnswers404Async(await api.Client.SendAsync(request, TestContext.Current.CancellationToken), message);
+    }
+
+    [Fact]
+    public async Task A_photo_of_an_unknown_driver_still_answers_404()
+    {
+        using var form = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "cnh.png" } };
+
+        await AssertAnswers404Async(
+            await api.Client.PostAsync($"/api/drivers/{UnknownId}/cnh-image", form, TestContext.Current.CancellationToken), "Driver not found");
+    }
+
+    [Fact]
+    public async Task A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404()
+    {
+        var driver = await api.Client.SignUpDriverAsync();
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+
+        var noDriver = await api.Client.RentAsync(Guid.Parse(UnknownId), motorcycle.Id);
+        var noMotorcycle = await api.Client.RentAsync(driver.Id, Guid.Parse(UnknownId));
+
+        Assert.Equal(HttpStatusCode.NotFound, noDriver.Status);
+        Assert.Equal(["Driver not found"], noDriver.Errors);
+        Assert.Equal(HttpStatusCode.NotFound, noMotorcycle.Status);
+        Assert.Equal(["Motorcycle not found"], noMotorcycle.Errors);
     }
 
     [Fact]
@@ -82,6 +111,13 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Single(answers, HttpStatusCode.OK);
         Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.BadRequest, HttpStatusCode.NotFound }));
+    }
+
+    private static async Task AssertAnswers404Async(HttpResponseMessage response, string message)
+    {
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(message, Assert.Single(body.GetProperty("errors").EnumerateArray()).GetString());
     }
 
     private static async Task AssertAnswersTheGeneric500Async(HttpResponseMessage response)

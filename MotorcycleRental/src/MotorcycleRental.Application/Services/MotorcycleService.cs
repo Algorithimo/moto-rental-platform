@@ -216,6 +216,12 @@ namespace MotorcycleRental.Application.Services
 
                 return ApiResponse<bool>.SuccessResponse(true, "Motorcycle deleted successfully");
             }
+            catch (BusinessRuleException ex)
+            {
+                // Another request rented the motorcycle between our read and our save.
+                _logger.LogWarning(ex, "Cannot delete motorcycle");
+                return ApiResponse<bool>.Refusal(ex.Message);
+            }
             catch (ConcurrencyConflictException ex)
             {
                 // Another request deleted the motorcycle between our read and our save.

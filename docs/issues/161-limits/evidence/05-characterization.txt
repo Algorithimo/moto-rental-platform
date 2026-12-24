@@ -1,0 +1,2 @@
+# Characterization: main 5745e5e against this branch, 2026-12-24
+# responses, database, schema and the start with no broker: identical (diff printed nothing). The scenario sends about 35 requests, under the limit.

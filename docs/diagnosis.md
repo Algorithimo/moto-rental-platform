@@ -28,7 +28,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Missing or diverging**
 
-- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:92`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
+- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:100`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30.
 - The check for a duplicate plate and the save are two separate steps; the unique index is what really protects, and its violation is not translated into a business answer (no handling of a unique violation anywhere: search saved in evidence). Read, not reproduced. **Resolved by #64:** the violation is now answered as "Plate already exists".
 
 ## Step 2: the registration publishes an event; a consumer stores a notification
@@ -52,15 +52,15 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Sign-up and read exist under `api/drivers` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:47`, lines 21 and 34).
+- Sign-up and read exist under `api/drivers` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:52`, lines 26 and 39).
 - Company number and licence number are validated (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`), the driver must be 18 or older (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:31`), and both numbers are unique by check (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:51`, line 57) and by index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35`, line 52).
-- The photo is sent to its own endpoint (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:61`), and storage sits behind an interface (`IStorageService`).
+- The photo is sent to its own endpoint (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:66`), and storage sits behind an interface (`IStorageService`).
 
 **Missing or diverging**
 
 - **Storage is temporary.** The only implementation writes to a folder beside the running process (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:16`), returns an address nothing serves (line 50), and its download returns an empty stream (line 79). In a container that scales to zero the files disappear. Issue #24.
 - **The file name comes from the client** and is joined to the folder path. Read, not tested: a name with parent-folder segments is not rejected. Issue #24. Fixed by #158: the server makes the name, reading only the extension of the one sent (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:156`), and the storage refuses a name that resolves outside its folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:60`).
-- **Only the extension is checked** (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:86`); the content of the file is not inspected and no size limit is set beyond "not empty" (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:67`). Issue #24.
+- **Only the extension is checked** (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:86`); the content of the file is not inspected and, beyond "not empty" (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:74`), the only limit is of size, since #161: a photo over `RequestLimits:MaxPhotoBytes` is refused with 413 (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:79`). Issue #24.
 - **The photo is not required to rent.** The rental checks the licence category and nothing about the photo (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:62`). Issue #57.
 
 ## Step 4: the driver sees available motorcycles and plans and starts a rental
@@ -98,8 +98,8 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:29`, line 30), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:25`).
-- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:70`, lines 95 and 96). Before #15 there was only the first.
+- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:30`, line 31), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:25`).
+- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:76`, lines 103 and 104). Before #15 there was only the first.
 
 **Missing or diverging**
 
@@ -114,9 +114,9 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | The runtime was .NET 9, out of support. **Resolved by #4**: .NET 10 | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4` | #4 |
 | No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker (resolved by #11: `MotorcycleRental/Dockerfile`, and the API is a service of the Compose file) | `MotorcycleRental/docker-compose.yml:3`, lines 22 and 35; tracked files in evidence | #5 to #9, #11 |
 | User names and passwords in versioned settings (resolved by #15: the settings files carry none, checked by a test, and the Compose file reads its passwords from a file that is not versioned, written by `MotorcycleRental/init-env.sh`) | `MotorcycleRental/docker-compose.yml:8` | #15 |
-| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:80` | #15 |
-| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:100` | #15, #18 |
-| Any origin could call the API (resolved by #159: only the origins of the setting `Cors:AllowedOrigins`, none in the versioned settings) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:91` | #159 |
+| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:86` | #15 |
+| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:108` | #15, #18 |
+| Any origin could call the API (resolved by #159: only the origins of the setting `Cors:AllowedOrigins`, none in the versioned settings) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:97` | #159 |
 | The README claimed retry with Polly; the package was referenced and never used, and retry is a hand-written loop. **Resolved by #3**: package and claim removed, the README describes the loop | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:30` | #3 |
 | The README claimed "100%" and readiness for production, and its sample plate was rejected by the validation. **Resolved by #3** | `README.md:1` | #3 |
 | The README and the original statement named the company that issued the challenge. **Resolved by #3** in the files; the name remains in the git history | `README.md:1`, `MotorcycleRental/docs/README.md:1` | #3 |

@@ -28,3 +28,16 @@ Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3,
   Mensagem de erro:
    no Access-Control-Allow-Origin for the listed origin
 Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 218 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Unit tests. Deliberate break 3: an origin added to the versioned appsettings.json
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter "FullyQualifiedName~CorsSettings|FullyQualifiedName~VersionedSettings"
+  Com falha MotorcycleRental.UnitTests.Application.VersionedSettingsTests.The_versioned_settings_allow_no_origin
+  Mensagem de erro:
+   Assert.Empty() Failure: Collection was not empty
+Com falha! – Com falha:     1, Aprovado:     4, Ignorado:     0, Total:     5, Duração: 90 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+## Deliberate break 4: the reader keeps blank entries
+  Com falha MotorcycleRental.UnitTests.Api.CorsSettingsTests.Blank_origins_in_the_setting_are_ignored
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Com falha! – Com falha:     1, Aprovado:     4, Ignorado:     0, Total:     5, Duração: 314 ms - MotorcycleRental.UnitTests.dll (net10.0)

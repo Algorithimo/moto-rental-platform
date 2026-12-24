@@ -1,6 +1,9 @@
+using Microsoft.Extensions.Configuration;
+using MotorcycleRental.Api.Cors;
+
 namespace MotorcycleRental.UnitTests.Application;
 
-/// <summary>The settings files travel with the repository and with the image, so they carry no credential.</summary>
+/// <summary>The settings files travel with the repository and with the image, so they carry no credential and allow no browser origin.</summary>
 public class VersionedSettingsTests
 {
     [Theory]
@@ -13,5 +16,15 @@ public class VersionedSettingsTests
         Assert.DoesNotContain("Password", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("ConnectionStrings", text, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("UserName", text, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void The_versioned_settings_allow_no_origin()
+    {
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))
+            .Build();
+
+        Assert.Empty(CorsSettings.AllowedOrigins(settings));
     }
 }

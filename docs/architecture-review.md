@@ -108,3 +108,5 @@ flowchart TD
 ```
 
 Em vermelho, os dois pontos que a revisão marca: o job roda dentro do Azure com a identidade que é ao mesmo tempo Contributor do grupo e administradora do banco (#162); e a API pública não tem login (#26 a #30).
+
+Como a implantação, a fila e as identidades devem ficar está em [architecture-target.md](architecture-target.md).

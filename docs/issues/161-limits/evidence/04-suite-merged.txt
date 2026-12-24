@@ -1,0 +1,3 @@
+# dotnet test MotorcycleRental/MotorcycleRental.sln, branch of #161 rebased on main 5745e5e, run by the orchestrator, 2026-12-24 (baseline on main: 220 unit, 77 integration)
+Aprovado!  – Com falha:     0, Aprovado:   232, Ignorado:     0, Total:   232, Duração: 5 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    89, Ignorado:     0, Total:    89, Duração: 32 s - MotorcycleRental.IntegrationTests.dll (net10.0)

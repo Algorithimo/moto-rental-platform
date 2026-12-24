@@ -1,0 +1,6 @@
+# Public URL check of #160, 2026-12-24, after the deploy of main 5745e5e. A plate made for the check, year 2023 (no notification).
+warm-up GET /health: 200 0.483475s
+first registration:  200 3.249524s  "message":"Motorcycle created successfully"
+repeated plate #1:   400 0.941446s  "errors":["Plate already exists"]
+repeated plate #2:   400 0.646047s  "errors":["Plate already exists"]
+repeated plate #3:   400 0.479905s  "errors":["Plate already exists"]

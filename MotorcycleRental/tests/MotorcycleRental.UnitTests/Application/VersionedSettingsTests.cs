@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using MotorcycleRental.Api.Cors;
+using MotorcycleRental.Api.Limits;
 
 namespace MotorcycleRental.UnitTests.Application;
 
@@ -26,5 +27,17 @@ public class VersionedSettingsTests
             .Build();
 
         Assert.Empty(CorsSettings.AllowedOrigins(settings));
+    }
+
+    [Fact]
+    public void The_versioned_settings_state_the_limits()
+    {
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))
+            .Build();
+
+        Assert.Equal("100", settings["RateLimit:PermitsPerMinute"]);
+        Assert.Equal("65536", settings["RequestLimits:MaxJsonBodyBytes"]);
+        Assert.Equal("5242880", settings["RequestLimits:MaxPhotoBytes"]);
     }
 }

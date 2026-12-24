@@ -1,6 +1,6 @@
 # Progress: close the open issues of Milestone 1 in the order set by the architecture review
 
-Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 196 unit and 74 integration tests on `main` at 61412bf &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL.
+Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 232 unit and 89 integration tests after #161 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL.
 
 The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 2026-12-24); each issue is its own specification, with `plan.md` and `result.md` in its folder. This page is where a session resumes from. Roles: the orchestrator plans, integrates and records; a coding agent builds one issue in its own worktree with the test first; a reviewing agent approves or rejects with proof.
 
@@ -10,8 +10,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 |---|---|---|---|---|
 | T1 | #158 name of the licence photo made by the server | done | +20 unit, +1 integration | none |
 | T2 | #159 CORS with no origin by default | done | +3 unit, +3 integration | none |
-| T3 | #160 retry only what can pass, one id for an event | in review | | |
-| T4 | #161 limits of rate and size | being built | | PA-1, PA-2 |
+| T3 | #160 retry only what can pass, one id for an event | done | +24 unit, +3 integration | PA-3, PA-4, PA-5 |
+| T4 | #161 limits of rate and size | done | +12 unit, +12 integration | PA-1, PA-2, PA-6 |
 | T5 | #162 identity of its own for the migration job | planned; stops before Azure | | |
 | T6 | #163 results carry the kind of error | planned | | |
 | T7 | #132 one shape of error | planned (after T6) | | |
@@ -41,7 +41,38 @@ Learned: nothing that changes the next tasks.
 Changed in the plan: nothing.
 Open points: none.
 
+## T3 - #160
+
+Entered: pull request #171 (merge 5745e5e). Review: REJECTED once, for a half-written evidence file left when the coding agent was stopped (no code); the orchestrator wrote it at the integration. Four fixes reverted on purpose by the reviewer, each caught. Verified at the public URL (`issues/160-retry/evidence/07-public-url.txt`).
+Learned: a commit message that starts with `#` breaks a rebase; a random value in an answer must be masked in the scenario of the characterization (both in the known hurdles).
+Changed in the plan: nothing.
+
+### PA-3 - A commit that reaches the server while the client sees a timeout
+State: OPEN
+Chosen: leave as it was before (the retry is refused by the unique index and the client is told "Plate already exists" although the row was stored), because #56 and #73 own it.
+Other options: read the row again after a failed commit (cost: a query, and a rule of its own to test).
+Where: `MotorcycleService.CreateAsync`.
+If changed: one test and a few lines; T11 and T15 would then find it done.
+
+### PA-4 - The classifier of passing failures is a little wide
+State: OPEN
+Chosen: keep `OperationInterruptedException` and `IOException` as passing, because the cost is three attempts in about two seconds before the same failure, and #23 changes the transport.
+Other options: read the reply code of the broker (cost: code tied to RabbitMQ that #23 touches again).
+Where: `Infrastructure/Services/TransientFailures.cs`.
+If changed: the table of cases of its unit test.
+
+### PA-5 - A message changed when two changes of plate race
+State: OPEN
+Chosen: accept "Plate already exists" in place of the generic message, because it follows ADR 0006; it has no test of its own.
+Other options: keep the old message (cost: hide the reason again).
+Where: `MotorcycleService.UpdatePlateAsync`, the catch of `BusinessRuleException`.
+If changed: one line; T7 (#132) reviews every message anyway.
+
 ## T4 - #161
+
+Entered: pull request of #161. Review: APPROVED, no return. Verified at the public URL (`issues/161-limits/evidence/06-public-url.txt`).
+Learned: the in-memory server of the tests has no limit of size of its own; a limit must be proven on the real server too.
+Changed in the plan: a setting more, `RateLimit:WindowSeconds`; `Retry-After` is the whole window.
 
 ### PA-1 - The numbers of the limits
 State: OPEN
@@ -56,3 +87,10 @@ Chosen: the rightmost entry of `X-Forwarded-For`, the one the ingress of the pla
 Other options: the forwarded-headers middleware turned on by an environment variable (a change in `infra/api.json`); the address of the connection (every client would share the address of the ingress).
 Where: the Api project, the rate limiter.
 If changed: the function that reads the address and its tests.
+
+### PA-6 - No test proves that a photo of twice the limit is refused before it is read whole
+State: OPEN
+Chosen: leave it, because the criterion (413 and nothing stored) is proven and the second check is defence in depth.
+Other options: a test on the real server that counts the bytes read (cost: a slower test of a new kind).
+Where: `Api/Limits/RequestSizeMiddleware.cs`.
+If changed: one test; nothing depends on it.

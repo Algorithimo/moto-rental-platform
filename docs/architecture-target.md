@@ -126,4 +126,4 @@ Desde a #162 o job das migrations usa uma identidade própria, `id-moto-rental-m
 
 ## 4. Camadas do código
 
-A forma das camadas não muda; o desenho está em [architecture-review.md](architecture-review.md). O que muda por dentro: Service Bus e Blob Storage entram como novas implementações na Infrastructure (#23, #24); as interfaces de serviços externos saem do Domain para a Application e a regra dos formatos da foto vai para o Domain (#164); o Worker entra nos testes de arquitetura (#165).
+A forma das camadas não muda; o desenho está em [architecture-review.md](architecture-review.md). O que muda por dentro: Service Bus e Blob Storage entram como novas implementações na Infrastructure (#23, #24). Já feito: as interfaces de serviços externos estão na Application, e a regra dos formatos da foto e as regras para criar uma locação estão no Domain (#164); o Worker entra nos testes de arquitetura (#165).

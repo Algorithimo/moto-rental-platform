@@ -64,6 +64,7 @@ Deliberate violation: a contract of an external service declared in the domain a
 |---|---|
 | A red for each move | `evidence/01-red-photo.txt`, `evidence/02-red-interfaces.txt`, `evidence/03-red-rental.txt` |
 | The violation | `evidence/04-violation.txt` |
+| The test of the order of the refusals, seen failing when the service stops asking the driver first | `evidence/08-order-broken.txt` |
 | The whole suite | `evidence/05-suite.txt` |
 | No pending change of the model | `evidence/06-model.txt` |
 | The characterization, before and after | `evidence/before-*`, `evidence/after-*`, `evidence/07-characterization-diff.txt` |

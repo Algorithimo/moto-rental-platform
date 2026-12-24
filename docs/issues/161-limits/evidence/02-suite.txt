@@ -1,0 +1,10 @@
+$ dotnet build MotorcycleRental/MotorcycleRental.sln
+MotorcycleRental\tests\MotorcycleRental.IntegrationTests\AvailableAndPlansTests.cs(80,9): warning CS8631: O tipo 'string?' não pode ser usado como parâmetro de tipo 'T' no tipo ou método genérico 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. A anulabilidade do argumento de tipo 'string?' não corresponde ao tipo de restrição 'System.IEquatable<string?>'. [MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj]
+    14 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:13.51
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln
+Aprovado!  – Com falha:     0, Aprovado:   208, Ignorado:     0, Total:   208, Duração: 4 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    86, Ignorado:     0, Total:    86, Duração: 43 s - MotorcycleRental.IntegrationTests.dll (net10.0)

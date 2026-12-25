@@ -111,7 +111,7 @@ A business use case says what an actor achieves, in the language of the business
   - The announcement cannot be processed after the attempts allowed: it is set aside, not lost.
   - The same announcement arrives twice: stored once.
 - **Rules:** BR-04
-- **Today:** Exists. Since #21 the cutoff year is a setting and the same announcement is stored once; since #22 a worker process does it, apart from the API.; since #56 an announcement waits when the broker is down and is sent later
+- **Today:** Exists. Since #21 the cutoff year is a setting and the same announcement is stored once; since #22 a worker process does it, apart from the API; since #56 an announcement waits when the broker is down and is sent later
 
 ## Package B: driver registration
 

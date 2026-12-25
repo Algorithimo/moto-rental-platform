@@ -41,6 +41,8 @@ Registering a motorcycle saved it and then published an event, in two steps. Whe
 - Bad: one event that can never be sent stops all the others until somebody acts.
 - Bad: the table grows by one row for each event, and nothing removes them yet.
 - Bad: up to one polling interval (one second by default) of delay, and a small query at each interval.
+- Bad: the dispatcher keeps its transaction open while it talks to the broker, with no time limit of its own: about 30 to 40 seconds with the broker out, and up to some 200 seconds for a batch of 20 with a broker that answers slowly (10 seconds for each confirmation). It holds one connection and delays the cleaning of dead rows; it does not block the writes of the API. Found by the review, not measured.
+- Bad: "in order" is the order of the rows the dispatcher can see. Two registrations stored at the same moment may be sent in the other order; none is lost, and the consumer does not depend on the order.
 - What it costs: no money today. One migration.
 
 ## Pros and cons of the options

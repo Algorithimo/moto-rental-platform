@@ -24,7 +24,7 @@ Run from the repository root. Each command here was run and worked on the date s
 
 | Purpose | Command | Checked |
 |---|---|---|
-| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-22: 0 errors, 13 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
+| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-24: 0 errors, 16 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
 | Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-24: 296 unit and 190 integration pass |
 | Run the steps of the pipeline locally | The commands of `.github/workflows/ci.yml`, in order, from the repository root (Release build, both test projects with coverage, `dotnet tool restore`, `dotnet reportgenerator ...`); output goes to `TestResults/` and `coverage/`, both ignored | 2026-12-22: all exit 0; line coverage 63.4% |
 | See the checks of a pull request | `gh pr checks <number> --watch` | 2026-12-22: "Build and test" and "Container smoke test" pass in about one minute each |
@@ -125,6 +125,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | A deliberate violation written as `_ = typeof(X)` was erased by the compiler, and the architecture test passed proving nothing (#165). | Make the violation use the type in a way that survives compilation: pass it to a method or call a member. |
 | The characterization was identical while four statuses had no test: it proves only what its scenario walks through (#163). | When a change replaces behaviour that came for free by a choice made at each place, write a test for each place and break each one on purpose; do not count on the golden master for a path its scenario does not take. |
 | The identity of the migrations could not be made the administrator by itself: the tables belonged to the administrator that created them, only an owner alters a table, and the service refuses to remove an administrator whose role owns something (#162). | The tables belong to a role that cannot sign in (`migrations_owner`), and the migrator hands over what a previous administrator owned. Before changing who administers a managed database, ask who owns its objects, and prove the change on a local PostgreSQL with administrators that are not superusers (`docs/issues/162-migration-identity/local-transition-test.sh`). |
+| The characterization of a branch differed from the one of `main` in every date and in a number of days, although the branch touched no date: the scenario counts "today" in UTC and the API takes the day of the machine, and the two runs were on each side of 21:00 local, when the day of UTC changes (#56). | Compare two runs made on the same side of that hour: run `main` again next to the branch. The same difference is a question of the product, left to the owner: in a container the day of the API is the day of UTC. |
 
 ## Method
 

@@ -18,7 +18,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T8 | #164 rules back in the domain | done | +19 unit, +1 integration | PA-17, PA-18, PA-19 |
 | T9 | #24 licence photo in Blob Storage | planned; stops before Azure | | |
 | T10 | #23 Service Bus | planned; stops before Azure | | |
-| T11 | #56 transactional outbox | planned | | |
+| T11 | #56 transactional outbox | in main; the issue stays open until the notification is seen at the public URL (needs the worker of T10) | +22 unit, +11 integration | PA-20, PA-21, PA-22, PA-23, PA-24, PA-25 |
 | T12 | #165 the worker under the architecture tests | done (brought forward: it touches only tests, built next to T6) | +3 unit | PA-7, PA-8 |
 | T13 | #166 alerts of the API and of the deploy | planned; stops before Azure | | |
 | T14 | #57 licence photo required to rent | planned | | |
@@ -215,3 +215,51 @@ Chosen: leave; the only path that rents reads both with their rentals, and the u
 Other options: the factory receives the facts as parameters (cost: the caller may state a wrong fact), or a test that a repository method without the rentals is not used to rent.
 Where: `Rental.Create`, `plan.md` of the issue.
 If changed: the signature of the factory and its tests.
+
+## T11 - #56
+
+Entered: pull request of #56. Review: APPROVED at the first reading, no return; seven breaks of the reviewer, each caught.
+Learned: an outbox moves the publishing to whoever hosts the dispatcher, and that changes how the worker can scale (T10); a design decision handed to the agent (SKIP LOCKED) was replaced by a better one with its reason, which is what the instruction "stop and report" is for.
+Changed in the plan: T10 (#23) must wake the worker by the outbox too, or keep one replica on; the criterion of the public URL of this task is checked in T10.
+
+### PA-20 - The worker hosts the dispatcher
+State: OPEN
+Chosen: the worker, because the API scales to zero and must hold no background work.
+Other options: the API hosts it (cost: works with no worker published; stops when the API sleeps, so an event may wait for the next request).
+Where: `WorkerHost`, ADR 0008.
+If changed: one registration of a hosted service and its tests. T10 depends on it: with the dispatcher in the worker, a scale rule by the length of the queue alone never wakes it.
+
+### PA-21 - One dispatcher at a time, and a failing event holds the ones after it
+State: OPEN
+Chosen: an advisory lock and no limit of attempts, because the order is kept and nothing is abandoned in silence.
+Other options: `FOR UPDATE SKIP LOCKED` (cost: order lost; two workers send faster); a limit of attempts with a place for abandoned events (cost: a second table or state, and somebody to look at it).
+Where: `OutboxRepository`, `OutboxDispatcher`.
+If changed: the repository and its tests.
+
+### PA-22 - Sent rows are never removed
+State: OPEN
+Chosen: leave; one row for each motorcycle registered.
+Other options: remove rows sent more than some days ago (cost: a small job and a setting).
+Where: table `OutboxMessages`.
+If changed: a small task.
+
+### PA-23 - `/health/ready` of the API still asks the broker
+State: OPEN
+Chosen: leave as it was, to change no answer in this task.
+Other options: the API stops asking the broker, which it no longer uses (cost: a few lines, tests of the start, and the smoke tests that read it).
+Where: the health checks of the API.
+If changed: a small task; T10 touches the same place for Service Bus.
+
+### PA-24 - The transaction of the dispatcher stays open during the publish
+State: OPEN
+Chosen: leave and record the cost in ADR 0008 (found by the review, not measured).
+Other options: a short connection timeout of the publisher and a smaller batch (cost: two settings and a test); mark each row in its own transaction (cost: the lock must then be of the session).
+Where: `OutboxDispatcher`, `RabbitMQPublisher`.
+If changed: small; worth doing with T10, when the transport of the published environment is written.
+
+### PA-25 - The day of the business is the day of the machine
+State: OPEN
+Chosen: leave; found while checking T11 and not a defect of it. "Today" is `TimeProvider.GetLocalNow().Date`; a container runs in UTC, so in the published environment a rental created after 21:00 of Brasilia starts, for the customer, two days later and not on the next day.
+Other options: a setting with the time zone of the business, used by `Today()` (cost: one setting, the tests of the clock, a note in the requirements); set the time zone of the containers (cost: a line in the image and in the deploy; the rule then depends on the environment).
+Where: `Application/Common/ClockExtensions.cs`.
+If changed: a small issue of its own, with a test first; the characterization script counts its dates in UTC and would follow.

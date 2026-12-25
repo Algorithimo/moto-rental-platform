@@ -1,4 +1,6 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using MotorcycleRental.Worker;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -13,6 +15,17 @@ public class WorkerTests
             settings.AddInMemoryCollection(new Dictionary<string, string?> { ["Messaging:Provider"] = "None" })));
 
         Assert.Contains("Messaging:Provider", error.Message);
+    }
+
+    [Fact]
+    public void The_worker_hosts_the_dispatcher_of_the_outbox_and_the_consumer()
+    {
+        using var worker = WorkerHost.CreateBuilder([], settings =>
+            settings.AddInMemoryCollection(new Dictionary<string, string?> { ["Messaging:Provider"] = "RabbitMQ" })).Build();
+
+        var hosted = worker.Services.GetServices<IHostedService>().Select(s => s.GetType().Name);
+
+        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService"], hosted);
     }
 
     [Fact]

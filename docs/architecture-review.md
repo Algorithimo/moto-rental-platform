@@ -9,9 +9,9 @@ Fonte: as linhas `ProjectReference` de cada `.csproj`. Seta cheia: referência d
 ```mermaid
 flowchart TD
   Api["<b>Api</b><br/>controllers, início, middleware"]
-  Worker["<b>Worker</b><br/>processo sem HTTP<br/>hospeda o consumidor de eventos"]
-  Infra["<b>Infrastructure</b><br/>EF Core e PostgreSQL, RabbitMQ,<br/>arquivo em disco, retry"]
-  App["<b>Application</b><br/>serviços, validadores,<br/>handler da notificação,<br/>interfaces dos serviços externos<br/>(mensageria, arquivos, retry)"]
+  Worker["<b>Worker</b><br/>processo sem HTTP<br/>hospeda o consumidor de eventos<br/>e o despachante da outbox (#56)"]
+  Infra["<b>Infrastructure</b><br/>EF Core e PostgreSQL (com a outbox), RabbitMQ,<br/>arquivo em disco, retry"]
+  App["<b>Application</b><br/>serviços, validadores,<br/>handler da notificação,<br/>despachante da outbox,<br/>interfaces dos serviços externos<br/>(mensageria, arquivos, retry)"]
   Dom["<b>Domain</b><br/>entidades, objetos de valor, preços,<br/>interfaces dos repositórios"]
   Api --> App
   Api --> Infra
@@ -32,11 +32,11 @@ flowchart TD
   IT -.-> Worker
 ```
 
-Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165). As interfaces de mensageria, arquivos e retry saíram do Domain para a Application na #164 (princípio 8).
+Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165). As interfaces de mensageria, arquivos e retry saíram do Domain para a Application na #164 (princípio 8). Desde a #56 a API não publica: ela grava o evento junto com a moto, e só o Worker fala com o broker ([ADR 0008](adr/0008-transactional-outbox.md)).
 
 ## 2. Implantação: o que existe hoje no GitHub e no Azure
 
-Fonte: `infra/*.json`, `infra/*.sh` e `.github/workflows/`. Não existem hoje no Azure: o Worker, um broker de mensagens (#23), armazenamento de arquivos (#24) e o front-end (#31).
+Fonte: `infra/*.json`, `infra/*.sh` e `.github/workflows/`. Não existem hoje no Azure: o Worker (por isso os eventos esperam na tabela `OutboxMessages`), um broker de mensagens (#23), armazenamento de arquivos (#24) e o front-end (#31).
 
 ```mermaid
 flowchart LR

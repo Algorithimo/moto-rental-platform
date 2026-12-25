@@ -109,9 +109,10 @@ public class StartupTests(ApiFixture api)
 public class StartupWithBrokerTests(ApiWithBrokerFixture api)
 {
     [Fact]
-    public void The_API_starts_no_consumer_even_with_a_broker_configured()
+    public void The_API_works_in_no_background_and_cannot_publish_even_with_a_broker_configured()
     {
-        Assert.DoesNotContain(api.HostedServices(), type => type.Name.Contains("Consumer"));
+        Assert.DoesNotContain(api.HostedServices(), type => type.Namespace!.StartsWith("MotorcycleRental"));
+        Assert.Null(api.OnHost(services => services.GetService<MotorcycleRental.Application.ExternalServices.IMessagePublisher>()));
     }
 
     [Fact]

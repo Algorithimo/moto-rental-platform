@@ -9,7 +9,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ## Estado atual
 
 - Roda em uma máquina com um comando: o Docker Compose constrói a imagem da API e a inicia com o banco e o broker. Não está publicada.
-- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando por um RabbitMQ em contêiner (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -18,7 +18,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 |---|---|---|
 | .NET 10 (LTS), ASP.NET Core | API | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj` |
 | PostgreSQL com Entity Framework Core 10 | Persistência | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/AppDbContext.cs` |
-| RabbitMQ | Evento de moto cadastrada | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs` |
+| RabbitMQ | Evento de moto cadastrada, enviado e lido pelo worker | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs` |
 | FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
@@ -34,7 +34,7 @@ MotorcycleRental/
 │   ├── MotorcycleRental.Application/     serviços, DTOs, validadores, interfaces dos serviços externos
 │   ├── MotorcycleRental.Infrastructure/  banco, repositórios, mensageria, arquivos
 │   ├── MotorcycleRental.Api/             controllers, middleware, inicialização
-│   └── MotorcycleRental.Worker/          processo sem HTTP que consome os eventos
+│   └── MotorcycleRental.Worker/          processo sem HTTP que envia e consome os eventos
 ├── docs/                                 enunciado de origem, guia de cenários, diagrama do banco
 ├── Dockerfile
 ├── docker-compose.yml
@@ -87,7 +87,7 @@ export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserN
 cd src/MotorcycleRental.Api
 dotnet run
 
-# Em outro terminal, com as mesmas variáveis: o worker, que consome os eventos e grava as notificações
+# Em outro terminal, com as mesmas variáveis: o worker, que envia e consome os eventos e grava as notificações
 cd src/MotorcycleRental.Worker
 dotnet run
 ```
@@ -98,7 +98,7 @@ dotnet run
 
 Os usuários desses serviços estão em `MotorcycleRental/docker-compose.yml`; as senhas, no arquivo `MotorcycleRental/.env` que o `init-env.sh` gravou na sua máquina.
 
-Sem `Messaging__Provider`, a API sobe sem broker e o evento da moto só vai para o log. Com `RabbitMQ` e sem alcançá-lo, a API continua de pé, `/health/ready` responde 503 e o cadastro de moto devolve erro 500. A API só publica; quem consome é o worker, que se recusa a subir sem `Messaging__Provider=RabbitMQ` e encerra quando não alcança o broker.
+A API não fala com o broker: o cadastro de moto grava o evento no banco e responde 201 com o broker parado ou sem broker configurado. Quem envia e consome os eventos é o worker, que se recusa a subir sem `Messaging__Provider=RabbitMQ` e encerra quando não alcança o broker na partida. **Onde não há worker em execução, os eventos esperam na tabela `OutboxMessages` e nenhuma notificação aparece.** Com `RabbitMQ` na API e sem alcançá-lo, `/health/ready` ainda responde 503.
 
 ### Nuvem (Azure)
 
@@ -128,7 +128,7 @@ O pipeline entra no Azure com um token que o GitHub assina; não existe segredo 
 
 O orçamento só avisa (50%, 80% e 100% de 10 dólares por mês); quem interrompe o gasto é o `teardown.sh`. Nenhum identificador de assinatura fica no repositório: os scripts usam a conta em que a CLI está. Executado em 2026-12-22 ([docs/issues/013-azure-bootstrap](docs/issues/013-azure-bootstrap/result.md)).
 
-A API roda no Azure Container Apps, de zero a uma réplica do menor tamanho, com banco gerenciado e por enquanto sem broker: `/health`, `/health/ready` e o Swagger respondem na URL pública. Depois de alguns minutos sem requisições a réplica é desligada; a primeira requisição seguinte espera a subida (27 segundos na medição de 2026-12-22). A imagem é puxada do registro com identidade gerenciada, sem senha. Cada merge na `main` é publicado sem passo manual: quando o CI passa, o workflow `deploy.yml` constrói a imagem, marca com o commit, publica e roda `infra/smoke-test-api.sh`, que falha se a revisão nova não ficar pronta ou se o `/health` dela não responder 200. Para voltar atrás, o mesmo workflow publica a imagem de um commit anterior; os commits publicados aparecem em `gh run list --workflow deploy.yml` ([docs/issues/017-continuous-deploy](docs/issues/017-continuous-deploy/result.md)). O banco é um PostgreSQL gerenciado que não tem senha: o servidor só aceita tokens do Microsoft Entra, a API entra com a identidade gerenciada dela (um papel que lê e grava linhas, sem poder alterar tabelas) e as migrations são aplicadas antes de cada publicação por um job que roda dentro do Azure com uma identidade só dele (`infra/migration-job.json`), que administra o banco e não tem papel em nenhum recurso; a identidade do pipeline não entra no banco, e as tabelas pertencem a um papel sem login ([docs/issues/162-migration-identity](docs/issues/162-migration-identity/plan.md)). O job fica dentro do Azure por causa do firewall: o do banco só admite o Azure, e um runner do GitHub pode estar fora dele, então o workflow apenas dispara o job e espera (`infra/migrate-database.sh`). O smoke test da publicação pergunta `/health/ready`, que consulta o banco ([docs/issues/018-managed-postgres](docs/issues/018-managed-postgres/result.md)). O `teardown.sh` apaga tudo isso junto com o grupo e leva perto de meia hora ([docs/issues/016-first-deploy](docs/issues/016-first-deploy/result.md)).
+A API roda no Azure Container Apps, de zero a uma réplica do menor tamanho, com banco gerenciado e por enquanto sem broker e sem worker (os eventos das motos cadastradas esperam no banco): `/health`, `/health/ready` e o Swagger respondem na URL pública. Depois de alguns minutos sem requisições a réplica é desligada; a primeira requisição seguinte espera a subida (27 segundos na medição de 2026-12-22). A imagem é puxada do registro com identidade gerenciada, sem senha. Cada merge na `main` é publicado sem passo manual: quando o CI passa, o workflow `deploy.yml` constrói a imagem, marca com o commit, publica e roda `infra/smoke-test-api.sh`, que falha se a revisão nova não ficar pronta ou se o `/health` dela não responder 200. Para voltar atrás, o mesmo workflow publica a imagem de um commit anterior; os commits publicados aparecem em `gh run list --workflow deploy.yml` ([docs/issues/017-continuous-deploy](docs/issues/017-continuous-deploy/result.md)). O banco é um PostgreSQL gerenciado que não tem senha: o servidor só aceita tokens do Microsoft Entra, a API entra com a identidade gerenciada dela (um papel que lê e grava linhas, sem poder alterar tabelas) e as migrations são aplicadas antes de cada publicação por um job que roda dentro do Azure com uma identidade só dele (`infra/migration-job.json`), que administra o banco e não tem papel em nenhum recurso; a identidade do pipeline não entra no banco, e as tabelas pertencem a um papel sem login ([docs/issues/162-migration-identity](docs/issues/162-migration-identity/plan.md)). O job fica dentro do Azure por causa do firewall: o do banco só admite o Azure, e um runner do GitHub pode estar fora dele, então o workflow apenas dispara o job e espera (`infra/migrate-database.sh`). O smoke test da publicação pergunta `/health/ready`, que consulta o banco ([docs/issues/018-managed-postgres](docs/issues/018-managed-postgres/result.md)). O `teardown.sh` apaga tudo isso junto com o grupo e leva perto de meia hora ([docs/issues/016-first-deploy](docs/issues/016-first-deploy/result.md)).
 
 ### Configuração
 
@@ -140,6 +140,9 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Messaging:Provider` | `None`, `RabbitMQ`; outro valor impede a partida | `None` | `None` |
 | `RabbitMQ:HostName`, `UserName`, `Password` | Usados quando o provedor é `RabbitMQ` | Vazios | Vazios |
 | `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
+| `Outbox:PollingIntervalSeconds` | Só no worker: segundos entre duas buscas por eventos à espera; aceita fração | `1` | `1` |
+| `Outbox:BatchSize` | Só no worker: quantos eventos são enviados em cada transação | `20` | `20` |
+| `Outbox:MaxRetryDelaySeconds` | Só no worker: maior espera entre tentativas quando o envio falha. A espera começa no intervalo de busca e dobra a cada falha | `60` | `60` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin` | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31) |
 | `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. `/health` e `/health/ready` não contam. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
@@ -147,6 +150,8 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
 | `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
+
+As três chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`).
 
 Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 
@@ -157,7 +162,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 **Motos (administrador)** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs`
 - Cadastra moto com identificador, ano, modelo e placa. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
 - Lista as motos, com filtro por placa; altera a placa; remove a moto que não tem locações.
-- O cadastro publica um evento no RabbitMQ. Um consumidor, em um processo próprio (o worker, `MotorcycleRental/src/MotorcycleRental.Worker`), entrega o evento à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
+- O cadastro grava a moto e o evento dela na mesma transação (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`). Um processo próprio (o worker, `MotorcycleRental/src/MotorcycleRental.Worker`) envia o evento ao RabbitMQ, lê da fila e o entrega à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
 
 **Entregadores** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`
 - Cadastra com identificador, nome, CNPJ, data de nascimento, número e tipo da CNH (A, B ou AB). Identificador, CNPJ e número da CNH são únicos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`). Idade mínima de 18 anos.
@@ -179,17 +184,25 @@ A lista completa, com a issue que corrige cada item, é a tabela de divergência
 
 ```mermaid
 graph LR
-    A[Cadastro da moto] --> B[Publica o evento]
-    B --> C[RabbitMQ]
-    C --> D[Consumidor]
-    D --> E[Grava em MotorcycleEvents se o ano for o de corte]
+    A[Cadastro da moto] -->|mesma transação| B[(Motorcycles e OutboxMessages)]
+    B --> C[Worker: despachante]
+    C --> D[RabbitMQ]
+    D --> E[Worker: consumidor]
+    E --> F[Grava em MotorcycleEvents se o ano for o de corte]
 ```
 
-Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.created` (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQOptions.cs`). O evento é publicado depois de a moto ser gravada, sem garantia de entrega: se a publicação falhar, a moto fica cadastrada sem evento.
+Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.created` (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQOptions.cs`). A moto e o evento são gravados juntos ou nenhum é gravado. O despachante (`MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`) envia os eventos à espera na ordem do cadastro e só marca um como enviado quando o broker confirma que ele está numa fila (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs`).
+
+- Se o envio falha, o evento guarda o número de tentativas e o último erro, é tentado de novo sem limite de vezes, e os que vêm depois dele esperam.
+- Um worker que cai depois de enviar e antes de marcar envia o mesmo evento outra vez, com o mesmo identificador; o consumidor descarta a repetição.
+- Com mais de um worker, um envia de cada vez (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs`).
+- Os eventos já enviados continuam na tabela; nada os apaga.
+
+A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-outbox.md).
 
 ## Novas tentativas
 
-`MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` é um laço escrito à mão: até 3 tentativas, com 1 segundo de espera entre elas, só para uma falha que pode passar (tempo esgotado, conexão perdida com o banco ou com o broker), reconhecida por `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/TransientFailures.cs`. A recusa de uma regra de negócio ou do domínio é respondida na primeira tentativa. É usado nas operações de moto (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`), e não nas de entregador e de locação. Nenhuma biblioteca de resiliência é usada.
+`MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` é um laço escrito à mão: até 3 tentativas, com 1 segundo de espera entre elas, só para uma falha que pode passar (tempo esgotado, conexão perdida com o banco), reconhecida por `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/TransientFailures.cs`. A recusa de uma regra de negócio ou do domínio é respondida na primeira tentativa. É usado nas operações de moto (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`), e não nas de entregador e de locação. Nenhuma biblioteca de resiliência é usada.
 
 ## Endpoints
 
@@ -287,7 +300,7 @@ Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Applic
 
 ![Modelo do banco](MotorcycleRental/docs/database_model_diagram.svg)
 
-Quatro tabelas: `Motorcycles`, `Drivers`, `Rentals` e `MotorcycleEvents`. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema na migration em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
+Cinco tabelas: `Motorcycles`, `Drivers`, `Rentals`, `MotorcycleEvents` e `OutboxMessages` (os eventos à espera de envio e os já enviados; ainda não está na imagem). Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
 
 ## Comandos
 

@@ -28,7 +28,7 @@ A business use case says what an actor achieves, in the language of the business
 | UC-12 | Pay the amount due | Driver | 5 | – | Planned |
 | UC-13 | Sign in | Administrator, Driver | 1 | – | Planned |
 | UC-14 | Follow a rental end to end | Operator | 6 | – | Planned |
-| UC-15 | Store a notification | Notification consumer | 2 | P1 | Partial |
+| UC-15 | Store a notification | Notification consumer | 2 | P1 | Exists |
 
 "Goal step" is the step of the happy path in [roadmap.md](roadmap.md). A use case with no process ("–") has no as-is process because the code does not have it yet; the issue that builds it draws the process.
 
@@ -46,7 +46,7 @@ A business use case says what an actor achieves, in the language of the business
   - Invalid year or plate format: refused, nothing recorded.
   - Plate already in the fleet: refused.
 - **Rules:** BR-01, BR-02, BR-03, BR-04
-- **Today:** Exists. #56 (the announcement can be lost)
+- **Today:** Exists. Since #56 the announcement is recorded with the motorcycle and cannot be lost
 
 ### UC-02 Consult the fleet
 
@@ -111,7 +111,7 @@ A business use case says what an actor achieves, in the language of the business
   - The announcement cannot be processed after the attempts allowed: it is set aside, not lost.
   - The same announcement arrives twice: stored once.
 - **Rules:** BR-04
-- **Today:** Partial. Since #21 the cutoff year is a setting and the same announcement is stored once; since #22 a worker process does it, apart from the API. Left: #56 (an announcement lost)
+- **Today:** Exists. Since #21 the cutoff year is a setting and the same announcement is stored once; since #22 a worker process does it, apart from the API; since #56 an announcement waits when the broker is down and is sent later
 
 ## Package B: driver registration
 
@@ -266,7 +266,7 @@ Processes to use cases:
 
 Counts by identifier: UC 15
 
-Counts: 15 use cases (7 exist, 3 partial, 5 planned), 40 steps of main flow, 26 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
+Counts: 15 use cases (8 exist, 2 partial, 5 planned), 40 steps of main flow, 26 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document
 

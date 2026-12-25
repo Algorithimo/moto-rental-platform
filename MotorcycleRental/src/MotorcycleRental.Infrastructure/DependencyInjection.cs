@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Notifications;
+using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
@@ -52,17 +53,11 @@ namespace MotorcycleRental.Infrastructure
             services.Configure<RabbitMQOptions>(
                 configuration.GetSection("RabbitMQ"));
 
-            // Messaging - Usar RabbitMQ se configurado, senão usar temporário
-            // The provider is chosen by the setting "Messaging:Provider" (None or RabbitMQ), not by a host name
-            switch (MessagingProviderSetting.Read(configuration))
+            // The provider is chosen by the setting "Messaging:Provider" (None or RabbitMQ), not by a host name.
+            // Nothing here publishes: events are stored in the outbox, and the worker sends them.
+            if (MessagingProviderSetting.Read(configuration) == MessagingProvider.RabbitMQ)
             {
-                case MessagingProvider.RabbitMQ:
-                    services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
-                    services.AddSingleton<RabbitMQConnectionProbe>();
-                    break;
-                default:
-                    services.AddSingleton<IMessagePublisher, TempMessagePublisher>();
-                    break;
+                services.AddSingleton<RabbitMQConnectionProbe>();
             }
 
             // Storage (temporário)
@@ -75,7 +70,7 @@ namespace MotorcycleRental.Infrastructure
         }
 
         /// <summary>
-        /// The consumer of the events of the platform. Only the worker calls this: the API publishes and never reads.
+        /// The consumer of the events of the platform. Only the worker calls this.
         /// </summary>
         public static IServiceCollection AddMotorcycleEventConsumer(
             this IServiceCollection services,
@@ -87,11 +82,37 @@ namespace MotorcycleRental.Infrastructure
                     services.AddHostedService<MotorcycleEventConsumer>();
                     break;
                 default:
-                    throw new InvalidOperationException(
-                        $"The worker reads events from a broker, and the setting {MessagingProviderSetting.Key} names none. Set it to RabbitMQ.");
+                    throw NoBroker();
             }
 
             return services;
         }
+
+        /// <summary>
+        /// What sends the events that wait in the outbox. Only the worker calls this: the API stores them and never
+        /// talks to a broker.
+        /// </summary>
+        public static IServiceCollection AddOutboxDispatcher(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            switch (MessagingProviderSetting.Read(configuration))
+            {
+                case MessagingProvider.RabbitMQ:
+                    services.AddSingleton<IMessagePublisher, RabbitMQPublisher>();
+                    break;
+                default:
+                    throw NoBroker();
+            }
+
+            services.AddSingleton(OutboxSetting.Read(configuration));
+            services.AddScoped<OutboxDispatcher>();
+            services.AddHostedService<OutboxDispatcherService>();
+
+            return services;
+        }
+
+        private static InvalidOperationException NoBroker() => new(
+            $"The worker sends and reads events through a broker, and the setting {MessagingProviderSetting.Key} names none. Set it to RabbitMQ.");
     }
 }

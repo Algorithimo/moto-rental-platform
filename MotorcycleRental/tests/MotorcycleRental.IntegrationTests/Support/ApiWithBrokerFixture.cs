@@ -1,8 +1,13 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using MotorcycleRental.Application.ExternalServices;
+using MotorcycleRental.Domain.Events;
+using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
 using MotorcycleRental.Worker;
 using RabbitMQ.Client;
@@ -12,8 +17,8 @@ using Testcontainers.RabbitMq;
 namespace MotorcycleRental.IntegrationTests.Support;
 
 /// <summary>
-/// The API against PostgreSQL and RabbitMQ in containers, with its real publisher, and the worker next to it
-/// with the real consumer, as two processes would be.
+/// The API against PostgreSQL and RabbitMQ in containers, and the worker next to it with the real dispatcher,
+/// publisher and consumer, as two processes would be.
 /// </summary>
 public sealed class ApiWithBrokerFixture : ApiFixture
 {
@@ -28,9 +33,12 @@ public sealed class ApiWithBrokerFixture : ApiFixture
 
     private IHost? _worker;
 
+    /// <summary>Makes the worker fail once between sending an event and marking it as sent.</summary>
+    internal FirstMarkingFails FirstMarkingFails { get; } = new();
+
     protected override async Task AfterStartAsync()
     {
-        _worker = WorkerHost.CreateBuilder([], settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
+        var builder = WorkerHost.CreateBuilder([], settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:DefaultConnection"] = ConnectionString,
             ["Messaging:Provider"] = "RabbitMQ",
@@ -38,7 +46,15 @@ public sealed class ApiWithBrokerFixture : ApiFixture
             ["RabbitMQ:Port"] = _rabbit.GetMappedPublicPort(5672).ToString(),
             ["RabbitMQ:UserName"] = User,
             ["RabbitMQ:Password"] = Secret,
-        })).Build();
+            // A pace for tests, which wait for what the worker sends
+            ["Outbox:PollingIntervalSeconds"] = "0.1",
+            ["Outbox:MaxRetryDelaySeconds"] = "1",
+        }));
+        builder.Services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(FirstMarkingFails));
+        builder.Services.RemoveAll<IMessagePublisher>();
+        builder.Services.AddSingleton<RabbitMQPublisher>();
+        builder.Services.AddSingleton<IMessagePublisher>(services => new RecordingPublisher(services.GetRequiredService<RabbitMQPublisher>()));
+        _worker = builder.Build();
         await _worker.StartAsync();
     }
 
@@ -61,9 +77,36 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         builder.UseSetting("RabbitMQ:Password", Secret);
     }
 
-    /// <summary>Publishes an event with the publisher of the API, as the registration of a motorcycle does.</summary>
-    public Task PublishAsync(MotorcycleRental.Domain.Events.MotorcycleCreatedEvent motorcycleCreated) =>
-        Services.GetRequiredService<MotorcycleRental.Application.ExternalServices.IMessagePublisher>().PublishAsync(motorcycleCreated);
+    /// <summary>Publishes an event with the publisher of the worker, without passing through the outbox.</summary>
+    public Task PublishAsync(MotorcycleCreatedEvent motorcycleCreated, string? routingKey = null) =>
+        _worker!.Services.GetRequiredService<IMessagePublisher>().PublishAsync(motorcycleCreated, routingKey);
+
+    /// <summary>What the worker published since the suite started, in order.</summary>
+    public IReadOnlyList<IDomainEvent> PublishedByTheWorker() =>
+        [.. ((RecordingPublisher)_worker!.Services.GetRequiredService<IMessagePublisher>()).Published];
+
+    /// <summary>
+    /// Stops the broker and runs something while it is stopped. The container goes on, so the port is the same after;
+    /// the command returns when the broker no longer listens, and at the end when it listens again.
+    /// </summary>
+    public async Task WithTheBrokerStoppedAsync(Func<Task> work)
+    {
+        await BrokerControlAsync("stop_app");
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            await BrokerControlAsync("start_app");
+        }
+    }
+
+    private async Task BrokerControlAsync(string command)
+    {
+        var result = await _rabbit.ExecAsync(["rabbitmqctl", command]);
+        Assert.True(result.ExitCode == 0, $"rabbitmqctl {command}: {result.Stdout} {result.Stderr}");
+    }
 
     /// <summary>
     /// Polls the broker until the queue of the consumer exists and one consumer listens to it. A message published

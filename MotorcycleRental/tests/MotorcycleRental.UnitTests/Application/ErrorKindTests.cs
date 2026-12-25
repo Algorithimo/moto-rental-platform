@@ -24,7 +24,7 @@ public class ErrorKindTests
     private DriverService Drivers() => new(_unitOfWork, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
         NullLogger<DriverService>.Instance, TenthOfJune2030);
 
-    private MotorcycleService Motorcycles() => new(_unitOfWork, new RecordingPublisher(), new RunOnce(),
+    private MotorcycleService Motorcycles() => new(_unitOfWork, new RunOnce(),
         new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
@@ -123,7 +123,7 @@ public class ErrorKindTests
         var database = new UnreachableDatabase();
         var drivers = new DriverService(database, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
-        var motorcycles = new MotorcycleService(database, new RecordingPublisher(), new RunOnce(),
+        var motorcycles = new MotorcycleService(database, new RunOnce(),
             new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
         var rentals = new RentalService(database, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
@@ -165,6 +165,7 @@ public class ErrorKindTests
         public IDriverRepository Drivers => throw new DatabaseUnreachableException();
         public IRentalRepository Rentals => throw new DatabaseUnreachableException();
         public IMotorcycleEventRepository MotorcycleEvents => throw new DatabaseUnreachableException();
+        public IOutboxRepository Outbox => throw new DatabaseUnreachableException();
         public Task<int> CommitAsync() => throw new DatabaseUnreachableException();
         public void DiscardChanges() { }
         public Task RollbackAsync() => Task.CompletedTask;

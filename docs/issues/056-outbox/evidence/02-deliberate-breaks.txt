@@ -1,0 +1,43 @@
+Each break was made on purpose in the code, the tests were run, and the code was restored.
+
+== 1. The motorcycle is committed before its event is added: two transactions
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRetryTests.A_save_whose_answer_is_lost_stores_one_motorcycle_and_one_event [1 s]
+  Mensagem de erro:
+   System.InvalidOperationException : Sequence contains no elements.
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleRegistrationTests.When_the_event_cannot_be_stored_the_motorcycle_is_not_stored_either [57 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+Com falha! – Com falha:     2, Aprovado:     7, Ignorado:     0, Total:     9, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 2. The event is marked as sent before it is published
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_that_fails_keeps_its_place_and_the_ones_after_it_wait [27 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                     ↓ (pos 1)
+Expected: <generated>                            [1, 1, 0]
+Actual:   ListSelectIterator<OutboxMessage, int> [1, 2, 0]
+                                                     ↑ (pos 1)
+  Com falha MotorcycleRental.UnitTests.Infrastructure.OutboxDispatcherServiceTests.While_the_broker_fails_each_wait_is_longer_up_to_the_ceiling_and_the_event_is_sent_in_the_end [20 s]
+  Mensagem de erro:
+   System.TimeoutException : The operation has timed out.
+Com falha! – Com falha:     2, Aprovado:    20, Ignorado:     0, Total:    22, Duração: 20 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 3. The dispatchers do not exclude each other: the lock is not looked at
+  Com falha MotorcycleRental.IntegrationTests.OutboxTests.While_one_caller_works_another_gets_nothing_and_does_not_wait [917 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : The second caller was given events
+  Com falha MotorcycleRental.IntegrationTests.OutboxTests.The_events_of_a_dispatcher_that_died_are_sent_by_another [653 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.OutboxTests.Two_dispatchers_at_once_send_each_event_once_and_in_order [221 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                                                                                                            ↓ (pos 2)
+Expected: List<Guid>                                           [d0cd90d2-8565-4354-836c-5ed486d64e52, 7168011c-b21f-4845-95ee-22f853adadb0, 4c60c90f-7612-4366-b908-3516c2716e4a, 2a95bcd3-48ee-4749-a79a-f5c750d41547, 5b0d35d6-a783-490c-802a-75f8cfd80327, ···]
+Actual:   IteratorSelectIterator<MotorcycleCreatedEvent, Guid> [d0cd90d2-8565-4354-836c-5ed486d64e52, 7168011c-b21f-4845-95ee-22f853adadb0, 7168011c-b21f-4845-95ee-22f853adadb0, 4c60c90f-7612-4366-b908-3516c2716e4a, 4c60c90f-7612-4366-b908-3516c2716e4a, ···]
+                                                                                                                                            ↑ (pos 2)
+Com falha! – Com falha:     3, Aprovado:     2, Ignorado:     0, Total:     5, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

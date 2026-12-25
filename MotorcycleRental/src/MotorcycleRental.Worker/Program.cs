@@ -1,6 +1,6 @@
 using MotorcycleRental.Worker;
 
-// The process that reads the events of the platform from the broker and hands them to the application.
-// It has no HTTP endpoint: it scales by the length of the queue, apart from the API.
+// The process that sends the events waiting in the outbox to the broker, and reads the events of the broker and
+// hands them to the application. It has no HTTP endpoint and scales apart from the API.
 var host = WorkerHost.CreateBuilder(args).Build();
 host.Run();

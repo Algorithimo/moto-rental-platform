@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Events;
@@ -15,7 +16,7 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
-    public async Task A_registered_motorcycle_is_stored_can_be_read_back_and_its_event_is_published()
+    public async Task A_registered_motorcycle_is_stored_with_its_event_and_can_be_read_back()
     {
         var created = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
 
@@ -31,12 +32,17 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(created.Id, stored.Id);
         Assert.Equal("ABC1D23", stored.Plate.Value);
 
-        var published = Assert.IsType<MotorcycleCreatedEvent>(Assert.Single(api.Publisher.Published));
-        Assert.Equal(created.Id, published.MotorcycleId);
+        // No worker runs here: the event waits
+        var waiting = await api.OnDatabaseAsync(db => db.OutboxMessages.AsNoTracking().SingleAsync());
+        Assert.Equal((nameof(MotorcycleCreatedEvent), 0, (DateTime?)null), (waiting.Type, waiting.Attempts, waiting.SentAt));
+        var registered = JsonSerializer.Deserialize<MotorcycleCreatedEvent>(waiting.Payload)!;
+        Assert.Equal(waiting.Id, registered.Id);
+        Assert.Equal((created.Id, "MOTO-001", 2030, "Model A", "ABC1D23"),
+            (registered.MotorcycleId, registered.Identifier, registered.Year, registered.Model, registered.Plate));
     }
 
     [Fact]
-    public async Task A_second_motorcycle_with_the_same_plate_is_refused()
+    public async Task A_second_motorcycle_with_the_same_plate_is_refused_and_leaves_no_event()
     {
         await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
 
@@ -44,7 +50,27 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
 
         second.AssertRefused("Plate already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
-        Assert.Single(api.Publisher.Published);
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync()));
+    }
+
+    [Fact]
+    public async Task When_the_event_cannot_be_stored_the_motorcycle_is_not_stored_either()
+    {
+        // The database itself refuses every new row of the outbox while the constraint is there
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlRawAsync("""ALTER TABLE "OutboxMessages" ADD CONSTRAINT refuse_all CHECK (false) NOT VALID"""));
+        Answer answer;
+        try
+        {
+            answer = await api.Client.RegisterMotorcycleAsync();
+        }
+        finally
+        {
+            await api.OnDatabaseAsync(db => db.Database.ExecuteSqlRawAsync("""ALTER TABLE "OutboxMessages" DROP CONSTRAINT refuse_all"""));
+        }
+
+        Assert.Equal(HttpStatusCode.InternalServerError, answer.Status);
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync()));
     }
 
     [Fact]

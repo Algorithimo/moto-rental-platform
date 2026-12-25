@@ -1,0 +1,40 @@
+== the store of the keys, before it exists
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.What_expired_is_taken_over_whole [621 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: KeyHolder { RequestHash = second, Answer =  }
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.A_key_is_taken_once_and_the_next_request_is_told_who_has_it [28 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: KeyHolder { RequestHash = first, Answer =  }
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.A_request_whose_claim_was_taken_over_can_neither_store_nor_release [37 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: KeyHolder { RequestHash = second, Answer =  }
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: True) [55 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   12
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: False) [41 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   12
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.The_answer_is_kept_as_it_was_sent [41 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+Com falha! – Com falha:     6, Aprovado:     1, Ignorado:     0, Total:     7, Duração: 988 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the store with a check and then an insert (the index is there, the statement is not atomic)
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: False) [51 ms]
+  Mensagem de erro:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "UX_IdempotencyKeys_Scope_Key"
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+Com falha! – Com falha:     1, Aprovado:     6, Ignorado:     0, Total:     7, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

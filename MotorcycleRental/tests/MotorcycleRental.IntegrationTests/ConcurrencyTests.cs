@@ -18,15 +18,6 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    /// <summary>Starts every request before waiting for any, so they overlap.</summary>
-    private static async Task<Answer[]> TogetherAsync(IEnumerable<Func<Task<Answer>>> requests)
-    {
-        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var running = requests.Select(request => Task.Run(async () => { await gate.Task; return await request(); })).ToList();
-        gate.SetResult();
-        return await Task.WhenAll(running);
-    }
-
     private static string Describe(Answer[] answers) =>
         string.Join(" | ", answers.GroupBy(a => $"{(int)a.Status} {a.Body}").Select(g => $"{g.Count()}x {g.Key}"));
 
@@ -52,7 +43,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = (await MotorcyclesAsync(1)).Single();
         var drivers = await DriversAsync(Requests);
 
-        var answers = await TogetherAsync(drivers.Select(driver => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
+        var answers = await Together.RunAsync(drivers.Select(driver => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.MotorcycleId == motorcycle && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one motorcycle. Answers: {Describe(answers)}");
@@ -66,7 +57,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var driver = (await DriversAsync(1)).Single();
         var motorcycles = await MotorcyclesAsync(Requests);
 
-        var answers = await TogetherAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
+        var answers = await Together.RunAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.DriverId == driver && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one driver. Answers: {Describe(answers)}");
@@ -82,7 +73,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var rental = await api.Client.RentAsync(driver, motorcycle);
 
         // Each request returns on a different day, so each would charge a different amount.
-        var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
+        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
             api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = $"2030-06-{18 + i:00}" }))));
 
         var accepted = answers.Where(a => a.Status == HttpStatusCode.OK).ToList();
@@ -96,7 +87,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task One_plate_registered_many_times_at_the_same_moment_is_stored_once_and_the_others_are_refused()
     {
-        var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
+        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
             api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: $"MOTO-{i:000}"))));
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
@@ -112,7 +103,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     [InlineData(false, "CNH already exists")]
     public async Task One_company_or_licence_number_signed_up_many_times_at_the_same_moment_is_stored_once(bool sameCompany, string refusal)
     {
-        var answers = await TogetherAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
+        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
             api.Client.SignUpDriverAsync(identifier: $"DRV-{i:000}",
                 cnpj: sameCompany ? "12345678000195" : $"{10000000000000 + i}",
                 cnhNumber: sameCompany ? $"{10000000000 + i}" : "12345678901"))));

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Idempotency;
 using MotorcycleRental.Application.DTOs.Rental;
 using MotorcycleRental.Application.Interfaces;
 
@@ -55,6 +56,7 @@ namespace MotorcycleRental.Api.Controllers
         /// </summary>
         /// <param name="request">Rental data</param>
         [HttpPost]
+        [Idempotent]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -87,6 +89,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <param name="id">Rental ID</param>
         /// <param name="request">Return date</param>
         [HttpPost("{id}/return")]
+        [Idempotent]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]

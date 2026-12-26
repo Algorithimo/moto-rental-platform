@@ -27,7 +27,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T17 | #133 the API described in its OpenAPI document | planned | | |
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
-| T20 | #181 four generic refusals rewritten | planned (from PA-15) | | |
+| T20 | #181 four generic refusals rewritten | done | +1 unit, +7 integration | PA-31, PA-32 |
+| T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | planned, next | | |
 
 ## T1 - #158
 
@@ -313,8 +314,28 @@ Where: `Api/Clock`, `Api/Requests/SentDateConverter.cs`, README.
 If changed: one condition and its cases; the screens of Milestone 2 will send dates.
 
 ### PA-30 - A birth date with an hour and no offset on the 18th birthday is refused by the domain
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-26: issue #185 (T21)
 Chosen: leave; it exists on `main` before T19 and was reproduced by the reviewer. The validator compares the day and accepts; `Driver.SetBirthDate` compares with the hour and refuses.
 Other options: an issue of its own: test first, then the entity compares days (cost: small).
 Where: `Domain/Entities/Driver.cs`.
 If changed: one small issue, proposed to the owner.
+
+## T20 - #181
+
+Entered: pull request of #181. Review: APPROVED at the first reading; one adjustment of text asked by the orchestrator after it ("changed or deleted").
+Learned: the comments of the code named causes that a test refuted; a cause is what a test against the real database produces, not what a comment says.
+Changed in the plan: #185 created by decision of the owner (T21).
+
+### PA-31 - A change of plate passes when a rental is created at the same moment
+State: OPEN
+Chosen: leave; it exists on `main` before T20 and breaks BR-05. Reproduced by the reviewer: with a rental created between the read and the save, the change of plate answers 200 and the new plate is stored.
+Other options: an issue of its own: the test that reproduces it first, then a row version on the motorcycle as ADR 0006 does for the rental (cost: one migration and the conflict translated into the refusal of the sequential check).
+Where: `MotorcycleService.UpdatePlateAsync`; the motorcycle has no row version.
+If changed: one issue, small to medium, asked of the owner on 2026-12-26.
+
+### PA-32 - A motorcycle deleted by another request answers 409, not 404
+State: OPEN
+Chosen: keep the status of today with a sentence that is true ("changed or deleted"); the client that reads again receives 404.
+Other options: read again after the conflict and answer what the sequential check answers, 404 (cost: a change of logic in `MotorcycleService`, in the spirit of ADR 0006); tell a delete whose answer was lost that it succeeded (cost: a change in the retry).
+Where: `MotorcycleService`.
+If changed: small, with tests of the race.

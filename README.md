@@ -233,6 +233,10 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 
 Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 
+### Tempo de resposta
+
+Toda resposta da API traz o cabeçalho `Server-Timing: app;dur=<milissegundos>`, o tempo que a requisição passou na aplicação até a resposta começar (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs`); o Swagger, servido antes, não o traz. O workflow `.github/workflows/response-time.yml`, disparado à mão, mede por esse cabeçalho o percentil 95 de cada endpoint do caminho principal da API publicada e falha acima de 100 ms; como rodar está em [perf/README.md](perf/README.md), e a decisão, no [ADR 0010](docs/adr/0010-response-time-measurement.md). Cada execução deixa motos, entregadores e locações marcados com `perf-` no banco.
+
 ### Respostas e erros
 
 Uma resposta de sucesso tem o envelope `success`, `data`, `message` e `errors` (`MotorcycleRental/src/MotorcycleRental.Application/DTOs/Common/ApiResponse.cs`). Toda recusa tem um só formato, *problem details* (RFC 9457, `application/problem+json`), escrito por uma classe (`MotorcycleRental/src/MotorcycleRental.Api/Errors/ErrorAnswer.cs`); a decisão está no [ADR 0007](docs/adr/0007-error-shape-and-status-codes.md).

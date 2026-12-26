@@ -1,0 +1,30 @@
+LOCAL numbers: API and database on one machine, no broker, no network, no scale to zero. NOT the measurement of NFR-16.
+The API had just been started: only /health had been asked before this run.
+
+$ docker run ... -e BASE_URL=<local API> -e TARGET_MS=100 -e ITERATIONS=5 grafana/k6:2.4.0 run --quiet perf/response-time.js
+register_motorcycle: server p95 18.9 ms, 5 samples
+sign_up: server p95 9.6 ms, 5 samples
+create_rental: server p95 9.2 ms, 5 samples
+simulate_return: server p95 4.7 ms, 5 samples
+return_rental: server p95 7.6 ms, 5 samples
+k6 exit 0 (target 100)
+
+$ node perf/report.mjs summary.json
+## Response time of the happy path (NFR-16)
+
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 5 | 18.9 | 21.5 | 100 | met |
+| Sign up a driver | 5 | 9.6 | 10.9 | 100 | met |
+| Create a rental | 5 | 9.2 | 10.4 | 100 | met |
+| Simulate the return | 5 | 4.7 | 6.0 | 100 | met |
+| Return | 5 | 7.6 | 8.9 | 100 | met |
+
+First request answered in 0.1 s; number of replicas not read; cold start not measured in this run.
+
+First iteration, not in the percentiles (server ms): Register a motorcycle 609.2; Sign up a driver 115.0; Create a rental 268.9; Simulate the return 54.5; Return 44.4.
+
+- Date: 2026-12-26T23:05:35.327Z
+- Image of the API (commit): 80a72b1-local
+- Load: one virtual user, 5 iterations, 3.75 s of pause after each, to stay under 100 requests per minute; before them, one warm-up iteration that is not sampled
+- Server time is the `Server-Timing` header of the API; client time adds the network and is for information. Where the machine that sends the requests is, relative to the API, is not known.

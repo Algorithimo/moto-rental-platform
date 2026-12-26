@@ -20,8 +20,8 @@ namespace MotorcycleRental.IntegrationTests;
 [Collection(ApiCollection.Name)]
 public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
 {
-    private const string DriverChanged = "The driver was changed by another request. Read it again and repeat the operation";
-    private const string MotorcycleChanged = "The motorcycle was changed by another request. Read it again and repeat the operation";
+    private const string DriverChanged = "The driver was changed or deleted by another request. Read it again and repeat the operation";
+    private const string MotorcycleChanged = "The motorcycle was changed or deleted by another request. Read it again and repeat the operation";
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 

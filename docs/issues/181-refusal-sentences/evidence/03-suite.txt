@@ -1,2 +1,2 @@
 Aprovado!  – Com falha:     0, Aprovado:   339, Ignorado:     0, Total:   339, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
-Aprovado!  – Com falha:     0, Aprovado:   247, Ignorado:     0, Total:   247, Duração: 1 m - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   247, Ignorado:     0, Total:   247, Duração: 1 m 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)

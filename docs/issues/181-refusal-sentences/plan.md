@@ -18,10 +18,10 @@ reaches it through the API.
 |---|---|---|---|
 | S1 | The identifier of a driver is used; requests in turn. No service checks it before saving: the unique index `IX_Drivers_Identifier` refuses | An error occurred while creating the driver | Identifier already exists |
 | S2 | The same identifier signed up at the same moment: the same index | An error occurred while creating the driver | Identifier already exists |
-| S3 | The driver is removed between the read and the save of the licence photo. No endpoint removes a driver, so only a change made straight in the database does it | An error occurred while updating the CNH image | The driver was changed by another request. Read it again and repeat the operation |
-| S4 | The motorcycle is deleted between the read and the save of a new plate | An error occurred while updating the plate | The motorcycle was changed by another request. Read it again and repeat the operation |
-| S5 | The motorcycle is deleted by another request between the read and the delete | An error occurred while deleting the motorcycle | The motorcycle was changed by another request. Read it again and repeat the operation |
-| S6 | The delete is done, the answer of the database is lost, and the retry deletes nothing | An error occurred while deleting the motorcycle | The motorcycle was changed by another request. Read it again and repeat the operation |
+| S3 | The driver is removed between the read and the save of the licence photo. No endpoint removes a driver, so only a change made straight in the database does it | An error occurred while updating the CNH image | The driver was changed or deleted by another request. Read it again and repeat the operation |
+| S4 | The motorcycle is deleted between the read and the save of a new plate | An error occurred while updating the plate | The motorcycle was changed or deleted by another request. Read it again and repeat the operation |
+| S5 | The motorcycle is deleted by another request between the read and the delete | An error occurred while deleting the motorcycle | The motorcycle was changed or deleted by another request. Read it again and repeat the operation |
+| S6 | The delete is done, the answer of the database is lost, and the retry deletes nothing | An error occurred while deleting the motorcycle | The motorcycle was changed or deleted by another request. Read it again and repeat the operation |
 
 ### What looked like a cause and is not
 
@@ -38,10 +38,10 @@ motorcycle is deleted is refused by the foreign key with its own sentence (#163)
 
 - **S1.** Given a driver with the identifier DRV-001, when another signs up with DRV-001 and other numbers, then it is refused with "Identifier already exists" and one driver is stored.
 - **S2.** Given no driver, when twelve sign up with one identifier at the same moment, then one is stored and every other is told "Identifier already exists".
-- **S3.** Given a driver, when the record is removed while the licence photo is being saved, then the photo is refused and the customer is told that the driver changed and to read it and repeat.
-- **S4.** Given a motorcycle, when it is deleted while its new plate is being saved, then the change is refused and the customer is told that the motorcycle changed and to read it and repeat.
+- **S3.** Given a driver, when the record is removed while the licence photo is being saved, then the photo is refused and the customer is told that the driver changed or was deleted and to read it and repeat.
+- **S4.** Given a motorcycle, when it is deleted while its new plate is being saved, then the change is refused and the customer is told that the motorcycle changed or was deleted and to read it and repeat.
 - **S5.** Given a motorcycle, when another request deletes it first, then this delete is refused with the same sentence; also for the losers of twelve deletes sent together.
-- **S6.** Given a motorcycle, when the answer of the database to its delete is lost, then the client is told that the motorcycle changed, and reading it finds nothing.
+- **S6.** Given a motorcycle, when the answer of the database to its delete is lost, then the client is told that the motorcycle changed or was deleted, and reading it finds nothing.
 
 ## Test plan
 
@@ -67,9 +67,10 @@ The unit test of #163 that holds the three sentences of a conflict is updated to
 1. **No sequential check for the identifier.** The index is the only guard, so requests in turn and together get one
    sentence from one place. A check in the service, like the one of the CNPJ, would add a query and a member of the
    repository, and would write the sentence in two places.
-2. **A deleted motorcycle answers 409, not 404.** In turn, the same request answers "Motorcycle not found". The status
-   was kept as the issue asks. Changing it means reading again after the conflict in `MotorcycleService`.
-3. **S6 says "another request"** although it was the first attempt of the same one. The action asked (read it again) is
-   right. Telling them apart needs the retry to check whether the change was applied.
+2. **A deleted record answers 409, not 404.** In turn, the same request answers "Motorcycle not found" (or "Driver
+   not found"). The status was kept as the issue asks, and the sentence says "changed or deleted", since in S3 to S6
+   the record was removed. Answering 404 means reading again after the conflict in the service.
+3. **S6 says "another request"** although the first attempt of the same one deleted the record. The action asked (read
+   it again) is right. Telling them apart needs the retry to check whether the change was applied.
 4. **S3 has no way through the API.** The branch was kept, with the new sentence: without it, a driver removed by hand
    would answer 500. Removing it is the other option.

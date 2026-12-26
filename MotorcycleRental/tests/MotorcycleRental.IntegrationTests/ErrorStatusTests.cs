@@ -110,7 +110,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
         Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
         {
             if (a.Status == HttpStatusCode.NotFound) a.AssertNotFound("Motorcycle not found");
-            else a.AssertRefused("The motorcycle was changed by another request. Read it again and repeat the operation");
+            else a.AssertRefused("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
         });
     }
 

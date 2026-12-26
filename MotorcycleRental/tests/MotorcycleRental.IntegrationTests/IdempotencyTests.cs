@@ -421,7 +421,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         await held.Reached;
         await giveUp.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => lost);
-        await Task.Run(() => Assert.True(held.ClientGone.Wait(TimeSpan.FromSeconds(30)), "the server saw the client leave"));
+        await Task.Run(() => Assert.True(held.ClientGone.Wait(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken), "the server saw the client leave"), TestContext.Current.CancellationToken);
         held.Release();
 
         Sent? repeated = null;

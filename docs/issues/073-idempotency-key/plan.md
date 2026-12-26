@@ -44,6 +44,8 @@ Without a key: the existing tests, unchanged, and the characterization.
 
 **Scenario 15 was not in the issue.** It is the case the issue exists for (the answer is lost because the connection is), and the framework stops writing an answer when the client is gone: an empty 201 would be stored and replayed.
 
+The server of the tests in memory ends the call only after the operation, so this scenario and the empty key (14) run on the real web server.
+
 **An invalid request stores its answer too** (scenario 4): one rule for every 4xx. The cost is one row for each invalid request with a key, held back by the limit of requests.
 
 ## Design

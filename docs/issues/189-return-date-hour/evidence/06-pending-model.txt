@@ -1,0 +1,9 @@
+# dotnet ef migrations has-pending-model-changes
+A ferramenta 'dotnet-reportgenerator-globaltool' (versão '5.6.3') foi restaurada. Comandos disponíveis: reportgenerator
+A ferramenta 'dotnet-ef' (versão '10.0.16') foi restaurada. Comandos disponíveis: dotnet-ef
+
+A restauração foi bem-sucedida.
+Build started...
+Build succeeded.
+No changes have been made to the model since the last migration.
+exit 0

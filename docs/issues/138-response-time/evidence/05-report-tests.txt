@@ -22,3 +22,28 @@ $ node --test perf/report.test.mjs   (green)
 ℹ tests 7
 ℹ pass 7
 ℹ fail 0
+
+$ node --test perf/report.test.mjs   (the warm-up tests, red before the change)
+✖ the times of the first iteration are reported apart and never in the table
+✖ an endpoint the first iteration did not get an answer from says so
+✖ a summary with no time of the first iteration says so, and is not an error
+✖ the conditions name the iteration that is not sampled
+ℹ tests 11
+ℹ pass 7
+ℹ fail 4
+
+$ node --test perf/report.test.mjs   (green)
+✔ each endpoint has its samples, both percentiles, the target and the verdict
+✔ an endpoint over the target says missed, and only that one
+✔ an endpoint with no samples is an error and not met
+✔ fewer samples than iterations is an error
+✔ a failed request of the check is an error
+✔ the cold start is stated only when there was no replica before the first request
+✔ the report states the date, the commit and the conditions
+✔ the times of the first iteration are reported apart and never in the table
+✔ an endpoint the first iteration did not get an answer from says so
+✔ a summary with no time of the first iteration says so, and is not an error
+✔ the conditions name the iteration that is not sampled
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0

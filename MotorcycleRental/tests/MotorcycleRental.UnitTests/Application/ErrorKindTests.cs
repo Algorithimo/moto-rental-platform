@@ -63,9 +63,9 @@ public class ErrorKindTests
         _unitOfWork.NextCommitFailsWith = conflict;
         var delete = await Motorcycles().DeleteAsync(motorcycle.Id);
 
-        Assert.Equal(["An error occurred while updating the CNH image"], photo.Errors);
-        Assert.Equal(["An error occurred while updating the plate"], plate.Errors);
-        Assert.Equal(["An error occurred while deleting the motorcycle"], delete.Errors);
+        Assert.Equal(["The driver was changed or deleted by another request. Read it again and repeat the operation"], photo.Errors);
+        Assert.Equal(["The motorcycle was changed or deleted by another request. Read it again and repeat the operation"], plate.Errors);
+        Assert.Equal(["The motorcycle was changed or deleted by another request. Read it again and repeat the operation"], delete.Errors);
         Assert.Equal([ErrorKind.Refusal, ErrorKind.Refusal, ErrorKind.Refusal], new[] { photo.Kind, plate.Kind, delete.Kind });
     }
 

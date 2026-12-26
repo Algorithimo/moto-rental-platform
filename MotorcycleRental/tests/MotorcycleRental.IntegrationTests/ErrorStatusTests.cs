@@ -87,13 +87,13 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_second_driver_with_the_same_identifier_is_refused_with_the_same_message()
+    public async Task A_second_driver_with_the_same_identifier_is_told_that_the_identifier_already_exists()
     {
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
 
         var second = await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
 
-        second.AssertRefused("An error occurred while creating the driver");
+        second.AssertRefused("Identifier already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
     }
 
@@ -102,11 +102,16 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
 
-        var answers = await Task.WhenAll(Enumerable.Range(0, 12).Select(async _ =>
-            (await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken)).StatusCode));
+        var answers = await Together.RunAsync(Enumerable.Range(0, 12).Select(_ => (Func<Task<Answer>>)(async () => await Answer.FromAsync(
+            await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken)))));
 
-        Assert.Single(answers, HttpStatusCode.OK);
-        Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.NotFound }));
+        Assert.Single(answers, a => a.Status == HttpStatusCode.OK);
+        // A loser either met the winner when saving, or came late and found nothing
+        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
+        {
+            if (a.Status == HttpStatusCode.NotFound) a.AssertNotFound("Motorcycle not found");
+            else a.AssertRefused("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
+        });
     }
 
     private static async Task AssertAnswersTheGeneric500Async(HttpResponseMessage response)

@@ -24,7 +24,7 @@ On the 18th birthday, `birthDate: "2008-12-25T10:00:00"` passed the request vali
 | 2 | someone who turns 18 tomorrow | the same | refused: 400 on `birthDate`, "Driver must be at least 18 years old", nothing stored | (I) `The_day_before_the_18th_birthday_a_birth_date_sent_in_each_form_is_refused_on_its_field`; (U) scenario 5 |
 | 3 | someone who turned 18 yesterday | the same | accepted, stored and answered as the day | (I) `The_day_after_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_and_stored_as_the_day`; (U) scenario 5 |
 | 4 | someone born one day past 100 years ago, 100 years ago, one day inside | signs up in each form | refused ("Birth date cannot be more than 100 years ago"), accepted, accepted | (U) scenario 5 |
-| 5 | the days of 2 to 4, and the same limits when today is 29 February | the request and the entity are both asked | the same verdict | (U) `The_request_and_the_entity_give_the_same_verdict_on_a_birth_date` |
+| 5 | the days of 2 to 4, the same limits when today is 29 February, and the 18th birthday of someone born on 29 February (refused on 28 February 2026, accepted on 1 March) | the request and the entity are both asked | the same verdict | (U) `The_request_and_the_entity_give_the_same_verdict_on_a_birth_date` |
 
 **The limit of 100 years** had no such difference: both refuse a date before the midnight of the day of the limit, and an hour never moves a date across a midnight. No code changed for it; scenarios 4 and 5 hold it, and were seen failing with the limit moved on purpose (`evidence/02-deliberate-breaks.txt`).
 

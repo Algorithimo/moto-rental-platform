@@ -31,7 +31,10 @@ public class BirthDateAgreementTests
             ("2028-02-29", "2010-03-01", Under18),
             ("2028-02-29", "2010-02-28", null),
             ("2028-02-29", "1928-02-28", Over100),
-            ("2028-02-29", "1928-02-29", null)
+            ("2028-02-29", "1928-02-29", null),
+            // born on 29 February: in a year without that day the 18th birthday is on 1 March
+            ("2026-02-28", "2008-02-29", Under18),
+            ("2026-03-01", "2008-02-29", null)
         };
 
         var data = new TheoryData<string, string, string?>();

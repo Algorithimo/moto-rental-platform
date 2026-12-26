@@ -98,7 +98,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:30`, line 31), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:25`).
+- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:30`, line 31), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:26`).
 - Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:82`, lines 111 and 112). Before #15 there was only the first.
 
 **Missing or diverging**

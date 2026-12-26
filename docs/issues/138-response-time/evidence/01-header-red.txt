@@ -1,0 +1,13 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln --filter FullyQualifiedName~ServerTimingTests   (before the change; lines of failures and of the summary)
+[xUnit.net 00:00:01.59]     MotorcycleRental.UnitTests.Application.ServerTimingTests.The_time_of_the_header_has_a_decimal_point_where_the_machine_writes_a_comma [FAIL]
+Value: ""
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 108 ms - MotorcycleRental.UnitTests.dll (net10.0)
+[xUnit.net 00:00:07.89]     MotorcycleRental.IntegrationTests.ServerTimingTests.A_request_is_answered_with_the_time_it_spent_in_the_application(path: "/no-such-address", status: NotFound) [FAIL]
+[xUnit.net 00:00:07.91]     MotorcycleRental.IntegrationTests.ServerTimingTests.A_request_is_answered_with_the_time_it_spent_in_the_application(path: "/health", status: OK) [FAIL]
+[xUnit.net 00:00:07.98]     MotorcycleRental.IntegrationTests.ServerTimingTests.A_request_is_answered_with_the_time_it_spent_in_the_application(path: "/api/rentals/plans", status: OK) [FAIL]
+[xUnit.net 00:00:08.43]     MotorcycleRental.IntegrationTests.ServerTimingTests.A_request_is_answered_with_the_time_it_spent_in_the_application(path: "/api/drivers/11111111-1111-1111-1111-111111111111", status: NotFound) [FAIL]
+   System.InvalidOperationException : The given header was not found.
+   System.InvalidOperationException : The given header was not found.
+   System.InvalidOperationException : The given header was not found.
+   System.InvalidOperationException : The given header was not found.
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 709 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Api.Middleware
@@ -23,6 +24,14 @@ namespace MotorcycleRental.Api.Middleware
 
             // Add request ID to response headers
             context.Response.Headers.Append("X-Request-ID", requestId);
+
+            // The time spent in the application so far, told to the client as the answer starts (ADR 0010)
+            context.Response.OnStarting(() =>
+            {
+                context.Response.Headers["Server-Timing"] =
+                    string.Create(CultureInfo.InvariantCulture, $"app;dur={stopwatch.Elapsed.TotalMilliseconds:0.0##}");
+                return Task.CompletedTask;
+            });
 
             // Log request
             _logger.LogInformation(

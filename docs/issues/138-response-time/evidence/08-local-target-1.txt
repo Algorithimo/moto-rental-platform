@@ -1,0 +1,31 @@
+LOCAL numbers: API and database on one machine, no broker, no network, no scale to zero. NOT the measurement of NFR-16.
+Same API process as 07, already warm.
+
+$ docker run ... -e BASE_URL=<local API> -e TARGET_MS=1 -e ITERATIONS=5 grafana/k6:2.4.0 run --quiet perf/response-time.js
+register_motorcycle: server p95 14.3 ms, 5 samples
+sign_up: server p95 5.6 ms, 5 samples
+create_rental: server p95 6.5 ms, 5 samples
+simulate_return: server p95 3.0 ms, 5 samples
+return_rental: server p95 5.6 ms, 5 samples
+time="2026-12-26T23:05:59Z" level=error msg="thresholds on metrics 'server_create_rental, server_register_motorcycle, server_return_rental, server_sign_up, server_simulate_return' have been crossed"
+k6 exit 99 (target 1)
+
+$ node perf/report.mjs summary.json
+## Response time of the happy path (NFR-16)
+
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 5 | 14.3 | 15.8 | 1 | missed |
+| Sign up a driver | 5 | 5.6 | 6.9 | 1 | missed |
+| Create a rental | 5 | 6.5 | 7.4 | 1 | missed |
+| Simulate the return | 5 | 3.0 | 4.2 | 1 | missed |
+| Return | 5 | 5.6 | 7.0 | 1 | missed |
+
+First request answered in 0.0 s; number of replicas not read; cold start not measured in this run.
+
+First iteration, not in the percentiles (server ms): Register a motorcycle 5.9; Sign up a driver 4.5; Create a rental 5.9; Simulate the return 2.6; Return 5.1.
+
+- Date: 2026-12-26T23:05:59.691Z
+- Image of the API (commit): 80a72b1-local
+- Load: one virtual user, 5 iterations, 3.75 s of pause after each, to stay under 100 requests per minute; before them, one warm-up iteration that is not sampled
+- Server time is the `Server-Timing` header of the API; client time adds the network and is for information. Where the machine that sends the requests is, relative to the API, is not known.

@@ -26,7 +26,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T16 | #138 response time against 100 ms | planned | | |
 | T17 | #133 the API described in its OpenAPI document | planned | | |
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
-| T19 | #180 the day of the business does not depend on the clock of the machine | planned (from PA-25) | | |
+| T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
 | T20 | #181 four generic refusals rewritten | planned (from PA-15) | | |
 
 ## T1 - #158
@@ -298,3 +298,23 @@ Chosen: leave both. Expired rows stay (832 bytes measured for a rental, about 30
 Other options: a small job that removes expired rows (it could be the one of PA-22); one line in the CORS policy when the screens need to read the headers.
 Where: table `IdempotencyKeys`; `Api/Cors`.
 If changed: small tasks.
+
+## T19 - #180
+
+Entered: pull request of #180. Review: REJECTED once (a rule of the plan with no test, written only in the plan; two changed answers not declared), APPROVED at the second reading; the correction touched tests and documents only.
+Learned: a decision written in the plan is not held until a test fails without it; the reviewer finds it by changing the line. A defect of the clock had a second place (the reading of a date of a request) that only running in another zone showed.
+Changed in the plan: nothing.
+
+### PA-29 - The zone of the business is a setting, and a date ending in Z is the day as written
+State: OPEN
+Chosen: `Business:TimeZone` in the settings, not `TZ` in the containers; a date with an offset is read as its day in the zone of the business; a date ending in `Z` is not converted (22:00 of Brasilia sent as `01:00Z` of the next day is the next day).
+Other options: `TZ` in the image and in each deploy (cost: the rule depends on the environment); read `Z` as an instant (cost: `2027-01-01T00:00:00Z` becomes the 31st, and answers change in Brasilia too); refuse a date with an hour (cost: breaks a client that sends one).
+Where: `Api/Clock`, `Api/Requests/SentDateConverter.cs`, README.
+If changed: one condition and its cases; the screens of Milestone 2 will send dates.
+
+### PA-30 - A birth date with an hour and no offset on the 18th birthday is refused by the domain
+State: OPEN
+Chosen: leave; it exists on `main` before T19 and was reproduced by the reviewer. The validator compares the day and accepts; `Driver.SetBirthDate` compares with the hour and refuses.
+Other options: an issue of its own: test first, then the entity compares days (cost: small).
+Where: `Domain/Entities/Driver.cs`.
+If changed: one small issue, proposed to the owner.

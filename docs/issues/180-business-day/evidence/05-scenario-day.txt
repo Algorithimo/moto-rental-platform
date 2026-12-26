@@ -1,0 +1,27 @@
+time zone of this process: America/Sao_Paulo
+ok    20:59 of Brasilia      2026-12-24T23:59:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-24)
+ok    21:01 of Brasilia      2026-12-25T00:01:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-25)
+ok    23:59 of Brasilia      2026-12-25T02:59:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-25)
+ok    00:00 of Brasilia      2026-12-25T03:00:00Z -> 2026-12-25   (the day of UTC, used before: 2026-12-25)
+ok    21:01, 8 days later    2026-12-25T00:01:00Z -> 2027-01-01   (the day of UTC, used before: 2026-12-25)
+ok    21:01, the day before  2026-12-25T00:01:00Z -> 2026-12-23   (the day of UTC, used before: 2026-12-25)
+6 cases, 0 wrong
+exit 0
+time zone of this process: UTC
+ok    20:59 of Brasilia      2026-12-24T23:59:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-24)
+ok    21:01 of Brasilia      2026-12-25T00:01:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-25)
+ok    23:59 of Brasilia      2026-12-25T02:59:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-25)
+ok    00:00 of Brasilia      2026-12-25T03:00:00Z -> 2026-12-25   (the day of UTC, used before: 2026-12-25)
+ok    21:01, 8 days later    2026-12-25T00:01:00Z -> 2027-01-01   (the day of UTC, used before: 2026-12-25)
+ok    21:01, the day before  2026-12-25T00:01:00Z -> 2026-12-23   (the day of UTC, used before: 2026-12-25)
+6 cases, 0 wrong
+exit 0
+time zone of this process: Asia/Tokyo
+ok    20:59 of Brasilia      2026-12-24T23:59:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-24)
+ok    21:01 of Brasilia      2026-12-25T00:01:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-25)
+ok    23:59 of Brasilia      2026-12-25T02:59:00Z -> 2026-12-24   (the day of UTC, used before: 2026-12-25)
+ok    00:00 of Brasilia      2026-12-25T03:00:00Z -> 2026-12-25   (the day of UTC, used before: 2026-12-25)
+ok    21:01, 8 days later    2026-12-25T00:01:00Z -> 2027-01-01   (the day of UTC, used before: 2026-12-25)
+ok    21:01, the day before  2026-12-25T00:01:00Z -> 2026-12-23   (the day of UTC, used before: 2026-12-25)
+6 cases, 0 wrong
+exit 0

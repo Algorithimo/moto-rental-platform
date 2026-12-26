@@ -29,6 +29,9 @@ namespace MotorcycleRental.Api.Requests
                     options.SuppressMapClientErrors = true;
                 });
 
+            services.AddOptions<JsonOptions>().Configure<TimeProvider>((json, clock) =>
+                json.JsonSerializerOptions.Converters.Add(new SentDateConverter(clock.LocalTimeZone)));
+
             services.AddOptions<MvcOptions>().Configure<IOptions<JsonOptions>>((mvc, json) =>
             {
                 mvc.InputFormatters.Clear();

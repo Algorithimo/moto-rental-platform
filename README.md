@@ -140,6 +140,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Messaging:Provider` | `None`, `RabbitMQ`; outro valor impede a partida | `None` | `None` |
 | `RabbitMQ:HostName`, `UserName`, `Password` | Usados quando o provedor é `RabbitMQ` | Vazios | Vazios |
 | `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
+| `Business:TimeZone` | Só na API: fuso horário do negócio, em nome IANA. É dele o dia de "hoje" (início da locação, idade do entregador, ano aceito para uma moto) e o dia de uma data enviada com deslocamento (`2026-12-31T22:00:00-03:00`), qualquer que seja o fuso da máquina. Um nome desconhecido impede a partida | `America/Sao_Paulo` | `America/Sao_Paulo` |
 | `Outbox:PollingIntervalSeconds` | Só no worker: segundos entre duas buscas por eventos à espera; aceita fração | `1` | `1` |
 | `Outbox:BatchSize` | Só no worker: quantos eventos são enviados em cada transação | `20` | `20` |
 | `Outbox:MaxRetryDelaySeconds` | Só no worker: maior espera entre tentativas quando o envio falha. A espera começa no intervalo de busca e dobra a cada falha | `60` | `60` |
@@ -173,7 +174,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 **Locações** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs`
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
-- A locação começa no dia seguinte ao da criação; o cliente não escolhe a data.
+- A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
 - Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada.
 
 ### O que diverge do enunciado

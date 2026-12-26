@@ -1,0 +1,2 @@
+$ docker run --rm -v <repo>:/repo -w /repo rhysd/actionlint:latest -color=false .github/workflows/response-time.yml   (actionlint 1.7.12)
+exit 0

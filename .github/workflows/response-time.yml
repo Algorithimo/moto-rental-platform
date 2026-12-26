@@ -1,0 +1,115 @@
+name: Response time
+
+# Measures the server time of each endpoint of the happy path of the published API against the target of
+# NFR-16 (issue #138, ADR 0010), with k6 and one virtual user. On demand only: it spends the free allowance
+# and leaves records in the published database (identifiers that start with "perf-"), so it is not part of a
+# pull request or of a deploy. The job fails when an endpoint misses the target or the measurement is not complete.
+# The sign-in is the federated identity of issue #14, which trusts the main branch only.
+on:
+  workflow_dispatch:
+    inputs:
+      target_ms:
+        description: "Target of the 95th percentile of the server time, in milliseconds. Set it low only to see the job fail."
+        required: false
+        default: "100"
+      iterations:
+        description: "Times the happy path is walked (samples of each endpoint)."
+        required: false
+        default: "30"
+      wait_for_zero:
+        description: "Wait up to 15 minutes for the API to scale to zero, so that the cold start is measured."
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+  id-token: write   # the token GitHub signs and Azure exchanges; there is no client secret
+
+concurrency:
+  group: response-time
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: Measure the happy path
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+      SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      APP_NAME: ca-moto-rental-api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Test the report
+        run: node --test perf/report.test.mjs
+
+      - name: Sign in to Azure (OIDC)
+        uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2.3.2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
+        with:
+          k6-version: "2.4.0"
+
+      - name: Read the public address, the image and the replicas of the API
+        env:
+          WAIT_FOR_ZERO: ${{ inputs.wait_for_zero }}
+        run: |
+          set -euo pipefail
+          app="https://management.azure.com/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$RESOURCE_GROUP/providers/Microsoft.App/containerApps/$APP_NAME"
+          api="api-version=2025-07-01"
+          host=$(az rest --method get --url "$app?$api" --query "properties.configuration.ingress.fqdn" --output tsv)
+          [ -n "$host" ] || { echo "FAIL: the app $APP_NAME has no public address"; exit 1; }
+          image=$(az rest --method get --url "$app?$api" --query "properties.template.containers[0].image" --output tsv)
+          # the sum over the revisions; empty when the answer has no number, which is not the same as zero
+          replicas() {
+            az rest --method get --url "$app/revisions?$api" --query "value[].properties.replicas" --output tsv \
+              | awk '/^[0-9]+$/ { total += $1; seen = 1 } END { if (seen) print total }'
+          }
+          before=$(replicas)
+          if [ "$WAIT_FOR_ZERO" = "true" ]; then
+            for _ in $(seq 1 30); do
+              [ "$before" = "0" ] && break
+              echo "replicas: ${before:-not read}; waiting for zero"
+              sleep 30
+              before=$(replicas)
+            done
+            [ "$before" = "0" ] || echo "::warning::the API did not scale to zero in 15 minutes; the cold start is not measured in this run"
+          fi
+          echo "replicas before the first request: ${before:-not read}"
+          {
+            echo "BASE_URL=https://$host"
+            echo "IMAGE_COMMIT=${image##*:}"
+            echo "REPLICAS_BEFORE=$before"
+          } >> "$GITHUB_ENV"
+
+      - name: Walk the happy path and compare with the target
+        env:
+          TARGET_MS: ${{ inputs.target_ms }}
+          ITERATIONS: ${{ inputs.iterations }}
+          SUMMARY_PATH: summary.json
+        run: k6 run perf/response-time.js
+
+      - name: Write the report
+        if: ${{ !cancelled() && hashFiles('summary.json') != '' }}
+        run: |
+          set -uo pipefail
+          node perf/report.mjs summary.json | tee report.md
+          status=$?
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Keep the summary and the report
+        if: ${{ !cancelled() && hashFiles('summary.json') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: response-time
+          path: |
+            summary.json
+            report.md

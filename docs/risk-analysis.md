@@ -109,7 +109,7 @@ Counts by identifier: RK 30
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 29 of 29 point to a requirement |
-| Risks | Mitigation | 29 of 29 have one, and each names an issue |
+| Risks | Requirements | 30 of 30 point to a requirement |
+| Risks | Mitigation | 30 of 30 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 16 high, 12 medium, 1 low |
+| Levels | Register | 16 high, 12 medium, 2 low |

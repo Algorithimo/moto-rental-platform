@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Data.Common;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
+using Npgsql;
 
 namespace MotorcycleRental.IntegrationTests;
 
@@ -93,6 +95,35 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     private async Task DeleteAsync(Guid motorcycleId) => Assert.Equal(HttpStatusCode.OK,
         (await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycleId}", TestContext.Current.CancellationToken)).StatusCode);
 
+    [Fact]
+    public async Task A_delete_of_a_motorcycle_that_another_request_deleted_first_is_told_that_the_motorcycle_changed()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var other = new AnotherRequestBeforeTheSave(() => DeleteAsync(motorcycle.Id));
+        await using var host = HostWith(other);
+        using var client = host.CreateClient();
+
+        var answer = await Answer.FromAsync(await client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken));
+
+        Assert.True(other.Played, "The other request was not played");
+        answer.AssertRefused(MotorcycleChanged);
+    }
+
+    [Fact]
+    public async Task A_delete_whose_answer_is_lost_is_told_that_the_motorcycle_changed_and_the_motorcycle_is_gone()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var lost = new FirstDeleteAnswerIsLost();
+        await using var host = HostWith(lost);
+        using var client = host.CreateClient();
+
+        var answer = await Answer.FromAsync(await client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken));
+
+        Assert.True(lost.Lost, "The failure was not injected");
+        answer.AssertRefused(MotorcycleChanged);
+        (await api.Client.ReadAsync($"/api/admin/motorcycles/{motorcycle.Id}")).AssertNotFound("Motorcycle not found");
+    }
+
     private async Task<Answer> SendPhotoAsync(IInterceptor other, Guid driverId)
     {
         await using var host = HostWith(other);
@@ -111,4 +142,26 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     private WebApplicationFactory<Program> HostWith(IInterceptor interceptor) =>
         api.NewHost(b => b.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(interceptor))));
+
+    /// <summary>
+    /// Lets the first delete of a motorcycle be done by the database and then fails as a connection that dropped before
+    /// the answer, so the retry finds nothing to delete.
+    /// </summary>
+    private sealed class FirstDeleteAnswerIsLost : DbCommandInterceptor
+    {
+        public bool Lost { get; private set; }
+
+        public override async ValueTask<DbDataReader> ReaderExecutedAsync(DbCommand command, CommandExecutedEventData eventData,
+            DbDataReader result, CancellationToken cancellationToken = default)
+        {
+            if (!Lost && command.CommandText.Contains("DELETE FROM \"Motorcycles\"", StringComparison.Ordinal))
+            {
+                Lost = true;
+                await result.DisposeAsync(); // the statement runs to its end, so it is committed
+                throw new NpgsqlException("The connection was dropped", new TimeoutException("No answer in time"));
+            }
+
+            return result;
+        }
+    }
 }

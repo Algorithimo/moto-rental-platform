@@ -1,0 +1,8 @@
+Command, run from the repository root five times in a row, after a build:
+dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --no-build --filter "FullyQualifiedName~ConcurrencyTests|FullyQualifiedName~RefusalSentenceTests|FullyQualifiedName~Of_twelve_deletes"
+
+Aprovado!  – Com falha:     0, Aprovado:    15, Ignorado:     0, Total:    15, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    15, Ignorado:     0, Total:    15, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    15, Ignorado:     0, Total:    15, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    15, Ignorado:     0, Total:    15, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    15, Ignorado:     0, Total:    15, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -1,0 +1,32 @@
+Deliberate break: the sentence of the repeated identifier put back in UniqueViolations.cs
+  Com falha MotorcycleRental.UnitTests.Architecture.RefusalSentencesTests.No_text_of_the_product_says_only_that_an_error_occurred_except_the_answer_500 [65 ms]
+Expected: "An error occurred while processing your request"
+Actual:   "An error occurred while creating the driver"
+Com falha! – Com falha:     1, Aprovado:   338, Ignorado:     0, Total:   339, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.A_second_driver_with_the_same_identifier_is_told_that_the_identifier_already_exists [880 ms]
+Expected: "Identifier already exists"
+Actual:   "An error occurred while creating the driver"
+  Com falha MotorcycleRental.IntegrationTests.ConcurrencyTests.One_identifier_signed_up_many_times_at_the_same_moment_is_stored_once_and_the_others_are_told_it_exists [129 ms]
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

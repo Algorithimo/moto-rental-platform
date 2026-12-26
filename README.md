@@ -148,10 +148,12 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. `/health` e `/health/ready` não contam. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
 | `RequestLimits:MaxJsonBodyBytes` | Maior corpo de uma requisição, em bytes; acima disso a resposta é 413 e nada é gravado | `65536` | `65536` |
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
+| `Idempotency:KeyLifetimeHours` | Por quantas horas, a partir da primeira requisição, a resposta de uma `Idempotency-Key` é guardada; maior que zero | `24` | `24` |
+| `Idempotency:ClaimSeconds` | Por quantos segundos uma requisição que ainda não respondeu segura a chave; depois disso a próxima com a mesma chave é executada. Maior que zero | `60` | `60` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
 | `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
 
-As três chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`).
+As três chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`). As duas `Idempotency` também, ou a API não sobe (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencySettings.cs`).
 
 Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 
@@ -240,7 +242,8 @@ Uma resposta de sucesso tem o envelope `success`, `data`, `message` e `errors` (
 | 201 | Cadastro de moto, de entregador e de locação, com o endereço do registro em `Location` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/BaseController.cs`) |
 | 400 | Erro no pedido. `errors` traz cada campo errado e o que é aceito, todos na mesma resposta (`MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`) |
 | 404, 405, 415 | Registro ou endereço que não existe, método ou tipo de conteúdo não aceito |
-| 409 | O pedido está certo e uma regra de negócio o recusa; o motivo está em `detail` |
+| 409 | O pedido está certo e uma regra de negócio o recusa; o motivo está em `detail`. Também quando a primeira requisição com a mesma `Idempotency-Key` ainda está em andamento, com `Retry-After` |
+| 422 | A `Idempotency-Key` já foi usada com outro corpo (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs`) |
 | 413, 429 | Corpo grande demais, requisições demais (`MotorcycleRental/src/MotorcycleRental.Api/Limits`) |
 | 500 | O sistema não conseguiu fazer; o texto da exceção só aparece em `Development` |
 
@@ -258,6 +261,17 @@ Uma resposta de sucesso tem o envelope `success`, `data`, `message` e `errors` (
 ```
 
 Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs`). `/health` e `/health/ready` respondem em texto.
+
+### Repetir uma requisição sem repetir o efeito
+
+`POST /api/rentals` e `POST /api/rentals/{id}/return` aceitam o cabeçalho opcional `Idempotency-Key`: um valor criado pelo cliente, novo para cada operação, de 1 a 255 caracteres. Se a resposta se perde, o cliente envia a mesma requisição com a mesma chave e recebe a primeira resposta, byte a byte, com `Idempotency-Replayed: true`; a operação não é aplicada de novo (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs`).
+
+- Uma recusa (4xx) também é repetida: depois de corrigir a causa, use uma chave nova. Uma resposta 5xx não é guardada, e a mesma chave executa de novo.
+- Mesma chave com outro corpo: 422. Mesma chave enquanto a primeira ainda está em andamento: 409 com `Retry-After`. Chave malformada: 400.
+- A chave vale para o método e o endereço. Como ainda não há autenticação, ela não distingue quem chama.
+- A resposta fica 24 horas na tabela `IdempotencyKeys`; as linhas vencidas não valem mais, e nada as apaga ainda. Quem decide qual requisição é a primeira é um índice único do banco (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs`), porque a API pode ter mais de uma réplica.
+
+Sem o cabeçalho nada muda. Outro endpoint passa a aceitar a chave com o atributo `[Idempotent]` na action. As opções e os custos estão no [ADR 0009](docs/adr/0009-idempotency-key.md).
 
 ### Exemplos
 
@@ -300,7 +314,7 @@ Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Applic
 
 ![Modelo do banco](MotorcycleRental/docs/database_model_diagram.svg)
 
-Cinco tabelas: `Motorcycles`, `Drivers`, `Rentals`, `MotorcycleEvents` e `OutboxMessages` (os eventos à espera de envio e os já enviados; ainda não está na imagem). Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
+Seis tabelas: `Motorcycles`, `Drivers`, `Rentals`, `MotorcycleEvents`, `OutboxMessages` (os eventos à espera de envio e os já enviados) e `IdempotencyKeys` (as chaves das requisições e a primeira resposta de cada uma). As duas últimas ainda não estão na imagem. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
 
 ## Comandos
 

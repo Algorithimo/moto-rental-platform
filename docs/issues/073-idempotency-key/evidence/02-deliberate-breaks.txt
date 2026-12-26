@@ -1,0 +1,73 @@
+Each line under a title: the code was broken in that way, and these tests of #73 failed. Restored after each.
+
+== the claim without the unique index, and so without ON CONFLICT
+  failed: IntegrationTests.IdempotencyTests.One_rental_asked_many_times_at_the_same_moment_with_one_key_is_created_once_and_nobody_is_told_it_failed
+  failed: IntegrationTests.IdempotencyTests.A_key_is_forgotten_24_hours_after_the_first_request
+  failed: IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "not json", mediaType: "application/json", status: BadRequest)
+  failed: IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "x", mediaType: "text/plain", status: UnsupportedMediaType)
+  failed: IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "{}", mediaType: "application/json", status: BadRequest)
+  failed: IntegrationTests.IdempotencyTests.A_key_used_with_another_body_is_refused_and_the_first_answer_is_kept
+  failed: IntegrationTests.IdempotencyTests.A_repeated_return_gets_the_first_settlement
+  failed: IntegrationTests.IdempotencyTests.A_repeated_request_gets_the_first_refusal_even_after_its_cause_is_gone
+  failed: IntegrationTests.IdempotencyTests.A_replayed_answer_counts_for_the_limit_of_requests
+  failed: IntegrationTests.IdempotencyTests.A_repeated_rental_gets_the_first_answer_and_there_is_one_rental
+  failed: IntegrationTests.IdempotencyTests.While_the_first_request_runs_a_repeated_one_is_told_to_wait
+  failed: IntegrationTests.IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept
+  failed: IntegrationTests.IdempotencyTests.A_claim_whose_process_died_is_given_to_the_next_request_after_its_time
+  failed: IntegrationTests.IdempotencyTests.One_return_sent_many_times_at_the_same_moment_with_one_key_is_settled_once
+  failed: IntegrationTests.IdempotencyStoreTests.What_expired_is_taken_over_whole
+  failed: IntegrationTests.IdempotencyStoreTests.A_key_is_taken_once_and_the_next_request_is_told_who_has_it
+  failed: IntegrationTests.IdempotencyStoreTests.A_request_whose_claim_was_taken_over_can_neither_store_nor_release
+  failed: IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: True)
+  failed: IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: False)
+  failed: IntegrationTests.IdempotencyStoreTests.The_answer_is_kept_as_it_was_sent
+  Com falha! – Com falha:    20, Aprovado:    11, Ignorado:     0, Total:    31, Duração: 1 m 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== replaying without comparing the body
+  failed: IntegrationTests.IdempotencyTests.A_key_used_with_another_body_is_refused_and_the_first_answer_is_kept
+  Com falha! – Com falha:     1, Aprovado:    30, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the endpoint is told that the client left
+  failed: IntegrationTests.IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept
+  Com falha! – Com falha:     1, Aprovado:    30, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== a refusal with no body is kept with no body
+  failed: IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "x", mediaType: "text/plain", status: UnsupportedMediaType)
+  Com falha! – Com falha:     1, Aprovado:    30, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== an expired row is never taken over
+  failed: IntegrationTests.IdempotencyTests.A_key_is_forgotten_24_hours_after_the_first_request
+  failed: IntegrationTests.IdempotencyTests.A_claim_whose_process_died_is_given_to_the_next_request_after_its_time
+  failed: IntegrationTests.IdempotencyStoreTests.What_expired_is_taken_over_whole
+  failed: IntegrationTests.IdempotencyStoreTests.A_request_whose_claim_was_taken_over_can_neither_store_nor_release
+  failed: IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: True)
+  Com falha! – Com falha:     5, Aprovado:    26, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the scope is the method alone
+  failed: IntegrationTests.IdempotencyTests.The_same_key_on_two_addresses_is_two_keys
+  failed: IntegrationTests.IdempotencyTests.One_return_sent_many_times_at_the_same_moment_with_one_key_is_settled_once
+  Com falha! – Com falha:     2, Aprovado:    29, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the key is looked at before the limit of size
+  failed: IntegrationTests.IdempotencyTests.A_body_over_the_limit_is_refused_before_the_key_is_looked_at
+  Com falha! – Com falha:     1, Aprovado:    30, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the key is looked at before the limit of requests
+  failed: IntegrationTests.IdempotencyTests.A_body_over_the_limit_is_refused_before_the_key_is_looked_at
+  failed: IntegrationTests.IdempotencyTests.A_replayed_answer_counts_for_the_limit_of_requests
+  Com falha! – Com falha:     2, Aprovado:    29, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== a failure keeps the key
+  failed: IntegrationTests.IdempotencyTests.A_failure_is_not_stored_and_the_same_key_runs_again
+  Com falha! – Com falha:     1, Aprovado:    30, Ignorado:     0, Total:    31, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== an answer 5xx is kept
+  failed: UnitTests.Api.IdempotencyMiddlewareTests.An_answer_that_says_the_system_failed_gives_the_key_back(status: 500, released: 1, kept: 0)
+  failed: UnitTests.Api.IdempotencyMiddlewareTests.An_answer_that_says_the_system_failed_gives_the_key_back(status: 503, released: 1, kept: 0)
+  Com falha! – Com falha:     2, Aprovado:    21, Ignorado:     0, Total:    23, Duração: 88 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== an answer that cannot be stored is an error
+  failed: UnitTests.Api.IdempotencyMiddlewareTests.An_answer_that_cannot_be_stored_is_still_given
+  failed: UnitTests.Api.IdempotencyMiddlewareTests.The_error_of_the_operation_is_the_one_that_is_told(storeFails: True)
+  Com falha! – Com falha:     2, Aprovado:    21, Ignorado:     0, Total:    23, Duração: 103 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

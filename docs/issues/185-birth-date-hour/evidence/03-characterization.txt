@@ -1,0 +1,9 @@
+# diff of the characterization, before (ca24b1c) and after
+## responses.json
+identical
+## database.txt
+identical
+## schema.sql
+identical
+## no-broker.txt
+identical

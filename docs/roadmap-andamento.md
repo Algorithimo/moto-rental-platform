@@ -28,7 +28,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
 | T20 | #181 four generic refusals rewritten | done | +1 unit, +7 integration | PA-31, PA-32 |
-| T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | planned, next | | |
+| T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | done | +65 unit, +15 integration | PA-33, PA-34, PA-35 |
 
 ## T1 - #158
 
@@ -339,3 +339,30 @@ Chosen: keep the status of today with a sentence that is true ("changed or delet
 Other options: read again after the conflict and answer what the sequential check answers, 404 (cost: a change of logic in `MotorcycleService`, in the spirit of ADR 0006); tell a delete whose answer was lost that it succeeded (cost: a change in the retry).
 Where: `MotorcycleService`.
 If changed: small, with tests of the race.
+
+## T21 - #185
+
+Entered: pull request of #185. Review: REJECTED once (the pasted output of an evidence file held the path of the local folder; the traceability table of the risk analysis still counted 29 risks), APPROVED at the second reading; the correction touched documents and added test cases only, and the commits were rewritten before the first push.
+Learned: evidence pasted from a test run carries the paths of the machine, and the checker of counts does not read the traceability table of the risks; both were found by reading. A test of agreement between two places that keep one rule fails when either is changed alone.
+Changed in the plan: nothing. An accepted birth date ending in `Z` is now answered without `Z` by the sign-up, as the later read already answered.
+
+### PA-33 - The defect of the birth date is a new risk, RK-30, and not one more case of RK-22
+State: OPEN
+Chosen: a new row, "not foreseen" (one rule written in two places that answer differently), Product, 1 x 2, Low; probability 1 because a test now requires one verdict of the two places for the birth date.
+Other options: record it as an occurrence of RK-22 (cost: none in code; the register keeps 29 rows and the counts go back); raise the probability, since name, CNPJ and licence are also checked in two places with no test of agreement (cost: a re-rating, and possibly tests of agreement for them).
+Where: `docs/risk-analysis.md`, row RK-30 and the note of 2026-12-26.
+If changed: the page and its counts; confirmed by the owner at the review of the milestone.
+
+### PA-34 - The return of a rental answers the date with the hour sent, and the later read answers the day
+State: OPEN
+Chosen: leave; it exists on `main` before T21. Reproduced by the reviewer: a return with `2030-06-18T10:00:00` (or ending in `Z`) answers that text, and the read of the rental answers `2030-06-18T00:00:00`. No rule compares the hour; a date with an offset or with no hour has no difference.
+Other options: an issue of its own: the test first, then `Rental.ProcessReturn` keeps the day as `RentalPeriod` does (cost: small; one answer changes its text).
+Where: `Domain/Entities/Rental.cs`, `ProcessReturn`.
+If changed: one small issue, asked of the owner on 2026-12-26.
+
+### PA-35 - The test plan counts 17 high risks and the register has 16
+State: OPEN
+Chosen: leave; older than T21 and outside its files. To be read against the register (a risk was re-rated at the review of Milestone 0) and corrected in the next pull request that touches the test plan.
+Other options: correct now (cost: a change outside the scope of the issue).
+Where: `docs/test-plan.md`, traceability, row "High risks".
+If changed: one line, after reading which risk left the high band.

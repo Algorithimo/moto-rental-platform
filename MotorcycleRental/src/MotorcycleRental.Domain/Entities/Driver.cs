@@ -100,11 +100,14 @@ namespace MotorcycleRental.Domain.Entities
             var minDate = today.Date.AddYears(-100);
             var maxDate = today.Date.AddYears(-18); // Mínimo 18 anos
 
-            if (birthDate < minDate || birthDate > maxDate)
+            // A day of the calendar, as the dates of a rental are: no time of day and no time zone
+            var day = DateTime.SpecifyKind(birthDate.Date, DateTimeKind.Unspecified);
+
+            if (day < minDate || day > maxDate)
                 throw new BusinessRuleException("DRIVER_INVALID",
                     "Driver must be at least 18 years old");
 
-            BirthDate = birthDate.Date;
+            BirthDate = day;
         }
     }
 }

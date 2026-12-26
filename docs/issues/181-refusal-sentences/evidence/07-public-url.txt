@@ -1,0 +1,7 @@
+Public URL after the deploy of ca24b1cb02e99440ae41933c2ed9d656e10f1972 (#181), 2026-12-26
+--- a driver
+201 application/json; charset=utf-8
+{"success":true,"data":{"id":"a205e91d-7a48-457d-9ff0-e3fab08602bc","identifier":"d181-457943","name":"Check One Eighty One","cnpj":"27001232000110","birthDate":"1990-05-15T00:00:00","cnhNumber":"47067538292","cnhType":"A","cnhImageUrl":null,"createdAt":"2026-12-26T21:55:26.4126606Z","updatedAt":"20
+--- another driver with the same identifier (other CNPJ, other licence)
+409 application/problem+json
+{"title":"Conflict","status":409,"detail":"Identifier already exists","traceId":"00-321728f9728691d10da22dbfbae63cf2-1be35c870abc1d2c-02"}

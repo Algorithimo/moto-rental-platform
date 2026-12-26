@@ -25,4 +25,3 @@ First request answered in 0.1 s; number of replicas not read; cold start not mea
 - Image of the API (commit): cac5911-local
 - Load: one virtual user, 30 iterations, 3.75 s of pause after each, to stay under 100 requests per minute
 - Server time is the `Server-Timing` header of the API; client time adds the network and is for information. Where the machine that sends the requests is, relative to the API, is not known.
-

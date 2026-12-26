@@ -99,10 +99,10 @@ jobs:
       - name: Write the report
         if: ${{ !cancelled() && hashFiles('summary.json') != '' }}
         run: |
-          set -uo pipefail
-          node perf/report.mjs summary.json | tee report.md
-          status=$?
-          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          # an incomplete measurement ends with exit code 1, after the report was published
+          status=0
+          node perf/report.mjs summary.json > report.md || status=$?
+          tee -a "$GITHUB_STEP_SUMMARY" < report.md
           exit $status
 
       - name: Keep the summary and the report

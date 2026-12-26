@@ -1,0 +1,7 @@
+[
+  { "key": "register_motorcycle", "label": "Register a motorcycle", "status": 201 },
+  { "key": "sign_up", "label": "Sign up a driver", "status": 201 },
+  { "key": "create_rental", "label": "Create a rental", "status": 201 },
+  { "key": "simulate_return", "label": "Simulate the return", "status": 200 },
+  { "key": "return_rental", "label": "Return", "status": 200 }
+]

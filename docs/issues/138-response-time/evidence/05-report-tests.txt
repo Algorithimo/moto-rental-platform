@@ -1,0 +1,24 @@
+$ node --test perf/report.test.mjs   (red: report.mjs was a stub that returned nothing)
+✖ each endpoint has its samples, both percentiles, the target and the verdict
+✖ an endpoint over the target says missed, and only that one
+✖ an endpoint with no samples is an error and not met
+✖ fewer samples than iterations is an error
+✖ a failed request of the check is an error
+✖ the cold start is stated only when there was no replica before the first request
+✖ the report states the date, the commit and the conditions
+ℹ tests 7
+ℹ pass 0
+ℹ fail 7
+✖ failing tests:
+
+$ node --test perf/report.test.mjs   (green)
+✔ each endpoint has its samples, both percentiles, the target and the verdict
+✔ an endpoint over the target says missed, and only that one
+✔ an endpoint with no samples is an error and not met
+✔ fewer samples than iterations is an error
+✔ a failed request of the check is an error
+✔ the cold start is stated only when there was no replica before the first request
+✔ the report states the date, the commit and the conditions
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0

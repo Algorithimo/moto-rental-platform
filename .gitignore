@@ -8,3 +8,7 @@ docs/issues/**/evidence/.worker-*.log
 # Output of the test and coverage commands of the pipeline, when run locally
 TestResults/
 coverage/
+
+# What a local measurement of the response time writes
+/summary.json
+/report.md

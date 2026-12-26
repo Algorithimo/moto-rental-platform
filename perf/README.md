@@ -1,0 +1,35 @@
+# Response time of the happy path
+
+Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of the happy path (register a motorcycle, sign up a driver, create a rental, simulate the return, return). The decision is [ADR 0010](../docs/adr/0010-response-time-measurement.md). One virtual user; it is not a load test.
+
+| File | What it is |
+|---|---|
+| `response-time.js` | The k6 script: walks the path, reads `Server-Timing`, fails on a missed target, on an unexpected status and on a missing header |
+| `endpoints.json` | The endpoints and the status each must answer |
+| `report.mjs` | Writes the report in Markdown from the summary of k6; exit code 1 when the measurement is not complete |
+| `report.test.mjs` | `node --test perf/report.test.mjs` |
+
+**Every run leaves data behind.** Each iteration registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
+
+## By the workflow (published API)
+
+```bash
+gh workflow run response-time.yml --ref main                          # 30 iterations, target 100 ms
+gh workflow run response-time.yml --ref main -f wait_for_zero=true    # waits for the scale to zero and reports the cold start
+gh workflow run response-time.yml --ref main -f target_ms=1           # to see the job fail
+```
+
+The report is in the summary of the run and, with the summary of k6, in the artifact `response-time`.
+
+## Locally
+
+With an API running (here on port 8080, as the Compose stack publishes it), from the repository root, with k6 from its image:
+
+```bash
+docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" -e BASE_URL=http://host.docker.internal:8080 grafana/k6:2.4.0 run perf/response-time.js
+node perf/report.mjs summary.json
+```
+
+On Linux add `--add-host=host.docker.internal:host-gateway`. In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, use `$(pwd -W)` and leave out `--user`. A local number says nothing about NFR-16, which is about the published API.
+
+Settings, by environment variable of k6 (`-e`): `BASE_URL` (required), `TARGET_MS` (100), `ITERATIONS` (30), `PERMITS_PER_MINUTE` (100, the limit of the API; the pause between iterations is computed from it), `SUMMARY_PATH` (`summary.json`), `REPLICAS_BEFORE` and `IMAGE_COMMIT` (stated in the report).

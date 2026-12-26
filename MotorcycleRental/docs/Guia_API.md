@@ -332,6 +332,8 @@ Envie só o dia, `yyyy-MM-dd`. Se vier com hora, vale para `returnDate` e para `
 
 De `birthDate` vale só o dia: a hora não muda a idade (no 18º aniversário o cadastro é aceito com qualquer hora), e a resposta e o banco têm o dia sem hora e sem `Z`, como `2008-12-25T00:00:00`.
 
+De `returnDate` também vale só o dia: a resposta da simulação (`simulate-return`) e a da devolução (`return`), como a consulta da locação e o banco, têm o dia sem hora e sem `Z`, como `2024-08-20T00:00:00`.
+
 ### **📋 Cenário 10: Processamento de Devolução**
 
 #### **✅ Devolução Real:**

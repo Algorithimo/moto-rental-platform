@@ -13,3 +13,4 @@ One file per decision, in MADR format (context, options considered with the good
 | [0009](0009-idempotency-key.md) | A repeated request with the same key gets the first answer, kept in PostgreSQL | Accepted under the standing instruction | 2026-12-24 |
 
 Numbers 0003 and 0004 are taken by the titles of issues #26 (identity provider) and #44 (infrastructure as code).
+| [0010](0010-response-time-measurement.md) | The response time is measured by k6, from the time the API states in each answer | Accepted under the standing instruction | 2026-12-26 |

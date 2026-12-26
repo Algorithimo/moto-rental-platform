@@ -1,0 +1,28 @@
+LOCAL numbers: API and database on one machine, no broker, no network, no scale to zero. NOT the measurement of NFR-16.
+
+$ docker run ... -e BASE_URL=<local API> -e TARGET_MS=100 grafana/k6:2.4.0 run --quiet perf/response-time.js
+register_motorcycle: server p95 21.1 ms, 30 samples
+sign_up: server p95 9.0 ms, 30 samples
+create_rental: server p95 11.7 ms, 30 samples
+simulate_return: server p95 4.1 ms, 30 samples
+return_rental: server p95 8.8 ms, 30 samples
+k6 exit 0 (target 100)
+
+$ node perf/report.mjs summary.json
+## Response time of the happy path (NFR-16)
+
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 21.1 | 24.5 | 100 | met |
+| Sign up a driver | 30 | 9.0 | 10.4 | 100 | met |
+| Create a rental | 30 | 11.7 | 13.1 | 100 | met |
+| Simulate the return | 30 | 4.1 | 6.0 | 100 | met |
+| Return | 30 | 8.8 | 11.6 | 100 | met |
+
+First request answered in 0.1 s; number of replicas not read; cold start not measured in this run.
+
+- Date: 2026-12-26T22:47:37.120Z
+- Image of the API (commit): cac5911-local
+- Load: one virtual user, 30 iterations, 3.75 s of pause after each, to stay under 100 requests per minute
+- Server time is the `Server-Timing` header of the API; client time adds the network and is for information. Where the machine that sends the requests is, relative to the API, is not known.
+

@@ -1,0 +1,46 @@
+# Break 1: the comparison with the hour put back in Driver.SetBirthDate (whole suite)
+UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_is_accepted_in_each_form_and_kept_as_the_day(hour: "T10:00:00Z") [FAIL]
+UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_is_accepted_in_each_form_and_kept_as_the_day(hour: "T10:00:00") [FAIL]
+UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_is_accepted_in_each_form_and_kept_as_the_day(hour: "T23:59:59") [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "2010-02-28T10:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "2010-02-28T10:00:00Z", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "2008-12-25T23:59:59", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "2008-12-25T10:00:00Z", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "2008-12-25T10:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "2010-02-28T23:59:59", refusal: null) [FAIL]
+Com falha! – Com falha:     9, Aprovado:   385, Ignorado:     0, Total:   394, Duração: 2 s - UnitTests.dll (net10.0)
+IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_stored_and_answered_as_the_day(sent: "2012-06-10T10:00:00") [FAIL]
+IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_stored_and_answered_as_the_day(sent: "2012-06-10T10:00:00Z") [FAIL]
+IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_stored_and_answered_as_the_day(sent: "2012-06-10T23:59:59") [FAIL]
+Com falha! – Com falha:     3, Aprovado:   259, Ignorado:     0, Total:   262, Duração: 1 m 2 s - IntegrationTests.dll (net10.0)
+
+# Break 2: the entity refuses the day of the limit of 100 years (unit tests)
+UnitTests.Application.BusinessDayTests.The_limit_of_100_years_of_a_birth_date_moves_at_the_midnight_of_Brasilia [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T23:59:59", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T10:00:00Z", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T10:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T00:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T10:00:00Z", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T23:59:59", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T00:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T10:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29", refusal: null) [FAIL]
+Com falha! – Com falha:    11, Aprovado:   383, Ignorado:     0, Total:   394, Duração: 2 s - UnitTests.dll (net10.0)
+
+# Break 3: the request compares the limit of 100 years with the day after (unit tests)
+UnitTests.Application.CreateDriverRequestValidatorTests.A_birth_date_of_more_than_100_years_ago_is_told_so_and_not_as_a_driver_under_18 [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-26T00:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T23:59:59", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T10:00:00Z", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T10:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T00:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-26", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T10:00:00Z", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2026-12-25", sent: "1926-12-25T23:59:59", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T00:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29T10:00:00", refusal: null) [FAIL]
+UnitTests.Application.BirthDateAgreementTests.The_request_and_the_entity_give_the_same_verdict_on_a_birth_date(today: "2028-02-29", sent: "1928-02-29", refusal: null) [FAIL]
+UnitTests.Application.BusinessDayTests.The_limit_of_100_years_of_a_birth_date_moves_at_the_midnight_of_Brasilia [FAIL]
+Com falha! – Com falha:    14, Aprovado:   380, Ignorado:     0, Total:   394, Duração: 2 s - UnitTests.dll (net10.0)

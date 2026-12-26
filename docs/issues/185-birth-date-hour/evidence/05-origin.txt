@@ -1,0 +1,39 @@
+# The commit that introduced the comparison with the hour
+
+$ git log -S"birthDate > maxDate" --oneline
+e5ae6eb Accept a birth date sent with an hour on the 18th birthday (#185)
+d5503d0 Projeto Concluido
+
+$ git blame -L 103,103 ca24b1c -- MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs
+d5503d0 (...             if (birthDate < minDate || birthDate > maxDate)
+
+$ git log -1 --format="%h %ad%n%B" --date=iso d5503d0
+d5503d0 2025-08-13 19:14:33 -0300
+Projeto Concluido
+
+# The two rules as that commit wrote them
+## Entity
+        private void SetBirthDate(DateTime birthDate)
+        {
+            var minDate = DateTime.Today.AddYears(-100);
+            var maxDate = DateTime.Today.AddYears(-18); // Mínimo 18 anos
+
+            if (birthDate < minDate || birthDate > maxDate)
+                throw new BusinessRuleException("DRIVER_INVALID",
+                    "Driver must be at least 18 years old");
+
+            BirthDate = birthDate.Date;
+        }
+## Request validator
+        private bool BeAtLeast18YearsOld(DateTime birthDate)
+        {
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Year;
+            if (birthDate.Date > today.AddYears(-age)) age--;
+            return age >= 18;
+        }
+
+# The Domain project of d5503d0, built apart (git archive) and asked by a throwaway console program,
+# with a birth date of exactly 18 years before the day of the run:
+18th birthday, no hour: accepted
+18th birthday, 10:00: Driver must be at least 18 years old

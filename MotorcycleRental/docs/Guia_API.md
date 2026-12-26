@@ -330,6 +330,8 @@ Envie só o dia, `yyyy-MM-dd`. Se vier com hora, vale para `returnDate` e para `
 | `2027-01-01T22:00:00-03:00` (com deslocamento) | O dia daquele momento no fuso do negócio (`Business:TimeZone`, Brasília): 1º de janeiro |
 | `2027-01-02T01:00:00Z` (terminada em `Z`) | O dia escrito, 2 de janeiro, sem conversão, embora em Brasília ainda seja dia 1º |
 
+De `birthDate` vale só o dia: a hora não muda a idade (no 18º aniversário o cadastro é aceito com qualquer hora), e a resposta e o banco têm o dia sem hora e sem `Z`, como `2008-12-25T00:00:00`.
+
 ### **📋 Cenário 10: Processamento de Devolução**
 
 #### **✅ Devolução Real:**

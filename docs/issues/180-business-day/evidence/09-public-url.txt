@@ -1,0 +1,18 @@
+Public URL after the deploy of 1b1c1f0aa3b0ef474126dc92fc044466f71dde13 (#180), 2026-12-26
+now: 2026-12-26T21:17:41.581Z ; day of Brasilia: 2026-12-26
+--- a motorcycle
+201
+{"success":true,"data":{"id":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","identifier":"m180-033831","year":2025,"model":"Check 180","plate":"RDE6G44","createdAt":"2026-12-26T21:18:03.5057594Z","updatedAt":"2026-12-26T21:18:03.5057601Z"},"message":"Motorcycle created successfully","errors":[]}
+--- a driver, licence A
+201
+{"success":true,"data":{"id":"72eece04-8466-427f-bcdb-959cd917e4de","identifier":"d180-085128","name":"Check One Eighty","cnpj":"41815758000165","birthDate":"1990-05-15T00:00:00","cnhNumber":"68938145727","cnhType":"A","cnhImageUrl":null,"createdAt":"2026-12-26T21:18:05.0965729Z","updatedAt":"2026-12-26T21:18:05.0965735Z"},"message":"Driver created successfully","errors":[]}
+--- a rental of 7 days
+201
+{"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt"
+start 2026-12-27; the day after the day of Brasilia is 2026-12-27; equal: true
+--- simulate a return on the last day at 22:00 of Brasilia (2027-01-03T22:00:00-03:00): on time, no additional charge
+200
+{"success":true,"data":{"returnDate":"2027-01-03T00:00:00","totalDays":7,"dailyRate":30.00,"baseAmount":210.00,"penaltyAmount":0,"additionalAmount":0,"finalAmount":210.00,"message":"Return on expected date. No additional charges."},"message":null,"errors":[]}
+--- simulate a return on the day after the last, written with Z (01:00Z): the day as written, one day late
+200
+{"success":true,"data":{"returnDate":"2027-01-04T01:00:00Z","totalDays":8,"dailyRate":30.00,"baseAmount":210.00,"penaltyAmount":0,"additionalAmount":50,"finalAmount":260.00,"message":"Late return detected. An additional fee of R$ 50.00 will be applied."},"message":null,"errors":[]}

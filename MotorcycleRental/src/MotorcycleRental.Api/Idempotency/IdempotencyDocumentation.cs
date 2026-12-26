@@ -1,0 +1,37 @@
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
+
+namespace MotorcycleRental.Api.Idempotency
+{
+    /// <summary>Describes the header and its answers in the document of the API, on the endpoints that take it.</summary>
+    public class IdempotencyDocumentation : IOperationFilter
+    {
+        public void Apply(OpenApiOperation operation, OperationFilterContext context)
+        {
+            if (!context.ApiDescription.ActionDescriptor.EndpointMetadata.OfType<IdempotentAttribute>().Any()) return;
+
+            operation.Parameters ??= [];
+            operation.Parameters.Add(new OpenApiParameter
+            {
+                Name = IdempotencyKey.Header,
+                In = ParameterLocation.Header,
+                Required = false,
+                Description = "Optional. A value made by the client, new for each operation (a UUID, for example). When the same request "
+                    + "is sent again with the same key, the operation is not applied again: the answer is the first one, with the header "
+                    + $"{IdempotencyMiddleware.ReplayedHeader}: true. Refusals (4xx) are repeated too: use a new key to try again after correcting the cause.",
+                Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = IdempotencyKey.MaxLength }
+            });
+
+            Describe(operation, "409", "A business rule refuses the request; or the first request with this key is still running, and then "
+                + "Retry-After says when to try again");
+            Describe(operation, "422", $"The {IdempotencyKey.Header} was already used with another request");
+        }
+
+        private static void Describe(OpenApiOperation operation, string status, string description)
+        {
+            operation.Responses ??= [];
+            operation.Responses.TryAdd(status, new OpenApiResponse());
+            operation.Responses[status].Description = description;
+        }
+    }
+}

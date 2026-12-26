@@ -160,7 +160,7 @@ namespace MotorcycleRental.Application.Services
             {
                 // The driver is no longer the row that was read. Its rentals are not written here, so theirs do not conflict.
                 _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<DriverResponse>.Refusal("The driver was changed by another request. Read it again and repeat the operation");
+                return ApiResponse<DriverResponse>.Refusal("The driver was changed or deleted by another request. Read it again and repeat the operation");
             }
         }
     }

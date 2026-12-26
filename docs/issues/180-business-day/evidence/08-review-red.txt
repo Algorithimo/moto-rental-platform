@@ -1,0 +1,43 @@
+# A date that ends in Z is converted too (date.Kind != DateTimeKind.Unspecified): the change that left the suite green in the review
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T01:00:00Z", additional: 0) [197 ms]
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+Value: "2027-01-02T00:00:00"
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T00:00:00Z", additional: 0) [153 ms]
+Expected: 0
+Actual:   6,0000
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T01:00:00Z", additional: 50) [160 ms]
+Expected: 50
+Actual:   0
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T22:00:00Z", additional: 0) [150 ms]
+Expected: 0
+Actual:   50
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T01:00:00Z", additional: 0) [137 ms]
+Expected: 0
+Actual:   6,0000
+Failed!  - Failed:     5, Passed:    14, Skipped:     0, Total:    19, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# A date with an offset is read as the framework reads it, as before #180
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_birth_date_sent_with_an_offset_and_an_hour_on_the_18th_birthday_is_the_day_and_is_accepted [553 ms]
+   201 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"Driver must be at least 18 years old","traceId":"00-21dc8b17d3f9a9e9f72653842f709cf9-4879ae436bacb5ce-02"}
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T22:00:00-03:00", additional: 50) [120 ms]
+Expected: 50
+Actual:   0
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0) [153 ms]
+Expected: 0
+Actual:   6,0000
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0) [125 ms]
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-01T22:00:00-03:00"
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T00:00:00-03:00", additional: 50) [133 ms]
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-02T00:00:00-03:00"
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T22:00:00-03:00", additional: 0) [133 ms]
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-01T22:00:00-03:00"
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_date_sent_with_an_offset_is_answered_and_stored_as_the_day_it_is [107 ms]
+Expected: "2027-01-01T00:00:00"
+Actual:   "2027-01-01T22:00:00-03:00"
+Failed!  - Failed:     7, Passed:    12, Skipped:     0, Total:    19, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# The code of the branch
+Passed!  - Failed:     0, Passed:    19, Skipped:     0, Total:    19, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

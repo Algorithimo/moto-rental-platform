@@ -36,6 +36,18 @@ public class ReturnDateTests
         }
     }
 
+    [Fact]
+    public void A_simulated_return_answers_the_day_of_the_date_sent()
+    {
+        foreach (var sent in FormsOf(9))
+        {
+            var simulated = ARental().SimulateReturn(sent);
+
+            Assert.Equal(new DateTime(2026, 3, 9), simulated.ReturnDate);
+            Assert.Equal(DateTimeKind.Unspecified, simulated.ReturnDate.Kind);
+        }
+    }
+
     [Theory]
     [InlineData(2, 42, 0, 42)]
     [InlineData(8, 6, 0, 186)]

@@ -48,6 +48,24 @@ public class ReturnDateTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("2030-06-18")]
+    [InlineData("2030-06-18T00:00:00")]
+    [InlineData("2030-06-18T10:00:00")]
+    [InlineData("2030-06-18T23:59:59")]
+    [InlineData("2030-06-18T10:00:00Z")]
+    [InlineData("2030-06-18T10:00:00-03:00")]
+    public async Task A_simulated_return_answers_the_day_of_the_date_sent(string sent)
+    {
+        var rental = await RentForSevenDaysAsync();
+
+        var simulation = await SendAsync(rental, "simulate-return", sent);
+
+        Assert.Equal("2030-06-18T00:00:00", simulation.Data.GetProperty("returnDate").GetString());
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Null(stored.ReturnDate);
+    }
+
+    [Theory]
     [InlineData("2030-06-16T10:00:00", 12, 0, 162, "Early return detected. A penalty of R$ 12.00 will be applied.")]
     [InlineData("2030-06-18T23:59:59", 0, 0, 210, "Return on expected date. No additional charges.")]
     [InlineData("2030-06-18T10:00:00Z", 0, 0, 210, "Return on expected date. No additional charges.")]

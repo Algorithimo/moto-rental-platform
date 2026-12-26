@@ -1,0 +1,11 @@
+Public URL, after the deploy of the merge of #185 (run of deploy.yml on cac5911, success). 2026-12-26T22:34Z; the day in Brasilia is 2026-12-26.
+
+GET /health/ready -> 200
+
+POST /api/drivers, birthDate 2008-12-26T10:00:00 (the 18th birthday, with an hour, no offset):
+{"success":true,"data":{"id":"3568b773-f29c-409a-80c6-b22d4ff53afe","identifier":"chk185-1798324471","name":"Check of the birth date","cnpj":"00012588271297","birthDate":"2008-12-26T00:00:00","cnhNumber":"01798324471","cnhType":"A","cnhImageUrl":null,"createdAt":"2026-12-26T22:34:54.3205477Z","updatedAt":"2026-12-26T22:34:54.3205482Z"},"message":"Driver created successfully","errors":[]}
+status 201
+
+POST /api/drivers, birthDate 2008-12-27T10:00:00 (one day short of 18):
+{"title":"Bad Request","status":400,"errors":{"birthDate":["Driver must be at least 18 years old"]},"traceId":"00-799829f21eeca3ed4448b339b26e594d-a4de67ba91e551c6-02"}
+status 400

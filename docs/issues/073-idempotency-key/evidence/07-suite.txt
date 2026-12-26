@@ -1,0 +1,25 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln, five times in a row (main before the change: 296 unit, 190 integration)
+== run 1
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   319, Ignorado:     0, Total:   319, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   221, Ignorado:     0, Total:   221, Duração: 57 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== run 2
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   319, Ignorado:     0, Total:   319, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   221, Ignorado:     0, Total:   221, Duração: 56 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== run 3
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   319, Ignorado:     0, Total:   319, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   221, Ignorado:     0, Total:   221, Duração: 57 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== run 4
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   319, Ignorado:     0, Total:   319, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   221, Ignorado:     0, Total:   221, Duração: 56 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== run 5
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   319, Ignorado:     0, Total:   319, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   221, Ignorado:     0, Total:   221, Duração: 57 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== once more, after a compiler warning in one test was removed
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   319, Ignorado:     0, Total:   319, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   221, Ignorado:     0, Total:   221, Duração: 1 m 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

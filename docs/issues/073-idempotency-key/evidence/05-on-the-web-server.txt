@@ -1,0 +1,42 @@
+The API of this branch on its web server, with curl
+== first
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Location: /api/rentals/b65426c0-c32e-4eea-9462-d5ca8cbb3fc6
+
+{"success":true,"data":{"id":"b65426c0-c32e-4eea-9462-d5ca8cbb3fc6","motorcycleId":"00f2c5e9-f3d1-475c-810f-86efaa41f890","driverId":"ac579b69-88a5-4976-a171-e8a0a877e61e","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T19:49:44.4184245Z","updatedAt":"2026-12-26T19:49:44.4184249Z"},"message":"Rental created successfully","errors":[]}
+
+== repeated
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Location: /api/rentals/b65426c0-c32e-4eea-9462-d5ca8cbb3fc6
+Idempotency-Replayed: true
+
+{"success":true,"data":{"id":"b65426c0-c32e-4eea-9462-d5ca8cbb3fc6","motorcycleId":"00f2c5e9-f3d1-475c-810f-86efaa41f890","driverId":"ac579b69-88a5-4976-a171-e8a0a877e61e","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T19:49:44.4184245Z","updatedAt":"2026-12-26T19:49:44.4184249Z"},"message":"Rental created successfully","errors":[]}
+
+== another body
+HTTP/1.1 422 Unprocessable Entity
+Content-Type: application/problem+json
+
+{"title":"Unprocessable Entity","status":422,"detail":"This Idempotency-Key was already used with another request. Use a new key for a new request","traceId":"00-c18d993204f8ae38e665a0cdabe7f213-37e80eaf02fad33c-02"}
+
+== empty key
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{"title":"Bad Request","status":400,"detail":"The header Idempotency-Key must have one value of 1 to 255 characters, with no control character","traceId":"00-5c0ece68316fa9eaeefcc3540d0c12cf-286f47dfeb71c1a7-02"}
+
+== two keys
+HTTP/1.1 400 Bad Request
+Content-Type: application/problem+json
+
+{"title":"Bad Request","status":400,"detail":"The header Idempotency-Key must have one value of 1 to 255 characters, with no control character","traceId":"00-661d37c29a3ae6139f937c013917e010-b82b8a957773bb07-02"}
+
+== no key
+HTTP/1.1 409 Conflict
+Content-Type: application/problem+json
+
+{"title":"Conflict","status":409,"detail":"Driver already has an active rental","traceId":"00-1d2054db023559461e314ff32358f97b-ecab3d5c6605b2c9-02"}
+
+== size of the row and of its answer, in bytes
+832|548

@@ -15,6 +15,7 @@ namespace MotorcycleRental.Infrastructure.Data
         public DbSet<Rental> Rentals { get; set; }
         public DbSet<MotorcycleEvent> MotorcycleEvents { get; set; }
         public DbSet<OutboxMessage> OutboxMessages { get; set; }
+        public DbSet<IdempotencyRecord> IdempotencyKeys { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

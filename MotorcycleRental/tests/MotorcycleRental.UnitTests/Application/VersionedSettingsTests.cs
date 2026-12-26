@@ -39,5 +39,7 @@ public class VersionedSettingsTests
         Assert.Equal("100", settings["RateLimit:PermitsPerMinute"]);
         Assert.Equal("65536", settings["RequestLimits:MaxJsonBodyBytes"]);
         Assert.Equal("5242880", settings["RequestLimits:MaxPhotoBytes"]);
+        Assert.Equal("24", settings["Idempotency:KeyLifetimeHours"]);
+        Assert.Equal("60", settings["Idempotency:ClaimSeconds"]);
     }
 }

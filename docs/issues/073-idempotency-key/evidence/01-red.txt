@@ -1,0 +1,185 @@
+== the store of the keys, before it exists
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.What_expired_is_taken_over_whole [621 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: KeyHolder { RequestHash = second, Answer =  }
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.A_key_is_taken_once_and_the_next_request_is_told_who_has_it [28 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: KeyHolder { RequestHash = first, Answer =  }
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.A_request_whose_claim_was_taken_over_can_neither_store_nor_release [37 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: KeyHolder { RequestHash = second, Answer =  }
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: True) [55 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   12
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: False) [41 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   12
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.The_answer_is_kept_as_it_was_sent [41 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+Com falha! – Com falha:     6, Aprovado:     1, Ignorado:     0, Total:     7, Duração: 988 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the store with a check and then an insert (the index is there, the statement is not atomic)
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyStoreTests.Of_many_requests_at_the_same_moment_one_takes_the_key(overAnExpiredOne: False) [51 ms]
+  Mensagem de erro:
+   Npgsql.PostgresException : 23505: duplicate key value violates unique constraint "UX_IdempotencyKeys_Scope_Key"
+DETAIL: Detail redacted as it may contain sensitive data. Specify 'Include Error Detail' in the connection string to include this information.
+Com falha! – Com falha:     1, Aprovado:     6, Ignorado:     0, Total:     7, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the header and the settings, before they exist
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.Any_text_of_the_client_is_a_key(key: "k") [4 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.Any_text_of_the_client_is_a_key(key: "8e03978e-40d5-43e8-bc93-6894a57f9324") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.Any_text_of_the_client_is_a_key(key: "\"quoted, as the draft of the standard writes it\"") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.A_time_that_is_not_above_zero_stops_the_start_and_names_the_setting(key: "Idempotency:KeyLifetimeHours", value: "0") [15 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.A_time_that_is_not_above_zero_stops_the_start_and_names_the_setting(key: "Idempotency:ClaimSeconds", value: "-1") [< 1 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.With_no_setting_an_answer_is_kept_24_hours_and_a_claim_60_seconds [9 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: IdempotencySettings { KeyLifetime = 1.00:00:00, ClaimTime = 00:01:00 }
+Actual:   IdempotencySettings { KeyLifetime = 00:00:00, ClaimTime = 00:00:00 }
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.The_times_come_from_the_settings [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: IdempotencySettings { KeyLifetime = 02:00:00, ClaimTime = 00:00:05 }
+Actual:   IdempotencySettings { KeyLifetime = 00:00:00, ClaimTime = 00:00:00 }
+  Com falha MotorcycleRental.UnitTests.Api.IdempotencyKeyTests.The_longest_key_has_255_characters [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+Com falha! – Com falha:     8, Aprovado:     7, Ignorado:     0, Total:    15, Duração: 119 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== the scenarios, with the mark on the endpoints and a middleware that does nothing (green already: what must not change)
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.One_rental_asked_many_times_at_the_same_moment_with_one_key_is_created_once_and_nobody_is_told_it_failed [1 s]
+  Mensagem de erro:
+   Assert.All() Failure: 11 out of 11 items in the collection did not pass.
+[0]:  Item:  409 application/problem+json replayed= retry= {"title":"Conflict","status":409,"detail":"Motorcycle is not available","traceId":"00-82418d2a50b1cf699fa620f5030cc36f-53c31268f78c84f9-02"}
+      Error: Assert.Equal() Failure: Strings differ
+                        ↓ (pos 0)
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_key_is_forgotten_24_hours_after_the_first_request [193 ms]
+  Mensagem de erro:
+   a replay expected: 409 application/problem+json replayed= retry= {"title":"Conflict","status":409,"detail":"Driver already has an active rental","traceId":"00-f1a9ac5e0362ae4412a6789d0b184e9a-a0c8593d93f2bbd1-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.The_document_of_the_API_describes_the_key_on_the_endpoints_that_take_it [373 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                           ↓ (pos 0)
+Expected: <generated>                     ["post /api/rentals", "post /api/rentals/{id}/return"]
+Actual:   OrderedIterator<string, string> []
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "") [81 ms]
+  Mensagem de erro:
+   400 expected: 201 application/json {"success":true,"data":{"id":"0c749b8f-f7e3-42a0-be1c-91a6e346c015","motorcycleId":"a31a9d52-2af1-4cf6-9f77-2e61d903af65","driverId":"4f56a0f9-4126-4aa7-bed1-27a799cdab9c","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmoun
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "256") [70 ms]
+  Mensagem de erro:
+   400 expected: 201 application/json {"success":true,"data":{"id":"415bc22e-0131-41e4-a5a3-d4f195ea29ea","motorcycleId":"431f93d6-e742-4286-8bfd-c8c7234249b3","driverId":"55f7636c-b155-4ae5-a49f-efcf4c4de765","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmoun
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "a\tb") [131 ms]
+  Mensagem de erro:
+   400 expected: 201 application/json {"success":true,"data":{"id":"fac116ed-5694-4e1c-9452-b2df68247e6b","motorcycleId":"fce6d53c-3cf9-4766-8a8c-2b0e60fa5736","driverId":"506ab1a1-edc6-4a3a-a0c9-273f85f8f814","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmoun
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "not json", mediaType: "application/json", status: BadRequest) [56 ms]
+  Mensagem de erro:
+   a replay expected: 400 application/problem+json replayed= retry= {"title":"Bad Request","status":400,"detail":"The body is not valid JSON: send a JSON object with the fields","traceId":"00-a1fe1114b51a746ca7e8b276a5836b9a-5ffcb4513329436e-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "x", mediaType: "text/plain", status: UnsupportedMediaType) [41 ms]
+  Mensagem de erro:
+   a replay expected: 415 application/problem+json replayed= retry= {"title":"Unsupported Media Type","status":415,"detail":"This type of content is not accepted: send application/json, or multipart/form-data for a file","traceId":"00-93e81d8fa6adfb520ae6ce34c545da9e-487eff45f55805a7-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "{}", mediaType: "application/json", status: BadRequest) [61 ms]
+  Mensagem de erro:
+   a replay expected: 400 application/problem+json replayed= retry= {"title":"Bad Request","status":400,"errors":{"plan":["Plan is required: Days7, Days15, Days30, Days45 or Days50"],"driverId":["Driver ID is required"],"motorcycleId":["Motorcycle ID is required"]},"traceId":"00-b62923cb2e7d3ac678bcf471efe3ee28-d26139543fda2bf9-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.The_first_request_with_a_key_is_answered_as_today_and_its_answer_is_stored [72 ms]
+  Mensagem de erro:
+   Assert.Single() Failure: The collection was empty
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_key_used_with_another_body_is_refused_and_the_first_answer_is_kept [83 ms]
+  Mensagem de erro:
+   422 expected: 201 application/json {"success":true,"data":{"id":"5de30202-97e3-43cb-8c12-2f445d62fa8e","motorcycleId":"4f1423e1-2c7e-493a-8891-0e99f1a9cdde","driverId":"69f9fe67-3786-4552-ac19-7fe76a6f292a","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmoun
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_return_gets_the_first_settlement [159 ms]
+  Mensagem de erro:
+   a replay expected: 409 application/problem+json replayed= retry= {"title":"Conflict","status":409,"detail":"Rental is not active","traceId":"00-12e47271ec251f815f8b1a7269149d4d-72859c0584323eb1-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_request_gets_the_first_refusal_even_after_its_cause_is_gone [128 ms]
+  Mensagem de erro:
+   a replay expected: 201 application/json; charset=utf-8 replayed= retry= {"success":true,"data":{"id":"9aa0da5c-1f7c-4296-969f-b850f43417b9","motorcycleId":"d604e914-fb82-4fd3-8246-bcdd6ce65165","driverId":"c1004952-6196-4584-931c-6f1f8ee16f0b","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_replayed_answer_counts_for_the_limit_of_requests [283 ms]
+  Mensagem de erro:
+   a replay expected: 409 application/problem+json replayed= retry= {"title":"Conflict","status":409,"detail":"Driver already has an active rental","traceId":"00-58d65604b107e5405c608e443f009a9d-fc71e08c98e6a754-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.The_same_key_on_two_addresses_is_two_keys [104 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   0
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_rental_gets_the_first_answer_and_there_is_one_rental [64 ms]
+  Mensagem de erro:
+   a replay expected: 409 application/problem+json replayed= retry= {"title":"Conflict","status":409,"detail":"Driver already has an active rental","traceId":"00-837d65fa5fe38b4e5022a851b2355074-2d182761da0d4303-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.While_the_first_request_runs_a_repeated_one_is_told_to_wait [1 m]
+  Mensagem de erro:
+   409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-c93027194b5940cf002174afb5b8f49d-82c37b62653b21b9-02"}
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept [1 m 20 s]
+  Mensagem de erro:
+   Not true after 20 s: the first request ends
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_claim_whose_process_died_is_given_to_the_next_request_after_its_time [221 ms]
+  Mensagem de erro:
+   409 expected: 201 application/json {"success":true,"data":{"id":"f95440d2-bd3a-4fec-982c-5960e41d9cbf","motorcycleId":"11dfde6d-93fc-4773-a5fd-c35c83f00475","driverId":"da5ae2d9-5db2-4f38-878d-404c333864e4","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmoun
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.One_return_sent_many_times_at_the_same_moment_with_one_key_is_settled_once [76 ms]
+  Mensagem de erro:
+   Assert.All() Failure: 11 out of 11 items in the collection did not pass.
+[0]:  Item:  409 application/problem+json replayed= retry= {"title":"Conflict","status":409,"detail":"Rental is not active","traceId":"00-357716e4c8e7fb06f62425ea4ba65f24-9ac0bf3403b82a85-02"}
+      Error: Assert.Equal() Failure: Strings differ
+                        ↓ (pos 0)
+Com falha! – Com falha:    20, Aprovado:     4, Ignorado:     0, Total:    24, Duração: 2 m 24 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the middleware claims, runs, keeps and replays; not yet: a client that gives up, a refusal whose body is written later, the document
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.The_document_of_the_API_describes_the_key_on_the_endpoints_that_take_it [252 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                           ↓ (pos 0)
+Expected: <generated>                     ["post /api/rentals", "post /api/rentals/{id}/return"]
+Actual:   OrderedIterator<string, string> []
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "") [60 ms]
+  Mensagem de erro:
+   400 expected: 201 application/json {"success":true,"data":{"id":"88e8714a-c43b-44fb-bd7d-2045bd822854","motorcycleId":"02c06661-55c6-4129-90dd-32035230e479","driverId":"c6e0a894-a786-4db6-bd1b-e34cdcda1e08","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmoun
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.A_repeated_request_that_is_not_valid_gets_the_same_answer(body: "x", mediaType: "text/plain", status: UnsupportedMediaType) [36 ms]
+  Mensagem de erro:
+   System.Text.Json.JsonReaderException : The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. LineNumber: 0 | BytePositionInLine: 0.
+Com falha! – Com falha:     3, Aprovado:    21, Ignorado:     0, Total:    24, Duração: 1 m 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== a client that gives up and an empty key, now on the real web server
+  Com falha MotorcycleRental.IntegrationTests.IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept [554 ms]
+  Mensagem de erro:
+   System.Text.Json.JsonReaderException : The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. LineNumber: 0 | BytePositionInLine: 0.
+Com falha! – Com falha:     1, Aprovado:     3, Ignorado:     0, Total:     4, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== the versioned settings state the times of a key
+  Com falha MotorcycleRental.UnitTests.Application.VersionedSettingsTests.The_versioned_settings_state_the_limits [116 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+Expected: "24"
+Actual:   null
+Com falha! – Com falha:     1, Aprovado:    11, Ignorado:     0, Total:    12, Duração: 168 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

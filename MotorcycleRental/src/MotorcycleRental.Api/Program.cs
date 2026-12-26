@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Health;
+using MotorcycleRental.Api.Idempotency;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.Requests;
@@ -45,6 +46,7 @@ builder.Services.AddSwaggerGen(options =>
             Email = "dev@motorcyclerental.com"
         }
     });
+    options.OperationFilter<IdempotencyDocumentation>();
 });
 
 // CORS: only the origins of the setting; none when it is empty, as in the versioned settings
@@ -62,6 +64,9 @@ builder.Services.AddCors(options =>
 var limits = LimitSettings.Read(builder.Configuration);
 builder.Services.AddSingleton(limits);
 builder.Services.AddClientRateLimiter(limits);
+
+// How long the answer of a request with an Idempotency-Key is kept
+builder.Services.AddSingleton(IdempotencySettings.Read(builder.Configuration));
 
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -95,6 +100,7 @@ app.UseCors(CorsSettings.PolicyName);
 app.UseRateLimiter();
 app.UseMiddleware<RequestSizeMiddleware>();
 app.UseAuthorization();
+app.UseMiddleware<IdempotencyMiddleware>();
 
 app.MapControllers();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();

@@ -22,6 +22,20 @@ public class ReturnDateTests
         new(2026, 3, day, 10, 0, 0, DateTimeKind.Local)
     ];
 
+    [Fact]
+    public void A_return_keeps_the_day_of_the_date_sent_with_no_hour_and_no_time_zone()
+    {
+        foreach (var sent in FormsOf(9))
+        {
+            var rental = ARental();
+
+            rental.ProcessReturn(sent);
+
+            Assert.Equal(new DateTime(2026, 3, 9), rental.ReturnDate);
+            Assert.Equal(DateTimeKind.Unspecified, rental.ReturnDate!.Value.Kind);
+        }
+    }
+
     [Theory]
     [InlineData(2, 42, 0, 42)]
     [InlineData(8, 6, 0, 186)]

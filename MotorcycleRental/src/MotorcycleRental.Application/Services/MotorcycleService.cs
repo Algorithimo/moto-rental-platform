@@ -189,9 +189,9 @@ namespace MotorcycleRental.Application.Services
             }
             catch (ConcurrencyConflictException ex)
             {
-                // Another request deleted the motorcycle or changed a rental of it between our read and our save.
+                // Another request deleted the motorcycle between our read and our save. Its rentals are not written here.
                 _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<MotorcycleResponse>.Refusal("An error occurred while updating the plate");
+                return ApiResponse<MotorcycleResponse>.Refusal("The motorcycle was changed by another request. Read it again and repeat the operation");
             }
         }
 

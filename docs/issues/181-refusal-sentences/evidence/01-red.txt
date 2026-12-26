@@ -1,0 +1,27 @@
+Final tests run against the source of main (1b1c1f0). Each was also seen red before its change, one cycle at a time.
+  Com falha MotorcycleRental.UnitTests.Architecture.RefusalSentencesTests.No_text_of_the_product_says_only_that_an_error_occurred_except_the_answer_500 [22 ms]
+Expected: "An error occurred while processing your request"
+Actual:   "An error occurred while updating the CNH image"
+  Com falha MotorcycleRental.UnitTests.Application.ErrorKindTests.A_record_changed_by_another_request_is_a_refusal_with_the_message_of_the_operation [4 ms]
+Expected: "The driver was changed by another request. Read it"···
+Actual:   "An error occurred while updating the CNH image"
+Com falha! – Com falha:     2, Aprovado:   337, Ignorado:     0, Total:   339, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.Of_twelve_deletes_of_one_motorcycle_together_one_is_done_and_the_others_are_refusals [1 s]
+             Expected: "The motorcycle was changed by another request. Rea"···
+             Actual:   "An error occurred while deleting the motorcycle"
+  Com falha MotorcycleRental.IntegrationTests.ErrorStatusTests.A_second_driver_with_the_same_identifier_is_told_that_the_identifier_already_exists [155 ms]
+Expected: "Identifier already exists"
+Actual:   "An error occurred while creating the driver"
+  Com falha MotorcycleRental.IntegrationTests.RefusalSentenceTests.A_new_plate_for_a_motorcycle_deleted_while_it_is_saved_is_told_that_the_motorcycle_changed [153 ms]
+Expected: "The motorcycle was changed by another request. Rea"···
+Actual:   "An error occurred while updating the plate"
+  Com falha MotorcycleRental.IntegrationTests.RefusalSentenceTests.A_delete_whose_answer_is_lost_is_told_that_the_motorcycle_changed_and_the_motorcycle_is_gone [1 s]
+Actual:   "An error occurred while deleting the motorcycle"
+  Com falha MotorcycleRental.IntegrationTests.RefusalSentenceTests.A_photo_of_a_driver_removed_while_it_is_saved_is_told_that_the_driver_changed [87 ms]
+Expected: "The driver was changed by another request. Read it"···
+Actual:   "An error occurred while updating the CNH image"
+  Com falha MotorcycleRental.IntegrationTests.RefusalSentenceTests.A_delete_of_a_motorcycle_that_another_request_deleted_first_is_told_that_the_motorcycle_changed [64 ms]
+  Com falha MotorcycleRental.IntegrationTests.ConcurrencyTests.One_identifier_signed_up_many_times_at_the_same_moment_is_stored_once_and_the_others_are_told_it_exists [54 ms]
+             Expected: "Identifier already exists"
+             Actual:   "An error occurred while creating the driver"
+Com falha! – Com falha:     7, Aprovado:     9, Ignorado:     0, Total:    16, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

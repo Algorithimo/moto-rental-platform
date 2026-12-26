@@ -23,12 +23,14 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T13 | #166 alerts of the API and of the deploy | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
 | T14 | #57 licence photo required to rent | put off with T9, which it depends on | | |
 | T15 | #73 idempotency key | done | +23 unit, +31 integration | PA-26, PA-27, PA-28 |
-| T16 | #138 response time against 100 ms | planned | | |
+| T16 | #138 response time against 100 ms | in main; the issue stays open until the workflow has run on `main` and its numbers are recorded | +1 unit, +4 integration, +11 of the report | PA-36, PA-37, PA-38, PA-39 |
 | T17 | #133 the API described in its OpenAPI document | planned | | |
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
 | T20 | #181 four generic refusals rewritten | done | +1 unit, +7 integration | PA-31, PA-32 |
 | T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | done | +65 unit, +15 integration | PA-33, PA-34, PA-35 |
+| T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | planned, next | | |
+| T23 | #189 the return answers the date with the hour sent (from PA-34) | planned | | |
 
 ## T1 - #158
 
@@ -327,7 +329,7 @@ Learned: the comments of the code named causes that a test refuted; a cause is w
 Changed in the plan: #185 created by decision of the owner (T21).
 
 ### PA-31 - A change of plate passes when a rental is created at the same moment
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-26: issue #188 (T22)
 Chosen: leave; it exists on `main` before T20 and breaks BR-05. Reproduced by the reviewer: with a rental created between the read and the save, the change of plate answers 200 and the new plate is stored.
 Other options: an issue of its own: the test that reproduces it first, then a row version on the motorcycle as ADR 0006 does for the rental (cost: one migration and the conflict translated into the refusal of the sequential check).
 Where: `MotorcycleService.UpdatePlateAsync`; the motorcycle has no row version.
@@ -354,7 +356,7 @@ Where: `docs/risk-analysis.md`, row RK-30 and the note of 2026-12-26.
 If changed: the page and its counts; confirmed by the owner at the review of the milestone.
 
 ### PA-34 - The return of a rental answers the date with the hour sent, and the later read answers the day
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-26: issue #189 (T23)
 Chosen: leave; it exists on `main` before T21. Reproduced by the reviewer: a return with `2030-06-18T10:00:00` (or ending in `Z`) answers that text, and the read of the rental answers `2030-06-18T00:00:00`. No rule compares the hour; a date with an offset or with no hour has no difference.
 Other options: an issue of its own: the test first, then `Rental.ProcessReturn` keeps the day as `RentalPeriod` does (cost: small; one answer changes its text).
 Where: `Domain/Entities/Rental.cs`, `ProcessReturn`.
@@ -366,3 +368,37 @@ Chosen: leave; older than T21 and outside its files. To be read against the regi
 Other options: correct now (cost: a change outside the scope of the issue).
 Where: `docs/test-plan.md`, traceability, row "High risks".
 If changed: one line, after reading which risk left the high band.
+
+## T16 - #138
+
+Entered: pull request of #138 (part: the header, the script, the report and the workflow). Review: REJECTED once (the row of the ADR outside the table of the index; a wrong statement in the ADR about where the 95th percentile falls with 30 samples), APPROVED at the second reading. The orchestrator added the warm-up iteration in the same return, after the reviewer saw a fresh process miss the target in its first iteration.
+Learned: a threshold of k6 passes with no samples, so the report is the guard of completeness; a fact about a tool written in a decision record is checked at its source code, not at its summary. A workflow that signs in to Azure cannot be tried before the merge: what it proves is recorded after a run on `main`.
+Changed in the plan: issues #188 and #189 created by decision of the owner (T22, T23); they go before T17.
+
+### PA-36 - The tool is k6 and the server time is a header of the answer
+State: OPEN
+Chosen: k6 with one virtual user, installed by its official action; the time is `Server-Timing: app;dur=`, measured in the request log middleware (ADR 0010).
+Other options: a script in Node with no dependency (cost: the percentiles and the thresholds written by hand; close to a tie at this size); the table of logs of the ingress (cost: arrives minutes later and needs queries in Azure); the time seen by the client (cost: includes the network, not what D20 says).
+Where: `perf/`, `.github/workflows/response-time.yml`, `docs/adr/0010-response-time-measurement.md`.
+If changed: the script and the workflow; the report reads a summary and could be kept.
+
+### PA-37 - Every answer tells how long the application took
+State: OPEN
+Chosen: the header is always on, for every client.
+Other options: turn it on by a setting, off by default in the published API (cost: the measurement would need the setting on, and would then measure another configuration); answer it only to a request that asks (cost: a rule more).
+Where: `Api/Middleware/RequestLoggingMiddleware.cs`.
+If changed: one condition and its tests.
+
+### PA-38 - One iteration of warm-up is outside the percentiles, and the sample is 30 iterations
+State: OPEN
+Chosen: the first walk of the path after the first request is reported apart; D20 ("with the instance running") is read as "after it". With 30 samples the 95th percentile lies between the third and the second slowest: one slow request does not move it, two can miss the target.
+Other options: no warm-up (cost: the first use of each endpoint after a start decides the result); more iterations (cost: more rows left in the database and a longer run, under the limit of requests per minute).
+Where: `perf/response-time.js`, ADR 0010.
+If changed: a parameter.
+
+### PA-39 - Each run leaves rows in the published database
+State: OPEN
+Chosen: leave them, recognisable by the prefix `perf-`: 31 motorcycles, drivers and rentals, and the notifications of the motorcycles, for each run of 30 iterations.
+Other options: an endpoint or a job that removes them (cost: a way to delete drivers and rentals that the API does not have today); measure a copy of the environment (cost: a paid resource).
+Where: `perf/README.md`.
+If changed: an issue of its own.

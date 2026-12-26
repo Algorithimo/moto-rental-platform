@@ -80,3 +80,37 @@ test('the report states the date, the commit and the conditions', () => {
   assert.match(markdown, /one virtual user/);
   assert.match(markdown, /30 iterations, 3\.75 s of pause/);
 });
+
+const firstIterationLine = markdown => markdown.split('\n').find(line => line.startsWith('First iteration'));
+
+test('the times of the first iteration are reported apart and never in the table', () => {
+  const data = summary();
+  ENDPOINTS.forEach(({ key }, index) => { data.metrics[`warmup_${key}`] = { values: { max: 530 + index, count: 1 } }; });
+
+  const { markdown, errors } = render(data);
+
+  assert.deepEqual(errors, []);
+  assert.equal(firstIterationLine(markdown), 'First iteration, not in the percentiles (server ms): Register a motorcycle 530.0; Sign up a driver 531.0; Create a rental 532.0; Simulate the return 533.0; Return 534.0.');
+  for (const { label } of ENDPOINTS) assert.equal(row(markdown, label), `| ${label} | 30 | 12.3 | 52.3 | 100 | met |`);
+});
+
+test('an endpoint the first iteration did not get an answer from says so', () => {
+  const data = summary();
+  data.metrics.warmup_register_motorcycle = { values: { max: 530, count: 1 } };
+
+  const { markdown, errors } = render(data);
+
+  assert.deepEqual(errors, []);
+  assert.match(firstIterationLine(markdown), /Register a motorcycle 530\.0; Sign up a driver no answer;/);
+});
+
+test('a summary with no time of the first iteration says so, and is not an error', () => {
+  const { markdown, errors } = render(summary());
+
+  assert.deepEqual(errors, []);
+  assert.equal(firstIterationLine(markdown), 'First iteration, not in the percentiles: no time recorded.');
+});
+
+test('the conditions name the iteration that is not sampled', () => {
+  assert.match(render(summary()).markdown, /one warm-up iteration that is not sampled/);
+});

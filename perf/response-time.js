@@ -17,10 +17,12 @@ const pauseSeconds = (60 * endpoints.length) / (permitsPerMinute * 0.8);
 
 const server = {};
 const client = {};
+const warmup = {};
 const thresholds = { check_failures: ['count==0'] };
 for (const { key } of endpoints) {
   server[key] = new Trend(`server_${key}`, true);
   client[key] = new Trend(`client_${key}`, true);
+  warmup[key] = new Trend(`warmup_${key}`, true);
   thresholds[`server_${key}`] = [`p(95)<${targetMs}`];
 }
 const failures = new Counter('check_failures');
@@ -46,11 +48,19 @@ export function setup() {
   if (status !== 200) exec.test.abort(`/health/ready did not answer 200 in three minutes; last status ${status}`);
   firstRequest.add(Date.now() - started);
   // what makes the values of this run different from those of another one
-  return { run: Date.now().toString(36) };
+  const run = Date.now().toString(36);
+  // One iteration before the sampled ones, so that the percentiles are of a running instance (D20): what the
+  // application does only once is paid here. Paced as any other iteration.
+  happyPath(`perf-${run}-warmup`, true);
+  sleep(pauseSeconds);
+  return { run };
 }
 
-/** Sends one request of the path and keeps its two times; null when the answer is not the one expected. */
-function measured(key, path, body) {
+/**
+ * Sends one request of the path and keeps its times; null when the answer is not the one expected. A request of
+ * the warm-up iteration is no sample and judges nothing: its server time is kept apart.
+ */
+function measured(key, path, body, warming) {
   const { status: expected } = endpoints.find(endpoint => endpoint.key === key);
   const response = http.post(baseUrl + path, JSON.stringify(body), {
     headers: { 'Content-Type': 'application/json' },
@@ -58,12 +68,16 @@ function measured(key, path, body) {
   });
   const timing = /(?:^|,\s*)app;dur=(\d+(?:\.\d+)?)/.exec(response.headers['Server-Timing'] || '');
   if (response.status !== expected || !timing) {
-    failures.add(1);
-    console.error(`${key}: status ${response.status} (expected ${expected}), Server-Timing ${timing ? 'present' : 'missing'}`);
+    if (!warming) failures.add(1);
+    console.error(`${warming ? 'warm-up, ' : ''}${key}: status ${response.status} (expected ${expected}), Server-Timing ${timing ? 'present' : 'missing'}`);
     return null;
   }
-  server[key].add(Number(timing[1]));
-  client[key].add(response.timings.duration);
+  if (warming) {
+    warmup[key].add(Number(timing[1]));
+  } else {
+    server[key].add(Number(timing[1]));
+    client[key].add(response.timings.duration);
+  }
   return response.json();
 }
 
@@ -71,28 +85,28 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const DIGITS = '0123456789';
 const random = (from, length) => Array.from({ length }, () => from[Math.floor(Math.random() * from.length)]).join('');
 
-function happyPath(run) {
-  // "perf-" marks what a run leaves in the database: the API cannot delete drivers or rentals
-  const unique = `perf-${run}-${exec.scenario.iterationInTest}`;
-  const motorcycle = measured('register_motorcycle', '/api/admin/motorcycles', {
+// "perf-" marks what a run leaves in the database: the API cannot delete drivers or rentals
+function happyPath(unique, warming) {
+  const send = (key, path, body) => measured(key, path, body, warming);
+  const motorcycle = send('register_motorcycle', '/api/admin/motorcycles', {
     identifier: unique, year: 2024, model: 'perf model',
     plate: random(LETTERS, 3) + random(DIGITS, 1) + random(LETTERS, 1) + random(DIGITS, 2),
   });
   if (!motorcycle) return;
-  const driver = measured('sign_up', '/api/drivers', {
+  const driver = send('sign_up', '/api/drivers', {
     identifier: unique, name: 'perf driver', cnpj: random(DIGITS, 14), birthDate: '1990-05-15',
     cnhNumber: random(DIGITS, 11), cnhType: 'A',
   });
   if (!driver) return;
-  const rental = measured('create_rental', '/api/rentals', { driverId: driver.data.id, motorcycleId: motorcycle.data.id, plan: 'Days7' });
+  const rental = send('create_rental', '/api/rentals', { driverId: driver.data.id, motorcycleId: motorcycle.data.id, plan: 'Days7' });
   if (!rental) return;
   const back = { returnDate: rental.data.expectedEndDate };
-  if (!measured('simulate_return', `/api/rentals/${rental.data.id}/simulate-return`, back)) return;
-  measured('return_rental', `/api/rentals/${rental.data.id}/return`, back);
+  if (!send('simulate_return', `/api/rentals/${rental.data.id}/simulate-return`, back)) return;
+  send('return_rental', `/api/rentals/${rental.data.id}/return`, back);
 }
 
 export default function ({ run }) {
-  happyPath(run);
+  happyPath(`perf-${run}-${exec.scenario.iterationInTest}`, false);
   sleep(pauseSeconds);
 }
 

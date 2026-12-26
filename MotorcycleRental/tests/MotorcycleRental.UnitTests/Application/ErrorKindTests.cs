@@ -65,7 +65,7 @@ public class ErrorKindTests
 
         Assert.Equal(["The driver was changed by another request. Read it again and repeat the operation"], photo.Errors);
         Assert.Equal(["The motorcycle was changed by another request. Read it again and repeat the operation"], plate.Errors);
-        Assert.Equal(["An error occurred while deleting the motorcycle"], delete.Errors);
+        Assert.Equal(["The motorcycle was changed by another request. Read it again and repeat the operation"], delete.Errors);
         Assert.Equal([ErrorKind.Refusal, ErrorKind.Refusal, ErrorKind.Refusal], new[] { photo.Kind, plate.Kind, delete.Kind });
     }
 

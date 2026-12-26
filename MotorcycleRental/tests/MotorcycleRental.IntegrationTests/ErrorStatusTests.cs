@@ -102,11 +102,16 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
 
-        var answers = await Task.WhenAll(Enumerable.Range(0, 12).Select(async _ =>
-            (await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken)).StatusCode));
+        var answers = await Together.RunAsync(Enumerable.Range(0, 12).Select(_ => (Func<Task<Answer>>)(async () => await Answer.FromAsync(
+            await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken)))));
 
-        Assert.Single(answers, HttpStatusCode.OK);
-        Assert.All(answers, status => Assert.Contains(status, new[] { HttpStatusCode.OK, HttpStatusCode.Conflict, HttpStatusCode.NotFound }));
+        Assert.Single(answers, a => a.Status == HttpStatusCode.OK);
+        // A loser either met the winner when saving, or came late and found nothing
+        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a =>
+        {
+            if (a.Status == HttpStatusCode.NotFound) a.AssertNotFound("Motorcycle not found");
+            else a.AssertRefused("The motorcycle was changed by another request. Read it again and repeat the operation");
+        });
     }
 
     private static async Task AssertAnswersTheGeneric500Async(HttpResponseMessage response)

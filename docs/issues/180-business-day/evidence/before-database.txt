@@ -1,0 +1,6 @@
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0

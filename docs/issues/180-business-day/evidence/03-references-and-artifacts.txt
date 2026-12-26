@@ -1,0 +1,24 @@
+== docs/diagnosis.md
+MotorcycleRental/docs/README.md:1  |  # Enunciado de origem (desafio de back-end)
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:104  |  app.UseCors(CorsSettings.PolicyName);
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:107  |  app.UseAuthorization();
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:111  |  app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:112  |  app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTa
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:116  |  if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:30  |  .WriteTo.Console()
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:31  |  .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day)
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:82  |  var healthChecks = builder.Services.AddHealthChecks()
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:92  |  if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
+MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:12  |  "Provider": "None"
+README.md:1  |  # Motorcycle Rental API
+98 references, 0 broken
+== docs/process.md
+MotorcycleRental/src/MotorcycleRental.Application/Common/ClockExtensions.cs:10  |  public static DateTime Today(this TimeProvider clock) => clock.GetLocalNow().Date;
+28 references, 0 broken
+== docs/requirements-specification.md
+MotorcycleRental/src/MotorcycleRental.Application/Common/ClockExtensions.cs:10  |  public static DateTime Today(this TimeProvider clock) => clock.GetLocalNow().Date;
+27 references, 0 broken
+== check-artifacts
+14 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 29, UC 15
+0 problems

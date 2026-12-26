@@ -1,0 +1,39 @@
+Each break is one change of the code, built, tested and undone. Tests: BusinessDayTests of both projects, and ClockTests.
+
+## the machine is asked again: the API registers the clock of the system, not the one of the business
+Passed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 212 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Failed!  - Failed:     3, Passed:     9, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the machine is asked again: Today() is the day of the time zone of the machine
+Failed!  - Failed:     4, Passed:    18, Skipped:     0, Total:    22, Duration: 234 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Failed!  - Failed:     3, Passed:     9, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Today() is the day of UTC, as on a machine in UTC
+Failed!  - Failed:    12, Passed:    10, Skipped:     0, Total:    22, Duration: 219 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Failed!  - Failed:     7, Passed:     5, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## a date with an offset is read by the framework, in the zone of the machine
+Passed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 212 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Failed!  - Failed:     5, Passed:     7, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## an unknown zone becomes UTC in silence
+Passed!  - Failed:     0, Passed:    22, Skipped:     0, Total:    22, Duration: 206 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Failed!  - Failed:     2, Passed:    10, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the timers of the clock of the business are not the ones of the machine
+Failed!  - Failed:     1, Passed:    21, Skipped:     0, Total:    22, Duration: 202 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    12, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# The tests that caught the first two, by name
+## the API registers the clock of the system
+  IntegrationTests.BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(zone: "Asia/Tokyo", start: "2026-12-26T00:00:00", end: "2027-01-02T00:00:00")
+  IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(zone: "")
+  IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(zone: "Nowhere/Land")
+## Today() in the time zone of the machine
+  IntegrationTests.BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(zone: "Asia/Tokyo", start: "2026-12-26T00:00:00", end: "2027-01-02T00:00:00")
+  IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0)
+  IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T22:00:00-03:00", additional: 50)
+  UnitTests.Application.BusinessDayTests.In_a_zone_with_daylight_saving_the_day_is_the_one_of_its_calendar_on_the_nights_of_a_change(instant: "2026-03-29T00:00:00Z", day: "2026-03-29")
+  UnitTests.Application.BusinessDayTests.In_a_zone_with_daylight_saving_the_day_is_the_one_of_its_calendar_on_the_nights_of_a_change(instant: "2026-03-29T23:00:00Z", day: "2026-03-30")
+  UnitTests.Application.BusinessDayTests.In_a_zone_with_daylight_saving_the_day_is_the_one_of_its_calendar_on_the_nights_of_a_change(instant: "2026-10-24T23:00:00Z", day: "2026-10-25")
+  UnitTests.Application.BusinessDayTests.In_a_zone_with_daylight_saving_the_day_is_the_one_of_its_calendar_on_the_nights_of_a_change(instant: "2026-10-26T00:00:00Z", day: "2026-10-26")

@@ -1,0 +1,25 @@
+Public URL after the deploy of a7913f532291af1596913c3e7a5bb4840c5dd4c0 (#73), 2026-12-26
+--- a motorcycle
+201 application/json; charset=utf-8
+{"success":true,"data":{"id":"dfe72fc2-5dd7-45f6-be3c-7934b496d6e0","identifier":"m73-459091","year":2025,"model":"Check 73","plate":"ABF8P78","createdAt":"2026-12-26T20:28:26.8811996Z","updatedAt":"2026-12-26T20:28:26.8812002Z"},"message":"Motorcycle created successfully","errors":[]}
+--- a driver, licence A
+201 application/json; charset=utf-8
+{"success":true,"data":{"id":"015082ea-9936-4b0c-8167-e8225143798b","identifier":"d73-564913","name":"Check Seventy Three","cnpj":"69891356000169","birthDate":"1990-05-15T00:00:00","cnhNumber":"53462692101","cnhType":"A","cnhImageUrl":null,"createdAt":"2026-12-26T20:28:28.1962684Z","updatedAt":"2026-12-26T20:28:28.196269Z"},"mes
+--- rental, first request with the key
+201 application/json; charset=utf-8
+{"success":true,"data":{"id":"e035f24f-5cd1-48f7-9514-e22deb010a11","motorcycleId":"dfe72fc2-5dd7-45f6-be3c-7934b496d6e0","driverId":"015082ea-9936-4b0c-8167-e8225143798b","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","re
+--- rental, the same request again
+201 application/json; charset=utf-8 | Idempotency-Replayed: true
+{"success":true,"data":{"id":"e035f24f-5cd1-48f7-9514-e22deb010a11","motorcycleId":"dfe72fc2-5dd7-45f6-be3c-7934b496d6e0","driverId":"015082ea-9936-4b0c-8167-e8225143798b","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","re
+same status: true; same body: true
+--- the same key with another body
+422 application/problem+json
+{"title":"Unprocessable Entity","status":422,"detail":"This Idempotency-Key was already used with another request. Use a new key for a new request","traceId":"00-98fd83cdbd4c638e45179da6ec8659dd-476f53da41b260f8-02"}
+--- the same request with no key (the rule answers: the driver has a rental)
+409 application/problem+json
+{"title":"Conflict","status":409,"detail":"Driver already has an active rental","traceId":"00-da2968609bc1b34d38ceb9c54c2a5d02-b1c5ecb75fd8e109-02"}
+--- a key of 300 characters
+400 application/problem+json
+{"title":"Bad Request","status":400,"detail":"The header Idempotency-Key must have one value of 1 to 255 characters, with no control character","traceId":"00-ae0d87474534f169108436b0d617d650-dd54ba075c1f4ce2-02"}
+--- rentals of the driver
+200 count: 1

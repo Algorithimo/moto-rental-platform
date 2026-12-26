@@ -1,0 +1,109 @@
+# The defect reproduced before any change of production code: dotnet test (unit), filter BusinessDayTests
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Test run for MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:01.56]     MotorcycleRental.UnitTests.Application.BusinessDayTests.A_rental_created_at_21_30_of_Brasilia_on_a_machine_in_UTC_starts_on_the_next_day_of_Brasilia [FAIL]
+  Failed MotorcycleRental.UnitTests.Application.BusinessDayTests.A_rental_created_at_21_30_of_Brasilia_on_a_machine_in_UTC_starts_on_the_next_day_of_Brasilia [140 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2026-12-25T00:00:00.0000000
+Actual:   2026-12-26T00:00:00.0000000
+  Stack Trace:
+     at MotorcycleRental.UnitTests.Application.BusinessDayTests.A_rental_created_at_21_30_of_Brasilia_on_a_machine_in_UTC_starts_on_the_next_day_of_Brasilia() in MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\BusinessDayTests.cs:line 41
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 165 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+# Through the API, before any change: the setting is ignored and the day is the one of the machine (this one is in Brasilia)
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+Test run for MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:08.44]     MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(zone: "Nowhere/Land") [FAIL]
+[xUnit.net 00:00:08.59]     MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(zone: "") [FAIL]
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(zone: "Nowhere/Land") [146 ms]
+  Error Message:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(String zone) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 70
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(String zone) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 73
+--- End of stack trace from previous location ---
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(zone: "") [153 ms]
+  Error Message:
+   Assert.ThrowsAny() Failure: No exception was thrown
+Expected: typeof(System.Exception)
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(String zone) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 70
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.An_unknown_time_zone_stops_the_start_and_names_the_setting(String zone) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 73
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.45]     MotorcycleRental.IntegrationTests.BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(zone: "Asia/Tokyo", start: "2026-12-26T00:00:00", end: "2027-01-02T00:00:00") [FAIL]
+[xUnit.net 00:00:10.84]     MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T22:00:00-03:00", additional: 50) [FAIL]
+[xUnit.net 00:00:11.07]     MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0) [FAIL]
+[xUnit.net 00:00:11.27]     MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0) [FAIL]
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(zone: "Asia/Tokyo", start: "2026-12-26T00:00:00", end: "2027-01-02T00:00:00") [138 ms]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+                    ↓ (pos 9)
+Expected: "2026-12-26T00:00:00"
+Actual:   "2026-12-25T00:00:00"
+                    ↑ (pos 9)
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(String zone, String start, String end) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 57
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(String zone, String start, String end) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 60
+--- End of stack trace from previous location ---
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T22:00:00-03:00", additional: 50) [177 ms]
+  Error Message:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-02T22:00:00-03:00"
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 100
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+--- End of stack trace from previous location ---
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0) [229 ms]
+  Error Message:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-01T22:00:00-03:00"
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 100
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+--- End of stack trace from previous location ---
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0) [198 ms]
+  Error Message:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-01T22:00:00-03:00"
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 100
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:11.47]     MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T00:00:00-03:00", additional: 50) [FAIL]
+[xUnit.net 00:00:11.88]     MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T22:00:00-03:00", additional: 0) [FAIL]
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T00:00:00-03:00", additional: 50) [196 ms]
+  Error Message:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-02T00:00:00-03:00"
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 100
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+--- End of stack trace from previous location ---
+  Failed MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T22:00:00-03:00", additional: 0) [158 ms]
+  Error Message:
+   Assert.Matches() Failure: Pattern not found in value
+Regex: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$"
+Value: "2027-01-01T22:00:00-03:00"
+  Stack Trace:
+     at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 100
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+   at MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(String zone, String returnDate, Decimal additional) in MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BusinessDayTests.cs:line 101
+--- End of stack trace from previous location ---
+
+Failed!  - Failed:     8, Passed:     4, Skipped:     0, Total:    12, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

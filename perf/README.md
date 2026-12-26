@@ -9,7 +9,9 @@ Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of th
 | `report.mjs` | Writes the report in Markdown from the summary of k6; exit code 1 when the measurement is not complete |
 | `report.test.mjs` | `node --test perf/report.test.mjs` |
 
-**Every run leaves data behind.** Each iteration registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
+**Warm-up.** Before the iterations that count, the script walks the path once. Those requests are no sample and judge nothing; their server times are in the report on their own line. With 30 iterations the p95 lies between the third and the second slowest time: one slow request does not move it, two can.
+
+**Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
 
 ## By the workflow (published API)
 

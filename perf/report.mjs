@@ -18,6 +18,14 @@ function coldStart({ metrics, conditions }) {
   return `First request answered in ${seconds} s; ${why}; cold start not measured in this run.`;
 }
 
+// The first iteration of the path pays what the application does only once: it is shown, and judges nothing (D20).
+function firstIteration(metrics) {
+  const times = ENDPOINTS.map(({ key }) => metrics[`warmup_${key}`]?.values.max);
+  if (times.every(time => time === undefined)) return 'First iteration, not in the percentiles: no time recorded.';
+  const each = ENDPOINTS.map(({ label }, index) => `${label} ${times[index] === undefined ? 'no answer' : ms(times[index])}`);
+  return `First iteration, not in the percentiles (server ms): ${each.join('; ')}.`;
+}
+
 export function render(summary) {
   const { metrics, conditions } = summary;
   const errors = [];
@@ -48,11 +56,13 @@ export function render(summary) {
     '',
     coldStart(summary),
     '',
+    firstIteration(metrics),
+    '',
     ...errors.map(error => `**Incomplete:** ${error}`),
     ...(errors.length ? [''] : []),
     `- Date: ${conditions.date}`,
     `- Image of the API (commit): ${conditions.commit || 'not read'}`,
-    `- Load: one virtual user, ${conditions.iterations} iterations, ${conditions.pauseSeconds} s of pause after each, to stay under ${conditions.permitsPerMinute} requests per minute`,
+    `- Load: one virtual user, ${conditions.iterations} iterations, ${conditions.pauseSeconds} s of pause after each, to stay under ${conditions.permitsPerMinute} requests per minute; before them, one warm-up iteration that is not sampled`,
     '- Server time is the `Server-Timing` header of the API; client time adds the network and is for information. Where the machine that sends the requests is, relative to the API, is not known.',
     '',
   ].join('\n');

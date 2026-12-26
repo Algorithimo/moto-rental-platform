@@ -87,13 +87,13 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_second_driver_with_the_same_identifier_is_refused_with_the_same_message()
+    public async Task A_second_driver_with_the_same_identifier_is_told_that_the_identifier_already_exists()
     {
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
 
         var second = await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
 
-        second.AssertRefused("An error occurred while creating the driver");
+        second.AssertRefused("Identifier already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
     }
 

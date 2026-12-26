@@ -37,4 +37,34 @@ public class BirthDateTests(ApiFixture api) : IAsyncLifetime
         var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
         Assert.Equal(new DateTime(2012, 6, 10), stored.BirthDate);
     }
+
+    [Theory]
+    [InlineData("2012-06-11")]
+    [InlineData("2012-06-11T00:00:00")]
+    [InlineData("2012-06-11T10:00:00")]
+    [InlineData("2012-06-11T23:59:59")]
+    [InlineData("2012-06-11T10:00:00Z")]
+    public async Task The_day_before_the_18th_birthday_a_birth_date_sent_in_each_form_is_refused_on_its_field(string sent)
+    {
+        var refused = await SignUpBornOnAsync(sent);
+
+        refused.AssertInvalid("birthDate", "Driver must be at least 18 years old");
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
+    }
+
+    [Theory]
+    [InlineData("2012-06-09")]
+    [InlineData("2012-06-09T00:00:00")]
+    [InlineData("2012-06-09T10:00:00")]
+    [InlineData("2012-06-09T23:59:59")]
+    [InlineData("2012-06-09T10:00:00Z")]
+    public async Task The_day_after_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_and_stored_as_the_day(string sent)
+    {
+        var created = await SignUpBornOnAsync(sent);
+
+        created.AssertCreated();
+        Assert.Equal("2012-06-09T00:00:00", created.Data.GetProperty("birthDate").GetString());
+        var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
+        Assert.Equal(new DateTime(2012, 6, 9), stored.BirthDate);
+    }
 }

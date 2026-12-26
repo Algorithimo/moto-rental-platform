@@ -158,9 +158,9 @@ namespace MotorcycleRental.Application.Services
             }
             catch (ConcurrencyConflictException ex)
             {
-                // Another request changed the driver or a rental of the driver between our read and our save.
+                // The driver is no longer the row that was read. Its rentals are not written here, so theirs do not conflict.
                 _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<DriverResponse>.Refusal("An error occurred while updating the CNH image");
+                return ApiResponse<DriverResponse>.Refusal("The driver was changed by another request. Read it again and repeat the operation");
             }
         }
     }

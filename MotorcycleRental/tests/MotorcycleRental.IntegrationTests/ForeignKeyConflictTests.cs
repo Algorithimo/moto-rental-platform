@@ -66,22 +66,4 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
     private WebApplicationFactory<Program> HostWith(AnotherRequestBeforeTheSave other) =>
         api.NewHost(b => b.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(other))));
-
-    /// <summary>Does the work of another request, with a connection of its own, just before the first save of the host.</summary>
-    private sealed class AnotherRequestBeforeTheSave(Func<Task> work) : SaveChangesInterceptor
-    {
-        public bool Played { get; private set; }
-
-        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
-            InterceptionResult<int> result, CancellationToken cancellationToken = default)
-        {
-            if (!Played)
-            {
-                Played = true;
-                await work();
-            }
-
-            return result;
-        }
-    }
 }

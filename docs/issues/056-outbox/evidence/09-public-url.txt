@@ -1,0 +1,12 @@
+Public URL after the deploy of f351fce (#56), 2026-12-25 (UTC).
+
+Pull request #179: Build and test, Container smoke test (the worker dispatches the event of the outbox and stores
+the notification), CodeQL: pass. Workflow "Deploy the API": success.
+Log of the migration job: "migrations applied: 5 before, 6 after".
+
+GET  /health/ready                 200
+POST /api/admin/motorcycles        201 (a motorcycle of the cutoff year, 2024)
+GET  /api/admin/notifications      200, total 0
+
+No worker is published yet (#23), so the event of that registration waits in the outbox and no notification
+exists: the last criterion of the issue is not met here. The issue stays open until #23 publishes the worker.

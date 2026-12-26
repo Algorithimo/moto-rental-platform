@@ -16,16 +16,18 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T6 | #163 results carry the kind of error | done | +7 unit, +18 integration | PA-9, PA-10 |
 | T7 | #132 one shape of error | done | +13 unit, +71 integration | PA-13, PA-14, PA-15, PA-16 |
 | T8 | #164 rules back in the domain | done | +19 unit, +1 integration | PA-17, PA-18, PA-19 |
-| T9 | #24 licence photo in Blob Storage | planned; stops before Azure | | |
-| T10 | #23 Service Bus | planned; stops before Azure | | |
+| T9 | #24 licence photo in Blob Storage | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
+| T10 | #23 Service Bus | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
 | T11 | #56 transactional outbox | in main; the issue stays open until the notification is seen at the public URL (needs the worker of T10) | +22 unit, +11 integration | PA-20, PA-21, PA-22, PA-23, PA-24, PA-25 |
 | T12 | #165 the worker under the architecture tests | done (brought forward: it touches only tests, built next to T6) | +3 unit | PA-7, PA-8 |
-| T13 | #166 alerts of the API and of the deploy | planned; stops before Azure | | |
-| T14 | #57 licence photo required to rent | planned | | |
-| T15 | #73 idempotency key | planned | | |
+| T13 | #166 alerts of the API and of the deploy | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
+| T14 | #57 licence photo required to rent | put off with T9, which it depends on | | |
+| T15 | #73 idempotency key | in progress (the coding agent was resumed on 2026-12-26 after the session ended) | | |
 | T16 | #138 response time against 100 ms | planned | | |
 | T17 | #133 the API described in its OpenAPI document | planned | | |
-| T18 | #25 README of phase 1 | planned | | |
+| T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
+| T19 | #180 the day of the business does not depend on the clock of the machine | planned (from PA-25) | | |
+| T20 | #181 four generic refusals rewritten | planned (from PA-15) | | |
 
 ## T1 - #158
 
@@ -176,7 +178,7 @@ Where: `ErrorAnswer.cs`, `BaseController.HandleCreation`, ADR 0007.
 If changed: two lines and the tests that read the code through the helper.
 
 ### PA-15 - Four generic sentences kept
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-26: issue #181 (T20)
 Chosen: keep "An error occurred while creating the driver" (repeated identifier), "...updating the CNH image", "...updating the plate" and "...deleting the motorcycle", now with 409, because the task was to keep the sentences of the refusals.
 Other options: write what the customer can do in each (cost: four sentences and their tests). Recommended by the coding agent; it serves the title of the issue.
 Where: the services of drivers and motorcycles.
@@ -258,8 +260,14 @@ Where: `OutboxDispatcher`, `RabbitMQPublisher`.
 If changed: small; worth doing with T10, when the transport of the published environment is written.
 
 ### PA-25 - The day of the business is the day of the machine
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-26: issue #180 (T19)
 Chosen: leave; found while checking T11 and not a defect of it. "Today" is `TimeProvider.GetLocalNow().Date`; a container runs in UTC, so in the published environment a rental created after 21:00 of Brasilia starts, for the customer, two days later and not on the next day.
 Other options: a setting with the time zone of the business, used by `Today()` (cost: one setting, the tests of the clock, a note in the requirements); set the time zone of the containers (cost: a line in the image and in the deploy; the rule then depends on the environment).
 Where: `Application/Common/ClockExtensions.cs`.
 If changed: a small issue of its own, with a test first; the characterization script counts its dates in UTC and would follow.
+
+## Decisions of the owner on 2026-12-26
+
+- The resources of Azure of T9 (#24), T10 (#23) and T13 (#166) are not created now. The work goes on with what needs none (T15, T19, T20, T16, T17), then Milestone 2 from the sign-in (#26 to #30), which treats the largest risk of the published API (no authentication), and comes back to Azure after it. The question of what each resource creates and costs is asked again at that moment, with the choice PA-20 asks of #23.
+- #56 went into `main` with its last criterion not met and stays open: accepted as done; the reason (a branch of 80 files not left waiting) is in its result.
+- Milestone 1 is therefore not closed before Milestone 2 starts: its review happens when T9, T10, T13, T14 and T18 are done.

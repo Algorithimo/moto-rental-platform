@@ -1,0 +1,10 @@
+# run.sh before the change (a7913f5, scenario counting in UTC) and after it (scenario counting the day of Brasilia)
+# this machine, in Brasilia, 2026-12-26, both runs between 17:25 and 17:34 local, when the two days are the same
+== diff before-responses.json after-responses.json
+identical (788 lines)
+== diff before-database.txt after-database.txt
+identical (6 lines)
+== diff before-schema.sql after-schema.sql
+identical (139 lines)
+== diff before-no-broker.txt after-no-broker.txt
+identical (9 lines)

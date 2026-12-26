@@ -1,6 +1,7 @@
 // Characterization (golden master) of the API: sends a fixed sequence of requests and prints status and body,
 // with the values that change on every run (identifiers, timestamps) replaced by stable marks.
 // Usage: node docs/issues/004-dotnet10/scenario.mjs [base URL] > output.json   (the database must be empty)
+import { businessDay } from './business-day.mjs';
 const base = process.argv[2] || 'http://127.0.0.1:5067';
 const ids = new Map();
 const mark = v => {
@@ -22,7 +23,8 @@ const call = async (name, method, path, body, form) => {
   out.push({ step: name, request: method + ' ' + mark(path), status: r.status, contentType: (r.headers.get('content-type') || '').split(';')[0], body: mark(parsed) });
   return parsed;
 };
-const day = n => { const d = new Date(); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const now = new Date(); // one instant for the whole run
+const day = n => businessDay(now, n);
 const png = new Blob([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))], { type: 'image/png' });
 const file = (blob, name) => { const f = new FormData(); f.append('file', blob, name); return f; };
 

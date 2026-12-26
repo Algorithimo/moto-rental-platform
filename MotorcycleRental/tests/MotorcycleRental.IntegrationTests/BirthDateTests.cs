@@ -20,10 +20,15 @@ public class BirthDateTests(ApiFixture api) : IAsyncLifetime
         birthDate, cnhNumber = "12345678901", cnhType = "A"
     });
 
-    [Fact]
-    public async Task On_the_18th_birthday_a_birth_date_sent_with_an_hour_is_accepted_stored_and_answered_as_the_day()
+    [Theory]
+    [InlineData("2012-06-10")]
+    [InlineData("2012-06-10T00:00:00")]
+    [InlineData("2012-06-10T10:00:00")]
+    [InlineData("2012-06-10T23:59:59")]
+    [InlineData("2012-06-10T10:00:00Z")]
+    public async Task On_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_stored_and_answered_as_the_day(string sent)
     {
-        var created = await SignUpBornOnAsync("2012-06-10T10:00:00");
+        var created = await SignUpBornOnAsync(sent);
 
         created.AssertCreated();
         Assert.Equal("2012-06-10T00:00:00", created.Data.GetProperty("birthDate").GetString());

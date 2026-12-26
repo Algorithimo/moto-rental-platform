@@ -43,3 +43,21 @@ Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.Integrat
 --- End of stack trace from previous location ---
 
 Com falha! – Com falha:     1, Aprovado:   247, Ignorado:     0, Total:   248, Duração: 1 m 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# Cycle 2, after the comparison was fixed: a date ending in Z keeps its kind, and the answer of the sign-up its Z
+[xUnit.net 00:00:02.31]     MotorcycleRental.UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_is_accepted_in_each_form_and_kept_as_the_day(hour: "T10:00:00Z") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_is_accepted_in_each_form_and_kept_as_the_day(hour: "T10:00:00Z") [2 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Unspecified
+Actual:   Utc
+--
+Com falha! – Com falha:     1, Aprovado:   343, Ignorado:     0, Total:   344, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+[xUnit.net 00:00:45.67]     MotorcycleRental.IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_stored_and_answered_as_the_day(sent: "2012-06-10T10:00:00Z") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_in_each_form_is_accepted_stored_and_answered_as_the_day(sent: "2012-06-10T10:00:00Z") [32 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+Expected: "2012-06-10T00:00:00"
+Actual:   "2012-06-10T00:00:00Z"
+--
+Com falha! – Com falha:     1, Aprovado:   251, Ignorado:     0, Total:   252, Duração: 1 m 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

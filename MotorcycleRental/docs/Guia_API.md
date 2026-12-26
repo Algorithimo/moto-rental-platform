@@ -320,6 +320,16 @@ POST /api/rentals/{id}/simulate-return
 }
 ```
 
+#### **🗓️ Como a data enviada é lida:**
+
+Envie só o dia, `yyyy-MM-dd`. Se vier com hora, vale para `returnDate` e para `birthDate`:
+
+| Enviado | Dia considerado |
+|---|---|
+| `2027-01-01` ou `2027-01-01T22:00:00` | O dia escrito, 1º de janeiro |
+| `2027-01-01T22:00:00-03:00` (com deslocamento) | O dia daquele momento no fuso do negócio (`Business:TimeZone`, Brasília): 1º de janeiro |
+| `2027-01-02T01:00:00Z` (terminada em `Z`) | O dia escrito, 2 de janeiro, sem conversão, embora em Brasília ainda seja dia 1º |
+
 ### **📋 Cenário 10: Processamento de Devolução**
 
 #### **✅ Devolução Real:**

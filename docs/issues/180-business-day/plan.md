@@ -39,7 +39,10 @@ Where the zone lives:
 | Rental created at 21:30 of Brasilia, machine in UTC | Starts two days later | Starts on the next day |
 | Age of a driver, year of a motorcycle, 21:00 to 24:00 of Brasilia, machine in UTC | Counted on the next day | Counted on the day of Brasilia |
 | Return sent as 22:00 of the last day with the offset of Brasilia, machine in UTC | Late, R$ 50 | On time |
-| Machine in Brasilia | | The same, except that a simulation of a date sent with an offset answers the day (`2027-01-03T00:00:00`) and no longer the text with the offset |
+| Machine in Brasilia | | The same, except the three rows below, all of a date sent with an offset |
+| `returnDate` in the answer of a simulation, sent as `2027-01-03T22:00:00-03:00` | `2027-01-03T22:00:00-03:00` | `2027-01-03T00:00:00`, the day |
+| `returnDate` in the answer of a return, sent the same way | `2027-01-03T22:00:00-03:00` | `2027-01-03T00:00:00`; the stored row is the same |
+| Birth date sent as `2008-12-25T10:00:00-03:00` on the 18th birthday | Refused by `Driver.SetBirthDate`, which compares the hour too | Accepted: it is read as the day. With an hour and no offset it is still refused, an older defect left to an issue of its own |
 
 ## Behaviour
 
@@ -55,6 +58,9 @@ Where the zone lives:
 | 6 | someone born 100 years ago | the same two moments of the day after | accepted, then refused | (U) `The_limit_of_100_years_of_a_birth_date_moves_at_the_midnight_of_Brasilia` |
 | 7 | a motorcycle of two years ahead | registered at 23:50 of 31 December and at 00:10 of 1 January | refused, then accepted | (U) `The_year_accepted_for_a_motorcycle_moves_at_the_midnight_of_Brasilia_of_the_new_year` |
 | 8 | the last day of the plan, 22:00 | a return and a simulation, as a day, with the offset of Brasilia, with another offset | on time; from midnight on, one day late | (I) `A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time` |
+| 8a | the last day of the plan | the date is sent ending in `Z` | the day as written, with no conversion, in a business of Brasilia and of Tokyo | (I) the cases with `Z` of the same test |
+| 8b | a return date with an offset | a simulation and a return | the answers and the stored row have the day, with no hour and no offset | (I) `A_return_date_sent_with_an_offset_is_answered_and_stored_as_the_day_it_is` |
+| 8c | a birth date with an offset and an hour, on the 18th birthday | a sign-up | accepted, and answered as the day | (I) `A_birth_date_sent_with_an_offset_and_an_hour_on_the_18th_birthday_is_the_day_and_is_accepted` |
 | 9 | the setting absent, Brasilia, Tokyo | a rental is created at one instant | the next day of that zone, and the text of the dates has no offset | (I) `A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset` |
 | 10 | an unknown or empty zone in the setting | the API starts | it stops, with a message that names the setting | (I) `An_unknown_time_zone_stops_the_start_and_names_the_setting` |
 | 11 | a business in Lisbon, the nights when its clocks change | | the day is the one of the calendar there | (U) `In_a_zone_with_daylight_saving_the_day_is_the_one_of_its_calendar_on_the_nights_of_a_change` |
@@ -75,6 +81,7 @@ The callers of `Today()`: `RentalService` (1 to 3), `CreateDriverRequestValidato
 |---|---|---|
 | The defect | the tests of the scenarios, before the code | `01-red.txt` |
 | The suite | `dotnet test MotorcycleRental/MotorcycleRental.sln` | `06-suite.txt` |
+| The three rules of a sent date that the review found with no test | the converter changed on purpose, before and without the rule | `08-review-red.txt` |
 | Deliberate breaks | the code changed on purpose, one place at a time | `02-deliberate-breaks.txt` |
 | The zone data in the image, and the API on machines in three zones | `bash docs/issues/180-business-day/container-check.sh <image> <zone>` | `04-container.txt` |
 | References and artifacts | the two checkers | `03-references-and-artifacts.txt` |

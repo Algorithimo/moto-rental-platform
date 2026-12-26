@@ -10,3 +10,7 @@ TZ=America/Sao_Paulo, 2026-12-26 17:47:43 -03
 Passed!  - Failed:     0, Passed:   338, Skipped:     0, Total:   338, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
 TZ=Asia/Tokyo, 2026-12-27 05:47:46 JST
 Passed!  - Failed:     0, Passed:   338, Skipped:     0, Total:   338, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+# the whole suite after the corrections of the review (this machine)
+Passed!  - Failed:     0, Passed:   338, Skipped:     0, Total:   338, Duration: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   240, Skipped:     0, Total:   240, Duration: 59 s - MotorcycleRental.IntegrationTests.dll (net10.0)

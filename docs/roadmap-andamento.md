@@ -23,7 +23,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T13 | #166 alerts of the API and of the deploy | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
 | T14 | #57 licence photo required to rent | put off with T9, which it depends on | | |
 | T15 | #73 idempotency key | done | +23 unit, +31 integration | PA-26, PA-27, PA-28 |
-| T16 | #138 response time against 100 ms | in main; the issue stays open until the workflow has run on `main` and its numbers are recorded | +1 unit, +4 integration, +11 of the report | PA-36, PA-37, PA-38, PA-39 |
+| T16 | #138 response time against 100 ms | done; the target is missed (PA-40) | +1 unit, +4 integration, +11 of the report | PA-36, PA-37, PA-38, PA-39, PA-40 |
 | T17 | #133 the API described in its OpenAPI document | planned | | |
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
@@ -402,3 +402,10 @@ Chosen: leave them, recognisable by the prefix `perf-`: 31 motorcycles, drivers 
 Other options: an endpoint or a job that removes them (cost: a way to delete drivers and rentals that the API does not have today); measure a copy of the environment (cost: a paid resource).
 Where: `perf/README.md`.
 If changed: an issue of its own.
+
+### PA-40 - The target of 100 ms is missed by the creation of a rental
+State: OPEN
+Chosen: record the measurement and change no code: the issue puts tuning out of its scope. Three runs on `main` on 2026-12-26: the creation of a rental answered 100.5 ms and 114.4 ms at the 95th percentile against 100 ms; after a start from zero, registration (101.8) and sign-up (100.7) too; a run made two minutes later answered 85.3 ms at most. The cold start took 23.8 s.
+Other options: an issue to find where the time of the creation of a rental goes and reduce it, with the test of time first (cost: small to medium, unknown until measured inside the request); read the target with a longer warm-up or more samples (cost: a change of D20 by the owner, no code); keep one replica running (cost: put outside by the owner, on purpose).
+Where: `docs/issues/138-response-time/result.md`, `evidence/09` to `11`.
+If changed: one issue, asked of the owner on 2026-12-26.

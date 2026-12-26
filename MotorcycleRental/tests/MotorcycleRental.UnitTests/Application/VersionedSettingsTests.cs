@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using MotorcycleRental.Api.Clock;
 using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Api.Limits;
 
@@ -41,5 +42,16 @@ public class VersionedSettingsTests
         Assert.Equal("5242880", settings["RequestLimits:MaxPhotoBytes"]);
         Assert.Equal("24", settings["Idempotency:KeyLifetimeHours"]);
         Assert.Equal("60", settings["Idempotency:ClaimSeconds"]);
+    }
+
+    [Fact]
+    public void The_versioned_settings_state_the_time_zone_of_the_business()
+    {
+        var settings = new ConfigurationBuilder()
+            .AddJsonFile(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))
+            .Build();
+
+        Assert.Equal("America/Sao_Paulo", settings["Business:TimeZone"]);
+        Assert.Equal("America/Sao_Paulo", BusinessTimeZoneSetting.Read(new ConfigurationBuilder().Build()).Id);
     }
 }

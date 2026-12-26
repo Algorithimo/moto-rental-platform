@@ -1,6 +1,7 @@
 // src/MotorcycleRental.Api/Program.cs
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Api.Clock;
 using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Health;
@@ -9,6 +10,7 @@ using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.Requests;
 using MotorcycleRental.Application;
+using MotorcycleRental.Application.Common;
 using MotorcycleRental.Infrastructure;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
@@ -67,6 +69,9 @@ builder.Services.AddClientRateLimiter(limits);
 
 // How long the answer of a request with an Idempotency-Key is kept
 builder.Services.AddSingleton(IdempotencySettings.Read(builder.Configuration));
+
+// The clock of the machine, read in the time zone of the business: "today" is the day there, wherever this runs
+builder.Services.AddSingleton<TimeProvider>(new BusinessClock(TimeProvider.System, BusinessTimeZoneSetting.Read(builder.Configuration)));
 
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);

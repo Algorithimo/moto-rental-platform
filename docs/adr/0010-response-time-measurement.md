@@ -28,6 +28,7 @@ NFR-16 asks for 100 ms of server time, 95th percentile, for each endpoint of the
 | 4 | Who gets the header | Every client, on every answer of the pipeline of the application (Swagger is served before it and has none) | Only with a key or a setting: hides the number from strangers, and is one more thing to configure. To change: one condition |
 | 5 | When it runs | By hand | On a schedule: spends the free allowance and leaves records in the published database at each run |
 | 6 | The first request | Timed apart (`/health/ready`), called a cold start only when no replica was running before it | Always called a cold start: would be false when the app was already up |
+| 7 | What the percentiles leave out | One warm-up iteration of the path, reported apart. D20 reads the target "with the instance running": an instance that has not yet answered each endpoint is still starting. In a freshly started local API the first iteration was far above the target and the next ones far below ([evidence](../issues/138-response-time/evidence/07-local-target-100.txt)) | No warm-up: one slow sample in 30 does not move the p95, but the first request would sit among the samples of a run with few iterations. More warm-up iterations: more records left. To change: one call in the setup of the script. **The owner confirms this reading** |
 
 ## Pros and cons of the options for the tool
 
@@ -79,14 +80,16 @@ This option is close to the chosen one at this size. k6 was kept because percent
 
 - Good: one run of a workflow gives the table and fails on a missed target.
 - Bad: each run leaves in the published database one motorcycle, one driver and one rental for each iteration, marked `perf-`; the API cannot delete drivers or rentals.
-- Bad: 30 samples of each endpoint: the 95th percentile is between the second and the first slowest of them, so one slow request moves it little and two can miss the target.
-- Bad: the first iteration after a cold start also pays what the application does only once (compiled code, first connection to the database); only the first request is left out.
+- Bad: 30 samples of each endpoint: k6 takes the 95th percentile at position 0.95 × 29 = 27.55 of the sorted times, between the third and the second slowest. One slow request does not move it; two can miss the target.
+- Neutral: what the application does only once (compiled code, first connection to the database) is paid by the warm-up iteration, so the percentiles say nothing about the first request of each endpoint after a start; the report shows those times apart.
+- Bad: the warm-up leaves one motorcycle, one driver and one rental more.
 
 ## Sources
 
 Read on 2026-12-26.
 
 - k6, a failed threshold ends the run with a code other than zero, and `p(N)` on a trend: https://grafana.com/docs/k6/latest/using-k6/thresholds/
+- k6, how a percentile of a trend is computed (`TrendSink.P`, linear interpolation), read at version 2.4.0: https://github.com/grafana/k6/blob/v2.4.0/metrics/sink.go
 - k6 license: https://github.com/grafana/k6/blob/master/LICENSE.md
 - The action that installs it: https://github.com/grafana/setup-k6-action
 - hey: https://github.com/rakyll/hey ; oha: https://github.com/hatoo/oha ; vegeta: https://github.com/tsenart/vegeta

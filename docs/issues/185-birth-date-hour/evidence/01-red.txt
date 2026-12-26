@@ -1,0 +1,45 @@
+# Before the fix: the two tests that reproduce the defect
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:02.04]     MotorcycleRental.UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_with_an_hour_is_accepted [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_with_an_hour_is_accepted [1 ms]
+  Mensagem de erro:
+   MotorcycleRental.Domain.Exceptions.BusinessRuleException : Driver must be at least 18 years old
+  Rastreamento de pilha:
+     at MotorcycleRental.Domain.Entities.Driver.SetBirthDate(DateTime birthDate, DateTime today) in <repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs:line 104
+   at MotorcycleRental.Domain.Entities.Driver..ctor(String identifier, String name, String cnpj, DateTime birthDate, String cnhNumber, CNHType cnhType, DateTime today) in <repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs:line 36
+   at MotorcycleRental.UnitTests.Domain.DriverBirthDateTests.Born(DateTime birthDate) in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\DriverBirthDateTests.cs:line 12
+   at MotorcycleRental.UnitTests.Domain.DriverBirthDateTests.On_the_18th_birthday_a_birth_date_with_an_hour_is_accepted() in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Domain\DriverBirthDateTests.cs:line 17
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Com falha! – Com falha:     1, Aprovado:   339, Ignorado:     0, Total:   340, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\AvailableAndPlansTests.cs(80,9): warning CS8631: O tipo 'string?' não pode ser usado como parâmetro de tipo 'T' no tipo ou método genérico 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. A anulabilidade do argumento de tipo 'string?' não corresponde ao tipo de restrição 'System.IEquatable<string?>'. [<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj]
+  MotorcycleRental.IntegrationTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:46.08]     MotorcycleRental.IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_with_an_hour_is_accepted_stored_and_answered_as_the_day [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_with_an_hour_is_accepted_stored_and_answered_as_the_day [29 ms]
+  Mensagem de erro:
+   201 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"Driver must be at least 18 years old","traceId":"00-3fcccda73c7f499e39d16f99f29b99ce-2cb7b2afa875e24c-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.BirthDateTests.On_the_18th_birthday_a_birth_date_sent_with_an_hour_is_accepted_stored_and_answered_as_the_day() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\BirthDateTests.cs:line 28
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:   247, Ignorado:     0, Total:   248, Duração: 1 m 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

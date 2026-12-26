@@ -335,6 +335,24 @@ POST /api/rentals/{id}/return
 - Moto fica disponível para nova locação
 ```
 
+### **Repetição segura (`Idempotency-Key`)**
+
+A criação da locação e a devolução aceitam o cabeçalho opcional `Idempotency-Key`. Use um valor novo para cada operação e o mesmo valor ao reenviar:
+
+```json
+POST /api/rentals
+Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
+
+// Reenvio com a mesma chave e o mesmo corpo:
+- Mesmo status e mesmo corpo da primeira resposta, com "Idempotency-Replayed: true"
+- Nenhuma segunda locação
+
+// Mesma chave com outro corpo: 422
+// Mesma chave com a primeira ainda em andamento: 409 com Retry-After
+```
+
+As regras completas estão no [README](../../README.md#repetir-uma-requisição-sem-repetir-o-efeito).
+
 #### **❌ Cenários de Erro:**
 ```json
 // Locação não ativa
@@ -506,6 +524,7 @@ POST /api/admin/motorcycles
 | Erro no pedido | 400 | `{"title": "Bad Request", "status": 400, "errors": {"plate": ["..."]}}` |
 | Não encontrado | 404 | `{"title": "Not Found", "status": 404, "detail": "Rental not found"}` |
 | Regra de negócio | 409 | `{"title": "Conflict", "status": 409, "detail": "Plate already exists"}` |
+| Chave já usada com outro corpo | 422 | `{"title": "Unprocessable Entity", "status": 422, "detail": "..."}` |
 | Erro interno | 500 | `{"title": "Internal Server Error", "status": 500, "detail": "..."}` |
 
 Toda recusa é `application/problem+json`; a tabela completa está no [README](../../README.md#respostas-e-erros).

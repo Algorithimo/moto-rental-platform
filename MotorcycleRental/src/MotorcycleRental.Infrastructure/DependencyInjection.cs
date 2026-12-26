@@ -6,6 +6,7 @@ using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.Infrastructure.Idempotency;
 using MotorcycleRental.Infrastructure.Messaging;
 using MotorcycleRental.Infrastructure.Repositories;
 using MotorcycleRental.Infrastructure.Services;
@@ -44,6 +45,9 @@ namespace MotorcycleRental.Infrastructure
             services.AddScoped<IDriverRepository, DriverRepository>();
             services.AddScoped<IRentalRepository, RentalRepository>();
             services.AddScoped<IMotorcycleEventRepository, MotorcycleEventRepository>();
+
+            // The keys of the requests that must not be applied twice
+            services.AddScoped<IIdempotencyStore, IdempotencyStore>();
 
             // Which year produces a notification
             services.AddSingleton(new MotorcycleNotificationSettings(

@@ -1,0 +1,29 @@
+bash docs/issues/004-dotnet10/run.sh, main (f351fce) and this branch, both on 2026-12-26 between 16:44 and 16:49 local (before 21:00). diff before after:
+== responses.json
+identical
+== database.txt
+identical
+== no-broker.txt
+identical
+== schema.sql
+25a26,38
+> CREATE TABLE public."IdempotencyKeys" (
+>     "Id" uuid NOT NULL,
+>     "Scope" character varying(64) NOT NULL,
+>     "Key" character varying(255) NOT NULL,
+>     "RequestHash" character varying(64) NOT NULL,
+>     "ClaimedAt" timestamp with time zone NOT NULL,
+>     "ExpiresAt" timestamp with time zone NOT NULL,
+>     "Status" integer,
+>     "ContentType" text,
+>     "Location" text,
+>     "Body" bytea
+> );
+> ALTER TABLE public."IdempotencyKeys" OWNER TO postgres;
+94a108,109
+> ALTER TABLE ONLY public."IdempotencyKeys"
+>     ADD CONSTRAINT "PK_IdempotencyKeys" PRIMARY KEY ("Id");
+116a132
+> CREATE UNIQUE INDEX "UX_IdempotencyKeys_Scope_Key" ON public."IdempotencyKeys" USING btree ("Scope", "Key");
+
+Classified: the 35 answers, the rows and the start with no broker are identical; the schema gains one table, its primary key and its unique index, which is the intended change.

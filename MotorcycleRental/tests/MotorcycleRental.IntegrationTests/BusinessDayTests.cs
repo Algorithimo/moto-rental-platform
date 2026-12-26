@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -70,5 +71,33 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Contains($"The setting Business:TimeZone is '{zone}'", error.ToString());
         Assert.Contains("America/Sao_Paulo", error.ToString());
+    }
+
+    /// <summary>The last day of the plan is 1 January 2027 in Brasilia; at 22:00 there it is already the 2nd in UTC and in Tokyo.</summary>
+    [Theory]
+    [InlineData(Brasilia, "2027-01-01", 0)]
+    [InlineData(Brasilia, "2027-01-01T22:00:00", 0)]
+    [InlineData(Brasilia, "2027-01-01T22:00:00-03:00", 0)]
+    [InlineData(Brasilia, "2027-01-02T10:00:00+09:00", 0)]
+    [InlineData(Brasilia, "2027-01-02T00:00:00-03:00", 50)]
+    [InlineData(Tokyo, "2027-01-02T10:00:00+09:00", 0)]
+    [InlineData(Tokyo, "2027-01-02T22:00:00-03:00", 50)]
+    public async Task A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(string zone, string returnDate, decimal additional)
+    {
+        await using var before = HostAt("2026-12-25T00:30:00Z", zone);
+        using var renting = before.CreateClient();
+        var rental = await RentForSevenDaysAsync(renting);
+        await using var host = HostAt("2027-01-02T01:00:00Z", zone);
+        using var client = host.CreateClient();
+
+        var simulation = await client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate });
+        var returned = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate });
+
+        Assert.Equal(HttpStatusCode.OK, returned.Status);
+        Assert.Equal(0m, returned.Amount("penaltyAmount"));
+        Assert.Equal(additional, returned.Amount("additionalAmount"));
+        Assert.Equal(additional, simulation.Amount("additionalAmount"));
+        Assert.Matches(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$", simulation.Data.GetProperty("returnDate").GetString());
+        Assert.Matches(@"^\d{4}-\d{2}-\d{2}T00:00:00$", returned.Data.GetProperty("endDate").GetString());
     }
 }

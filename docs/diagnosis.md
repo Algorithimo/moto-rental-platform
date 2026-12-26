@@ -67,7 +67,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- A rental is created by `POST api/rentals` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:47`).
+- A rental is created by `POST api/rentals` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:64`).
 - Only a driver with category A or AB rents (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51`); a driver with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:69`); a motorcycle with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:51`). Since #164 the entity refuses all three when it is built (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:59`).
 - The plans are 7, 15, 30, 45 and 50 days (`Domain/Enums/RentalPlan.cs`) with a daily rate each (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`).
 

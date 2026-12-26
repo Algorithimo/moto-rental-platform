@@ -22,7 +22,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T12 | #165 the worker under the architecture tests | done (brought forward: it touches only tests, built next to T6) | +3 unit | PA-7, PA-8 |
 | T13 | #166 alerts of the API and of the deploy | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
 | T14 | #57 licence photo required to rent | put off with T9, which it depends on | | |
-| T15 | #73 idempotency key | in progress (the coding agent was resumed on 2026-12-26 after the session ended) | | |
+| T15 | #73 idempotency key | done | +23 unit, +31 integration | PA-26, PA-27, PA-28 |
 | T16 | #138 response time against 100 ms | planned | | |
 | T17 | #133 the API described in its OpenAPI document | planned | | |
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
@@ -271,3 +271,30 @@ If changed: a small issue of its own, with a test first; the characterization sc
 - The resources of Azure of T9 (#24), T10 (#23) and T13 (#166) are not created now. The work goes on with what needs none (T15, T19, T20, T16, T17), then Milestone 2 from the sign-in (#26 to #30), which treats the largest risk of the published API (no authentication), and comes back to Azure after it. The question of what each resource creates and costs is asked again at that moment, with the choice PA-20 asks of #23.
 - #56 went into `main` with its last criterion not met and stays open: accepted as done; the reason (a branch of 80 files not left waiting) is in its result.
 - Milestone 1 is therefore not closed before Milestone 2 starts: its review happens when T9, T10, T13, T14 and T18 are done.
+
+## T15 - #73
+
+Entered: pull request of #73. Review: APPROVED at the first reading, no return; eight breaks of the reviewer, each caught. The coding agent was resumed once after the session ended.
+Learned: the in-memory test server does not behave as the web server when a client disconnects; a test of that kind runs on the real server. A coding agent adds the offset to line references instead of reading the printed lines: the reviewer is asked to read them.
+Changed in the plan: nothing.
+
+### PA-26 - The choices of ADR 0009
+State: OPEN
+Chosen: the key on the rental and the return only; a PostgreSQL table; 24 hours; the scope is the method and the path (no caller until there is a sign-in); answers 4xx are replayed like a success; 422 for another body and 409 while the first runs.
+Other options: in the table of the ADR, each with its cost. The ones that weigh most: the registrations too (cost: the attribute on the action, after looking at what the stored answer holds, since the one of a driver has personal data); only successes stored (cost: two answers for one key); the caller in the scope (comes with the sign-in of Milestone 2; the table does not change).
+Where: `docs/adr/0009-idempotency-key.md`, `Api/Idempotency`.
+If changed: settings or one line each; the screens #36 and #37 will send the key.
+
+### PA-27 - A process that dies between saving and storing the answer
+State: OPEN
+Chosen: leave; the repeated request is then answered by the business rule ("Driver already has an active rental"), never by a second effect. The same happens when a request runs longer than its claim and another takes it.
+Other options: store the answer in the transaction of the operation (cost: the service builds the answer before the commit, or one transaction around the whole request holding a connection).
+Where: `IdempotencyMiddleware`, ADR 0009.
+If changed: a task of its own, delicate.
+
+### PA-28 - Expired keys are never removed, and two headers are not readable by a browser
+State: OPEN
+Chosen: leave both. Expired rows stay (832 bytes measured for a rental, about 300 MB a year at 1,000 requests with a key a day). `Idempotency-Replayed` and `Retry-After` are not exposed by CORS.
+Other options: a small job that removes expired rows (it could be the one of PA-22); one line in the CORS policy when the screens need to read the headers.
+Where: table `IdempotencyKeys`; `Api/Cors`.
+If changed: small tasks.

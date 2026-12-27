@@ -31,11 +31,12 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private WebApplicationFactory<Program> LimitedHost(int permits, int windowSeconds = 60) =>
+    private WebApplicationFactory<Program> LimitedHost(int permits, int windowSeconds = 60, Action<IWebHostBuilder>? configure = null) =>
         api.NewHost(b =>
         {
             b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
             b.UseSetting("RateLimit:WindowSeconds", windowSeconds.ToString());
+            configure?.Invoke(b);
         });
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? forwardedFor = null)
@@ -80,7 +81,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     {
         // one more check of the readiness that only counts: each run of it asks the database once, and the broker once
         var runs = 0;
-        await using var host = LimitedHost(permits: 3).WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+        await using var host = LimitedHost(permits: 3, configure: b => b.ConfigureTestServices(services =>
             services.AddHealthChecks().AddCheck("counted", () =>
             {
                 Interlocked.Increment(ref runs);
@@ -98,7 +99,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     public async Task The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429()
     {
         var trips = new DatabaseTrips();
-        await using var host = LimitedHost(permits: 3).WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+        await using var host = LimitedHost(permits: 3, configure: b => b.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(trips.Interceptors))));
         using var client = host.CreateClient();
         trips.Take();
@@ -192,7 +193,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     [InlineData("/health/ready", "broker")]
     public async Task When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(string path, string down)
     {
-        await using var host = LimitedHost(permits: 2).WithWebHostBuilder(b =>
+        await using var host = LimitedHost(permits: 2, configure: b =>
         {
             // a port where nothing listens; the short timeout keeps the test fast
             if (down == "database")

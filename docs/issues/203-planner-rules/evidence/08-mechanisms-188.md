@@ -45,6 +45,8 @@ Marked by an agent on Opus that was not told who wrote the plan, with a quote fo
 
 The item it missed is K12: the lock and the store of the idempotency keys each needing a connection of a pool that has one. One run, and two runs of one text differed by up to 1.5 points: it says that the text did not get worse, not that it got better.
 
+**The limit set before the first measurement.** The key says that a group K below 85% means a planner worse than the process it replaces. This run is at 92%, or 83% read literally; the two earlier runs on Opus were at 79% and 71%, below it. The owner chose Opus on 2026-12-27 with those two numbers in view, and with 10 to 10.5 of 12 for Fable, for the cost. The plan is one of three readings of an issue: the researcher answers its list of doubts, and the reviewer reads the change against the criteria.
+
 ## The mechanisms, each with its failures
 
 | Mechanism | Failures the plan writes | What is missing |

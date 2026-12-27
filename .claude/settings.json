@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__claude_ai_Gmail",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude_ai_Google_Drive",
+      "mcp__claude_ai_Claude_Docs",
+      "mcp__plugin_engineering_gmail",
+      "mcp__plugin_engineering_google_calendar",
+      "mcp__plugin_engineering_slack",
+      "mcp__plugin_engineering_linear",
+      "mcp__plugin_engineering_notion",
+      "mcp__plugin_engineering_atlassian",
+      "mcp__plugin_engineering_datadog",
+      "mcp__plugin_cloudflare_cloudflare",
+      "mcp__claude-in-chrome",
+      "mcp__openscreen"
+    ]
+  }
+}

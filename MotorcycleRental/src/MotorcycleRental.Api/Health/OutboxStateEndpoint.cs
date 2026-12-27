@@ -10,9 +10,20 @@ namespace MotorcycleRental.Api.Health
     {
         public const string Path = "/health/outbox";
 
-        public static async Task<IResult> AnswerAsync(OutboxStateReader outbox, CancellationToken cancellationToken)
+        public static async Task<IResult> AnswerAsync(OutboxStateReader outbox, ILoggerFactory loggers, CancellationToken cancellationToken)
         {
-            var state = await outbox.ReadAsync(cancellationToken);
+            OutboxState state;
+            try
+            {
+                state = await outbox.ReadAsync(cancellationToken);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                loggers.CreateLogger(typeof(OutboxStateEndpoint)).LogError(ex, "The state of the outbox could not be read");
+
+                // the status and the word of /health/ready when the database does not answer
+                return Results.Text("Unhealthy", "text/plain", statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
 
             // whole seconds, rounded down: the age is never negative
             return Results.Ok(new Answer(state.Waiting, (long)state.OldestAge.TotalSeconds, state.OldestAttempts));

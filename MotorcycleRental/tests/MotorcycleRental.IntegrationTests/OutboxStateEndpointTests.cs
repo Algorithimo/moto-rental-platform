@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -62,5 +63,46 @@ public class OutboxStateEndpointTests(ApiFixture api) : IAsyncLifetime
         clock.UtcNow = occurredAt.AddDays(1).AddSeconds(0.9);
         Assert.Equal((1, 86_400L, 0), await ReadAsync(client));
         Assert.Equal(HttpStatusCode.OK, await ReadyAsync(client));
+    }
+
+    private static async Task<(HttpStatusCode Status, string Body)> GetAsync(HttpClient client, string path)
+    {
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+        return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task It_is_never_limited_as_the_other_health_addresses()
+    {
+        await using var host = api.NewHost(b => b.UseSetting("RateLimit:PermitsPerMinute", "1"));
+        using var client = host.CreateClient();
+
+        for (var i = 0; i < 4; i++) Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, Address)).Status);
+    }
+
+    [Fact]
+    public async Task It_is_not_in_the_Swagger_document()
+    {
+        await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+
+        var (status, document) = await GetAsync(client, "/swagger/v1/swagger.json");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.DoesNotContain("/health", document);
+    }
+
+    [Fact]
+    public async Task With_a_database_that_does_not_answer_it_answers_503_as_the_readiness_does()
+    {
+        // A port where nothing listens. The short timeout keeps the test fast.
+        await using var host = api.NewHost(b =>
+            b.UseSetting("ConnectionStrings:DefaultConnection", "Host=127.0.0.1;Port=1;Database=none;Username=none;Timeout=2"));
+        using var client = host.CreateClient();
+
+        var ready = await GetAsync(client, "/health/ready");
+
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "Unhealthy"), ready);
+        Assert.Equal(ready, await GetAsync(client, Address));
     }
 }

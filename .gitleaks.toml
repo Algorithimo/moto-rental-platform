@@ -1,5 +1,6 @@
 # What the gate of the pull requests refuses inside a file (.github/workflows/gate.yml). This file is the
-# only place for an exception: comments "gitleaks:allow" are turned off and there is no .gitleaksignore.
+# only place for an exception: comments "gitleaks:allow" are turned off and .gitignore refuses a
+# .gitleaksignore, which gitleaks obeys with no option to stop it.
 # An exception has a comment that says why, and names a path and a value (condition = "AND") unless the
 # value alone says it all. No folder is excluded.
 

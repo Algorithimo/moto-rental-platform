@@ -63,4 +63,18 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
         AssertStoredOnce(events, await StoredAsync());
         Assert.Equal(1, worker.Probe.MostAtOnce);
     }
+
+    [Fact]
+    public async Task An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored()
+    {
+        await using var worker = await api.StartWorkerOfItsOwnAsync();
+        var next = AnEvent();
+
+        worker.PublishText("this is not an event");
+        await worker.PublishAsync(next);
+
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 1, "the notification of the event sent after");
+        AssertStoredOnce([next], await StoredAsync());
+        Assert.Equal(("this is not an event", 3), worker.OnlyDeadLetter());
+    }
 }

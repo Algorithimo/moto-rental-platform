@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -68,10 +70,29 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         return publisher.PublishAsync(motorcycleCreated);
     }
 
+    /// <summary>Publishes a body that the publisher of the application would never write.</summary>
+    public void PublishText(string body) => OnBroker(channel =>
+    {
+        channel.ConfirmSelect();
+        channel.BasicPublish(_broker.ExchangeName, _broker.RoutingKey, body: Encoding.UTF8.GetBytes(body));
+        channel.WaitForConfirmsOrDie();
+        return true;
+    });
+
     /// <summary>How many events wait in the queue, without the ones a consumer holds.</summary>
     public int Ready() => (int)OnBroker(channel => channel.QueueDeclarePassive(_broker.QueueName).MessageCount);
 
     public int DeadLetters() => (int)OnBroker(channel => channel.QueueDeclarePassive(DeadLetterQueue).MessageCount);
+
+    /// <summary>Takes the one message of the dead-letter queue: the body it had, and how many times it was tried.</summary>
+    public (string? Body, int Attempts) OnlyDeadLetter() => OnBroker(channel =>
+    {
+        var message = channel.BasicGet(DeadLetterQueue, autoAck: true);
+        Assert.NotNull(message);
+        Assert.Equal(0u, message.MessageCount);
+        using var content = JsonDocument.Parse(message.Body);
+        return (content.RootElement.GetProperty("OriginalMessage").GetString(), content.RootElement.GetProperty("Attempts").GetInt32());
+    });
 
     private int Consumers()
     {

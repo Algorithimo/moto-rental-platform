@@ -53,7 +53,7 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-17 | The expected end is the start plus the days of the plan, and the total is the daily rate times those days | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:47`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:50` |
 | BR-18 | A driver rents only after sending the licence photo | P3 | Not applied. Divergence 4 |
 | BR-19 | Early return: the days used are charged, plus a penalty over the unused days, of 20% on the 7-day plan and 40% on the 15-day plan | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15` |
-| BR-20 | Late return: the total of the plan plus a fixed amount for each extra day | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:125` |
+| BR-20 | Late return: the total of the plan plus a fixed amount for each extra day. A return is dated on the day it is registered or later, in the time zone of the business, so the extra days run at least up to that day | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:130`; the day of the registration, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:88` (#206) |
 | BR-21 | Only an active rental can be simulated or returned, and it is returned once | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81`. Divergence 10 |
 | BR-22 | Only the administrator manages motorcycles, and a driver acts only on their own data | All | Not applied. Divergence 7 |
 

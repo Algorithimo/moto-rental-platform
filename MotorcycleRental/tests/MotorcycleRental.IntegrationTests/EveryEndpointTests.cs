@@ -49,8 +49,9 @@ public partial class EveryEndpointTests(ApiFixture api) : IAsyncLifetime
     }
 
     /// <summary>
-    /// Every endpoint of the host but the two probes of the platform (/health), which answer a word to a machine and
-    /// refuse nothing.
+    /// Every endpoint of the host but the health addresses (/health), which answer a machine and take nothing that could
+    /// be wrong; the health checks accept any method. The one refusal of two of them, the 429 of the limit, is proven by
+    /// <see cref="RequestLimitTests"/>.
     /// </summary>
     private List<Endpoint> Endpoints()
     {

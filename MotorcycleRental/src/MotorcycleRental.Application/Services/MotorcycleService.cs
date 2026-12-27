@@ -160,7 +160,7 @@ namespace MotorcycleRental.Application.Services
                 {
                     _unitOfWork.DiscardChanges();
 
-                    // A rental of this motorcycle waits for us, or we for it, so the check is of what is stored (ADR 0006)
+                    // A rental of this motorcycle waits for us, or we for it, so the check is of what is stored (ADR 0011)
                     return _unitOfWork.Motorcycles.WithLockedAsync(id, async motorcycle =>
                     {
                         if (motorcycle == null)
@@ -216,7 +216,7 @@ namespace MotorcycleRental.Application.Services
                 {
                     _unitOfWork.DiscardChanges();
 
-                    // A rental of this motorcycle waits for us, or we for it (ADR 0006); the foreign key stays the guard
+                    // A rental of this motorcycle waits for us, or we for it (ADR 0011); the foreign key stays the guard
                     return _unitOfWork.Motorcycles.WithLockedAsync(id, async motorcycle =>
                     {
                         if (motorcycle == null)

@@ -1,0 +1,37 @@
+✔ a tdd plan with practice, alternatives and test plan has no problem (1.0673ms)
+✖ a tdd plan without the test plan is told so, by the name of the section (0.9716ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107.4835
+
+✖ failing tests:
+
+test at docs\tools\check-plan.test.mjs:13:1
+✖ a tdd plan without the test plan is told so, by the name of the section (0.9716ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'section "## Test plan (TDD)" is missing or empty'
+  - ]
+  
+      at TestContext.<anonymous> (<repo>/docs/tools/check-plan.test.mjs:14:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'section "## Test plan (TDD)" is missing or empty' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

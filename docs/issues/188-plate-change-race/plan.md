@@ -68,6 +68,11 @@ rule; S5 and S6 prove that nothing answers 500, blocks for ever or leaves the ro
   cannot go on.
 - The unique indexes, the version of the rental and their translation stay.
 
+- **A consequence for PA-32** (open point of `docs/roadmap-andamento.md`, recorded there as "keep 409"): a change of plate or
+  a delete that meets another delete now answers 404 "Motorcycle not found" (S9). The one that waited reads nothing, as
+  a request that comes after the delete does, so 404 is the sequential answer; keeping 409 would need the service to
+  remember that the motorcycle existed. The 409 of #181 is left for a wait over the limit.
+
 ## Test list, in order
 
 Integration, against the real database, because the subject is the database.

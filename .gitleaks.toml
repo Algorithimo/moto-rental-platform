@@ -8,11 +8,12 @@
 useDefault = true
 
 # The folder of a user of a machine. Windows, macOS (and Git Bash), Linux, and the folder names that the
-# assistant derives from a path. Only the name of the user is captured, so --redact hides it.
+# assistant derives from a path. Only the name of the user is captured, so --redact hides it. After a
+# drive letter the case does not matter, as on Windows; without one it does, or a route /users/ is taken.
 [[rules]]
 id = "machine-user-path"
 description = "Path of a user's folder"
-regex = '''(?:[A-Za-z]:[\\/]+Users[\\/]+|/Users/|/home/|[A-Za-z]--Users-)([\p{L}0-9][\p{L}0-9._~-]*)'''
+regex = '''(?:[A-Za-z]:[\\/]+(?i:Users)[\\/]+|/[A-Za-z]/(?i:Users)/|/Users/|/home/|[A-Za-z]--(?i:Users)-)([\p{L}0-9][\p{L}0-9._~-]*)'''
 
 [[rules.allowlists]]
 description = "runner is the user of the machines of GitHub: it names nobody, and logs of the pipeline are evidence"

@@ -69,16 +69,26 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .AnyAsync(r => r.MotorcycleId == motorcycleId && r.Status == RentalStatus.Active);
         }
 
-        public async Task<T> WithMotorcycleAsync<T>(Guid motorcycleId, Func<Motorcycle?, Task<T>> work)
+        public async Task<T> WithPartiesAsync<T>(Guid driverId, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work)
         {
             // One connection from the read to the save, or the limit would stay in another one
             await Context.Database.OpenConnectionAsync();
             try
             {
-                return await work(await Context.Motorcycles
+                var motorcycles = Context.Motorcycles
                     .FromSqlRaw(MotorcycleAndLimit, motorcycleId)
-                    .Include(m => m.Rentals)
-                    .FirstOrDefaultAsync());
+                    .Include(m => m.Rentals.Where(r => r.Status == RentalStatus.Active));
+
+                // One statement, because each trip to the database is time of the client (#192). Only the active rental,
+                // that an index keeps to one: with all of them this would return each of one side with each of the other.
+                var parties = await Context.Drivers
+                    .Include(d => d.Rentals.Where(r => r.Status == RentalStatus.Active))
+                    .Where(d => d.Id == driverId)
+                    .SelectMany(d => motorcycles.DefaultIfEmpty(), (driver, motorcycle) => new { driver, motorcycle })
+                    .AsSingleQuery()
+                    .FirstOrDefaultAsync();
+
+                return await work(parties?.driver, parties?.motorcycle);
             }
             finally
             {

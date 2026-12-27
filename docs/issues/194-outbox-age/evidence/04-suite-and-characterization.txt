@@ -1,0 +1,11 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln, 2026-12-27 (baseline on f2ef80b: 412 unit, 303 integration)
+Aprovado!  – Com falha:     0, Aprovado:   418, Ignorado:     0, Total:   418, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   313, Ignorado:     0, Total:   313, Duração: 1 m 30 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+dotnet ef migrations has-pending-model-changes: No changes have been made to the model since the last migration.
+
+Characterization (docs/issues/004-dotnet10/run.sh net10.0), base f2ef80b against this branch, each built first:
+  responses.json: identical
+  database.txt: identical
+  schema.sql: identical
+  no-broker.txt: identical

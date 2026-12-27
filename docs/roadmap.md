@@ -23,7 +23,7 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203 | up to 82h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204 | up to 86h |
 | 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89 | up to 81h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
@@ -91,4 +91,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-26 | Issues #194 and #195 added to Milestone 1 by decision of the owner, from the comment of a reader of the post about the architecture: tell how long the oldest event has been waiting in the outbox, and record how the outbox behaves under a small load before any change such as change data capture, which stays put off. They go after #192 and before #133. Backlog: 100 issues. |
 | 2026-12-27 | Issue #201 added to Milestone 1 by decision of the owner, after an audit of the closed issues with code found that the planning skill was never invoked by an agent: a planner agent carries the skill, and the form of a plan is checked by script, in the pipeline too. Backlog: 101 issues. |
 | 2026-12-27 | Issue #203 added to Milestone 1 by decision of the owner: the planner gets the rules the blind runs asked for, runs on Opus and writes the text of a new issue, and an issue is created without a stop. Backlog: 102 issues. |
+| 2026-12-27 | Issue #204 added to Milestone 1, asked for by the owner: checks that refuse a secret, a careless file or a vulnerable package, and a ruleset on `main`. Backlog: 103 issues. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

@@ -29,8 +29,9 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
 | T20 | #181 four generic refusals rewritten | done | +1 unit, +7 integration | PA-31, PA-32 |
 | T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | done | +65 unit, +15 integration | PA-33, PA-34, PA-35 |
-| T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | planned, next | | |
-| T23 | #189 the return answers the date with the hour sent (from PA-34) | planned | | |
+| T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | in course | | |
+| T23 | #189 the return answers the date with the hour sent (from PA-34) | done | +7 unit, +19 integration | PA-41 |
+| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | planned, after T22 | | |
 
 ## T1 - #158
 
@@ -404,8 +405,21 @@ Where: `perf/README.md`.
 If changed: an issue of its own.
 
 ### PA-40 - The target of 100 ms is missed by the creation of a rental
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-26: issue #192 (T24)
 Chosen: record the measurement and change no code: the issue puts tuning out of its scope. Three runs on `main` on 2026-12-26: the creation of a rental answered 100.5 ms and 114.4 ms at the 95th percentile against 100 ms; after a start from zero, registration (101.8) and sign-up (100.7) too; a run made two minutes later answered 85.3 ms at most. The cold start took 23.8 s.
 Other options: an issue to find where the time of the creation of a rental goes and reduce it, with the test of time first (cost: small to medium, unknown until measured inside the request); read the target with a longer warm-up or more samples (cost: a change of D20 by the owner, no code); keep one replica running (cost: put outside by the owner, on purpose).
 Where: `docs/issues/138-response-time/result.md`, `evidence/09` to `11`.
 If changed: one issue, asked of the owner on 2026-12-26.
+
+## T23 - #189
+
+Entered: pull request of #189. Review: APPROVED at the first reading; the reviewer compared 5,310 inputs between the domain of `main` and of the branch.
+Learned: a column that stores a day hid the defect from every later read; only the answer built from the entity in memory showed the hour. The characterization sends dates with no hour and could not see it.
+Changed in the plan: issue #192 created by decision of the owner (T24). The criteria of #188 were corrected with the owner before T22 started: "never both succeed" was wrong, because changing the plate and then renting is a valid order; the guard is a lock of the row of the motorcycle.
+
+### PA-41 - The examples of answers in the guide of the API are not what the API answers
+State: OPEN
+Chosen: leave; outside T23. The examples of the return show `"returnDate": "2024-08-22"`, with no `T00:00:00` and without the envelope `success`/`data`.
+Other options: correct the guide by running each example (cost: small; #133 describes the same answers in the OpenAPI document and can carry it).
+Where: `MotorcycleRental/docs/Guia_API.md`.
+If changed: with #133.

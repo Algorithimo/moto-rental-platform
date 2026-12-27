@@ -1,7 +1,7 @@
 ---
 name: planejador
 description: Plans one issue of this repository with the skill bdd-tdd and writes only docs/issues/NNN-short-name/plan.md. Give it the text of the issue and the facts already researched about the code it touches, because it has no shell and cannot read GitHub.
-model: opus
+model: fable
 tools: Read, Grep, Glob, Write, Edit, Skill
 skills:
   - bdd-tdd

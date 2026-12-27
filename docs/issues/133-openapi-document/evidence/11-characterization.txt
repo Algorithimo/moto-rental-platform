@@ -1,0 +1,15 @@
+$ OUT_DIR=<temporary> bash docs/issues/004-dotnet10/run.sh net10.0 main   (the code of main at fc23eb7)
+$ OUT_DIR=<temporary> bash docs/issues/004-dotnet10/run.sh net10.0 after  (this branch)
+
+identical: responses.json
+identical: database.txt
+identical: schema.sql
+identical: no-broker.txt
+
+steps: 40
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0

@@ -1,0 +1,125 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:07.67]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/drivers/{id}", status: "200", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [FAIL]
+[xUnit.net 00:00:07.79]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/drivers", status: "201", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [FAIL]
+[xUnit.net 00:00:07.86]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals/{id}/simulate-return", status: "200", data: "returnDate,totalDays,dailyRate,baseAmount,penaltyA"···) [FAIL]
+[xUnit.net 00:00:07.92]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/drivers/by-identifier/{identifier}", status: "200", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [FAIL]
+[xUnit.net 00:00:07.99]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals", status: "201", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [FAIL]
+[xUnit.net 00:00:08.05]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/admin/motorcycles/{id}", status: "200", data: "id,identifier,year,model,plate,createdAt,updatedAt") [FAIL]
+[xUnit.net 00:00:08.13]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/motorcycles/available", status: "200", data: "motorcycles,totalCount") [FAIL]
+[xUnit.net 00:00:08.19]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/plans", status: "200", data: "array of plan,days,dailyRate,totalAmount,earlyRetu"···) [FAIL]
+[xUnit.net 00:00:08.24]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/drivers/{id}/cnh-image", status: "200", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/drivers/{id}", status: "200", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [367 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/drivers", status: "201", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [112 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals/{id}/simulate-return", status: "200", data: "returnDate,totalDays,dailyRate,baseAmount,penaltyA"···) [71 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/drivers/by-identifier/{identifier}", status: "200", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [55 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals", status: "201", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [72 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/admin/motorcycles/{id}", status: "200", data: "id,identifier,year,model,plate,createdAt,updatedAt") [58 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/motorcycles/available", status: "200", data: "motorcycles,totalCount") [75 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/plans", status: "200", data: "array of plan,days,dailyRate,totalAmount,earlyRetu"···) [57 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/drivers/{id}/cnh-image", status: "200", data: "id,identifier,name,cnpj,birthDate,cnhNumber,cnhTyp"···) [57 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:08.33]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/admin/notifications", status: "200", data: "items,page,pageSize,total") [FAIL]
+[xUnit.net 00:00:08.42]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "PUT /api/admin/motorcycles/{id}/plate", status: "200", data: "id,identifier,year,model,plate,createdAt,updatedAt") [FAIL]
+[xUnit.net 00:00:08.47]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/{id}", status: "200", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [FAIL]
+[xUnit.net 00:00:08.52]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals/{id}/return", status: "200", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [FAIL]
+[xUnit.net 00:00:08.59]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "DELETE /api/admin/motorcycles/{id}", status: "200", data: "boolean") [FAIL]
+[xUnit.net 00:00:08.65]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/admin/motorcycles", status: "201", data: "id,identifier,year,model,plate,createdAt,updatedAt") [FAIL]
+[xUnit.net 00:00:08.70]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/admin/motorcycles", status: "200", data: "motorcycles,totalCount") [FAIL]
+[xUnit.net 00:00:08.76]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/driver/{driverId}", status: "200", data: "array of id,motorcycleId,driverId,plan,startDate,e"···) [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/admin/notifications", status: "200", data: "items,page,pageSize,total") [86 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "PUT /api/admin/motorcycles/{id}/plate", status: "200", data: "id,identifier,year,model,plate,createdAt,updatedAt") [83 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/{id}", status: "200", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [50 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals/{id}/return", status: "200", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [55 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "DELETE /api/admin/motorcycles/{id}", status: "200", data: "boolean") [66 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/admin/motorcycles", status: "201", data: "id,identifier,year,model,plate,createdAt,updatedAt") [55 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/admin/motorcycles", status: "200", data: "motorcycles,totalCount") [48 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/driver/{driverId}", status: "200", data: "array of id,motorcycleId,driverId,plan,startDate,e"···) [65 ms]
+  Mensagem de erro:
+   the success has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(String operation, String status, String data) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 173
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:    17, Aprovado:     1, Ignorado:     0, Total:    18, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

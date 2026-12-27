@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Net.Mime;
+using Microsoft.AspNetCore.Mvc;
 using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Application.DTOs.Common;
@@ -20,12 +21,15 @@ namespace MotorcycleRental.Api.Controllers.Driver
             _limits = limits;
         }
 
-        /// <summary>
-        /// Get driver by ID
-        /// </summary>
-        /// <param name="id">Driver ID</param>
+        /// <summary>Read a driver by the id</summary>
+        /// <remarks>The data of one driver, with where the photo of the licence is stored, when one was sent.</remarks>
+        /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
+        /// <response code="200">The driver.</response>
+        /// <response code="400">The id is not in the format of an id.</response>
+        /// <response code="404">There is no driver with this id.</response>
         [HttpGet("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -33,12 +37,13 @@ namespace MotorcycleRental.Api.Controllers.Driver
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Get driver by identifier
-        /// </summary>
-        /// <param name="identifier">Driver identifier</param>
+        /// <summary>Read a driver by the identifier the client chose</summary>
+        /// <remarks>For a client that kept its own code and not the id made by the API.</remarks>
+        /// <param name="identifier">The identifier sent in the sign-up, exactly as it was written.</param>
+        /// <response code="200">The driver.</response>
+        /// <response code="404">There is no driver with this identifier.</response>
         [HttpGet("by-identifier/{identifier}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetByIdentifier(string identifier)
         {
@@ -46,12 +51,19 @@ namespace MotorcycleRental.Api.Controllers.Driver
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Register a new driver
-        /// </summary>
-        /// <param name="request">Driver registration data</param>
+        /// <summary>Sign a driver up</summary>
+        /// <remarks>
+        /// A driver is 18 or older, on the day in the time zone {{businessTimeZone}}. The identifier, the company number (CNPJ) and the
+        /// licence number (CNH) belong to one driver only.
+        ///
+        /// Any category of licence signs up, but only a driver with category A or AB can rent.
+        /// </remarks>
+        /// <param name="request" example='{"identifier":"DRIVER-001","name":"Ana Lima","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}'>The data of the driver.</param>
+        /// <response code="201">The driver was signed up. The header Location has its address.</response>
+        /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
+        /// <response code="409">The identifier, the company number or the licence number already belongs to a driver.</response>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Register([FromBody] CreateDriverRequest request)
@@ -60,14 +72,21 @@ namespace MotorcycleRental.Api.Controllers.Driver
             return HandleCreation(result, created => created.Id);
         }
 
-        /// <summary>
-        /// Upload driver's CNH image
-        /// </summary>
-        /// <param name="id">Driver ID</param>
-        /// <param name="file">CNH image file (PNG or BMP)</param>
+        /// <summary>Send the photo of the driving licence</summary>
+        /// <remarks>
+        /// Send a form (multipart/form-data) with the photo in the field "file": a {{photoFormats}} file of at most {{maxPhotoSize}}.
+        /// A photo sent again takes the place of the one before.
+        /// </remarks>
+        /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
+        /// <param name="file">The photo: a {{photoFormats}} file, told by the extension of its name, of at most {{maxPhotoSize}}.</param>
+        /// <response code="200">The driver, with where the photo was stored.</response>
+        /// <response code="400">The id is not in the format of an id, there is no file, or the file is not {{photoFormats}}.</response>
+        /// <response code="404">There is no driver with this id.</response>
+        /// <response code="409">Another request changed the driver at the same moment.</response>
+        /// <response code="413">The photo is larger than {{maxPhotoSize}}.</response>
         [HttpPost("{id}/cnh-image")]
         [PhotoUpload]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]

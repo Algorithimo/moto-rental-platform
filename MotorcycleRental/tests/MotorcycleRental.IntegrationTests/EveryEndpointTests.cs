@@ -191,16 +191,52 @@ public partial class EveryEndpointTests(ApiFixture api) : IAsyncLifetime
         Assert.True(failures > 0, "no endpoint reached the database");
     }
 
+    [Fact]
+    public async Task A_client_over_the_limit_is_answered_429_by_every_endpoint()
+    {
+        await using var host = api.NewHost(b => b.UseSetting("RateLimit:PermitsPerMinute", "1"));
+        using var client = host.CreateClient();
+        await ProbeAsync(client, "GET", "/api/rentals/plans");
+
+        foreach (var endpoint in Endpoints())
+        {
+            (await ProbeAsync(client, endpoint.Method, endpoint.Path(UnknownId))).AssertShape(HttpStatusCode.TooManyRequests);
+        }
+    }
+
+    [Fact]
+    public async Task A_body_over_the_limit_is_answered_413_by_every_endpoint_that_takes_one()
+    {
+        foreach (var endpoint in Endpoints().Where(e => e.Body is not null || e.TakesAFile))
+        {
+            using var content = Json(new string(' ', endpoint.TakesAFile ? 6 * 1024 * 1024 : 64 * 1024 + 1));
+            using var response = await api.Client.SendAsync(
+                new HttpRequestMessage(new HttpMethod(endpoint.Method), endpoint.Path(UnknownId)) { Content = content }, TestContext.Current.CancellationToken);
+
+            (await Answer.FromAsync(response)).AssertShape(HttpStatusCode.RequestEntityTooLarge);
+        }
+    }
+
+    /// <summary>Each status is one the API answers: the tests of this class and of the rules prove them.</summary>
     [Theory]
-    [InlineData("/api/admin/motorcycles", "post", "201,400,409")]
-    [InlineData("/api/admin/motorcycles/{id}/plate", "put", "200,400,404,409")]
-    [InlineData("/api/admin/motorcycles/{id}", "delete", "200,400,404,409")]
-    [InlineData("/api/drivers", "post", "201,400,409")]
-    [InlineData("/api/drivers/{id}/cnh-image", "post", "200,400,404,409,413")]
-    [InlineData("/api/rentals", "post", "201,400,404,409,422")]
-    [InlineData("/api/rentals/{id}/simulate-return", "post", "200,400,404,409")]
-    [InlineData("/api/rentals/{id}/return", "post", "200,400,404,409,422")]
-    public async Task The_document_of_the_API_states_the_status_codes_of_each_change(string path, string method, string codes)
+    [InlineData("/api/admin/motorcycles", "get", "200,400,429")]
+    [InlineData("/api/admin/motorcycles", "post", "201,400,409,413,415,429")]
+    [InlineData("/api/admin/motorcycles/{id}", "get", "200,400,404,429")]
+    [InlineData("/api/admin/motorcycles/{id}/plate", "put", "200,400,404,409,413,415,429")]
+    [InlineData("/api/admin/motorcycles/{id}", "delete", "200,400,404,409,429")]
+    [InlineData("/api/admin/notifications", "get", "200,400,429")]
+    [InlineData("/api/motorcycles/available", "get", "200,429")]
+    [InlineData("/api/drivers/{id}", "get", "200,400,404,429")]
+    [InlineData("/api/drivers/by-identifier/{identifier}", "get", "200,404,429")]
+    [InlineData("/api/drivers", "post", "201,400,409,413,415,429")]
+    [InlineData("/api/drivers/{id}/cnh-image", "post", "200,400,404,409,413,415,429")]
+    [InlineData("/api/rentals/plans", "get", "200,429")]
+    [InlineData("/api/rentals/{id}", "get", "200,400,404,429")]
+    [InlineData("/api/rentals/driver/{driverId}", "get", "200,400,429")]
+    [InlineData("/api/rentals", "post", "201,400,404,409,413,415,422,429")]
+    [InlineData("/api/rentals/{id}/simulate-return", "post", "200,400,404,409,413,415,429")]
+    [InlineData("/api/rentals/{id}/return", "post", "200,400,404,409,413,415,422,429")]
+    public async Task The_document_of_the_API_states_the_status_codes_of_each_operation(string path, string method, string codes)
     {
         await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));
         using var client = host.CreateClient();

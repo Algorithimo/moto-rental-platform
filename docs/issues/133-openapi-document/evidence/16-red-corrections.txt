@@ -1,0 +1,32 @@
+The checks of the corrections made after the review and the client session, each seen failing before its change.
+Paths and stack traces are left out.
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter FullyQualifiedName~IdempotencyDocumentationTests
+  A_marked_action_that_declares_no_409_gets_one_about_the_key [FAIL]
+   System.Collections.Generic.KeyNotFoundException : The given key '409' was not present in the dictionary.
+Failed: 1, passed: 0, total: 1
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~ApiDocumentTests
+  No_request_schema_forbids_the_fields_the_API_ignores [FAIL]
+   Assert.Empty() Failure: Collection was not empty
+   Collection: ["POST /api/drivers", "POST /api/drivers", "POST /api/drivers", "POST /api/admin/motorcycles", "POST /api/admin/motorcycles", ...]
+  Who_may_rent_says_that_the_photo_is_not_required [FAIL]
+   Assert.Contains() Failure: Sub-string not found
+  The_notification_is_said_to_wait_for_the_process_that_stores_it [FAIL]
+   Assert.Contains() Failure: Sub-string not found
+Failed: 3, passed: 25, total: 28
+
+The reason an action states for its own 409, with the text of the filter broken on purpose (the reason left out):
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter FullyQualifiedName~IdempotencyDocumentationTests
+  The_reason_an_action_states_for_its_409_stays_next_to_the_one_of_the_key [FAIL]
+   Assert.StartsWith() Failure: String start does not match
+   Expected start: "The motorcycle is already rented. Or the first req"...
+Failed: 1, passed: 1, total: 2
+
+The sentence about the notification, reworded in the test before the comments:
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~The_notification_is_said
+  The_notification_is_said_to_wait_for_the_process_that_stores_it [FAIL]
+   Assert.Contains() Failure: Sub-string not found
+Failed: 1, passed: 0, total: 1

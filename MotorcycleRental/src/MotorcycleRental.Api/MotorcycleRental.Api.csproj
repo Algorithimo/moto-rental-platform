@@ -7,6 +7,9 @@
 		<RootNamespace>MotorcycleRental.Api</RootNamespace>
 		<AssemblyName>MotorcycleRental.Api</AssemblyName>
 		<UserSecretsId>motorcycle-rental-api</UserSecretsId>
+		<!-- The descriptions of the published document come from these comments; a member with none is not an error -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

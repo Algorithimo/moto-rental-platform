@@ -34,6 +34,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | done: 174.3 ms before, 85.7 and 42.4 ms after, at the published API | +5 integration | PA-42, PA-44 |
 | T25 | #194 the age of the oldest event waiting in the outbox | done | +6 unit, +10 integration | PA-45, PA-46 |
 | T26 | #195 the outbox under a small load, as a baseline | done | +9 Node | PA-47, PA-48 |
+| T27 | #201 a planner agent, and the form of a plan checked by script | done | +21 Node | PA-49 |
 
 ## T1 - #158
 
@@ -487,7 +488,7 @@ Learned: two runs made one after the other agree with each other and say little 
 Changed in the plan: nothing.
 
 ### PA-47 - The planning skill of the project was not invoked in most issues with code
-State: OPEN
+State: CHANGE, decided by the owner on 2026-12-27: issue #201 (T27)
 Chosen: nothing changed yet; recorded so that it is not forgotten. Found on 2026-12-27, when the owner asked which skills were in use: in the 85 transcripts of the agents of the session there is no call of a skill, and the orchestrator, who plans, did not call `bdd-tdd` either. Counted over the 32 closed issues with code (19 `bdd+tdd`, 13 `tdd`): the body of the issue has the sections the skill writes ("Behaviour (BDD)", "Test plan (TDD)") in 1 of 32 (#194); the `plan.md` has the whole format of the skill in 5 (#5, #6, #7, #8, #58); by the titles of the sections, scenarios are in 18 of the 19 `bdd+tdd` (not in #160), a list of tests in 29 of 32 (no title of its own in #73, #180, #185), and a note of alternatives in 14 of 32. The count is by titles; the text of the four plans in doubt was not read.
 Other options: copy the sections of each `plan.md` to the body of its issue (cost: 31 edits of closed issues, no code); state that the `plan.md` is the place and correct the skill and the rule "Scenarios are written as text in the issue" (cost: two sentences); a check in the pull request that refuses a plan without the sections its approach asks for (cost: one small issue); a line in the step of planning of the orchestrator and an item in the reviewer (cost: about ten lines in the settings of the owner, outside this repository).
 Where: `.claude/skills/bdd-tdd/SKILL.md`, `CLAUDE.md` ("Rules", "Working in a loop"), `docs/issues/*/plan.md`.
@@ -499,3 +500,16 @@ Chosen: the baseline is the steady parts (2 and 20 a second), which repeated wit
 Other options: repeat the burst several times and report the spread (cost: minutes more in each run); a larger burst or a rate that fills the round, to find how many events a second the dispatcher sends (cost: a longer run; the number the comparison with change data capture may need).
 Where: `docs/outbox-baseline.md`, `perf/outbox-baseline.sh`.
 If changed: small; before the comparison with change data capture.
+
+## T27 - #201
+
+Entered: pull request #202. Review: the guard at the end was changed after it (it held a planner for the plan of another agent).
+Learned: an agent of the project is loaded when a session starts, and its hooks run only in a folder whose trust dialog was accepted, so the runs of the planner were made in a session opened in the worktree. The run on a closed issue proved the mechanism and nothing about the quality of a plan: the answer was in the code and in `CLAUDE.md`.
+Changed in the plan: nothing in the order of work.
+
+### PA-49 - Nothing measures whether the plans of the planner are good
+State: OPEN
+Chosen: the checker reads the form only, as the issue asked. A replay of closed issues at the commit before each one, against a key taken from the pull request that solved it, is being tried outside #201.
+Other options: count in each `result.md` what the implementation needed and the plan did not have (cost: two lines an issue, one number an issue); a judge that compares two plans (cost: one run a pair; it tends to prefer the longer plan).
+Where: `.claude/agents/planejador.md`, `docs/issues/201-planner-agent/result.md`.
+If changed: the text of the agent, or a step of research before it; an issue of its own.

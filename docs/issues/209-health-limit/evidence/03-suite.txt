@@ -1,0 +1,6 @@
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental   -> 0 errors, 16 warnings (the ones of main)
+The two suites, run in parallel on 7b2d74f:
+Aprovado!  – Com falha:     0, Aprovado:   420, Ignorado:     0, Total:   420, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   357, Ignorado:     0, Total:   357, Duração: 1 m 49 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

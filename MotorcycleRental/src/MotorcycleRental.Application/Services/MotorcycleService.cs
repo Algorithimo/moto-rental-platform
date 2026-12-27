@@ -211,44 +211,49 @@ namespace MotorcycleRental.Application.Services
         {
             try
             {
-                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(id);
-
-                if (motorcycle == null)
-                {
-                    return ApiResponse<bool>.NotFound("Motorcycle not found");
-                }
-
-                // Verificar se pode deletar
-                if (!motorcycle.CanBeDeleted())
-                {
-                    return ApiResponse<bool>.Refusal(
-                        "Motorcycle cannot be deleted because it has rental records");
-                }
-
                 // USAR RETRY PARA EXCLUSÃO
-                await _retryService.ExecuteAsync(async () =>
+                var response = await _retryService.ExecuteAsync(() =>
                 {
-                    _logger.LogInformation("🗑️ Tentando deletar moto...");
+                    _unitOfWork.DiscardChanges();
 
-                    await _unitOfWork.Motorcycles.DeleteAsync(motorcycle);
-                    await _unitOfWork.CommitAsync();
+                    // A rental of this motorcycle waits for us, or we for it (ADR 0006); the foreign key stays the guard
+                    return _unitOfWork.Motorcycles.WithLockedAsync(id, async motorcycle =>
+                    {
+                        if (motorcycle == null)
+                        {
+                            return ApiResponse<bool>.NotFound("Motorcycle not found");
+                        }
 
-                    _logger.LogInformation("✅ Moto deletada com sucesso!");
+                        // Verificar se pode deletar
+                        if (!motorcycle.CanBeDeleted())
+                        {
+                            return ApiResponse<bool>.Refusal(
+                                "Motorcycle cannot be deleted because it has rental records");
+                        }
+
+                        await _unitOfWork.Motorcycles.DeleteAsync(motorcycle);
+                        await _unitOfWork.CommitAsync();
+
+                        return ApiResponse<bool>.SuccessResponse(true, "Motorcycle deleted successfully");
+                    });
                 });
 
-                _logger.LogInformation("Motorcycle deleted: {MotorcycleId}", id);
+                if (response.Success)
+                {
+                    _logger.LogInformation("Motorcycle deleted: {MotorcycleId}", id);
+                }
 
-                return ApiResponse<bool>.SuccessResponse(true, "Motorcycle deleted successfully");
+                return response;
             }
             catch (BusinessRuleException ex)
             {
-                // Another request rented the motorcycle between our read and our save.
+                // Not expected under the lock: the foreign key, the last guard, found a rental.
                 _logger.LogWarning(ex, "Cannot delete motorcycle");
                 return ApiResponse<bool>.Refusal(ex.Message);
             }
             catch (ConcurrencyConflictException ex)
             {
-                // Another request deleted the motorcycle between our read and our save.
+                // Another request kept the motorcycle for longer than the limit of the wait.
                 _logger.LogWarning(ex, "Conflict with another request");
                 return ApiResponse<bool>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
             }

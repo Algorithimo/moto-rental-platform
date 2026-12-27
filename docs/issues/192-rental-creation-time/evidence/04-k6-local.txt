@@ -1,0 +1,45 @@
+k6 script of perf/, 100 iterations, the versions in turn, 2026-12-26. LOCAL: a whole processor, the database on the same
+machine, a new database and a fresh process for each run, no limit of requests. NOT the measurement of NFR-16. Server time in ms;
+"first" is the warm-up iteration, outside the percentiles. Every run ended with k6 exit 0.
+
+Create a rental     main           change 1       change 2
+  median            10.2 / 8.5     6.8 / 6.5      5.9 / 7.0
+  p95               21.9 / 12.4    10.4 / 11.4    12.5 / 11.1
+Change 1 shows; change 2 is inside what varies here, because a trip costs less than 2 ms on one machine (see 02 and 03).
+
+### main, run 1
+register_motorcycle  n 100  first 595.0  median 7.0  p95 16.4  max 42.9
+sign_up              n 100  first 104.2  median 5.8  p95 10.7  max 46.8
+create_rental        n 100  first 351.8  median 10.2  p95 21.9  max 63.0
+simulate_return      n 100  first 54.4  median 3.2  p95 5.0  max 10.9
+return_rental        n 100  first 33.3  median 5.7  p95 11.5  max 42.4
+### change 1, run 1
+register_motorcycle  n 100  first 703.9  median 8.1  p95 16.8  max 19.7
+sign_up              n 100  first 127.1  median 5.5  p95 8.2  max 10.6
+create_rental        n 100  first 345.2  median 6.8  p95 10.4  max 19.3
+simulate_return      n 100  first 55.1  median 2.6  p95 4.0  max 7.1
+return_rental        n 100  first 46.7  median 4.9  p95 7.8  max 12.6
+### change 2, run 1
+register_motorcycle  n 100  first 599.9  median 14.0  p95 16.8  max 24.5
+sign_up              n 100  first 120.2  median 4.8  p95 8.4  max 9.9
+create_rental        n 100  first 384.0  median 5.9  p95 12.5  max 25.9
+simulate_return      n 100  first 56.0  median 2.3  p95 3.9  max 4.7
+return_rental        n 100  first 49.5  median 4.4  p95 7.2  max 11.6
+### main, run 2
+register_motorcycle  n 100  first 615.8  median 14.2  p95 18.1  max 27.6
+sign_up              n 100  first 104.9  median 5.1  p95 7.3  max 10.1
+create_rental        n 100  first 326.9  median 8.5  p95 12.4  max 14.3
+simulate_return      n 100  first 61.1  median 2.6  p95 3.6  max 6.5
+return_rental        n 100  first 47.6  median 4.8  p95 6.7  max 14.8
+### change 1, run 2
+register_motorcycle  n 100  first 703.2  median 13.7  p95 18.0  max 26.3
+sign_up              n 100  first 135.4  median 5.3  p95 9.5  max 18.7
+create_rental        n 100  first 372.9  median 6.5  p95 11.4  max 32.5
+simulate_return      n 100  first 78.2  median 2.6  p95 4.9  max 9.1
+return_rental        n 100  first 52.4  median 4.8  p95 9.2  max 18.1
+### change 2, run 2
+register_motorcycle  n 100  first 621.5  median 14.1  p95 18.0  max 56.1
+sign_up              n 100  first 105.5  median 5.5  p95 7.7  max 20.4
+create_rental        n 100  first 312.1  median 7.0  p95 11.1  max 24.3
+simulate_return      n 100  first 46.1  median 2.7  p95 4.6  max 8.2
+return_rental        n 100  first 37.6  median 5.0  p95 8.5  max 13.8

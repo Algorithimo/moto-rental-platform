@@ -1,0 +1,21 @@
+Public URL, after the deploy of the merge of #188 (deploy.yml on 55d194f, success). 2026-12-27T01:26Z. The sequential case only: tests of failure and of concurrency run locally.
+
+GET /health/ready -> 200
+
+1. PUT /api/admin/motorcycles/{id}/plate before any rental (CHL4771 -> CHM4771):
+{"success":true,"data":{"id":"75932b57-af05-48f9-9eaf-92fe31e91be7","identifier":"chk188-1798334771","year":2023,"model":"Check","plate":"CHM4771","createdAt":"2026-12-27T01:26:35.001432Z","updatedAt":"2026-12-27T01:26:36.855045Z"},"message":"Plate updated suc
+status 200
+
+2. POST /api/rentals for that motorcycle:
+status 201
+
+3. PUT plate while the rental is active (CHM4771 -> CHN4771):
+{"title":"Conflict","status":409,"detail":"Cannot update plate while motorcycle has active rentals","traceId":"00-cfcbd1d5f489f6e2614d816f8e154a7a-590ef75296ec4291-02"}
+status 409
+
+4. DELETE the motorcycle while the rental is active:
+{"title":"Conflict","status":409,"detail":"Motorcycle cannot be deleted because it has rental records","traceId":"00-eeaa1af95d2f612b714dfef02c043ed8-3187854140d8926f-02"}
+status 409
+
+5. GET the motorcycle (the plate stored):
+"plate":"CHM4771"

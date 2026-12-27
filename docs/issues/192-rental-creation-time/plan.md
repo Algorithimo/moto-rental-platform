@@ -28,7 +28,7 @@ number of this folder is a result of NFR-16**; that one comes from `response-tim
 ## Where the time goes
 
 On `main` (55d194f), warm: seven trips, about 5 ms of work of the application on a whole processor, and nothing else.
-With 14 ms for each trip the same request takes 120 ms at the median: the trips alone are above the target. Nothing is
+With 14 ms added to each trip the same request takes 118 ms at the median: the trips alone are above the target. Nothing is
 read twice, there is no N+1, and the log, the binding and the mapping of the answer are below 2 ms together. What is
 waste is in `evidence/01`: two trips for a savepoint, one for the lock, one for the commit, a second read that could
 travel with the first, and every past rental of the driver and of the motorcycle, of which the rule needs the active one.
@@ -42,7 +42,7 @@ Trips without an `Idempotency-Key`; with it there are two more, to claim the key
 | # | Option | Trips | Good | Bad |
 |---|---|---|---|---|
 | 1a | No lock; the limit of the waits by `SET LOCAL` in a transaction around the save | 5 | BR-05 stays kept by the foreign key and the `FOR UPDATE` of the other two operations | Costs as much as option 2 and gives less |
-| **1b** | **No lock; the limit is set on the connection by the same statement that reads the motorcycle, and the connection is kept until the save** | **3** | As 1a; the save is one statement and needs no transaction | A function call (`set_config`) inside a read, and a session setting: the pool clears it when the connection goes back, and a pooler in transaction mode (PgBouncer; none is used) would break it |
+| **1b** | **No lock; the limit is set on the connection by the same statement that reads the motorcycle (with change A, both), and the connection is kept until the save** | **3** | As 1a; the save is one statement and needs no transaction | A function call (`set_config`) inside a read, and a session setting: the pool clears it when the connection goes back, and a pooler in transaction mode (PgBouncer; none is used) would break it |
 | 1c | No lock; the limit in the connection string | 3 | The simplest code | Limits every operation of the API, whose answers after a long wait would change |
 | 1d | No lock; the limit as a timeout of the command | 3 | No SQL | A slow database would be told as "changed by another request", and a save that timed out may have been stored |
 | 2 | Keep the lock, turn off the automatic savepoints | 5 | One line; the whole operation in the order of the lock | Two trips (about 28 ms) more than 1b, and two more than before #188 |
@@ -90,9 +90,11 @@ rent" of the second criterion. The scenario is kept in both halves: before the i
 
 ## Verification
 
-- [ ] The suite; `PlateChangeRaceTests`, `ConcurrencyTests` and `IdempotencyTests` five times in a row.
-- [ ] Deliberate breaks: the limit left out; the weaker mode in the change of plate; the change of plate with no lock; a trip added.
-- [ ] Characterization identical to `main`.
-- [ ] k6, versions in turn, two runs each of 100 iterations, and the simulation.
-- [ ] `has-pending-model-changes`: none. The checkers of artifacts and references.
+- [x] The suite: 412 unit and 303 integration; `PlateChangeRaceTests`, `ConcurrencyTests`, `IdempotencyTests` and the list of
+  trips five times in a row (`evidence/06`).
+- [x] Deliberate breaks: seven, each red (`evidence/05`).
+- [x] Characterization identical to `main` (`evidence/06`).
+- [x] The versions in turn: the trips one by one (`evidence/01` and `03`), k6 with 100 iterations and two runs each
+  (`evidence/04`), and the simulation (`evidence/02`).
+- [x] No change in the model; the checkers of artifacts and references (`evidence/06`).
 - After the merge, by the orchestrator: `response-time.yml` on `main`, NFR-16 and RK-27, `result.md`.

@@ -223,7 +223,7 @@ Como ler:
 
 O despachante grava o que fez no fim de cada rodada: durante uma rodada longa (broker que não responde), os eventos já enviados ainda contam e a tentativa em curso não aparece. A resposta não traz conteúdo, identificador nem texto de erro de evento, e não há alerta nem limite definido. O worker também registra no log, a cada rodada em que há evento à espera, a idade e as tentativas do mais antigo.
 
-A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-outbox.md).
+A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-outbox.md). Quanto um evento demora do cadastro até a notificação, numa carga pequena e local, está em [docs/outbox-baseline.md](docs/outbox-baseline.md) (em inglês), para comparar com uma mudança futura.
 
 ## Novas tentativas
 

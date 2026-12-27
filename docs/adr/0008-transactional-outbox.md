@@ -93,7 +93,7 @@ What it would add to operate:
 
 Whether the managed server of the published environment allows these settings was not verified.
 
-Before any of it comes a baseline under a small load with polling (#195), so that a later design has something to be compared with.
+Before any of it comes a baseline under a small load with polling (#195), so that a later design has something to be compared with. It was recorded on 2026-12-27, with how to run it again, in [the baseline of the outbox](../outbox-baseline.md).
 
 Sources, PostgreSQL 16, read on 2026-12-27:
 

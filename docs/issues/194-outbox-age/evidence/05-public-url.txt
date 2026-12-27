@@ -1,0 +1,13 @@
+Public URL, after the deploy of the merge of #194 (completed success 2f13369). 2026-12-27T03:50:08Z. No worker runs in the published environment until #23, so the events of every registration wait.
+
+GET /health/ready -> 200
+
+GET /health/outbox:
+{"waiting":191,"oldestAgeSeconds":185037,"oldestAttempts":0}
+status 200
+
+GET /health/outbox, 20 seconds later:
+{"waiting":191,"oldestAgeSeconds":185057,"oldestAttempts":0}
+status 200
+
+GET /health/ready -> 200

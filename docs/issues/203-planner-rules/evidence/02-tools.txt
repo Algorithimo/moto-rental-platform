@@ -1,0 +1,42 @@
+$ node docs/tools/check-plan.mjs docs/issues/203-planner-rules/plan.md
+1 plans checked, 0 problems
+[exit 0]
+
+$ node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs
+✔ the guard allows the plan of an issue and nothing else (1.9576ms)
+✔ on Windows the drive letter may come in another case and the separators may be forward (0.1837ms)
+✔ the plan of an issue in a worktree of the project is a plan too (0.1616ms)
+✔ at the end the guard reports the problems of the plans, and nothing when they pass or there is none (1.3208ms)
+✔ the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through (158.997ms)
+✔ a bad plan this agent did not write does not send it back (249.744ms)
+✔ the plan the agent wrote sends it back while it fails, and lets it finish once fixed (259.2106ms)
+✔ a write that was allowed and never happened does not hold the agent (130.0036ms)
+✔ after three times sent back the agent may finish, and is told the plan still has problems (358.4829ms)
+✔ two agents do not mix: each is asked for its own plan and counts its own refusals (691.4861ms)
+✔ the hook refuses when it cannot tell: an input it cannot read, an event it does not know, or no session (208.7808ms)
+✔ a tdd plan with practice, alternatives and test plan has no problem (1.9828ms)
+✔ a tdd plan without the test plan is told so, by the name of the section (0.2398ms)
+✔ a bdd+tdd plan passes with behaviour and test plan, and fails without the behaviour (0.1739ms)
+✔ a verification plan passes with its list and fails without it; it is not asked for a test plan (0.1591ms)
+✔ a plan that states no approach, or one that does not exist, fails (0.2134ms)
+✔ the practice and the alternatives are asked of every approach (0.2147ms)
+✔ a heading with nothing under it counts as missing (0.2726ms)
+✔ headings are matched without case, and a file with CRLF and a byte order mark is read the same (0.3048ms)
+✔ what is inside a code block is content, never a heading or the approach (0.2346ms)
+✔ the command exits 1 and prints "path: problem" for a bad plan, 0 for a good one, 0 with no path (242.7241ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2167.5737
+[exit 0]
+
+$ node docs/tools/check-artifacts.mjs
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 31, UC 15
+0 problems
+[exit 0]
+

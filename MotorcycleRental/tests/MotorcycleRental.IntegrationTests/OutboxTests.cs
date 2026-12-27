@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Outbox;
@@ -151,11 +152,35 @@ public class OutboxTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(["SELECT OutboxMessages"], trips.Take());
     }
 
-    private async Task<DispatchResult> DispatchAsync(IMessagePublisher publisher, int batchSize = 20)
+    private async Task<DispatchResult> DispatchAsync(IMessagePublisher publisher, int batchSize = 20,
+        TimeProvider? clock = null, ILogger<OutboxDispatcher>? logger = null)
     {
         await using var scope = api.OnHost(services => services.CreateAsyncScope());
         return await new OutboxDispatcher(scope.ServiceProvider.GetRequiredService<IUnitOfWork>(), publisher,
-            new OutboxSettings { BatchSize = batchSize }, TimeProvider.System, NullLogger<OutboxDispatcher>.Instance).DispatchAsync();
+            new OutboxSettings { BatchSize = batchSize }, clock ?? TimeProvider.System, logger ?? NullLogger<OutboxDispatcher>.Instance).DispatchAsync();
+    }
+
+    [Fact]
+    public async Task A_round_of_the_dispatcher_writes_the_age_of_the_oldest_waiting_event_read_from_the_database()
+    {
+        await StoreAsync(Noon, attempts: 2);
+        var log = new RecordingLogger();
+
+        await DispatchAsync(new RecordingPublisher(), clock: new MovableClock(Noon.AddSeconds(75)), logger: log);
+
+        Assert.Contains("Events wait in the outbox; the oldest has waited 75 s and was tried 2 times", log.Messages);
+    }
+
+    private sealed class RecordingLogger : ILogger<OutboxDispatcher>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Messages.Add(formatter(state, exception));
     }
 
     /// <summary>Registers motorcycles through the API and tells their ids in order.</summary>

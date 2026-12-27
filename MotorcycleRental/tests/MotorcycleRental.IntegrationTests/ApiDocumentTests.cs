@@ -76,8 +76,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     /// <summary>
     /// The rules a client meets, each looked for where the client meets it. Prices, penalties, photo formats, sizes and
     /// the time zone are filled in from the domain and the settings, so they are asked of those here too. The ages,
-    /// lengths of texts, digit counts and first year are text in the XML comments and written here by hand: nothing
-    /// fails when a validator changes one, so the comment is changed together with it.
+    /// lengths of texts, digit counts and first year are text in the XML comments and written here by hand: no test of
+    /// the document fails when a validator changes one, so the comment is changed together with it.
     /// </summary>
     [Fact]
     public async Task Each_rule_is_stated_where_the_client_meets_it()
@@ -382,7 +382,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     public async Task The_notification_is_said_to_wait_for_the_process_that_stores_it()
     {
         var document = await PublishedDocument.ReadAsync(api);
-        const string sentence = "A separate process stores it: where that process does not run, the list stays empty until it does.";
+        const string sentence = "A separate process stores it, and it is listed only after that: where that process does not run, it does not appear.";
 
         Assert.Contains(sentence, document["POST /api/admin/motorcycles"].Description);
         Assert.Contains(sentence, document.Overview);

@@ -15,3 +15,18 @@ $ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter 
   The_notification_is_said_to_wait_for_the_process_that_stores_it [FAIL]
    Assert.Contains() Failure: Sub-string not found
 Failed: 3, passed: 25, total: 28
+
+The reason an action states for its own 409, with the text of the filter broken on purpose (the reason left out):
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests --filter FullyQualifiedName~IdempotencyDocumentationTests
+  The_reason_an_action_states_for_its_409_stays_next_to_the_one_of_the_key [FAIL]
+   Assert.StartsWith() Failure: String start does not match
+   Expected start: "The motorcycle is already rented. Or the first req"...
+Failed: 1, passed: 1, total: 2
+
+The sentence about the notification, reworded in the test before the comments:
+
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~The_notification_is_said
+  The_notification_is_said_to_wait_for_the_process_that_stores_it [FAIL]
+   Assert.Contains() Failure: Sub-string not found
+Failed: 1, passed: 0, total: 1

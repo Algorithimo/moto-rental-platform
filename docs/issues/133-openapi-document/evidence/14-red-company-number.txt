@@ -1,0 +1,14 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:07.58]     MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [434 ms]
+  Mensagem de erro:
+   1 not stated:
+BR-08 in the company number: "not all the same"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 149
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 460 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

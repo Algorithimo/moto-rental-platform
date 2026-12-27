@@ -55,7 +55,7 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | RK-08 | 6 | A simulation and a return dated before the start are refused | Unit | #5 |
 | RK-09 | 6 | A rental created today starts tomorrow, whatever the client sends; the clock is injected | Unit | #5, #6 |
 | RK-10 | 6 | A driver with no photo is refused; with a photo, accepted | API (integration through HTTP) | #57 |
-| RK-11 | 6 | Secret scanning on every push; a pull request is refused when one of its commits brings a password in a file of settings or of output, a key or another secret the scanner knows, a path of a user's folder, or a file that `.gitignore` names; the image starts only with configuration from the environment | Scanner in the pipeline; smoke test | #10, #15, #204 |
+| RK-11 | 6 | Secret scanning on every push; a pull request is refused when one of its commits brings a secret or a password in a form the scanner knows, a path of a user's folder, text in UTF-16 or a file that `.gitignore` names; the image starts only with configuration from the environment | Scanner in the pipeline; smoke test | #10, #15, #204 |
 | RK-12 | 6 | The budget alert exists; the teardown command leaves no resource | Infrastructure checks, by command | #13 |
 | RK-13 | 6 | The solution builds and the whole suite passes on the supported runtime | Build and suite in the pipeline | #4, #9 |
 | RK-14 | 6 | A confirmation with a wrong signature or too old is refused; the same confirmation twice is recorded once | API (integration through HTTP) | #68 |

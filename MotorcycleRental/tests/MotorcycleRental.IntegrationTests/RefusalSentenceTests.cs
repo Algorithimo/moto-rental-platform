@@ -55,15 +55,16 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_new_plate_for_a_motorcycle_deleted_while_it_is_saved_is_told_that_the_motorcycle_changed()
+    public async Task A_new_plate_for_a_motorcycle_that_is_being_deleted_waits_and_is_told_that_it_is_not_found()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var other = new AnotherRequestBeforeTheSave(() => DeleteAsync(motorcycle.Id));
+        await using var delete = await HeldTransaction.StartAsync(api, db => db.Motorcycles.ExecuteDeleteAsync());
 
-        var answer = await ChangePlateAsync(other, motorcycle.Id, "DEF4G56");
+        var change = ChangePlateAsync(motorcycle.Id, "DEF4G56");
+        await api.UntilWaitingForALockAsync();
+        await delete.CommitAsync();
 
-        Assert.True(other.Played, "The other request was not played");
-        answer.AssertRefused(MotorcycleChanged);
+        (await change).AssertNotFound("Motorcycle not found");
     }
 
     [Fact]
@@ -73,24 +74,24 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
         var driver = await api.Client.SignUpDriverAsync();
         var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
         await ReturnAsync(rental.Id);
-        var other = new AnotherRequestBeforeTheSave(async () => Assert.Equal(HttpStatusCode.OK,
-            (await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycle.Id}/plate", new { plate = "DEF4G56" },
-                TestContext.Current.CancellationToken)).StatusCode));
+        await using var other = await HeldTransaction.StartAsync(api, async db =>
+        {
+            (await db.Motorcycles.Include(m => m.Rentals).SingleAsync()).UpdatePlate("DEF4G56");
+            await db.SaveChangesAsync();
+        });
 
-        var answer = await ChangePlateAsync(other, motorcycle.Id, "GHI7J89");
+        var change = ChangePlateAsync(motorcycle.Id, "GHI7J89");
+        await api.UntilWaitingForALockAsync();
+        await other.CommitAsync();
 
-        Assert.True(other.Played, "The other request was not played");
+        var answer = await change;
         Assert.True(answer.Status == HttpStatusCode.OK, answer.ToString());
+        Assert.Equal("GHI7J89", await api.OnDatabaseAsync(async db => (await db.Motorcycles.AsNoTracking().SingleAsync()).Plate.Value));
     }
 
-    private async Task<Answer> ChangePlateAsync(IInterceptor other, Guid motorcycleId, string plate)
-    {
-        await using var host = HostWith(other);
-        using var client = host.CreateClient();
-
-        return await Answer.FromAsync(await client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycleId}/plate", new { plate },
+    private async Task<Answer> ChangePlateAsync(Guid motorcycleId, string plate) =>
+        await Answer.FromAsync(await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycleId}/plate", new { plate },
             TestContext.Current.CancellationToken));
-    }
 
     private async Task DeleteAsync(Guid motorcycleId) => Assert.Equal(HttpStatusCode.OK,
         (await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycleId}", TestContext.Current.CancellationToken)).StatusCode);

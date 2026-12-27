@@ -33,7 +33,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T23 | #189 the return answers the date with the hour sent (from PA-34) | done | +7 unit, +19 integration | PA-41 |
 | T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | done: 174.3 ms before, 85.7 and 42.4 ms after, at the published API | +5 integration | PA-42, PA-44 |
 | T25 | #194 the age of the oldest event waiting in the outbox | done | +6 unit, +10 integration | PA-45, PA-46 |
-| T26 | #195 the outbox under a small load, as a baseline | planned, next | | |
+| T26 | #195 the outbox under a small load, as a baseline | done | +9 Node | PA-47, PA-48 |
 
 ## T1 - #158
 
@@ -478,3 +478,24 @@ Chosen: a dated section at the end, the accepted text untouched (ADR 0002, 0011,
 Other options: a new ADR that supersedes the part, each time (cost: more records for small changes); change the sentence of the README to allow a dated section (cost: one line).
 Where: `docs/adr/README.md`.
 If changed: one line of the README, or two new records.
+
+
+## T26 - #195
+
+Entered: pull request of #195. Review: APPROVED at the first reading; one finding of fact corrected by the same coder (the variation of the burst).
+Learned: two runs made one after the other agree with each other and say little about the variation: a run made after other work on the same machine gave the burst close to twice as slow. A number to compare later is the one that repeats (the steady parts), not the one that looks best.
+Changed in the plan: nothing.
+
+### PA-47 - The planning skill of the project was not invoked in most issues with code
+State: OPEN
+Chosen: nothing changed yet; recorded so that it is not forgotten. Found on 2026-12-27, when the owner asked which skills were in use: in the 85 transcripts of the agents of the session there is no call of a skill, and the orchestrator, who plans, did not call `bdd-tdd` either. Counted over the 32 closed issues with code (19 `bdd+tdd`, 13 `tdd`): the body of the issue has the sections the skill writes ("Behaviour (BDD)", "Test plan (TDD)") in 1 of 32 (#194); the `plan.md` has the whole format of the skill in 5 (#5, #6, #7, #8, #58); by the titles of the sections, scenarios are in 18 of the 19 `bdd+tdd` (not in #160), a list of tests in 29 of 32 (no title of its own in #73, #180, #185), and a note of alternatives in 14 of 32. The count is by titles; the text of the four plans in doubt was not read.
+Other options: copy the sections of each `plan.md` to the body of its issue (cost: 31 edits of closed issues, no code); state that the `plan.md` is the place and correct the skill and the rule "Scenarios are written as text in the issue" (cost: two sentences); a check in the pull request that refuses a plan without the sections its approach asks for (cost: one small issue); a line in the step of planning of the orchestrator and an item in the reviewer (cost: about ten lines in the settings of the owner, outside this repository).
+Where: `.claude/skills/bdd-tdd/SKILL.md`, `CLAUDE.md` ("Rules", "Working in a loop"), `docs/issues/*/plan.md`.
+If changed: no code; the issues #73, #160, #180 and #185 are the ones to read first.
+
+### PA-48 - The burst is not a stable measure, and the capacity of the dispatcher was not measured
+State: OPEN
+Chosen: the baseline is the steady parts (2 and 20 a second), which repeated within tens of milliseconds in four runs; the burst stays in the table with the warning. The load is small, as the owner asked, and never fills a round of the dispatcher.
+Other options: repeat the burst several times and report the spread (cost: minutes more in each run); a larger burst or a rate that fills the round, to find how many events a second the dispatcher sends (cost: a longer run; the number the comparison with change data capture may need).
+Where: `docs/outbox-baseline.md`, `perf/outbox-baseline.sh`.
+If changed: small; before the comparison with change data capture.

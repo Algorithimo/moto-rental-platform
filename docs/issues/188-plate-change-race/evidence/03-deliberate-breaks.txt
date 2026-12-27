@@ -1,0 +1,69 @@
+Six changes made on purpose, one at a time, over the finished code, each undone after. Filter: PlateChangeRaceTests,
+ConcurrencyTests, RefusalSentenceTests, ForeignKeyConflictTests and Of_twelve_deletes (30 tests).
+
+How to read them:
+- 2 (the creation of a rental without the lock): the test of the defect stays green. The FOR UPDATE of the change of plate
+  and the lock that the foreign key takes when the rental is inserted keep BR-05 by themselves. The line "saved ... after
+  the rental" is the time each request took before writing, no longer in the order of the database; it is not a rented
+  motorcycle with another plate.
+- 3 (the delete without the lock): no test about a rental is red, because the foreign key refuses the delete. What is lost
+  is the limit of the wait, and the answer 404 when another delete came first.
+- 4: only the test of the defect tells the two modes apart. 5: a wait over the limit answers 500 there because the
+  change itself left the translation out; the two first lines are what it shows.
+- 1: the test with only the change and the rental sent together was green in this run, though the rule was broken: luck, as plan.md says.
+
+== the change of plate reads without the lock
+   red: PlateChangeRaceTests.A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_waits_and_is_refused
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4G56","createdAt":"2026-12-27T00:25:45.29025Z","updatedAt":"2
+   red: PlateChangeRaceTests.A_rental_asked_while_the_plate_is_being_changed_waits_and_both_are_done
+   red: PlateChangeRaceTests.A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4G56","createdAt":"2026-12-27T00:26:05.659982Z","updatedAt":"
+   red: PlateChangeRaceTests.A_change_of_plate_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: PlateChangeRaceTests.A_save_does_not_wait_for_ever_for_a_plate_or_a_driver_that_another_request_is_storing
+   red: RefusalSentenceTests.A_new_plate_for_a_motorcycle_that_is_being_deleted_waits_and_is_told_that_it_is_not_found
+        404 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"The motorcycle was changed or deleted by another request. Read it again and repeat the operation",...}
+   red: ConcurrencyTests.A_change_of_plate_a_rental_and_a_delete_sent_together_many_times_end_as_one_after_the_other
+        404 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"The motorcycle was changed or deleted by another request. Read it again and repeat the operation",...}
+   Com falha! – Com falha:     7, Aprovado:    23, Ignorado:     0, Total:    30, Duração: 3 m 38 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the creation of a rental reads without the lock
+   red: PlateChangeRaceTests.A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_waits_and_is_refused
+        201 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: PlateChangeRaceTests.A_save_does_not_wait_for_ever_for_a_plate_or_a_driver_that_another_request_is_storing
+   red: PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: ConcurrencyTests.A_change_of_plate_and_a_rental_sent_together_many_times_end_as_one_after_the_other
+        The plate was saved at 2026-12-27T00:31:11.5440390Z, after the rental at 2026-12-27T00:31:11.5435810Z
+   Com falha! – Com falha:     4, Aprovado:    26, Ignorado:     0, Total:    30, Duração: 1 m 34 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the delete reads without the lock
+   red: PlateChangeRaceTests.A_delete_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: ErrorStatusTests.Of_twelve_deletes_of_one_motorcycle_together_one_is_done_and_the_others_are_refusals
+   red: RefusalSentenceTests.A_delete_of_a_motorcycle_that_another_request_is_deleting_waits_and_is_told_that_it_is_not_found
+        404 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"The motorcycle was changed or deleted by another request. Read it again and repeat the operation",...}
+   Com falha! – Com falha:     3, Aprovado:    27, Ignorado:     0, Total:    30, Duração: 1 m 49 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== FOR NO KEY UPDATE in the place of FOR UPDATE
+   red: PlateChangeRaceTests.A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4G56","createdAt":"2026-12-27T00:33:35.18328Z","updatedAt":"2
+   Com falha! – Com falha:     1, Aprovado:    29, Ignorado:     0, Total:    30, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the rentals read in the statement that locks
+   red: PlateChangeRaceTests.A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_waits_and_is_refused
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4G56","createdAt":"2026-12-27T00:34:11.904181Z","updatedAt":"
+   red: PlateChangeRaceTests.A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4G56","createdAt":"2026-12-27T00:34:12.446798Z","updatedAt":"
+   red: PlateChangeRaceTests.A_change_of_plate_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: PlateChangeRaceTests.A_delete_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   Com falha! – Com falha:     5, Aprovado:    25, Ignorado:     0, Total:    30, Duração: 37 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== no lock_timeout
+   red: PlateChangeRaceTests.A_change_of_plate_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: PlateChangeRaceTests.A_save_does_not_wait_for_ever_for_a_plate_or_a_driver_that_another_request_is_storing
+   red: PlateChangeRaceTests.A_delete_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   red: PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request",...}
+   Com falha! – Com falha:     4, Aprovado:    26, Ignorado:     0, Total:    30, Duração: 5 m 14 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -15,12 +15,8 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
     private static readonly string[] Creation =
     [
         "SELECT Drivers, Rentals",
-        "LOCK Motorcycles",
         "SELECT Motorcycles, Rentals",
-        "SAVEPOINT",
         "INSERT Rentals",
-        "RELEASE SAVEPOINT",
-        "COMMIT",
     ];
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();

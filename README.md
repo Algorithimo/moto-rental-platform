@@ -175,7 +175,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
 - A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
-- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada.
+- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília: a moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início.
 
 ### O que diverge do enunciado
 

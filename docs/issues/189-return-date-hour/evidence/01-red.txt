@@ -1,0 +1,40 @@
+# Scenario 1 (the return), before the fix
+$ dotnet test MotorcycleRental/MotorcycleRental.sln --filter "FullyQualifiedName~ReturnDateTests"
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Domain.ReturnDateTests.A_return_keeps_the_day_of_the_date_sent_with_no_hour_and_no_time_zone [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateTests.A_return_keeps_the_day_of_the_date_sent_with_no_hour_and_no_time_zone [20 ms]
+Expected: 2026-03-09T00:00:00.0000000
+Actual:   2026-03-09T10:00:00.0000000
+Com falha! – Com falha:     1, Aprovado:     5, Ignorado:     0, Total:     6, Duração: 123 ms - MotorcycleRental.UnitTests.dll (net10.0)
+[xUnit.net 00:00:10.17]     MotorcycleRental.IntegrationTests.ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date(sent: "2030-06-18T23:59:59") [FAIL]
+[xUnit.net 00:00:10.42]     MotorcycleRental.IntegrationTests.ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date(sent: "2030-06-18T10:00:00") [FAIL]
+[xUnit.net 00:00:10.49]     MotorcycleRental.IntegrationTests.ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date(sent: "2030-06-18T10:00:00Z") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date(sent: "2030-06-18T23:59:59") [103 ms]
+Expected: "2030-06-18T00:00:00"
+Actual:   "2030-06-18T23:59:59"
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date(sent: "2030-06-18T10:00:00") [72 ms]
+Expected: "2030-06-18T00:00:00"
+Actual:   "2030-06-18T10:00:00"
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date(sent: "2030-06-18T10:00:00Z") [76 ms]
+Expected: "2030-06-18T00:00:00"
+Actual:   "2030-06-18T10:00:00Z"
+Com falha! – Com falha:     3, Aprovado:    10, Ignorado:     0, Total:    13, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# Scenario 2 (the simulation), before the fix
+[xUnit.net 00:00:01.56]     MotorcycleRental.UnitTests.Domain.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent [7 ms]
+Expected: 2026-03-09T00:00:00.0000000
+Actual:   2026-03-09T10:00:00.0000000
+Com falha! – Com falha:     1, Aprovado:     6, Ignorado:     0, Total:     7, Duração: 109 ms - MotorcycleRental.UnitTests.dll (net10.0)
+[xUnit.net 00:00:08.63]     MotorcycleRental.IntegrationTests.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent(sent: "2030-06-18T10:00:00Z") [FAIL]
+[xUnit.net 00:00:08.69]     MotorcycleRental.IntegrationTests.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent(sent: "2030-06-18T10:00:00") [FAIL]
+[xUnit.net 00:00:08.80]     MotorcycleRental.IntegrationTests.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent(sent: "2030-06-18T23:59:59") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent(sent: "2030-06-18T10:00:00Z") [1 s]
+Expected: "2030-06-18T00:00:00"
+Actual:   "2030-06-18T10:00:00Z"
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent(sent: "2030-06-18T10:00:00") [53 ms]
+Expected: "2030-06-18T00:00:00"
+Actual:   "2030-06-18T10:00:00"
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateTests.A_simulated_return_answers_the_day_of_the_date_sent(sent: "2030-06-18T23:59:59") [33 ms]
+Expected: "2030-06-18T00:00:00"
+Actual:   "2030-06-18T23:59:59"
+Com falha! – Com falha:     3, Aprovado:    16, Ignorado:     0, Total:    19, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

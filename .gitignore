@@ -15,10 +15,8 @@ coverage/
 
 # Files with secrets or local settings. The gate of the pull requests (.github/workflows/gate.yml) refuses
 # what a .gitignore names; an exception for a file name is a line with "!" here, with its reason.
-.env
-.env.*
+.env*
 *.env
-.envrc
 # Names only, no value: the Compose file needs them
 !/MotorcycleRental/.env.example
 *.pem
@@ -39,4 +37,6 @@ id_ed25519
 *.publishsettings
 *.pubxml
 *.azurePubxml
-.claude/settings.local.json
+**/.claude/settings.local.json
+# It would turn off findings of the scanner: exceptions go only in .gitleaks.toml
+.gitleaksignore

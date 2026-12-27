@@ -11,34 +11,34 @@ namespace MotorcycleRental.Application.Services
     public class NotificationService : INotificationService
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IValidator<ListNotificationsRequest> _listValidator;
+        private readonly IValidator<PageRequest> _listValidator;
 
-        public NotificationService(IUnitOfWork unitOfWork, IValidator<ListNotificationsRequest> listValidator)
+        public NotificationService(IUnitOfWork unitOfWork, IValidator<PageRequest> listValidator)
         {
             _unitOfWork = unitOfWork;
             _listValidator = listValidator;
         }
 
-        public async Task<ApiResponse<NotificationListResponse>> ListAsync(ListNotificationsRequest request)
+        public async Task<ApiResponse<PagedResult<NotificationResponse>>> ListAsync(PageRequest request)
         {
             var validationResult = await _listValidator.ValidateAsync(request);
             if (!validationResult.IsValid)
             {
-                return ApiResponse<NotificationListResponse>.ValidationFailure(
+                return ApiResponse<PagedResult<NotificationResponse>>.ValidationFailure(
                     validationResult.FieldErrors()
                 );
             }
 
             var (items, total) = await _unitOfWork.MotorcycleEvents.GetPageNewestFirstAsync(request.Page, request.PageSize);
 
-            var response = new NotificationListResponse(
+            var response = new PagedResult<NotificationResponse>(
                 items.Select(n => n.ToResponse()).ToList(),
                 request.Page,
                 request.PageSize,
                 total
             );
 
-            return ApiResponse<NotificationListResponse>.SuccessResponse(response);
+            return ApiResponse<PagedResult<NotificationResponse>>.SuccessResponse(response);
         }
     }
 }

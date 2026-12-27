@@ -6,3 +6,5 @@ no-broker.txt identical (279 bytes)
 
 $ dotnet ef migrations has-pending-model-changes ...
 No changes have been made to the model since the last migration.
+
+After the rebase on main at 5db88b7, run by the orchestrator on 2026-12-26: the four files identical to the run of main with #189 (responses.json, database.txt, schema.sql, no-broker.txt).

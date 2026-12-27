@@ -1,0 +1,17 @@
+Public URL, after the deploy of the merge of #189 (deploy.yml on 5db88b7, success). 2026-12-27T00:14Z
+
+GET /health/ready -> 200
+A motorcycle, a driver and a rental of 7 days made for the check.
+"expectedEndDate":"2027-01-03T00:00:00"
+
+POST /api/rentals/{id}/simulate-return, returnDate 2027-01-03T10:00:00Z:
+{"success":true,"data":{"returnDate":"2027-01-03T00:00:00","totalDays":7,"dailyRate":30.00,"baseAmount":210.00,"penaltyAmount":0,"additionalAmount":0,"finalAmount":210.00,"message":"Return on expected date. No additional charges."},"message":null,"errors":[]}
+status 200
+
+POST /api/rentals/{id}/return, returnDate 2027-01-03T10:00:00:
+{"success":true,"data":{"id":"7083bd35-a760-48d3-a9f1-1f9987bbe122","motorcycleId":"35905140-4591-49da-8b44-1cbaa006870b","driverId":"4c54bdad-acff-4605-9c01-6961e5d12eb3","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":"2027-01-03T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2027-01-03T00:00:00","penaltyAmount":0,"additionalAmount":0,"finalAmount":210.00,"createdAt":"2026-12-27T00:15:03.708037Z","updatedAt":"2026-12-27T00:15:06.8114155Z"},"message":"Rental returned successfully","errors":[]}
+status 200
+
+GET /api/rentals/{id}:
+{"success":true,"data":{"id":"7083bd35-a760-48d3-a9f1-1f9987bbe122","motorcycleId":"35905140-4591-49da-8b44-1cbaa006870b","driverId":"4c54bdad-acff-4605-9c01-6961e5d12eb3","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":"2027-01-03T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2027-01-03T00:00:00","penaltyAmount":0.00,"additionalAmount":0.00,"finalAmount":210.00,"createdAt":"2026-12-27T00:15:03.708037Z","updatedAt":"2026-12-27T00:15:06.811415Z"},"message":null,"errors":[]}
+status 200

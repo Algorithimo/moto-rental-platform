@@ -12,3 +12,31 @@ coverage/
 # What a local measurement of the response time writes
 /summary.json
 /report.md
+
+# Files with secrets or local settings. The gate of the pull requests (.github/workflows/gate.yml) refuses
+# what a .gitignore names; an exception for a file name is a line with "!" here, with its reason.
+.env
+.env.*
+*.env
+.envrc
+# Names only, no value: the Compose file needs them
+!/MotorcycleRental/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.ppk
+*.jks
+*.keystore
+*.der
+*.cer
+*.crt
+*.snk
+id_rsa
+id_dsa
+id_ecdsa
+id_ed25519
+*.publishsettings
+*.pubxml
+*.azurePubxml
+.claude/settings.local.json

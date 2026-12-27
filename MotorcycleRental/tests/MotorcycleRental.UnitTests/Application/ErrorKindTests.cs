@@ -30,7 +30,7 @@ public class ErrorKindTests
     private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
         new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
 
-    private NotificationService Notifications() => new(_unitOfWork, new ListNotificationsRequestValidator());
+    private NotificationService Notifications() => new(_unitOfWork, new PageRequestValidator());
 
     private Driver StoredDriver(CNHType category = CNHType.A)
     {
@@ -114,7 +114,7 @@ public class ErrorKindTests
     [Fact]
     public async Task The_notification_service_states_that_a_wrong_page_is_an_invalid_request()
     {
-        Assert.Equal(ErrorKind.Validation, (await Notifications().ListAsync(new ListNotificationsRequest(Page: 0))).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Notifications().ListAsync(new PageRequest(Page: 0))).Kind);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public class ErrorKindTests
             new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
         var rentals = new RentalService(database, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
-        var notifications = new NotificationService(database, new ListNotificationsRequestValidator());
+        var notifications = new NotificationService(database, new PageRequestValidator());
         var id = Guid.NewGuid();
         var day = new DateTime(2030, 6, 20);
 
@@ -148,7 +148,7 @@ public class ErrorKindTests
             () => rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day)),
             () => rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day)),
             () => rentals.GetByDriverIdAsync(id),
-            () => notifications.ListAsync(new ListNotificationsRequest()),
+            () => notifications.ListAsync(new PageRequest()),
         ];
 
         foreach (var operation in operations)

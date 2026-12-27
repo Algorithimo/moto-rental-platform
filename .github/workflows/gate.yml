@@ -30,7 +30,8 @@ jobs:
 
       # Every commit of the range is read, so what a later commit removes is still refused.
       # --diff-merges=first-parent: git shows nothing for a merge commit by default.
-      # rev-list runs first because it fails when the range does not exist.
+      # gitleaks ends with 0 and "no leaks found" when its git fails or only warns, and then it read nothing:
+      # the step fails on any error line of its log.
       - name: Secrets and machine paths, in every commit
         shell: bash
         env:
@@ -45,9 +46,16 @@ jobs:
           echo "Commits to scan: $commits"
           # Not --verbose: it prints the line of the finding, and a second secret of that line is in it.
           echo '{{range .}}{{.RuleID}} {{.File}}:{{.StartLine}} commit {{.Commit}}{{"\n"}}{{end}}' > "$RUNNER_TEMP/findings.tmpl"
+          code=0
           "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --log-opts="--diff-merges=first-parent $RANGE" \
             --report-format template --report-template "$RUNNER_TEMP/findings.tmpl" --report-path - \
-            --redact --no-banner --ignore-gitleaks-allow
+            --redact --no-banner --no-color --ignore-gitleaks-allow 2> "$RUNNER_TEMP/gitleaks.log" || code=$?
+          cat "$RUNNER_TEMP/gitleaks.log"
+          if grep -qE ' (ERR|FTL) ' "$RUNNER_TEMP/gitleaks.log"; then
+            echo "::error::The scanner did not read what it had to (lines ERR or FTL above)"
+            exit 1
+          fi
+          exit "$code"
 
       # check-ignore answers 0 (something is ignored), 1 (nothing) or 128 (error): an "if" around it would
       # read an error as "nothing". The decision is taken without --verbose, which also counts a "!" line.

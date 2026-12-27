@@ -31,7 +31,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | done | +65 unit, +15 integration | PA-33, PA-34, PA-35 |
 | T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | done | +13 integration | PA-32, PA-42, PA-43 |
 | T23 | #189 the return answers the date with the hour sent (from PA-34) | done | +7 unit, +19 integration | PA-41 |
-| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | planned, next | | |
+| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | in main; the issue stays open until the workflow of #138 has run on `main` and its numbers are recorded | +5 integration | PA-42, PA-44 |
 | T25 | #194 the age of the oldest event waiting in the outbox | planned | | |
 | T26 | #195 the outbox under a small load, as a baseline | planned, after T25 | | |
 
@@ -339,7 +339,7 @@ Where: `MotorcycleService.UpdatePlateAsync`; the motorcycle has no row version.
 If changed: one issue, small to medium, asked of the owner on 2026-12-26.
 
 ### PA-32 - A motorcycle deleted by another request answers 409, not 404
-State: OPEN, changed in fact by T22 on 2026-12-26: the request that waited for the lock reads nothing and answers 404, as in sequence; the owner confirms
+State: CONFIRMED by the owner on 2026-12-26, as changed by T22: the request that waited for the lock reads nothing and answers 404, as in sequence
 Chosen: keep the status of today with a sentence that is true ("changed or deleted"); the client that reads again receives 404.
 Other options: read again after the conflict and answer what the sequential check answers, 404 (cost: a change of logic in `MotorcycleService`, in the spirit of ADR 0006); tell a delete whose answer was lost that it succeeded (cost: a change in the retry).
 Where: `MotorcycleService`.
@@ -433,8 +433,8 @@ Learned: the acceptance criterion written first ("never both succeed") was wrong
 Changed in the plan: issues #194 and #195 created by decision of the owner (T25, T26), from the comment of a reader about polling and change data capture; they go before T17. T24 (#192) decides PA-42 with a measurement.
 
 ### PA-42 - The creation of a rental takes the lock of the motorcycle although BR-05 holds without it
-State: OPEN
-Chosen: keep the lock in the three operations, as the owner decided before the work; the creation of a rental goes from 3 to 7 round trips to the database (two are savepoints that nothing uses).
+State: OPEN, changed by T24 on 2026-12-26 under the recommended mode: the lock was removed from the creation of a rental (the first of the other options below) and the limit of 3 seconds of its waits kept; the owner confirms
+Chosen in T22: keep the lock in the three operations, as the owner decided before the work; the creation of a rental goes from 3 to 7 round trips to the database (two are savepoints that nothing uses).
 Other options: remove the lock from the creation of a rental and keep only the limit of the wait (cost: the rental reads a motorcycle that may have changed, which no rule uses today; 3 round trips again); keep the lock and turn off the automatic savepoints (cost: one setting; 5 round trips).
 Where: `RentalService`, `MotorcycleRepository.WithLockedAsync`, ADR 0011.
 If changed: in #192, with the measurement before and after.
@@ -445,3 +445,16 @@ Chosen: a wait of more than 3 seconds answers 409 with the sentence of the motor
 Other options: a sentence of its own for the timeout (cost: small); not storing that answer for the key (cost: a rule more in the middleware); a limit of waits (cost: unknown; no requirement states such a volume).
 Where: `MotorcycleRepository`, `UnitOfWork`, ADR 0011.
 If changed: small each, with tests.
+
+## T24 - #192
+
+Entered: pull request of #192 (part: the measurement inside the request and two changes). Review: APPROVED at the first reading; the reviewer compared 25 cases of answers between `main` and the branch (identical), counted the trips of `main` himself (7, and 9 with a key) and tried to make the limit of the wait leak through a pool of one connection.
+Learned: the time of this endpoint is the number of trips to the database, because the API and the database are in two regions (about 14 ms each trip, published by the provider); outside the database a request costs about 5 ms. A guard added for correctness (#188) more than doubled the trips of the endpoint that already missed its target, and nothing in the pipeline said so: a test now fixes the exact list of trips. A local time says little here; the count of trips is the proxy.
+Changed in the plan: nothing. One outcome under a race changed and is declared: a change of plate that arrives after the rental read the motorcycle and before it is stored is done first, and the rental after it.
+
+### PA-44 - What still stands between the endpoints and the target
+State: OPEN
+Chosen: change no more code in T24. After a start, the first minutes answer slower on a quarter of a CPU (sign-up was above 100 ms in the first run of every version in the local simulation); the change of plate, the delete and the dispatcher of the outbox still spend two trips each on savepoints that nothing uses; the limit of the wait of a rental depends on nobody opening the connection before the read and on no pooler in transaction mode.
+Other options: API and database in one region (cost: a change of infrastructure in Azure, about 14 ms less for each trip of every endpoint; asked again when the work returns to Azure); a longer warm-up or more samples in the reading of D20 (cost: none in code, a decision of the owner); turn the automatic savepoints off (cost: one setting, with the tests of concurrency run again).
+Where: `docs/issues/192-rental-creation-time/`, ADR 0011.
+If changed: small each.

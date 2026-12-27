@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,27 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         await rental.CommitAsync();
 
         (await change).AssertRefused(Rented);
+        Assert.Equal(OldPlate, await StoredPlateAsync());
+        Assert.Equal(1, await ActiveRentalsAsync());
+    }
+
+    [Fact]
+    public async Task A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_waits_and_is_refused()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
+        var driver = await api.Client.SignUpDriverAsync();
+        Task<Answer>? change = null;
+        await using var host = HostWith(new AnotherRequestBeforeTheSave(async () =>
+        {
+            change = ChangePlateAsync(api.Client, motorcycle.Id, NewPlate);
+            await api.UntilWaitingForALockAsync();
+        }));
+        using var client = host.CreateClient();
+
+        var rental = await client.RentAsync(driver.Id, motorcycle.Id);
+
+        rental.AssertCreated();
+        (await change!).AssertRefused(Rented);
         Assert.Equal(OldPlate, await StoredPlateAsync());
         Assert.Equal(1, await ActiveRentalsAsync());
     }
@@ -92,6 +114,38 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(OldPlate, await StoredPlateAsync());
         AssertChanged(await ChangePlateAsync(api.Client, motorcycle.Id, NewPlate));
+    }
+
+    [Fact]
+    public async Task A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
+        var driver = await api.Client.SignUpDriverAsync();
+        await using (await HeldTransaction.StartAsync(api, KeepTheMotorcyclesAsync))
+        {
+            (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertRefused(MotorcycleChanged);
+        }
+
+        Assert.Equal(0, await ActiveRentalsAsync());
+        (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+    }
+
+    [Fact]
+    public async Task A_rental_with_an_idempotency_key_needs_one_connection()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
+        var driver = await api.Client.SignUpDriverAsync();
+        await using var host = api.NewHost(b => b.UseSetting("ConnectionStrings:DefaultConnection",
+            api.ConnectionString + ";Maximum Pool Size=1;Timeout=3"));
+        using var client = host.CreateClient();
+        client.DefaultRequestHeaders.Add("Idempotency-Key", "one-connection");
+
+        var first = await client.RentAsync(driver.Id, motorcycle.Id);
+        var repeated = await client.RentAsync(driver.Id, motorcycle.Id);
+
+        first.AssertCreated();
+        Assert.Equal(first.Id, repeated.Id);
+        Assert.Equal(1, await ActiveRentalsAsync());
     }
 
     [Fact]

@@ -96,13 +96,13 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }
 
-    /// <summary>Does something at the moment a rental is written: waits, or fails.</summary>
-    private sealed class WhenARentalIsStored(Func<Task> act) : DbCommandInterceptor
+    /// <summary>Does something at the moment a rental is written, or another statement runs: waits, or fails.</summary>
+    private sealed class WhenARentalIsStored(Func<Task> act, string statement = "INSERT INTO \"Rentals\"") : DbCommandInterceptor
     {
         public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
         {
-            if (command.CommandText.Contains("INSERT INTO \"Rentals\"")) await act();
+            if (command.CommandText.Contains(statement)) await act();
             return result;
         }
     }
@@ -330,10 +330,12 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_claim_whose_process_died_is_given_to_the_next_request_after_its_time()
     {
-        // the process that "dies" is a host whose operation stops in the middle and never ends in time
+        // The process that "dies" is a host whose operation stops in the middle and never ends in time. It stops before
+        // it locks the motorcycle: the database ends the transaction of a process that dies, and not of one held here.
         var clock = new MovableClock();
         var held = new Held();
-        await using var dying = Host(clock, held.HoldAsync);
+        await using var dying = Host(clock, configure: b => b.ConfigureTestServices(services => services.ConfigureDbContext<AppDbContext>(
+            options => options.AddInterceptors(new WhenARentalIsStored(held.HoldAsync, "FROM \"Drivers\"")))));
         await using var other = Host(clock);
         using var dyingClient = dying.CreateClient();
         using var client = other.CreateClient();

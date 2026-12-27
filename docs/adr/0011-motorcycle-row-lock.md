@@ -77,7 +77,7 @@ The mode and the two statements were also seen here, by changing each and watchi
 
 ## Change of 2026-12-26: the creation of a rental takes no lock of its own
 
-Chosen in #192 as the recommended option of open point PA-42; the owner confirms it. The text above is left as it was accepted, and holds for the change of plate and for the delete. Added here as [0002](0002-azure-services-and-cost.md) did, because the decision, a lock of the row, is not replaced: one of the three operations stops taking it.
+Chosen in #192 as the recommended option of open point PA-42, under the standing instruction; not yet confirmed by the owner. The text above is left as it was accepted, and holds for the change of plate and for the delete. Added here as [0002](0002-azure-services-and-cost.md) did, because the decision, a lock of the row, is not replaced: one of the three operations stops taking it.
 
 **Why.** The lock took the creation of a rental from 3 to 7 trips to the database. The API is in North Central US and the database in Central US, and each trip costs about 14 ms (the median that Microsoft publishes, linked in the plan): seven of them are 98 ms, and NFR-16 gives the whole request 100. The consequence "part of that cost buys little" above was measured ([where the time goes](../issues/192-rental-creation-time/evidence/01-where-the-time-goes-main.txt)).
 

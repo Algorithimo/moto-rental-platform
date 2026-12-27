@@ -1,0 +1,9 @@
+Public URL, after the deploy of the merge of pull request #213 (deploy.yml on ab6c2d3, success). 2026-12-27T22:47Z
+
+GET /health -> 200
+GET /health/ready -> 200
+GET /swagger/index.html -> 200
+GET /swagger/v1/swagger.json, compared value by value with evidence/swagger-after.json:
+1 difference: info/contact/email, which the evidence replaces by "<address of the document>".
+
+So the counts of evidence/09-counts.md are the ones of the published document too.

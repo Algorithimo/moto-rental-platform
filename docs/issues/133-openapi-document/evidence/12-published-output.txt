@@ -1,0 +1,10 @@
+$ dotnet publish MotorcycleRental/src/MotorcycleRental.Api -c Release -p:UseAppHost=false, the .xml files of the output:
+MotorcycleRental.Api.xml
+MotorcycleRental.Application.xml
+MotorcycleRental.Domain.xml
+
+The image, built from MotorcycleRental/Dockerfile and started alone with Swagger:Enabled=true (no database):
+  the three .xml files are in /app
+  GET /swagger/v1/swagger.json 200, the same document as evidence/swagger-after.json
+  GET /swagger/index.html 200
+The smoke test (MotorcycleRental/smoke-test.sh) was not run here: it uses the names and ports of the development stack, which was up.

@@ -67,36 +67,49 @@ namespace MotorcycleRental.Application.Services
                 // before the motorcycle is looked for
                 driver.EnsureCanRent();
 
-                // Buscar moto
-                var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(request.MotorcycleId!.Value);
-                if (motorcycle == null)
+                // Buscar moto. A change of its plate or its removal waits for us, or we for it (ADR 0006)
+                var response = await _unitOfWork.Motorcycles.WithLockedAsync(request.MotorcycleId!.Value, async motorcycle =>
                 {
-                    return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
+                    if (motorcycle == null)
+                    {
+                        return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
+                    }
+
+                    // Criar locação
+                    var rental = Rental.Create(
+                        driver,
+                        motorcycle,
+                        request.Plan!.Value,
+                        createdOn: _clock.Today()
+                    );
+
+                    await _unitOfWork.Rentals.AddAsync(rental);
+                    await _unitOfWork.CommitAsync();
+
+                    return ApiResponse<RentalResponse>.SuccessResponse(
+                        rental.ToResponse(),
+                        "Rental created successfully"
+                    );
+                });
+
+                if (response.Success)
+                {
+                    _logger.LogInformation("Rental created: {RentalId}", response.Data!.Id);
                 }
 
-                // Criar locação
-                var rental = Rental.Create(
-                    driver,
-                    motorcycle,
-                    request.Plan!.Value,
-                    createdOn: _clock.Today()
-                );
-
-                await _unitOfWork.Rentals.AddAsync(rental);
-                await _unitOfWork.CommitAsync();
-
-                _logger.LogInformation("Rental created: {RentalId}", rental.Id);
-
-                return ApiResponse<RentalResponse>.SuccessResponse(
-                    rental.ToResponse(),
-                    "Rental created successfully"
-                );
+                return response;
             }
             catch (EntityNotFoundException ex)
             {
                 // Another request deleted the motorcycle or the driver between our read and our save.
                 _logger.LogWarning(ex, "Rental of a record deleted at the same moment");
                 return ApiResponse<RentalResponse>.NotFound(ex.Message);
+            }
+            catch (ConcurrencyConflictException ex)
+            {
+                // Another request kept the motorcycle for longer than the limit of the wait.
+                _logger.LogWarning(ex, "Conflict with another request");
+                return ApiResponse<RentalResponse>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
             }
             catch (BusinessRuleException ex)
             {

@@ -6,6 +6,7 @@ Approach: tdd
 
 TDD, as the issue names: a script with logic (which sections a plan must have) and a guard with logic (which path may be written), with no business scenario. The skill `bdd-tdd` was invoked for this plan; its three waits for approval are records here, under the standing instruction of the loop.
 
+## Alternatives considered
 
 - **Verification only** (write the agent and the skill text, check by running once): cheaper, and it is what failed. The audit of 2026-12-27 showed that a rule nobody checks is followed from memory. Not chosen.
 - **BDD + TDD**: there is one actor (who plans) and the cases are the three approaches; the test list below says them as well as scenarios would. Not chosen.

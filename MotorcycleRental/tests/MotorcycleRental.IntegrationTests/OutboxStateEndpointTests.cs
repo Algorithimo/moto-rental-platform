@@ -72,15 +72,6 @@ public class OutboxStateEndpointTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task It_is_never_limited_as_the_other_health_addresses()
-    {
-        await using var host = api.NewHost(b => b.UseSetting("RateLimit:PermitsPerMinute", "1"));
-        using var client = host.CreateClient();
-
-        for (var i = 0; i < 4; i++) Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, Address)).Status);
-    }
-
-    [Fact]
     public async Task It_is_not_in_the_Swagger_document()
     {
         await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));

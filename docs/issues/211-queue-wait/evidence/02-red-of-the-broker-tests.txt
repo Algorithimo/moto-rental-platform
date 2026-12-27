@@ -1,0 +1,11 @@
+Tests 6, 9 and 10, each seen red before the code that makes it green.
+
+== 6. No limit of events (before BasicQos). The pair is (events held by the worker, events in the queue).
+[xUnit.net 00:00:19.98]     MotorcycleRental.IntegrationTests.EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time [FAIL]
+[xUnit.net 00:00:19.98]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:19.98]       Expected: Tuple (1, 4)
+[xUnit.net 00:00:19.98]       Actual:   Tuple (5, 0)
+  Com falha MotorcycleRental.IntegrationTests.EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time [1 s]
+Total de testes: 1
+     Com falha: 1
+Tempo total: 37,5229 Segundos

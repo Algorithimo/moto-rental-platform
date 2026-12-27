@@ -19,9 +19,8 @@ namespace MotorcycleRental.Infrastructure.Messaging
         private IConnection? _connection;
         private IModel? _channel;
 
-        // CONFIGURAÇÕES DE RETRY
-        private const int MAX_RETRY_ATTEMPTS = 3;
-        private const int BASE_DELAY_MS = 1000;
+        // Failures in a row that can pass, of any event: back to zero when an event leaves the queue
+        private int _failures;
 
         public MotorcycleEventConsumer(
             IOptions<RabbitMQOptions> options,
@@ -47,6 +46,8 @@ namespace MotorcycleRental.Infrastructure.Messaging
                     await ProcessMessageWithRetry(ea);
                 };
 
+                // One event at a time: the others wait in the queue, also behind one that is tried again
+                _channel!.BasicQos(prefetchSize: 0, prefetchCount: 1, global: false);
                 _channel.BasicConsume(
                     queue: _options.QueueName,
                     autoAck: false,
@@ -73,10 +74,11 @@ namespace MotorcycleRental.Infrastructure.Messaging
             var body = ea.Body.ToArray();
             var message = Encoding.UTF8.GetString(body);
             var deliveryTag = ea.DeliveryTag;
+            var messageId = ea.BasicProperties?.MessageId ?? "unknown";
 
-            _logger.LogInformation("Processing message: {MessageId}", ea.BasicProperties?.MessageId ?? "unknown");
+            _logger.LogInformation("Processing message: {MessageId}", messageId);
 
-            for (int attempt = 1; attempt <= MAX_RETRY_ATTEMPTS; attempt++)
+            for (int attempt = 1; ; attempt++)
             {
                 try
                 {
@@ -85,15 +87,30 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
                     //SUCESSO - ACK da mensagem
                     _channel?.BasicAck(deliveryTag, multiple: false);
+                    _failures = 0;
                     _logger.LogInformation("Message processed successfully on attempt {Attempt}", attempt);
                     return;
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error processing message on attempt {Attempt}/{MaxAttempts}",
-                        attempt, MAX_RETRY_ATTEMPTS);
+                    var next = EventFailure.Decide(ex, attempt);
 
-                    if (attempt == MAX_RETRY_ATTEMPTS)
+                    if (next == AfterFailure.KeepInTheQueue)
+                    {
+                        _failures++;
+                        var wait = EventFailure.WaitAfter(_failures);
+                        _logger.LogWarning(ex,
+                            "The event {MessageId} stays in the queue: its handling failed for a reason that can pass, {Failures} in a row; next attempt in {Wait}",
+                            messageId, _failures, wait);
+                        await Task.Delay(wait);
+                        _channel?.BasicNack(deliveryTag, multiple: false, requeue: true);
+                        return;
+                    }
+
+                    _logger.LogError(ex, "Error processing message on attempt {Attempt}/{MaxAttempts}",
+                        attempt, EventFailure.MaxAttempts);
+
+                    if (next == AfterFailure.SetAside)
                     {
                         //FALHOU TODAS AS TENTATIVAS
                         await HandleFailedMessage(ea, ex);
@@ -101,7 +118,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
                     }
 
                     // EXPONENTIAL BACKOFF
-                    var delay = TimeSpan.FromMilliseconds(BASE_DELAY_MS * Math.Pow(2, attempt - 1));
+                    var delay = EventFailure.WaitAfter(attempt);
                     _logger.LogWarning("Retrying in {Delay}ms...", delay.TotalMilliseconds);
                     await Task.Delay(delay);
                 }
@@ -116,7 +133,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
             _logger.LogError(lastException,
                 "Message failed after {MaxAttempts} attempts. Sending to DLQ: {Message}",
-                MAX_RETRY_ATTEMPTS, message);
+                EventFailure.MaxAttempts, message);
 
             try
             {
@@ -145,7 +162,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
                     OriginalMessage = originalMessage,
                     ErrorMessage = errorMessage,
                     FailedAt = DateTime.UtcNow,
-                    Attempts = MAX_RETRY_ATTEMPTS
+                    Attempts = EventFailure.MaxAttempts
                 };
 
                 var dlqBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dlqMessage));

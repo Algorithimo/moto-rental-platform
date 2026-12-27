@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.IntegrationTests.Support;
@@ -64,6 +67,37 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
         // The clients of the broker connect again by themselves every five seconds
         await Eventually.TrueAsync(async () => await NotificationsOfAsync(motorcycle) == 1, "the notification after the broker returned", timeoutSeconds: 60);
         await Eventually.TrueAsync(async () => (await EventOfAsync(motorcycle)).SentAt is not null, "the event marked as sent");
+    }
+
+    private async Task<(int Waiting, int OldestAttempts)> OutboxAsync()
+    {
+        var state = await api.Client.GetFromJsonAsync<JsonElement>("/health/outbox", TestContext.Current.CancellationToken);
+        return (state.GetProperty("waiting").GetInt32(), state.GetProperty("oldestAttempts").GetInt32());
+    }
+
+    private async Task<HttpStatusCode> ReadyAsync()
+    {
+        using var response = await api.Client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    [Fact]
+    public async Task With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker()
+    {
+        await api.WithTheBrokerStoppedAsync(async () =>
+        {
+            (await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2024)).AssertCreated();
+
+            var first = 0;
+            await Eventually.TrueAsync(async () => (first = (await OutboxAsync()).OldestAttempts) >= 1, "a first attempt told", timeoutSeconds: 60);
+            await Eventually.TrueAsync(async () => (await OutboxAsync()).OldestAttempts > first, "more attempts told after", timeoutSeconds: 60);
+            Assert.Equal(1, (await OutboxAsync()).Waiting);
+            // as it was before the outbox was told: the configured broker does not answer
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, await ReadyAsync());
+        });
+
+        await Eventually.TrueAsync(async () => await OutboxAsync() == (0, 0), "nothing waiting after the broker returned", timeoutSeconds: 60);
+        await Eventually.TrueAsync(async () => await ReadyAsync() == HttpStatusCode.OK, "ready again", timeoutSeconds: 60);
     }
 
     [Fact]

@@ -1,10 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.Infrastructure.Repositories;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -90,11 +93,94 @@ public class OutboxTests(ApiFixture api) : IAsyncLifetime
         Assert.True(await WithPendingAsync(1, _ => Task.CompletedTask));
     }
 
-    private async Task<DispatchResult> DispatchAsync(IMessagePublisher publisher, int batchSize = 20)
+    private async Task<OutboxLine> ReadLineAsync()
+    {
+        await using var scope = api.OnHost(services => services.CreateAsyncScope());
+        return await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().Outbox.ReadLineAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Stores an event of the given time, already tried this many times. The line is the order of the calls.</summary>
+    private Task StoreAsync(DateTime occurredAt, int attempts = 0, bool sent = false) => api.OnDatabaseAsync(async db =>
+    {
+        var message = new OutboxMessage(Guid.NewGuid(), "Test", "{}", occurredAt);
+        for (var i = 0; i < attempts; i++) message.MarkAsFailed("Something: went wrong");
+        if (sent) message.MarkAsSent(occurredAt);
+        db.OutboxMessages.Add(message);
+        await db.SaveChangesAsync();
+    });
+
+    private static readonly DateTime Noon = new(2030, 6, 10, 12, 0, 0, DateTimeKind.Utc);
+
+    [Fact]
+    public async Task With_only_sent_events_the_line_is_empty()
+    {
+        await StoreAsync(Noon, sent: true);
+
+        Assert.Equal(OutboxLine.Empty, await ReadLineAsync());
+    }
+
+    [Fact]
+    public async Task The_line_counts_the_waiting_events_only_and_its_first_is_the_first_of_the_order_of_sending()
+    {
+        await StoreAsync(Noon.AddHours(-3), sent: true);
+        await StoreAsync(Noon, attempts: 4);
+        await StoreAsync(Noon.AddHours(-2), attempts: 1); // older, but behind in the line
+        await StoreAsync(Noon.AddHours(1));
+
+        Assert.Equal(new OutboxLine(3, Noon, 4), await ReadLineAsync());
+    }
+
+    [Fact]
+    public async Task The_line_is_read_in_one_trip_while_a_dispatcher_holds_its_transaction()
+    {
+        await StoreAsync(Noon);
+        await StoreAsync(Noon);
+        var trips = new DatabaseTrips();
+        await using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(api.ConnectionString).AddInterceptors(trips.Interceptors).Options);
+        OutboxLine? during = null;
+
+        await WithPendingAsync(20, async pending =>
+        {
+            // what the dispatcher changed and did not store yet
+            pending[0].MarkAsSent(Noon);
+            during = await new OutboxRepository(db).ReadLineAsync(TestContext.Current.CancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        });
+
+        Assert.Equal(new OutboxLine(2, Noon, 0), during);
+        Assert.Equal(["SELECT OutboxMessages"], trips.Take());
+    }
+
+    private async Task<DispatchResult> DispatchAsync(IMessagePublisher publisher, int batchSize = 20,
+        TimeProvider? clock = null, ILogger<OutboxDispatcher>? logger = null)
     {
         await using var scope = api.OnHost(services => services.CreateAsyncScope());
         return await new OutboxDispatcher(scope.ServiceProvider.GetRequiredService<IUnitOfWork>(), publisher,
-            new OutboxSettings { BatchSize = batchSize }, TimeProvider.System, NullLogger<OutboxDispatcher>.Instance).DispatchAsync();
+            new OutboxSettings { BatchSize = batchSize }, clock ?? TimeProvider.System, logger ?? NullLogger<OutboxDispatcher>.Instance).DispatchAsync();
+    }
+
+    [Fact]
+    public async Task A_round_of_the_dispatcher_writes_the_age_of_the_oldest_waiting_event_read_from_the_database()
+    {
+        await StoreAsync(Noon, attempts: 2);
+        var log = new RecordingLogger();
+
+        await DispatchAsync(new RecordingPublisher(), clock: new MovableClock(Noon.AddSeconds(75)), logger: log);
+
+        Assert.Contains("Events wait in the outbox; the oldest has waited 75 s and was tried 2 times", log.Messages);
+    }
+
+    private sealed class RecordingLogger : ILogger<OutboxDispatcher>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Messages.Add(formatter(state, exception));
     }
 
     /// <summary>Registers motorcycles through the API and tells their ids in order.</summary>

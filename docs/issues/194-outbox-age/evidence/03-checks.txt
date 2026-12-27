@@ -1,0 +1,10 @@
+== references
+docs/diagnosis.md: 98 references, 0 broken
+docs/process.md: 28 references, 0 broken
+docs/requirements-specification.md: 27 references, 0 broken
+moved by this change and corrected in docs/diagnosis.md: OutboxRepository.cs:20 -> :40, Api/Program.cs:116 -> :118
+
+== node docs/tools/check-artifacts.mjs
+14 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 31, UC 15
+0 problems

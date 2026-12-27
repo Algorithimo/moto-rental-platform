@@ -11,5 +11,11 @@ namespace MotorcycleRental.Domain.Interfaces
         /// fails, the events are waiting again.
         /// </summary>
         Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work);
+
+        /// <summary>
+        /// How many events wait, and the first of the line. It takes no lock and does not wait for whoever is sending:
+        /// what the sender has not stored yet is not seen.
+        /// </summary>
+        Task<OutboxLine> ReadLineAsync(CancellationToken cancellationToken = default);
     }
 }

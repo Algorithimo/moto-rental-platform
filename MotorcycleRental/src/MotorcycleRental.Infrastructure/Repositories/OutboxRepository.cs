@@ -17,6 +17,26 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
         }
 
+        public async Task<OutboxLine> ReadLineAsync(CancellationToken cancellationToken = default)
+        {
+            // One statement, so one instant: the first of the line, and the count of all that waits, which the window
+            // takes before LIMIT. Both conditions are the ones of the partial index of the waiting events. No row
+            // lock is asked, so it does not wait for the dispatcher.
+            var first = await Context.Database
+                .SqlQuery<FirstOfTheLine>($"""
+                    SELECT count(*) OVER ()::int AS "Waiting", "OccurredAt", "Attempts"
+                    FROM "OutboxMessages"
+                    WHERE "SentAt" IS NULL
+                    ORDER BY "Position"
+                    LIMIT 1
+                    """)
+                .ToListAsync(cancellationToken);
+
+            return first is [var row] ? new OutboxLine(row.Waiting, row.OccurredAt, row.Attempts) : OutboxLine.Empty;
+        }
+
+        private sealed record FirstOfTheLine(int Waiting, DateTime OccurredAt, int Attempts);
+
         public async Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work)
         {
             await using var transaction = await Context.Database.BeginTransactionAsync();

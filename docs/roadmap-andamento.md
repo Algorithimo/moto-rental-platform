@@ -31,8 +31,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | done | +65 unit, +15 integration | PA-33, PA-34, PA-35 |
 | T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | done | +13 integration | PA-32, PA-42, PA-43 |
 | T23 | #189 the return answers the date with the hour sent (from PA-34) | done | +7 unit, +19 integration | PA-41 |
-| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | in main; the issue stays open until the workflow of #138 has run on `main` and its numbers are recorded | +5 integration | PA-42, PA-44 |
-| T25 | #194 the age of the oldest event waiting in the outbox | planned | | |
+| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | done: 174.3 ms before, 85.7 and 42.4 ms after, at the published API | +5 integration | PA-42, PA-44 |
+| T25 | #194 the age of the oldest event waiting in the outbox | planned, next | | |
 | T26 | #195 the outbox under a small load, as a baseline | planned, after T25 | | |
 
 ## T1 - #158

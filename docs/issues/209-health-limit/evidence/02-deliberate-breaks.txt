@@ -1,0 +1,89 @@
+== Break 1: .DisableRateLimiting() put back on /health/ready
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~RequestLimitTests"   (exit 1)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:16.13]     MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(path: "/health/ready", down: "broker") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(path: "/health/ready", down: "broker") [6 s]
+  Mensagem de erro:
+   Assert.NotNull() Failure: Value of type 'Nullable<TimeSpan>' does not have a value
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.AssertTooManyAsync(HttpResponseMessage refused, Int32 windowSeconds) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 57
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(String path, String down) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 219
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(String path, String down) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 219
+[xUnit.net 00:00:26.43]     MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(path: "/health/ready", down: "database") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(path: "/health/ready", down: "database") [6 s]
+  Mensagem de erro:
+   Assert.NotNull() Failure: Value of type 'Nullable<TimeSpan>' does not have a value
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.AssertTooManyAsync(HttpResponseMessage refused, Int32 windowSeconds) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 57
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(String path, String down) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 219
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(String path, String down) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 219
+[xUnit.net 00:00:32.29]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [FAIL]
+[xUnit.net 00:00:32.39]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [149 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3, 7, 3)
+Actual:   Tuple (10, 0, 10)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.ThreeOfTenServedAsync(HttpClient client, String path, String address, Func`1 asked) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 72
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 91
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 94
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend [95 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 186
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 186
+
+Com falha! – Com falha:     4, Aprovado:    14, Ignorado:     0, Total:    18, Duração: 24 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Break 2: .DisableRateLimiting() put back on /health/outbox
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~RequestLimitTests"   (exit 1)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:20.30]     MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(path: "/health/outbox", down: "database") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(path: "/health/outbox", down: "database") [6 s]
+  Mensagem de erro:
+   Assert.NotNull() Failure: Value of type 'Nullable<TimeSpan>' does not have a value
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.AssertTooManyAsync(HttpResponseMessage refused, Int32 windowSeconds) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 57
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(String path, String down) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 219
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(String path, String down) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 219
+[xUnit.net 00:00:29.71]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [FAIL]
+[xUnit.net 00:00:30.07]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [124 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3, 7, 3)
+Actual:   Tuple (10, 0, 10)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.ThreeOfTenServedAsync(HttpClient client, String path, String address, Func`1 asked) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 72
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 107
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 111
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend [81 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   OK
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 186
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 186
+
+Com falha! – Com falha:     3, Aprovado:    15, Ignorado:     0, Total:    18, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Break 3: .DisableRateLimiting() taken off /health (a limited /health would make the platform restart the container)
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~RequestLimitTests"   (exit 1)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:09.38]     MotorcycleRental.IntegrationTests.RequestLimitTests.Health_is_never_limited_and_spends_no_limit [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.Health_is_never_limited_and_spends_no_limit [128 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   TooManyRequests
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.Health_is_never_limited_and_spends_no_limit() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 168
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.Health_is_never_limited_and_spends_no_limit() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 175
+
+Com falha! – Com falha:     1, Aprovado:    17, Ignorado:     0, Total:    18, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
@@ -142,6 +144,30 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(OldPlate, await StoredPlateAsync());
         var deleted = await DeleteAsync(motorcycle.Id);
         Assert.True(deleted.Status == HttpStatusCode.OK, deleted.ToString());
+    }
+
+    [Fact]
+    public async Task A_save_does_not_wait_for_ever_for_a_plate_or_a_driver_that_another_request_is_storing()
+    {
+        var rentedByTheOther = await api.Client.RegisterMotorcycleAsync("ABC1D01", "MOTO-001");
+        var toChange = await api.Client.RegisterMotorcycleAsync("ABC1D02", "MOTO-002");
+        var toRent = await api.Client.RegisterMotorcycleAsync("ABC1D03", "MOTO-003");
+        var driver = await api.Client.SignUpDriverAsync();
+        await using var plate = await HeldTransaction.StartAsync(api, async db =>
+        {
+            db.Motorcycles.Add(new Motorcycle("MOTO-004", 2030, "Model A", NewPlate, ApiFixture.Today));
+            await db.SaveChangesAsync();
+        });
+        await using var rental = await HeldTransaction.OfARentalAsync(api, driver.Id, rentedByTheOther.Id);
+
+        var watch = Stopwatch.StartNew();
+        var answers = await Task.WhenAll(
+            ChangePlateAsync(api.Client, toChange.Id, NewPlate),
+            api.Client.RentAsync(driver.Id, toRent.Id));
+        watch.Stop();
+
+        Assert.All(answers, answer => answer.AssertRefused(MotorcycleChanged));
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"One wait of three seconds expected, not three: {watch.Elapsed}");
     }
 
     [Fact]

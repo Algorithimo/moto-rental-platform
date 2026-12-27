@@ -46,7 +46,7 @@ A skill is loaded only when someone invokes it; writing its name in `CLAUDE.md` 
 - **The planner agent** carries the skill with it (`skills:` in its frontmatter). It has no shell: whoever calls it gives it the text of the issue and the facts about the code. It does not wait for approval; what the skill would ask, it decides and records in the plan.
 - **The sections live in `plan.md`** of the issue folder, and the issue body gets a link. Only a direct conversation with the owner waits for approval.
 - **The checker** (`node docs/tools/check-plan.mjs <plan.md>`) says which section the approach asks for is missing or empty. It does not judge the content: that is the reviewer's. The pipeline runs it on the `plan.md` files a pull request adds, not on the ones already in `main`.
-- **The guard** (`.claude/hooks/planner-guard.mjs`, in the hooks of the agent's frontmatter) refuses a write outside `docs/issues/<folder>/plan.md` and sends the agent back while a new or changed plan fails. Claude Code skips the hooks of a project agent until the workspace trust dialog of the folder was accepted, and a `-p` session does not count.
+- **The guard** (`.claude/hooks/planner-guard.mjs`, in the hooks of the agent's frontmatter) refuses a write outside `docs/issues/<folder>/plan.md` and sends the agent back while a plan it allowed this agent to write fails: three times at most, and then the pipeline is what refuses that plan. What each agent wrote is kept in the temporary folder of the machine. Claude Code skips the hooks of a project agent until the workspace trust dialog of the folder was accepted, and a `-p` session does not count.
 
 ## Sections of CLAUDE.md
 

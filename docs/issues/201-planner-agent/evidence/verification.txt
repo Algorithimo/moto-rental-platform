@@ -1,42 +1,45 @@
 $ node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs
-✔ the guard allows the plan of an issue and nothing else (1.4923ms)
-✔ on Windows the drive letter may come in another case and the separators may be forward (0.1548ms)
-✔ the plan of an issue in a worktree of the project is a plan too (0.1383ms)
-✔ at the end the guard reports the problems of the changed plans, and nothing when they pass or none changed (0.998ms)
-✔ the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through (473.718ms)
-✔ the hook sends the planner back while a new or changed plan fails, and only then (2112.2241ms)
-✔ a worktree of the project that git cannot read does not hold the planner (1255.2303ms)
-✔ the hook refuses when it cannot tell: an input it cannot read, or an event it does not know (434.734ms)
-✔ a tdd plan with practice, alternatives and test plan has no problem (1.5679ms)
-✔ a tdd plan without the test plan is told so, by the name of the section (0.2278ms)
-✔ a bdd+tdd plan passes with behaviour and test plan, and fails without the behaviour (0.1371ms)
-✔ a verification plan passes with its list and fails without it; it is not asked for a test plan (0.1402ms)
-✔ a plan that states no approach, or one that does not exist, fails (0.1994ms)
-✔ the practice and the alternatives are asked of every approach (0.1772ms)
-✔ a heading with nothing under it counts as missing (0.2103ms)
-✔ headings are matched without case, and a file with CRLF and a byte order mark is read the same (0.2626ms)
-✔ what is inside a code block is content, never a heading or the approach (0.2494ms)
-✔ the command exits 1 and prints "path: problem" for a bad plan, 0 for a good one, 0 with no path (253.0085ms)
-ℹ tests 18
+✔ the guard allows the plan of an issue and nothing else (1.9005ms)
+✔ on Windows the drive letter may come in another case and the separators may be forward (0.1515ms)
+✔ the plan of an issue in a worktree of the project is a plan too (0.1552ms)
+✔ at the end the guard reports the problems of the plans, and nothing when they pass or there is none (1.1443ms)
+✔ the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through (214.9781ms)
+✔ a bad plan this agent did not write does not send it back (272.2593ms)
+✔ the plan the agent wrote sends it back while it fails, and lets it finish once fixed (354.5922ms)
+✔ a write that was allowed and never happened does not hold the agent (184.8032ms)
+✔ after three times sent back the agent may finish, and is told the plan still has problems (455.3067ms)
+✔ two agents do not mix: each is asked for its own plan and counts its own refusals (867.6877ms)
+✔ the hook refuses when it cannot tell: an input it cannot read, an event it does not know, or no session (289.2212ms)
+✔ a tdd plan with practice, alternatives and test plan has no problem (1.5475ms)
+✔ a tdd plan without the test plan is told so, by the name of the section (0.2824ms)
+✔ a bdd+tdd plan passes with behaviour and test plan, and fails without the behaviour (0.1433ms)
+✔ a verification plan passes with its list and fails without it; it is not asked for a test plan (0.1417ms)
+✔ a plan that states no approach, or one that does not exist, fails (0.2041ms)
+✔ the practice and the alternatives are asked of every approach (0.1942ms)
+✔ a heading with nothing under it counts as missing (0.2645ms)
+✔ headings are matched without case, and a file with CRLF and a byte order mark is read the same (0.3149ms)
+✔ what is inside a code block is content, never a heading or the approach (0.2265ms)
+✔ the command exits 1 and prints "path: problem" for a bad plan, 0 for a good one, 0 with no path (296.2775ms)
+ℹ tests 21
 ℹ suites 0
-ℹ pass 18
+ℹ pass 21
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4392.6926
+ℹ duration_ms 2806.1541
 exit 0
 
 $ node --test docs/tools/check-artifacts.test.mjs
-✔ counts the identifiers defined in table rows and headings, per kind (2.3541ms)
-✔ an identifier defined in a heading and repeated in an overview row of the same page is one definition (0.1957ms)
-✔ reports an identifier that is referenced and defined nowhere (0.1665ms)
-✔ a row that opens with an identifier of a kind the page does not own is a reference, not a second definition (0.2046ms)
-✔ reports a kind owned by two pages (0.1994ms)
-✔ does not confuse a system use case (SUC-) with a business use case (UC-), nor NFR- with FR- (0.2071ms)
-✔ compares the counts a page states with the definitions found (0.1709ms)
-✔ reports an item with no trace to the previous artifact, when the kind requires one (0.1988ms)
-✔ the trace of an item defined by a heading is looked for in its section (0.2539ms)
+✔ counts the identifiers defined in table rows and headings, per kind (2.9718ms)
+✔ an identifier defined in a heading and repeated in an overview row of the same page is one definition (0.2915ms)
+✔ reports an identifier that is referenced and defined nowhere (0.1989ms)
+✔ a row that opens with an identifier of a kind the page does not own is a reference, not a second definition (0.1926ms)
+✔ reports a kind owned by two pages (0.3006ms)
+✔ does not confuse a system use case (SUC-) with a business use case (UC-), nor NFR- with FR- (0.2515ms)
+✔ compares the counts a page states with the definitions found (0.1608ms)
+✔ reports an item with no trace to the previous artifact, when the kind requires one (0.2069ms)
+✔ the trace of an item defined by a heading is looked for in its section (0.4367ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -44,7 +47,7 @@ $ node --test docs/tools/check-artifacts.test.mjs
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 93.8326
+ℹ duration_ms 106.133
 exit 0
 
 $ node docs/tools/check-artifacts.mjs

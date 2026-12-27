@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -43,93 +43,124 @@ const good = 'Approach: tdd\n\n## Practice\n\nx\n\n## Alternatives considered\n\
 const bad = good.replace('## Test plan (TDD)\n\nx\n', '');
 const told = 'section "## Test plan (TDD)" is missing or empty';
 
-test('at the end the guard reports the problems of the changed plans, and nothing when they pass or none changed', () => {
+test('at the end the guard reports the problems of the plans, and nothing when they pass or there is none', () => {
   assert.deepEqual(problemsOf({ 'docs/issues/1-a/plan.md': good, 'docs/issues/2-b/plan.md': bad }), ['docs/issues/2-b/plan.md: ' + told]);
   assert.deepEqual(problemsOf({ 'docs/issues/1-a/plan.md': good }), []);
   assert.deepEqual(problemsOf({}), []);
 });
 
 const script = fileURLToPath(new URL('planner-guard.mjs', import.meta.url));
-// As the hook calls it: the script, JSON on the standard input, the project in the environment.
-const hook = (project, input) => spawnSync(process.execPath, [script], {
-  input: typeof input === 'string' ? input : JSON.stringify(input),
-  env: { ...process.env, CLAUDE_PROJECT_DIR: project },
-  encoding: 'utf8',
-});
 
-// A repository of its own, with a plan of before the rule already committed.
-function repository(t) {
-  const root = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'planner-guard-')));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
-  const git = (...args) => execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...args], { stdio: 'pipe' });
+// A project and a temporary folder of the test, where the guard keeps what each agent wrote.
+function project(t) {
+  const folder = mkdtempSync(path.join(tmpdir(), 'planner-guard-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const root = path.join(folder, 'project');
+  const state = path.join(folder, 'tmp');
+  mkdirSync(root);
+  mkdirSync(state);
   const write = (file, text) => {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), text);
   };
-  git('init', '-q');
-  write('docs/issues/001-old/plan.md', '# A plan of before the rule\n');
-  git('add', '-A');
-  git('commit', '-q', '-m', 'Before');
-  return { root, git, write };
+  // As the hook calls it: the script, JSON on the standard input, the project in the environment.
+  const hook = input => spawnSync(process.execPath, [script], {
+    input: typeof input === 'string' ? input : JSON.stringify(input),
+    env: { ...process.env, CLAUDE_PROJECT_DIR: root, TMPDIR: state, TEMP: state, TMP: state },
+    encoding: 'utf8',
+  });
+  const agent = (id, session = 's1') => {
+    const call = input => hook({ session_id: session, agent_id: id, cwd: root, ...input });
+    const asks = file => call({ hook_event_name: 'PreToolUse', tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'x' } });
+    return {
+      asks,
+      // A write as it happens: the guard is asked first, then the file is written.
+      writes(file, text) {
+        const answer = asks(file);
+        assert.equal(answer.status, 0, answer.stderr);
+        write(file, text);
+      },
+      ends: () => call({ hook_event_name: 'SubagentStop', stop_hook_active: false }),
+    };
+  };
+  return { root, write, hook, agent };
 }
 
-test('the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through', t => {
-  const { root } = repository(t);
-  const write = file => hook(root, { hook_event_name: 'PreToolUse', cwd: root, tool_name: 'Write', tool_input: { file_path: path.join(root, file), content: 'x' } });
+const plan = 'docs/issues/002-new/plan.md';
+const sentBack = (result, file = plan) => {
+  assert.equal(result.status, 2, result.stderr);
+  assert.ok(result.stderr.includes(file + ': ' + told), result.stderr);
+};
+const finishes = result => {
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+};
 
-  const refused = write('src/Program.cs');
+test('the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through', t => {
+  const planner = project(t).agent('a1');
+  const refused = planner.asks('src/Program.cs');
   assert.equal(refused.status, 2);
   assert.match(refused.stderr, /refused: .*Program\.cs.*docs\/issues\/<folder>\/plan\.md/);
-  const allowed = write('docs/issues/002-new/plan.md');
-  assert.equal(allowed.status, 0);
-  assert.equal(allowed.stderr, '');
+  finishes(planner.asks(plan));
 });
 
-test('the hook sends the planner back while a new or changed plan fails, and only then', t => {
-  const { root, git, write } = repository(t);
-  const end = () => hook(root, { hook_event_name: 'SubagentStop', cwd: root, stop_hook_active: false });
-  const sentBack = (file, result) => {
-    assert.equal(result.status, 2, result.stderr);
-    assert.ok(result.stderr.includes(file + ': ' + told), result.stderr);
-    assert.ok(!result.stderr.includes('001-old'), result.stderr);
-  };
-
-  assert.equal(end().status, 0, 'nothing changed');
-  write('docs/issues/002-new/plan.md', bad);
-  sentBack('docs/issues/002-new/plan.md', end());
-  write('docs/issues/002-new/plan.md', good);
-  assert.equal(end().status, 0, 'the new plan passes');
-  git('add', '-A');
-  git('commit', '-q', '-m', 'Plan');
-  write('docs/issues/002-new/plan.md', bad);
-  sentBack('docs/issues/002-new/plan.md', end());
-  git('checkout', '-q', '--', '.');
-
-  git('worktree', 'add', '-q', '.claude/worktrees/w', '-b', 'w');
-  write('.claude/worktrees/w/docs/issues/003-w/plan.md', bad);
-  sentBack('.claude/worktrees/w/docs/issues/003-w/plan.md', end());
+test('a bad plan this agent did not write does not send it back', t => {
+  const { write, agent } = project(t);
+  write('.claude/worktrees/wt-201/docs/issues/201-x/plan.md', bad);
+  write('docs/issues/201-x/plan.md', bad);
+  const planner = agent('a1');
+  finishes(planner.ends());
+  planner.writes(plan, good);
+  finishes(planner.ends());
 });
 
-test('a worktree of the project that git cannot read does not hold the planner', t => {
-  const { root, git, write } = repository(t);
-  git('worktree', 'add', '-q', '.claude/worktrees/broken', '-b', 'broken');
-  // Git hides this file on Windows, and a hidden file is not written over: it is removed first.
-  rmSync(path.join(root, '.claude/worktrees/broken/.git'));
-  write('.claude/worktrees/broken/.git', 'gitdir: ' + path.join(root, 'gone') + '\n');
-  const end = () => hook(root, { hook_event_name: 'SubagentStop', cwd: root, stop_hook_active: false });
-
-  const passed = end();
-  assert.equal(passed.status, 0, passed.stderr);
-  write('docs/issues/002-new/plan.md', bad);
-  const sentBack = end();
-  assert.equal(sentBack.status, 2);
-  assert.ok(sentBack.stderr.includes('docs/issues/002-new/plan.md: ' + told), sentBack.stderr);
+test('the plan the agent wrote sends it back while it fails, and lets it finish once fixed', t => {
+  const { agent } = project(t);
+  const planner = agent('a1');
+  const file = '.claude/worktrees/w/' + plan;
+  planner.writes(file, bad);
+  sentBack(planner.ends(), file);
+  planner.writes(file, good);
+  finishes(planner.ends());
 });
 
-test('the hook refuses when it cannot tell: an input it cannot read, or an event it does not know', t => {
-  const { root } = repository(t);
-  for (const input of ['not JSON', { hook_event_name: 'PostToolUse' }]) {
-    const result = hook(root, input);
+test('a write that was allowed and never happened does not hold the agent', t => {
+  const planner = project(t).agent('a1');
+  finishes(planner.asks(plan));
+  finishes(planner.ends());
+});
+
+test('after three times sent back the agent may finish, and is told the plan still has problems', t => {
+  const planner = project(t).agent('a1');
+  planner.writes(plan, bad);
+  for (let i = 0; i < 3; i++) sentBack(planner.ends());
+  const last = planner.ends();
+  assert.equal(last.status, 0, last.stderr);
+  assert.match(last.stderr, /still has problems/);
+  assert.ok(last.stderr.includes(plan + ': ' + told), last.stderr);
+});
+
+test('two agents do not mix: each is asked for its own plan and counts its own refusals', t => {
+  const { agent } = project(t);
+  const other = 'docs/issues/003-other/plan.md';
+  const first = agent('a1');
+  const second = agent('a2');
+  first.writes(plan, bad);
+  second.writes(other, good);
+  finishes(second.ends());
+  for (let i = 0; i < 3; i++) sentBack(first.ends());
+  second.writes(other, bad);
+  const result = second.ends();
+  sentBack(result, other);
+  assert.ok(!result.stderr.includes(plan), result.stderr);
+  finishes(agent('a1', 'another session').ends());
+});
+
+test('the hook refuses when it cannot tell: an input it cannot read, an event it does not know, or no session', t => {
+  const { root, hook } = project(t);
+  const noSession = { hook_event_name: 'PreToolUse', tool_input: { file_path: path.join(root, plan) } };
+  for (const input of ['not JSON', { hook_event_name: 'PostToolUse', session_id: 's1' }, noSession]) {
+    const result = hook(input);
     assert.equal(result.status, 2);
     assert.match(result.stderr, /planner guard/);
   }

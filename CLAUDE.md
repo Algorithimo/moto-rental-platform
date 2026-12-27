@@ -51,7 +51,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-26: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 31, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
 | Check the form of a plan | `node docs/tools/check-plan.mjs docs/issues/<folder>/plan.md` (the approach line and the sections it asks for, not their content; exit code 1 on a problem; the pipeline runs it on the plans a pull request adds) | 2026-12-27: the plan of #201, 0 problems |
-| Test the plan checker and the guard of the planner | `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` (no Docker; the pipeline runs it) | 2026-12-27: 18 pass |
+| Test the plan checker and the guard of the planner | `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` (no Docker; the pipeline runs it) | 2026-12-27: 21 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns
@@ -89,7 +89,7 @@ Run from the repository root. Each command here was run and worked on the date s
 - The public URL belongs to the Container Apps environment and changes when the environment is created again; nothing versioned depends on it: the scripts and the workflow read it from the deployment.
 - A time of the server that leaves the API is stated by the answer itself (`Server-Timing`, ADR 0010), and a measurement is a script of `perf/` that reads it; a local number is never written as a result of NFR-16.
 - Diagrams are generated: change the model in `docs/process/build.mjs` and rebuild; do not edit `.bpmn` or `.svg` by hand.
-- An issue is planned by the agent `planejador` (`.claude/agents/planejador.md`), which has the skill `bdd-tdd` preloaded, or by whoever plans after invoking that skill by name: a skill is loaded only when it is invoked, and naming it here does not do that (#201). The form of a plan is checked by `docs/tools/check-plan.mjs`, in the pipeline for each `plan.md` a pull request adds. The guard of the agent (`.claude/hooks/planner-guard.mjs`) refuses a write outside the plan of an issue and sends the agent back while the plan fails; the hooks of an agent run only after the workspace trust dialog of the folder was accepted.
+- An issue is planned by the agent `planejador` (`.claude/agents/planejador.md`), which has the skill `bdd-tdd` preloaded, or by whoever plans after invoking that skill by name: a skill is loaded only when it is invoked, and naming it here does not do that (#201). The form of a plan is checked by `docs/tools/check-plan.mjs`, in the pipeline for each `plan.md` a pull request adds. The guard of the agent (`.claude/hooks/planner-guard.mjs`) refuses a write outside the plan of an issue and sends the agent back, three times at most, while a plan it wrote fails; the hooks of an agent run only after the workspace trust dialog of the folder was accepted.
 
 ## Known hurdles
 

@@ -1,7 +1,7 @@
 # Issue #133: result
 
-State on 2026-12-27: the document of the API describes every operation, field and answer, and the tests keep it so. One
-criterion of the issue is still open (item 14 of the plan).
+State on 2026-12-27: the document of the API describes every operation, field and answer, and the tests keep it so. The
+document at the public URL is the one of the evidence.
 
 ## What was done
 
@@ -23,7 +23,7 @@ criterion of the issue is still open (item 14 of the plan).
 | Every endpoint, request field and answer has a description; required fields are marked | Met: items 1, 4 and 8 of the plan |
 | The rules are stated in the document | Met: item 2 |
 | A new session of the client agent no longer reports them as missing | Met: item 13, [evidence/15](evidence/15-client-session.md) |
-| Verified at the public URL | Open: item 14 |
+| Verified at the public URL | Met: item 14, [evidence/17](evidence/17-public-url.txt) |
 
 Run again on 2026-12-27, on the branch rebased on `main` (no conflict): build with `--no-incremental`, 0 errors and 16
 warnings; 420 unit and 352 integration tests pass (`main`: 418 and 313); references of the diagnosis (98), the
@@ -62,7 +62,8 @@ smoke test of the container was not run locally; the pipeline runs it.
 
 ## What is still open
 
-- Item 14, the document at the public URL: only after the merge and the deploy.
+- Nothing of this issue. The ages, the lengths of texts and the digits stated in the document are written by hand (PA-51 of
+  [the progress record](../../roadmap-andamento.md)).
 
 ## What was learned about the practice
 

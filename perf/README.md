@@ -38,4 +38,4 @@ node perf/report.mjs summary.json
 
 On Linux add `--add-host=host.docker.internal:host-gateway`. In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, use `$(pwd -W)` and leave out `--user`. A local number says nothing about NFR-16, which is about the published API.
 
-Settings, by environment variable of k6 (`-e`): `BASE_URL` (required), `TARGET_MS` (100), `ITERATIONS` (30), `PERMITS_PER_MINUTE` (100, the limit of the API; the pause between iterations is computed from it), `SUMMARY_PATH` (`summary.json`), `REPLICAS_BEFORE` and `IMAGE_COMMIT` (stated in the report).
+Settings, by environment variable of k6 (`-e`): `BASE_URL` (required), `TARGET_MS` (100), `ITERATIONS` (30), `PERMITS_PER_MINUTE` (100, the limit of the API; the pause between iterations is computed from it), `SUMMARY_PATH` (`summary.json`), `REPLICAS_BEFORE` and `IMAGE_COMMIT` (stated in the report). The `/health/ready` request of the setup also counts against the limit of the address (#209), and fits in the margin of 20% that the pause leaves.

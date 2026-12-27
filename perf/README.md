@@ -13,6 +13,10 @@ Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of th
 
 **Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
 
+## The outbox under a small load (local only)
+
+Another measurement, in this folder too: how long an event of the outbox takes until it is sent and notified. One command, `bash perf/outbox-baseline.sh`; what it measures and the recorded numbers are in [the baseline of the outbox](../docs/outbox-baseline.md). Its files are `outbox-baseline.sh` (runs it), `outbox-baseline.js` (the load, k6), `outbox-baseline.mjs` (the numbers and the report) and `outbox-baseline.test.mjs` (`node --test perf/outbox-baseline.test.mjs`).
+
 ## By the workflow (published API)
 
 ```bash

@@ -32,7 +32,7 @@
 <text x="770" y="68" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">Penalty on unused days: 20% on the 7-day plan, 40% on</text><text x="770" y="82" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">the 15-day plan, none on the 30, 45 and 50-day plans.</text>
 <path d="M236,336 L270,304" stroke="#5f6672" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
 <path d="M108,336 L96,336 L96,426 L108,426" fill="none" stroke="#5f6672" stroke-width="1.5"/>
-<text x="106" y="367" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">A return date before</text><text x="106" y="381" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">the start of the</text><text x="106" y="395" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">rental is refused.</text>
+<text x="106" y="367" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">A return date before</text><text x="106" y="381" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">the start or before</text><text x="106" y="395" font-size="11" fill="#22242a" text-anchor="start" dominant-baseline="central">today is refused.</text>
 <path d="M810,356 L772,318" stroke="#b45309" stroke-width="1.2" stroke-dasharray="2 4" fill="none"/>
 <rect x="810" y="356" width="310" height="62" fill="#fff7ed"/>
 <path d="M822,356 L810,356 L810,418 L822,418" fill="none" stroke="#b45309" stroke-width="1.5"/>

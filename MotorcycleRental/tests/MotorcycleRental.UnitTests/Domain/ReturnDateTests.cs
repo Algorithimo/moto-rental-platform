@@ -29,7 +29,7 @@ public class ReturnDateTests
         {
             var rental = ARental();
 
-            rental.ProcessReturn(sent);
+            rental.ProcessReturn(sent, today: new DateTime(2026, 3, 2));
 
             Assert.Equal(new DateTime(2026, 3, 9), rental.ReturnDate);
             Assert.Equal(DateTimeKind.Unspecified, rental.ReturnDate!.Value.Kind);
@@ -60,7 +60,7 @@ public class ReturnDateTests
             var rental = ARental();
 
             var simulated = rental.SimulateReturn(sent);
-            rental.ProcessReturn(sent);
+            rental.ProcessReturn(sent, today: new DateTime(2026, 3, 2));
 
             Assert.Equal((penalty, additional, final), (simulated.PenaltyAmount, simulated.AdditionalAmount, simulated.FinalAmount));
             Assert.Equal((penalty, additional, final), (rental.PenaltyAmount, rental.AdditionalAmount, rental.FinalAmount));
@@ -76,7 +76,7 @@ public class ReturnDateTests
         {
             var rental = ARental();
 
-            var refused = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(sent));
+            var refused = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(sent, today: new DateTime(2026, 3, 1)));
 
             Assert.Equal("Return date cannot be before the rental start date", refused.Message);
             Assert.Equal(RentalStatus.Active, rental.Status);

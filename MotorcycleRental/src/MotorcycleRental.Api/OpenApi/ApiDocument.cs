@@ -58,8 +58,9 @@ namespace MotorcycleRental.Api.OpenApi
                 options.SchemaFilter<RequestFields>();
                 options.RequestBodyFilter<RequestFields>();
 
-                // after the comments: it adds to what they say of an answer
+                // after the comments, in this order: each adds to the answers of the one before, and the last fills in all the texts
                 options.OperationFilter<IdempotencyDocumentation>();
+                options.OperationFilter<RefusalDocumentation>();
                 options.DocumentFilter<DocumentFacts>();
             });
         }

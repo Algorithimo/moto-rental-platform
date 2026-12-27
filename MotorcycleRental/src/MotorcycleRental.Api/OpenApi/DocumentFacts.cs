@@ -1,7 +1,9 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Microsoft.OpenApi;
 using MotorcycleRental.Api.Limits;
+using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Notification;
 using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Domain.Pricing;
@@ -16,7 +18,8 @@ namespace MotorcycleRental.Api.OpenApi
     /// </summary>
     public sealed partial class DocumentFacts(LimitSettings limits, TimeProvider clock, MotorcycleNotificationSettings notifications) : IDocumentFilter
     {
-        private readonly Dictionary<string, string> _facts = new()
+        // asked at each use: the filter lives as long as the process, and the day changes
+        private Dictionary<string, string> Facts() => new()
         {
             ["plans"] = string.Join("\n", RentalPlanCatalog.All.Select(Line)),
             ["photoFormats"] = string.Join(" or ", LicencePhotoFormats.Names),
@@ -24,7 +27,8 @@ namespace MotorcycleRental.Api.OpenApi
             ["maxJsonSize"] = Size(limits.MaxJsonBodyBytes),
             ["maxPageSize"] = ListNotificationsRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture),
             ["notifiedYear"] = notifications.CutoffYear.ToString(CultureInfo.InvariantCulture),
-            ["businessTimeZone"] = clock.LocalTimeZone.Id
+            ["businessTimeZone"] = clock.LocalTimeZone.Id,
+            ["returnDate"] = ReturnDate(clock.Today())
         };
 
         [GeneratedRegex(@"\{\{(\w+)\}\}")]
@@ -36,6 +40,13 @@ namespace MotorcycleRental.Api.OpenApi
 
         public void Apply(OpenApiDocument document, DocumentFilterContext context)
         {
+            var facts = Facts();
+            string? Fill(string? text) => FillIn(text, facts);
+            void FillFields(IOpenApiSchema? schema)
+            {
+                foreach (var field in schema?.Properties?.Values.AsEnumerable() ?? []) field.Description = Fill(field.Description);
+            }
+
             document.Info.Description = Fill(document.Info.Description);
 
             foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations?.Values.AsEnumerable() ?? []))
@@ -47,7 +58,11 @@ namespace MotorcycleRental.Api.OpenApi
 
                 if (operation.RequestBody is not { } body) continue;
                 body.Description = Fill(body.Description);
-                foreach (var content in body.Content?.Values.AsEnumerable() ?? []) FillFields(content.Schema);
+                foreach (var content in body.Content?.Values.AsEnumerable() ?? [])
+                {
+                    FillFields(content.Schema);
+                    if (content.Example is { } example) content.Example = JsonNode.Parse(Fill(example.ToJsonString())!);
+                }
             }
 
             foreach (var schema in context.SchemaRepository.Schemas.Values)
@@ -57,20 +72,19 @@ namespace MotorcycleRental.Api.OpenApi
             }
         }
 
-        private void FillFields(IOpenApiSchema? schema)
-        {
-            foreach (var field in schema?.Properties?.Values.AsEnumerable() ?? []) field.Description = Fill(field.Description);
-        }
-
         /// <summary>A name that is not a fact stops the document: it would be published as it is.</summary>
-        private string? Fill(string? text) => text is null
+        private static string? FillIn(string? text, Dictionary<string, string> facts) => text is null
             ? null
-            : Name().Replace(EndOfLine().Replace(text, "\n"), name => _facts[name.Groups[1].Value]);
+            : Name().Replace(EndOfLine().Replace(text, "\n"), name => facts[name.Groups[1].Value]);
 
         private static string Line(RentalPlanTerms plan) =>
             $"- {plan.Plan}: {plan.Days} days, {Reais(plan.DailyRate)} a day, {Reais(plan.TotalAmount)} in total. Early return: "
             + (plan.EarlyReturnPenaltyRate == 0 ? "no penalty" : $"penalty of {(plan.EarlyReturnPenaltyRate * 100).ToString("0.##", CultureInfo.InvariantCulture)}% of the value of the unused days")
             + $". Late return: {Reais(plan.ExtraDayCharge)} for each extra day.";
+
+        /// <summary>For the examples, a date that is never in the past: the expected end of the shortest plan, rented today.</summary>
+        private static string ReturnDate(DateTime today) =>
+            today.AddDays(1 + RentalPlanCatalog.All.Min(plan => plan.Days)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         private static string Reais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");
 

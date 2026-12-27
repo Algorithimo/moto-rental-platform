@@ -42,6 +42,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="404">There is no rental with this id.</response>
         [HttpGet("{id}")]
         [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -56,6 +57,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="400">The id is not in the format of an id.</response>
         [HttpGet("driver/{driverId}")]
         [ProducesResponseType<ApiResponse<IEnumerable<RentalResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> GetByDriverId(Guid driverId)
         {
             var result = await _rentalService.GetByDriverIdAsync(driverId);
@@ -79,7 +81,7 @@ namespace MotorcycleRental.Api.Controllers
         ///
         /// {{plans}}
         /// </remarks>
-        /// <param name="request">The driver, the motorcycle and the plan.</param>
+        /// <param name="request" example='{"driverId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","motorcycleId":"7c9e6679-7425-40de-944b-e07fc1f90ae7","plan":"Days7"}'>The driver, the motorcycle and the plan.</param>
         /// <response code="201">The rental was created. The header Location has its address.</response>
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
         /// <response code="404">There is no driver or no motorcycle with this id.</response>
@@ -111,7 +113,7 @@ namespace MotorcycleRental.Api.Controllers
         /// {{plans}}
         /// </remarks>
         /// <param name="id">The id of the rental, from the answer that created it.</param>
-        /// <param name="request">The day of the return.</param>
+        /// <param name="request" example='{"returnDate":"{{returnDate}}"}'>The day of the return.</param>
         /// <response code="200">What would be charged, part by part.</response>
         /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
         /// <response code="404">There is no rental with this id.</response>
@@ -142,7 +144,7 @@ namespace MotorcycleRental.Api.Controllers
         /// {{plans}}
         /// </remarks>
         /// <param name="id">The id of the rental, from the answer that created it.</param>
-        /// <param name="request">The day of the return.</param>
+        /// <param name="request" example='{"returnDate":"{{returnDate}}"}'>The day of the return.</param>
         /// <response code="200">The rental, completed, with what was charged in finalAmount.</response>
         /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
         /// <response code="404">There is no rental with this id.</response>

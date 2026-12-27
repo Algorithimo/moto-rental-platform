@@ -1,0 +1,342 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:07.72]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/{id}/cnh-image", method: "post", codes: "200,400,404,409,413,415,429") [FAIL]
+[xUnit.net 00:00:07.86]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/motorcycles/available", method: "get", codes: "200,429") [FAIL]
+[xUnit.net 00:00:07.94]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/{id}/return", method: "post", codes: "200,400,404,409,413,415,422,429") [FAIL]
+[xUnit.net 00:00:08.00]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/notifications", method: "get", codes: "200,400,429") [FAIL]
+[xUnit.net 00:00:08.08]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/{id}", method: "get", codes: "200,400,404,429") [FAIL]
+[xUnit.net 00:00:08.16]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/{id}", method: "get", codes: "200,400,404,429") [FAIL]
+[xUnit.net 00:00:08.22]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles/{id}/plate", method: "put", codes: "200,400,404,409,413,415,429") [FAIL]
+[xUnit.net 00:00:08.28]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/{id}/simulate-return", method: "post", codes: "200,400,404,409,413,415,429") [FAIL]
+[xUnit.net 00:00:08.37]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles/{id}", method: "get", codes: "200,400,404,429") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/{id}/cnh-image", method: "post", codes: "200,400,404,409,413,415,429") [423 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                              ↓ (pos 19)
+Expected: "200,400,404,409,413,415,429"
+Actual:   "200,400,404,409,413"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/motorcycles/available", method: "get", codes: "200,429") [137 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+              ↓ (pos 3)
+Expected: "200,429"
+Actual:   "200"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/{id}/return", method: "post", codes: "200,400,404,409,413,415,422,429") [72 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                            ↓ (pos 17)
+Expected: "200,400,404,409,413,415,422,429"
+Actual:   "200,400,404,409,422"
+                            ↑ (pos 17)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/notifications", method: "get", codes: "200,400,429") [62 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                  ↓ (pos 7)
+Expected: "200,400,429"
+Actual:   "200,400"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/{id}", method: "get", codes: "200,400,404,429") [75 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "200,400,404,429"
+Actual:   "200,400,404"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/{id}", method: "get", codes: "200,400,404,429") [75 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "200,400,404,429"
+Actual:   "200,400,404"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles/{id}/plate", method: "put", codes: "200,400,404,409,413,415,429") [62 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                          ↓ (pos 15)
+Expected: "200,400,404,409,413,415,429"
+Actual:   "200,400,404,409"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/{id}/simulate-return", method: "post", codes: "200,400,404,409,413,415,429") [54 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                          ↓ (pos 15)
+Expected: "200,400,404,409,413,415,429"
+Actual:   "200,400,404,409"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles/{id}", method: "get", codes: "200,400,404,429") [89 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "200,400,404,429"
+Actual:   "200,400,404"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:08.43]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers", method: "post", codes: "201,400,409,413,415,429") [FAIL]
+[xUnit.net 00:00:08.49]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles", method: "post", codes: "201,400,409,413,415,429") [FAIL]
+[xUnit.net 00:00:08.56]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles", method: "get", codes: "200,400,429") [FAIL]
+[xUnit.net 00:00:08.64]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/plans", method: "get", codes: "200,429") [FAIL]
+[xUnit.net 00:00:08.71]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles/{id}", method: "delete", codes: "200,400,404,409,429") [FAIL]
+[xUnit.net 00:00:08.78]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/by-identifier/{identifier}", method: "get", codes: "200,404,429") [FAIL]
+[xUnit.net 00:00:08.85]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals", method: "post", codes: "201,400,404,409,413,415,422,429") [FAIL]
+[xUnit.net 00:00:08.90]     MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/driver/{driverId}", method: "get", codes: "200,400,429") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers", method: "post", codes: "201,400,409,413,415,429") [63 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "201,400,409,413,415,429"
+Actual:   "201,400,409"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles", method: "post", codes: "201,400,409,413,415,429") [61 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                      ↓ (pos 11)
+Expected: "201,400,409,413,415,429"
+Actual:   "201,400,409"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles", method: "get", codes: "200,400,429") [63 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                  ↓ (pos 7)
+Expected: "200,400,429"
+Actual:   "200,400"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/plans", method: "get", codes: "200,429") [77 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+              ↓ (pos 3)
+Expected: "200,429"
+Actual:   "200"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/admin/motorcycles/{id}", method: "delete", codes: "200,400,404,409,429") [76 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                          ↓ (pos 15)
+Expected: "200,400,404,409,429"
+Actual:   "200,400,404,409"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/by-identifier/{identifier}", method: "get", codes: "200,404,429") [67 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                  ↓ (pos 7)
+Expected: "200,404,429"
+Actual:   "200,404"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals", method: "post", codes: "201,400,404,409,413,415,422,429") [61 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                            ↓ (pos 17)
+Expected: "201,400,404,409,413,415,422,429"
+Actual:   "201,400,404,409,422"
+                            ↑ (pos 17)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/rentals/driver/{driverId}", method: "get", codes: "200,400,429") [52 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                  ↓ (pos 7)
+Expected: "200,400,429"
+Actual:   "200,400"
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+   at MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(String path, String method, String codes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\EveryEndpointTests.cs:line 247
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:15.31]     MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_refusal_has_the_schema_of_the_problem_details_the_API_answers [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_refusal_has_the_schema_of_the_problem_details_the_API_answers [208 ms]
+  Mensagem de erro:
+   Assert.All() Failure: 35 out of 35 items in the collection did not pass.
+[0]:  Item:  Tuple ("GET /api/drivers/{id}", "404", {
+            "description": "There is no driver with this id."
+          })
+      Error: GET /api/drivers/{id} 404 has no schema
+[1]:  Item:  Tuple ("GET /api/drivers/{id}", "400", {
+            "description": "The id is not in the format of an id."
+          })
+      Error: GET /api/drivers/{id} 400 has no schema
+[2]:  Item:  Tuple ("GET /api/drivers/by-identifier/{identifier}", "404", {
+            "description": "There is no driver with this identifier."
+          })
+      Error: GET /api/drivers/by-identifier/{identifier} 404 has no schema
+[3]:  Item:  Tuple ("POST /api/drivers", "400", {
+            "description": "A field is missing or not valid: \"errors\" tells each one."
+          })
+      Error: POST /api/drivers 400 has no schema
+[4]:  Item:  Tuple ("POST /api/drivers", "409", {
+            "description": "The identifier, the company number or the licence number already belongs to a driver."
+          })
+      Error: POST /api/drivers 409 has no schema
+[5]:  Item:  Tuple ("POST /api/drivers/{id}/cnh-image", "400", {
+            "description": "The id is not in the format of an id, there is no file, or the file is not PNG or BMP."
+          })
+      Error: POST /api/drivers/{id}/cnh-image 400 has no schema
+[6]:  Item:  Tuple ("POST /api/drivers/{id}/cnh-image", "404", {
+            "description": "There is no driver with this id."
+          })
+      Error: POST /api/drivers/{id}/cnh-image 404 has no schema
+[7]:  Item:  Tuple ("POST /api/drivers/{id}/cnh-image", "409", {
+            "description": "Another request changed the driver at the same moment."
+          })
+      Error: POST /api/drivers/{id}/cnh-image 409 has no schema
+[8]:  Item:  Tuple ("POST /api/drivers/{id}/cnh-image", "413", {
+            "description": "The photo is larger than 5 MiB."
+          })
+      Error: POST /api/drivers/{id}/cnh-image 413 has no schema
+[9]:  Item:  Tuple ("GET /api/admin/motorcycles", "400", {
+            "description": "The plate has a character that is not accepted."
+          })
+      Error: GET /api/admin/motorcycles 400 has no schema
+[10]: Item:  Tuple ("POST /api/admin/motorcycles", "400", {
+            "description": "A field is missing or not valid: \"errors\" tells each one."
+          })
+      Error: POST /api/admin/motorcycles 400 has no schema
+[11]: Item:  Tuple ("POST /api/admin/motorcycles", "409", {
+            "description": "The plate already belongs to a motorcycle."
+          })
+      Error: POST /api/admin/motorcycles 409 has no schema
+[12]: Item:  Tuple ("GET /api/admin/motorcycles/{id}", "404", {
+            "description": "There is no motorcycle with this id."
+          })
+      Error: GET /api/admin/motorcycles/{id} 404 has no schema
+[13]: Item:  Tuple ("GET /api/admin/motorcycles/{id}", "400", {
+            "description": "The id is not in the format of an id."
+          })
+      Error: GET /api/admin/motorcycles/{id} 400 has no schema
+[14]: Item:  Tuple ("DELETE /api/admin/motorcycles/{id}", "400", {
+            "description": "The id is not in the format of an id."
+          })
+      Error: DELETE /api/admin/motorcycles/{id} 400 has no schema
+[15]: Item:  Tuple ("DELETE /api/admin/motorcycles/{id}", "404", {
+            "description": "There is no motorcycle with this id."
+          })
+      Error: DELETE /api/admin/motorcycles/{id} 404 has no schema
+[16]: Item:  Tuple ("DELETE /api/admin/motorcycles/{id}", "409", {
+            "description": "The motorcycle was rented before."
+          })
+      Error: DELETE /api/admin/motorcycles/{id} 409 has no schema
+[17]: Item:  Tuple ("PUT /api/admin/motorcycles/{id}/plate", "400", {
+            "description": "The id or the body is not valid: \"errors\" tells each field."
+          })
+      Error: PUT /api/admin/motorcycles/{id}/plate 400 has no schema
+[18]: Item:  Tuple ("PUT /api/admin/motorcycles/{id}/plate", "404", {
+            "description": "There is no motorcycle with this id."
+          })
+      Error: PUT /api/admin/motorcycles/{id}/plate 404 has no schema
+[19]: Item:  Tuple ("PUT /api/admin/motorcycles/{id}/plate", "409", {
+            "description": "The motorcycle has an active rental, or the plate already belongs to a motorcycle."
+          })
+      Error: PUT /api/admin/motorcycles/{id}/plate 409 has no schema
+[20]: Item:  Tuple ("GET /api/admin/notifications", "400", {
+            "description": "The page or its size is not valid: \"errors\" tells each one."
+          })
+      Error: GET /api/admin/notifications 400 has no schema
+[21]: Item:  Tuple ("GET /api/rentals/{id}", "404", {
+            "description": "There is no rental with this id."
+          })
+      Error: GET /api/rentals/{id} 404 has no schema
+[22]: Item:  Tuple ("GET /api/rentals/{id}", "400", {
+            "description": "The id is not in the format of an id."
+          })
+      Error: GET /api/rentals/{id} 400 has no schema
+[23]: Item:  Tuple ("GET /api/rentals/driver/{driverId}", "400", {
+            "description": "The id is not in the format of an id."
+          })
+      Error: GET /api/rentals/driver/{driverId} 400 has no schema
+[24]: Item:  Tuple ("POST /api/rentals", "400", {
+            "description": "A field is missing or not valid: \"errors\" tells each one."
+          })
+      Error: POST /api/rentals 400 has no schema
+[25]: Item:  Tuple ("POST /api/rentals", "404", {
+            "description": "There is no driver or no motorcycle with this id."
+          })
+      Error: POST /api/rentals 404 has no schema
+[26]: Item:  Tuple ("POST /api/rentals", "409", {
+            "description": "The driver has no category A or already has an active rental, or the motorcycle is already rented. Or the first request with this Idempotency-Key is still running: Retry-After says when to try again."
+          })
+      Error: POST /api/rentals 409 has no schema
+[27]: Item:  Tuple ("POST /api/rentals", "422", {
+            "description": "The Idempotency-Key was already used with another request."
+          })
+      Error: POST /api/rentals 422 has no schema
+[28]: Item:  Tuple ("POST /api/rentals/{id}/simulate-return", "400", {
+            "description": "The id or the body is not valid: \"errors\" tells each field."
+          })
+      Error: POST /api/rentals/{id}/simulate-return 400 has no schema
+[29]: Item:  Tuple ("POST /api/rentals/{id}/simulate-return", "404", {
+            "description": "There is no rental with this id."
+          })
+      Error: POST /api/rentals/{id}/simulate-return 404 has no schema
+[30]: Item:  Tuple ("POST /api/rentals/{id}/simulate-return", "409", {
+            "description": "The rental is not active, or the day is before its start date."
+          })
+      Error: POST /api/rentals/{id}/simulate-return 409 has no schema
+[31]: Item:  Tuple ("POST /api/rentals/{id}/return", "400", {
+            "description": "The id or the body is not valid: \"errors\" tells each field."
+          })
+      Error: POST /api/rentals/{id}/return 400 has no schema
+[32]: Item:  Tuple ("POST /api/rentals/{id}/return", "404", {
+            "description": "There is no rental with this id."
+          })
+      Error: POST /api/rentals/{id}/return 404 has no schema
+[33]: Item:  Tuple ("POST /api/rentals/{id}/return", "409", {
+            "description": "The rental is not active, or the day is before its start date. Or the first request with this Idempotency-Key is still running: Retry-After says when to try again."
+          })
+      Error: POST /api/rentals/{id}/return 409 has no schema
+[34]: Item:  Tuple ("POST /api/rentals/{id}/return", "422", {
+            "description": "The Idempotency-Key was already used with another request."
+          })
+      Error: POST /api/rentals/{id}/return 422 has no schema
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_refusal_has_the_schema_of_the_problem_details_the_API_answers() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 255
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:    18, Aprovado:     9, Ignorado:     0, Total:    27, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -6,7 +6,7 @@ A return dated before the day it is registered is refused with 409 and the sente
 
 - `Rental.ProcessReturn(returnDate, today)` refuses the date; `RentalService.ProcessReturnAsync` gives it the day of the clock.
 - The document of the API says it in the description and in the answer 409 of the return.
-- Requirement FR-25 (and FR-24), rule BR-20, use case UC-11, the diagram of P4, the README, `CLAUDE.md`, the diagnosis (lines it cites), the risk RK-32, the test plan and the decisions D109 to D113.
+- Requirement FR-25 (and FR-24), rule BR-20, use case UC-11, the diagram of P4, the README, `CLAUDE.md`, the diagnosis (lines it cites), the risk RK-32, the test plan and the decisions D109 and D111 to D114.
 - Tests: 420 unit and 352 integration before, 434 and 374 after, 0 failures.
 
 ## Acceptance criteria
@@ -26,7 +26,7 @@ A return dated before the day it is registered is refused with 409 and the sente
 
 - The risk is RK-32 as planned; `docs/risk-analysis.md` is version 1.10, because #209 enters first with 1.9.
 - With the floor checked before the start date, only the unit test goes red, not the integration table: the service simulates before it processes, and the simulation already refuses a date before the start (`evidence/04-deliberate-breaks.txt`).
-- The decisions of the plan are D109 to D113, five rows: the three consequences and the reasons are inside them, and the choices of form (table of examples, place of the rule) are not repeated.
+- The decisions of the plan are D109 and D111 to D114, five rows: the three consequences and the reasons are inside them, and the choices of form (table of examples, place of the rule) are not repeated.
 - `docs/roadmap.html` and `docs/roadmap.md` were left to the caller.
 - The characterization was written to a folder outside the repository and is summarized in `evidence/05-characterization.txt`.
 

@@ -1,6 +1,6 @@
 # Risk analysis
 
-Version 1.9, 2026-12-27 (1.9 notes on RK-01 that the two health addresses that ask the database count against the limit of requests, #209; 1.8 notes on RK-05 and RK-19 that the delay of the outbox can now be seen, #194; 1.7 adds RK-31, not foreseen, found by the review of #181 and fixed in #188; 1.6 notes on RK-30 that it happened again, #189; 1.5 notes on RK-27 that the measurement exists and that the risk happened, #138; 1.4 adds RK-30, not foreseen, found by the review of #180 and fixed in #185; 1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.10, 2026-12-27 (1.10 adds RK-32, not foreseen, found by the security audit of Milestone 1 and fixed in #206; 1.9 notes on RK-01 that the two health addresses that ask the database count against the limit of requests, #209; 1.8 notes on RK-05 and RK-19 that the delay of the outbox can now be seen, #194; 1.7 adds RK-31, not foreseen, found by the review of #181 and fixed in #188; 1.6 notes on RK-30 that it happened again, #189; 1.5 notes on RK-27 that the measurement exists and that the risk happened, #138; 1.4 adds RK-30, not foreseen, found by the review of #180 and fixed in #185; 1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the [test plan](test-plan.md).
 
@@ -19,11 +19,11 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 
 | Level | Risks |
 |---|---|
-| High | 16 |
+| High | 17 |
 | Medium | 12 |
 | Low | 3 |
 
-By category: Security 6, Product 15, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
+By category: Security 6, Product 16, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
 
 ## 3. Register
 
@@ -47,6 +47,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-16 | The plan is larger than one person finishes, and the public link never arrives | Project | 3 | 2 | 6 High | NFR-01 | The order of work puts the first public URL before everything else (#16); Milestone 3 is optional | – |
 | RK-27 | An endpoint answers slower than the target of 100 ms, and the first request after a scale to zero is slower still | Delivery | 3 | 2 | 6 High | NFR-16 | Measurement against the target in the pipeline (#138); the cold start measured and reported apart. #138 (2026-12-26): the check exists and runs on demand. Foreseen and happened: in its first runs on `main` the creation of a rental answered 100.5 ms and 114.4 ms at the 95th percentile, and after a start from zero registration and sign-up were above 100 ms too; the cold start took 23.8 s (`docs/issues/138-response-time/result.md`). #192 (2026-12-27): the creation of a rental went from 7 trips to the database to 2 and answered 85.7 ms and 42.4 ms; every endpoint met the target with the process up for some minutes, and the return answered 109.4 ms in the first minutes after a deploy (`docs/issues/192-rental-creation-time/result.md`). Rating not changed until the end of the milestone | – |
 | RK-28 | Input that no validator covers is accepted with a meaning nobody chose: a sign-up without a licence category is stored as category A, a return with no date is answered as a date before the start, and the parts of a late-return quote do not add up to its total | Product | 3 | 2 | 6 High | FR-10, FR-23, FR-24 | Not foreseen; found by the client agent on 2026-12-22 (#59). #129, #130 and #131 (done on 2026-12-22: reproduced and fixed), each starting with the test that reproduces it. A return dated in the future is accepted by decision (D47). Note of 2026-12-24 (#163): a value that only the database refuses (a NUL character in a text, a return date so far that the amount does not fit its column) was answered 400 with a generic sentence by the catch-all of the services and is now answered 500, because no validator covers it; since #132 (2026-12-24) it is answered 400 with the name of the field, proven by `ValuesTheDatabaseRefusesTests`. A motorcycle deleted and rented at the same moment had the same generic 400 and is not in this case: the foreign key is translated to the answer of the check in turn (400 for the delete, 404 for the rental). The session is repeated before a milestone closes | – |
+| RK-32 | A late return declared with an earlier date is charged less than the days the motorcycle was out, because the date the driver declares is the only thing the amount depends on | Product | 3 | 2 | 6 High | FR-25 | Not foreseen; found by the security audit of Milestone 1 (commit 3e5d888) and there since the first version of the code. #206 (2026-12-27): reproduced and fixed; a return dated before the day it is registered is refused, kept by `ReturnDateFloorTests` (unit and integration). A date after today stays accepted (D47), and a motorcycle handed back on one day and registered on the next is charged for the next day. Probability 3 because it was simply true of the code; to re-rate at the review of the milestone | – |
 | RK-17 | The same notification is stored twice when the broker delivers an event twice | Product | 2 | 2 | 4 Medium | FR-08 | #56. #160 (2026-12-24): the retry no longer makes a new event for each attempt to publish (three attempts carried three ids); all attempts carry one id, so the consumer, which checks the id and is guarded by a unique index, stores one notification. #56 (2026-12-24): publishing twice is now part of the design (a worker that dies between sending and marking sends again), and a test does it and finds one notification. To re-rate at the review of the milestone | – |
 | RK-18 | A request sent twice by a client that got no answer has its effect twice | Product | 2 | 2 | 4 Medium | FR-22 | #73 (2026-12-24): a request that carries `Idempotency-Key` gets the answer of the first one and has one effect, kept by `IdempotencyTests`; without the key the rules of #64 still refuse the second. An edge stays: a process that dies between saving and keeping the answer ([ADR 0009](adr/0009-idempotency-key.md)). To re-rate at the review of the milestone | – |
 | RK-19 | With scale to zero, the consumer does not wake on a message or a live connection is dropped | Delivery | 2 | 2 | 4 Medium | FR-29, NFR-08 | #22 (done on 2026-12-22: the consumer is a process of its own), #23, #66. #56 (2026-12-24): the worker also sends the events, so waking it by the length of the queue alone would never start: nothing enters the queue while it sleeps. #23 has to wake it by the outbox too, or keep one replica. #194 (2026-12-27): a consumer or sender that did not wake now shows as a growing age with no attempts at `/health/outbox`, answered by the API; rating not changed | – |
@@ -105,14 +106,15 @@ Every divergence is a risk here, or is explained.
 - 2026-12-26, #185: a birth date sent with an hour on the 18th birthday was accepted by the validator and refused by the entity. Not foreseen: no row described two places that keep one rule and disagree. RK-28 is input that no validator covers, and this input was covered and refused; RK-22 is a conclusion drawn by reading the code, and none was recorded about this rule. Added as RK-30.
 - 2026-12-26, #189: the answer of a return, and of its simulation, carried the hour of the date sent, and the later read of the rental answered the day. It is there since the first commit; found by the work on #185. Taken as RK-30 happening again, whose row carries the reference: one rule, that a date of the domain is a day, kept in one place (the column) and not in the other (the entity).
 - 2026-12-26, #188: a plate changed while a rental of the motorcycle was created. Not foreseen: #64 listed the rules that break under concurrent requests and missed this one, because it is about two tables. A row was added, RK-31.
+- 2026-12-27, #206: a late return declared with a past date was charged by the date declared. Not foreseen: RK-28 is input that no validator covers, and here the input is valid and the rule did not exist; RK-08 is the date before the start, closed by #5. A row was added, RK-32.
 
 ## 7. Traceability
 
-Counts by identifier: RK 31
+Counts by identifier: RK 32
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 31 of 31 point to a requirement |
-| Risks | Mitigation | 31 of 31 have one, and each names an issue |
+| Risks | Requirements | 32 of 32 point to a requirement |
+| Risks | Mitigation | 32 of 32 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 16 high, 12 medium, 3 low |
+| Levels | Register | 17 high, 12 medium, 3 low |

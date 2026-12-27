@@ -43,8 +43,11 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
           commits=$(git rev-list --count "$RANGE")
           echo "Commits to scan: $commits"
+          # Not --verbose: it prints the line of the finding, and a second secret of that line is in it.
+          echo '{{range .}}{{.RuleID}} {{.File}}:{{.StartLine}} commit {{.Commit}}{{"\n"}}{{end}}' > "$RUNNER_TEMP/findings.tmpl"
           "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --log-opts="--diff-merges=first-parent $RANGE" \
-            --redact --verbose --no-banner --ignore-gitleaks-allow
+            --report-format template --report-template "$RUNNER_TEMP/findings.tmpl" --report-path - \
+            --redact --no-banner --ignore-gitleaks-allow
 
       # check-ignore answers 0 (something is ignored), 1 (nothing) or 128 (error): an "if" around it would
       # read an error as "nothing". The decision is taken without --verbose, which also counts a "!" line.

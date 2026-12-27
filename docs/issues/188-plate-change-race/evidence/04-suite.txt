@@ -1,10 +1,10 @@
-The whole suite, over the finished code (main before: 405 unit, 266 integration):
+The whole suite, after the rebase on main at 5db88b7 (main alone: 412 unit, 285 integration):
 
 $ dotnet test MotorcycleRental/MotorcycleRental.sln
-Aprovado!  – Com falha:     0, Aprovado:   405, Ignorado:     0, Total:   405, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
-Aprovado!  – Com falha:     0, Aprovado:   279, Ignorado:     0, Total:   279, Duração: 1 m 23 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   412, Ignorado:     0, Total:   412, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   298, Ignorado:     0, Total:   298, Duração: 1 m 25 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
-The tests that force or fire requests together, five times in a row:
+The tests that force or fire requests together, five times in a row before the rebase:
 
 $ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --no-build --filter "FullyQualifiedName~PlateChangeRaceTests|FullyQualifiedName~.ConcurrencyTests|FullyQualifiedName~RefusalSentenceTests|FullyQualifiedName~ForeignKeyConflictTests|FullyQualifiedName~Of_twelve"
 Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
@@ -12,3 +12,9 @@ Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30,
 Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 19 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+The same command, three times in a row after the rebase:
+
+Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    30, Ignorado:     0, Total:    30, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -13,3 +13,13 @@ test('a tdd plan with practice, alternatives and test plan has no problem', () =
 test('a tdd plan without the test plan is told so, by the name of the section', () => {
   assert.deepEqual(checkPlan(plan('tdd', common)), [missing('Test plan (TDD)')]);
 });
+
+test('a bdd+tdd plan passes with behaviour and test plan, and fails without the behaviour', () => {
+  assert.deepEqual(checkPlan(plan('bdd+tdd', [...common, 'Behaviour (BDD)', 'Test plan (TDD)'])), []);
+  assert.deepEqual(checkPlan(plan('bdd+tdd', [...common, 'Test plan (TDD)'])), [missing('Behaviour (BDD)')]);
+});
+
+test('a verification plan passes with its list and fails without it; it is not asked for a test plan', () => {
+  assert.deepEqual(checkPlan(plan('verification', [...common, 'Verification list'])), []);
+  assert.deepEqual(checkPlan(plan('verification', common)), [missing('Verification list')]);
+});

@@ -1,0 +1,6 @@
+Counts only: the output does not hold the names it looks for.
+files with a path of a machine: 0
+files with name part 1: 0
+files with name part 2: 0
+files with name part 3: 0
+files with the name of the company of the challenge: 0

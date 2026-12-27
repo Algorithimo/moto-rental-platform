@@ -38,11 +38,20 @@ function checkouts(projectDir) {
 // The plans that git shows as new or changed, by their path from the project.
 function changedPlans(projectDir) {
   const root = realpathSync.native(projectDir);
+  const own = realpathSync.native(git(root, 'rev-parse', '--show-toplevel').trim());
+  const listed = checkout => git(checkout, 'diff', '--name-only', '--no-renames', '--diff-filter=d', '-z', 'HEAD', '--', 'docs/issues')
+    + git(checkout, 'ls-files', '--others', '--exclude-standard', '--full-name', '-z', '--', 'docs/issues');
   const found = {};
-  for (const checkout of new Set([realpathSync.native(git(root, 'rev-parse', '--show-toplevel').trim()), ...checkouts(root)])) {
-    const listed = git(checkout, 'diff', '--name-only', '--no-renames', '--diff-filter=d', '-z', 'HEAD', '--', 'docs/issues')
-      + git(checkout, 'ls-files', '--others', '--exclude-standard', '--full-name', '-z', '--', 'docs/issues');
-    for (const file of listed.split('\0').filter(Boolean)) {
+  for (const checkout of new Set([own, ...checkouts(root)])) {
+    let files;
+    try {
+      files = listed(checkout);
+    } catch (error) {
+      // A worktree left broken is not where the planner works; the checkout of the project has to answer.
+      if (checkout === own) throw error;
+      continue;
+    }
+    for (const file of files.split('\0').filter(Boolean)) {
       const full = path.join(checkout, file);
       if (isPlanPath(root, full)) found[path.relative(root, full).split(path.sep).join('/')] = readFileSync(full, 'utf8');
     }

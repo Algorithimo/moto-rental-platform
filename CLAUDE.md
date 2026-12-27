@@ -51,7 +51,7 @@ Run from the repository root. Each command here was run and worked on the date s
 | Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-26: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 31, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
 | Check the form of a plan | `node docs/tools/check-plan.mjs docs/issues/<folder>/plan.md` (the approach line and the sections it asks for, not their content; exit code 1 on a problem; the pipeline runs it on the plans a pull request adds) | 2026-12-27: the plan of #201, 0 problems |
-| Test the plan checker and the guard of the planner | `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` (no Docker; the pipeline runs it) | 2026-12-27: 17 pass |
+| Test the plan checker and the guard of the planner | `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` (no Docker; the pipeline runs it) | 2026-12-27: 18 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns

@@ -1,0 +1,24 @@
+Blind run on #185, 2026-12-27. Times in UTC.
+
+Texts of the agent: commit 6512245 (agent, skill, guard, plan checker). CLAUDE.md: the one of ca24b1c, the parent of the work of #185.
+Key: evidence/04-key-185.md, commit e16452f, 22:04:22. First message of the agent in the transcript: 22:04:42.
+
+Folder: "git archive ca24b1c" unpacked outside the project, no .git, no docs/issues/185-*;
+Domain/Entities/Driver.cs line 103 still reads: if (birthDate < minDate || birthDate > maxDate)
+
+Request: the number of the issue, where to write the plan, "No facts were researched for you: read the code yourself.",
+and the body of the issue without what was added after the work. No model was given.
+A relay session (Sonnet) launched the agent; it has no part in the plan.
+
+Read from the transcript of the agent
+  model in every message:            claude-opus-5-6
+  skill bdd-tdd in the context before the first tool call: yes
+  tool calls:                        Read 34, Grep 19, Glob 6, Write 1
+  paths outside the folder:          none
+  files written:                     docs/issues/185-birth-date-hour/plan.md, and nothing else
+  names the plan cites as existing:  51 checked, 51 found in the folder
+
+$ node docs/tools/check-plan.mjs docs/issues/185-birth-date-hour/plan.md
+1 plans checked, 0 problems
+
+Time 192 s; cost US$ 1.55, the relay included.

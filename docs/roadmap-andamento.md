@@ -24,7 +24,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T14 | #57 licence photo required to rent | put off with T9, which it depends on | | |
 | T15 | #73 idempotency key | done | +23 unit, +31 integration | PA-26, PA-27, PA-28 |
 | T16 | #138 response time against 100 ms | done; the target is missed (PA-40) | +1 unit, +4 integration, +11 of the report | PA-36, PA-37, PA-38, PA-39, PA-40 |
-| T17 | #133 the API described in its OpenAPI document | planned | | |
+| T17 | #133 the API described in its OpenAPI document | done | +2 unit, +39 integration | PA-51 |
 | T18 | #25 README of phase 1 | planned, last: after T9, T10 and T13 | | |
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
 | T20 | #181 four generic refusals rewritten | done | +1 unit, +7 integration | PA-31, PA-32 |
@@ -36,6 +36,14 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T26 | #195 the outbox under a small load, as a baseline | done | +9 Node | PA-47, PA-48 |
 | T27 | #201 a planner agent, and the form of a plan checked by script | done | +21 Node | PA-49 |
 | T28 | #203 the rules, the model and the new issues of the planner | done | none (two blind runs, marked against a key) | PA-50 |
+| T29 | #204 a gate for what enters `main` | in progress | | |
+| T30 | #206 refuse a return dated before the day it is registered (from the security audit) | in progress | | |
+| T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | in progress | | |
+| T32 | #210 bound what each request can write to the log (from the security audit) | planned | | |
+| T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | planned | | |
+| T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | planned | | |
+| T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | planned | | |
+| T36 | #212 convert each field of a request body once (from the security audit) | planned | | |
 
 ## T1 - #158
 
@@ -527,3 +535,16 @@ Chosen: the planner proposes the milestone and the report names it; no rule in `
 Other options: a new issue goes to the next milestone unless it blocks this one (cost: one sentence).
 Where: `CLAUDE.md` ("Standing authorization").
 If changed: one sentence.
+
+## T17 - #133
+
+Entered: pull request #213 (merge ab6c2d3). Review: rejected once (a sentence said that numbers were filled in from the code, and they were not), then approved. Verified at the public URL (`issues/133-openapi-document/evidence/17-public-url.txt`).
+Learned: the test that looks for a rule in the document knows only the rules listed in it; a session of the client agent found statements the API does not keep, which the tests did not. One of them became #206.
+Changed in the plan: the seven issues of the security audit enter before #25.
+
+### PA-51 - Some rules of the document are text written by hand
+State: OPEN
+Chosen: the ages, the lengths of texts, the digits of the company number and of the licence and the year 1900 are text in the comments, and no test of the document compares them with the validator; `CLAUDE.md` says to change them together.
+Other options: fill them in from the code as the prices are (cost: small, a constant for each in the domain).
+Where: `MotorcycleRental/src/MotorcycleRental.Api/OpenApi/DocumentFacts.cs`, `CLAUDE.md` ("Patterns").
+If changed: the comments that state them; nothing depends on it.

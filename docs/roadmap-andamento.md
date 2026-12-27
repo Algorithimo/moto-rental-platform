@@ -32,8 +32,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | done | +13 integration | PA-32, PA-42, PA-43 |
 | T23 | #189 the return answers the date with the hour sent (from PA-34) | done | +7 unit, +19 integration | PA-41 |
 | T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | done: 174.3 ms before, 85.7 and 42.4 ms after, at the published API | +5 integration | PA-42, PA-44 |
-| T25 | #194 the age of the oldest event waiting in the outbox | planned, next | | |
-| T26 | #195 the outbox under a small load, as a baseline | planned, after T25 | | |
+| T25 | #194 the age of the oldest event waiting in the outbox | done | +6 unit, +10 integration | PA-45, PA-46 |
+| T26 | #195 the outbox under a small load, as a baseline | planned, next | | |
 
 ## T1 - #158
 
@@ -458,3 +458,23 @@ Chosen: change no more code in T24. After a start, the first minutes answer slow
 Other options: API and database in one region (cost: a change of infrastructure in Azure, about 14 ms less for each trip of every endpoint; asked again when the work returns to Azure); a longer warm-up or more samples in the reading of D20 (cost: none in code, a decision of the owner); turn the automatic savepoints off (cost: one setting, with the tests of concurrency run again).
 Where: `docs/issues/192-rental-creation-time/`, ADR 0011.
 If changed: small each.
+
+## T25 - #194
+
+Entered: pull request of #194. Review: APPROVED at the first reading.
+Learned: a measure of a background process is answered by something that does not stop with it; here the API reads the line. A test "born green" is not proof until a break makes it fail: the reviewer forced the read and saw it fail.
+Changed in the plan: nothing.
+
+### PA-45 - The state of the outbox is public, and its count grows with the line
+State: OPEN
+Chosen: `/health/outbox` with no authentication and outside the limit of requests, like the other addresses of health; the count walks every waiting row (1.8 ms with 5,000, 232 ms with 500,000, measured by the reviewer); any failure of the read answers 503 "Unhealthy", with the error in the log.
+Other options: count up to a ceiling and answer "10000+" (cost: one subquery); put the address behind the sign-in of Milestone 2 (cost: a check from outside needs a credential); answer 500 for what is not the database (cost: tell the failures apart in the endpoint).
+Where: `Api/Health/OutboxStateEndpoint.cs`, `Infrastructure/Repositories/OutboxRepository.cs`.
+If changed: small; to read again before a beta, and when #23 publishes the worker.
+
+### PA-46 - Three accepted ADRs carry a dated section, and the README of the ADRs says a decision is never edited
+State: OPEN
+Chosen: a dated section at the end, the accepted text untouched (ADR 0002, 0011, 0008), when the decision is kept and one part of it changes or is explained.
+Other options: a new ADR that supersedes the part, each time (cost: more records for small changes); change the sentence of the README to allow a dated section (cost: one line).
+Where: `docs/adr/README.md`.
+If changed: one line of the README, or two new records.

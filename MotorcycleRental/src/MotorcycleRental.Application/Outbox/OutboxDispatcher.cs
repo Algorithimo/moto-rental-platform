@@ -47,6 +47,13 @@ namespace MotorcycleRental.Application.Outbox
 
             await _unitOfWork.Outbox.WithPendingAsync(_settings.BatchSize, async pending =>
             {
+                if (pending is [var oldest, ..])
+                {
+                    // Written before sending, which may take long with a broker that does not answer
+                    _logger.LogInformation("Events wait in the outbox; the oldest has waited {OldestAgeSeconds} s and was tried {OldestAttempts} times",
+                        (long)OutboxState.AgeOf(oldest.OccurredAt, _clock).TotalSeconds, oldest.Attempts);
+                }
+
                 foreach (var message in pending)
                 {
                     if (failed || stopping.IsCancellationRequested)

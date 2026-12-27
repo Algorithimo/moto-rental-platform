@@ -146,7 +146,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Outbox:MaxRetryDelaySeconds` | Só no worker: maior espera entre tentativas quando o envio falha. A espera começa no intervalo de busca e dobra a cada falha | `60` | `60` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin` | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31) |
-| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. `/health` e `/health/ready` não contam. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
+| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. `/health`, `/health/ready` e `/health/outbox` não contam. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
 | `RequestLimits:MaxJsonBodyBytes` | Maior corpo de uma requisição, em bytes; acima disso a resposta é 413 e nada é gravado | `65536` | `65536` |
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
 | `Idempotency:KeyLifetimeHours` | Por quantas horas, a partir da primeira requisição, a resposta de uma `Idempotency-Key` é guardada; maior que zero | `24` | `24` |
@@ -201,6 +201,28 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 - Com mais de um worker, um envia de cada vez (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs`).
 - Os eventos já enviados continuam na tabela; nada os apaga.
 
+### Quanto o outbox está atrasado
+
+`GET /health/outbox` é respondido pela API (`MotorcycleRental/src/MotorcycleRental.Api/Health/OutboxStateEndpoint.cs`), então funciona também com o worker parado:
+
+```json
+{ "waiting": 3, "oldestAgeSeconds": 5400, "oldestAttempts": 0 }
+```
+
+- `waiting`: quantos eventos ainda não foram enviados.
+- `oldestAgeSeconds`: há quantos segundos o primeiro da fila espera, em segundos inteiros. Como ele segura os demais, é o atraso da fila. 0 quando nada espera.
+- `oldestAttempts`: quantas vezes o envio dele foi tentado.
+
+Como ler:
+
+| Valores | O que indicam |
+|---|---|
+| Antigo e com 0 tentativas | Ninguém está tentando enviar: não há worker em execução |
+| Antigo e com muitas tentativas | O worker tenta e falha: o broker não responde, ou esse evento não pode ser enviado (o motivo está em `LastError` da linha e no log do worker) |
+| Muitos à espera e recentes | Um lote sendo enviado |
+
+O despachante grava o que fez no fim de cada rodada: durante uma rodada longa (broker que não responde), os eventos já enviados ainda contam e a tentativa em curso não aparece. A resposta não traz conteúdo, identificador nem texto de erro de evento, e não há alerta nem limite definido. O worker também registra no log, a cada rodada em que há evento à espera, a idade e as tentativas do mais antigo.
+
 A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-outbox.md).
 
 ## Novas tentativas
@@ -230,6 +252,7 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 | GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário |
+| GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde. Não entra no `/health/ready` |
 
 Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 
@@ -265,7 +288,7 @@ Uma resposta de sucesso tem o envelope `success`, `data`, `message` e `errors` (
 }
 ```
 
-Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs`). `/health` e `/health/ready` respondem em texto.
+Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs`). `/health` e `/health/ready` respondem em texto; `/health/outbox` responde um JSON sem o envelope.
 
 ### Repetir uma requisição sem repetir o efeito
 

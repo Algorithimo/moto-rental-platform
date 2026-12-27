@@ -95,6 +95,15 @@ internal sealed class FakeOutbox : FakeRepository<OutboxMessage>, IOutboxReposit
     /// <summary>Set to make the outbox unreachable, as when the database does not answer.</summary>
     public Queue<Exception> NextReadsFailWith { get; } = new();
 
+    /// <summary>The line is the order of the list.</summary>
+    public Task<OutboxLine> ReadLineAsync(CancellationToken cancellationToken = default)
+    {
+        var waiting = Items.Where(m => m.SentAt is null).ToList();
+        return Task.FromResult(waiting is [var first, ..]
+            ? new OutboxLine(waiting.Count, first.OccurredAt, first.Attempts)
+            : OutboxLine.Empty);
+    }
+
     public async Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work)
     {
         if (NextReadsFailWith.TryDequeue(out var failure)) throw failure;

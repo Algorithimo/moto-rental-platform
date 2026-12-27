@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkPlan } from './check-plan.mjs';
 
 const plan = (approach, sections) => '# Plan\n\nApproach: ' + approach + '\n\n' + sections.map(s => '## ' + s + '\n\nText.\n').join('\n');
@@ -58,4 +63,24 @@ test('what is inside a code block is content, never a heading or the approach', 
   const fenced = 'Approach: verification\n\n## Practice\n\nText.\n\n## Alternatives considered\n\nText.\n\n## Verification list\n\n```\n## not a heading\n```\n';
   assert.deepEqual(checkPlan(fenced), []);
   assert.deepEqual(checkPlan(plan('tdd', common) + '\n```\n## Test plan (TDD)\ntext\n```\n'), [missing('Test plan (TDD)')]);
+});
+
+test('the command exits 1 and prints "path: problem" for a bad plan, 0 for a good one, 0 with no path', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'check-plan-'));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  const good = join(folder, 'good.md');
+  const bad = join(folder, 'bad.md');
+  writeFileSync(good, plan('tdd', [...common, 'Test plan (TDD)']));
+  writeFileSync(bad, plan('tdd', common));
+  const run = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL('check-plan.mjs', import.meta.url)), ...args], { encoding: 'utf8' });
+
+  const failed = run(good, bad);
+  assert.equal(failed.status, 1);
+  assert.equal(failed.stdout, bad + ': ' + missing('Test plan (TDD)') + '\n2 plans checked, 1 problems\n');
+  const passed = run(good);
+  assert.equal(passed.status, 0);
+  assert.equal(passed.stdout, '1 plans checked, 0 problems\n');
+  const nothing = run();
+  assert.equal(nothing.status, 0);
+  assert.equal(nothing.stdout, 'no plan given: nothing was checked\n');
 });

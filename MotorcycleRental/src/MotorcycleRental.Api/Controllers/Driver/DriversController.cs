@@ -29,6 +29,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <response code="404">There is no driver with this id.</response>
         [HttpGet("{id}")]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -57,7 +58,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         ///
         /// Any category of licence signs up, but only a driver with category A or AB can rent.
         /// </remarks>
-        /// <param name="request">The data of the driver.</param>
+        /// <param name="request" example='{"identifier":"DRIVER-001","name":"Ana Lima","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}'>The data of the driver.</param>
         /// <response code="201">The driver was signed up. The header Location has its address.</response>
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
         /// <response code="409">The identifier, the company number or the licence number already belongs to a driver.</response>

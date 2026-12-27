@@ -1,7 +1,10 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Domain.Pricing;
 using MotorcycleRental.Domain.ValueObjects;
 using MotorcycleRental.IntegrationTests.Support;
@@ -241,6 +244,118 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal("date", document.Field(document.Schemas.Single(s => s.Name == "SimulateReturnRequest").Json, "returnDate").GetProperty("format").GetString());
         Assert.Equal("date", document.Field(document.Schemas.Single(s => s.Name == "ProcessReturnRequest").Json, "returnDate").GetProperty("format").GetString());
     }
+
+    /// <summary>The members are compared with the ones of two real refusals: one about fields and one that is not.</summary>
+    [Fact]
+    public async Task Every_refusal_has_the_schema_of_the_problem_details_the_API_answers()
+    {
+        var document = await PublishedDocument.ReadAsync(api);
+        var ofFields = Members(await api.Client.PostAsync("/api/drivers", new { }));
+        var ofARule = Members(await api.Client.ReadAsync($"/api/rentals/{Guid.NewGuid()}"));
+        var refusals = document.Operations.SelectMany(o => o.Responses.Select(r => (o.Name, r.Status, r.Json))).Where(r => r.Status[0] != '2').ToList();
+
+        Assert.NotEmpty(refusals);
+        Assert.All(refusals, refusal =>
+        {
+            Assert.True(refusal.Json.TryGetProperty("content", out var content), $"{refusal.Name} {refusal.Status} has no schema");
+            var schema = Assert.Single(content.EnumerateObject());
+            Assert.Equal("application/problem+json", schema.Name);
+
+            var stated = document.Resolve(schema.Value.GetProperty("schema")).GetProperty("properties").EnumerateObject().Select(p => p.Name).ToHashSet();
+            Assert.Superset(ofARule, stated);
+            Assert.Equal(refusal.Status == "400", stated.IsSupersetOf(ofFields));
+        });
+    }
+
+    /// <summary>
+    /// The path of the client, walked with nothing but the document: the example of each request, with the ids that the
+    /// answers before it gave, and the photo as the operation describes it.
+    /// </summary>
+    [Fact]
+    public async Task The_example_of_each_request_is_accepted_and_the_answer_has_the_fields_of_its_schema()
+    {
+        await using var host = api.NewHost(b =>
+        {
+            b.UseSetting("Swagger:Enabled", "true");
+            b.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(new FixedClock(new DateTimeOffset(ApiFixture.Today, TimeSpan.Zero))));
+        });
+        using var client = host.CreateClient();
+        var document = new PublishedDocument((await client.ReadAsync("/swagger/v1/swagger.json")).Body);
+        var walked = new List<string>();
+        var ids = new Dictionary<string, Guid>();
+
+        async Task<Answer> SendAsync(string name, Guid? id, HttpContent content)
+        {
+            using var request = new HttpRequestMessage(new HttpMethod(name.Split(' ')[0]), name.Split(' ')[1].Replace("{id}", id.ToString())) { Content = content };
+            using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+            var answer = await Answer.FromAsync(response);
+
+            var (status, success) = document[name].Responses.Single(r => r.Status[0] == '2');
+            Assert.True(status == ((int)answer.Status).ToString(), $"{name} with its example: {answer}");
+            var data = document.Field(success.GetProperty("content").GetProperty("application/json").GetProperty("schema"), "data");
+            Assert.Equal(Shape(document, data), string.Join(",", answer.Data.EnumerateObject().Select(m => m.Name)));
+            if (!walked.Contains(name)) walked.Add(name);
+            return answer;
+        }
+
+        Task<Answer> SendTheExampleAsync(string name, Guid? id = null)
+        {
+            var json = document[name].Body!.Value.GetProperty("content").GetProperty("application/json");
+            Assert.True(json.TryGetProperty("example", out var example), $"{name} has no example");
+            var body = JsonNode.Parse(example.GetRawText())!.AsObject();
+            foreach (var (field, known) in ids.Where(i => body.ContainsKey(i.Key))) body[field] = known;
+            return SendAsync(name, id, new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"));
+        }
+
+        ids["motorcycleId"] = (await SendTheExampleAsync("POST /api/admin/motorcycles")).Id;
+        ids["driverId"] = (await SendTheExampleAsync("POST /api/drivers")).Id;
+
+        var folderOfTheDriver = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage", "cnh", ids["driverId"].ToString());
+        try
+        {
+            foreach (var format in LicencePhotoFormats.Names)
+            {
+                using var photo = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", $"licence.{format.ToLowerInvariant()}" } };
+                await SendAsync("POST /api/drivers/{id}/cnh-image", ids["driverId"], photo);
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(folderOfTheDriver)) Directory.Delete(folderOfTheDriver, recursive: true);
+        }
+
+        var rental = await SendTheExampleAsync("POST /api/rentals");
+        var simulated = await SendTheExampleAsync("POST /api/rentals/{id}/simulate-return", rental.Id);
+        var returned = await SendTheExampleAsync("POST /api/rentals/{id}/return", rental.Id);
+        await SendTheExampleAsync("PUT /api/admin/motorcycles/{id}/plate", ids["motorcycleId"]);
+
+        // the date of the example follows the day the document is read: it is the expected end of the rental of the example
+        Assert.Equal(rental.Day("expectedEndDate"), simulated.Day("returnDate"));
+        Assert.Equal((rental.Amount("totalAmount"), rental.Amount("totalAmount")), (simulated.Amount("finalAmount"), returned.Amount("finalAmount")));
+        Assert.Equal(document.Operations.Where(o => o.Body is not null).Select(o => o.Name).Order(), walked.Order());
+    }
+
+    /// <summary>The API runs for weeks: the date of the example is the one of the day of the reading, not of the start.</summary>
+    [Fact]
+    public async Task The_date_of_an_example_follows_the_day_the_document_is_read()
+    {
+        var clock = new MovableClock(ApiFixture.Today);
+        await using var host = api.NewHost(b =>
+        {
+            b.UseSetting("Swagger:Enabled", "true");
+            b.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(clock));
+        });
+        using var client = host.CreateClient();
+
+        async Task<string?> DateAsync() => new PublishedDocument((await client.ReadAsync("/swagger/v1/swagger.json")).Body)["POST /api/rentals/{id}/return"]
+            .Body!.Value.GetProperty("content").GetProperty("application/json").GetProperty("example").GetProperty("returnDate").GetString();
+
+        Assert.Equal("2030-06-18", await DateAsync());
+        clock.UtcNow = ApiFixture.Today.AddDays(30);
+        Assert.Equal("2030-07-18", await DateAsync());
+    }
+
+    private static HashSet<string> Members(Answer refusal) => [.. refusal.Body.EnumerateObject().Select(m => m.Name)];
 
     private static string Reais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");
 }

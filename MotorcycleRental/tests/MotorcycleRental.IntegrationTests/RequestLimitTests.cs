@@ -70,7 +70,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
             .Select(_ => (Func<Task<HttpResponseMessage>>)(() => GetAsync(client, path, address))));
 
         var served = answers.Where(a => a.StatusCode == HttpStatusCode.OK).ToList();
-        Assert.Equal((Served: 3, Refused: 7, Asked: 3),
+        Assert.Equal((3, 7, 3),
             (served.Count, answers.Count(a => a.StatusCode == HttpStatusCode.TooManyRequests), asked()));
         foreach (var refused in answers.Except(served)) await AssertTooManyAsync(refused);
         return await Task.WhenAll(served.Select(a => a.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));

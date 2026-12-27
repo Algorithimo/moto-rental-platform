@@ -20,7 +20,7 @@ TDD, as the issue names: a script with logic (which sections a plan must have) a
    - A heading with nothing under it counts as missing.
 2. **Guard of the planner**, `.claude/hooks/planner-guard.mjs`, called by the hooks written in the frontmatter of the agent. It reads the JSON of the hook from the standard input.
    - Before a write or an edit: the path must be `docs/issues/<folder>/plan.md` inside the project; anything else is refused (exit code 2, with the reason for the agent).
-   - When the planner is about to finish: every `plan.md` under `docs/issues/` that git shows as new or changed is given to `checkPlan`; a problem sends the planner back (exit code 2, with the problems).
+   - When the planner is about to finish: the plans it allowed this agent to write (noted at each allowed write, in a file of the temporary folder named after the session and the agent) are given to `checkPlan`; a problem sends the planner back (exit code 2, with the problems), three times at most. After that it may finish and the pipeline still refuses the plan. Changed after the review: looking at every new or changed plan held a planner for the plan of another agent.
    - The decisions are pure functions (`isPlanPath`, `problemsOf`), tested without a hook.
 3. **Planner agent**, `.claude/agents/planejador.md`: model Opus; tools `Read, Grep, Glob, Write, Edit, Skill`; `skills: bdd-tdd`; the two hooks. Its text says: plan one issue, write only its `plan.md`, do not wait for approval and record each choice, state the approach line, end with the report (plan path, sections, skills loaded, doubts).
 4. **Pipeline**: one step in the job "Build and test" of `ci.yml`, on pull requests only, that gives the checker the `plan.md` files the pull request adds (`git diff --name-only --diff-filter=A` against the base). Plans already in `main` are never listed, so they are not checked.
@@ -42,7 +42,7 @@ Node's own test runner, as `check-artifacts.test.mjs`. Nothing sits behind an in
 | 7 | unit | a heading with nothing under it counts as missing; headings are matched without case |
 | 8 | process | the command exits 1 and prints `path: problem` for a bad plan, 0 for a good one, 0 with no path |
 | 9 | unit | the guard allows `docs/issues/201-x/plan.md` and refuses a source file, `result.md` of the same folder, a path that leaves the folder with `..` and a path outside the project |
-| 10 | unit | the guard, at the end, reports the problems of a changed plan and nothing when the plans pass or none changed |
+| 10 | unit | the guard, at the end, reports the problems of a plan the agent wrote and nothing when its plans pass or it wrote none |
 | 11 | process | the guard as the hook calls it: JSON on the standard input, exit code 2 and the reason on a refused write, 0 on an allowed one |
 
 Seen by hand, with the output kept in `evidence/`:

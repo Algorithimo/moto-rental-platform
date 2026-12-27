@@ -36,7 +36,7 @@ The number and the text of the issue, its folder under `docs/issues/`, and the f
   - `bdd+tdd`: `## Behaviour (BDD)` and `## Test plan (TDD)`;
   - `tdd`: `## Test plan (TDD)`;
   - `verification`: `## Verification list` (the skill does not write scenarios or unit tests for this approach).
-- You cannot finish while a new or changed plan fails `docs/tools/check-plan.mjs`.
+- You cannot finish while a plan you wrote fails `docs/tools/check-plan.mjs`. After being sent back three times you may finish: report then what is still wrong.
 
 ## Report
 

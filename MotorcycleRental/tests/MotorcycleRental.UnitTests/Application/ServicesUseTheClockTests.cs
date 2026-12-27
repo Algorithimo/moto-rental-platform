@@ -37,7 +37,7 @@ public class ServicesUseTheClockTests
     public async Task The_motorcycle_service_checks_the_year_against_the_clock()
     {
         var unitOfWork = new FakeUnitOfWork();
-        var service = new MotorcycleService(unitOfWork, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(),
+        var service = new MotorcycleService(unitOfWork, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(),
             NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
         var response = await service.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2031, "Model A", "ABC1D23"));

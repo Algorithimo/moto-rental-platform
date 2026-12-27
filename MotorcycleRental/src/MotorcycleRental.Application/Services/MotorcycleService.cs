@@ -21,6 +21,7 @@ namespace MotorcycleRental.Application.Services
         private readonly IRetryService _retryService;
         private readonly IValidator<CreateMotorcycleRequest> _createValidator;
         private readonly IValidator<UpdateMotorcyclePlateRequest> _plateValidator;
+        private readonly IValidator<PageRequest> _listValidator;
         private readonly ILogger<MotorcycleService> _logger;
         private readonly TimeProvider _clock;
 
@@ -29,6 +30,7 @@ namespace MotorcycleRental.Application.Services
             IRetryService retryService,
             IValidator<CreateMotorcycleRequest> createValidator,
             IValidator<UpdateMotorcyclePlateRequest> plateValidator,
+            IValidator<PageRequest> listValidator,
             ILogger<MotorcycleService> logger,
             TimeProvider clock)
         {
@@ -37,6 +39,7 @@ namespace MotorcycleRental.Application.Services
             _retryService = retryService;
             _createValidator = createValidator;
             _plateValidator = plateValidator;
+            _listValidator = listValidator;
             _logger = logger;
         }
 
@@ -113,22 +116,29 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<MotorcycleResponse>.SuccessResponse(motorcycle.ToResponse());
         }
 
-        public async Task<ApiResponse<MotorcycleListResponse>> GetAllAsync(string? plateFilter = null)
+        public async Task<ApiResponse<PagedResult<MotorcycleResponse>>> GetAllAsync(string? plateFilter, PageRequest request)
         {
+            List<FieldError> mistakes = [.. (await _listValidator.ValidateAsync(request)).FieldErrors()];
             if (!StoredText.CanHold(plateFilter))
             {
-                return ApiResponse<MotorcycleListResponse>.ValidationFailure(new FieldError("plate", StoredText.Refusal("Plate")));
+                mistakes.Add(new FieldError("plate", StoredText.Refusal("Plate")));
             }
 
-            var motorcycles = await _unitOfWork.Motorcycles.GetByPlateFilterAsync(plateFilter);
-            var motorcyclesList = motorcycles.ToList();
+            if (mistakes.Count > 0)
+            {
+                return ApiResponse<PagedResult<MotorcycleResponse>>.ValidationFailure(mistakes);
+            }
 
-            var response = new MotorcycleListResponse(
-                motorcyclesList.ToResponse(),
-                motorcyclesList.Count
+            var (motorcycles, total) = await _unitOfWork.Motorcycles.GetPageByPlateAsync(plateFilter, request.Page, request.PageSize);
+
+            var response = new PagedResult<MotorcycleResponse>(
+                motorcycles.ToResponse(),
+                request.Page,
+                request.PageSize,
+                total
             );
 
-            return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
+            return ApiResponse<PagedResult<MotorcycleResponse>>.SuccessResponse(response);
         }
 
         public async Task<ApiResponse<MotorcycleListResponse>> GetAvailableAsync()

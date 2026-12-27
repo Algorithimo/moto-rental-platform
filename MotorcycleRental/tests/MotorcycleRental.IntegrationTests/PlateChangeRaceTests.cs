@@ -131,6 +131,20 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_delete_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
+        await using (await HeldTransaction.StartAsync(api, KeepTheMotorcyclesAsync))
+        {
+            (await DeleteAsync(motorcycle.Id)).AssertRefused(MotorcycleChanged);
+        }
+
+        Assert.Equal(OldPlate, await StoredPlateAsync());
+        var deleted = await DeleteAsync(motorcycle.Id);
+        Assert.True(deleted.Status == HttpStatusCode.OK, deleted.ToString());
+    }
+
+    [Fact]
     public async Task A_rental_with_an_idempotency_key_needs_one_connection()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
@@ -175,6 +189,9 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     private static async Task<Answer> ChangePlateAsync(HttpClient client, Guid motorcycleId, string plate) =>
         await Answer.FromAsync(await client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycleId}/plate", new { plate },
             TestContext.Current.CancellationToken));
+
+    private async Task<Answer> DeleteAsync(Guid motorcycleId) =>
+        await Answer.FromAsync(await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycleId}", TestContext.Current.CancellationToken));
 
     private Task<string> StoredPlateAsync() =>
         api.OnDatabaseAsync(async db => (await db.Motorcycles.AsNoTracking().SingleAsync()).Plate.Value);

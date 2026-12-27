@@ -59,6 +59,13 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 // A motorcycle was deleted and rented at the same moment; the foreign key let one through.
                 throw conflict;
             }
+            catch (InvalidOperationException ex) when (
+                ex.InnerException is DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.LockNotAvailable } })
+            {
+                // Inside WithLockedAsync a wait has a limit, and the save can wait too: for the same value in a unique
+                // index. The provider wraps this one once more, because it counts it as a failure that can pass.
+                throw new ConcurrencyConflictException("Another request held for too long what this one saves");
+            }
         }
 
         public void DiscardChanges()

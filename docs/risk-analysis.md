@@ -1,6 +1,6 @@
 # Risk analysis
 
-Version 1.6, 2026-12-26 (1.6 notes on RK-30 that it happened again, #189; 1.5 notes on RK-27 that the measurement exists and that the risk happened, #138; 1.4 adds RK-30, not foreseen, found by the review of #180 and fixed in #185; 1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.7, 2026-12-26 (1.7 adds RK-31, not foreseen, found by the review of #181 and fixed in #188; 1.6 notes on RK-30 that it happened again, #189; 1.5 notes on RK-27 that the measurement exists and that the risk happened, #138; 1.4 adds RK-30, not foreseen, found by the review of #180 and fixed in #185; 1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the [test plan](test-plan.md).
 
@@ -21,9 +21,9 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 |---|---|
 | High | 16 |
 | Medium | 12 |
-| Low | 2 |
+| Low | 3 |
 
-By category: Security 6, Product 14, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
+By category: Security 6, Product 15, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
 
 ## 3. Register
 
@@ -61,6 +61,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-29 | The published database is reached by someone who is not the platform: its firewall admits every address of Azure, and the migration job carries an identity that administers the database and can change every resource of the group | Security | 1 | 3 | 3 Medium | NFR-03 | #18 (2026-12-23): no password exists, the server accepts tokens of two identities only and the certificate of the server is verified. To evaluate before a beta version, as the owner asked: a private network, an identity of its own for the job, a role that owns the schema without administering the server (list in [milestones](milestones.md), under IOC). #162 (2026-12-24): the job signs in with an identity of its own that has no role on any resource, the identity of the pipeline is no longer an administrator, and the tables belong to a role with no login. Left: the private network; and the pipeline, as Contributor, can still change the job or the administrators of the server. Rating not changed | – |
 | RK-26 | Two registrations of one plate at the same moment end in an unhandled error instead of a refusal | Product | 1 | 2 | 2 Low | FR-02 | #64, done on 2026-12-22: the violation of the unique index is answered as a refusal. Closed at the review of Milestone 0 (2026-12-22): delivered and kept by a test | 10 |
 | RK-30 | One rule is written in two places that answer differently for the same input, so a valid request is refused: a birth date with an hour on the 18th birthday passed the validator and was refused by the entity | Product | 1 | 2 | 2 Low | FR-10 | Not foreseen; found by the review of #180 (2026-12-26) and there since the first commit. #185 (2026-12-26): reproduced and fixed; a test asks the validator and the entity about the same dates and requires one verdict. Probability 1 because that test keeps the birth date. Happened again in #189 (2026-12-26), with another effect: that a return date is a day was kept by the type of the column and not by the entity, so the answer of a return said the hour sent and the later read said the day; nothing was refused and no amount was wrong. Fixed in the entity; a test compares the answer of the return with the later read | – |
+| RK-31 | A rule about a motorcycle and its rentals does not hold when requests arrive at the same moment: the plate changes while a rental is created, and the motorcycle ends rented with another plate | Product | 1 | 2 | 2 Low | FR-04 | Not foreseen; found by the review of #181 (2026-12-26) and there since the first version of the code. RK-06 is about two rentals, and its guards (unique indexes) do not see a change of plate. #188 (2026-12-26): reproduced and fixed; the change of plate, the delete and the creation of a rental lock the row of the motorcycle ([ADR 0011](adr/0011-motorcycle-row-lock.md)), kept by `PlateChangeRaceTests`. The delete had no such gap: the foreign key refused it | – |
 
 ## 4. The four highest, in plain words
 
@@ -103,14 +104,15 @@ Every divergence is a risk here, or is explained.
 - 2026-12-26, #180: the day of the business was the day of the machine, so in the published environment a rental created after 21:00 of Brasilia started two days later, and a return sent with the offset of Brasilia at 22:00 of the last day was charged as late. Foreseen as RK-22, whose row carries the reference. Its effect is the one of RK-09 (a rental that does not start on the day after it is created), from another cause.
 - 2026-12-26, #185: a birth date sent with an hour on the 18th birthday was accepted by the validator and refused by the entity. Not foreseen: no row described two places that keep one rule and disagree. RK-28 is input that no validator covers, and this input was covered and refused; RK-22 is a conclusion drawn by reading the code, and none was recorded about this rule. Added as RK-30.
 - 2026-12-26, #189: the answer of a return, and of its simulation, carried the hour of the date sent, and the later read of the rental answered the day. It is there since the first commit; found by the work on #185. Taken as RK-30 happening again, whose row carries the reference: one rule, that a date of the domain is a day, kept in one place (the column) and not in the other (the entity).
+- 2026-12-26, #188: a plate changed while a rental of the motorcycle was created. Not foreseen: #64 listed the rules that break under concurrent requests and missed this one, because it is about two tables. A row was added, RK-31.
 
 ## 7. Traceability
 
-Counts by identifier: RK 30
+Counts by identifier: RK 31
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 30 of 30 point to a requirement |
-| Risks | Mitigation | 30 of 30 have one, and each names an issue |
+| Risks | Requirements | 31 of 31 point to a requirement |
+| Risks | Mitigation | 31 of 31 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 16 high, 12 medium, 2 low |
+| Levels | Register | 16 high, 12 medium, 3 low |

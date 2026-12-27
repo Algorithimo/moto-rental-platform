@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.IntegrationTests.Support;
@@ -122,5 +123,80 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
         Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
         Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused(refusal));
+    }
+
+    // "Both done" is a valid order (the plate first, then the rental), so counting the answers proves little: each row
+    // says when it was saved, and a plate that changed must have been saved before the rental (#188). Which order each
+    // round gets is luck; the orders themselves are forced in PlateChangeRaceTests.
+    [Fact]
+    public async Task A_change_of_plate_and_a_rental_sent_together_many_times_end_as_one_after_the_other()
+    {
+        const int rounds = 30;
+        var motorcycles = await MotorcyclesAsync(rounds);
+        var drivers = await DriversAsync(rounds);
+
+        for (var i = 0; i < rounds; i++)
+        {
+            var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
+
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(motorcycle, plate), () => api.Client.RentAsync(driver, motorcycle)]);
+
+            answers[1].AssertCreated();
+            await AssertThePlateAgreesAsync(answers[0], motorcycle, plate);
+        }
+
+        await api.AssertNothingLeftOpenAsync();
+    }
+
+    [Fact]
+    public async Task A_change_of_plate_a_rental_and_a_delete_sent_together_many_times_end_as_one_after_the_other()
+    {
+        const int rounds = 30;
+        var motorcycles = await MotorcyclesAsync(rounds);
+        var drivers = await DriversAsync(rounds);
+
+        for (var i = 0; i < rounds; i++)
+        {
+            var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
+
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(motorcycle, plate), () => api.Client.RentAsync(driver, motorcycle),
+                async () => await Answer.FromAsync(await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle}", TestContext.Current.CancellationToken))]);
+            var (change, rental, delete) = (answers[0], answers[1], answers[2]);
+
+            if (rental.IsCreated())
+            {
+                delete.AssertRefused("Motorcycle cannot be deleted because it has rental records");
+                await AssertThePlateAgreesAsync(change, motorcycle, plate);
+            }
+            else
+            {
+                rental.AssertNotFound("Motorcycle not found");
+                Assert.True(delete.Status == HttpStatusCode.OK, delete.ToString());
+                if (change.Status != HttpStatusCode.OK) change.AssertNotFound("Motorcycle not found");
+                Assert.False(await api.OnDatabaseAsync(db => db.Motorcycles.AnyAsync(m => m.Id == motorcycle)));
+            }
+        }
+
+        await api.AssertNothingLeftOpenAsync();
+    }
+
+    private async Task<Answer> ChangePlateAsync(Guid motorcycle, string plate) => await Answer.FromAsync(
+        await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycle}/plate", new { plate }, TestContext.Current.CancellationToken));
+
+    /// <summary>The motorcycle is rented: its plate changed before the rental, or the change was refused as in sequence.</summary>
+    private async Task AssertThePlateAgreesAsync(Answer change, Guid motorcycle, string plate)
+    {
+        var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync(m => m.Id == motorcycle));
+        var rental = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync(r => r.MotorcycleId == motorcycle));
+        Assert.Equal(RentalStatus.Active, rental.Status);
+        Assert.Equal(change.Status == HttpStatusCode.OK, stored.Plate.Value == plate);
+        if (change.Status == HttpStatusCode.OK)
+        {
+            Assert.True(stored.UpdatedAt <= rental.CreatedAt, $"The plate was saved at {stored.UpdatedAt:O}, after the rental at {rental.CreatedAt:O}");
+        }
+        else
+        {
+            change.AssertRefused("Cannot update plate while motorcycle has active rentals");
+        }
     }
 }

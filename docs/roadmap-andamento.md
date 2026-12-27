@@ -29,9 +29,11 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T19 | #180 the day of the business does not depend on the clock of the machine | done | +19 unit, +19 integration | PA-29, PA-30 |
 | T20 | #181 four generic refusals rewritten | done | +1 unit, +7 integration | PA-31, PA-32 |
 | T21 | #185 a birth date with an hour on the 18th birthday (from PA-30) | done | +65 unit, +15 integration | PA-33, PA-34, PA-35 |
-| T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | in course | | |
+| T22 | #188 a change of plate passes when a rental is created at the same moment (from PA-31) | done | +13 integration | PA-32, PA-42, PA-43 |
 | T23 | #189 the return answers the date with the hour sent (from PA-34) | done | +7 unit, +19 integration | PA-41 |
-| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | planned, after T22 | | |
+| T24 | #192 the creation of a rental answers above 100 ms (from PA-40) | planned, next | | |
+| T25 | #194 the age of the oldest event waiting in the outbox | planned | | |
+| T26 | #195 the outbox under a small load, as a baseline | planned, after T25 | | |
 
 ## T1 - #158
 
@@ -337,7 +339,7 @@ Where: `MotorcycleService.UpdatePlateAsync`; the motorcycle has no row version.
 If changed: one issue, small to medium, asked of the owner on 2026-12-26.
 
 ### PA-32 - A motorcycle deleted by another request answers 409, not 404
-State: OPEN
+State: OPEN, changed in fact by T22 on 2026-12-26: the request that waited for the lock reads nothing and answers 404, as in sequence; the owner confirms
 Chosen: keep the status of today with a sentence that is true ("changed or deleted"); the client that reads again receives 404.
 Other options: read again after the conflict and answer what the sequential check answers, 404 (cost: a change of logic in `MotorcycleService`, in the spirit of ADR 0006); tell a delete whose answer was lost that it succeeded (cost: a change in the retry).
 Where: `MotorcycleService`.
@@ -423,3 +425,23 @@ Chosen: leave; outside T23. The examples of the return show `"returnDate": "2024
 Other options: correct the guide by running each example (cost: small; #133 describes the same answers in the OpenAPI document and can carry it).
 Where: `MotorcycleRental/docs/Guia_API.md`.
 If changed: with #133.
+
+## T22 - #188
+
+Entered: pull request of #188. Review: APPROVED at the first reading; the reviewer reproduced the defect on the service of `main` and tried the interleavings by hand in the database.
+Learned: the acceptance criterion written first ("never both succeed") was wrong and was corrected with the owner before the work: a rule about concurrent requests is stated as an order that is forced, not as an outcome of chance. A guard may already exist in the database without being meant: the foreign key of the rental locks the row of the motorcycle, and only `FOR UPDATE` conflicts with it.
+Changed in the plan: issues #194 and #195 created by decision of the owner (T25, T26), from the comment of a reader about polling and change data capture; they go before T17. T24 (#192) decides PA-42 with a measurement.
+
+### PA-42 - The creation of a rental takes the lock of the motorcycle although BR-05 holds without it
+State: OPEN
+Chosen: keep the lock in the three operations, as the owner decided before the work; the creation of a rental goes from 3 to 7 round trips to the database (two are savepoints that nothing uses).
+Other options: remove the lock from the creation of a rental and keep only the limit of the wait (cost: the rental reads a motorcycle that may have changed, which no rule uses today; 3 round trips again); keep the lock and turn off the automatic savepoints (cost: one setting; 5 round trips).
+Where: `RentalService`, `MotorcycleRepository.WithLockedAsync`, ADR 0011.
+If changed: in #192, with the measurement before and after.
+
+### PA-43 - What a wait that ends tells the client, and how many can wait
+State: OPEN
+Chosen: a wait of more than 3 seconds answers 409 with the sentence of the motorcycle, also when the wait was for something else (the index of the driver, a plate being registered); with an `Idempotency-Key` that 409 is stored for 24 hours like any refusal; each waiting request holds a connection, so about a hundred waits on one motorcycle would exhaust the pool and answer 500.
+Other options: a sentence of its own for the timeout (cost: small); not storing that answer for the key (cost: a rule more in the middleware); a limit of waits (cost: unknown; no requirement states such a volume).
+Where: `MotorcycleRepository`, `UnitOfWork`, ADR 0011.
+If changed: small each, with tests.

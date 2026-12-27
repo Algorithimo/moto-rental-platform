@@ -1,0 +1,11 @@
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental
+    16 Aviso(s)
+    0 Erro(s)
+exit 0
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln
+Aprovado!  – Com falha:     0, Aprovado:   434, Ignorado:     0, Total:   434, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   374, Ignorado:     0, Total:   374, Duração: 1 m 39 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0
+
+Before the change (main, ab6c2d3): 420 unit and 352 integration.

@@ -1,0 +1,73 @@
+Each break alone, both suites run whole, the source restored after each one.
+
+== Break 1: the floor removed
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_before_the_day_it_is_registered_is_refused_and_nothing_is_recorded(today: 21, declared: 11)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_before_the_day_it_is_registered_is_refused_and_nothing_is_recorded(today: 21, declared: 17)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_before_the_day_it_is_registered_is_refused_and_nothing_is_recorded(today: 21, declared: 20)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_before_the_day_it_is_registered_is_refused_and_nothing_is_recorded(today: 15, declared: 14)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_before_the_day_it_is_registered_is_refused_and_nothing_is_recorded(today: 21, declared: 18)
+  Com falha MotorcycleRental.UnitTests.Application.ServicesUseTheClockTests.The_rental_service_refuses_a_return_dated_before_the_day_of_its_clock
+Com falha! – Com falha:     6, Aprovado:   428, Ignorado:     0, Total:   434, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_late_rental_returned_with_a_date_before_today_is_refused_and_stays_active
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-11", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-17", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-20", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-15", declared: "2030-06-14", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-18", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo(zone: "Asia/Tokyo", accepted: False)
+Com falha! – Com falha:     7, Aprovado:   367, Ignorado:     0, Total:   374, Duração: 1 m 36 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Break 2: <= in place of <
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 21, declared: 21, penalty: 0, additional: 150, final: 360)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 15, declared: 15, penalty: 18, additional: 0, final: 138)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateTests.The_hour_of_a_return_changes_no_amount_and_no_status(day: 2, penalty: 42, additional: 0, final: 42)
+  Com falha MotorcycleRental.UnitTests.Application.ServicesUseTheClockTests.The_rental_service_refuses_a_return_dated_before_the_day_of_its_clock
+  Com falha MotorcycleRental.UnitTests.Domain.RentalCreationTests.A_driver_with_an_active_rental_cannot_have_another_until_the_return
+  Com falha MotorcycleRental.UnitTests.Domain.RentalCreationTests.A_rented_motorcycle_cannot_be_rented_until_the_return
+  Com falha MotorcycleRental.UnitTests.Domain.RentalPricingTests.A_rental_is_returned_only_once
+  Com falha MotorcycleRental.UnitTests.Domain.RentalPricingTests.A_processed_return_is_recorded_with_its_end_date
+Com falha! – Com falha:     8, Aprovado:   426, Ignorado:     0, Total:   434, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T22:00:00Z", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T01:00:00Z", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T22:00:00", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T22:00:00-03:00", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T01:00:00Z", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "America/Sao_Paulo", returnDate: "2027-01-01T00:00:00Z", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.BusinessDayTests.A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(zone: "Asia/Tokyo", returnDate: "2027-01-02T10:00:00+09:00", additional: 0)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-15", declared: "2030-06-15", final: 138, sentence: null)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-21", final: 360, sentence: null)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo(zone: "America/Sao_Paulo", accepted: True)
+Com falha! – Com falha:    12, Aprovado:   362, Ignorado:     0, Total:   374, Duração: 1 m 39 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Break 3: the floor checked before the start of the rental
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_before_the_start_is_told_about_the_start_even_when_it_is_before_today(today: 21, declared: 10)
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_before_the_start_is_told_about_the_start_even_when_it_is_before_today(today: 10, declared: 9)
+Com falha! – Com falha:     2, Aprovado:   432, Ignorado:     0, Total:   434, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   374, Ignorado:     0, Total:   374, Duração: 1 m 38 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Break 4: the service asking DateTime.Today
+  Com falha MotorcycleRental.UnitTests.Application.ServicesUseTheClockTests.The_rental_service_refuses_a_return_dated_before_the_day_of_its_clock
+Com falha! – Com falha:     1, Aprovado:   433, Ignorado:     0, Total:   434, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_late_rental_returned_with_a_date_before_today_is_refused_and_stays_active
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-11", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-17", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-20", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-15", declared: "2030-06-14", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-18", final: null, sentence: "Return date cannot be before today. Send today's d"···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo(zone: "Asia/Tokyo", accepted: False)
+Com falha! – Com falha:     7, Aprovado:   367, Ignorado:     0, Total:   374, Duração: 1 m 37 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Break 5: the floor applied to the simulation
+Aprovado!  – Com falha:     0, Aprovado:   434, Ignorado:     0, Total:   434, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_simulated_return_answers_as_before_whatever_the_day_of_the_business(date: "2030-06-10", final: null, sentence: "Return date cannot be before the rental start date")
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_simulated_return_answers_as_before_whatever_the_day_of_the_business(date: "2030-06-18", final: 210, sentence: "Return on expected date. No additional charges.")
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_simulated_return_answers_as_before_whatever_the_day_of_the_business(date: "2030-06-20", final: 310, sentence: "Late return detected. An additional fee of R$ 100."···)
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_simulated_return_answers_as_before_whatever_the_day_of_the_business(date: "2030-06-17", final: 186, sentence: "Early return detected. A penalty of R$ 6.00 will b"···)
+Com falha! – Com falha:     4, Aprovado:   370, Ignorado:     0, Total:   374, Duração: 1 m 44 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+What differs from the plan: with break 3 the plan expected the integration test of the table (test 7) to go red
+too. It does not: RentalService.ProcessReturnAsync asks SimulateReturn first (to refuse an amount that no
+column holds), and the simulation already refuses a date before the start with the sentence of the start.
+Through the API the order inside ProcessReturn cannot be seen; the unit test of the entity keeps it.

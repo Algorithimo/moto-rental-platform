@@ -18,7 +18,7 @@ CLAUDE.md                     working agreement and project knowledge, read at t
 CLAUDE.local.md               notes about one machine (tool paths, local hooks); not versioned
 .gitignore                    ignores CLAUDE.local.md
 .claude/skills/bdd-tdd/       skill that plans an issue: triage first, then scenarios and test plan
-.claude/agents/planejador.md  agent that plans one issue and writes only its plan.md; the skill is preloaded in it
+.claude/agents/planejador.md  agent that plans one issue (writes only its plan.md) or writes the text of a new one; the skill is preloaded in it
 .claude/hooks/                guard of that agent and its tests
 .claude/settings.json         permissions of the project: the connectors it does not use are denied
 .github/workflows/ci.yml      pipeline; two of its steps test the tooling above and check the plans added
@@ -43,7 +43,8 @@ On GitHub: labels, milestones and issues (see "GitHub setup" below).
 
 A skill is loaded only when someone invokes it; writing its name in `CLAUDE.md` does not do that. An audit of this repository found plans written from memory of the rule. So:
 
-- **The planner agent** carries the skill with it (`skills:` in its frontmatter). It has no shell: whoever calls it gives it the text of the issue and the facts about the code. It does not wait for approval; what the skill would ask, it decides and records in the plan.
+- **The planner agent** carries the skill with it (`skills:` in its frontmatter) and runs on Opus. It has no shell: whoever calls it gives it the text of the issue and the facts about the code. It does not wait for approval; what the skill would ask, it decides and records in the plan.
+- **A new issue** is written by the planner, as text in its report, with no file: whoever called it creates the issue and the owner is told. When the loop does that without asking is in `CLAUDE.md` ("Standing authorization"); the rules of the text are in the agent.
 - **The sections live in `plan.md`** of the issue folder, and the issue body gets a link. Only a direct conversation with the owner waits for approval.
 - **The checker** (`node docs/tools/check-plan.mjs <plan.md>`) says which section the approach asks for is missing or empty. It does not judge the content: that is the reviewer's. The pipeline runs it on the `plan.md` files a pull request adds, not on the ones already in `main`.
 - **The guard** (`.claude/hooks/planner-guard.mjs`, in the hooks of the agent's frontmatter) refuses a write outside `docs/issues/<folder>/plan.md` and sends the agent back while a plan it allowed this agent to write fails: three times at most, and then the pipeline is what refuses that plan. What each agent wrote is kept in the temporary folder of the machine. Claude Code skips the hooks of a project agent until the workspace trust dialog of the folder was accepted, and a `-p` session does not count.
@@ -82,7 +83,7 @@ Practices used for `verification` issues here: architecture decision record (MAD
 Every issue body has these sections, in this order:
 
 ```
-## Approach          the practice, and a note to assess alternatives before starting
+## Approach          the practice and why it fits, and a note to assess alternatives before starting
 ## Why               the reason, tied to a step of the product's happy path or to a gap
 ## What to do
 ## Out of scope
@@ -102,6 +103,7 @@ Labels used here. Create them with `gh label create <name> --color <hex> --descr
 | Kind of work | `backend`, `infra`, `frontend`, `tests`, `docs`, `decision` |
 | Size | `S` (up to 1 hour), `M` (up to 2 hours), `L` (up to 4 hours) |
 | Approach | `bdd+tdd`, `tdd`, `verification` |
+| Priority | `priority-1` to `priority-3` (1 is done first) |
 
 Milestones are the phases of the roadmap. Create them with `gh api repos/<owner>/<repo>/milestones -f title="<title>"`.
 

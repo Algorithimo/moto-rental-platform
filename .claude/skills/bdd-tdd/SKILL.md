@@ -33,7 +33,7 @@ If the label looks wrong for what the issue actually asks, say so and let the us
 
 ## Step 3: test plan (TDD)
 
-- List the tests to write: one per scenario or rule, each with its level (unit, integration, end to end) and the order to write them in, simplest first.
+- List the tests to write: one per scenario or rule, each with its level (unit, integration, end to end) and the order to write them in, simplest first; in a defect, the first is the one that reproduces it, seen failing on the code as it is, and the tests of behaviour that already works come after it.
 - Name each test after the behaviour it proves.
 - Say what sits behind an interface or runs in a container (database, broker, clock, external services).
 - Show the list to the user and wait for approval.

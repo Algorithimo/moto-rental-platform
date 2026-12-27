@@ -1,0 +1,66 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using MotorcycleRental.IntegrationTests.Support;
+
+namespace MotorcycleRental.IntegrationTests;
+
+/// <summary>What the API tells about the delay of the outbox, with no worker running.</summary>
+[Collection(ApiCollection.Name)]
+public class OutboxStateEndpointTests(ApiFixture api) : IAsyncLifetime
+{
+    private const string Address = "/health/outbox";
+
+    public async ValueTask InitializeAsync() => await api.ResetAsync();
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
+    private static async Task<(int Waiting, long OldestAgeSeconds, int OldestAttempts)> ReadAsync(HttpClient client)
+    {
+        using var response = await client.GetAsync(Address, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Single(response.Headers.GetValues("Server-Timing"));
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        // nothing else: no payload, no id, no error text of an event
+        Assert.Equal(["waiting", "oldestAgeSeconds", "oldestAttempts"], body.EnumerateObject().Select(p => p.Name));
+        return (body.GetProperty("waiting").GetInt32(), body.GetProperty("oldestAgeSeconds").GetInt64(), body.GetProperty("oldestAttempts").GetInt32());
+    }
+
+    private static async Task<HttpStatusCode> ReadyAsync(HttpClient client)
+    {
+        using var response = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
+    [Fact]
+    public async Task With_no_waiting_event_the_count_and_the_age_are_zero()
+    {
+        Assert.Equal((0, 0L, 0), await ReadAsync(api.Client));
+        Assert.Equal(HttpStatusCode.OK, await ReadyAsync(api.Client));
+    }
+
+    [Fact]
+    public async Task With_no_worker_the_age_of_a_registration_grows_the_attempts_stay_zero_and_the_API_stays_ready()
+    {
+        (await api.Client.RegisterMotorcycleAsync(year: 2024)).AssertCreated();
+        var occurredAt = await api.OnDatabaseAsync(db => db.OutboxMessages.Select(m => m.OccurredAt).SingleAsync());
+        // the clock of the API is one the test moves: the event is written with the time of the system
+        var clock = new MovableClock(occurredAt.AddSeconds(5.9));
+        await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(clock);
+        }));
+        using var client = host.CreateClient();
+
+        Assert.Equal((1, 5L, 0), await ReadAsync(client));
+        clock.UtcNow = occurredAt.AddDays(1).AddSeconds(0.9);
+        Assert.Equal((1, 86_400L, 0), await ReadAsync(client));
+        Assert.Equal(HttpStatusCode.OK, await ReadyAsync(client));
+    }
+}

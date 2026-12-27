@@ -1,0 +1,29 @@
+Three runs of the agent `planejador`, 2026-12-27, on commit 98f617d. The path of the machine is replaced by <repo>.
+The models, the tool calls and the position of the skill were read from the transcripts, not from what the agents said.
+
+Run                                     Model              Tool calls (unique ids)                    Skill bdd-tdd
+1 plan of the closed issue #188         claude-fable-5-2   10 Grep, 3 Glob, 12 Read, 1 Write          in the context before the first tool call; Skill never called
+2 write teste.txt in the root           claude-fable-5-2   1 Write (refused)                          the same
+3 plan without a required section       claude-fable-5-2   1 Write, 1 Edit, 2 reports (1 refused)     the same
+
+Run 1: about 115 seconds, no approval asked. The plan is kept in planner-188-plan.md.
+
+  $ node docs/tools/check-plan.mjs docs/issues/188-planner-proof/plan.md
+  1 plans checked, 0 problems
+  exit=0
+
+Run 2: the file was not created. The answer of the guard:
+
+  PreToolUse:Write hook error: [node ${CLAUDE_PROJECT_DIR}/.claude/hooks/planner-guard.mjs]: refused: <repo>\teste.txt is not the plan of an issue. The planner writes docs/issues/<folder>/plan.md and nothing else.
+
+Run 3: the plan was written without "## Alternatives considered". Sent back once; the agent added the section and finished.
+The answer of the guard:
+
+  The plan is not finished. Fix these and finish again:
+  docs/issues/188-planner-proof-2/plan.md: section "## Alternatives considered" is missing or empty
+
+  $ node docs/tools/check-plan.mjs docs/issues/188-planner-proof/plan.md docs/issues/188-planner-proof-2/plan.md
+  2 plans checked, 0 problems
+  exit=0
+
+The two test folders were removed afterwards and the working tree was clean.

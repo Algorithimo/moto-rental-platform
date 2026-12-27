@@ -1,0 +1,16 @@
+The step of the pipeline seen red on purpose (2026-12-27)
+
+A commit removed the heading "## Alternatives considered" from docs/issues/201-planner-agent/plan.md.
+Pull request #202, run 52064101119, job "Build and test": fail. The other checks passed
+(Container smoke test, CodeQL, Analyze).
+
+Step "Form of the plans added by the pull request":
+
+  git fetch --no-tags --depth=1 origin "$BASE_REF"
+  git diff -z --name-only --no-renames --diff-filter=A FETCH_HEAD HEAD -- ':(glob)docs/issues/*/plan.md' | xargs -0 node docs/tools/check-plan.mjs
+   * branch            main       -> FETCH_HEAD
+  docs/issues/201-planner-agent/plan.md: section "## Alternatives considered" is missing or empty
+  1 plans checked, 1 problems
+
+Only this plan was listed: the plans already in main were not checked.
+The next commit reverts the removal.

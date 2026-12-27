@@ -50,6 +50,8 @@ Run from the repository root. Each command here was run and worked on the date s
 | Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 96 references, process model 27, 0 broken |
 | Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-26: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 31, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
+| Check the form of a plan | `node docs/tools/check-plan.mjs docs/issues/<folder>/plan.md` (the approach line and the sections it asks for, not their content; exit code 1 on a problem; the pipeline runs it on the plans a pull request adds) | 2026-12-27: the plan of #201, 0 problems |
+| Test the plan checker and the guard of the planner | `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` (no Docker; the pipeline runs it) | 2026-12-27: 21 pass |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns
@@ -87,6 +89,7 @@ Run from the repository root. Each command here was run and worked on the date s
 - The public URL belongs to the Container Apps environment and changes when the environment is created again; nothing versioned depends on it: the scripts and the workflow read it from the deployment.
 - A time of the server that leaves the API is stated by the answer itself (`Server-Timing`, ADR 0010), and a measurement is a script of `perf/` that reads it; a local number is never written as a result of NFR-16.
 - Diagrams are generated: change the model in `docs/process/build.mjs` and rebuild; do not edit `.bpmn` or `.svg` by hand.
+- An issue is planned by the agent `planejador` (`.claude/agents/planejador.md`), which has the skill `bdd-tdd` preloaded, or by whoever plans after invoking that skill by name: a skill is loaded only when it is invoked, and naming it here does not do that (#201). The form of a plan is checked by `docs/tools/check-plan.mjs`, in the pipeline for each `plan.md` a pull request adds. The guard of the agent (`.claude/hooks/planner-guard.mjs`) refuses a write outside the plan of an issue and sends the agent back, three times at most, while a plan it wrote fails; the hooks of an agent run only after the workspace trust dialog of the folder was accepted.
 
 ## Known hurdles
 
@@ -172,7 +175,7 @@ To classify a new issue, ask in order: does it change perceived behaviour with s
 - When implementing with TDD: one test at a time, red, green, refactor. Test public behaviour, not implementation details. Database, broker, clock and external services sit behind interfaces in unit tests.
 - For a defect, first write the test that reproduces it, then fix it.
 - No production code without a test that asked for it.
-- Scenarios are written as text in the issue and become tests named after the scenario. Adopting a Gherkin runner would be a separate decision recorded in an ADR.
+- Scenarios are written as text in `plan.md` of the issue folder (the issue body links to it) and become tests named after the scenario. Adopting a Gherkin runner would be a separate decision recorded in an ADR.
 
 ## Context before a decision
 
@@ -241,7 +244,9 @@ Every issue gets a folder when work on it starts, committed in the same pull req
 
 ```
 docs/issues/NNN-short-name/     NNN is the issue number with three digits
-  plan.md      practice chosen and why, then scenarios, test plan or verification list
+  plan.md      a line "Approach: bdd+tdd|tdd|verification"; sections "## Practice" and
+               "## Alternatives considered"; then "## Behaviour (BDD)" and "## Test plan (TDD)",
+               "## Test plan (TDD)" alone, or "## Verification list"
   evidence/    command outputs, screenshots, whatever proves the acceptance criteria
   result.md    what was done, what changed from the plan, what was learned
 ```

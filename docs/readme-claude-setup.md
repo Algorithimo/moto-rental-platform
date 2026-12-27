@@ -18,6 +18,10 @@ CLAUDE.md                     working agreement and project knowledge, read at t
 CLAUDE.local.md               notes about one machine (tool paths, local hooks); not versioned
 .gitignore                    ignores CLAUDE.local.md
 .claude/skills/bdd-tdd/       skill that plans an issue: triage first, then scenarios and test plan
+.claude/agents/planejador.md  agent that plans one issue and writes only its plan.md; the skill is preloaded in it
+.claude/hooks/                guard of that agent and its tests
+.claude/settings.json         permissions of the project: the connectors it does not use are denied
+.github/workflows/ci.yml      pipeline; two of its steps test the tooling above and check the plans added
 docs/
   roadmap.md                  goal, phases, order of work, dated timeline
   roadmap.html                the same plan as a swimlane activity diagram, with live issue status
@@ -25,14 +29,24 @@ docs/
   process/build.mjs           generator of the BPMN files and their drawings
   process/*.bpmn, *.svg       generated; never edited by hand
   scope.md, milestones.md     the method: artifacts complete and reduced, and each go or no-go
+  tools/check-plan.mjs        checker of the form of a plan, with its tests
   <artifact>.md               one page per artifact of the method (see "The artifacts of the method")
   issues/NNN-short-name/      one folder per issue, created when work on it starts
-    plan.md                   practice chosen and why; scenarios, test plan or verification list
+    plan.md                   approach line, practice and alternatives; scenarios, test plan or verification list
     evidence/                 command outputs and screenshots that prove the acceptance criteria
     result.md                 what was done, what changed from the plan, what was learned
 ```
 
 On GitHub: labels, milestones and issues (see "GitHub setup" below).
+
+## Who plans an issue
+
+A skill is loaded only when someone invokes it; writing its name in `CLAUDE.md` does not do that. An audit of this repository found plans written from memory of the rule. So:
+
+- **The planner agent** carries the skill with it (`skills:` in its frontmatter). It has no shell: whoever calls it gives it the text of the issue and the facts about the code. It does not wait for approval; what the skill would ask, it decides and records in the plan.
+- **The sections live in `plan.md`** of the issue folder, and the issue body gets a link. Only a direct conversation with the owner waits for approval.
+- **The checker** (`node docs/tools/check-plan.mjs <plan.md>`) says which section the approach asks for is missing or empty. It does not judge the content: that is the reviewer's. The pipeline runs it on the `plan.md` files a pull request adds, not on the ones already in `main`.
+- **The guard** (`.claude/hooks/planner-guard.mjs`, in the hooks of the agent's frontmatter) refuses a write outside `docs/issues/<folder>/plan.md` and sends the agent back while a plan it allowed this agent to write fails: three times at most, and then the pipeline is what refuses that plan. What each agent wrote is kept in the temporary folder of the machine. Claude Code skips the hooks of a project agent until the workspace trust dialog of the folder was accepted, and a `-p` session does not count.
 
 ## Sections of CLAUDE.md
 
@@ -97,7 +111,7 @@ Milestones are the phases of the roadmap. Create them with `gh api repos/<owner>
 2. **Read the code before planning.** Record what exists and what is missing for each step, with file references. Do not plan from the README.
 3. **Draft the backlog as a table and get it approved** before creating anything on GitHub: title, reason, kind, size, dependencies. Put a walking skeleton first: the thinnest version that runs end to end.
 4. **Create labels, milestones and issues** with `gh`, in dependency order, so the numbers in "Depends on" are real.
-5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `docs/roadmap.md`, `docs/roadmap.html`, and `docs/process/build.mjs` if you want process diagrams.
+5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `docs/tools/check-plan.mjs` and its test, the two steps of the pipeline, `docs/roadmap.md`, `docs/roadmap.html`, and `docs/process/build.mjs` if you want process diagrams.
 6. **Adapt them** (next section).
 7. **Create your own `CLAUDE.local.md`** with what is specific to your machine.
 8. **Start the first milestone** with the stop described in "Working in a loop": review the practice of each issue, then let the loop run.
@@ -174,7 +188,7 @@ After every change, render the drawing and look at it: lines crossing labels are
 
 | File | Content |
 |---|---|
-| `plan.md` | The practice chosen and why; then scenarios (Given/When/Then), the test plan, or the verification list (command and expected result), depending on the approach |
+| `plan.md` | A line `Approach:`; the practice chosen and the alternatives considered; then scenarios (Given/When/Then) and the test plan, the test plan alone, or the verification list (command and expected result), depending on the approach |
 | `evidence/` | What proves each acceptance criterion: command output, screenshot, link |
 | `result.md` | What was done, what changed from the plan and why, what was learned, what went into `CLAUDE.md` |
 

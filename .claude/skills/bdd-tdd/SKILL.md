@@ -7,6 +7,12 @@ description: Plan an issue of this repository with BDD and TDD. Use when the use
 
 Argument: an issue number of this repository. Answer the user in the language they write in; what goes into the issue is written in English.
 
+## Who waits for approval
+
+- In a direct conversation with the owner, the steps below wait for approval as written.
+- Inside the loop of `CLAUDE.md`, or running in an agent, do not wait: where a step says to wait or to confirm, decide by the recommended option, record the choice and its reason in `plan.md`, and go on. A doubt about the label or the scope is recorded there and reported to whoever called you.
+- An agent with no shell uses the text of the issue it was given instead of `gh`. When the triage says this skill is not needed (`verification`) and the agent was asked for the plan, the plan holds the practice, the alternatives and the verification list, with no scenarios and no unit tests.
+
 ## Step 1: triage (always, before anything else)
 
 Read the issue with `gh issue view <n> -R Algorithimo/moto-rental-platform --json title,body,labels` and look at its approach label and its Approach section.
@@ -38,7 +44,9 @@ Before any code, give a short note: the practice being used, one or two alternat
 
 ## Step 5: record and hand over
 
-- With the user's approval, add the approved sections to the issue body, right after Approach: `## Behaviour (BDD)` when step 2 ran, and `## Test plan (TDD)`.
+- Once approved, or decided as said above, write `docs/issues/NNN-short-name/plan.md`: the line `Approach: bdd+tdd`, `Approach: tdd` or `Approach: verification`, then `## Practice`, `## Alternatives considered` (the learning note of step 4), `## Behaviour (BDD)` when step 2 ran, and `## Test plan (TDD)` when step 3 ran (`## Verification list` for `verification`).
+- Check the form with `node docs/tools/check-plan.mjs <plan.md>`; an agent with no shell leaves that to its guard.
+- The sections live in `plan.md` only. The issue body gets a link to it, right after Approach; an agent with no shell asks its caller to add it.
 - Implementation is not done by this skill. Invoke `superpowers:test-driven-development` and follow it, taking the test plan as the list of tests: one at a time, red, green, refactor.
 
 ## Do not

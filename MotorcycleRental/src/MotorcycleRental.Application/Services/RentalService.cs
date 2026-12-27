@@ -67,7 +67,7 @@ namespace MotorcycleRental.Application.Services
                 // before the motorcycle is looked for
                 driver.EnsureCanRent();
 
-                // Buscar moto. A change of its plate or its removal waits for us, or we for it (ADR 0006)
+                // Buscar moto. A change of its plate or its removal waits for us, or we for it (ADR 0011)
                 var response = await _unitOfWork.Motorcycles.WithLockedAsync(request.MotorcycleId!.Value, async motorcycle =>
                 {
                     if (motorcycle == null)

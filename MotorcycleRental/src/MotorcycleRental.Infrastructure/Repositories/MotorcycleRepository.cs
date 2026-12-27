@@ -12,7 +12,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
     {
         /// <summary>
         /// FOR UPDATE, and not the weaker FOR NO KEY UPDATE: it also stops the lock that the foreign key takes when a
-        /// rental is inserted, so a rental written by code that does not come through here waits too (ADR 0006). The
+        /// rental is inserted, so a rental written by code that does not come through here waits too (ADR 0011). The
         /// limit counts for each wait of the transaction, and ends with it.
         /// </summary>
         private const string LockTheRow = """

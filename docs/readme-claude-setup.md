@@ -21,7 +21,10 @@ CLAUDE.local.md               notes about one machine (tool paths, local hooks);
 .claude/agents/planejador.md  agent that plans one issue (writes only its plan.md) or writes the text of a new one; the skill is preloaded in it
 .claude/hooks/                guard of that agent and its tests
 .claude/settings.json         permissions of the project: the connectors it does not use are denied
+.gitleaks.toml                what the gate refuses inside a file, and its exceptions
 .github/workflows/ci.yml      pipeline; two of its steps test the tooling above and check the plans added
+.github/workflows/gate.yml    refuses a secret, a file that .gitignore names, a vulnerable package
+.github/rulesets/main.json    what main asks for before a merge; applied by command
 docs/
   roadmap.md                  goal, phases, order of work, dated timeline
   roadmap.html                the same plan as a swimlane activity diagram, with live issue status
@@ -107,13 +110,21 @@ Labels used here. Create them with `gh label create <name> --color <hex> --descr
 
 Milestones are the phases of the roadmap. Create them with `gh api repos/<owner>/<repo>/milestones -f title="<title>"`.
 
+The ruleset of `main` (`.github/rulesets/main.json`) asks for a pull request with no approval, its required checks green and up to date with `main`, refuses a force push and the deletion of the branch, and lets nobody bypass it. It names each check and the application that reports it; read them from a past pull request with `gh api repos/<owner>/<repo>/commits/<head sha>/check-runs --jq '.check_runs[] | [.name, .app.id] | @tsv'`. Apply it with `gh api --method POST repos/<owner>/<repo>/rulesets --input .github/rulesets/main.json` the first time, and with `--method PUT repos/<owner>/<repo>/rulesets/<id>` from then on. A second `POST` may create a second ruleset with the same name: list them first.
+
+When the rules block a merge:
+
+- **A job is renamed.** The pull request changes the workflow and `main.json` together. Its own checks have the new name, so just before the merge the ruleset is applied from that branch. The other open pull requests are then updated.
+- **GitHub Actions is down.** Wait: a merge would gain nothing, because the deploy needs Actions too.
+- **It cannot wait.** The owner decides, not the assistant: `gh api --method PUT repos/<owner>/<repo>/rulesets/<id> -f enforcement=disabled`, the merge, and then the command that applies the file, which puts it back. Read it back: nothing warns that it was left disabled.
+
 ## Steps for a new project
 
 1. **Write the happy path.** A short numbered story of what a user does from start to finish. Every issue must point to one of its steps or to a named gap.
 2. **Read the code before planning.** Record what exists and what is missing for each step, with file references. Do not plan from the README.
 3. **Draft the backlog as a table and get it approved** before creating anything on GitHub: title, reason, kind, size, dependencies. Put a walking skeleton first: the thinnest version that runs end to end.
 4. **Create labels, milestones and issues** with `gh`, in dependency order, so the numbers in "Depends on" are real.
-5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `docs/tools/check-plan.mjs` and its test, the two steps of the pipeline, `docs/roadmap.md`, `docs/roadmap.html`, and `docs/process/build.mjs` if you want process diagrams.
+5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `.gitleaks.toml` (without the exceptions of this project), `.github/workflows/gate.yml`, `.github/rulesets/main.json` (with the names of your checks), `docs/tools/check-plan.mjs` and its test, the two steps of the pipeline, `docs/roadmap.md`, `docs/roadmap.html`, and `docs/process/build.mjs` if you want process diagrams.
 6. **Adapt them** (next section).
 7. **Create your own `CLAUDE.local.md`** with what is specific to your machine.
 8. **Start the first milestone** with the stop described in "Working in a loop": review the practice of each issue, then let the loop run.

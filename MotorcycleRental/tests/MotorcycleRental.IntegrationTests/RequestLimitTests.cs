@@ -175,6 +175,50 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/health"));
     }
 
+    [Fact]
+    public async Task The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend()
+    {
+        await using var host = LimitedHost(permits: 3);
+        using var client = host.CreateClient();
+        string[] paths = ["/health/ready", "/health/outbox", Plans];
+
+        foreach (var path in paths) Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, path));
+        foreach (var path in paths) Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, path));
+    }
+
+    [Theory]
+    [InlineData("/health/ready", "database")]
+    [InlineData("/health/outbox", "database")]
+    [InlineData("/health/ready", "broker")]
+    public async Task When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(string path, string down)
+    {
+        await using var host = LimitedHost(permits: 2).WithWebHostBuilder(b =>
+        {
+            // a port where nothing listens; the short timeout keeps the test fast
+            if (down == "database")
+            {
+                b.UseSetting("ConnectionStrings:DefaultConnection", "Host=127.0.0.1;Port=1;Database=none;Username=none;Timeout=2");
+            }
+            else
+            {
+                b.UseSetting("Messaging:Provider", "RabbitMQ");
+                b.UseSetting("RabbitMQ:HostName", "127.0.0.1");
+                b.UseSetting("RabbitMQ:Port", "1");
+            }
+        });
+        using var client = host.CreateClient();
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var unhealthy = await GetAsync(client, path);
+            Assert.Equal((HttpStatusCode.ServiceUnavailable, "Unhealthy"),
+                (unhealthy.StatusCode, await unhealthy.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+        }
+
+        using var refused = await GetAsync(client, path);
+        await AssertTooManyAsync(refused);
+    }
+
     private static string MotorcycleOf(int bytes)
     {
         const string start = """{"identifier":"MOTO-BIG","year":2030,"plate":"ABC1D23","model":" """;

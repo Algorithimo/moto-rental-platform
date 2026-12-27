@@ -1,10 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -23,19 +19,6 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    /// <summary>The API at an instant, in the time zone of the clock that its start registered.</summary>
-    private WebApplicationFactory<Program> HostAt(string instant, string? zone = null) => api.NewHost(b =>
-    {
-        if (zone is not null) b.UseSetting("Business:TimeZone", zone);
-        b.ConfigureTestServices(services =>
-        {
-            var registered = services.Single(s => s.ServiceType == typeof(TimeProvider)).ImplementationInstance as TimeProvider;
-            Assert.True(registered is not null, "The API is expected to register its clock as an instance: this test reads the time zone from it");
-            services.RemoveAll<TimeProvider>();
-            services.AddSingleton<TimeProvider>(new FixedClock(DateTimeOffset.Parse(instant), registered.LocalTimeZone));
-        });
-    });
-
     private static async Task<Answer> RentForSevenDaysAsync(HttpClient client)
     {
         var motorcycle = await client.RegisterMotorcycleAsync(year: 2026);
@@ -51,7 +34,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     [InlineData(Tokyo, "2026-12-26T00:00:00", "2027-01-02T00:00:00")]
     public async Task A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset(string? zone, string start, string end)
     {
-        await using var host = HostAt("2026-12-25T00:30:00Z", zone);
+        await using var host = api.HostAt("2026-12-25T00:30:00Z", zone);
         using var client = host.CreateClient();
 
         var rental = await RentForSevenDaysAsync(client);
@@ -92,10 +75,10 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     [InlineData(Tokyo, "2027-01-02T22:00:00Z", 0)]
     public async Task A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(string zone, string returnDate, decimal additional)
     {
-        await using var before = HostAt("2026-12-25T00:30:00Z", zone);
+        await using var before = api.HostAt("2026-12-25T00:30:00Z", zone);
         using var renting = before.CreateClient();
         var rental = await RentForSevenDaysAsync(renting);
-        await using var host = HostAt("2027-01-02T01:00:00Z", zone);
+        await using var host = api.HostAt("2027-01-02T01:00:00Z", zone);
         using var client = host.CreateClient();
 
         var simulation = await client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate });
@@ -112,7 +95,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_return_date_sent_with_an_offset_is_answered_and_stored_as_the_day_it_is()
     {
-        await using var host = HostAt("2026-12-25T00:30:00Z", Brasilia);
+        await using var host = api.HostAt("2026-12-25T00:30:00Z", Brasilia);
         using var client = host.CreateClient();
         var rental = await RentForSevenDaysAsync(client);
         var body = new { returnDate = "2027-01-01T22:00:00-03:00" };
@@ -129,7 +112,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_birth_date_sent_with_an_offset_and_an_hour_on_the_18th_birthday_is_the_day_and_is_accepted()
     {
-        await using var host = HostAt("2026-12-25T13:00:00Z", Brasilia);
+        await using var host = api.HostAt("2026-12-25T13:00:00Z", Brasilia);
         using var client = host.CreateClient();
 
         var driver = await client.PostAsync("/api/drivers", new

@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -125,8 +129,8 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused(refusal));
     }
 
-    // "Both done" is a valid order (the plate first, then the rental), so counting the answers proves little: each row
-    // says when it was saved, and a plate that changed must have been saved before the rental (#188). Which order each
+    // "Both done" is a valid order (the plate first, then the rental), so counting the answers proves little: a change
+    // of plate that was done must have begun its commit before the rental was in the database (#188). Which order each
     // round gets is luck; the orders themselves are forced in PlateChangeRaceTests.
     [Fact]
     public async Task A_change_of_plate_and_a_rental_sent_together_many_times_end_as_one_after_the_other()
@@ -134,15 +138,19 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         const int rounds = 30;
         var motorcycles = await MotorcyclesAsync(rounds);
         var drivers = await DriversAsync(rounds);
+        var order = new OrderOfTheSaves();
+        await using var host = HostWith(order);
+        using var client = host.CreateClient();
 
         for (var i = 0; i < rounds; i++)
         {
+            order.Clear();
             var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
 
-            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(motorcycle, plate), () => api.Client.RentAsync(driver, motorcycle)]);
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => client.RentAsync(driver, motorcycle)]);
 
             answers[1].AssertCreated();
-            await AssertThePlateAgreesAsync(answers[0], motorcycle, plate);
+            await AssertThePlateAgreesAsync(answers[0], motorcycle, plate, order);
         }
 
         await api.AssertNothingLeftOpenAsync();
@@ -154,19 +162,23 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         const int rounds = 30;
         var motorcycles = await MotorcyclesAsync(rounds);
         var drivers = await DriversAsync(rounds);
+        var order = new OrderOfTheSaves();
+        await using var host = HostWith(order);
+        using var client = host.CreateClient();
 
         for (var i = 0; i < rounds; i++)
         {
+            order.Clear();
             var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
 
-            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(motorcycle, plate), () => api.Client.RentAsync(driver, motorcycle),
-                async () => await Answer.FromAsync(await api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle}", TestContext.Current.CancellationToken))]);
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => client.RentAsync(driver, motorcycle),
+                async () => await Answer.FromAsync(await client.DeleteAsync($"/api/admin/motorcycles/{motorcycle}", TestContext.Current.CancellationToken))]);
             var (change, rental, delete) = (answers[0], answers[1], answers[2]);
 
             if (rental.IsCreated())
             {
                 delete.AssertRefused("Motorcycle cannot be deleted because it has rental records");
-                await AssertThePlateAgreesAsync(change, motorcycle, plate);
+                await AssertThePlateAgreesAsync(change, motorcycle, plate, order);
             }
             else
             {
@@ -180,11 +192,14 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         await api.AssertNothingLeftOpenAsync();
     }
 
-    private async Task<Answer> ChangePlateAsync(Guid motorcycle, string plate) => await Answer.FromAsync(
-        await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycle}/plate", new { plate }, TestContext.Current.CancellationToken));
+    private WebApplicationFactory<Program> HostWith(OrderOfTheSaves order) => api.NewHost(b => b.ConfigureTestServices(services =>
+        services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(order.Interceptors))));
+
+    private static async Task<Answer> ChangePlateAsync(HttpClient client, Guid motorcycle, string plate) => await Answer.FromAsync(
+        await client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycle}/plate", new { plate }, TestContext.Current.CancellationToken));
 
     /// <summary>The motorcycle is rented: its plate changed before the rental, or the change was refused as in sequence.</summary>
-    private async Task AssertThePlateAgreesAsync(Answer change, Guid motorcycle, string plate)
+    private async Task AssertThePlateAgreesAsync(Answer change, Guid motorcycle, string plate, OrderOfTheSaves order)
     {
         var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync(m => m.Id == motorcycle));
         var rental = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync(r => r.MotorcycleId == motorcycle));
@@ -192,7 +207,8 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(change.Status == HttpStatusCode.OK, stored.Plate.Value == plate);
         if (change.Status == HttpStatusCode.OK)
         {
-            Assert.True(stored.UpdatedAt <= rental.CreatedAt, $"The plate was saved at {stored.UpdatedAt:O}, after the rental at {rental.CreatedAt:O}");
+            Assert.True(order.ChangeBeganItsCommit < order.RentalWasInserted,
+                $"The change of plate began its commit at {order.ChangeBeganItsCommit}, after the rental was inserted at {order.RentalWasInserted}");
         }
         else
         {

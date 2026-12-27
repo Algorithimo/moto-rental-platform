@@ -15,8 +15,8 @@ namespace MotorcycleRental.Infrastructure.Repositories
         /// rental is inserted, so a rental written by code that does not come through here waits too (ADR 0011). The
         /// limit counts for each wait of the transaction, and ends with it.
         /// </summary>
-        private const string LockTheRow = """
-            SET LOCAL lock_timeout = '3s';
+        private const string LockTheRow = $$"""
+            SET LOCAL lock_timeout = '{{LockWait.Limit}}';
             SELECT "Id" FROM "Motorcycles" WHERE "Id" = {0} FOR UPDATE
             """;
 

@@ -56,20 +56,19 @@ namespace MotorcycleRental.Application.Services
                     );
                 }
 
-                // Buscar entregador
-                var driver = await _unitOfWork.Drivers.GetByIdAsync(request.DriverId!.Value);
-                if (driver == null)
+                // Buscar entregador e moto. Not locked: a change of the plate of the motorcycle or its removal meets the
+                // foreign key of the rental (ADR 0011)
+                var response = await _unitOfWork.Rentals.WithPartiesAsync(request.DriverId!.Value, request.MotorcycleId!.Value, async (driver, motorcycle) =>
                 {
-                    return ApiResponse<RentalResponse>.NotFound("Driver not found");
-                }
+                    if (driver == null)
+                    {
+                        return ApiResponse<RentalResponse>.NotFound("Driver not found");
+                    }
 
-                // Asked again by the factory of the rental; here so that what is wrong with the driver is told
-                // before the motorcycle is looked for
-                driver.EnsureCanRent();
+                    // Asked again by the factory of the rental; here so that what is wrong with the driver is told
+                    // before what is wrong with the motorcycle
+                    driver.EnsureCanRent();
 
-                // Buscar moto. A change of its plate or its removal waits for us, or we for it (ADR 0011)
-                var response = await _unitOfWork.Motorcycles.WithLockedAsync(request.MotorcycleId!.Value, async motorcycle =>
-                {
                     if (motorcycle == null)
                     {
                         return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
@@ -107,7 +106,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (ConcurrencyConflictException ex)
             {
-                // Another request kept the motorcycle for longer than the limit of the wait.
+                // Another request kept the motorcycle or the driver for longer than the limit of the wait.
                 _logger.LogWarning(ex, "Conflict with another request");
                 return ApiResponse<RentalResponse>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
             }

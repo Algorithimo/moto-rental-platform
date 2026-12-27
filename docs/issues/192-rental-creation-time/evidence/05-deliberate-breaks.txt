@@ -1,0 +1,64 @@
+Seven changes made on purpose, one at a time, over the finished code, each undone after. Filter: RentalCreationTripsTests,
+PlateChangeRaceTests, ConcurrencyTests, ForeignKeyConflictTests and RefusalSentenceTests (35 tests). 2026-12-26.
+
+How to read them:
+- 3 is the one that matters most: without the lock in the creation, FOR UPDATE and the foreign key are the guard of BR-05. With the
+  weaker mode the defect of #188 is back, and five tests say so, also the two that send the requests together many times: they now read the
+  order from the commit of the change and the insert of the rental, not from the time each request noted before writing.
+- 1 and 2: the limit of the waits needs both the setting in the read and one connection until the save.
+- 7 changes the test and not the code: it shows that the test sees a limit that stays in the pool.
+
+== the read of the parties does not set the limit of the waits
+   red: PlateChangeRaceTests.A_save_does_not_wait_for_ever_for_a_plate_or_a_driver_that_another_request_is_storing
+        Assert.All() Failure: 1 out of 2 items in the collection did not pass.
+   red: PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"..."
+   Com falha! – Com falha:     2, Aprovado:    33, Ignorado:     0, Total:    35, Duração: 1 m 15 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the connection is not kept from the read to the save
+   red: PlateChangeRaceTests.A_save_does_not_wait_for_ever_for_a_plate_or_a_driver_that_another_request_is_storing
+        Assert.All() Failure: 1 out of 2 items in the collection did not pass.
+   red: PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps
+        409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"..."
+   Com falha! – Com falha:     2, Aprovado:    33, Ignorado:     0, Total:    35, Duração: 1 m 15 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the change of plate and the delete lock with FOR NO KEY UPDATE
+   red: PlateChangeRaceTests.A_rental_asked_while_the_plate_is_being_changed_waits_and_both_are_done
+        500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"..."
+   red: PlateChangeRaceTests.A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4
+   red: PlateChangeRaceTests.A_change_of_plate_that_arrives_while_the_API_stores_a_rental_waits_and_is_refused
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4
+   red: ConcurrencyTests.A_change_of_plate_a_rental_and_a_delete_sent_together_many_times_end_as_one_after_the_other
+        The change of plate began its commit at 1999256117371, after the rental was inserted at 1999256070356
+   red: ConcurrencyTests.A_change_of_plate_and_a_rental_sent_together_many_times_end_as_one_after_the_other
+        The change of plate began its commit at 1999260017958, after the rental was inserted at 1999260012255
+   Com falha! – Com falha:     5, Aprovado:    30, Ignorado:     0, Total:    35, Duração: 40 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the change of plate and the delete do not lock
+   red: PlateChangeRaceTests.A_rental_asked_while_the_plate_is_being_changed_waits_and_both_are_done
+        500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"..."
+   red: PlateChangeRaceTests.A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4
+   red: PlateChangeRaceTests.A_change_of_plate_that_arrives_while_the_API_stores_a_rental_waits_and_is_refused
+        409 expected: 200 application/json {"success":true,"data":{"id":"...","identifier":"MOTO-001","year":2030,"model":"Model A","plate":"DEF4
+   red: ConcurrencyTests.A_change_of_plate_a_rental_and_a_delete_sent_together_many_times_end_as_one_after_the_other
+        404 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"The motorcycle was changed or deleted by another request. Read it again and repeat t
+   red: ConcurrencyTests.A_change_of_plate_and_a_rental_sent_together_many_times_end_as_one_after_the_other
+        The change of plate began its commit at 1999816632478, after the rental was inserted at 1999816625331
+   red: RefusalSentenceTests.A_new_plate_for_a_motorcycle_that_is_being_deleted_waits_and_is_told_that_it_is_not_found
+        404 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"The motorcycle was changed or deleted by another request. Read it again and repeat t
+   red: RefusalSentenceTests.A_delete_of_a_motorcycle_that_another_request_is_deleting_waits_and_is_told_that_it_is_not_found
+        404 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"The motorcycle was changed or deleted by another request. Read it again and repeat t
+   Com falha! – Com falha:     7, Aprovado:    28, Ignorado:     0, Total:    35, Duração: 41 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the past rentals are read too
+   red: RentalCreationTripsTests.Of_the_rentals_of_the_driver_and_of_the_motorcycle_only_the_active_ones_are_read
+        System.InvalidOperationException : Sequence contains more than one element
+   Com falha! – Com falha:     1, Aprovado:    34, Ignorado:     0, Total:    35, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== one more trip: the driver is looked for before
+   red: RentalCreationTripsTests.The_creation_of_a_rental_makes_exactly_these_trips_to_the_database
+        The creation of a rental went to the database 3 times, and 2 were expected.
+   red: RentalCreationTripsTests.With_an_idempotency_key_it_makes_two_more_to_claim_the_key_and_to_keep_the_answer
+        The creation of a rental went to the database 5 times, and 4 were expected.
+   Com falha! – Com falha:     2, Aprovado:    33, Ignorado:     0, Total:    35, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the pool does not clear a connection (in the test of the limit)
+   red: PlateChangeRaceTests.The_limit_of_the_waits_of_a_rental_does_not_stay_in_the_connection_that_the_next_request_uses
+        Assert.Equal() Failure: Strings differ
+   Com falha! – Com falha:     1, Aprovado:    34, Ignorado:     0, Total:    35, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -1,0 +1,27 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln      (2026-12-26; before the change: 412 and 298)
+Aprovado!  – Com falha:     0, Aprovado:   412, Ignorado:     0, Total:   412, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   303, Ignorado:     0, Total:   303, Duração: 1 m 27 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0
+
+$ dotnet test ... --filter PlateChangeRaceTests|ConcurrencyTests|IdempotencyTests|RentalCreationTrips      (five times in a row)
+Aprovado!  – Com falha:     0, Aprovado:    49, Ignorado:     0, Total:    49, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    49, Ignorado:     0, Total:    49, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    49, Ignorado:     0, Total:    49, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    49, Ignorado:     0, Total:    49, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:    49, Ignorado:     0, Total:    49, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+$ OUT_DIR=<scratch> bash docs/issues/004-dotnet10/run.sh net10.0 before|after      (before: main at 55d194f; after: this branch)
+responses.json identical (20273 bytes)
+database.txt identical (136 bytes)
+schema.sql identical (6467 bytes)
+no-broker.txt identical (279 bytes)
+
+$ dotnet ef migrations has-pending-model-changes ...
+No changes have been made to the model since the last migration.
+
+$ node docs/tools/check-artifacts.mjs
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 31, UC 15
+0 problems
+98 references, 0 broken
+28 references, 0 broken
+27 references, 0 broken

@@ -53,7 +53,7 @@ namespace MotorcycleRental.Domain.Entities
 
         /// <summary>
         /// The only way to build a rental: refused when the driver cannot rent or the motorcycle is not available.
-        /// Both must have been read with their rentals. Two requests at the same moment are the database's to refuse
+        /// Both must have been read with their active rentals. Two requests at the same moment are the database's to refuse
         /// (ADR 0006).
         /// </summary>
         public static Rental Create(Driver driver, Motorcycle motorcycle, RentalPlan plan, DateTime createdOn)

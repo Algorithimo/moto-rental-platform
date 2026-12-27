@@ -89,7 +89,7 @@ Run from the repository root. Each command here was run and worked on the date s
 - The public URL belongs to the Container Apps environment and changes when the environment is created again; nothing versioned depends on it: the scripts and the workflow read it from the deployment.
 - A time of the server that leaves the API is stated by the answer itself (`Server-Timing`, ADR 0010), and a measurement is a script of `perf/` that reads it; a local number is never written as a result of NFR-16.
 - Diagrams are generated: change the model in `docs/process/build.mjs` and rebuild; do not edit `.bpmn` or `.svg` by hand.
-- An issue is planned by the agent `planejador` (`.claude/agents/planejador.md`), which has the skill `bdd-tdd` preloaded, or by whoever plans after invoking that skill by name: a skill is loaded only when it is invoked, and naming it here does not do that (#201). The form of a plan is checked by `docs/tools/check-plan.mjs`, in the pipeline for each `plan.md` a pull request adds. The guard of the agent (`.claude/hooks/planner-guard.mjs`) refuses a write outside the plan of an issue and sends the agent back, three times at most, while a plan it wrote fails; the hooks of an agent run only after the workspace trust dialog of the folder was accepted.
+- An issue is planned by the agent `planejador` (`.claude/agents/planejador.md`), which has the skill `bdd-tdd` preloaded, or by whoever plans after invoking that skill by name: a skill is loaded only when it is invoked, and naming it here does not do that (#201). The form of a plan is checked by `docs/tools/check-plan.mjs`, in the pipeline for each `plan.md` a pull request adds. The guard of the agent (`.claude/hooks/planner-guard.mjs`) refuses a write outside the plan of an issue and sends the agent back, three times at most, while a plan it wrote fails; the hooks of an agent run only after the workspace trust dialog of the folder was accepted. The agent runs on Opus; asked for a new issue, it returns the text and whoever called it creates the issue.
 
 ## Known hurdles
 
@@ -204,6 +204,8 @@ The finish line is outside the code and is verified, not declared: acceptance cr
 
 The repository owner authorizes, inside the loop and without asking: commit on the issue branch, push, open the pull request and merge it into `main` once the finish line is met. Commits are never made directly on `main`.
 
+An issue found necessary inside the loop is also created without asking, with the text the planner wrote; the owner is told in the report of the turn (number, title, why), and it enters `docs/roadmap.html` and `docs/roadmap.md` in the pull request of the work that found it.
+
 ### Where the loop stops
 
 | Stop | What is shown to the owner |
@@ -215,7 +217,7 @@ The repository owner authorizes, inside the loop and without asking: commit on t
 | The prototype of the screens | The prototype running, before UI test cases or screen code are written from it. |
 | The problem shows that another practice fits better | The practice found and why. The choices made at the start of the milestone stay open to change. |
 | Creating or changing any Azure resource | What will be created and what it costs. |
-| Changing the scope of an issue, or creating an issue | The reason and the proposal. |
+| Changing the scope of an issue | The reason and the proposal. |
 | A brake | What was tried. Brakes: the same failure three times in a row, or an acceptance criterion that turns out not to be verifiable. |
 
 Browser and computer use are only for checking the application (local or public URL, demo users). Cloud portals, real credentials and payment screens stay with the owner.

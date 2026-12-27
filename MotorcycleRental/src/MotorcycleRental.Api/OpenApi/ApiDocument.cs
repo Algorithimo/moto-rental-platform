@@ -22,7 +22,7 @@ namespace MotorcycleRental.Api.OpenApi
             5. `POST /api/rentals` rents a motorcycle, from the next day on. The answer has the id of the rental.
             6. `POST /api/rentals/{id}/simulate-return` tells what a return on a day would cost.
             7. `POST /api/rentals/{id}/return` returns the motorcycle and closes the rental.
-            8. `GET /api/admin/notifications` lists what was recorded about the motorcycles of the year {{notifiedYear}}. A separate process stores it: where that process does not run, the list stays empty until it does.
+            8. `GET /api/admin/notifications` lists what was recorded about the motorcycles of the year {{notifiedYear}}. A separate process stores it, and it is listed only after that: where that process does not run, it does not appear.
 
             ## What every operation has in common
             - A success is JSON with the result in `data`.

@@ -9,7 +9,7 @@ criterion of the issue is still open (item 14 of the plan).
   filled in from the code: plans and prices, photo formats, sizes, the page size, the notified year, the time zone and the
   date of the examples. The ages (18, 100), the lengths of texts, the digits of the company number and of the licence
   (14, 11) and the year 1900 are text in the comments: a validator that changes one leaves the document wrong with every
-  test green, so the comment changes with it.
+  test of the document green, so the comment changes with it.
 - Required fields are asked of the validators; every success and refusal has a schema; every JSON request has an example
   the API accepts.
 - `ApiDocumentTests` is new and `EveryEndpointTests` now states the status codes of each of the 17 operations (it listed 8)
@@ -26,7 +26,7 @@ criterion of the issue is still open (item 14 of the plan).
 | Verified at the public URL | Open: item 14 |
 
 Run again on 2026-12-27, on the branch rebased on `main` (no conflict): build with `--no-incremental`, 0 errors and 16
-warnings; 419 unit and 352 integration tests pass (`main`: 418 and 313); references of the diagnosis (98), the
+warnings; 420 unit and 352 integration tests pass (`main`: 418 and 313); references of the diagnosis (98), the
 requirements (27) and the process (28), 0 broken; `check-artifacts.mjs`, 0 problems; `check-plan.mjs` on the plan,
 0 problems.
 
@@ -52,7 +52,7 @@ smoke test of the container was not run locally; the pipeline runs it.
 | Finding of the session | Triage |
 |---|---|
 | 4.1 A return dated in the future | Dismissed: D47 |
-| 4.2 and open question 7: a mistyped year is priced in millions; a date earlier than the real day of the return makes the driver pay less | The amount depends only on the date the client declares. Also found by the security audit of the milestone. To an issue of the audit of Milestone 1 |
+| 4.2 and open question 7: a mistyped year is priced in millions; a date earlier than the real day of the return makes the driver pay less | A date earlier than the day the return is registered: #206, also found by the security audit of the milestone. A mistyped year (a date far ahead) stays out of it: the plan of #130 records that option as not chosen by the owner on 2026-12-22 |
 | 4.3 A text file accepted as the photo | #24 |
 | 4.4 A rental with no photo | The rule: #57. The text: corrected here |
 | 4.5 A start date sent by the driver is ignored | Corrected here (the document) |

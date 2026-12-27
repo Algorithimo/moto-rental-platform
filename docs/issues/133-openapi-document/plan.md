@@ -1,11 +1,22 @@
 # Issue #133: describe the API in its OpenAPI document
 
+Approach: verification
+
 ## Practice
 
 Verification, documentation by reader need, the approach of the issue. The reader has only `/swagger/v1/swagger.json` and
 has to do each step of the happy path without guessing; the charter of the client agent
 ([charter](../../../MotorcycleRental/client-agent/charter.md)) is that path. The filters that write the document are code
 with logic, so each was asked for by a test seen failing first.
+
+## Alternatives considered
+
+| Alternative | Why not |
+|---|---|
+| `[Required]` on the fields of the requests | It changes the validation and the error the API answers |
+| Prices, sizes and formats typed in the comments | A change in the domain leaves the document wrong (break 6 of [evidence/08](evidence/08-broken-on-purpose.txt)) |
+| Each action declaring all its refusals | The shape, 413, 415 and 429 are the same for every operation |
+| A guide written outside the document | The reader has only the document; out of scope of the issue |
 
 ## How it is today, and after
 
@@ -38,7 +49,6 @@ Choices inside the design:
 
 - A date of a request has the format `date`, not `date-time`: it is what the refusal asks for (yyyy-MM-dd), and an
   example written so has to be valid for the schema. What the API reads does not change.
-- `[Required]` was not used: it changes the validation and the error.
 - 500 is stated once, in the overview, and not on each operation: no test proves it for every one.
 - The document does not say that the photo is needed to rent (BR-18) nor who may call what (BR-22): the code applies neither.
 

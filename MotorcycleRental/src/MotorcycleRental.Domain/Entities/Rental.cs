@@ -76,12 +76,17 @@ namespace MotorcycleRental.Domain.Entities
             return result;
         }
 
-        public void ProcessReturn(DateTime returnDate)
+        public void ProcessReturn(DateTime returnDate, DateTime today)
         {
             if (Status != RentalStatus.Active)
                 throw new InvalidDomainOperationException("Rental is not active");
 
             var result = CalculateReturnValues(returnDate);
+
+            // An earlier day would charge less than the days the motorcycle was out. Asked after the start date, so a
+            // date before both is told about the start
+            if (returnDate.Date < today.Date)
+                throw new InvalidDomainOperationException("Return date cannot be before today. Send today's date or a later one");
 
             ReturnDate = result.ReturnDate;
             Period = Period.WithReturnDate(returnDate);

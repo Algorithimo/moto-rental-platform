@@ -1,0 +1,20 @@
+Where the defect comes from
+===========================
+
+$ git log --reverse --format='%h %ad %s' --date=short -S'UpdatePlateAsync(Guid id' -- '*MotorcycleService.cs'
+d5503d0 2025-08-13 Projeto Concluido
+
+$ git blame --date=short -L156,176 MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs   (at e113c3a)
+d5503d0 2025-08-13   var motorcycle = await _unitOfWork.Motorcycles.GetByIdAsync(id);          <- the read
+84b0ab6 2026-12-24   motorcycle.UpdatePlate(request.Plate);                                    <- the check (moved out of the retry by #160, not added)
+d5503d0 2025-08-13   await _unitOfWork.Motorcycles.UpdateAsync(motorcycle);
+d5503d0 2025-08-13   await _unitOfWork.CommitAsync();                                          <- the save
+
+It was there from the first commit of the project (the delivery of the challenge): read, check in memory, save, with
+nothing between the check and the save. git bisect has nothing to find: no earlier commit has the operation.
+
+Why it stayed: #64 (2026-12-22) looked for the rules that break under concurrent requests and listed the creation of a
+rental, the return and the registrations; the change of plate is not in its plan. Its guards are unique indexes and the
+version of the row that is written. BR-05 is about two tables: the change writes the motorcycle, the rental writes
+Rentals, and neither guard sees the other. #181 (2026-12-26) looked for the causes of a conflict in the change of plate,
+found that this one causes none, and its review reproduced the defect.

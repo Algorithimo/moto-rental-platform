@@ -2,11 +2,19 @@
 
 namespace MotorcycleRental.Application.DTOs.Common
 {
+    /// <summary>What every success of the API answers with: the result is in "data".</summary>
     public record ApiResponse<T>
     {
+        /// <summary>True in every success. A refusal has another shape, problem details.</summary>
         public bool Success { get; init; }
+
+        /// <summary>The result of the operation.</summary>
         public T? Data { get; init; }
+
+        /// <summary>A sentence about what was done; null when there is nothing to say.</summary>
         public string? Message { get; init; }
+
+        /// <summary>Empty in a success.</summary>
         public List<string> Errors { get; init; } = new();
 
         /// <summary>For the code that answers the request; it is not part of the answer.</summary>

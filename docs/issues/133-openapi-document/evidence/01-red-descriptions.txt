@@ -1,0 +1,128 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:08.70]     MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_operation_parameter_field_and_answer_is_described [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_operation_parameter_field_and_answer_is_described [397 ms]
+  Mensagem de erro:
+   115 with no description:
+GET /api/motorcycles/available: summary
+GET /api/motorcycles/available: description
+GET /api/motorcycles/available: answer 200
+GET /api/drivers/{id}: summary
+GET /api/drivers/{id}: description
+GET /api/drivers/{id}: parameter id
+GET /api/drivers/{id}: answer 200
+GET /api/drivers/{id}: answer 404
+GET /api/drivers/by-identifier/{identifier}: summary
+GET /api/drivers/by-identifier/{identifier}: description
+GET /api/drivers/by-identifier/{identifier}: parameter identifier
+GET /api/drivers/by-identifier/{identifier}: answer 200
+GET /api/drivers/by-identifier/{identifier}: answer 404
+POST /api/drivers: summary
+POST /api/drivers: description
+POST /api/drivers: answer 201
+POST /api/drivers: answer 400
+POST /api/drivers: answer 409
+POST /api/drivers/{id}/cnh-image: summary
+POST /api/drivers/{id}/cnh-image: description
+POST /api/drivers/{id}/cnh-image: parameter id
+POST /api/drivers/{id}/cnh-image: field file
+POST /api/drivers/{id}/cnh-image: answer 200
+POST /api/drivers/{id}/cnh-image: answer 400
+POST /api/drivers/{id}/cnh-image: answer 404
+POST /api/drivers/{id}/cnh-image: answer 409
+POST /api/drivers/{id}/cnh-image: answer 413
+GET /api/admin/motorcycles: summary
+GET /api/admin/motorcycles: description
+GET /api/admin/motorcycles: parameter plate
+GET /api/admin/motorcycles: answer 200
+POST /api/admin/motorcycles: summary
+POST /api/admin/motorcycles: description
+POST /api/admin/motorcycles: answer 201
+POST /api/admin/motorcycles: answer 400
+POST /api/admin/motorcycles: answer 409
+GET /api/admin/motorcycles/{id}: summary
+GET /api/admin/motorcycles/{id}: description
+GET /api/admin/motorcycles/{id}: parameter id
+GET /api/admin/motorcycles/{id}: answer 200
+GET /api/admin/motorcycles/{id}: answer 404
+DELETE /api/admin/motorcycles/{id}: summary
+DELETE /api/admin/motorcycles/{id}: description
+DELETE /api/admin/motorcycles/{id}: parameter id
+DELETE /api/admin/motorcycles/{id}: answer 200
+DELETE /api/admin/motorcycles/{id}: answer 400
+DELETE /api/admin/motorcycles/{id}: answer 404
+DELETE /api/admin/motorcycles/{id}: answer 409
+PUT /api/admin/motorcycles/{id}/plate: summary
+PUT /api/admin/motorcycles/{id}/plate: description
+PUT /api/admin/motorcycles/{id}/plate: parameter id
+PUT /api/admin/motorcycles/{id}/plate: answer 200
+PUT /api/admin/motorcycles/{id}/plate: answer 400
+PUT /api/admin/motorcycles/{id}/plate: answer 404
+PUT /api/admin/motorcycles/{id}/plate: answer 409
+GET /api/admin/notifications: summary
+GET /api/admin/notifications: description
+GET /api/admin/notifications: parameter page
+GET /api/admin/notifications: parameter pageSize
+GET /api/admin/notifications: answer 200
+GET /api/admin/notifications: answer 400
+GET /api/rentals/plans: summary
+GET /api/rentals/plans: description
+GET /api/rentals/plans: answer 200
+GET /api/rentals/{id}: summary
+GET /api/rentals/{id}: description
+GET /api/rentals/{id}: parameter id
+GET /api/rentals/{id}: answer 200
+GET /api/rentals/{id}: answer 404
+GET /api/rentals/driver/{driverId}: summary
+GET /api/rentals/driver/{driverId}: description
+GET /api/rentals/driver/{driverId}: parameter driverId
+GET /api/rentals/driver/{driverId}: answer 200
+POST /api/rentals: summary
+POST /api/rentals: description
+POST /api/rentals: answer 201
+POST /api/rentals: answer 400
+POST /api/rentals: answer 404
+POST /api/rentals/{id}/simulate-return: summary
+POST /api/rentals/{id}/simulate-return: description
+POST /api/rentals/{id}/simulate-return: parameter id
+POST /api/rentals/{id}/simulate-return: answer 200
+POST /api/rentals/{id}/simulate-return: answer 400
+POST /api/rentals/{id}/simulate-return: answer 404
+POST /api/rentals/{id}/simulate-return: answer 409
+POST /api/rentals/{id}/return: summary
+POST /api/rentals/{id}/return: description
+POST /api/rentals/{id}/return: parameter id
+POST /api/rentals/{id}/return: answer 200
+POST /api/rentals/{id}/return: answer 400
+POST /api/rentals/{id}/return: answer 404
+schema CNHType
+schema CreateDriverRequest
+schema CreateDriverRequest: identifier
+schema CreateDriverRequest: name
+schema CreateDriverRequest: cnpj
+schema CreateDriverRequest: birthDate
+schema CreateDriverRequest: cnhNumber
+schema CreateDriverRequest: cnhType
+schema CreateMotorcycleRequest
+schema CreateMotorcycleRequest: identifier
+schema CreateMotorcycleRequest: year
+schema CreateMotorcycleRequest: model
+schema CreateMotorcycleRequest: plate
+schema CreateRentalRequest
+schema CreateRentalRequest: driverId
+schema CreateRentalRequest: motorcycleId
+schema CreateRentalRequest: plan
+schema ProcessReturnRequest
+schema ProcessReturnRequest: returnDate
+schema RentalPlan
+schema SimulateReturnRequest
+schema SimulateReturnRequest: returnDate
+schema UpdateMotorcyclePlateRequest
+schema UpdateMotorcyclePlateRequest: plate
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_operation_parameter_field_and_answer_is_described() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 63
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 424 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

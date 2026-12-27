@@ -8,6 +8,7 @@ using MotorcycleRental.Api.Health;
 using MotorcycleRental.Api.Idempotency;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
+using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
 using MotorcycleRental.Application;
 using MotorcycleRental.Application.Common;
@@ -34,22 +35,7 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 
 // Add services to the container
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc("v1", new()
-    {
-        Title = "Motorcycle Rental API",
-        Version = "v1",
-        Description = "API for motorcycle rental management system",
-        Contact = new()
-        {
-            Name = "Development Team",
-            Email = "dev@motorcyclerental.com"
-        }
-    });
-    options.OperationFilter<IdempotencyDocumentation>();
-});
+builder.Services.AddApiDocument();
 
 // CORS: only the origins of the setting; none when it is empty, as in the versioned settings
 builder.Services.AddCors(options =>

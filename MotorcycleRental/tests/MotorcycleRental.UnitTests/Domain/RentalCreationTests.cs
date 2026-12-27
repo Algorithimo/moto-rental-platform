@@ -58,7 +58,7 @@ public class RentalCreationTests
 
         AssertRefused("DRIVER_HAS_ACTIVE_RENTAL", "Driver already has an active rental", () => Rent(driver, Renting.Motorcycle()));
 
-        first.ProcessReturn(CreatedOn.AddDays(8));
+        first.ProcessReturn(CreatedOn.AddDays(8), today: CreatedOn.AddDays(8));
         Assert.Equal(RentalStatus.Active, Rent(driver, Renting.Motorcycle()).Status);
     }
 
@@ -70,7 +70,7 @@ public class RentalCreationTests
 
         AssertRefused("MOTORCYCLE_UNAVAILABLE", "Motorcycle is not available", () => Rent(Renting.Driver(), motorcycle));
 
-        first.ProcessReturn(CreatedOn.AddDays(8));
+        first.ProcessReturn(CreatedOn.AddDays(8), today: CreatedOn.AddDays(8));
         Assert.Equal(RentalStatus.Active, Rent(Renting.Driver(), motorcycle).Status);
     }
 

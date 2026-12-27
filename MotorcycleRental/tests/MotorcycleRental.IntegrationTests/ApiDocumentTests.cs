@@ -138,6 +138,13 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
             Expect($"The start date in {name}", text, "before the start date is refused");
         }
 
+        var doReturn = document["POST /api/rentals/{id}/return"];
+        const string floor = "before today, in the time zone Asia/Tokyo";
+        Expect("The floor of today in the return", doReturn.Description, $"{floor}, is refused");
+        Expect("The floor of today in the refusal of the return",
+            doReturn.Responses.Where(r => r.Status == "409").Select(r => PublishedDocument.TextOf(r.Json, "description")).Single(), floor);
+        Assert.DoesNotContain("before today", document["POST /api/rentals/{id}/simulate-return"].Json.GetRawText(), StringComparison.OrdinalIgnoreCase);
+
         Expect("The size of a JSON body", document.Overview, "48 KiB");
         foreach (var step in new[]
         {

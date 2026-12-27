@@ -1,0 +1,28 @@
+$ node docs/issues/001-diagnosis/check-references.mjs docs/diagnosis.md
+98 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/process.md
+29 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/requirements-specification.md
+28 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/business-use-cases.md
+0 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/risk-analysis.md
+0 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/test-plan.md
+0 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/milestones.md
+0 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs README.md
+0 references, 0 broken
+
+$ node docs/tools/check-artifacts.mjs
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 32, UC 15
+0 problems
+
+$ node docs/tools/check-plan.mjs docs/issues/206-return-date-floor/plan.md
+1 plans checked, 0 problems
+
+The printed lines of Rental.cs and RentalsController.cs were read against the text of the pages.
+
+The review found one line this reading had missed, because it is written "line 159" with no name of a file: diagnosis.md:85, ProcessReturn, now line 160.

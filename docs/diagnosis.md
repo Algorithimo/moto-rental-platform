@@ -82,15 +82,15 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:127`, line 159) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:96`).
-- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`, line 16). Late return: the plan total plus a fixed amount per extra day (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:125`).
+- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:127`, line 160) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:101`).
+- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`, line 16). Late return: the plan total plus a fixed amount per extra day (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:130`).
 
 **Missing or diverging**
 
 - **No test covered any of it. Resolved by #5** for the rental rules: unit tests by example (`MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/RentalPricingTests.cs:11`).
-- **A return before the start gave negative days. Resolved by #5:** it is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:99`).
+- **A return before the start gave negative days. Resolved by #5:** it is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:104`).
 - **The other plans have no penalty** for early return: 30, 45 and 50 days fall into a default of zero (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:17`). The original statement defines penalties only for 7 and 15 days, so this was recorded as a rule to confirm, not as a defect. Confirmed by the owner at the LCO gate and fixed by a test in #5.
-- **The end date was never recorded. Resolved by #5:** the return sets it (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:87`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31`).
+- **The end date was never recorded. Resolved by #5:** the return sets it (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:92`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31`).
 - **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81`); two returns at the same moment can both pass. Read, not reproduced. **Reproduced and resolved by #64:** 12 returns were accepted with 12 amounts; the version of the row now refuses the second writer.
 - The status "cancelled" exists (`Domain/Enums/RentalStatus.cs`) and nothing sets it. No issue: recorded as dead code for #3.
 

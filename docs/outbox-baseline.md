@@ -42,7 +42,8 @@ It tells a difference: with `POLLING_INTERVAL_SECONDS=5` the delay of the 2 per 
 ## What the numbers say, and do not
 
 - At a steady rate the delay is the wait for the next round: the median is about half of the interval and the largest about one interval. A change that does not poll should move these.
-- Between the two runs, medians and 95th percentiles differed by up to 23 ms, and the largest by up to 143 ms. A difference of that size is not a result. Two runs are only a first idea of the variation.
+- The steady rates repeat within a few tens of milliseconds. A third run of the same code, made right after the test suite ([run 4](issues/195-outbox-baseline/evidence/run4-after-test-suite.md), commit `393eb9e`, which changes no code of `98d0ff7`), gave 520 / 980 / 1024 and 515 / 977 / 1035 ms until sent. Across the three, medians and 95th percentiles differed by up to 18 ms and the largest by up to 143 ms.
+- The burst does not repeat as well: in that third run it gave 438 / 473 / 474 ms and 0.47 s until the line was empty, against 229 to 247 ms (median) and 0.24 to 0.25 s in the two runs of the table, close to twice. Compare a future change (change data capture, for example) by the steady parts, or repeat the burst several times. Why it differed was not measured.
 - "Notified" can be a millisecond or two shorter than "sent": `SentAt` is taken after the broker confirmed the message, and the consumer may already have it by then.
 - The burst has its own length, which depends on how fast the API answers one user; its times are not comparable with those of the steady parts. "Line empty" is read from the database, from the last `OccurredAt` of the burst to its last `SentAt`.
 - "Waiting" and "age" are samples of `GET /health/outbox`, five a second, in whole seconds; an event sent by a round that has not ended still counts as waiting.

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Domain.Events;
+using Npgsql;
 
 namespace MotorcycleRental.IntegrationTests.Support;
 
@@ -13,6 +14,10 @@ internal sealed class HandlerProbe
     private int _calls;
     private int _now;
     private int _mostAtOnce;
+    private int _losing;
+
+    /// <summary>How many events are being handled at this moment.</summary>
+    public int Now => Volatile.Read(ref _now);
 
     public int Calls => Volatile.Read(ref _calls);
 
@@ -31,6 +36,9 @@ internal sealed class HandlerProbe
         _held = null;
         held?.SetResult();
     }
+
+    /// <summary>The next call does its work and then fails, as a connection that dropped before the answer.</summary>
+    public void LoseTheNextAnswer() => Volatile.Write(ref _losing, 1);
 
     public IMotorcycleCreatedHandler Around(IMotorcycleCreatedHandler real) => new Probed(this, real);
 
@@ -52,7 +60,12 @@ internal sealed class HandlerProbe
             try
             {
                 if (probe._held is { } held) await held.Task;
-                return await real.HandleAsync(motorcycleCreated);
+                var outcome = await real.HandleAsync(motorcycleCreated);
+                if (Interlocked.Exchange(ref probe._losing, 0) == 1)
+                {
+                    throw new NpgsqlException("The connection was dropped", new TimeoutException("No answer in time"));
+                }
+                return outcome;
             }
             catch
             {

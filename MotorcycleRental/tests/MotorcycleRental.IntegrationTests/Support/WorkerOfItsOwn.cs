@@ -121,13 +121,18 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         return work(channel);
     }
 
+    /// <summary>Stops the worker; the queue stays, and <see cref="StartAsync"/> starts another on it.</summary>
+    public async Task StopAsync()
+    {
+        if (_host is null) return;
+        await _host.StopAsync();
+        _host.Dispose();
+        _host = null;
+    }
+
     public async ValueTask DisposeAsync()
     {
-        if (_host is not null)
-        {
-            await _host.StopAsync();
-            _host.Dispose();
-        }
+        await StopAsync();
         Door.Dispose();
     }
 

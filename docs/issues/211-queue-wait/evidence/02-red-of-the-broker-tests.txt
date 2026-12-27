@@ -21,3 +21,22 @@ consumer read it a second time after the three attempts. The pair is (original b
 Total de testes: 2
      Aprovados: 1
      Com falha: 1
+
+== 8. The worker does not know of the stop, and what fails after it leaves the handler of Received, which is async void.
+Both cases reached their assertions, and the run failed: in a worker each of these ends the process.
+[xUnit.net 00:00:17.09]       Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+[xUnit.net 00:00:17.10]            at RabbitMQ.Client.Impl.AutorecoveringModel.BasicNack(UInt64 deliveryTag, Boolean multiple, Boolean requeue)
+[xUnit.net 00:00:17.10]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(106,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.ProcessMessageWithRetry(BasicDeliverEventArgs ea)
+[xUnit.net 00:00:17.10]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(46,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.<ExecuteAsync>b__7_0(Object model, BasicDeliverEventArg
+[xUnit.net 00:00:17.10] Catastrophic failure: System.ObjectDisposedException : Cannot access a disposed object.
+Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+[xUnit.net 00:00:20.81]       Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+[xUnit.net 00:00:20.81]            at RabbitMQ.Client.Impl.AutorecoveringModel.BasicNack(UInt64 deliveryTag, Boolean multiple, Boolean requeue)
+[xUnit.net 00:00:20.81]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(148,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.HandleFailedMessage(BasicDeliverEventArgs ea, String m
+[xUnit.net 00:00:20.81]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(116,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.ProcessMessageWithRetry(BasicDeliverEventArgs ea)
+[xUnit.net 00:00:20.81]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(46,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.<ExecuteAsync>b__7_0(Object model, BasicDeliverEventArg
+[xUnit.net 00:00:20.81] Catastrophic failure: System.ObjectDisposedException : Cannot access a disposed object.
+Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: True) [1 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: False) [1 s]
+exit code 1

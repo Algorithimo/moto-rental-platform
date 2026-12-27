@@ -77,4 +77,41 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
         AssertStoredOnce([next], await StoredAsync());
         Assert.Equal(("this is not an event", 3), worker.OnlyDeadLetter());
     }
+
+    [Fact]
+    public async Task An_event_whose_answer_was_lost_after_it_was_stored_is_stored_once()
+    {
+        await using var worker = await api.StartWorkerOfItsOwnAsync();
+        MotorcycleCreatedEvent[] events = [AnEvent(), AnEvent()];
+        worker.Probe.LoseTheNextAnswer();
+
+        foreach (var motorcycleCreated in events) await worker.PublishAsync(motorcycleCreated);
+
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Contains(events[1].Id), "the notification of the event sent after");
+        AssertStoredOnce(events, await StoredAsync());
+        Assert.Equal((1, 3), (worker.Probe.FailuresOf(events[0]), worker.Probe.Calls));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_worker_stopped_before_an_event_is_finished_loses_nothing(bool whileItWaits)
+    {
+        await using var worker = await api.StartWorkerOfItsOwnAsync();
+        var motorcycleCreated = AnEvent();
+        if (whileItWaits) worker.Door.Shut(Outage.Closed); else worker.Probe.Hold();
+        await worker.PublishAsync(motorcycleCreated);
+        await Eventually.TrueAsync(() => Task.FromResult(whileItWaits ? worker.Log.Warnings.Any() : worker.Probe.Calls == 1), "the event in the hands of the worker");
+
+        await worker.StopAsync();
+
+        await Eventually.TrueAsync(() => Task.FromResult(worker.Ready() == 1), "the event back in the queue");
+        worker.Door.Open();
+        worker.Probe.Release(); // what the stopped worker was doing goes on, and meets everything closed
+        await worker.StartAsync();
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 1 && worker.Probe.Calls >= 2, "the notification stored after the new start");
+        await Eventually.TrueAsync(() => Task.FromResult(worker.Probe.Now == 0 && worker.Ready() == 0), "nothing left to do");
+        AssertStoredOnce([motorcycleCreated], await StoredAsync());
+        Assert.Equal(0, worker.DeadLetters());
+    }
 }

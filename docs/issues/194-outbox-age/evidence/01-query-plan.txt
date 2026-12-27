@@ -1,0 +1,69 @@
+PostgreSQL 16.16 in a throwaway container, schema of the migrations (dotnet ef migrations script).
+The statement is the one of OutboxRepository.ReadLineAsync.
+
+INSERT INTO "OutboxMessages" ("Id","Type","Payload","OccurredAt","Attempts","CreatedAt","UpdatedAt")
+SELECT gen_random_uuid(), 'MotorcycleCreatedEvent', '{}', now() - interval '1 hour' + n * interval '1 millisecond', 0, now(), now()
+FROM generate_series(1, 5005) n;
+UPDATE "OutboxMessages" SET "SentAt" = now(), "Attempts" = 1 WHERE "Position" <= 5000;
+VACUUM ANALYZE "OutboxMessages";
+\echo '-- rows: sent, waiting'
+SELECT count("SentAt"), count(*) - count("SentAt") FROM "OutboxMessages";
+\echo '-- 5 waiting'
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*) OVER ()::int AS "Waiting", "OccurredAt", "Attempts"
+FROM "OutboxMessages"
+WHERE "SentAt" IS NULL
+ORDER BY "Position"
+LIMIT 1;
+UPDATE "OutboxMessages" SET "SentAt" = now() WHERE "SentAt" IS NULL;
+VACUUM ANALYZE "OutboxMessages";
+\echo '-- nothing waiting'
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*) OVER ()::int AS "Waiting", "OccurredAt", "Attempts"
+FROM "OutboxMessages"
+WHERE "SentAt" IS NULL
+ORDER BY "Position"
+LIMIT 1;
+
+== output ==
+INSERT 0 5005
+UPDATE 5000
+VACUUM
+-- rows: sent, waiting
+ count | ?column? 
+-------+----------
+  5000 |        5
+(1 row)
+
+-- 5 waiting
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.13..13.80 rows=1 width=24) (actual time=0.021..0.021 rows=1 loops=1)
+   Buffers: shared hit=2
+   ->  WindowAgg  (cost=0.13..68.47 rows=5 width=24) (actual time=0.020..0.020 rows=1 loops=1)
+         Buffers: shared hit=2
+         ->  Index Scan using "IX_OutboxMessages_Pending" on "OutboxMessages"  (cost=0.13..68.40 rows=5 width=20) (actual time=0.010..0.011 rows=5 loops=1)
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=20
+ Planning Time: 0.141 ms
+ Execution Time: 0.076 ms
+(10 rows)
+
+UPDATE 5
+VACUUM
+-- nothing waiting
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.12..4.20 rows=1 width=24) (actual time=0.026..0.027 rows=0 loops=1)
+   Buffers: shared hit=3
+   ->  WindowAgg  (cost=0.12..4.20 rows=1 width=24) (actual time=0.026..0.026 rows=0 loops=1)
+         Buffers: shared hit=3
+         ->  Index Scan using "IX_OutboxMessages_Pending" on "OutboxMessages"  (cost=0.12..4.19 rows=1 width=20) (actual time=0.025..0.025 rows=0 loops=1)
+               Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=21
+ Planning Time: 0.189 ms
+ Execution Time: 0.050 ms
+(10 rows)
+

@@ -66,3 +66,38 @@ Registering a motorcycle saved it and then published an event, in two steps. Whe
 ## Sources
 
 - The behaviour was observed, not read: [red first](../issues/056-outbox/evidence/01-red.txt), [deliberate breaks](../issues/056-outbox/evidence/02-deliberate-breaks.txt), and the tests named in the [plan](../issues/056-outbox/plan.md).
+
+## Addition of 2026-12-27: the delay of the outbox can be seen, and the events are still found by polling
+
+Made in #194. The text above is left as it was accepted and still holds: nothing of the decision is replaced, one measure is added to it and the signs that would reopen the question are written down. Added here as [0002](0002-azure-services-and-cost.md) did.
+
+**Polling stays.** The dispatcher asks the table at each interval. The delay it adds is one interval (one second by default) while the worker is healthy, the query is served by a partial index that holds the waiting rows only ([plan of the query](../issues/194-outbox-age/evidence/01-query-plan.txt)), and nothing else has to be operated. Nothing measured says that this is not enough; no measurement under load exists yet.
+
+**The measure.** `GET /health/outbox` answers how many events wait, how many seconds the first of the line has waited and how many times it was tried. The API answers it, so it goes on answering while the worker is stopped, which is when it matters. It is not part of `/health/ready`: the API serves while nothing sends. The worker also writes the age and the attempts at each round in which an event waits. No alert and no threshold: they wait for a worker in the published environment (#23) and for measured values (#166).
+
+What the numbers do not show: the dispatcher stores what it did at the end of its round, so during a round that is still running the events it already sent count as waiting and the attempt being made is not counted.
+
+**Change data capture** (reading the changes of the table from the replication log of PostgreSQL, by logical decoding, instead of asking for them) is not adopted. It would be worth its cost with one of these, each measured:
+
+1. A delay is required that is below the polling interval, and a shorter interval costs too much.
+2. The age grows while the worker is healthy, because one dispatcher sending in batches does not keep up, and the limit is how the events are found rather than how they are published. A second dispatcher does not help: one sends at a time, to keep the order.
+3. The polling query is among the costly ones of the database, or it keeps the database from idling where idling would save money.
+4. Several consumers need the same stream of changes of the database.
+
+What it would add to operate:
+
+- A process that is always on and reads the log. The worker cannot sleep.
+- A replication slot, which keeps the log it needs while nobody reads it ("even when there is no connection using them", S1). The storage grows until the reader returns, and the slot itself has to be watched; a limit (`max_slot_wal_keep_size`, unlimited by default, S3) trades the disk for a slot that can no longer be read from.
+- Logical replication configured on the server: `wal_level` set to `logical` and at least one replication slot allowed (S2). `wal_level` can only be set at server start, and the level writes more to the log (S4).
+- Delivery is still at least once: after a crash a slot may go back and send recent changes again, and the reader has to cope (S1). The consumers keep recognising a repeated event.
+
+Whether the managed server of the published environment allows these settings was not verified.
+
+Before any of it comes a baseline under a small load with polling (#195), so that a later design has something to be compared with.
+
+Sources, PostgreSQL 16, read on 2026-12-27:
+
+- S1. [Logical decoding concepts](https://www.postgresql.org/docs/16/logicaldecoding-explanation.html): replication slots, what they retain, and changes sent again after a crash.
+- S2. [Logical decoding examples](https://www.postgresql.org/docs/16/logicaldecoding-example.html): the prerequisites.
+- S3. [`max_slot_wal_keep_size`](https://www.postgresql.org/docs/16/runtime-config-replication.html).
+- S4. [`wal_level`](https://www.postgresql.org/docs/16/runtime-config-wal.html).

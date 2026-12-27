@@ -1,0 +1,28 @@
+== break 1: sent events are counted too ==
+ .../MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs    | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  Com falha MotorcycleRental.IntegrationTests.OutboxTests.The_line_counts_the_waiting_events_only_and_its_first_is_the_first_of_the_order_of_sending [32 ms]
+Expected: OutboxLine { Waiting = 3, OldestOccurredAt = 10/06/2030 12:00:00, OldestAttempts = 4 }
+Actual:   OutboxLine { Waiting = 4, OldestOccurredAt = 10/06/2030 12:00:00, OldestAttempts = 4 }
+Com falha! – Com falha:     1, Aprovado:    13, Ignorado:     0, Total:    14, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== break 2: age from the newest event instead of the oldest ==
+ .../MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs    | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  Com falha MotorcycleRental.IntegrationTests.OutboxTests.The_line_counts_the_waiting_events_only_and_its_first_is_the_first_of_the_order_of_sending [32 ms]
+Expected: OutboxLine { Waiting = 3, OldestOccurredAt = 10/06/2030 12:00:00, OldestAttempts = 4 }
+Actual:   OutboxLine { Waiting = 3, OldestOccurredAt = 10/06/2030 13:00:00, OldestAttempts = 0 }
+Com falha! – Com falha:     1, Aprovado:    13, Ignorado:     0, Total:    14, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== break 3: the outbox is put into /health/ready ==
+ MotorcycleRental/src/MotorcycleRental.Api/Program.cs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+  Com falha MotorcycleRental.IntegrationTests.OutboxStateEndpointTests.With_no_worker_the_age_of_a_registration_grows_the_attempts_stay_zero_and_the_API_stays_ready [175 ms]
+Expected: OK
+Actual:   ServiceUnavailable
+Com falha! – Com falha:     1, Aprovado:    13, Ignorado:     0, Total:    14, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== break 4 (during cycle 6): the read tells 0 attempts ==
+  Com falha MotorcycleRental.IntegrationTests.MotorcycleNotificationTests.With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker [1 m 3 s]
+   Not true after 60 s: a first attempt told
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 m 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

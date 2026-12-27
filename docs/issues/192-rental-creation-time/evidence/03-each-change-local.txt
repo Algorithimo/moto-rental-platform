@@ -1,0 +1,146 @@
+Each change apart, 2026-12-26. LOCAL: API (Release) on a whole processor, PostgreSQL 16 in a container on the same machine.
+NOT the measurement of NFR-16. Read 01 first: the same tables for main, and how to read them.
+
+Server time of a creation of a rental after 50 others, median in ms:
+
+                                            main     change 1   change 2
+trips to the database                       7        3          2
+  with an Idempotency-Key                   9        5          4
+no distance to the database                 10.0     9.3        9.1
+14 ms added to each trip                    118.5    55.5       37.7
+50 past rentals of each, no distance        17.9     14.0       7.6
+  bytes that come back in the reads         31.8 KB  32.8 KB    1.9 KB
+
+Without the distance the change is below what varies from one run to another: a local time does not show this defect.
+The read of both was planned by the database in 0.5 ms (3 ms the first time in a session) and ran in 0.2 ms, every table by
+an index (at the end).
+
+################ change 1: the creation takes no lock of its own
+== a fresh process, then warm (after 50 requests)
+request  1 of the process: server   802.26  client   813.08  trips 3
+request  2 of the process: server    82.62  client    86.15  trips 3
+request  3 of the process: server    15.31  client    16.78  trips 3
+request  4 of the process: server     7.11  client     8.46  trips 3
+request  5 of the process: server     8.53  client    10.33  trips 3
+
+50 requests, 50 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     2.07 |     1.58 |    1 |  1010 | 1. DISCARD ALL ; SELECT Drivers
+            DISCARD ALL
+            SELECT d0."Id", d0."BirthDate", d0."CNHImageUrl", d0."CNHType", d0."CreatedAt", d0."Identifier", d0."Name", d0."UpdatedAt", d0."CNHNumber", d0."CNPJ", r."Id", r."AdditionalAmount", r."CreatedAt", r."DailyRate", r."DriverId", r."FinalAmount", r."MotorcycleId", r."PenaltyAmount", r."Plan", r."ReturnDate", r."Status", r."TotalAmount", r."UpdatedAt", r.xmin, r."EndDate", r."ExpectedEndDate", r."StartDate" FROM ( SELECT d."Id", d."BirthDate", d."CNHImageUrl", d."CNHType", d."CreatedAt", d."Identifier", d."Name", d."UpdatedAt", d."CNHNumber", d."CNPJ" FROM "Drivers" AS d WHERE d."Id" = $1 LIMIT 1 ) AS d0 LEFT JOIN "Rentals" AS r ON d0."Id" = r."DriverId" ORDER BY d0."Id"
+     0.94 |     1.42 |    1 |   927 | 2. DISCARD ALL ; SELECT Motorcycles
+            DISCARD ALL
+            SELECT s."Id", s."CreatedAt", s."Identifier", s."Model", s."UpdatedAt", s."Year", s."Id0", s."Plate", r."Id", r."AdditionalAmount", r."CreatedAt", r."DailyRate", r."DriverId", r."FinalAmount", r."MotorcycleId", r."PenaltyAmount", r."Plan", r."ReturnDate", r."Status", r."TotalAmount", r."UpdatedAt", r.xmin, r."EndDate", r."ExpectedEndDate", r."StartDate" FROM ( SELECT m."Id", m."CreatedAt", m."Identifier", m."Model", m."UpdatedAt", m."Year", m0."Id" AS "Id0", m0."Plate" FROM ( SELECT * FROM "Motorcycles" WHERE "Id" = $1 AND set_config('lock_timeout', '3s', false) IS NOT NULL ) AS m LEFT JOIN "Motorcycles" AS m0 ON m."Id" = m0."Id" LIMIT 1 ) AS s LEFT JOIN "Rentals" AS r ON s."Id" = r."MotorcycleId" ORDER BY s."Id", s."Id0"
+     1.14 |     1.83 |    1 |    77 | 3. INSERT Rentals
+            INSERT INTO "Rentals" ("Id", "AdditionalAmount", "CreatedAt", "DailyRate", "DriverId", "FinalAmount", "MotorcycleId", "PenaltyAmount", "Plan", "ReturnDate", "Status", "TotalAmount", "UpdatedAt", "EndDate", "ExpectedEndDate", "StartDate") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING xmin
+     1.18 |          |      |       | after the last trip, until the client has the answer
+in trips     4.94   outside them     5.51   server time: median     9.26, p95    13.59, max    18.90
+
+== with an Idempotency-Key
+
+50 requests, 50 with the trips below, with an Idempotency-Key; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.41 |     1.44 |    0 |    60 | 1. DISCARD ALL ; INSERT IdempotencyKeys
+     0.71 |     1.14 |    1 |  1010 | 2. DISCARD ALL ; SELECT Drivers
+     0.76 |     1.23 |    1 |   927 | 3. DISCARD ALL ; SELECT Motorcycles
+     1.01 |     1.60 |    1 |    77 | 4. INSERT Rentals
+     0.89 |     1.36 |    0 |    58 | 5. DISCARD ALL ; UPDATE IdempotencyKeys
+     0.60 |          |      |       | after the last trip, until the client has the answer
+in trips     6.88   outside them     5.46   server time: median    11.31, p95    13.91, max    21.17
+
+== 14 ms added to each trip
+
+50 requests, 50 with the trips below; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     2.09 |    15.92 |    1 |  1010 | 1. DISCARD ALL ; SELECT Drivers
+     1.20 |    15.97 |    1 |   927 | 2. DISCARD ALL ; SELECT Motorcycles
+     1.53 |    17.04 |    1 |    77 | 3. INSERT Rentals
+     1.43 |          |      |       | after the last trip, until the client has the answer
+in trips    49.78   outside them     6.48   server time: median    55.52, p95    67.05, max    70.39
+
+== a driver and a motorcycle with 50 past rentals each
+
+50 requests, 50 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.88 |     1.75 |   50 | 16903 | 1. DISCARD ALL ; SELECT Drivers
+     3.23 |     1.78 |   50 | 15938 | 2. DISCARD ALL ; SELECT Motorcycles
+     3.27 |     2.01 |    1 |    77 | 3. INSERT Rentals
+     1.09 |          |      |       | after the last trip, until the client has the answer
+in trips     5.51   outside them     9.60   server time: median    14.00, p95    16.84, max    18.26
+
+################ change 2: one read, with the active rentals only
+== a fresh process, then warm (after 50 requests)
+request  1 of the process: server   887.21  client   898.84  trips 2
+request  2 of the process: server    78.47  client    81.68  trips 2
+request  3 of the process: server    14.69  client    16.32  trips 2
+request  4 of the process: server     7.39  client     9.36  trips 2
+request  5 of the process: server     8.52  client    10.27  trips 2
+
+50 requests, 50 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     2.91 |     2.63 |    1 |  1875 | 1. DISCARD ALL ; SELECT Drivers
+            DISCARD ALL
+            SELECT s0."Id", s0."BirthDate", s0."CNHImageUrl", s0."CNHType", s0."CreatedAt", s0."Identifier", s0."Name", s0."UpdatedAt", s0."CNHNumber", s0."CNPJ", s0."Id0", r1."Id", r1."AdditionalAmount", r1."CreatedAt", r1."DailyRate", r1."DriverId", r1."FinalAmount", r1."MotorcycleId", r1."PenaltyAmount", r1."Plan", r1."ReturnDate", r1."Status", r1."TotalAmount", r1."UpdatedAt", r1.xmin, r1."EndDate", r1."ExpectedEndDate", r1."StartDate", s0."CreatedAt0", s0."Identifier0", s0."Model", s0."UpdatedAt0", s0."Year", s0."Id00", s0."Plate", r2."Id", r2."AdditionalAmount", r2."CreatedAt", r2."DailyRate", r2."DriverId", r2."FinalAmount", r2."MotorcycleId", r2."PenaltyAmount", r2."Plan", r2."ReturnDate", r2."Status", r2."TotalAmount", r2."UpdatedAt", r2.xmin, r2."EndDate", r2."ExpectedEndDate", r2."StartDate" FROM ( SELECT d."Id", d."BirthDate", d."CNHImageUrl", d."CNHType", d."CreatedAt", d."Identifier", d."Name", d."UpdatedAt", d."CNHNumber", d."CNPJ", s."Id" AS "Id0", s."CreatedAt" AS "CreatedAt0", s."Identifier" AS "Identifier0", s."Model", s."UpdatedAt" AS "UpdatedAt0", s."Year", s."Id0" AS "Id00", s."Plate" FROM "Drivers" AS d CROSS JOIN ( SELECT m."Id", m."CreatedAt", m."Identifier", m."Model", m."UpdatedAt", m."Year", m0."Id" AS "Id0", m0."Plate" FROM ( SELECT 1 ) AS e LEFT JOIN ( SELECT * FROM "Motorcycles" WHERE "Id" = $1 AND set_config('lock_timeout', '3s', false) IS NOT NULL ) AS m ON TRUE LEFT JOIN "Motorcycles" AS m0 ON m."Id" = m0."Id" ) AS s WHERE d."Id" = $2 LIMIT 1 ) AS s0 LEFT JOIN ( SELECT r."Id", r."AdditionalAmount", r."CreatedAt", r."DailyRate", r."DriverId", r."FinalAmount", r."MotorcycleId", r."PenaltyAmount", r."Plan", r."ReturnDate", r."Status", r."TotalAmount", r."UpdatedAt", r.xmin, r."EndDate", r."ExpectedEndDate", r."StartDate" FROM "Rentals" AS r WHERE r."Status" = 'Active' ) AS r1 ON s0."Id" = r1."DriverId" LEFT JOIN ( SELECT r0."Id", r0."AdditionalAmount", r0."CreatedAt", r0."DailyRate", r0."DriverId", r0."FinalAmount", r0."MotorcycleId", r0."PenaltyAmount", r0."Plan", r0."ReturnDate", r0."Status", r0."TotalAmount", r0."UpdatedAt", r0.xmin, r0."EndDate", r0."ExpectedEndDate", r0."StartDate" FROM "Rentals" AS r0 WHERE r0."Status" = 'Active' ) AS r2 ON s0."Id0" = r2."MotorcycleId" ORDER BY s0."Id", s0."Id0", r1."Id"
+     1.43 |     2.08 |    1 |    77 | 2. INSERT Rentals
+            INSERT INTO "Rentals" ("Id", "AdditionalAmount", "CreatedAt", "DailyRate", "DriverId", "FinalAmount", "MotorcycleId", "PenaltyAmount", "Plan", "ReturnDate", "Status", "TotalAmount", "UpdatedAt", "EndDate", "ExpectedEndDate", "StartDate") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING xmin
+     1.19 |          |      |       | after the last trip, until the client has the answer
+in trips     4.74   outside them     5.59   server time: median     9.10, p95    12.50, max    24.50
+
+== with an Idempotency-Key
+
+50 requests, 50 with the trips below, with an Idempotency-Key; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.84 |     2.16 |    0 |    60 | 1. DISCARD ALL ; INSERT IdempotencyKeys
+     1.90 |     2.81 |    1 |  1875 | 2. DISCARD ALL ; SELECT Drivers
+     1.61 |     2.35 |    1 |    77 | 3. INSERT Rentals
+     1.36 |     1.90 |    0 |    58 | 4. DISCARD ALL ; UPDATE IdempotencyKeys
+     0.78 |          |      |       | after the last trip, until the client has the answer
+in trips     9.44   outside them     7.59   server time: median    15.77, p95    48.62, max   203.56
+
+== 14 ms added to each trip
+
+50 requests, 50 with the trips below; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     2.74 |    16.54 |    1 |  1875 | 1. DISCARD ALL ; SELECT Drivers
+     1.45 |    16.48 |    1 |    77 | 2. INSERT Rentals
+     1.35 |          |      |       | after the last trip, until the client has the answer
+in trips    33.03   outside them     5.64   server time: median    37.68, p95    40.61, max    48.13
+
+== a driver and a motorcycle with 50 past rentals each
+
+50 requests, 50 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     2.48 |     2.19 |    1 |  1875 | 1. DISCARD ALL ; SELECT Drivers
+     1.22 |     1.75 |    1 |    77 | 2. INSERT Rentals
+     0.99 |          |      |       | after the last trip, until the client has the answer
+in trips     3.94   outside them     4.74   server time: median     7.59, p95     9.34, max    11.41
+
+################ the plan of the read of change 2 (identifiers left out)
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Sort (actual rows=1 loops=1)
+   Sort Key: d."Id", "Motorcycles"."Id", r."Id"
+   Sort Method: quicksort  Memory: 25kB
+   ->  Nested Loop Left Join (actual rows=1 loops=1)
+         ->  Nested Loop Left Join (actual rows=1 loops=1)
+               ->  Limit (actual rows=1 loops=1)
+                     ->  Nested Loop Left Join (actual rows=1 loops=1)
+                           Join Filter: ("Motorcycles"."Id" = m0."Id")
+                           ->  Nested Loop Left Join (actual rows=1 loops=1)
+                                 Join Filter: (set_config('lock_timeout'::text, '3s'::text, false) IS NOT NULL)
+                                 ->  Nested Loop (actual rows=1 loops=1)
+                                       ->  Index Scan using "PK_Drivers" on "Drivers" d (actual rows=1 loops=1)
+                                             Index Cond: ("Id" = $n)
+                                       ->  Result (actual rows=1 loops=1)
+                                 ->  Index Scan using "PK_Motorcycles" on "Motorcycles" (actual rows=1 loops=1)
+                                       Index Cond: ("Id" = $n)
+                           ->  Index Scan using "PK_Motorcycles" on "Motorcycles" m0 (actual rows=1 loops=1)
+                                 Index Cond: ("Id" = $n)
+               ->  Index Scan using "UX_Rentals_ActiveDriver" on "Rentals" r (actual rows=1 loops=1)
+                     Index Cond: ("DriverId" = d."Id")
+         ->  Index Scan using "UX_Rentals_ActiveMotorcycle" on "Rentals" r0 (actual rows=1 loops=1)
+               Index Cond: ("MotorcycleId" = "Motorcycles"."Id")
+ Planning Time: 3.163 ms
+ Execution Time: 0.324 ms
+(24 rows)
+

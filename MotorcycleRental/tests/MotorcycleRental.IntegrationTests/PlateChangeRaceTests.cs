@@ -16,8 +16,9 @@ namespace MotorcycleRental.IntegrationTests;
 
 /// <summary>
 /// The plate of a motorcycle does not change while it is rented (BR-05), also when the change of plate and the rental
-/// meet (#188). The operations that depend on the rentals of a motorcycle lock its row before reading it, so one waits
-/// for the other; the order in which they meet is forced, so it happens in every run.
+/// meet (#188). The change of plate and the delete lock the row of the motorcycle before reading it; a rental takes no
+/// lock of ours, and its foreign key waits for them and makes them wait (ADR 0011, changed by #192). The order in which
+/// they meet is forced, so it happens in every run.
 /// </summary>
 [Collection(ApiCollection.Name)]
 public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
@@ -48,23 +49,42 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_waits_and_is_refused()
+    public async Task A_change_of_plate_that_arrives_while_the_API_stores_a_rental_waits_and_is_refused()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
         var driver = await api.Client.SignUpDriverAsync();
-        Task<Answer>? change = null;
+        await using var rentals = await StoppedRentals.StartAsync(api);
+
+        var rental = api.Client.RentAsync(driver.Id, motorcycle.Id);
+        await api.UntilWaitingForALockAsync();
+        var change = ChangePlateAsync(api.Client, motorcycle.Id, NewPlate);
+        await api.UntilWaitingForALockAsync(sessions: 2);
+        await rentals.LetThemCommitAsync();
+
+        (await rental).AssertCreated();
+        (await change).AssertRefused(Rented);
+        Assert.Equal(OldPlate, await StoredPlateAsync());
+        Assert.Equal(1, await ActiveRentalsAsync());
+    }
+
+    [Fact]
+    public async Task A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_and_before_it_is_stored_comes_first_and_both_are_done()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
+        var driver = await api.Client.SignUpDriverAsync();
+        Answer? change = null;
         await using var host = HostWith(new AnotherRequestBeforeTheSave(async () =>
         {
-            change = ChangePlateAsync(api.Client, motorcycle.Id, NewPlate);
-            await api.UntilWaitingForALockAsync();
+            change = await ChangePlateAsync(api.Client, motorcycle.Id, NewPlate);
+            Assert.Equal(0, await ActiveRentalsAsync());
         }));
         using var client = host.CreateClient();
 
         var rental = await client.RentAsync(driver.Id, motorcycle.Id);
 
+        AssertChanged(change!);
         rental.AssertCreated();
-        (await change!).AssertRefused(Rented);
-        Assert.Equal(OldPlate, await StoredPlateAsync());
+        Assert.Equal(NewPlate, await StoredPlateAsync());
         Assert.Equal(1, await ActiveRentalsAsync());
     }
 
@@ -168,6 +188,22 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
 
         Assert.All(answers, answer => answer.AssertRefused(MotorcycleChanged));
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(8), $"One wait of three seconds expected, not three: {watch.Elapsed}");
+    }
+
+    [Fact]
+    public async Task The_limit_of_the_waits_of_a_rental_does_not_stay_in_the_connection_that_the_next_request_uses()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
+        var driver = await api.Client.SignUpDriverAsync();
+        await using var host = api.NewHost(b => b.UseSetting("ConnectionStrings:DefaultConnection", api.ConnectionString + ";Maximum Pool Size=1"));
+        using var client = host.CreateClient();
+
+        (await client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+
+        await using var scope = host.Services.CreateAsyncScope();
+        var limit = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database
+            .SqlQuery<string>($"SELECT current_setting('lock_timeout') AS \"Value\"").SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("0", limit);
     }
 
     [Fact]

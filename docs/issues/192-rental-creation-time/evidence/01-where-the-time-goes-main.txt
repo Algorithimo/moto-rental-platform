@@ -1,0 +1,88 @@
+Where the time of POST /api/rentals goes on main (55d194f), 2026-12-26. LOCAL: API (Release) on a whole processor, PostgreSQL 16
+in a container on the same machine, a database of its own. NOT the measurement of NFR-16. Written by ../measure.mjs.
+
+How to read: "trip" is one round trip to the database, seen by a proxy between the two; "before" is the work of the application
+since the trip before it. DISCARD ALL and BEGIN are no trip of their own: the driver sends them together with the next command.
+"before" of the first trip is the reading of the request, the middlewares, the validation and the first query being built;
+the last line is the mapping, the JSON of the answer and its way to the client.
+
+== a fresh process, then warm (after 50 requests)
+request  1 of the process: server   900.08  client   913.12  trips 7
+request  2 of the process: server    94.00  client    97.81  trips 7
+request  3 of the process: server    20.73  client    22.42  trips 7
+request  4 of the process: server     9.95  client    11.43  trips 7
+request  5 of the process: server    10.73  client    12.41  trips 7
+
+50 requests, 50 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.71 |     1.21 |    1 |  1010 | 1. DISCARD ALL ; SELECT Drivers
+            DISCARD ALL
+            SELECT d0."Id", d0."BirthDate", d0."CNHImageUrl", d0."CNHType", d0."CreatedAt", d0."Identifier", d0."Name", d0."UpdatedAt", d0."CNHNumber", d0."CNPJ", r."Id", r."AdditionalAmount", r."CreatedAt", r."DailyRate", r."DriverId", r."FinalAmount", r."MotorcycleId", r."PenaltyAmount", r."Plan", r."ReturnDate", r."Status", r."TotalAmount", r."UpdatedAt", r.xmin, r."EndDate", r."ExpectedEndDate", r."StartDate" FROM ( SELECT d."Id", d."BirthDate", d."CNHImageUrl", d."CNHType", d."CreatedAt", d."Identifier", d."Name", d."UpdatedAt", d."CNHNumber", d."CNPJ" FROM "Drivers" AS d WHERE d."Id" = $1 LIMIT 1 ) AS d0 LEFT JOIN "Rentals" AS r ON d0."Id" = r."DriverId" ORDER BY d0."Id"
+     0.45 |     0.69 |    1 |   149 | 2. DISCARD ALL ; BEGIN TRANSACTION ISOLATION LEVEL READ C ; SET LOCAL lock_timeout = '3s' ; LOCK Motorcycles
+            DISCARD ALL
+            BEGIN TRANSACTION ISOLATION LEVEL READ COMMITTED
+            SET LOCAL lock_timeout = '3s'
+            SELECT "Id" FROM "Motorcycles" WHERE "Id" = $1 FOR UPDATE
+     0.30 |     0.93 |    1 |   862 | 3. SELECT Motorcycles
+            SELECT m0."Id", m0."CreatedAt", m0."Identifier", m0."Model", m0."UpdatedAt", m0."Year", m0."Plate", r."Id", r."AdditionalAmount", r."CreatedAt", r."DailyRate", r."DriverId", r."FinalAmount", r."MotorcycleId", r."PenaltyAmount", r."Plan", r."ReturnDate", r."Status", r."TotalAmount", r."UpdatedAt", r.xmin, r."EndDate", r."ExpectedEndDate", r."StartDate" FROM ( SELECT m."Id", m."CreatedAt", m."Identifier", m."Model", m."UpdatedAt", m."Year", m."Plate" FROM "Motorcycles" AS m WHERE m."Id" = $1 LIMIT 1 ) AS m0 LEFT JOIN "Rentals" AS r ON m0."Id" = r."MotorcycleId" ORDER BY m0."Id"
+     0.85 |     0.57 |    0 |    36 | 4. SAVEPOINT "__EFSavePoint"
+            SAVEPOINT "__EFSavePoint"
+     0.22 |     0.83 |    1 |    77 | 5. INSERT Rentals
+            INSERT INTO "Rentals" ("Id", "AdditionalAmount", "CreatedAt", "DailyRate", "DriverId", "FinalAmount", "MotorcycleId", "PenaltyAmount", "Plan", "ReturnDate", "Status", "TotalAmount", "UpdatedAt", "EndDate", "ExpectedEndDate", "StartDate") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16) RETURNING xmin
+     0.17 |     0.49 |    0 |    34 | 6. RELEASE SAVEPOINT "__EFSavePoint"
+            RELEASE SAVEPOINT "__EFSavePoint"
+     0.17 |     1.18 |    0 |    18 | 7. COMMIT
+            COMMIT
+     0.80 |          |      |       | after the last trip, until the client has the answer
+in trips     6.04   outside them     4.71   server time: median     9.96, p95    12.92, max    24.02
+
+== with an Idempotency-Key
+
+50 requests, 50 with the trips below, with an Idempotency-Key; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.54 |     1.55 |    0 |    60 | 1. DISCARD ALL ; INSERT IdempotencyKeys
+     0.73 |     1.19 |    1 |  1010 | 2. DISCARD ALL ; SELECT Drivers
+     0.49 |     0.74 |    1 |   149 | 3. DISCARD ALL ; BEGIN TRANSACTION ISOLATION LEVEL READ C ; SET LOCAL lock_timeout = '3s' ; LOCK Motorcycles
+     0.32 |     1.00 |    1 |   862 | 4. SELECT Motorcycles
+     0.96 |     0.60 |    0 |    36 | 5. SAVEPOINT "__EFSavePoint"
+     0.24 |     0.90 |    1 |    77 | 6. INSERT Rentals
+     0.18 |     0.52 |    0 |    34 | 7. RELEASE SAVEPOINT "__EFSavePoint"
+     0.19 |     1.26 |    0 |    18 | 8. COMMIT
+     0.92 |     1.41 |    0 |    58 | 9. DISCARD ALL ; UPDATE IdempotencyKeys
+     0.61 |          |      |       | after the last trip, until the client has the answer
+in trips     9.53   outside them     6.38   server time: median    14.79, p95    18.99, max    30.53
+
+== 14 ms added to each trip
+
+50 requests, 50 with the trips below; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.40 |    15.66 |    1 |  1010 | 1. DISCARD ALL ; SELECT Drivers
+     0.41 |    15.10 |    1 |   149 | 2. DISCARD ALL ; BEGIN TRANSACTION ISOLATION LEVEL READ C ; SET LOCAL lock_timeout = '3s' ; LOCK Motorcycles
+     0.32 |    15.48 |    1 |   862 | 3. SELECT Motorcycles
+     0.70 |    15.03 |    0 |    36 | 4. SAVEPOINT "__EFSavePoint"
+     0.23 |    15.41 |    1 |    77 | 5. INSERT Rentals
+     0.24 |    14.86 |    0 |    34 | 6. RELEASE SAVEPOINT "__EFSavePoint"
+     0.25 |    24.45 |    0 |    18 | 7. COMMIT
+     0.92 |          |      |       | after the last trip, until the client has the answer
+in trips   115.18   outside them     4.50   server time: median   118.49, p95   123.67, max   141.55
+
+== a driver and a motorcycle with 50 past rentals each
+
+50 requests, 50 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.85 |     1.53 |   50 | 16903 | 1. DISCARD ALL ; SELECT Drivers
+     3.54 |     0.75 |    1 |   149 | 2. DISCARD ALL ; BEGIN TRANSACTION ISOLATION LEVEL READ C ; SET LOCAL lock_timeout = '3s' ; LOCK Motorcycles
+     0.34 |     1.22 |   50 | 14893 | 3. SELECT Motorcycles
+     4.58 |     0.64 |    0 |    36 | 4. SAVEPOINT "__EFSavePoint"
+     0.24 |     0.88 |    1 |    77 | 5. INSERT Rentals
+     0.17 |     0.50 |    0 |    34 | 6. RELEASE SAVEPOINT "__EFSavePoint"
+     0.18 |     1.24 |    0 |    18 | 7. COMMIT
+     0.90 |          |      |       | after the last trip, until the client has the answer
+in trips     6.86   outside them    12.06   server time: median    17.85, p95    22.82, max    24.66
+
+What it says
+- Warm, nothing is slow and nothing is read twice: seven trips below 2 ms each and about 5 ms of work, log included.
+- The count is the cost: 14 ms for each trip, the published distance between the two regions (plan.md), take the same request to 118 ms.
+- Trips 4 and 6 are a savepoint that nothing uses; 2 and 7 exist for the lock; 1 and 3 are two reads that do not depend on each other.
+- The first request of a process takes close to a second and the second about 0.1 s, on a whole processor: code compiled for the first time.
+- Past rentals cost processor and not trips: 50 of each, read whole to look for an active one, add about 8 ms of work.

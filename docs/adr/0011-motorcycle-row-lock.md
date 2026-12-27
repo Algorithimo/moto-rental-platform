@@ -74,3 +74,24 @@ PostgreSQL 16, read on 2026-12-26:
 - S5. [Serializable](https://www.postgresql.org/docs/16/transaction-iso.html#XACT-SERIALIZABLE): applications "must be prepared to retry transactions due to serialization failures".
 
 The mode and the two statements were also seen here, by changing each and watching the test fail ([deliberate breaks](../issues/188-plate-change-race/evidence/03-deliberate-breaks.txt)).
+
+## Change of 2026-12-26: the creation of a rental takes no lock of its own
+
+Chosen in #192 as the recommended option of open point PA-42, under the standing instruction; not yet confirmed by the owner. The text above is left as it was accepted, and holds for the change of plate and for the delete. Added here as [0002](0002-azure-services-and-cost.md) did, because the decision, a lock of the row, is not replaced: one of the three operations stops taking it.
+
+**Why.** The lock took the creation of a rental from 3 to 7 trips to the database. The API is in North Central US and the database in Central US, and each trip costs about 14 ms (the median that Microsoft publishes, linked in the plan): seven of them are 98 ms, and NFR-16 gives the whole request 100. The consequence "part of that cost buys little" above was measured ([where the time goes](../issues/192-rental-creation-time/evidence/01-where-the-time-goes-main.txt)).
+
+**What keeps BR-05 now.** What already kept it: the insert of a rental takes `FOR KEY SHARE` on the motorcycle through its foreign key, which conflicts with the `FOR UPDATE` of the change of plate and of the delete.
+
+- The rental is inserted first: the change waits for its commit, reads the rental and is refused.
+- The change has the lock first: the insert waits in the foreign key, and both are done. The delete has it first: the foreign key refuses the insert, 404 as in sequence.
+
+So `FOR UPDATE` is no longer a protection against code that forgets the lock: it is the guard. Weakening it to `FOR NO KEY UPDATE`, or dropping the foreign key, breaks BR-05, and a test goes red.
+
+**How the wait keeps its limit.** The statement that reads the driver and the motorcycle also calls `set_config('lock_timeout', '3s', false)`, and the connection is kept until the save (`IRentalRepository.WithPartiesAsync`). The insert is one statement and needs no transaction. The setting belongs to the session; the pool clears it when the connection goes back, which a test checks. A pooler in transaction mode, such as PgBouncer, would lose it: none is used.
+
+**What changes for a client.** No answer in sequence. In a race, a change of plate that arrives when a rental has read the motorcycle and not yet written it is now done, and the rental too, the valid order "change, then rent"; it waited and was refused before.
+
+**What it costs.** The rental is created from a motorcycle read before the wait. Of it only the identifier and "has no active rental" are used, and for the second the unique index decides (ADR 0006).
+
+**Options not taken:** keep the lock and turn off the automatic savepoints (5 trips); a transaction only for the limit (5); the limit for every connection of the API (it would change what other operations answer); a timeout of the command (it would not tell a wait from a slow database, and what timed out may have been stored). They are compared in the [plan of #192](../issues/192-rental-creation-time/plan.md).

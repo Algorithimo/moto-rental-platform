@@ -1,0 +1,41 @@
+== Tests 1 and 2 against the code of ab6c2d3 (Program.cs not changed)
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~only_as_many_times"   (exit 1)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:07.94]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [FAIL]
+[xUnit.net 00:00:08.03]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [553 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3, 7, 3)
+Actual:   Tuple (10, 0, 10)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.ThreeOfTenServedAsync(HttpClient client, String path, String address, Func`1 asked) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 72
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 107
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 111
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429 [81 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (3, 7, 3)
+Actual:   Tuple (10, 0, 10)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.ThreeOfTenServedAsync(HttpClient client, String path, String address, Func`1 asked) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 72
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 91
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 94
+
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 670 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Cycle of the readiness: .DisableRateLimiting() removed from /health/ready; the test of #161 that fixed the old rule goes red
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~The_health_endpoints_are_never_limited|FullyQualifiedName~The_readiness_is_asked"   (exit 1)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:10.06]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited [414 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   TooManyRequests
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 169
+   at MotorcycleRental.IntegrationTests.RequestLimitTests.The_health_endpoints_are_never_limited() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\RequestLimitTests.cs:line 176
+
+Com falha! – Com falha:     1, Aprovado:     1, Ignorado:     0, Total:     2, Duração: 547 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+

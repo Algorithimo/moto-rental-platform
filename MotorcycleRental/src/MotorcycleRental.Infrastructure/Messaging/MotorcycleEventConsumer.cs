@@ -71,8 +71,8 @@ namespace MotorcycleRental.Infrastructure.Messaging
         //MÉTODO COM RETRY E PROTEÇÃO
         private async Task ProcessMessageWithRetry(BasicDeliverEventArgs ea)
         {
-            var body = ea.Body.ToArray();
-            var message = Encoding.UTF8.GetString(body);
+            // Read before the first wait: after it, the client of the broker uses this memory for something else
+            var message = Encoding.UTF8.GetString(ea.Body.Span);
             var deliveryTag = ea.DeliveryTag;
             var messageId = ea.BasicProperties?.MessageId ?? "unknown";
 
@@ -113,7 +113,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
                     if (next == AfterFailure.SetAside)
                     {
                         //FALHOU TODAS AS TENTATIVAS
-                        await HandleFailedMessage(ea, ex);
+                        await HandleFailedMessage(ea, message, ex);
                         return;
                     }
 
@@ -126,11 +126,8 @@ namespace MotorcycleRental.Infrastructure.Messaging
         }
 
         //LIDAR COM MENSAGENS QUE FALHARAM TODAS AS TENTATIVAS
-        private async Task HandleFailedMessage(BasicDeliverEventArgs ea, Exception lastException)
+        private async Task HandleFailedMessage(BasicDeliverEventArgs ea, string message, Exception lastException)
         {
-            var body = ea.Body.ToArray();
-            var message = Encoding.UTF8.GetString(body);
-
             _logger.LogError(lastException,
                 "Message failed after {MaxAttempts} attempts. Sending to DLQ: {Message}",
                 EventFailure.MaxAttempts, message);

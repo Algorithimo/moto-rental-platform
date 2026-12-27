@@ -1,4 +1,4 @@
-Tests 6, 9 and 10, each seen red before the code that makes it green.
+The tests that need the broker, each seen red before the code that makes it green (test 1 is in 01-red.txt).
 
 == 6. No limit of events (before BasicQos). The pair is (events held by the worker, events in the queue).
 [xUnit.net 00:00:19.98]     MotorcycleRental.IntegrationTests.EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time [FAIL]
@@ -9,3 +9,15 @@ Tests 6, 9 and 10, each seen red before the code that makes it green.
 Total de testes: 1
      Com falha: 1
 Tempo total: 37,5229 Segundos
+
+== 5. Expected green, and it was red: the body that reached the dead-letter queue was not the one published.
+The client of the broker uses the memory of a delivery again after the handler of Received returns, and the
+consumer read it a second time after the three attempts. The pair is (original body, attempts).
+[xUnit.net 00:00:20.47]     MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored [FAIL]
+[xUnit.net 00:00:20.47]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:20.47]       Expected: Tuple ("this is not an event", 3)
+[xUnit.net 00:00:20.47]       Actual:   Tuple ("\x01\0\x01\0\0\0\x12\0\x14\0(\0\aGoodby", 3)
+  Com falha MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored [4 s]
+Total de testes: 2
+     Aprovados: 1
+     Com falha: 1

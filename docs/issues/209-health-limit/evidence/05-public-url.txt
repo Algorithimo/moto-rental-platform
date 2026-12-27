@@ -1,0 +1,26 @@
+At the public URL, after the deploy of 9c9d861 (2026-12-27), from one machine, one request after the other.
+The limit is 100 requests a minute for each address of a client.
+
+Window 1
+90 GET /api/rentals/plans
+  90 answers 200
+15 GET /health/ready
+  10 answers 200
+  5 answers 429
+GET /health/ready, once more, its status and headers
+HTTP/1.1 429 Too Many Requests
+content-type: application/problem+json
+retry-after: 60
+GET /health while limited
+  1 answers 200
+seconds since the first request of the window: 58
+
+Window 2
+95 GET /api/rentals/plans
+  95 answers 200
+10 GET /health/outbox
+  5 answers 200
+  5 answers 429
+GET /health while limited
+  1 answers 200
+seconds since the first request of the window: 59

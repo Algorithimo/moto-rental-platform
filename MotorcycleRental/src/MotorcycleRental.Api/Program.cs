@@ -95,9 +95,9 @@ app.UseMiddleware<IdempotencyMiddleware>();
 
 app.MapControllers();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).DisableRateLimiting();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
 // How late the outbox is: beside the health addresses, and no part of them
-app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).DisableRateLimiting().ExcludeFromDescription();
+app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).ExcludeFromDescription();
 
 // The schema comes from the migrations. They run here only when asked (local and Compose);
 // where a pipeline applies them, the setting stays off.

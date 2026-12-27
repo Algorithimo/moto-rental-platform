@@ -3,7 +3,11 @@ using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -27,11 +31,12 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private WebApplicationFactory<Program> LimitedHost(int permits, int windowSeconds = 60) =>
+    private WebApplicationFactory<Program> LimitedHost(int permits, int windowSeconds = 60, Action<IWebHostBuilder>? configure = null) =>
         api.NewHost(b =>
         {
             b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
             b.UseSetting("RateLimit:WindowSeconds", windowSeconds.ToString());
+            configure?.Invoke(b);
         });
 
     private static async Task<HttpResponseMessage> GetAsync(HttpClient client, string path, string? forwardedFor = null)
@@ -45,6 +50,66 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     {
         using var answer = await GetAsync(client, path, forwardedFor);
         return answer.StatusCode;
+    }
+
+    private static async Task AssertTooManyAsync(HttpResponseMessage refused, int windowSeconds = 60)
+    {
+        var retryAfter = refused.Headers.RetryAfter?.Delta;
+        Assert.NotNull(retryAfter);
+        Assert.InRange(retryAfter.Value.TotalSeconds, 1, windowSeconds);
+        (await Answer.FromAsync(refused)).AssertProblem(HttpStatusCode.TooManyRequests, $"Too many requests. Try again in {retryAfter.Value.TotalSeconds} seconds");
+    }
+
+    /// <summary>
+    /// Ten requests of one client sent together against a limit of three: three are served, and what they ask is asked
+    /// three times. Returns the bodies of the ones served.
+    /// </summary>
+    private static async Task<string[]> ThreeOfTenServedAsync(HttpClient client, string path, string address, Func<int> asked)
+    {
+        var answers = await Together.RunAsync(Enumerable.Range(0, 10)
+            .Select(_ => (Func<Task<HttpResponseMessage>>)(() => GetAsync(client, path, address))));
+
+        var served = answers.Where(a => a.StatusCode == HttpStatusCode.OK).ToList();
+        Assert.Equal((3, 7, 3),
+            (served.Count, answers.Count(a => a.StatusCode == HttpStatusCode.TooManyRequests), asked()));
+        foreach (var refused in answers.Except(served)) await AssertTooManyAsync(refused);
+        return await Task.WhenAll(served.Select(a => a.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+    }
+
+    [Fact]
+    public async Task The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429()
+    {
+        // one more check of the readiness that only counts: each run of it asks the database once, and the broker once
+        var runs = 0;
+        await using var host = LimitedHost(permits: 3, configure: b => b.ConfigureTestServices(services =>
+            services.AddHealthChecks().AddCheck("counted", () =>
+            {
+                Interlocked.Increment(ref runs);
+                return HealthCheckResult.Healthy();
+            }, tags: ["ready"])));
+        using var client = host.CreateClient();
+
+        var served = await ThreeOfTenServedAsync(client, "/health/ready", "203.0.113.1", () => runs);
+
+        Assert.Equal(["Healthy", "Healthy", "Healthy"], served);
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/health/ready", "203.0.113.2"));
+    }
+
+    [Fact]
+    public async Task The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429()
+    {
+        var trips = new DatabaseTrips();
+        await using var host = LimitedHost(permits: 3, configure: b => b.ConfigureTestServices(services =>
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(trips.Interceptors))));
+        using var client = host.CreateClient();
+        trips.Take();
+        IReadOnlyList<string> reads = [];
+
+        var served = await ThreeOfTenServedAsync(client, "/health/outbox", "203.0.113.1", () => (reads = trips.Take()).Count);
+
+        const string nothingWaits = """{"waiting":0,"oldestAgeSeconds":0,"oldestAttempts":0}""";
+        Assert.Equal([nothingWaits, nothingWaits, nothingWaits], served);
+        Assert.Equal(Enumerable.Repeat("SELECT OutboxMessages", 3), reads);
     }
 
     [Fact]
@@ -72,10 +137,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
         using var refused = await GetAsync(client, Plans);
 
-        var retryAfter = refused.Headers.RetryAfter?.Delta;
-        Assert.NotNull(retryAfter);
-        Assert.InRange(retryAfter.Value.TotalSeconds, 1, windowSeconds);
-        (await Answer.FromAsync(refused)).AssertProblem(HttpStatusCode.TooManyRequests, $"Too many requests. Try again in {retryAfter.Value.TotalSeconds} seconds");
+        await AssertTooManyAsync(refused, windowSeconds);
         await Eventually.TrueAsync(async () => await StatusAsync(client, Plans) == HttpStatusCode.OK, "served again after the window");
     }
 
@@ -97,7 +159,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_health_endpoints_are_never_limited()
+    public async Task Health_is_never_limited_and_spends_no_limit()
     {
         await using var host = LimitedHost(permits: 2);
         using var client = host.CreateClient();
@@ -105,14 +167,57 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
         for (var i = 0; i < 6; i++)
         {
             Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/health"));
-            Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/health/ready"));
         }
 
-        // nor do they spend the limit of the client
+        // nor does it spend the limit of the client
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Plans));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Plans));
         Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, Plans));
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/health"));
+    }
+
+    [Fact]
+    public async Task The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend()
+    {
+        await using var host = LimitedHost(permits: 3);
+        using var client = host.CreateClient();
+        string[] paths = ["/health/ready", "/health/outbox", Plans];
+
+        foreach (var path in paths) Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, path));
+        foreach (var path in paths) Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, path));
+    }
+
+    [Theory]
+    [InlineData("/health/ready", "database")]
+    [InlineData("/health/outbox", "database")]
+    [InlineData("/health/ready", "broker")]
+    public async Task When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(string path, string down)
+    {
+        await using var host = LimitedHost(permits: 2, configure: b =>
+        {
+            // a port where nothing listens; the short timeout keeps the test fast
+            if (down == "database")
+            {
+                b.UseSetting("ConnectionStrings:DefaultConnection", "Host=127.0.0.1;Port=1;Database=none;Username=none;Timeout=2");
+            }
+            else
+            {
+                b.UseSetting("Messaging:Provider", "RabbitMQ");
+                b.UseSetting("RabbitMQ:HostName", "127.0.0.1");
+                b.UseSetting("RabbitMQ:Port", "1");
+            }
+        });
+        using var client = host.CreateClient();
+
+        for (var i = 0; i < 2; i++)
+        {
+            using var unhealthy = await GetAsync(client, path);
+            Assert.Equal((HttpStatusCode.ServiceUnavailable, "Unhealthy"),
+                (unhealthy.StatusCode, await unhealthy.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+        }
+
+        using var refused = await GetAsync(client, path);
+        await AssertTooManyAsync(refused);
     }
 
     private static string MotorcycleOf(int bytes)

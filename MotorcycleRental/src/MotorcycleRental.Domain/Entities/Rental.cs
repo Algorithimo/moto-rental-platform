@@ -83,7 +83,7 @@ namespace MotorcycleRental.Domain.Entities
 
             var result = CalculateReturnValues(returnDate);
 
-            ReturnDate = returnDate;
+            ReturnDate = result.ReturnDate;
             Period = Period.WithReturnDate(returnDate);
             PenaltyAmount = result.PenaltyAmount;
             AdditionalAmount = result.AdditionalAmount;
@@ -127,7 +127,7 @@ namespace MotorcycleRental.Domain.Entities
             }
 
             return new RentalReturnResult(
-                returnDate,
+                Period.WithReturnDate(returnDate).EndDate,
                 actualDays,
                 baseAmount,
                 penalty,

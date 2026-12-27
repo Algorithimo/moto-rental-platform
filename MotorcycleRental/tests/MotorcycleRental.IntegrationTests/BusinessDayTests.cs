@@ -105,8 +105,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(0m, returned.Amount("penaltyAmount"));
         Assert.Equal(additional, returned.Amount("additionalAmount"));
         Assert.Equal(additional, simulation.Amount("additionalAmount"));
-        var writtenInUtc = returnDate.EndsWith('Z') ? "Z" : "";
-        Assert.Matches(@"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}" + writtenInUtc + "$", simulation.Data.GetProperty("returnDate").GetString());
+        Assert.Matches(@"^\d{4}-\d{2}-\d{2}T00:00:00$", simulation.Data.GetProperty("returnDate").GetString());
         Assert.Matches(@"^\d{4}-\d{2}-\d{2}T00:00:00$", returned.Data.GetProperty("endDate").GetString());
     }
 

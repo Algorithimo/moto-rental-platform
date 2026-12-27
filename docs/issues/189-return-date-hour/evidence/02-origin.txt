@@ -1,0 +1,29 @@
+# Where the return date with an hour came from
+
+$ git log -S"ReturnDate = returnDate" --format='%h %ad %s' --date=short
+af0f9d0 2026-12-26 Plan, evidence, guide of the API and RK-30 of the birth date (#185)
+558be3c 2026-12-22 Diagnosis of the code against the happy path (#1)
+d5503d0 2025-08-13 Projeto Concluido
+
+$ git blame -L 86,86 e113c3a -- MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs
+d5503d0 (... 86)             ReturnDate = returnDate;
+
+$ git log -1 --format='%h %ad%n%B' --date=short d5503d0
+d5503d0 2025-08-13
+Projeto Concluido
+
+The message says nothing about the rule. The code of that commit shows it: the entity kept what the request brought
+(ReturnDate = returnDate), used returnDate.Date to count the days, and the column is a date
+(RentalConfiguration: builder.Property(r => r.ReturnDate).HasColumnType("date")). The database removed the hour on
+the way in, so only the answer made from the entity in memory had it.
+
+#5 made days of the calendar of the dates of the period (502db45, RentalPeriod.DateOnly) and started to record the
+end date on a return (029a1e8, Period = Period.WithReturnDate(returnDate), next to the line above). ReturnDate, a
+field of the entity and not of the period, stayed as it was.
+
+git bisect was not used: the first commit already has the line, so there is no good commit to start from.
+
+# The Domain project of d5503d0, built apart (git archive) and asked by a throwaway console program
+
+sent 2030-06-18T10:00:00, simulated 2030-06-18T10:00:00
+sent 2030-06-18T10:00:00, kept 2030-06-18T10:00:00, final 210

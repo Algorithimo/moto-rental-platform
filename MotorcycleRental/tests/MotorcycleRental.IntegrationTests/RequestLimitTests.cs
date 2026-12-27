@@ -95,6 +95,23 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429()
+    {
+        var trips = new DatabaseTrips();
+        await using var host = LimitedHost(permits: 3).WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(trips.Interceptors))));
+        using var client = host.CreateClient();
+        trips.Take();
+        IReadOnlyList<string> reads = [];
+
+        var served = await ThreeOfTenServedAsync(client, "/health/outbox", "203.0.113.1", () => (reads = trips.Take()).Count);
+
+        const string nothingWaits = """{"waiting":0,"oldestAgeSeconds":0,"oldestAttempts":0}""";
+        Assert.Equal([nothingWaits, nothingWaits, nothingWaits], served);
+        Assert.Equal(Enumerable.Repeat("SELECT OutboxMessages", 3), reads);
+    }
+
+    [Fact]
     public async Task A_client_under_the_limit_is_served()
     {
         await using var host = LimitedHost(permits: 3);

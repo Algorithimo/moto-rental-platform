@@ -1,12 +1,25 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Data;
+using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Entities;
+using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
+using Npgsql;
 
 namespace MotorcycleRental.Infrastructure.Repositories
 {
     public class MotorcycleRepository : BaseRepository<Motorcycle>, IMotorcycleRepository
     {
+        /// <summary>
+        /// FOR UPDATE, and not the weaker FOR NO KEY UPDATE: it also stops the lock that the foreign key takes when a
+        /// rental is inserted, so a rental written by code that does not come through here waits too (ADR 0011). The
+        /// limit counts for each wait of the transaction, and ends with it.
+        /// </summary>
+        private const string LockTheRow = """
+            SET LOCAL lock_timeout = '3s';
+            SELECT "Id" FROM "Motorcycles" WHERE "Id" = {0} FOR UPDATE
+            """;
+
         public MotorcycleRepository(AppDbContext context) : base(context)
         {
         }
@@ -60,6 +73,27 @@ namespace MotorcycleRental.Infrastructure.Repositories
             return await DbSet
                 .Include(m => m.Rentals)
                 .FirstOrDefaultAsync(m => m.Id == id);
+        }
+
+        public async Task<T> WithLockedAsync<T>(Guid id, Func<Motorcycle?, Task<T>> work)
+        {
+            await using var transaction = await Context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
+
+            try
+            {
+                await Context.Database.ExecuteSqlRawAsync(LockTheRow, id);
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.LockNotAvailable)
+            {
+                throw new ConcurrencyConflictException("Another request held the motorcycle for too long");
+            }
+
+            // A statement of its own, after the lock: each one sees what was committed when it began, so rentals read
+            // together with the lock would be the ones from before the wait.
+            var result = await work(await GetByIdAsync(id));
+
+            await transaction.CommitAsync();
+            return result;
         }
     }
 }

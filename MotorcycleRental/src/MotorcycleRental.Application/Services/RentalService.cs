@@ -67,8 +67,8 @@ namespace MotorcycleRental.Application.Services
                 // before the motorcycle is looked for
                 driver.EnsureCanRent();
 
-                // Buscar moto. A change of its plate or its removal waits for us, or we for it (ADR 0011)
-                var response = await _unitOfWork.Motorcycles.WithLockedAsync(request.MotorcycleId!.Value, async motorcycle =>
+                // Buscar moto. Not locked: a change of its plate or its removal meets the foreign key of the rental (ADR 0011)
+                var response = await _unitOfWork.Rentals.WithMotorcycleAsync(request.MotorcycleId!.Value, async motorcycle =>
                 {
                     if (motorcycle == null)
                     {
@@ -107,7 +107,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (ConcurrencyConflictException ex)
             {
-                // Another request kept the motorcycle for longer than the limit of the wait.
+                // Another request kept the motorcycle or the driver for longer than the limit of the wait.
                 _logger.LogWarning(ex, "Conflict with another request");
                 return ApiResponse<RentalResponse>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
             }

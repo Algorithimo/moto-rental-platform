@@ -8,6 +8,15 @@ namespace MotorcycleRental.Infrastructure.Repositories
 {
     public class RentalRepository : BaseRepository<Rental>, IRentalRepository
     {
+        /// <summary>
+        /// The limit of the waits travels with the read, so it costs no trip to the database (#192). It counts for what
+        /// this connection does next, the save, and the pool clears it when the connection goes back.
+        /// </summary>
+        private const string MotorcycleAndLimit = $$"""
+            SELECT * FROM "Motorcycles"
+            WHERE "Id" = {0} AND set_config('lock_timeout', '{{LockWait.Limit}}', false) IS NOT NULL
+            """;
+
         public RentalRepository(AppDbContext context) : base(context)
         {
         }
@@ -58,6 +67,23 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
             return await DbSet
                 .AnyAsync(r => r.MotorcycleId == motorcycleId && r.Status == RentalStatus.Active);
+        }
+
+        public async Task<T> WithMotorcycleAsync<T>(Guid motorcycleId, Func<Motorcycle?, Task<T>> work)
+        {
+            // One connection from the read to the save, or the limit would stay in another one
+            await Context.Database.OpenConnectionAsync();
+            try
+            {
+                return await work(await Context.Motorcycles
+                    .FromSqlRaw(MotorcycleAndLimit, motorcycleId)
+                    .Include(m => m.Rentals)
+                    .FirstOrDefaultAsync());
+            }
+            finally
+            {
+                await Context.Database.CloseConnectionAsync();
+            }
         }
 
         public override async Task<Rental?> GetByIdAsync(Guid id)

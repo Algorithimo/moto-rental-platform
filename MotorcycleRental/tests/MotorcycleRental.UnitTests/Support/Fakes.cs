@@ -65,7 +65,7 @@ internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
     public Task<Driver?> GetByIdentifierAsync(string identifier) => Task.FromResult(Items.FirstOrDefault(d => d.Identifier == identifier));
 }
 
-internal sealed class FakeRentals : FakeRepository<Rental>, IRentalRepository
+internal sealed class FakeRentals(FakeMotorcycles motorcycles) : FakeRepository<Rental>, IRentalRepository
 {
     public Task<IEnumerable<Rental>> GetByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
     public Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
@@ -73,6 +73,7 @@ internal sealed class FakeRentals : FakeRepository<Rental>, IRentalRepository
     public Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
     public Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status) => throw new NotSupportedException();
     public Task<bool> HasActiveRentalAsync(Guid motorcycleId) => throw new NotSupportedException();
+    public async Task<T> WithMotorcycleAsync<T>(Guid motorcycleId, Func<Motorcycle?, Task<T>> work) => await work(await motorcycles.GetByIdAsync(motorcycleId));
 }
 
 internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IMotorcycleEventRepository
@@ -105,9 +106,11 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public FakeMotorcycles Motorcycles { get; } = new();
     public FakeDrivers Drivers { get; } = new();
-    public FakeRentals Rentals { get; } = new();
+    public FakeRentals Rentals { get; }
     public FakeMotorcycleEvents MotorcycleEvents { get; } = new();
     public FakeOutbox Outbox { get; } = new();
+
+    public FakeUnitOfWork() => Rentals = new FakeRentals(Motorcycles);
 
     /// <summary>Set to make the next commit fail, as the database does when it refuses a row.</summary>
     public Exception? NextCommitFailsWith { get; set; }

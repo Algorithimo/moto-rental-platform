@@ -146,7 +146,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Outbox:MaxRetryDelaySeconds` | Só no worker: maior espera entre tentativas quando o envio falha. A espera começa no intervalo de busca e dobra a cada falha | `60` | `60` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin` | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31) |
-| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. `/health`, `/health/ready` e `/health/outbox` não contam. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
+| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. Dos endereços de saúde, só `/health` não conta; `/health/ready` e `/health/outbox` contam como os demais endereços. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
 | `RequestLimits:MaxJsonBodyBytes` | Maior corpo de uma requisição, em bytes; acima disso a resposta é 413 e nada é gravado | `65536` | `65536` |
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
 | `Idempotency:KeyLifetimeHours` | Por quantas horas, a partir da primeira requisição, a resposta de uma `Idempotency-Key` é guardada; maior que zero | `24` | `24` |
@@ -175,7 +175,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
 - A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
-- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada.
+- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília: a moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início.
 
 ### O que diverge do enunciado
 
@@ -251,8 +251,8 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
-| GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário |
-| GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde. Não entra no `/health/ready` |
+| GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário; 429 acima do limite de requisições do endereço |
+| GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde; 429 acima do limite de requisições do endereço. Não entra no `/health/ready` |
 
 Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 

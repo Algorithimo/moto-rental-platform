@@ -1,0 +1,23 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:07.82]     MotorcycleRental.IntegrationTests.ApiDocumentTests.A_date_of_a_request_is_a_day [FAIL]
+[xUnit.net 00:00:08.61]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_required_fields_of_each_request_are_the_ones_the_API_refuses_to_miss [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.A_date_of_a_request_is_a_day [464 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+Expected: "date"
+Actual:   "date-time"
+               ↑ (pos 4)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.A_date_of_a_request_is_a_day() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 240
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_required_fields_of_each_request_are_the_ones_the_API_refuses_to_miss [785 ms]
+  Mensagem de erro:
+   POST /api/drivers: refused birthDate,cnhNumber,cnhType,cnpj,identifier,name; required 
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_required_fields_of_each_request_are_the_ones_the_API_refuses_to_miss() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 226
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

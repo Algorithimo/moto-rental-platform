@@ -22,9 +22,11 @@ namespace MotorcycleRental.Api.Idempotency
                 Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = IdempotencyKey.MaxLength }
             });
 
-            Describe(operation, "409", "A business rule refuses the request; or the first request with this key is still running, and then "
-                + "Retry-After says when to try again");
-            Describe(operation, "422", $"The {IdempotencyKey.Header} was already used with another request");
+            // an endpoint may refuse nothing with 409 of its own
+            var conflict = operation.Responses?.GetValueOrDefault("409");
+            var first = conflict is null ? "The" : $"{conflict.Description} Or the";
+            Describe(operation, "409", $"{first} first request with this {IdempotencyKey.Header} is still running: Retry-After says when to try again.");
+            Describe(operation, "422", $"The {IdempotencyKey.Header} was already used with another request.");
         }
 
         private static void Describe(OpenApiOperation operation, string status, string description)

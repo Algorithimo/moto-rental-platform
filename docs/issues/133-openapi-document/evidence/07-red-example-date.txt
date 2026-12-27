@@ -1,0 +1,18 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:07.99]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_date_of_an_example_follows_the_day_the_document_is_read [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_date_of_an_example_follows_the_day_the_document_is_read [571 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                 ↓ (pos 6)
+Expected: "2030-07-18"
+Actual:   "2030-06-18"
+                 ↑ (pos 6)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_date_of_an_example_follows_the_day_the_document_is_read() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 354
+   at MotorcycleRental.IntegrationTests.ApiDocumentTests.The_date_of_an_example_follows_the_day_the_document_is_read() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs:line 354
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 598 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

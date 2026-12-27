@@ -1,5 +1,6 @@
 ﻿namespace MotorcycleRental.Domain.Enums
 {
+    /// <summary>A rental plan, named after its number of days.</summary>
     public enum RentalPlan
     {
         Days7 = 7,

@@ -6,6 +6,9 @@
 		<Nullable>enable</Nullable>
 		<RootNamespace>MotorcycleRental.Application</RootNamespace>
 		<AssemblyName>MotorcycleRental.Application</AssemblyName>
+		<!-- The descriptions of the published document come from these comments; a member with none is not an error -->
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
 	</PropertyGroup>
 
 	<ItemGroup>

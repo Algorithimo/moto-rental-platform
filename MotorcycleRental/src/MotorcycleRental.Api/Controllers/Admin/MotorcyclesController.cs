@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Net.Mime;
+using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.Interfaces;
 
@@ -14,24 +16,29 @@ namespace MotorcycleRental.Api.Controllers.Admin
             _motorcycleService = motorcycleService;
         }
 
-        /// <summary>
-        /// Get all motorcycles with optional plate filter
-        /// </summary>
-        /// <param name="plate">Optional plate filter</param>
+        /// <summary>List the motorcycles</summary>
+        /// <remarks>Every motorcycle, rented or not, in the order of the plates.</remarks>
+        /// <param name="plate">Part of a plate or a whole one, in any case: only the motorcycles whose plate has it are listed. Without it, all are.</param>
+        /// <response code="200">The motorcycles found; the list is empty when there is none.</response>
+        /// <response code="400">The plate has a character that is not accepted.</response>
         [HttpGet]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<MotorcycleListResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> GetAll([FromQuery] string? plate = null)
         {
             var result = await _motorcycleService.GetAllAsync(plate);
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Get motorcycle by ID
-        /// </summary>
-        /// <param name="id">Motorcycle ID</param>
+        /// <summary>Read a motorcycle by its id</summary>
+        /// <remarks>The data of one motorcycle, as registered, with its current plate.</remarks>
+        /// <param name="id">The id of the motorcycle, from the answer of its registration or from a list.</param>
+        /// <response code="200">The motorcycle.</response>
+        /// <response code="400">The id is not in the format of an id.</response>
+        /// <response code="404">There is no motorcycle with this id.</response>
         [HttpGet("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<MotorcycleResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -39,12 +46,18 @@ namespace MotorcycleRental.Api.Controllers.Admin
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Create a new motorcycle
-        /// </summary>
-        /// <param name="request">Motorcycle data</param>
+        /// <summary>Register a motorcycle</summary>
+        /// <remarks>
+        /// The motorcycle can be rented as soon as it is registered. A plate belongs to one motorcycle only.
+        ///
+        /// When the year is {{notifiedYear}}, the platform also stores a notification: read it in `GET /api/admin/notifications`. A separate process stores it, and it is listed only after that: where that process does not run, it does not appear.
+        /// </remarks>
+        /// <param name="request" example='{"identifier":"MOTO-001","year":2024,"model":"Sport 160","plate":"ABC1D23"}'>The data of the motorcycle.</param>
+        /// <response code="201">The motorcycle was registered. The header Location has its address.</response>
+        /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
+        /// <response code="409">The plate already belongs to a motorcycle.</response>
         [HttpPost]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType<ApiResponse<MotorcycleResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Create([FromBody] CreateMotorcycleRequest request)
@@ -53,13 +66,16 @@ namespace MotorcycleRental.Api.Controllers.Admin
             return HandleCreation(result, created => created.Id);
         }
 
-        /// <summary>
-        /// Update motorcycle plate
-        /// </summary>
-        /// <param name="id">Motorcycle ID</param>
-        /// <param name="request">New plate data</param>
+        /// <summary>Change the plate of a motorcycle</summary>
+        /// <remarks>The plate cannot change while the motorcycle has an active rental, and a plate belongs to one motorcycle only.</remarks>
+        /// <param name="id">The id of the motorcycle, from the answer of its registration or from a list.</param>
+        /// <param name="request" example='{"plate":"XYZ9K87"}'>The new plate.</param>
+        /// <response code="200">The motorcycle, with the new plate.</response>
+        /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
+        /// <response code="404">There is no motorcycle with this id.</response>
+        /// <response code="409">The motorcycle has an active rental, or the plate already belongs to a motorcycle.</response>
         [HttpPut("{id}/plate")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<MotorcycleResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -69,12 +85,15 @@ namespace MotorcycleRental.Api.Controllers.Admin
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Delete a motorcycle
-        /// </summary>
-        /// <param name="id">Motorcycle ID</param>
+        /// <summary>Remove a motorcycle</summary>
+        /// <remarks>A motorcycle that was ever rented cannot be removed, even after its return.</remarks>
+        /// <param name="id">The id of the motorcycle, from the answer of its registration or from a list.</param>
+        /// <response code="200">The motorcycle was removed: "data" is true.</response>
+        /// <response code="400">The id is not in the format of an id.</response>
+        /// <response code="404">There is no motorcycle with this id.</response>
+        /// <response code="409">The motorcycle was rented before.</response>
         [HttpDelete("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<bool>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]

@@ -40,3 +40,22 @@ test('the practice and the alternatives are asked of every approach', () => {
   }
   assert.deepEqual(checkPlan(plan('other', [])).slice(1), [missing('Practice'), missing('Alternatives considered')]);
 });
+
+test('a heading with nothing under it counts as missing', () => {
+  const text = plan('tdd', common) + '\n## Test plan (TDD)\n\n### Order\n\n';
+  assert.deepEqual(checkPlan(text), [missing('Test plan (TDD)')]);
+  assert.deepEqual(checkPlan(text + 'The tests.\n'), []);
+  assert.deepEqual(checkPlan(plan('tdd', [...common, 'Test plan (TDD)']).replace('## Practice\n\nText.\n', '## Practice\n')), [missing('Practice')]);
+});
+
+test('headings are matched without case, and a file with CRLF and a byte order mark is read the same', () => {
+  const text = plan('tdd', ['PRACTICE', 'alternatives Considered', 'test plan (tdd)']);
+  assert.deepEqual(checkPlan(text), []);
+  assert.deepEqual(checkPlan('\uFEFF' + text.replaceAll('\n', '\r\n')), []);
+});
+
+test('what is inside a code block is content, never a heading or the approach', () => {
+  const fenced = 'Approach: verification\n\n## Practice\n\nText.\n\n## Alternatives considered\n\nText.\n\n## Verification list\n\n```\n## not a heading\n```\n';
+  assert.deepEqual(checkPlan(fenced), []);
+  assert.deepEqual(checkPlan(plan('tdd', common) + '\n```\n## Test plan (TDD)\ntext\n```\n'), [missing('Test plan (TDD)')]);
+});

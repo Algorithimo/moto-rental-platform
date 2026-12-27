@@ -64,7 +64,7 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: |
-          # The scanner does not read UTF-16, which is what ">" of Windows PowerShell 5.1 writes.
+          # The scanner does not read UTF-16, which is what ">" of Windows PowerShell 5.1 produces.
           git log --text -p -U0 --diff-merges=first-parent --no-renames --format= "$RANGE" > "$RUNNER_TEMP/patch"
           LC_ALL=C awk '/^\+\+\+ /{file=substr($0,7)} /^\+(\377\376|\376\377)/{print file; found=1} END{exit found}' "$RUNNER_TEMP/patch" \
             || { echo "::error::A commit of this pull request brings text in UTF-16 (files above): save it as UTF-8"; exit 1; }

@@ -1,0 +1,71 @@
+Each break is made on purpose, the tests of the document are run, and the file is restored.
+
+## 1. The description of a field is removed
+-    /// <param name="MotorcycleId">The id of a motorcycle with no active rental, from the list of the available ones.</param>
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Every_operation_parameter_field_and_answer_is_described [69 ms]
+  Mensagem de erro:
+   1 with no description:
+schema CreateRentalRequest: motorcycleId
+Com falha! – Com falha:     1, Aprovado:    24, Ignorado:     0, Total:    25, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## 2. A kind of required field is not asked of the validators
+-                if (!member.Any(rule => rule.Validator is INotNullValidator or INotEmptyValidator)) continue;
++                if (!member.Any(rule => rule.Validator is INotEmptyValidator)) continue;
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_required_fields_of_each_request_are_the_ones_the_API_refuses_to_miss [94 ms]
+  Mensagem de erro:
+   POST /api/drivers: refused birthDate,cnhNumber,cnhType,cnpj,identifier,name; required birthDate,cnhNumber,cnpj,identifier,name
+Com falha! – Com falha:     1, Aprovado:    24, Ignorado:     0, Total:    25, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## 3. A rule is removed (BR-13)
+-        /// - A driver has at most one active rental.
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [81 ms]
+  Mensagem de erro:
+   1 not stated:
+BR-13: "a driver has at most one active rental"
+Com falha! – Com falha:     1, Aprovado:    24, Ignorado:     0, Total:    25, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## 4. An example that the API refuses
+-        /// <param name="request" example='{"identifier":"MOTO-001","year":2024,"model":"Sport 160","plate":"ABC1D23"}'>The data of the motorcycle.</param>
++        /// <param name="request" example='{"identifier":"MOTO-001","year":2024,"model":"Sport 160","plate":"abc-1234"}'>The data of the motorcycle.</param>
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_example_of_each_request_is_accepted_and_the_answer_has_the_fields_of_its_schema [229 ms]
+  Mensagem de erro:
+   POST /api/admin/motorcycles with its example: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-a3648a1abdf79395d9c62183cf3bfd4a-cf3988160c481a93-02"}
+Com falha! – Com falha:     1, Aprovado:    24, Ignorado:     0, Total:    25, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## 5. Not a break: a price changes in the domain, and the document follows it
+-            new(RentalPlan.Days7, DailyRate: 30m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
++            new(RentalPlan.Days7, DailyRate: 31m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
+Aprovado!  – Com falha:     0, Aprovado:    25, Ignorado:     0, Total:    25, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+The document then says:
+- Days7: 7 days, R$ 31.00 a day, R$ 217.00 in total. Early return: penalty of 20% of the value of the unused days. Late return: R$ 50.00 for each extra day.
+
+## 6. The same change, with the price written by hand in the document
+-            $"- {plan.Plan}: {plan.Days} days, {Reais(plan.DailyRate)} a day, {Reais(plan.TotalAmount)} in total. Early return: "
++            $"- {plan.Plan}: {plan.Days} days, R$ 30.00 a day, {Reais(plan.TotalAmount)} in total. Early return: "
+-            new(RentalPlan.Days7, DailyRate: 30m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
++            new(RentalPlan.Days7, DailyRate: 31m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [94 ms]
+  Mensagem de erro:
+   20 not stated:
+BR-15 of Days7 in GET /api/rentals/plans: "R$ 31.00 a day"
+BR-15 of Days15 in GET /api/rentals/plans: "R$ 28.00 a day"
+BR-15 of Days30 in GET /api/rentals/plans: "R$ 22.00 a day"
+BR-15 of Days45 in GET /api/rentals/plans: "R$ 20.00 a day"
+BR-15 of Days50 in GET /api/rentals/plans: "R$ 18.00 a day"
+BR-15 of Days7 in POST /api/rentals: "R$ 31.00 a day"
+BR-15 of Days15 in POST /api/rentals: "R$ 28.00 a day"
+BR-15 of Days30 in POST /api/rentals: "R$ 22.00 a day"
+BR-15 of Days45 in POST /api/rentals: "R$ 20.00 a day"
+BR-15 of Days50 in POST /api/rentals: "R$ 18.00 a day"
+BR-15 of Days7 in POST /api/rentals/{id}/simulate-return: "R$ 31.00 a day"
+BR-15 of Days15 in POST /api/rentals/{id}/simulate-return: "R$ 28.00 a day"
+BR-15 of Days30 in POST /api/rentals/{id}/simulate-return: "R$ 22.00 a day"
+BR-15 of Days45 in POST /api/rentals/{id}/simulate-return: "R$ 20.00 a day"
+BR-15 of Days50 in POST /api/rentals/{id}/simulate-return: "R$ 18.00 a day"
+BR-15 of Days7 in POST /api/rentals/{id}/return: "R$ 31.00 a day"
+BR-15 of Days15 in POST /api/rentals/{id}/return: "R$ 28.00 a day"
+BR-15 of Days30 in POST /api/rentals/{id}/return: "R$ 22.00 a day"
+BR-15 of Days45 in POST /api/rentals/{id}/return: "R$ 20.00 a day"
+BR-15 of Days50 in POST /api/rentals/{id}/return: "R$ 18.00 a day"
+Com falha! – Com falha:     1, Aprovado:    24, Ignorado:     0, Total:    25, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

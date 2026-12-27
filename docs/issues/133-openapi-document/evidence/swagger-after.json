@@ -1,0 +1,2447 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Motorcycle Rental API",
+    "description": "Rents motorcycles to delivery drivers: the administrator registers motorcycles, a driver signs up, rents one by a plan and returns it.\n\n## From the first motorcycle to the return\n1. `POST /api/admin/motorcycles` registers a motorcycle.\n2. `POST /api/drivers` signs a driver up. The answer has the id of the driver.\n3. `POST /api/drivers/{id}/cnh-image` sends the photo of the driving licence.\n4. `GET /api/motorcycles/available` lists the motorcycles that can be rented, and `GET /api/rentals/plans` the plans with their prices.\n5. `POST /api/rentals` rents a motorcycle, from the next day on. The answer has the id of the rental.\n6. `POST /api/rentals/{id}/simulate-return` tells what a return on a day would cost.\n7. `POST /api/rentals/{id}/return` returns the motorcycle and closes the rental.\n8. `GET /api/admin/notifications` lists what was recorded about the motorcycles of the year 2024.\n\n## What every operation has in common\n- A success is JSON with the result in `data`.\n- A refusal is problem details (`application/problem+json`): `errors` has what is wrong in each field, `detail` has what is not about a field. An unexpected failure is answered 500 in the same shape.\n- A date in a request is a day, as yyyy-MM-dd. One sent with an offset is read as the day it is in the time zone America/Sao_Paulo, the one in which the days of the business are counted.\n- An amount is in Brazilian reais (R$).\n- A JSON body has at most 64 KiB.",
+    "contact": {
+      "name": "Development Team",
+      "email": "<address of the document>"
+    },
+    "version": "v1"
+  },
+  "paths": {
+    "/api/motorcycles/available": {
+      "get": {
+        "tags": [
+          "AvailableMotorcycles"
+        ],
+        "summary": "List the motorcycles that can be rented",
+        "description": "The motorcycles with no active rental, in the order of the models. The id of one of them goes in `POST /api/rentals`.",
+        "responses": {
+          "200": {
+            "description": "The motorcycles; the list is empty when all are rented.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorcycleListResponseApiResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drivers/{id}": {
+      "get": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Read a driver by the id",
+        "description": "The data of one driver, with where the photo of the licence is stored, when one was sent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the driver, from the answer of the sign-up.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The driver.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the format of an id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no driver with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drivers/by-identifier/{identifier}": {
+      "get": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Read a driver by the identifier the client chose",
+        "description": "For a client that kept its own code and not the id made by the API.",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "description": "The identifier sent in the sign-up, exactly as it was written.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The driver.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponseApiResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no driver with this identifier.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drivers": {
+      "post": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Sign a driver up",
+        "description": "A driver is 18 or older, on the day in the time zone America/Sao_Paulo. The identifier, the company number (CNPJ) and the\nlicence number (CNH) belong to one driver only.\n\nAny category of licence signs up, but only a driver with category A or AB can rent.",
+        "requestBody": {
+          "description": "The data of the driver.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateDriverRequest"
+                  }
+                ],
+                "description": "The data of a driver who signs up."
+              },
+              "example": {
+                "identifier": "DRIVER-001",
+                "name": "Ana Lima",
+                "cnpj": "12.345.678/0001-95",
+                "birthDate": "1990-05-15",
+                "cnhNumber": "12345678901",
+                "cnhType": "A"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateDriverRequest"
+                  }
+                ],
+                "description": "The data of a driver who signs up."
+              },
+              "example": {
+                "identifier": "DRIVER-001",
+                "name": "Ana Lima",
+                "cnpj": "12.345.678/0001-95",
+                "birthDate": "1990-05-15",
+                "cnhNumber": "12345678901",
+                "cnhType": "A"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateDriverRequest"
+                  }
+                ],
+                "description": "The data of a driver who signs up."
+              },
+              "example": {
+                "identifier": "DRIVER-001",
+                "name": "Ana Lima",
+                "cnpj": "12.345.678/0001-95",
+                "birthDate": "1990-05-15",
+                "cnhNumber": "12345678901",
+                "cnhType": "A"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The driver was signed up. The header Location has its address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or not valid: \"errors\" tells each one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The identifier, the company number or the licence number already belongs to a driver.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/drivers/{id}/cnh-image": {
+      "post": {
+        "tags": [
+          "Drivers"
+        ],
+        "summary": "Send the photo of the driving licence",
+        "description": "Send a form (multipart/form-data) with the photo in the field \"file\": a PNG or BMP file of at most 5 MiB.\nA photo sent again takes the place of the one before.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the driver, from the answer of the sign-up.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "description": "The photo: a PNG or BMP file, told by the extension of its name, of at most 5 MiB.",
+                    "format": "binary"
+                  }
+                }
+              },
+              "encoding": {
+                "file": {
+                  "style": "form"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The driver, with where the photo was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the format of an id, there is no file, or the file is not PNG or BMP.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no driver with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another request changed the driver at the same moment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The photo is larger than 5 MiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not multipart/form-data.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/motorcycles": {
+      "get": {
+        "tags": [
+          "Motorcycles"
+        ],
+        "summary": "List the motorcycles",
+        "description": "Every motorcycle, rented or not, in the order of the plates.",
+        "parameters": [
+          {
+            "name": "plate",
+            "in": "query",
+            "description": "Part of a plate or a whole one, in any case: only the motorcycles whose plate has it are listed. Without it, all are.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The motorcycles found; the list is empty when there is none.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorcycleListResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The plate has a character that is not accepted.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Motorcycles"
+        ],
+        "summary": "Register a motorcycle",
+        "description": "The motorcycle can be rented as soon as it is registered. A plate belongs to one motorcycle only.\n\nWhen the year is 2024, the platform also stores a notification, moments later: read it in `GET /api/admin/notifications`.",
+        "requestBody": {
+          "description": "The data of the motorcycle.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateMotorcycleRequest"
+                  }
+                ],
+                "description": "The data of a motorcycle to register."
+              },
+              "example": {
+                "identifier": "MOTO-001",
+                "year": 2024,
+                "model": "Sport 160",
+                "plate": "ABC1D23"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateMotorcycleRequest"
+                  }
+                ],
+                "description": "The data of a motorcycle to register."
+              },
+              "example": {
+                "identifier": "MOTO-001",
+                "year": 2024,
+                "model": "Sport 160",
+                "plate": "ABC1D23"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateMotorcycleRequest"
+                  }
+                ],
+                "description": "The data of a motorcycle to register."
+              },
+              "example": {
+                "identifier": "MOTO-001",
+                "year": 2024,
+                "model": "Sport 160",
+                "plate": "ABC1D23"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The motorcycle was registered. The header Location has its address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorcycleResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or not valid: \"errors\" tells each one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The plate already belongs to a motorcycle.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/motorcycles/{id}": {
+      "get": {
+        "tags": [
+          "Motorcycles"
+        ],
+        "summary": "Read a motorcycle by its id",
+        "description": "The data of one motorcycle, as registered, with its current plate.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the motorcycle, from the answer of its registration or from a list.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The motorcycle.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorcycleResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the format of an id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no motorcycle with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Motorcycles"
+        ],
+        "summary": "Remove a motorcycle",
+        "description": "A motorcycle that was ever rented cannot be removed, even after its return.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the motorcycle, from the answer of its registration or from a list.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The motorcycle was removed: \"data\" is true.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooleanApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the format of an id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no motorcycle with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The motorcycle was rented before.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/motorcycles/{id}/plate": {
+      "put": {
+        "tags": [
+          "Motorcycles"
+        ],
+        "summary": "Change the plate of a motorcycle",
+        "description": "The plate cannot change while the motorcycle has an active rental, and a plate belongs to one motorcycle only.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the motorcycle, from the answer of its registration or from a list.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The new plate.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateMotorcyclePlateRequest"
+                  }
+                ],
+                "description": "The new plate of a motorcycle."
+              },
+              "example": {
+                "plate": "XYZ9K87"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateMotorcyclePlateRequest"
+                  }
+                ],
+                "description": "The new plate of a motorcycle."
+              },
+              "example": {
+                "plate": "XYZ9K87"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/UpdateMotorcyclePlateRequest"
+                  }
+                ],
+                "description": "The new plate of a motorcycle."
+              },
+              "example": {
+                "plate": "XYZ9K87"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The motorcycle, with the new plate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MotorcycleResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id or the body is not valid: \"errors\" tells each field.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no motorcycle with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The motorcycle has an active rental, or the plate already belongs to a motorcycle.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "List what was recorded about the motorcycles of the year 2024",
+        "description": "One notification is stored for each motorcycle registered with the year 2024, moments after the registration.\nThey are listed newest first, in pages.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The number of the page; the first is 1.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "description": "How many notifications in a page, from 1 to 100.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The page asked for, with the total of all stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The page or its size is not valid: \"errors\" tells each one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals/plans": {
+      "get": {
+        "tags": [
+          "Rentals"
+        ],
+        "summary": "List the rental plans",
+        "description": "The prices of today, in reais. An early return is one before the expected end of the rental; an extra day is one after it.\n\nThe plans, by name:\n\n- Days7: 7 days, R$ 30.00 a day, R$ 210.00 in total. Early return: penalty of 20% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days15: 15 days, R$ 28.00 a day, R$ 420.00 in total. Early return: penalty of 40% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days30: 30 days, R$ 22.00 a day, R$ 660.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days45: 45 days, R$ 20.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days50: 50 days, R$ 18.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.",
+        "responses": {
+          "200": {
+            "description": "The plans, from the shortest to the longest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalPlanResponseIEnumerableApiResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals/{id}": {
+      "get": {
+        "tags": [
+          "Rentals"
+        ],
+        "summary": "Read a rental by its id",
+        "description": "Tells whether the rental is active, its dates and, after the return, what was charged.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the rental, from the answer that created it.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rental.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the format of an id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no rental with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals/driver/{driverId}": {
+      "get": {
+        "tags": [
+          "Rentals"
+        ],
+        "summary": "List the rentals of a driver",
+        "description": "Every rental of the driver, active or completed, newest first.",
+        "parameters": [
+          {
+            "name": "driverId",
+            "in": "path",
+            "description": "The id of the driver, from the answer of the sign-up.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The rentals; the list is empty when the driver has none or does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalResponseIEnumerableApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id is not in the format of an id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals": {
+      "post": {
+        "tags": [
+          "Rentals"
+        ],
+        "summary": "Rent a motorcycle",
+        "description": "Creates an active rental of one motorcycle for one driver.\n\nWho may rent:\n- Only a driver with category A or AB rents.\n- A driver has at most one active rental.\n- A motorcycle with an active rental cannot be rented.\n\nDates and price:\n- A rental starts on the day after it is created, counted in the time zone America/Sao_Paulo. The request does not choose it.\n- The expected end is the start plus the days of the plan, and the total is the daily rate times those days.\n\nThe plans, by name:\n\n- Days7: 7 days, R$ 30.00 a day, R$ 210.00 in total. Early return: penalty of 20% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days15: 15 days, R$ 28.00 a day, R$ 420.00 in total. Early return: penalty of 40% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days30: 30 days, R$ 22.00 a day, R$ 660.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days45: 45 days, R$ 20.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days50: 50 days, R$ 18.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional. A value made by the client, new for each operation (a UUID, for example). When the same request is sent again with the same key, the operation is not applied again: the answer is the first one, with the header Idempotency-Replayed: true. Refusals (4xx) are repeated too: use a new key to try again after correcting the cause.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The driver, the motorcycle and the plan.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateRentalRequest"
+                  }
+                ],
+                "description": "Who rents which motorcycle, and for how long. The start date is not chosen: it is the day after the rental is created."
+              },
+              "example": {
+                "driverId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "motorcycleId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "plan": "Days7"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateRentalRequest"
+                  }
+                ],
+                "description": "Who rents which motorcycle, and for how long. The start date is not chosen: it is the day after the rental is created."
+              },
+              "example": {
+                "driverId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "motorcycleId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "plan": "Days7"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/CreateRentalRequest"
+                  }
+                ],
+                "description": "Who rents which motorcycle, and for how long. The start date is not chosen: it is the day after the rental is created."
+              },
+              "example": {
+                "driverId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                "motorcycleId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+                "plan": "Days7"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "The rental was created. The header Location has its address.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or not valid: \"errors\" tells each one.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no driver or no motorcycle with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The driver has no category A or already has an active rental, or the motorcycle is already rented. Or the first request with this Idempotency-Key is still running: Retry-After says when to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with another request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals/{id}/simulate-return": {
+      "post": {
+        "tags": [
+          "Rentals"
+        ],
+        "summary": "Ask what a return on a day would cost",
+        "description": "Calculates the return of a rental without doing it: nothing is stored, and it can be asked as many times as wanted.\n\n- Only an active rental can be simulated.\n- A return before the start date is refused.\n- Return on the expected end: the total of the plan is charged.\n- Early return: the days used are charged, plus a penalty over the unused days.\n- Late return: the total of the plan is charged, plus a fixed amount for each extra day.\n\nThe plans, by name:\n\n- Days7: 7 days, R$ 30.00 a day, R$ 210.00 in total. Early return: penalty of 20% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days15: 15 days, R$ 28.00 a day, R$ 420.00 in total. Early return: penalty of 40% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days30: 30 days, R$ 22.00 a day, R$ 660.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days45: 45 days, R$ 20.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days50: 50 days, R$ 18.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the rental, from the answer that created it.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The day of the return.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SimulateReturnRequest"
+                  }
+                ],
+                "description": "The day of a return to be simulated."
+              },
+              "example": {
+                "returnDate": "2027-01-04"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SimulateReturnRequest"
+                  }
+                ],
+                "description": "The day of a return to be simulated."
+              },
+              "example": {
+                "returnDate": "2027-01-04"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SimulateReturnRequest"
+                  }
+                ],
+                "description": "The day of a return to be simulated."
+              },
+              "example": {
+                "returnDate": "2027-01-04"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "What would be charged, part by part.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalReturnSimulationResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id or the body is not valid: \"errors\" tells each field.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no rental with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The rental is not active, or the day is before its start date.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals/{id}/return": {
+      "post": {
+        "tags": [
+          "Rentals"
+        ],
+        "summary": "Return the motorcycle and close the rental",
+        "description": "Charges as the simulation of the same day does and completes the rental. It cannot be undone.\n\n- Only an active rental can be returned, and it is returned once.\n- A return before the start date is refused.\n- Return on the expected end: the total of the plan is charged.\n- Early return: the days used are charged, plus a penalty over the unused days.\n- Late return: the total of the plan is charged, plus a fixed amount for each extra day.\n\nThe plans, by name:\n\n- Days7: 7 days, R$ 30.00 a day, R$ 210.00 in total. Early return: penalty of 20% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days15: 15 days, R$ 28.00 a day, R$ 420.00 in total. Early return: penalty of 40% of the value of the unused days. Late return: R$ 50.00 for each extra day.\n- Days30: 30 days, R$ 22.00 a day, R$ 660.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days45: 45 days, R$ 20.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.\n- Days50: 50 days, R$ 18.00 a day, R$ 900.00 in total. Early return: no penalty. Late return: R$ 50.00 for each extra day.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "The id of the rental, from the answer that created it.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional. A value made by the client, new for each operation (a UUID, for example). When the same request is sent again with the same key, the operation is not applied again: the answer is the first one, with the header Idempotency-Replayed: true. Refusals (4xx) are repeated too: use a new key to try again after correcting the cause.",
+            "schema": {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The day of the return.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProcessReturnRequest"
+                  }
+                ],
+                "description": "The return of a motorcycle."
+              },
+              "example": {
+                "returnDate": "2027-01-04"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProcessReturnRequest"
+                  }
+                ],
+                "description": "The return of a motorcycle."
+              },
+              "example": {
+                "returnDate": "2027-01-04"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProcessReturnRequest"
+                  }
+                ],
+                "description": "The return of a motorcycle."
+              },
+              "example": {
+                "returnDate": "2027-01-04"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The rental, completed, with what was charged in finalAmount.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RentalResponseApiResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The id or the body is not valid: \"errors\" tells each field.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no rental with this id.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The rental is not active, or the day is before its start date. Or the first request with this Idempotency-Key is still running: Retry-After says when to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The Idempotency-Key was already used with another request.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this address: Retry-After says in how many seconds to try again.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is larger than 64 KiB.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "The body is not application/json.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BooleanApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "type": "boolean",
+            "description": "The result of the operation."
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "CNHType": {
+        "enum": [
+          "A",
+          "B",
+          "AB"
+        ],
+        "type": "string",
+        "description": "The category of the driving licence: A for motorcycles, B for cars, AB for both."
+      },
+      "CreateDriverRequest": {
+        "required": [
+          "birthDate",
+          "cnhNumber",
+          "cnhType",
+          "cnpj",
+          "identifier",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "A code chosen by the client for this driver, of at most 50 characters. It belongs to one driver only."
+          },
+          "name": {
+            "type": "string",
+            "description": "The full name, from 3 to 200 characters."
+          },
+          "cnpj": {
+            "type": "string",
+            "description": "The CNPJ, the Brazilian company number: 14 digits, with or without punctuation. It belongs to one driver only."
+          },
+          "birthDate": {
+            "type": "string",
+            "description": "The date of birth, as yyyy-MM-dd. The driver is 18 or older, and at most 100, on the day of the sign-up in the time zone America/Sao_Paulo.",
+            "format": "date"
+          },
+          "cnhNumber": {
+            "type": "string",
+            "description": "The number of the CNH, the Brazilian driving licence: 11 digits, with or without punctuation. It belongs to one driver only."
+          },
+          "cnhType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CNHType"
+              }
+            ],
+            "description": "The category of the licence. Only a driver with category A or AB can rent."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The data of a driver who signs up."
+      },
+      "CreateMotorcycleRequest": {
+        "required": [
+          "identifier",
+          "model",
+          "plate",
+          "year"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "A code chosen by the client for this motorcycle, of at most 50 characters."
+          },
+          "year": {
+            "type": "integer",
+            "description": "The year of the motorcycle, from 1900 to next year.",
+            "format": "int32"
+          },
+          "model": {
+            "type": "string",
+            "description": "The model, of at most 100 characters."
+          },
+          "plate": {
+            "type": "string",
+            "description": "The plate, as ABC1234 or ABC1D23, in capital letters. It belongs to one motorcycle only."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The data of a motorcycle to register."
+      },
+      "CreateRentalRequest": {
+        "required": [
+          "driverId",
+          "motorcycleId",
+          "plan"
+        ],
+        "type": "object",
+        "properties": {
+          "driverId": {
+            "type": "string",
+            "description": "The id of the driver, from the answer of the sign-up.",
+            "format": "uuid"
+          },
+          "motorcycleId": {
+            "type": "string",
+            "description": "The id of a motorcycle with no active rental, from the list of the available ones.",
+            "format": "uuid"
+          },
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RentalPlan"
+              }
+            ],
+            "description": "The plan, by its name."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Who rents which motorcycle, and for how long. The start date is not chosen: it is the day after the rental is created."
+      },
+      "DriverResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the driver, made by the API: the one the other operations ask for.",
+            "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The code the client chose for this driver.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "The full name.",
+            "nullable": true
+          },
+          "cnpj": {
+            "type": "string",
+            "description": "The company number, digits only.",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "description": "The date of birth; the time of day has no meaning.",
+            "format": "date-time"
+          },
+          "cnhNumber": {
+            "type": "string",
+            "description": "The number of the driving licence, digits only.",
+            "nullable": true
+          },
+          "cnhType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CNHType"
+              }
+            ],
+            "description": "The category of the driving licence."
+          },
+          "cnhImageUrl": {
+            "type": "string",
+            "description": "Where the photo of the licence is stored; null until one is sent. The API does not serve the photo at this address.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the driver signed up, in UTC.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the driver was last changed, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A driver, as stored."
+      },
+      "DriverResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DriverResponse"
+              }
+            ],
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "MotorcycleListResponse": {
+        "type": "object",
+        "properties": {
+          "motorcycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MotorcycleResponse"
+            },
+            "description": "The motorcycles found; empty when there is none.",
+            "nullable": true
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "How many motorcycles are in the list.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A list of motorcycles, whole: it has no pages."
+      },
+      "MotorcycleListResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MotorcycleListResponse"
+              }
+            ],
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "MotorcycleResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the motorcycle, made by the API: the one the other operations ask for.",
+            "format": "uuid"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The code the client chose for this motorcycle.",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "description": "The year of the motorcycle.",
+            "format": "int32"
+          },
+          "model": {
+            "type": "string",
+            "description": "The model.",
+            "nullable": true
+          },
+          "plate": {
+            "type": "string",
+            "description": "The plate, in capital letters.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the motorcycle was registered, in UTC.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the motorcycle was last changed, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A motorcycle, as stored."
+      },
+      "MotorcycleResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MotorcycleResponse"
+              }
+            ],
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "NotificationListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            },
+            "description": "The notifications of this page; empty when the page is after the last one.",
+            "nullable": true
+          },
+          "page": {
+            "type": "integer",
+            "description": "The number of this page; the first is 1.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "The number of notifications asked for in a page.",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "description": "How many notifications are stored, over every page.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A page of notifications, newest first, with the total of all stored."
+      },
+      "NotificationListResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationListResponse"
+              }
+            ],
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "NotificationResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the notification.",
+            "format": "uuid"
+          },
+          "motorcycleId": {
+            "type": "string",
+            "description": "The id of the motorcycle that was registered.",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "integer",
+            "description": "The year of the motorcycle.",
+            "format": "int32"
+          },
+          "storedAt": {
+            "type": "string",
+            "description": "When the notification was stored, in UTC.",
+            "format": "date-time"
+          },
+          "identifier": {
+            "type": "string",
+            "description": "The code the client chose for the motorcycle, as it was registered.",
+            "nullable": true
+          },
+          "model": {
+            "type": "string",
+            "description": "The model of the motorcycle, as it was registered.",
+            "nullable": true
+          },
+          "plate": {
+            "type": "string",
+            "description": "The plate of the motorcycle, as it was registered.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One stored notification. The identifier, model and plate are read from the event kept with it; they are\nnull when what was kept cannot be read."
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The name of the status, for example \"Conflict\".",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "The status of the answer.",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string",
+            "description": "What happened, in a sentence for a person. Absent when all that is wrong is in fields.",
+            "nullable": true
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Identifies this request, for whoever asks about its answer.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A refusal, as problem details (RFC 9457)."
+      },
+      "ProcessReturnRequest": {
+        "required": [
+          "returnDate"
+        ],
+        "type": "object",
+        "properties": {
+          "returnDate": {
+            "type": "string",
+            "description": "The day the motorcycle is returned, as yyyy-MM-dd: the start date of the rental or a later day.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The return of a motorcycle."
+      },
+      "RentalPlan": {
+        "enum": [
+          "Days7",
+          "Days15",
+          "Days30",
+          "Days45",
+          "Days50"
+        ],
+        "type": "string",
+        "description": "A rental plan, named after its number of days."
+      },
+      "RentalPlanResponse": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RentalPlan"
+              }
+            ],
+            "description": "The name of the plan: the one a rental is created with."
+          },
+          "days": {
+            "type": "integer",
+            "description": "How many days the plan has.",
+            "format": "int32"
+          },
+          "dailyRate": {
+            "type": "number",
+            "description": "The price of a day, in reais.",
+            "format": "double"
+          },
+          "totalAmount": {
+            "type": "number",
+            "description": "The price of the whole plan, in reais: the daily rate times the days.",
+            "format": "double"
+          },
+          "earlyReturnPenaltyPercent": {
+            "type": "number",
+            "description": "On a return before the expected end, the percentage of the value of the unused days that is charged; 0 when the plan has no penalty.",
+            "format": "double"
+          },
+          "extraDayCharge": {
+            "type": "number",
+            "description": "On a return after the expected end, what is charged for each extra day, in reais.",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A plan as the driver sees it. The penalty is a percentage of the value of the unused days."
+      },
+      "RentalPlanResponseIEnumerableApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalPlanResponse"
+            },
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "RentalResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the rental, made by the API: the one a simulation and a return ask for.",
+            "format": "uuid"
+          },
+          "motorcycleId": {
+            "type": "string",
+            "description": "The id of the motorcycle.",
+            "format": "uuid"
+          },
+          "driverId": {
+            "type": "string",
+            "description": "The id of the driver.",
+            "format": "uuid"
+          },
+          "plan": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RentalPlan"
+              }
+            ],
+            "description": "The plan."
+          },
+          "startDate": {
+            "type": "string",
+            "description": "The first day of the rental: the day after the rental was created, in the time zone America/Sao_Paulo.",
+            "format": "date-time"
+          },
+          "expectedEndDate": {
+            "type": "string",
+            "description": "The day the motorcycle is expected back: the start date plus the days of the plan.",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "The day the rental ended; null while it is active.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "dailyRate": {
+            "type": "number",
+            "description": "The price of a day in the plan.",
+            "format": "double"
+          },
+          "totalAmount": {
+            "type": "number",
+            "description": "The price of the whole plan: the daily rate times the days of the plan. What was charged in the end is in finalAmount.",
+            "format": "double"
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RentalStatus"
+              }
+            ],
+            "description": "Whether the rental is active."
+          },
+          "returnDate": {
+            "type": "string",
+            "description": "The day the motorcycle was returned; null while the rental is active.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "penaltyAmount": {
+            "type": "number",
+            "description": "The penalty of an early return, 0 when there was none; null while the rental is active.",
+            "format": "double",
+            "nullable": true
+          },
+          "additionalAmount": {
+            "type": "number",
+            "description": "The charge for the extra days of a late return, 0 when there was none; null while the rental is active.",
+            "format": "double",
+            "nullable": true
+          },
+          "finalAmount": {
+            "type": "number",
+            "description": "What was charged for the rental, penalty or extra days included; null while it is active.",
+            "format": "double",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the rental was created, in UTC.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the rental was last changed, in UTC.",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A rental, as stored. The amounts are in reais; the dates are days, and their time of day has no meaning."
+      },
+      "RentalResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RentalResponse"
+              }
+            ],
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "RentalResponseIEnumerableApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RentalResponse"
+            },
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "RentalReturnSimulationResponse": {
+        "type": "object",
+        "properties": {
+          "returnDate": {
+            "type": "string",
+            "description": "The day of the return that was simulated.",
+            "format": "date-time"
+          },
+          "totalDays": {
+            "type": "integer",
+            "description": "The days used: from the start date to the day of the return.",
+            "format": "int32"
+          },
+          "dailyRate": {
+            "type": "number",
+            "description": "The price of a day in the plan.",
+            "format": "double"
+          },
+          "baseAmount": {
+            "type": "number",
+            "description": "What is charged at the daily rate: the days used on an early return, the days of the plan otherwise.",
+            "format": "double"
+          },
+          "penaltyAmount": {
+            "type": "number",
+            "description": "The penalty over the unused days of an early return; 0 when there is none.",
+            "format": "double"
+          },
+          "additionalAmount": {
+            "type": "number",
+            "description": "The charge for the extra days of a late return; 0 when there is none.",
+            "format": "double"
+          },
+          "finalAmount": {
+            "type": "number",
+            "description": "What would be charged: the base, the penalty and the extra days together.",
+            "format": "double"
+          },
+          "message": {
+            "type": "string",
+            "description": "The same in one sentence.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What a return on a day would cost, in reais. Nothing was stored."
+      },
+      "RentalReturnSimulationResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "True in every success. A refusal has another shape, problem details."
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RentalReturnSimulationResponse"
+              }
+            ],
+            "description": "The result of the operation.",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "description": "A sentence about what was done; null when there is nothing to say.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Empty in a success.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "What every success of the API answers with: the result is in \"data\"."
+      },
+      "RentalStatus": {
+        "enum": [
+          "Active",
+          "Completed",
+          "Cancelled"
+        ],
+        "type": "string",
+        "description": "Active from its creation until the motorcycle is returned; Completed after that. No operation leads to Cancelled."
+      },
+      "RequestProblem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The name of the status, for example \"Conflict\".",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "The status of the answer.",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string",
+            "description": "What happened, in a sentence for a person. Absent when all that is wrong is in fields.",
+            "nullable": true
+          },
+          "traceId": {
+            "type": "string",
+            "description": "Identifies this request, for whoever asks about its answer.",
+            "nullable": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "What is wrong in each field: the name of the field, as the request spells it, and its messages. Absent when what is wrong is not about a field.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "The refusal of a request that could not be read or is not valid, with everything that is wrong in it."
+      },
+      "SimulateReturnRequest": {
+        "required": [
+          "returnDate"
+        ],
+        "type": "object",
+        "properties": {
+          "returnDate": {
+            "type": "string",
+            "description": "The day the motorcycle would be returned, as yyyy-MM-dd: the start date of the rental or a later day.",
+            "format": "date"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The day of a return to be simulated."
+      },
+      "UpdateMotorcyclePlateRequest": {
+        "required": [
+          "plate"
+        ],
+        "type": "object",
+        "properties": {
+          "plate": {
+            "type": "string",
+            "description": "The new plate, as ABC1234 or ABC1D23. It belongs to one motorcycle only."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The new plate of a motorcycle."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "AvailableMotorcycles"
+    },
+    {
+      "name": "Drivers"
+    },
+    {
+      "name": "Motorcycles"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "Rentals"
+    }
+  ]
+}

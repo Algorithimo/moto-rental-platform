@@ -6,8 +6,8 @@ namespace MotorcycleRental.Api.OpenApi
 {
     /// <summary>
     /// The document the API publishes, for a reader who has nothing else (#133). The descriptions are the comments of the
-    /// actions, of the requests and answers and of the enumerations; what is a number of the business or of a setting is
-    /// written there as {{name}} and filled in by <see cref="DocumentFacts"/>.
+    /// actions, of the requests and answers and of the enumerations. What is written there as {{name}} is filled in by
+    /// <see cref="DocumentFacts"/>; any other number is text, to change together with the rule it tells.
     /// </summary>
     public static class ApiDocument
     {
@@ -22,7 +22,7 @@ namespace MotorcycleRental.Api.OpenApi
             5. `POST /api/rentals` rents a motorcycle, from the next day on. The answer has the id of the rental.
             6. `POST /api/rentals/{id}/simulate-return` tells what a return on a day would cost.
             7. `POST /api/rentals/{id}/return` returns the motorcycle and closes the rental.
-            8. `GET /api/admin/notifications` lists what was recorded about the motorcycles of the year {{notifiedYear}}.
+            8. `GET /api/admin/notifications` lists what was recorded about the motorcycles of the year {{notifiedYear}}. A separate process stores it: where that process does not run, the list stays empty until it does.
 
             ## What every operation has in common
             - A success is JSON with the result in `data`.

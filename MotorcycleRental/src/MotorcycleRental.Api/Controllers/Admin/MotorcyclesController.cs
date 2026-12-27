@@ -50,7 +50,7 @@ namespace MotorcycleRental.Api.Controllers.Admin
         /// <remarks>
         /// The motorcycle can be rented as soon as it is registered. A plate belongs to one motorcycle only.
         ///
-        /// When the year is {{notifiedYear}}, the platform also stores a notification, moments later: read it in `GET /api/admin/notifications`.
+        /// When the year is {{notifiedYear}}, the platform also stores a notification: read it in `GET /api/admin/notifications`. A separate process stores it: where that process does not run, the list stays empty until it does.
         /// </remarks>
         /// <param name="request" example='{"identifier":"MOTO-001","year":2024,"model":"Sport 160","plate":"ABC1D23"}'>The data of the motorcycle.</param>
         /// <response code="201">The motorcycle was registered. The header Location has its address.</response>

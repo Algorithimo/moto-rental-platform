@@ -77,6 +77,25 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         builder.UseSetting("RabbitMQ:Password", Secret);
     }
 
+    /// <summary>A worker next to the one of the suite, with a virtual host made for one test.</summary>
+    internal async Task<WorkerOfItsOwn> StartWorkerOfItsOwnAsync()
+    {
+        var virtualHost = $"test-{Guid.NewGuid():N}";
+        await BrokerControlAsync("add_vhost", virtualHost);
+        await BrokerControlAsync("set_permissions", "-p", virtualHost, User, ".*", ".*", ".*");
+
+        var worker = new WorkerOfItsOwn(ConnectionString, new RabbitMQOptions
+        {
+            HostName = _rabbit.Hostname,
+            Port = _rabbit.GetMappedPublicPort(5672),
+            UserName = User,
+            Password = Secret,
+            VirtualHost = virtualHost
+        });
+        await worker.StartAsync();
+        return worker;
+    }
+
     /// <summary>Publishes an event with the publisher of the worker, without passing through the outbox.</summary>
     public Task PublishAsync(MotorcycleCreatedEvent motorcycleCreated, string? routingKey = null) =>
         _worker!.Services.GetRequiredService<IMessagePublisher>().PublishAsync(motorcycleCreated, routingKey);
@@ -102,10 +121,10 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         }
     }
 
-    private async Task BrokerControlAsync(string command)
+    private async Task BrokerControlAsync(params string[] command)
     {
-        var result = await _rabbit.ExecAsync(["rabbitmqctl", command]);
-        Assert.True(result.ExitCode == 0, $"rabbitmqctl {command}: {result.Stdout} {result.Stderr}");
+        var result = await _rabbit.ExecAsync(["rabbitmqctl", .. command]);
+        Assert.True(result.ExitCode == 0, $"rabbitmqctl {command[0]}: {result.Stdout} {result.Stderr}");
     }
 
     /// <summary>

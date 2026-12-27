@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Net.Mime;
+using Microsoft.AspNetCore.Mvc;
 using MotorcycleRental.Api.Idempotency;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Rental;
 using MotorcycleRental.Application.Interfaces;
 
@@ -15,23 +17,31 @@ namespace MotorcycleRental.Api.Controllers
             _rentalService = rentalService;
         }
 
-        /// <summary>
-        /// List the rental plans with the daily rate, the penalty of an early return and the charge per extra day
-        /// </summary>
+        /// <summary>List the rental plans</summary>
+        /// <remarks>
+        /// The prices of today, in reais. An early return is one before the expected end of the rental; an extra day is one after it.
+        ///
+        /// The plans, by name:
+        ///
+        /// {{plans}}
+        /// </remarks>
+        /// <response code="200">The plans, from the shortest to the longest.</response>
         [HttpGet("plans")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<IEnumerable<RentalPlanResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> GetPlans()
         {
             var result = await _rentalService.GetPlansAsync();
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Get rental by ID
-        /// </summary>
-        /// <param name="id">Rental ID</param>
+        /// <summary>Read a rental by its id</summary>
+        /// <remarks>Tells whether the rental is active, its dates and, after the return, what was charged.</remarks>
+        /// <param name="id">The id of the rental, from the answer that created it.</param>
+        /// <response code="200">The rental.</response>
+        /// <response code="400">The id is not in the format of an id.</response>
+        /// <response code="404">There is no rental with this id.</response>
         [HttpGet("{id}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
@@ -39,25 +49,44 @@ namespace MotorcycleRental.Api.Controllers
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Get rentals by driver ID
-        /// </summary>
-        /// <param name="driverId">Driver ID</param>
+        /// <summary>List the rentals of a driver</summary>
+        /// <remarks>Every rental of the driver, active or completed, newest first.</remarks>
+        /// <param name="driverId">The id of the driver, from the answer of the sign-up.</param>
+        /// <response code="200">The rentals; the list is empty when the driver has none or does not exist.</response>
+        /// <response code="400">The id is not in the format of an id.</response>
         [HttpGet("driver/{driverId}")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<IEnumerable<RentalResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> GetByDriverId(Guid driverId)
         {
             var result = await _rentalService.GetByDriverIdAsync(driverId);
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Create a new rental
-        /// </summary>
-        /// <param name="request">Rental data</param>
+        /// <summary>Rent a motorcycle</summary>
+        /// <remarks>
+        /// Creates an active rental of one motorcycle for one driver.
+        ///
+        /// Who may rent:
+        /// - Only a driver with category A or AB rents.
+        /// - A driver has at most one active rental.
+        /// - A motorcycle with an active rental cannot be rented.
+        ///
+        /// Dates and price:
+        /// - A rental starts on the day after it is created, counted in the time zone {{businessTimeZone}}. The request does not choose it.
+        /// - The expected end is the start plus the days of the plan, and the total is the daily rate times those days.
+        ///
+        /// The plans, by name:
+        ///
+        /// {{plans}}
+        /// </remarks>
+        /// <param name="request">The driver, the motorcycle and the plan.</param>
+        /// <response code="201">The rental was created. The header Location has its address.</response>
+        /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
+        /// <response code="404">There is no driver or no motorcycle with this id.</response>
+        /// <response code="409">The driver has no category A or already has an active rental, or the motorcycle is already rented.</response>
         [HttpPost]
         [Idempotent]
-        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -67,13 +96,28 @@ namespace MotorcycleRental.Api.Controllers
             return HandleCreation(result, created => created.Id);
         }
 
-        /// <summary>
-        /// Simulate rental return to check costs
-        /// </summary>
-        /// <param name="id">Rental ID</param>
-        /// <param name="request">Return date</param>
+        /// <summary>Ask what a return on a day would cost</summary>
+        /// <remarks>
+        /// Calculates the return of a rental without doing it: nothing is stored, and it can be asked as many times as wanted.
+        ///
+        /// - Only an active rental can be simulated.
+        /// - A return before the start date is refused.
+        /// - Return on the expected end: the total of the plan is charged.
+        /// - Early return: the days used are charged, plus a penalty over the unused days.
+        /// - Late return: the total of the plan is charged, plus a fixed amount for each extra day.
+        ///
+        /// The plans, by name:
+        ///
+        /// {{plans}}
+        /// </remarks>
+        /// <param name="id">The id of the rental, from the answer that created it.</param>
+        /// <param name="request">The day of the return.</param>
+        /// <response code="200">What would be charged, part by part.</response>
+        /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
+        /// <response code="404">There is no rental with this id.</response>
+        /// <response code="409">The rental is not active, or the day is before its start date.</response>
         [HttpPost("{id}/simulate-return")]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<RentalReturnSimulationResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -83,14 +127,29 @@ namespace MotorcycleRental.Api.Controllers
             return HandleResponse(result);
         }
 
-        /// <summary>
-        /// Process rental return
-        /// </summary>
-        /// <param name="id">Rental ID</param>
-        /// <param name="request">Return date</param>
+        /// <summary>Return the motorcycle and close the rental</summary>
+        /// <remarks>
+        /// Charges as the simulation of the same day does and completes the rental. It cannot be undone.
+        ///
+        /// - Only an active rental can be returned, and it is returned once.
+        /// - A return before the start date is refused.
+        /// - Return on the expected end: the total of the plan is charged.
+        /// - Early return: the days used are charged, plus a penalty over the unused days.
+        /// - Late return: the total of the plan is charged, plus a fixed amount for each extra day.
+        ///
+        /// The plans, by name:
+        ///
+        /// {{plans}}
+        /// </remarks>
+        /// <param name="id">The id of the rental, from the answer that created it.</param>
+        /// <param name="request">The day of the return.</param>
+        /// <response code="200">The rental, completed, with what was charged in finalAmount.</response>
+        /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
+        /// <response code="404">There is no rental with this id.</response>
+        /// <response code="409">The rental is not active, or the day is before its start date.</response>
         [HttpPost("{id}/return")]
         [Idempotent]
-        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]

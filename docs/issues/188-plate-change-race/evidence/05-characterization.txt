@@ -1,0 +1,8 @@
+$ OUT_DIR=<scratch> bash docs/issues/004-dotnet10/run.sh net10.0 before|after   (before: origin/main at e113c3a; after: this branch)
+responses.json identical (20273 bytes)
+database.txt identical (136 bytes)
+schema.sql identical (6467 bytes)
+no-broker.txt identical (279 bytes)
+
+$ dotnet ef migrations has-pending-model-changes ...
+No changes have been made to the model since the last migration.

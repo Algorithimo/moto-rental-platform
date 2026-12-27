@@ -36,7 +36,7 @@ The plate of a motorcycle is not changed while it has an active rental (BR-05). 
 - Good: the refusal comes from the check, in the words of the sequential case, with no translation.
 - Good: a change of plate or a delete that met another delete now answers "Motorcycle not found" (404), as in sequence, where it answered 409.
 - Good: before, a delete that met a row somebody kept waited 30 seconds three times and answered 500.
-- Bad: the creation of a rental makes more trips to the database, on the endpoint that misses NFR-16 (#138); counted and measured locally in the [evidence](../issues/188-plate-change-race/evidence/06-response-time-local.md).
+- Bad: the creation of a rental makes seven trips to the database where it made three, two of them for savepoints that nothing uses, on the endpoint that misses NFR-16 (#138); counted and measured locally in the [evidence](../issues/188-plate-change-race/evidence/06-response-time-local.md).
 - Bad: part of that cost buys little. With `FOR UPDATE` in the change of plate and in the delete, the foreign key alone keeps BR-05 when the creation takes no lock (seen in the deliberate breaks: the test of the defect stays green). What the lock in the creation adds is a check on what is stored now, the order from its read on, and the limit of its waits.
 - Bad: a request that waits holds a connection, for at most three seconds at each lock.
 - Bad: a holder that stops without closing its connection keeps the motorcycle until the database notices; meanwhile the others get the 409. The database ends the transaction of a process that dies; for a network that vanishes it has to give the connection up first.

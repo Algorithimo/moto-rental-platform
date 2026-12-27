@@ -25,7 +25,7 @@ public class ErrorKindTests
         NullLogger<DriverService>.Instance, TenthOfJune2030);
 
     private MotorcycleService Motorcycles() => new(_unitOfWork, new RunOnce(),
-        new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+        new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
         new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
@@ -118,13 +118,22 @@ public class ErrorKindTests
     }
 
     [Fact]
+    public async Task The_motorcycle_service_states_that_a_wrong_page_is_an_invalid_request()
+    {
+        var motorcycles = new MotorcycleService(_unitOfWork, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030),
+            new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+
+        Assert.Equal(ErrorKind.Validation, (await motorcycles.GetAllAsync(null, new PageRequest(Page: 0))).Kind);
+    }
+
+    [Fact]
     public async Task A_failure_of_the_database_leaves_every_service_as_the_exception_it_is()
     {
         var database = new UnreachableDatabase();
         var drivers = new DriverService(database, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
         var motorcycles = new MotorcycleService(database, new RunOnce(),
-            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
         var rentals = new RentalService(database, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
         var notifications = new NotificationService(database, new PageRequestValidator());
@@ -139,7 +148,7 @@ public class ErrorKindTests
             () => drivers.UpdateCNHImageAsync(id, Photo()),
             () => motorcycles.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2030, "Model A", "ABC1D23")),
             () => motorcycles.GetByIdAsync(id),
-            () => motorcycles.GetAllAsync(),
+            () => motorcycles.GetAllAsync(null, new PageRequest()),
             () => motorcycles.GetAvailableAsync(),
             () => motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9876")),
             () => motorcycles.DeleteAsync(id),

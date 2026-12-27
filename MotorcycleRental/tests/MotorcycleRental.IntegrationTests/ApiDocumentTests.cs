@@ -163,7 +163,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
     /// <summary>What each operation answers in "data": the fields a client reads next, one by one.</summary>
     [Theory]
-    [InlineData("GET /api/admin/motorcycles", "200", "motorcycles,totalCount")]
+    [InlineData("GET /api/admin/motorcycles", "200", "items,page,pageSize,total")]
     [InlineData("POST /api/admin/motorcycles", "201", Motorcycle)]
     [InlineData("GET /api/admin/motorcycles/{id}", "200", Motorcycle)]
     [InlineData("PUT /api/admin/motorcycles/{id}/plate", "200", Motorcycle)]

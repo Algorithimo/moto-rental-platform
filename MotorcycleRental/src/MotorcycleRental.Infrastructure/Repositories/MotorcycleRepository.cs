@@ -36,7 +36,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .AnyAsync(m => m.Plate.Value == plate.ToUpper());
         }
 
-        public async Task<IEnumerable<Motorcycle>> GetByPlateFilterAsync(string? plateFilter)
+        public async Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageByPlateAsync(string? plateFilter, int page, int pageSize)
         {
             var query = DbSet.AsQueryable();
 
@@ -46,7 +46,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 query = query.Where(m => m.Plate.Value.Contains(upperFilter));
             }
 
-            return await query.OrderBy(m => m.Plate.Value).ToListAsync();
+            return await query.OrderBy(m => m.Plate.Value).ToPageAsync(page, pageSize);
         }
 
         public async Task<bool> HasRentalsAsync(Guid motorcycleId)

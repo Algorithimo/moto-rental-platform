@@ -146,7 +146,7 @@ public class BusinessDayTests
     private static async Task<bool> RegistersAsync(int year, TimeProvider clock)
     {
         var service = new MotorcycleService(new FakeUnitOfWork(), new RunOnce(), new CreateMotorcycleRequestValidator(clock),
-            new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, clock);
+            new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, clock);
 
         return (await service.CreateAsync(new CreateMotorcycleRequest("MOTO-001", year, "Model A", "ABC1D23"))).Success;
     }

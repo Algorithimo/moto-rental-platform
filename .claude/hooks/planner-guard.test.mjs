@@ -110,6 +110,22 @@ test('the hook sends the planner back while a new or changed plan fails, and onl
   sentBack('.claude/worktrees/w/docs/issues/003-w/plan.md', end());
 });
 
+test('a worktree of the project that git cannot read does not hold the planner', t => {
+  const { root, git, write } = repository(t);
+  git('worktree', 'add', '-q', '.claude/worktrees/broken', '-b', 'broken');
+  // Git hides this file on Windows, and a hidden file is not written over: it is removed first.
+  rmSync(path.join(root, '.claude/worktrees/broken/.git'));
+  write('.claude/worktrees/broken/.git', 'gitdir: ' + path.join(root, 'gone') + '\n');
+  const end = () => hook(root, { hook_event_name: 'SubagentStop', cwd: root, stop_hook_active: false });
+
+  const passed = end();
+  assert.equal(passed.status, 0, passed.stderr);
+  write('docs/issues/002-new/plan.md', bad);
+  const sentBack = end();
+  assert.equal(sentBack.status, 2);
+  assert.ok(sentBack.stderr.includes('docs/issues/002-new/plan.md: ' + told), sentBack.stderr);
+});
+
 test('the hook refuses when it cannot tell: an input it cannot read, or an event it does not know', t => {
   const { root } = repository(t);
   for (const input of ['not JSON', { hook_event_name: 'PostToolUse' }]) {

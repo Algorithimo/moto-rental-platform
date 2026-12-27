@@ -1,0 +1,42 @@
+✔ the guard allows the plan of an issue and nothing else (1.6685ms)
+✔ on Windows the drive letter may come in another case and the separators may be forward (0.1619ms)
+✔ the plan of an issue in a worktree of the project is a plan too (0.1553ms)
+✔ at the end the guard reports the problems of the changed plans, and nothing when they pass or none changed (1.5665ms)
+✔ the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through (452.8186ms)
+✔ the hook sends the planner back while a new or changed plan fails, and only then (2088.9189ms)
+✖ a worktree of the project that git cannot read does not hold the planner (774.8337ms)
+✔ the hook refuses when it cannot tell: an input it cannot read, or an event it does not know (419.92ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3860.0479
+
+✖ failing tests:
+
+test at .claude\hooks\planner-guard.test.mjs:113:1
+✖ a worktree of the project that git cannot read does not hold the planner (774.8337ms)
+  AssertionError [ERR_ASSERTION]: planner guard failed, so it refuses: Command failed: git -C <tmp>\.claude\worktrees\broken diff --name-only --no-renames --diff-filter=d -z HEAD -- docs/issues
+  fatal: gitfile does not point to a valid repository: <tmp>/.claude/worktrees/broken/.git
+  
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (<repo>/.claude/hooks/planner-guard.test.mjs:122:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

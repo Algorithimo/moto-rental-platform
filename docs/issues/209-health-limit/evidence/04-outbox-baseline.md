@@ -15,7 +15,7 @@ Checks: 1521 events, each tried once, published once and with one stored notific
 Conditions:
 
 - Date: 2026-12-27 22:55 UTC
-- Commit: 9474ba0
+- Commit: 6f98830 (9474ba0 before the rebase, same code)
 - Machine: AMD Ryzen 5 5600 6-Core Processor, 12 logical processors, 32 GB of memory, Windows_NT 10.0.26300
 - Docker (PostgreSQL, RabbitMQ and k6 run in it): 28.3.2 with 6 processors and 7.8 GiB
 - API and worker: Release build, .NET SDK 10.0.405, on the machine, outside Docker

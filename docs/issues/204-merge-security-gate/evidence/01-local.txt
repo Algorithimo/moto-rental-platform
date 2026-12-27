@@ -1,4 +1,4 @@
-Local checks of #204, run by the coder before the first push.
+Local checks of #204, run by the coder before the first push, and run again after the review.
 gitleaks 8.30.1, the Windows binary of the release; its zip checked against the checksums file of the release:
 gitleaks_8.30.1_windows_x64.zip: OK
 The checksum of the Linux archive in the workflow is the one of that file: 1 match.
@@ -21,7 +21,7 @@ The shell steps are the text of .github/workflows/gate.yml, run with bash --nopr
   literal-password docs/issues/001-diagnosis/evidence/01-references.txt:33
   literal-password docs/issues/001-diagnosis/evidence/01-references.txt:5
 
-## L2. The tree of today (7976bac)
+## L2. The tree of the branch
 -- rules: default only, exit 1
 17 findings (rule, file:line)
   generic-api-key MotorcycleRental/docs/Guia_API.md:358
@@ -47,19 +47,19 @@ The shell steps are the text of .github/workflows/gate.yml, run with bash --nopr
   literal-password docs/issues/001-diagnosis/evidence/01-references.txt:33
   literal-password docs/issues/001-diagnosis/evidence/01-references.txt:5
 
-## L3. git ls-files | git -c core.ignoreCase=true check-ignore --no-index --stdin
+## L3. git ls-files | git -c core.excludesFile= -c core.ignoreCase=true check-ignore --no-index --stdin
 exit 1
 
 ## L4. Sample commits in a throwaway clone (samples made at the moment, not kept)
 === a) two passwords added and then removed
 --- step: secrets and machine paths
 Commits to scan: 2
-INF 1 commits scanned.
-INF scanned ~119 bytes (119 bytes) in 341ms
-WRN leaks found: 2
-literal-password docs/issues/204-merge-security-gate/sample.txt:1 commit 5060055b709c5d73ff0ca43c420da2eac1424732
-literal-password docs/issues/204-merge-security-gate/sample.txt:2 commit 5060055b709c5d73ff0ca43c420da2eac1424732
+literal-password docs/issues/204-merge-security-gate/sample.txt:1 commit ef36c42fbd5568e6e8efe3e23f4de7c13f4cedd9
+literal-password docs/issues/204-merge-security-gate/sample.txt:2 commit ef36c42fbd5568e6e8efe3e23f4de7c13f4cedd9
 
+INF 1 commits scanned.
+INF scanned ~119 bytes (119 bytes) in 273ms
+WRN leaks found: 2
 exit 1
 --- step: files that .gitignore names
 No file refused
@@ -68,32 +68,32 @@ Automatic merge went well; stopped before committing as requested
 === b) a password typed in a merge commit
 --- step: secrets and machine paths
 Commits to scan: 3
-INF 3 commits scanned.
-INF scanned ~58 bytes (58 bytes) in 308ms
-WRN leaks found: 1
-literal-password docs/merged.txt:1 commit e0282d8226ba6a66768d3d519011d407a9e2ea01
+literal-password docs/merged.txt:1 commit 27c3f0ba080697eb652c99a5db20be130a537c28
 
+INF 3 commits scanned.
+INF scanned ~58 bytes (58 bytes) in 295ms
+WRN leaks found: 1
 exit 1
 --- step: files that .gitignore names
 No file refused
 exit 0
 --- the same range without --diff-merges, to see why the option is there
 INF 2 commits scanned.
-INF scanned ~11 bytes (11 bytes) in 271ms
+INF scanned ~11 bytes (11 bytes) in 263ms
 INF no leaks found
 exit 0
 === c) a path in each of the four forms, and one escaped in JSON
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 1 commits scanned.
-INF scanned ~132 bytes (132 bytes) in 292ms
-WRN leaks found: 5
-machine-user-path docs/macos.txt:1 commit 90ce86ac53407a6dd8d5a1a5f16a76b1e0e78371
-machine-user-path docs/linux.txt:1 commit 90ce86ac53407a6dd8d5a1a5f16a76b1e0e78371
-machine-user-path docs/derived.txt:1 commit 90ce86ac53407a6dd8d5a1a5f16a76b1e0e78371
-machine-user-path docs/windows.txt:1 commit 90ce86ac53407a6dd8d5a1a5f16a76b1e0e78371
-machine-user-path docs/escaped.json:1 commit 90ce86ac53407a6dd8d5a1a5f16a76b1e0e78371
+machine-user-path docs/linux.txt:1 commit 4359779fd48f79d7141b7931597966434cad7b6d
+machine-user-path docs/derived.txt:1 commit 4359779fd48f79d7141b7931597966434cad7b6d
+machine-user-path docs/macos.txt:1 commit 4359779fd48f79d7141b7931597966434cad7b6d
+machine-user-path docs/escaped.json:1 commit 4359779fd48f79d7141b7931597966434cad7b6d
+machine-user-path docs/windows.txt:1 commit 4359779fd48f79d7141b7931597966434cad7b6d
 
+INF 1 commits scanned.
+INF scanned ~132 bytes (132 bytes) in 275ms
+WRN leaks found: 5
 exit 1
 --- step: files that .gitignore names
 No file refused
@@ -101,46 +101,47 @@ exit 0
 === d) an empty .env
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 0 commits scanned.
-INF scanned ~0 bytes (0) in 291ms
-INF no leaks found
 
+INF 0 commits scanned.
+INF scanned ~0 bytes (0) in 230ms
+INF no leaks found
 exit 0
 --- step: files that .gitignore names
 ::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)
-.gitignore:20:*.env	docs/.env
+.gitignore:19:*.env	docs/.env
 exit 1
 === e) Server.PFX with binary content
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 0 commits scanned.
-INF scanned ~0 bytes (0) in 254ms
-INF no leaks found
+pkcs12-file docs/Server.PFX:0 commit 11e1ca0a5850d5acd78c0fdb56212dcb5d0aa20d
 
-exit 0
+INF 1 commits scanned.
+INF scanned ~9 bytes (9 bytes) in 220ms
+WRN leaks found: 1
+exit 1
 --- step: files that .gitignore names
 ::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)
-.gitignore:26:*.pfx	docs/Server.PFX
+.gitignore:24:*.pfx	docs/Server.PFX
 exit 1
 === f) a file renamed to x.pem
 --- step: secrets and machine paths
 Commits to scan: 1
+
 INF 0 commits scanned.
 INF scanned ~0 bytes (0) in 243ms
 INF no leaks found
-
 exit 0
 --- step: files that .gitignore names
 ::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)
-.gitignore:24:*.pem	docs/x.pem
+.gitignore:22:*.pem	docs/x.pem
 exit 1
 === g) a refused file being deleted (must pass)
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 0 commits scanned.
-INF scanned ~0 bytes (0) in 211ms
-INF no leaks found
 
+INF 0 commits scanned.
+INF scanned ~0 bytes (0) in 210ms
+INF no leaks found
 exit 0
 --- step: files that .gitignore names
 No file refused
@@ -148,23 +149,23 @@ exit 0
 === h) a refused name with a letter outside ASCII
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 1 commits scanned.
-INF scanned ~2 bytes (2 bytes) in 237ms
-INF no leaks found
 
+INF 1 commits scanned.
+INF scanned ~2 bytes (2 bytes) in 213ms
+INF no leaks found
 exit 0
 --- step: files that .gitignore names
 ::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)
-.gitignore:25:*.key	"docs/chave-\303\247.key"
+.gitignore:23:*.key	"docs/chave-\303\247.key"
 exit 1
 === i) a short password in a file of settings (the value is four characters)
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 1 commits scanned.
-INF scanned ~54 bytes (54 bytes) in 269ms
-WRN leaks found: 1
-literal-password docs/short.yml:4 commit c7a52c65d8f2e04294ef182488a68368cc76824f
+literal-password docs/short.yml:4 commit f7316e58459c1b3ddec384065c9bc161a3a79db5
 
+INF 1 commits scanned.
+INF scanned ~54 bytes (54 bytes) in 266ms
+WRN leaks found: 1
 exit 1
 --- step: files that .gitignore names
 No file refused
@@ -172,12 +173,12 @@ exit 0
 === j) the exceptions do not reach further: another key in the test, and a key next to an image tag
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 1 commits scanned.
-INF scanned ~178 bytes (178 bytes) in 270ms
-WRN leaks found: 2
-generic-api-key MotorcycleRental/tests/MotorcycleRental.IntegrationTests/IdempotencyTests.cs:27 commit 3f3053f4e809923b6a957b86beb19b6d0dfc1bd1
-generic-api-key docs/issues/204-merge-security-gate/evidence/deploy.txt:2 commit 3f3053f4e809923b6a957b86beb19b6d0dfc1bd1
+generic-api-key MotorcycleRental/tests/MotorcycleRental.IntegrationTests/IdempotencyTests.cs:27 commit 5b7b400106a5c2212c47bf2e8468c1c5b0a8089f
+generic-api-key docs/issues/204-merge-security-gate/evidence/deploy.txt:2 commit 5b7b400106a5c2212c47bf2e8468c1c5b0a8089f
 
+INF 1 commits scanned.
+INF scanned ~178 bytes (178 bytes) in 251ms
+WRN leaks found: 2
 exit 1
 --- step: files that .gitignore names
 No file refused
@@ -185,14 +186,105 @@ exit 0
 === k) image tag, path of the runner, comment in .env.example (must pass)
 --- step: secrets and machine paths
 Commits to scan: 1
-INF 1 commits scanned.
-INF scanned ~92 bytes (92 bytes) in 329ms
-INF no leaks found
 
+INF 1 commits scanned.
+INF scanned ~92 bytes (92 bytes) in 269ms
+INF no leaks found
 exit 0
 --- step: files that .gitignore names
 No file refused
 exit 0
+=== l) passwords in files that .gitattributes marks -diff and binary
+--- step: secrets and machine paths
+Commits to scan: 1
+generic-api-key docs/hidden.cfg:1 commit 892e9756c4c02328dbe84af26a5264ea8bcac34e
+literal-password docs/issues/204-merge-security-gate/hidden.txt:1 commit 892e9756c4c02328dbe84af26a5264ea8bcac34e
+
+INF 1 commits scanned.
+INF scanned ~126 bytes (126 bytes) in 206ms
+WRN leaks found: 2
+exit 1
+--- step: files that .gitignore names
+No file refused
+exit 0
+=== m) local settings in a subfolder, .env-prod, .env_local
+--- step: secrets and machine paths
+Commits to scan: 1
+
+INF 1 commits scanned.
+INF scanned ~6 bytes (6 bytes) in 210ms
+INF no leaks found
+exit 0
+--- step: files that .gitignore names
+::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)
+.gitignore:40:**/.claude/settings.local.json	MotorcycleRental/.claude/settings.local.json
+.gitignore:40:**/.claude/settings.local.json	docs/.claude/settings.local.json
+.gitignore:18:.env*	docs/.env-prod
+.gitignore:18:.env*	docs/.env_local
+exit 1
+=== n) a path after a drive letter in another case
+--- step: secrets and machine paths
+Commits to scan: 1
+machine-user-path docs/gitbash.txt:1 commit ce066bc1a3ec82f845cd749fd7b7fb2d61a14bb3
+machine-user-path docs/upper.txt:1 commit ce066bc1a3ec82f845cd749fd7b7fb2d61a14bb3
+machine-user-path docs/derived-lower.txt:1 commit ce066bc1a3ec82f845cd749fd7b7fb2d61a14bb3
+machine-user-path docs/lower.txt:1 commit ce066bc1a3ec82f845cd749fd7b7fb2d61a14bb3
+
+INF 1 commits scanned.
+INF scanned ~96 bytes (96 bytes) in 204ms
+WRN leaks found: 4
+exit 1
+--- step: files that .gitignore names
+No file refused
+exit 0
+=== o) routes of an API with /users/ (must pass)
+--- step: secrets and machine paths
+Commits to scan: 1
+
+INF 1 commits scanned.
+INF scanned ~50 bytes (50 bytes) in 216ms
+INF no leaks found
+exit 0
+--- step: files that .gitignore names
+No file refused
+exit 0
+=== p) text in UTF-16 with a byte order mark: little endian added and removed, big endian
+--- step: secrets and machine paths
+Commits to scan: 3
+
+INF 2 commits scanned.
+INF scanned ~176 bytes (176 bytes) in 220ms
+INF no leaks found
+exit 0
+--- step: files that .gitignore names
+docs/be.txt
+docs/le.txt
+::error::A commit of this pull request brings text in UTF-16 (files above): save it as UTF-8
+exit 1
+=== q) a file written by the > of Windows PowerShell 5.1
+--- step: secrets and machine paths
+Commits to scan: 1
+
+INF 1 commits scanned.
+INF scanned ~88 bytes (88 bytes) in 259ms
+INF no leaks found
+exit 0
+--- step: files that .gitignore names
+docs/ps.txt
+::error::A commit of this pull request brings text in UTF-16 (files above): save it as UTF-8
+exit 1
+=== r) a .gitleaksignore that names the finding of the same pull request
+--- step: secrets and machine paths
+Commits to scan: 2
+
+INF 2 commits scanned.
+INF scanned ~116 bytes (116 bytes) in 279ms
+INF no leaks found
+exit 0
+--- step: files that .gitignore names
+::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)
+.gitignore:42:.gitleaksignore	.gitleaksignore
+exit 1
 Lines of the whole output with a sample password, key or user name: 0. With the four-character value of i): 0.
 
 ## L5. The steps fail closed (case f answers what the redaction shows)
@@ -213,7 +305,7 @@ ERR [git] Use '--' to separate paths from revisions, like this:
 ERR [git] 'git <command> [<revision>...] -- [<file>...]'
 ERR error="stderr is not empty"
 INF 0 commits scanned.
-INF scanned ~0 bytes (0) in 232ms
+INF scanned ~0 bytes (0) in 282ms
 INF no leaks found
 exit 0
 === b) the download as written (Linux release, real checksum)
@@ -236,17 +328,73 @@ exit 1
 === f) two secrets on one line: is the other one hidden in each finding?
 exit 1
 Commits to scan: 1
-INF 1 commits scanned.
-INF scanned ~89 bytes (89 bytes) in 291ms
-WRN leaks found: 2
-literal-password docs/oneline.txt:1 commit 176aa74e3dba2b2eb29e9c6fed2e85145b0b568e
-literal-password docs/oneline.txt:1 commit 176aa74e3dba2b2eb29e9c6fed2e85145b0b568e
+literal-password docs/oneline.txt:1 commit 24ed2e609456f246710fc35bf5696b9a66333d45
+literal-password docs/oneline.txt:1 commit 24ed2e609456f246710fc35bf5696b9a66333d45
 
+INF 1 commits scanned.
+INF scanned ~89 bytes (89 bytes) in 202ms
+WRN leaks found: 2
 lines of the output with the first value: 0; with the second: 0
+=== g) a .gitattributes that makes git warn, with a password in the same commit
+warning: Negative patterns are ignored in git attributes
+Use '\!' for literal leading exclamation.
+warning: Negative patterns are ignored in git attributes
+Use '\!' for literal leading exclamation.
+exit 1
+Commits to scan: 1
+
+ERR [git] warning: Negative patterns are ignored in git attributes
+ERR [git] Use '\!' for literal leading exclamation.
+ERR [git] warning: Negative patterns are ignored in git attributes
+ERR [git] Use '\!' for literal leading exclamation.
+ERR error="stderr is not empty"
+INF 0 commits scanned.
+INF scanned ~0 bytes (0) in 223ms
+INF no leaks found
+::error::The scanner did not read what it had to (lines ERR or FTL above)
+lines of the output with the value: 0
+
+## The awk line of the UTF-16 check with the awk of the runner (mawk, image ubuntu:24.04)
+/usr/bin/mawk
+docs/u.txt
+exit 1
+exit 0
+
+## --text against no --text, with .gitleaks.toml
+today's tree as one commit (without --text): exit 1, 3 findings, 0 error lines
+today's tree as one commit --text: exit 1, 3 findings, 0 error lines
+  findings only with --text:
+whole history of HEAD (without --text): exit 1, 32 findings, 0 error lines
+whole history of HEAD --text: exit 1, 32 findings, 0 error lines
+  findings only with --text:
+origin/main..HEAD (without --text): exit 0, 0 findings, 0 error lines
+origin/main..HEAD --text: exit 0, 0 findings, 0 error lines
+  findings only with --text:
+versioned files with a NUL byte in the first 8000 bytes (what git takes for binary):
+  docs/issues/016-first-deploy/evidence/05-swagger-public-url.png
+
+## What still passes (one commit each, both shell steps)
+C#, short value: passes
+C#, long value: refused by the step 'scan'
+C#, connection string: refused by the step 'scan'
+Markdown, short value: passes
+Markdown, long value: refused by the step 'scan'
+Markdown, connection string: refused by the step 'scan'
+PASS= with no prefix: passes
+value in an XML element: passes
+address that carries credentials inside it: passes
+message of a commit: passes
+.svg: passes
+.png holding text: passes
+UTF-16 without a byte order mark: passes
+C#, long value made of words: passes
+C#, long value with digits and signs: passes
+Markdown, long value made of words: passes
+C#, random value under another name: passes
 
 ## A rule that captures the whole path, instead of the name alone
 the same two samples with a rule that captures the whole path:
-scanned ~43 bytes (43 bytes) in 4.57ms
+scanned ~43 bytes (43 bytes) in 6.07ms
 no leaks found
 
 ## L6
@@ -254,24 +402,26 @@ no leaks found
 15 pages read
 definitions: BR 22, DR 5, FR 34, NFR 16, RK 32, UC 15
 0 problems
-git diff --stat origin/main..HEAD
+git diff --stat origin/main...HEAD
  .github/rulesets/main.json                                   |  40 ++++
- .github/workflows/gate.yml                                   |  74 ++++++++
+ .github/workflows/gate.yml                                   |  87 +++++++++
  .gitignore                                                   |  28 +++
- .gitleaks.toml                                               |  56 ++++++
- CLAUDE.md                                                    |   5 +-
+ .gitleaks.toml                                               |  58 ++++++
+ CLAUDE.md                                                    |   4 +-
+ docs/issues/204-merge-security-gate/evidence/01-local.txt    | 294 +++++++++++++++++++++++++++++
  docs/issues/204-merge-security-gate/evidence/02-settings.txt |  15 ++
  docs/issues/204-merge-security-gate/plan.md                  | 310 +++++++++++++++++++++++++++++++
  docs/milestones.md                                           |   1 +
  docs/readme-claude-setup.md                                  |  13 +-
  docs/risk-analysis.md                                        |  19 +-
  docs/test-plan.md                                            |  10 +-
- 11 files changed, 555 insertions(+), 16 deletions(-)
+ 12 files changed, 863 insertions(+), 16 deletions(-)
 
 ## What these runs answer of "Not confirmed"
 1. --diff-merges=first-parent in --log-opts works: L4 b) is refused with it and passes without it. When the
-   git that gitleaks runs fails, gitleaks ends with 0 and "no leaks found" (L5 a): the "git rev-list" that
-   comes before it in the step is what fails closed.
+   git that gitleaks runs fails or only writes a warning, gitleaks ends with 0 and "no leaks found" (L5 a,
+   the last run, and L5 g): the step therefore fails on any line ERR or FTL of its log. "git rev-list" only
+   fails on a range that does not exist and would not see a warning.
 2. A default rule of gitleaks does exempt text that is a path: the rule that captures the whole path found
    nothing, and the one that captures the name alone refuses all the forms (L4 c).
 3. With --verbose, the redacted output DOES show part of a second secret of the same line. Seen with the
@@ -280,7 +430,7 @@ git diff --stat origin/main..HEAD
      Finding:     Password=<redacted>;RABBITMQ_PASS=<first 5 characters of the other>...
      Finding:     ...<last 11 characters of the other>;RABBITMQ_PASS=<redacted>
    Correction: the step no longer uses --verbose; it prints, by a report template, the rule, the file, the
-   line and the commit, and nothing of the content. L4 and L5 above are of the corrected step.
+   line and the commit, and nothing of the content (L5 f).
 4. In the tree before #15 the default rules find nothing and the file of the repository finds 11 lines
    (L1). The fixed Idempotency-Key is taken for a key by a default rule, and so are the tags of images and
    a name of a replica in old evidence; the exceptions are in .gitleaks.toml (L2).
@@ -288,7 +438,21 @@ git diff --stat origin/main..HEAD
    Read with the command of the plan on the head of pull request #205. That it comes on a pull request whose
    base is not main is left to R6.
 
-Also seen: what still passes (one commit with a four-byte password in a .cs and in a .md file, and two
-addresses with a password inside, in .json): exit 0, "no leaks found". "Commits scanned" of gitleaks counts
-only the commits that add text; the number to compare with the pull request is "Commits to scan".
+## Found by the review and corrected
+- A .gitattributes that makes git warn left the step green with nothing read (L5 g).
+- A file marked "-diff" or "binary" in .gitattributes was not read: --text in --log-opts (L4 l). It brings
+  no false finding: the same findings with and without it, and the only versioned file that git takes for
+  binary is a .png, which the default list of gitleaks skips by its name.
+- .claude/settings.local.json was refused at the root only; .env-prod and .env_local passed (L4 m). L3 and L4
+  run without the global ignore list of the machine, which would refuse the first name by itself.
+- A Windows path of a user in lower case passed (L4 n). Routes with /users/ still pass (L4 o).
+- Text in UTF-16 passed: the second step refuses an added line that starts with its byte order mark (L4 p, q).
+- A .gitleaksignore was obeyed. gitleaks reads the one at the root whatever --gitleaks-ignore-path says, so
+  .gitignore names it and the second step refuses it (L4 r).
+
+## Declared: what still passes
+The list "What still passes" above. UTF-16 without a byte order mark, and UTF-16 added to a file below a
+first line that was already there. A file that the default list of gitleaks skips by its name (.svg, .png and
+others of images, fonts and documents), even when it holds text. "Commits scanned" of gitleaks counts only
+the commits that add text; the number to compare with the pull request is "Commits to scan".
 Not run here: the step of dependency-review-action, and the scanner on Linux (both are P2 and R1 to R6).

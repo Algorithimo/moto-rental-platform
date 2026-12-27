@@ -1,0 +1,41 @@
+Texts of commit aec10970c96a61f24a10e0f456b5f0b67545c7dc (the blind runs use this commit).
+
+$ grep -n "^model:" .claude/agents/planejador.md
+4:model: opus
+[exit 0]
+
+$ grep -c "reproduces" .claude/skills/bdd-tdd/SKILL.md .claude/agents/planejador.md
+.claude/skills/bdd-tdd/SKILL.md:1
+.claude/agents/planejador.md:0
+[exit 0]
+
+$ grep -n -e "waits and does not end" -e "from the side of the other request" -e "Decisions for the owner" -e "Not confirmed" -e "## A new issue" .claude/agents/planejador.md | cut -c1-120
+33:- For each mechanism the plan adds or leans on (a lock, a transaction, a retry, a time limit, a queue, a cache), writ
+34:- Before you report that an acceptance criterion cannot be met under the chosen design, look for another way to reach
+35:- The answer you give to a failure is one the API already gives. Before you write it, read how the API answers today 
+36:- What you state about the database or a library without having read it in the code goes under `## Not confirmed`, in
+37:- Write `## Decisions for the owner` and `## Not confirmed` only when there is something to put in them.
+46:## A new issue
+[exit 0]
+
+$ grep -rn "or creating an issue" CLAUDE.md .claude/agents .claude/skills docs/*.md
+[exit 1]
+
+$ grep -rniE "\bfable\b" CLAUDE.md .claude/agents .claude/skills docs/readme-claude-setup.md
+[exit 1]
+
+$ git diff --exit-code origin/main -- .claude/hooks docs/tools .github
+[exit 0]
+
+$ git diff --stat origin/main
+ .claude/agents/planejador.md          |  28 ++++-
+ .claude/skills/bdd-tdd/SKILL.md       |   2 +-
+ CLAUDE.md                             |   6 +-
+ docs/issues/203-planner-rules/plan.md | 193 ++++++++++++++++++++++++++++++++++
+ docs/milestones.md                    |   1 +
+ docs/readme-claude-setup.md           |   8 +-
+ docs/roadmap.html                     |   4 +-
+ docs/roadmap.md                       |   3 +-
+ 8 files changed, 231 insertions(+), 14 deletions(-)
+[exit 0]
+

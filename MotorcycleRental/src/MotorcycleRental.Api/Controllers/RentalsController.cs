@@ -72,6 +72,7 @@ namespace MotorcycleRental.Api.Controllers
         /// - Only a driver with category A or AB rents.
         /// - A driver has at most one active rental.
         /// - A motorcycle with an active rental cannot be rented.
+        /// - The photo of the driving licence is not required yet: a driver who has not sent one can rent.
         ///
         /// Dates and price:
         /// - A rental starts on the day after it is created, counted in the time zone {{businessTimeZone}}. The request does not choose it.

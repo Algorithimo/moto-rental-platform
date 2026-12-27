@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -73,8 +74,10 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     }
 
     /// <summary>
-    /// The rules a client meets, each looked for where the client meets it. The numbers are asked of the domain and of
-    /// the settings, never written here: a price that changes there changes the document.
+    /// The rules a client meets, each looked for where the client meets it. Prices, penalties, photo formats, sizes and
+    /// the time zone are filled in from the domain and the settings, so they are asked of those here too. The ages,
+    /// lengths of texts, digit counts and first year are text in the XML comments and written here by hand: nothing
+    /// fails when a validator changes one, so the comment is changed together with it.
     /// </summary>
     [Fact]
     public async Task Each_rule_is_stated_where_the_client_meets_it()
@@ -355,6 +358,49 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal("2030-06-18", await DateAsync());
         clock.UtcNow = ApiFixture.Today.AddDays(30);
         Assert.Equal("2030-07-18", await DateAsync());
+    }
+
+    /// <summary>The API is sent a field it does not know: a schema that forbids one would promise a refusal.</summary>
+    [Fact]
+    public async Task No_request_schema_forbids_the_fields_the_API_ignores()
+    {
+        var accepted = await api.Client.PostAsync("/api/admin/motorcycles", new { identifier = "MOTO-001", year = 2024, model = "Sport 160", plate = "ABC1D23", unknown = 1 });
+        Assert.Equal(HttpStatusCode.Created, accepted.Status);
+
+        var document = await PublishedDocument.ReadAsync(api);
+        var requests = document.Operations.Where(o => o.Body is not null)
+            .SelectMany(o => o.Body!.Value.GetProperty("content").EnumerateObject().Select(c => (o.Name, Schema: document.Resolve(c.Value.GetProperty("schema")))))
+            .ToList();
+
+        Assert.NotEmpty(requests);
+        var closed = requests.Where(r => r.Schema.TryGetProperty("additionalProperties", out var more) && more.ValueKind == JsonValueKind.False).Select(r => r.Name);
+        Assert.Empty(closed);
+    }
+
+    /// <summary>The API only stores the event; the notification is written by the worker, which this host does not run.</summary>
+    [Fact]
+    public async Task The_notification_is_said_to_wait_for_the_process_that_stores_it()
+    {
+        var document = await PublishedDocument.ReadAsync(api);
+        const string sentence = "A separate process stores it: where that process does not run, the list stays empty until it does.";
+
+        Assert.Contains(sentence, document["POST /api/admin/motorcycles"].Description);
+        Assert.Contains(sentence, document.Overview);
+        Assert.DoesNotContain("moments", document.Root.GetRawText());
+    }
+
+    /// <summary>The API is asked first: when the photo becomes required to rent, the sentence has to change with it.</summary>
+    [Fact]
+    public async Task Who_may_rent_says_that_the_photo_is_not_required()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        Assert.Equal(HttpStatusCode.Created, rental.Status);
+
+        var document = await PublishedDocument.ReadAsync(api);
+
+        Assert.Contains("The photo of the driving licence is not required yet: a driver who has not sent one can rent.", document["POST /api/rentals"].Description);
     }
 
     private static HashSet<string> Members(Answer refusal) => [.. refusal.Body.EnumerateObject().Select(m => m.Name)];

@@ -19,6 +19,9 @@ namespace MotorcycleRental.Api.OpenApi
             using var scope = scopes.CreateScope();
             if (scope.ServiceProvider.GetService(typeof(IValidator<>).MakeGenericType(context.Type)) is not IValidator validator) return;
 
+            // the API ignores a field it does not know, so the schema of a request does not forbid one
+            request.AdditionalPropertiesAllowed = true;
+
             foreach (var member in validator.CreateDescriptor().GetMembersWithValidators())
             {
                 if (!member.Any(rule => rule.Validator is INotNullValidator or INotEmptyValidator)) continue;

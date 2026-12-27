@@ -18,7 +18,7 @@ namespace MotorcycleRental.Api.Controllers.Admin
 
         /// <summary>List what was recorded about the motorcycles of the year {{notifiedYear}}</summary>
         /// <remarks>
-        /// One notification is stored for each motorcycle registered with the year {{notifiedYear}}, moments after the registration.
+        /// One notification is stored for each motorcycle registered with the year {{notifiedYear}}, after the registration, by a separate process.
         /// They are listed newest first, in pages.
         /// </remarks>
         /// <param name="page">The number of the page; the first is 1.</param>

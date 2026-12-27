@@ -35,7 +35,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T25 | #194 the age of the oldest event waiting in the outbox | done | +6 unit, +10 integration | PA-45, PA-46 |
 | T26 | #195 the outbox under a small load, as a baseline | done | +9 Node | PA-47, PA-48 |
 | T27 | #201 a planner agent, and the form of a plan checked by script | done | +21 Node | PA-49 |
-| T28 | #203 the rules, the model and the new issues of the planner | done | none (two blind runs, marked against a key) | none |
+| T28 | #203 the rules, the model and the new issues of the planner | done | none (two blind runs, marked against a key) | PA-50 |
 
 ## T1 - #158
 
@@ -509,7 +509,7 @@ Learned: an agent of the project is loaded when a session starts, and its hooks 
 Changed in the plan: nothing in the order of work.
 
 ### PA-49 - Nothing measures whether the plans of the planner are good
-State: CONFIRMED, answered by #203 (T28) on 2026-12-27: blind runs on closed issues, marked against a key. On #188, of 12: 9.5 and 8.5 for Opus alone, about the same with a researcher before or after it, 10 to 10.5 for Fable at three to five times the cost; 11 with the final text. On #185, 10 of 10. The owner chose Opus.
+State: CONFIRMED, answered by #203 (T28) on 2026-12-27: blind runs on closed issues, marked against a key. On #188, of 12: 9.5 and 8.5 for Opus alone, about the same with a researcher before or after it, 10 to 10.5 for Fable at three to five times the cost; 10 to 11 with the final text. On #185, 9.5 to 10 of 10. The owner chose Opus.
 Chosen: the checker reads the form only, as the issue asked. A replay of closed issues at the commit before each one, against a key taken from the pull request that solved it, is being tried outside #201.
 Other options: count in each `result.md` what the implementation needed and the plan did not have (cost: two lines an issue, one number an issue); a judge that compares two plans (cost: one run a pair; it tends to prefer the longer plan).
 Where: `.claude/agents/planejador.md`, `docs/issues/201-planner-agent/result.md`.
@@ -520,4 +520,10 @@ If changed: the text of the agent, or a step of research before it; an issue of 
 Entered: pull request of #203. Review: in the pull request.
 Learned: the rules came from what blind plans missed, and the final text was run again on two closed issues. A plan is still weak where a failure has two readers: it says what the one who waits is answered, and forgets the one who died.
 Changed in the plan: #204 was written by the planner and created without a stop, by the new rule.
-Open points: none.
+
+### PA-50 - An issue created inside the loop makes the running milestone larger
+State: OPEN
+Chosen: the planner proposes the milestone and the report names it; no rule in `CLAUDE.md`. It happened at once: #204 entered Milestone 1 while it was closing (+4h), because the owner asked for it before Milestone 2.
+Other options: a new issue goes to the next milestone unless it blocks this one (cost: one sentence).
+Where: `CLAUDE.md` ("Standing authorization").
+If changed: one sentence.

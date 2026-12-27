@@ -1,4 +1,4 @@
-Texts of commit aec10970c96a61f24a10e0f456b5f0b67545c7dc (the blind runs use this commit).
+Texts of commit aec10970c96a61f24a10e0f456b5f0b67545c7dc (the blind runs use 6512245, which differs from it in one line of docs/readme-claude-setup.md, about the labels; the agent and the skill are the same).
 
 $ grep -n "^model:" .claude/agents/planejador.md
 4:model: opus

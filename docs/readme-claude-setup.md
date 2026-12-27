@@ -91,7 +91,7 @@ Every issue body has these sections, in this order:
 ## Depends on        issue numbers
 ```
 
-Each issue has four labels (phase, kind of work, size, priority) plus the approach label, and one milestone.
+Each issue has three labels (phase, kind of work, size) plus the approach label, and one milestone; the issues of the milestone that is running also have a priority.
 
 ## GitHub setup
 

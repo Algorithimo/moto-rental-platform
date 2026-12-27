@@ -6,8 +6,8 @@ The planner runs on Opus, carries the rules that the blind runs asked for, and w
 
 | Criterion | Proof |
 |---|---|
-| Blind on a closed issue other than #188, form right, Opus and skill in the transcript, marks against a key written before | #185 at the parent of its work: [05](evidence/05-run-185.txt), [06](evidence/06-plan-185.md), [07](evidence/07-marks-185.md); the key ([04](evidence/04-key-185.md)) was committed 20 seconds before the first message of the agent. Marks: 10 of 10 behaviours, 3.5 of 4, 6 of 6, nothing wrong |
-| Each mechanism with its failures; no status the API does not give | The plan of #185 adds no mechanism and is right in that; #188 shows the rule at work: [08](evidence/08-mechanisms-188.md), 11 of 12. **Met with gaps**: four scenarios do not say one of the two (answer or what is stored), and the retry that runs out of attempts has none |
+| Blind on a closed issue other than #188, form right, Opus and skill in the transcript, marks against a key written before | #185 at the parent of its work: [05](evidence/05-run-185.txt), [06](evidence/06-plan-185.md), [07](evidence/07-marks-185.md); the key ([04](evidence/04-key-185.md)) was committed 20 seconds before the first message of the agent. Marks: 9.5 to 10 of 10 behaviours, by the reading of one item, 3.5 of 4, 6 of 6, nothing wrong |
+| Each mechanism with its failures; no status the API does not give | The plan of #185 adds no mechanism and is right in that; #188 shows the rule at work: [08](evidence/08-mechanisms-188.md), 10 to 11 of 12. **Met with gaps**, listed there by mechanism: three scenarios (F2, F9, F10) leave out one of the two, the answer or what is stored; and four failures have no scenario (a deadlock, a replica that disappears, a retry that runs out of attempts, one connection for the lock and the key) |
 | On a defect, the first test reproduces it; the rule is in the skill only | [07](evidence/07-marks-185.md), question 2; [01](evidence/01-texts.txt), C2 |
 | A new issue: every section, labels, no file | [10](evidence/10-new-issue.md); the text became #204 |
 | The four texts say the same; the checks pass as before | The table below; [01](evidence/01-texts.txt), [02](evidence/02-tools.txt) (21 pass, 0 problems) |
@@ -27,8 +27,10 @@ No text contradicts another; each rule has one home.
 ## What changed from the plan
 
 - **O7 used another subject.** The plan said the settings file of the worker (PA-8). The owner asked that day for the checks of merge and of security, so the run wrote that issue. It is #204, created by the new rule; it enters the roadmap in this pull request.
-- `docs/readme-claude-setup.md` said that an issue has three labels and lists four kinds since this issue; the sentence was corrected.
-- The first version of the plan expected the backlog to have 102 issues; with #204 it has 103.
+- `docs/readme-claude-setup.md` lists the priority since this issue; the sentence above the list says that the issues of the running milestone have one. That sentence was reworded after the runs; the agent, the skill and `CLAUDE.md` are the ones of the runs.
+- The plan expects the backlog to have 102 issues, which is what [03](evidence/03-roadmap.txt) shows; with #204, added after it, it has 103, 41 of them in Milestone 1 (86h).
+- The plan asked for the key and the marks of #188 inside evidence 08; the key is a file of its own ([12](evidence/12-key-188.md)).
+- Of the three "Decisions for the owner" of the plan, the first and the third followed the recommended option. The second already happened: an issue created inside the loop, #204, made the milestone that is closing four hours larger. It stays open as PA-50 in `docs/roadmap-andamento.md`.
 
 ## What was learned
 

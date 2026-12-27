@@ -7,5 +7,6 @@ C11: docs/ served over HTTP on 127.0.0.1, roadmap.html opened in a browser, serv
 Table: 102 rows; the row of 203 reads
   #203 | Milestone 1: Cloud | Give the planner the rules the blind runs asked for, run it on Opus and let it write new issues | tests | M | Verification | to do
 Diagram: it has the box of 203 (an SVG text "203").
-Status line of the page: "58 of 102 issues done". The issue shows "to do" because the page asked GitHub, where it is open;
+Written before #204 was added: with it there are 103 entries, 41 issues and 86h in Milestone 1.
+Status line of the page: "58 of 102 issues done", counted with the saved status, which already holds 203. The issue shows "to do" because the page asked GitHub, where it is open;
 the saved status (SNAPSHOT.closed) holds 203 for when GitHub does not answer. The console had one error, not read.

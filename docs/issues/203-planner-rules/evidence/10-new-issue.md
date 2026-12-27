@@ -13,7 +13,7 @@ Two headless sessions of 2026-12-27 on copies of the branch at 6512245, with no 
 
 **O8:** no issue was proposed. The agent answered with where it was left out: ADR 0008, and decisions D101 and D104.
 
-The reports below are as the agent gave them; the sentences around the text of the issue are in Portuguese, the language of the owner.
+The reports below are as the agent gave them, with each heading two levels lower than in the original; the sentences around the text of the issue are in Portuguese, the language of the owner.
 
 ## O7, the report
 

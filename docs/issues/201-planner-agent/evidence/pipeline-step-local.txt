@@ -1,0 +1,8 @@
+$ (shallow clone of the branch, BASE_REF = main) the two lines of the step, run by bash -eo pipefail
+1 plans checked, 0 problems
+exit 0
+
+$ the same, after removing the section "Alternatives considered" from the plan in a commit of the throwaway clone
+docs/issues/201-planner-agent/plan.md: section "## Alternatives considered" is missing or empty
+1 plans checked, 1 problems
+exit 123

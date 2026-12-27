@@ -1,0 +1,32 @@
+✖ a bad plan this agent did not write does not send it back (683.4708ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 794.1991
+
+✖ failing tests:
+
+test at .claude\hooks\planner-guard.test.mjs:138:1
+✖ a bad plan this agent did not write does not send it back (683.4708ms)
+  AssertionError [ERR_ASSERTION]: The plan is not finished. Fix these and finish again:
+  docs/issues/201-x/plan.md: section "## Test plan (TDD)" is missing or empty
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (<repo>/.claude/hooks/planner-guard.test.mjs:148:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

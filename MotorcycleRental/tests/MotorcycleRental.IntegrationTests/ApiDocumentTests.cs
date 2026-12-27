@@ -97,6 +97,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Expect("BR-07 in the sign-up", signUp, "18 or older");
         Expect("BR-07 in the birth date", FieldOf("CreateDriverRequest", "birthDate"), "18 or older", "Asia/Tokyo");
 
+        Expect("BR-08 in the company number", FieldOf("CreateDriverRequest", "cnpj"), "14 digits", "not all the same", "one driver only");
+
         var photo = document["POST /api/drivers/{id}/cnh-image"];
         var file = PublishedDocument.TextOf(photo.Body!.Value.GetProperty("content").GetProperty("multipart/form-data")
             .GetProperty("schema").GetProperty("properties").GetProperty("file"), "description");

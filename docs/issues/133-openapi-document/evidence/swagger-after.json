@@ -1572,7 +1572,7 @@
           },
           "cnpj": {
             "type": "string",
-            "description": "The CNPJ, the Brazilian company number: 14 digits, with or without punctuation. It belongs to one driver only."
+            "description": "The CNPJ, the Brazilian company number: 14 digits, not all the same, with or without punctuation. It belongs to one driver only."
           },
           "birthDate": {
             "type": "string",

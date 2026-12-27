@@ -82,7 +82,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:127`, line 159) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:101`).
+- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:127`, line 160) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:101`).
 - Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`, line 16). Late return: the plan total plus a fixed amount per extra day (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:130`).
 
 **Missing or diverging**

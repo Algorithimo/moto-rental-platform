@@ -1,0 +1,14 @@
+Public URL, after the deploy of the merge of pull request #218 (deploy.yml on b26b17a, success). 2026-12-28T01:29Z
+The two numbers are made up; the digits are sent as JSON escapes.
+
+GET /health -> 200 Healthy
+
+company number in Arabic-Indic digits
+POST /api/drivers {"identifier":"check-208-my6lnw6t-1","name":"Check of issue 208","birthDate":"1990-01-01","cnhType":"A","cnpj":"\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0660\u0660\u0660\u0661\u0669\u0665","cnhNumber":"98765432109"}
+ -> 400 {"title":"Bad Request","status":400,"errors":{"cnpj":["CNPJ must have 14 digits"]},"traceId":"00-f6e023c9499da482a5b147a6d2f765d2-36fcd2d222b16305-02"}
+GET /api/drivers/by-identifier/check-208-my6lnw6t-1 -> 404 {"title":"Not Found","status":404,"detail":"Driver not found","traceId":"00-8e6d3137c3ad5b932377c2aec02aa42d-c9494e9da435a29b-02"}
+
+licence number in Arabic-Indic digits
+POST /api/drivers {"identifier":"check-208-my6lnw6t-2","name":"Check of issue 208","birthDate":"1990-01-01","cnhType":"A","cnpj":"98765432000198","cnhNumber":"\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660\u0661"}
+ -> 400 {"title":"Bad Request","status":400,"errors":{"cnhNumber":["CNH must have 11 digits"]},"traceId":"00-274701a755da50757ad49710cddac44f-6bc4c16af4339a94-02"}
+GET /api/drivers/by-identifier/check-208-my6lnw6t-2 -> 404 {"title":"Not Found","status":404,"detail":"Driver not found","traceId":"00-36224a0f8fc61ed7b1557240d4f374e3-15ca971ea9e5c57b-02"}

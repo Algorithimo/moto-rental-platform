@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using MotorcycleRental.Domain.Exceptions;
+﻿using MotorcycleRental.Domain.Exceptions;
 
 namespace MotorcycleRental.Domain.ValueObjects
 {
@@ -7,13 +6,15 @@ namespace MotorcycleRental.Domain.ValueObjects
     {
         public string Number { get; }
 
+        private CNH() { Number = null!; } // EF Core: a stored number is read as it is
+
         public CNH(string number)
         {
             if (string.IsNullOrWhiteSpace(number))
                 throw new BusinessRuleException("CNH_INVALID", "CNH number cannot be empty");
 
             // Remove espaços e caracteres especiais
-            number = Regex.Replace(number, @"[^\d]", "");
+            number = DocumentDigits.Of(number);
 
             if (number.Length != 11)
                 throw new BusinessRuleException("CNH_INVALID", "CNH must have 11 digits");

@@ -630,6 +630,6 @@ Changed in the plan: nothing in the order of work; the risk register gained RK-3
 
 ## T40 - #232
 
-Entered: nothing yet. A first pull request holds the code and the records; it does not close the issue, because the behaviour is verified at the public URL after the merge and its deploy, and that goes in a second one, with the roadmap pages. Skills and tools: `bdd-tdd`, `superpowers:test-driven-development`, `simplify` (by hand, without its agents); the source of ASP.NET Core 10 read with `gh api`.
+Entered: nothing yet. Pull request #242 holds the code and the records; it does not close the issue, because the behaviour is verified at the public URL after the merge and its deploy, and that goes in a second one, with the roadmap pages. Skills and tools: `bdd-tdd`, `superpowers:test-driven-development`, `simplify` (by hand, without its agents); the source of ASP.NET Core 10 read with `gh api`.
 Learned: the CORS middleware answers a preflight and calls nothing after it, so whatever counts requests has to run before it; and `/health` matches an `OPTIONS` too.
 Changed in the plan: nothing.

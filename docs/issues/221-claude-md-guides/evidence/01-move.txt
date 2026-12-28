@@ -1,0 +1,9 @@
+$ node docs/issues/221-claude-md-guides/check-move.mjs
+Commands: 29 before; CLAUDE.md 9, docs/guide/cloud.md 10, docs/guide/testing.md 6, docs/guide/pages.md 4
+Patterns: 36 before; CLAUDE.md 21, docs/guide/cloud.md 9, docs/guide/testing.md 5, docs/guide/pages.md 1
+Known hurdles: 47 before; CLAUDE.md 11, docs/guide/cloud.md 14, docs/guide/testing.md 19, docs/guide/pages.md 3
+CLAUDE.md: 30998 bytes, 16 relative links
+docs/guide/cloud.md: 14548 bytes, 2 relative links
+docs/guide/testing.md: 11874 bytes, 1 relative links
+docs/guide/pages.md: 1734 bytes, 1 relative links
+0 problems

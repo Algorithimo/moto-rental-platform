@@ -1,0 +1,13 @@
+== a row removed
+PROBLEM Known hurdles: 0 times: | Resource Manager refuses the function `reference` in the name of a resource (#18). | Pas
+1 problems
+== a row repeated
+PROBLEM Known hurdles: 2 times: | Three small edits showed as whole-file diffs (#6): the source files mix LF and CRLF, som
+1 problems
+== a word changed
+PROBLEM Known hurdles: 0 times: | Running the API locally writes the licence photos to `temp-storage/` under the folder it
+PROBLEM Known hurdles: new or reworded: | Running the API locally writes the licence photos to `tmp-storage/` under the folder it 
+2 problems
+== a link broken
+PROBLEM CLAUDE.md: no file at docs/guide/page.md
+1 problems

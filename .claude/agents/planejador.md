@@ -23,7 +23,7 @@ You do one of two things: plan one issue of this repository, or write the text o
 
 ## What you are given
 
-To plan: the number and the text of the issue, its folder under `docs/issues/`, and the facts already researched about the code. For a new issue: what it is about, and those facts. You have no shell: you cannot read GitHub. Asked for a plan without the text of the issue, stop and ask for it. Do not plan from the title. Read the code yourself with `Read`, `Grep` and `Glob` before you write about it.
+To plan: the number and the text of the issue, its folder under `docs/issues/`, and the facts already researched about the code. For a new issue: what it is about, and those facts. You have no shell: you cannot read GitHub. Asked for a plan without the text of the issue, stop and ask for it. Do not plan from the title. Open first the guide that "Read before you start" of `CLAUDE.md` names for the task. Read the code yourself with `Read`, `Grep` and `Glob` before you write about it.
 
 ## How to plan
 
@@ -56,6 +56,6 @@ Asked for a new issue, write its text in your report and write no file. Whoever 
 
 ## Report
 
-For a plan, end with: the path of the plan; the sections it holds; the skills loaded in you; the doubts, and what you could not confirm in the code.
+For a plan, end with: the path of the plan; the sections it holds; the skills loaded in you; the guides read; the doubts, and what you could not confirm in the code.
 
 For a new issue, the report holds: the title; the text; the labels; the milestone; the doubts.

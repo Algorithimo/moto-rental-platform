@@ -282,6 +282,26 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
         }
     }
 
+    [Theory]
+    [MemberData(nameof(Lists))]
+    public async Task Each_list_makes_these_trips_and_none_reads_rows_without_a_limit(string list)
+    {
+        var (path, _) = await StoreAsync(list, 1, 2);
+        var trips = new DatabaseTrips();
+        await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(trips.Interceptors))));
+        using var client = host.CreateClient();
+
+        Assert.Equal(2, Keys(list, await client.ReadAsync(path)).Length);
+
+        // The count and the page: a third trip would be a read of its own, such as the ids of the rented motorcycles
+        var made = trips.Take();
+        Assert.True(made.Count == 2, $"Expected the count and the page, made: {string.Join(" | ", made)}");
+        Assert.All(trips.Statements, sql => Assert.True(
+            sql.Contains("count(*)", StringComparison.OrdinalIgnoreCase) || sql.Contains("LIMIT", StringComparison.Ordinal),
+            $"A statement that reads rows with no limit: {sql}"));
+    }
+
     [Fact]
     public async Task The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found()
     {

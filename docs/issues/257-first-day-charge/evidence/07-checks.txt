@@ -1,0 +1,13 @@
+node docs/tools/check-artifacts.mjs
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 38, UC 15
+0 problems
+
+node docs/issues/001-diagnosis/check-references.mjs docs/process.md
+30 references, 0 broken
+
+node docs/issues/001-diagnosis/check-references.mjs docs/diagnosis.md
+100 references, 0 broken
+
+node docs/issues/001-diagnosis/check-references.mjs docs/requirements-specification.md
+28 references, 0 broken

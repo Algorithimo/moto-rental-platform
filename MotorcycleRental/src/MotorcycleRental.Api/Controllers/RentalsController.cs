@@ -111,7 +111,7 @@ namespace MotorcycleRental.Api.Controllers
         /// - Only an active rental can be simulated.
         /// - A return before the start date is refused.
         /// - Return on the expected end: the total of the plan is charged.
-        /// - Early return: the days used are charged, plus a penalty over the unused days.
+        /// - Early return: the days used are charged, plus a penalty over the unused days; a return on the start date counts as one day used.
         /// - Late return: the total of the plan is charged, plus a fixed amount for each extra day.
         ///
         /// The plans, by name:
@@ -143,7 +143,7 @@ namespace MotorcycleRental.Api.Controllers
         /// - A return before the start date is refused.
         /// - A return dated before today, in the time zone {{businessTimeZone}}, is refused: send today's date or a later one.
         /// - Return on the expected end: the total of the plan is charged.
-        /// - Early return: the days used are charged, plus a penalty over the unused days.
+        /// - Early return: the days used are charged, plus a penalty over the unused days; a return on the start date counts as one day used.
         /// - Late return: the total of the plan is charged, plus a fixed amount for each extra day.
         ///
         /// The plans, by name:

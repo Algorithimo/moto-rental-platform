@@ -175,6 +175,10 @@ namespace MotorcycleRental.Application.Services
                 {
                     message = $"Late return detected. An additional fee of {InReais(result.AdditionalAmount)} will be applied.";
                 }
+                else if (result.ActualDays < (int)rental.Plan)
+                {
+                    message = "Early return detected. No penalty will be applied; the days used are charged.";
+                }
                 else
                 {
                     message = "Return on expected date. No additional charges.";

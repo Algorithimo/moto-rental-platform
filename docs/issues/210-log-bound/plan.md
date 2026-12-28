@@ -157,7 +157,7 @@ One change at a time, each undone, output in `evidence/02-deliberate-breaks.txt`
 ### Texts changed in the same pull request
 
 - `docs/diagnosis.md:101` cites `RequestLoggingMiddleware.cs:26`: follow the moved line and run `node docs/issues/001-diagnosis/check-references.mjs`.
-- `docs/milestones.md`: one decision row, D120 (the numbers before it are kept for other branches): one entry for each request, the maximum of 500, the warning for each window, the silence of `/health`, the limits of the files.
+- `docs/milestones.md`: one decision row, D121 (the numbers before it are kept for other branches): one entry for each request, the maximum of 500, the warning for each window, the silence of `/health`, the limits of the files.
 - `docs/risk-analysis.md`: compared with the register, no row foresaw it. Recommended: a dated note in RK-12, where the cost and its bounds are, saying that the cap of the log loses entries once reached and that since #210 a request writes a bounded amount. No new risk, rating unchanged. Then `node docs/tools/check-artifacts.mjs`.
 - `CLAUDE.md`, one pattern: a request writes one entry, decided in `RequestLoggingMiddleware`; an endpoint taken out of the limit of requests also stops writing its 200.
 - The roadmap pages, by whoever closes the issue.

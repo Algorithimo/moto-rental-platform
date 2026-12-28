@@ -14,7 +14,7 @@ defaults, the maximum, the refusals and the form of the notifications. The count
 | Each test seen failing by the change of the plan | `evidence/05-deliberate-breaks.txt` |
 | Only the form of the answers differs | `evidence/06-characterization.txt`: rows, schema and the start with no broker identical |
 | Suite and pages | `evidence/07-suite-and-checks.txt`: 475 unit and 430 integration pass |
-| Public URL | **Not verified yet**: it is done after the merge and the deploy |
+| Public URL | `evidence/08-public-url.txt` (2026-12-28): in each of the three lists, pages 1 and 2 of size 1, a page past the end empty with the total, `page=0` and `pageSize=101` 400 by field; a plate just registered found with total 1; a motorcycle just rented in no page of the available ones; a driver with two rentals |
 
 ## What differs from the plan
 
@@ -33,4 +33,4 @@ defaults, the maximum, the refusals and the form of the notifications. The count
 
 - A page past the end costs one statement and any other two, so the motorcycles and the rentals make one trip more (D123).
 - A rental created between two pages can show a rental twice; only a cursor avoids it, out of scope.
-- The response time at the published API was not measured: run the response time workflow after the deploy.
+- At the published API, with 287 motorcycles, the server took a median of 46 to 56 ms for a list (`evidence/08`). No measurement compares with it: the one of #018 (`../018-managed-postgres/evidence/04-pipeline-and-running.txt`, 470 ms) is of the side of the client with the table almost empty, so the cost of the second statement alone (D123) is not known. The response time workflow (run 52228498994) met every target; it does not measure the lists.

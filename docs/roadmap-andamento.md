@@ -37,10 +37,10 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T27 | #201 a planner agent, and the form of a plan checked by script | done | +21 Node | PA-49 |
 | T28 | #203 the rules, the model and the new issues of the planner | done | none (two blind runs, marked against a key) | PA-50 |
 | T29 | #204 a gate for what enters `main` | in progress | | |
-| T30 | #206 refuse a return dated before the day it is registered (from the security audit) | in progress | | |
+| T30 | #206 refuse a return dated before the day it is registered (from the security audit) | done | +14 unit, +22 integration | none |
 | T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | done | +5 integration | none |
 | T32 | #210 bound what each request can write to the log (from the security audit) | done | +12 unit, +5 integration | none |
-| T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | in review | +2 unit, +26 integration | none |
+| T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | done | +2 unit, +26 integration | none |
 | T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | done | +23 unit, +13 integration | none |
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | done | +14 unit, +9 integration | PA-56 |
 | T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
@@ -556,6 +556,12 @@ Entered: pull request #218 (merge b26b17a). Review: approved with no return. Ver
 Learned: EF Core runs the public constructor of a value object when it reads a row, so a stricter rule there also decides which stored rows can be read.
 Changed in the plan: #208 went before #207, because the two share no code.
 
+## T30 - #206
+
+Entered: pull request #216 (merge bddf49d). Verified at the public URL (`issues/206-return-date-floor/evidence/07-public-url.txt`), with a rental of an older check that had started the day before.
+Learned: the order of two refusals inside the entity is not observable through the API when the service asks the simulation first.
+Changed in the plan: the check at the public URL waited for the calendar, and #206 and #207 close together, the last two issues of the audit.
+
 ## T31 - #209
 
 Entered: pull request #215 (merge 9c9d861). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`issues/209-health-limit/evidence/05-public-url.txt`).
@@ -590,13 +596,13 @@ If changed: that line and one test; nothing depends on it.
 
 ## T33 - #207
 
-Entered: in review (no pull request yet). Review: in review, returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds). Public URL: not verified yet, after the merge. Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
+Entered: pull request #226 (merge 7e39e71). Review: returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds), then merged with that answered. Verified at the public URL (`issues/207-list-pages/evidence/08-public-url.txt`). Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
 Learned: the characterization changes only in the form of the three answers, and a test on the texts of the statements is what shows that none reads rows without a limit.
 Changed in the plan: one test more, for the newest rentals first.
 
 ## T35 - #211
 
-Entered: pull request #225. Verified by the pipeline; the check at the public URL is made after the merge, and only that the API still answers. Skills and tools: in the second part of the work, no skill (`simplify` launches agents, so the cleaning was done by hand on the diff).
+Entered: pull request #225 (merge ad7a956). Review: approved with no return. Verified by the pipeline; at the public URL, only that the API still answers after the deploy, because no worker is published until #23. Skills and tools: in the second part of the work, no skill (`simplify` launches agents, so the cleaning was done by hand on the diff).
 Learned: a delivery of the broker is read before the first `await`, or it holds the bytes of another message; a limit of one event in the broker is not one at a time when the connection drops.
 Changed in the plan: nothing in the order of work.
 

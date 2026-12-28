@@ -1,0 +1,53 @@
+Red on the code of main (09bb0c8), before any production change.
+== dotnet test tests/MotorcycleRental.UnitTests --filter FullyQualifiedName~ExpectedRefusalLog
+[xUnit.net 00:00:02.46]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "sign-up", message: "Refused by the database") [FAIL]
+[xUnit.net 00:00:02.46]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "rental", message: "Motorcycle is not available") [FAIL]
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.BusinessRuleException: Refused by the database
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.BusinessRuleException: Motorcycle is not available
+[xUnit.net 00:00:02.47]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "simulation", message: "Return date cannot be before the rental start da
+[xUnit.net 00:00:02.47]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "photo", message: "Refused by the database") [FAIL]
+[xUnit.net 00:00:02.48]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "plate change", message: "Cannot update plate while motorcycle has activ
+[xUnit.net 00:00:02.48]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "registration", message: "Plate already exists") [FAIL]
+[xUnit.net 00:00:02.48]     MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "return", message: "Rental is not active") [FAIL]
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.InvalidDomainOperationException: Return date cannot be before the rental start date
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.BusinessRuleException: Refused by the database
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.InvalidDomainOperationException: Cannot update plate while motorcycle has active rentals
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.BusinessRuleException: Plate already exists
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   MotorcycleRental.Domain.Exceptions.InvalidDomainOperationException: Rental is not active
+Com falha! – Com falha:     7, Aprovado:     7, Ignorado:     0, Total:    14, Duração: 293 ms - MotorcycleRental.UnitTests.dll (net10.0)
+== dotnet test tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~RequestLogTests|FullyQualifiedName~RequestLimitTests
+[xUnit.net 00:00:14.35]     MotorcycleRental.IntegrationTests.RequestLogTests.A_client_that_leaves_in_the_middle_of_a_body_to_health_writes_nothing [FAIL]
+[xUnit.net 00:00:14.39]     MotorcycleRental.IntegrationTests.RequestLogTests.Health_answers_200_whatever_the_size_of_the_body_and_writes_no_entry [FAIL]
+   Assert.All() Failure: 2 out of 3 items in the collection did not pass.
+     Error: MotorcycleRental.Api.Middleware.ErrorHandlingMiddleware Error: An unhandled exception occurred System.OperationCanceledException: The operation was canceled.
+     Error: MotorcycleRental.Api.Middleware.RequestLoggingMiddleware Information: Request completed: POST /health - Status: 500 - Duration: 1ms - RequestId: 0598f008-fff6-472d-9bd2-b520784f59b9 
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (OK, "Healthy")
+Actual:   Tuple (RequestEntityTooLarge, "{\"title\":\"Payload Too Large\",\"status\":413,\""···)
+[xUnit.net 00:00:19.11]     MotorcycleRental.IntegrationTests.RequestLogTests.Each_file_of_the_document_served_writes_one_entry_and_the_refused_ones_one_warning [FAIL]
+[xUnit.net 00:00:19.17]     MotorcycleRental.IntegrationTests.RequestLogTests.Health_with_a_body_that_cannot_be_read_answers_200_and_writes_no_stack [FAIL]
+[xUnit.net 00:00:19.20]     MotorcycleRental.IntegrationTests.RequestLogTests.Health_answers_200_to_a_body_declared_larger_than_the_web_server_takes [FAIL]
+   System.InvalidOperationException : The given header was not found.
+   Assert.StartsWith() Failure: String start does not match
+String:         "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nConte"···
+Expected start: "HTTP/1.1 200"
+   Assert.StartsWith() Failure: String start does not match
+String:         "HTTP/1.1 413 Payload Too Large"
+Expected start: "HTTP/1.1 200"
+[xUnit.net 00:00:39.49]     MotorcycleRental.IntegrationTests.RequestLimitTests.The_document_and_its_page_are_refused_past_the_limit_with_Retry_After [FAIL]
+   Assert.NotNull() Failure: Value of type 'Nullable<TimeSpan>' does not have a value
+Com falha! – Com falha:     6, Aprovado:    27, Ignorado:     0, Total:    33, Duração: 29 s - MotorcycleRental.IntegrationTests.dll (net10.0)

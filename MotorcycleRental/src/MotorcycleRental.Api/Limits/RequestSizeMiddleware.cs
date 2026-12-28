@@ -1,4 +1,5 @@
 using System.Buffers;
+using Microsoft.AspNetCore.RateLimiting;
 using MotorcycleRental.Api.Errors;
 
 namespace MotorcycleRental.Api.Limits
@@ -13,7 +14,16 @@ namespace MotorcycleRental.Api.Limits
     {
         public async Task InvokeAsync(HttpContext context)
         {
-            var isPhoto = context.GetEndpoint()?.Metadata.GetMetadata<PhotoUploadAttribute>() is not null;
+            var endpoint = context.GetEndpoint();
+            // An endpoint outside the limit of requests (/health) is outside this one too: its body is not looked at,
+            // or the client would choose its status and what the log keeps (#256). Such an endpoint must not read one.
+            if (endpoint?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null)
+            {
+                await next(context);
+                return;
+            }
+
+            var isPhoto = endpoint?.Metadata.GetMetadata<PhotoUploadAttribute>() is not null;
             var limit = isPhoto ? limits.MaxPhotoBodyBytes : limits.MaxJsonBodyBytes;
             var request = context.Request;
 

@@ -90,21 +90,24 @@ namespace MotorcycleRental.Api.Requests
         {
             var known = _options.GetTypeInfo(type).Properties.ToDictionary(
                 p => p.Name, _options.PropertyNameCaseInsensitive ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
-            var readable = new Dictionary<string, JsonElement>();
+            var last = new Dictionary<JsonPropertyInfo, JsonElement>();
 
             foreach (var sent in body.EnumerateObject())
             {
-                if (!known.TryGetValue(NameOf(sent), out var field)) continue;
-
                 // of a field sent twice the last one counts, as in the reader of the framework
-                readable.Remove(field.Name);
-                unreadable.Remove(field.Name);
+                if (known.TryGetValue(NameOf(sent), out var field)) last[field] = sent.Value;
+            }
 
-                if (CanRead(sent.Value, field)) readable[field.Name] = sent.Value;
+            // an empty object, so each value is converted once, here, and never again to build the request
+            var request = JsonSerializer.Deserialize("{}", type, _options)!;
+
+            foreach (var (field, value) in last)
+            {
+                if (TryConvert(value, field, out var converted)) field.Set!(request, converted);
                 else unreadable[field.Name] = AcceptedFormat.Of(field.PropertyType);
             }
 
-            return JsonSerializer.SerializeToElement(readable).Deserialize(type, _options)!;
+            return request;
         }
 
         /// <summary>The name of a field sent, or nothing when what was sent is not text (half of a character).</summary>
@@ -120,11 +123,11 @@ namespace MotorcycleRental.Api.Requests
             }
         }
 
-        private bool CanRead(JsonElement value, JsonPropertyInfo field)
+        private bool TryConvert(JsonElement value, JsonPropertyInfo field, out object? converted)
         {
             try
             {
-                value.Deserialize(field.PropertyType, _options);
+                converted = value.Deserialize(field.PropertyType, _options);
 
                 // the converter reads "A, B" as one value of the enumeration, B; the documented values are single names
                 var type = Nullable.GetUnderlyingType(field.PropertyType) ?? field.PropertyType;
@@ -133,6 +136,7 @@ namespace MotorcycleRental.Api.Requests
             }
             catch (JsonException)
             {
+                converted = null;
                 return false;
             }
         }

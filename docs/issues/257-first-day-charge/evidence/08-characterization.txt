@@ -1,0 +1,15 @@
+Characterization (scenario of #4), `main` (09bb0c8) against the branch, 2026-12-28.
+
+`bash docs/issues/004-dotnet10/run.sh net10.0 <name>`, after a build each time: once with `MotorcycleRental/src` of `main`,
+once with the branch. The script drops the database it runs on, so it was run from a copy that names a PostgreSQL and a
+RabbitMQ container made for this run (ports 55432 and 55672, random password, removed afterwards) instead of the
+development containers. Nothing else of the script changed.
+
+`diff` of main against branch:
+
+- responses.json: identical (797 lines)
+- database.txt: identical (6 lines)
+- schema.sql: identical (139 lines)
+- no-broker.txt: identical (9 lines)
+
+As expected: the scenario has no return on the start date and only the 7-day plan.

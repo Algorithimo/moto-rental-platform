@@ -88,7 +88,7 @@ app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.
 
 app.UseHttpsRedirection();
 app.UseCors(CorsSettings.PolicyName);
-app.UseRateLimiter();
+app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();

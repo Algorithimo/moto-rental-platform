@@ -45,6 +45,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | done | +14 unit, +9 integration | PA-56 |
 | T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
+| T38 | #228 a read-only property of a request must not make the API answer 500 | in progress | +9 unit | none |
 
 ## T1 - #158
 
@@ -588,7 +589,7 @@ Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.
 If changed: create the issue with that text; nothing depends on it.
 
 ### PA-53 - A property of a request with no setter would answer 500
-State: OPEN
+State: RESOLVED in T38 (#228), without a decision of the owner: the properties with no setter are left out of the known fields, so what is sent for one is ignored, with tests. A property filled by the constructor alone is left out too
 Chosen: left as it is: no request of today has such a property. The reviewer reproduced it with a record of a test: the new code answers with a `NullReferenceException` (500) where the old one ignored the field.
 Other options: leave out of the known fields those whose `Set` is null, with a test (cost: small).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`, the line of `field.Set!`.

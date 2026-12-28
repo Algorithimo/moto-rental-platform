@@ -20,8 +20,10 @@ The third notification was not a duplicate. It was the event registered by the t
 |---|---|---|
 | `wt-231`, whole suite (integration only, before) | 439 integration pass, twice | 498 unit and 440 integration pass |
 | `wt-day-rules` | 438 pass and 1 fails, in both runs | 498 unit pass; 440 integration pass, twice, in the same order (the new test came in 8th, after the seven that already ran there) |
-| Main checkout, whole suite | - | **pending** (whoever coordinates) |
-| Pipeline | - | **pending** (whoever coordinates) |
+| Main checkout, whole suite | - | 498 unit and 440 integration pass, at 842f0aa |
+| Pipeline of pull request #241 | - | all checks pass, at 842f0aa |
+
+The runs of the main checkout and of the pipeline are in [08](evidence/08-main-checkout-and-pipeline.txt). The commits after 842f0aa change only text.
 
 After the change ([05](evidence/05-after.txt)): each case of the group immediately before the target, and each case that stops the broker before each case that counts every notification, pass; the pairs after a test that stops the broker, and after the new one, pass five times each. The one pair that was red before had failed 1 time in 5, so 5 green runs of it are a weak proof by themselves; the proof that does not depend on luck is the new test.
 
@@ -49,8 +51,12 @@ When the marker is never stored, the start fails after 60 s with a text that nam
 
 - Step 2 printed the ids in the target and in the suspected test only, not in every test of the group: in the failing order only that test ran before the target, and the list of what the worker of the suite published covered every event.
 - The pair test has one more case after the change, the new test.
-- The risk register did not change: the plan changes it only for a defect of the product.
+- The risk register gained RK-37, although the plan changes it only for a defect of the product: its own section 6 asks every defect to be compared with it, and no row foresaw a test whose result depends on what ran before it.
 - `docs/roadmap.md` did not change: the issue closes in its order, and nothing there tells the state of one issue.
+
+## Left on the disk
+
+The disposable worktree `wt-day-rules` was taken out of git, but its folder stayed on the disk: the removal was blocked.
 
 ## No check at the public URL
 

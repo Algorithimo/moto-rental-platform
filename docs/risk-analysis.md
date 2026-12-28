@@ -1,6 +1,6 @@
 # Risk analysis
 
-Version 1.16, 2026-12-28 (1.16 adds RK-33, a change that reaches `main` without the gate, and notes on RK-11 and RK-21, #204; 1.15 adds RK-36, not foreseen, found by the review of #212 and fixed in #228; 1.14 notes on RK-05 that an event waits in the queue while the database is out, #211; 1.13 adds RK-34, not foreseen, found by the security audit of Milestone 1 and fixed in #207; 1.12 notes on RK-12 that what a request writes to the log is bounded, #210; 1.11 adds RK-35, not foreseen, found by the security audit of Milestone 1 and fixed in #208; 1.10 adds RK-32, not foreseen, found by the security audit of Milestone 1 and fixed in #206; 1.9 notes on RK-01 that the two health addresses that ask the database count against the limit of requests, #209; 1.8 notes on RK-05 and RK-19 that the delay of the outbox can now be seen, #194; 1.7 adds RK-31, not foreseen, found by the review of #181 and fixed in #188; 1.6 notes on RK-30 that it happened again, #189; 1.5 notes on RK-27 that the measurement exists and that the risk happened, #138; 1.4 adds RK-30, not foreseen, found by the review of #180 and fixed in #185; 1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.17, 2026-12-28 (1.17 adds RK-37, a test that passes or fails depending on what ran before it, not foreseen, found and fixed in #231; 1.16 adds RK-33, a change that reaches `main` without the gate, and notes on RK-11 and RK-21, #204; 1.15 adds RK-36, not foreseen, found by the review of #212 and fixed in #228; 1.14 notes on RK-05 that an event waits in the queue while the database is out, #211; 1.13 adds RK-34, not foreseen, found by the security audit of Milestone 1 and fixed in #207; 1.12 notes on RK-12 that what a request writes to the log is bounded, #210; 1.11 adds RK-35, not foreseen, found by the security audit of Milestone 1 and fixed in #208; 1.10 adds RK-32, not foreseen, found by the security audit of Milestone 1 and fixed in #206; 1.9 notes on RK-01 that the two health addresses that ask the database count against the limit of requests, #209; 1.8 notes on RK-05 and RK-19 that the delay of the outbox can now be seen, #194; 1.7 adds RK-31, not foreseen, found by the review of #181 and fixed in #188; 1.6 notes on RK-30 that it happened again, #189; 1.5 notes on RK-27 that the measurement exists and that the risk happened, #138; 1.4 adds RK-30, not foreseen, found by the review of #180 and fixed in #185; 1.3 re-rates RK-06 and RK-07 and closes RK-26 at the review of Milestone 0; 1.0 accepted at the LCO gate; 1.1 adds RK-27 for the response-time target; 1.2 adds RK-28, not foreseen and found by the exploratory session of #59). Steps 11 and 12 of the method, the first of the test process ([scope.md](scope.md)). Derived from the [requirements specification](requirements-specification.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 Testing in this project is ordered by risk: what is most likely to go wrong, and costs most when it does, is tested first and deepest. This register is the input of the [test plan](test-plan.md).
 
@@ -21,9 +21,9 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 |---|---|
 | High | 17 |
 | Medium | 15 |
-| Low | 4 |
+| Low | 5 |
 
-By category: Security 7, Product 18, Delivery 5, Cost 1, Reputation 1, Project 1, Process 3.
+By category: Security 7, Product 18, Delivery 5, Cost 1, Reputation 1, Project 1, Process 4.
 
 ## 3. Register
 
@@ -67,6 +67,7 @@ Ordered by exposure; RK-27 was added after the first version and sits with its l
 | RK-30 | One rule is written in two places that answer differently for the same input, so a valid request is refused: a birth date with an hour on the 18th birthday passed the validator and was refused by the entity | Product | 1 | 2 | 2 Low | FR-10 | Not foreseen; found by the review of #180 (2026-12-26) and there since the first commit. #185 (2026-12-26): reproduced and fixed; a test asks the validator and the entity about the same dates and requires one verdict. Probability 1 because that test keeps the birth date. Happened again in #189 (2026-12-26), with another effect: that a return date is a day was kept by the type of the column and not by the entity, so the answer of a return said the hour sent and the later read said the day; nothing was refused and no amount was wrong. Fixed in the entity; a test compares the answer of the return with the later read | – |
 | RK-31 | A rule about a motorcycle and its rentals does not hold when requests arrive at the same moment: the plate changes while a rental is created, and the motorcycle ends rented with another plate | Product | 1 | 2 | 2 Low | FR-04 | Not foreseen; found by the review of #181 (2026-12-26) and there since the first version of the code. RK-06 is about two rentals, and its guards (unique indexes) do not see a change of plate. #188 (2026-12-26): reproduced and fixed; the change of plate, the delete and the creation of a rental lock the row of the motorcycle ([ADR 0011](adr/0011-motorcycle-row-lock.md)), kept by `PlateChangeRaceTests`. The delete had no such gap: the foreign key refused it | – |
 | RK-36 | A request that the platform does not have yet answers 500: the reader of the body sets every property of the type, and one with no setter cannot be set | Product | 1 | 2 | 2 Low | NFR-05 | Not foreseen; found by the review of #212 (2026-12-28), which introduced it. No request of the platform had such a property, so no client met it. #228 (2026-12-28): reproduced and fixed; a property with no setter is no field, kept by `RequestBodyFormatterTests`. Probability 1 because those tests keep it | – |
+| RK-37 | A test passes or fails depending on what ran before it, so the quality gate says something false: a red that is not of the change, or a green that hides an order nobody ran | Process | 1 | 2 | 2 Low | NFR-05 | Not foreseen. #231 (2026-12-28): in one folder of the checkout an event left on the way by a test was counted by the next; every test of the notifications that uses the broker now starts after a marker went the whole way, kept by a test that holds the handler. The other groups of tests were not looked at. Probability 1 as a judgement | – |
 
 ## 4. The four highest, in plain words
 
@@ -115,14 +116,15 @@ Every divergence is a risk here, or is explained.
 - 2026-12-28, #207: the lists of motorcycles, available motorcycles and rentals of a driver read every row and answered all of them. Not foreseen: no row described a request whose cost grows with the table; #161 limits how many requests arrive, not what one costs. A row was added, RK-34.
 - 2026-12-28, #211: an event was moved to the dead-letter queue because the database was out for a moment, and its notification never appeared. Foreseen as RK-05, whose row carries the reference; found by the security audit of Milestone 1. While fixing it, two defects of the same path showed: an event set aside carried the bytes of another message in place of its own, and one that the dead-letter queue did not receive was acknowledged and lost.
 - 2026-12-28, #228: a request with a property with no setter would be answered 500. Not foreseen: RK-28 is input that no validator covers, and here the fault is in the type of the request, not in what is sent. No request of the platform had one. A row was added, RK-36.
+- 2026-12-28, #231: a test of the notifications through the broker passed or failed depending on the folder of the checkout, which changes the order of the tests. Not foreseen: RK-22 is a conclusion drawn by reading the code and RK-23 a check of the artifacts, and here a test of the code gave a result that was not of the code. No fault of the product. A row was added, RK-37.
 
 ## 7. Traceability
 
-Counts by identifier: RK 36
+Counts by identifier: RK 37
 
 | From | To | Result |
 |---|---|---|
-| Risks | Requirements | 36 of 36 point to a requirement |
-| Risks | Mitigation | 36 of 36 have one, and each names an issue |
+| Risks | Requirements | 37 of 37 point to a requirement |
+| Risks | Mitigation | 37 of 37 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 17 high, 15 medium, 4 low |
+| Levels | Register | 17 high, 15 medium, 5 low |

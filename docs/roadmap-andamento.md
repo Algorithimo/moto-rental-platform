@@ -624,6 +624,6 @@ Changed in the plan: nothing.
 
 ## T39 - #231
 
-Entered: pull request pending (merge pending). Review: pending. No check at the public URL, because no request to it can show the change. Skills and tools: the coder used `superpowers:systematic-debugging`, `superpowers:test-driven-development` and `dotnet-test:test-authoring`; the cleaning was done by hand on the diff (`simplify` launches agents).
+Entered: pull request #241. There is no second pull request, so the merge commit and the verdict of the review are read in #241 itself. No check at the public URL, because no request to it can show the change. Skills and tools: the coder used `superpowers:systematic-debugging`, `superpowers:test-driven-development` and `dotnet-test:test-authoring`; the cleaning was done by hand on the diff (`simplify` launches agents).
 Learned: emptying the tables does not empty the queue; an event that the broker confirmed may still be on the way, and the order of the tests that shows it was different in another folder of the checkout.
-Changed in the plan: nothing in the order of work.
+Changed in the plan: nothing in the order of work; the risk register gained RK-37.

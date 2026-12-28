@@ -198,6 +198,8 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 
 - Se o envio falha, o evento guarda o número de tentativas e o último erro, é tentado de novo sem limite de vezes, e os que vêm depois dele esperam.
 - Um worker que cai depois de enviar e antes de marcar envia o mesmo evento outra vez, com o mesmo identificador; o consumidor descarta a repetição.
+- O consumidor trata um evento de cada vez; os outros esperam na fila (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs`).
+- Se o tratamento falha por algo que pode passar, como o banco fora do ar, o evento volta para a fila e é tentado de novo sem limite de vezes, com uma espera que dobra de 1 a 60 segundos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`). Um evento que não pode ser tratado vai para a fila `motorcycle.failed.dlq` depois de três tentativas; nada lê essa fila.
 - Com mais de um worker, um envia de cada vez (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs`).
 - Os eventos já enviados continuam na tabela; nada os apaga.
 

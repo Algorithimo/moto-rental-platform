@@ -1,3 +1,5 @@
+using MotorcycleRental.Application.Common;
+
 namespace MotorcycleRental.Application.Outbox
 {
     /// <summary>The pace at which waiting events are sent. The values come from the settings of the section "Outbox".</summary>
@@ -17,16 +19,7 @@ namespace MotorcycleRental.Application.Outbox
         public TimeSpan MaxRetryDelay { get; init; } = TimeSpan.FromSeconds(60);
 
         /// <summary>The wait after this many failures in a row: the interval, doubled at each failure after the first.</summary>
-        public TimeSpan WaitAfter(int failures)
-        {
-            if (failures == 0)
-            {
-                return PollingInterval;
-            }
-
-            // As a number: far past the ceiling the doubling no longer fits a TimeSpan
-            var seconds = PollingInterval.TotalSeconds * Math.Pow(2, failures - 1);
-            return seconds < MaxRetryDelay.TotalSeconds ? TimeSpan.FromSeconds(seconds) : MaxRetryDelay;
-        }
+        public TimeSpan WaitAfter(int failures) =>
+            failures == 0 ? PollingInterval : GrowingWait.After(failures, PollingInterval, MaxRetryDelay);
     }
 }

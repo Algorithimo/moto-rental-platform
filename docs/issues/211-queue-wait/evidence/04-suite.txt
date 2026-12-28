@@ -1,0 +1,24 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln, 2026-12-28, after main (dac36b9) was merged into the branch.
+Before, on main: 473 unit and 404 integration.
+
+Aprovado!  – Com falha:     0, Aprovado:   487, Ignorado:     0, Total:   487, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   413, Ignorado:     0, Total:   413, Duração: 1 m 55 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0
+
+The class EventQueueTests alone:
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: True) [2 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: False) [1 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time [1 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on [7 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_set_aside_stays_in_the_queue [8 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [16 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [22 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored [4 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.An_event_whose_answer_was_lost_after_it_was_stored_is_stored_once [2 s]
+Total de testes: 9
+Tempo total: 1,6394 Minutos
+
+The whole suite again, after #207 (main 7e39e71: 475 unit and 430 integration) was merged into the branch:
+Aprovado!  – Com falha:     0, Aprovado:   489, Ignorado:     0, Total:   489, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   439, Ignorado:     0, Total:   439, Duração: 1 m 56 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

@@ -181,7 +181,7 @@ const models = [{
     { target: 'Start_Waiting', x: 100, y: 414, w: 380, text: 'Runs in the worker, which looks for waiting events every second. Where no worker runs, the events wait.' },
     { target: 'End_StillWaiting', x: 1130, y: 530, w: 290, text: 'Tried again after a wait that doubles up to a minute. The events after it wait too.' },
     { target: 'Gw_Year', x: 620, y: 800, w: 250, text: 'The cutoff year is a setting (2024 when absent). The same event is stored once.' },
-    { target: 'Task_Store', x: 1130, y: 800, w: 290, text: 'On failure: 3 attempts with increasing delay, then the message goes to a dead-letter queue.' }]
+    { target: 'Task_Store', x: 1130, y: 800, w: 290, text: 'A failure that can pass (database out): tried again without limit, and the other events wait. Any other: 3 attempts, then a dead-letter queue.' }]
 }, {
   key: 'driver_signup',
   file: 'driver-signup',

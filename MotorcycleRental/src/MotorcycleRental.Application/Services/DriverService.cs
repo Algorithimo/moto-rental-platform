@@ -84,7 +84,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (BusinessRuleException ex)
             {
-                _logger.LogWarning(ex, "Business rule violation");
+                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
                 return ApiResponse<DriverResponse>.Refusal(ex.Message);
             }
         }
@@ -153,7 +153,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (BusinessRuleException ex)
             {
-                _logger.LogWarning(ex, "Business rule violation");
+                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
                 return ApiResponse<DriverResponse>.Refusal(ex.Message);
             }
             catch (ConcurrencyConflictException ex)

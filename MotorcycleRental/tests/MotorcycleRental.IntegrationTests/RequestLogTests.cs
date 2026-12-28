@@ -1,5 +1,7 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -8,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.IntegrationTests.Support;
@@ -165,6 +168,162 @@ public class RequestLogTests(ApiFixture api)
             Assert.Equal(status == HttpStatusCode.TooManyRequests, answer.Headers.RetryAfter is not null);
         }
     }
+
+    [Fact]
+    public async Task Health_answers_200_whatever_the_size_of_the_body_and_writes_no_entry()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log, permits: 3);
+        using var client = host.CreateClient();
+
+        for (var i = 0; i < 10; i++)
+        {
+            HttpContent body = new ByteArrayContent(new byte[65537]);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/health")
+            {
+                Content = i % 2 == 0 ? body : new RequestLimitTests.ChunkedContent(body),
+            };
+            request.Headers.Add("X-Forwarded-For", "203.0.113.1");
+            using var answer = await client.SendAsync(request, TestContext.Current.CancellationToken);
+            Assert.Equal((HttpStatusCode.OK, "Healthy"), (answer.StatusCode, await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)));
+        }
+
+        // the address still has its three requests
+        var served = new List<(HttpStatusCode Status, string Id)>();
+        for (var i = 0; i < 3; i++) served.Add(await GetAsync(client, Plans, "203.0.113.1"));
+        Assert.All(served, a => Assert.Equal(HttpStatusCode.OK, a.Status));
+        await AssertOnlyRequestsAsync(log, served.Select(a => a.Id).ToArray());
+    }
+
+    // Larger than the largest body of the web server, which the test server does not have: only the headers are sent
+    [Fact]
+    public async Task Health_answers_200_to_a_body_declared_larger_than_the_web_server_takes()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log);
+        host.UseKestrel(0);
+        using var client = host.CreateClient();
+        using var socket = await SendRawAsync(client, "Content-Length: 40000000\r\n\r\n");
+
+        Assert.StartsWith("HTTP/1.1 200", await ReadStatusAsync(socket));
+        socket.Close();
+        await AssertOnlyRequestsAsync(log, (await GetAsync(client, Plans)).Id);
+    }
+
+    [Fact]
+    public async Task Health_with_a_body_that_cannot_be_read_answers_200_and_writes_no_stack()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log);
+        host.UseKestrel(0);
+        using var client = host.CreateClient();
+        using var socket = await SendRawAsync(client, "Transfer-Encoding: chunked\r\nConnection: close\r\n\r\nnot-a-number\r\n");
+
+        // read to the end: the server has closed the connection, so it has done what it does with the body
+        var answer = await new StreamReader(socket.GetStream()).ReadToEndAsync(TestContext.Current.CancellationToken);
+
+        Assert.StartsWith("HTTP/1.1 200", answer);
+        await AssertOnlyRequestsAsync(log, (await GetAsync(client, Plans)).Id);
+    }
+
+    [Fact]
+    public async Task A_client_that_leaves_in_the_middle_of_a_body_to_health_writes_nothing()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log);
+        host.UseKestrel(0);
+        using var client = host.CreateClient();
+        using (var socket = await SendRawAsync(client, "Transfer-Encoding: chunked\r\n\r\n5\r\nfirst\r\n"))
+        {
+            // closes without the last chunk
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/health")).Status);
+        await AssertOnlyRequestsAsync(log, (await GetAsync(client, Plans)).Id);
+    }
+
+    [Fact]
+    public async Task Each_file_of_the_document_served_writes_one_entry_and_the_refused_ones_one_warning()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log, permits: 2, b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+
+        var served = new[] { await GetAsync(client, "/swagger/v1/swagger.json"), await GetAsync(client, "/swagger/index.html") };
+        var refused = new[] { await GetAsync(client, "/swagger/v1/swagger.json"), await GetAsync(client, "/swagger/index.html") };
+
+        Assert.All(served, a => Assert.Equal(HttpStatusCode.OK, a.Status));
+        Assert.All(refused, a => Assert.Equal(HttpStatusCode.TooManyRequests, a.Status));
+        await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Count >= 3), "the entries are written");
+        Assert.Equal(3, log.Entries.Count);
+        Assert.All(served, a => Assert.Single(log.Entries, e => e.Text.StartsWith("Request completed", StringComparison.Ordinal) && e.Text.Contains(a.Id)));
+        Assert.Single(log.Entries, e => e.Text.StartsWith("Limit of requests reached", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task A_health_that_fails_is_written_with_its_stack()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log, configure: b => b.ConfigureTestServices(services =>
+            services.AddSingleton<HealthCheckService, FailingHealth>()));
+        using var client = host.CreateClient();
+
+        var (status, id) = await GetAsync(client, "/health");
+
+        Assert.Equal(HttpStatusCode.InternalServerError, status);
+        await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Any(e => e.Text.Contains(id) && e.Text.StartsWith("Request completed", StringComparison.Ordinal))), "the entry is written");
+        Assert.Single(log.Entries, e => e.Exception?.Message == FailingHealth.Message);
+    }
+
+    [Fact]
+    public async Task An_error_500_writes_its_stack()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log, configure: b =>
+            b.UseSetting("ConnectionStrings:DefaultConnection", "Host=127.0.0.1;Port=1;Database=none;Username=none;Timeout=2"));
+        using var client = host.CreateClient();
+
+        var (status, _) = await GetAsync(client, "/api/admin/motorcycles");
+
+        Assert.Equal(HttpStatusCode.InternalServerError, status);
+        Assert.Contains(log.Entries, e => e.Category == typeof(ErrorHandlingMiddleware).FullName && e.Exception?.StackTrace is not null);
+    }
+
+    private sealed class FailingHealth : HealthCheckService
+    {
+        public const string Message = "the health service failed on purpose";
+
+        public override Task<HealthReport> CheckHealthAsync(Func<HealthCheckRegistration, bool>? predicate, CancellationToken cancellationToken = default) =>
+            throw new InvalidOperationException(Message);
+    }
+
+    /// <summary>"Nothing was written" is proven by a later request: its entry is there, and only the entries named.</summary>
+    private static async Task AssertOnlyRequestsAsync(RecordedLog log, params string[] ids)
+    {
+        await Eventually.TrueAsync(() => Task.FromResult(ids.All(id => log.Entries.Any(e => e.Text.Contains(id)))), "the entries are written");
+        Assert.All(log.Entries, e => Assert.True(e.Exception is null && ids.Any(id => e.Text.Contains(id)), $"{e.Category} {e.Level}: {e.Text} {e.Exception}"));
+        Assert.Equal(ids.Length, log.Entries.Count);
+    }
+
+    /// <summary>A request to /health written byte by byte, for what an HTTP client does not send.</summary>
+    private static async Task<TcpClient> SendRawAsync(HttpClient client, string rest)
+    {
+        var socket = new TcpClient();
+        await socket.ConnectAsync("127.0.0.1", client.BaseAddress!.Port, TestContext.Current.CancellationToken);
+        await socket.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"POST /health HTTP/1.1\r\nHost: localhost\r\n{rest}"), TestContext.Current.CancellationToken);
+        return socket;
+    }
+
+    private static async Task<string?> ReadStatusAsync(TcpClient socket) =>
+        await new StreamReader(socket.GetStream()).ReadLineAsync(TestContext.Current.CancellationToken);
+
+    private WebApplicationFactory<Program> RecordedHost(RecordedLog log, int permits = 0, Action<IWebHostBuilder>? configure = null) =>
+        api.NewHost(b =>
+        {
+            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
+            b.ConfigureTestServices(services => services.AddSingleton<ILoggerFactory>(log));
+            configure?.Invoke(b);
+        });
 
     /// <summary>Closes the connection before the pipeline of the API runs, as a client that leaves does.</summary>
     private sealed class DropsTheConnectionWhenAsked : IStartupFilter

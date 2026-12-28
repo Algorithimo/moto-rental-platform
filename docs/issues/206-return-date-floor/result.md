@@ -7,7 +7,7 @@ A return dated before the day it is registered is refused with 409 and the sente
 - `Rental.ProcessReturn(returnDate, today)` refuses the date; `RentalService.ProcessReturnAsync` gives it the day of the clock.
 - The document of the API says it in the description and in the answer 409 of the return.
 - Requirement FR-25 (and FR-24), rule BR-20, use case UC-11, the diagram of P4, the README, `CLAUDE.md`, the diagnosis (lines it cites), the risk RK-32, the test plan and the decisions D109 and D111 to D114.
-- Tests: 420 unit and 352 integration before, 434 and 374 after, 0 failures.
+- Tests: 420 unit and 357 integration before, 434 and 379 after, 0 failures.
 
 ## Acceptance criteria
 

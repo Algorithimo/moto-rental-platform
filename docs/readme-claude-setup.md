@@ -9,7 +9,7 @@ Four ideas hold it together:
 1. **The issue is the specification.** Every piece of work is a GitHub issue of at most 4 hours with the same sections, and each one names its approach.
 2. **The practice follows the problem.** An issue is planned with BDD + TDD, with TDD only, or with a verification list, depending on what it delivers.
 3. **The assistant works in a loop with a finish line outside the code.** It goes through the issues of a milestone on its own, and stops at agreed points.
-4. **`CLAUDE.md` is an onboarding document that grows.** Every obstacle that can happen again is written down, so the next session starts knowing it.
+4. **`CLAUDE.md` is an onboarding document that grows.** Every obstacle that can happen again is written down, so the next session starts knowing it. What serves one area only is in a guide of that area, which the session opens when its task needs it.
 
 ## Files and folders
 
@@ -25,6 +25,7 @@ CLAUDE.local.md               notes about one machine (tool paths, local hooks);
 docs/
   roadmap.md                  goal, phases, order of work, dated timeline
   roadmap.html                the same plan as a swimlane activity diagram, with live issue status
+  guide/*.md                  commands, patterns and hurdles of one area: cloud, testing, pages
   process.md                  business processes as the code runs them today, with divergences
   process/build.mjs           generator of the BPMN files and their drawings
   process/*.bpmn, *.svg       generated; never edited by hand
@@ -55,6 +56,7 @@ A skill is loaded only when someone invokes it; writing its name in `CLAUDE.md` 
 |---|---|---|
 | This file evolves | The rule that makes the file grow, and what does not belong in it | Copy as is |
 | The project | What the product is, where the plan is, the state of the code in one paragraph | Rewrite |
+| Read before you start | Which guide of `docs/guide/` to open for which task. A guide has the same three sections as below, for its area | Start empty; make a guide when an area fills this page |
 | Commands | Build, run, test; each with the date it was last run | Rewrite; list only commands you ran |
 | Patterns | Ways of doing things that are already true in the code | Start empty, fill as issues settle them |
 | Known hurdles | Obstacles that cost time, with the solution | Start empty |
@@ -113,7 +115,7 @@ Milestones are the phases of the roadmap. Create them with `gh api repos/<owner>
 2. **Read the code before planning.** Record what exists and what is missing for each step, with file references. Do not plan from the README.
 3. **Draft the backlog as a table and get it approved** before creating anything on GitHub: title, reason, kind, size, dependencies. Put a walking skeleton first: the thinnest version that runs end to end.
 4. **Create labels, milestones and issues** with `gh`, in dependency order, so the numbers in "Depends on" are real.
-5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `docs/tools/check-plan.mjs` and its test, the two steps of the pipeline, `docs/roadmap.md`, `docs/roadmap.html`, and `docs/process/build.mjs` if you want process diagrams.
+5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `docs/tools/check-plan.mjs` and its test, the two steps of the pipeline, `docs/roadmap.md`, `docs/roadmap.html`, the empty `docs/guide/` pages you will use, and `docs/process/build.mjs` if you want process diagrams.
 6. **Adapt them** (next section).
 7. **Create your own `CLAUDE.local.md`** with what is specific to your machine.
 8. **Start the first milestone** with the stop described in "Working in a loop": review the practice of each issue, then let the loop run.
@@ -122,7 +124,7 @@ Milestones are the phases of the roadmap. Create them with `gh api repos/<owner>
 
 | File | Change |
 |---|---|
-| `CLAUDE.md` | "The project", "Commands", "Patterns" and "Known hurdles" are rewritten. In "Working in a loop" and "Checklist before merging", replace the issue numbers that mark when CI and the public URL start to exist, and the cloud provider. |
+| `CLAUDE.md` and `docs/guide/*.md` | "The project", "Read before you start", "Commands", "Patterns" and "Known hurdles" are rewritten. In "Working in a loop" and "Checklist before merging", replace the issue numbers that mark when CI and the public URL start to exist, and the cloud provider. |
 | `docs/roadmap.html` | `REPO` (owner/name), `ISSUES` (one entry per issue, in the order of work), `MS` (milestone names), `LANES` (kinds of work, matching the labels) and `CRIT` (issue numbers on the critical path). The page reads only open/closed status from GitHub; new issues are added to `ISSUES` by hand. |
 | `docs/roadmap.md` | Goal, phases table, order of work and timeline. |
 | `docs/process/build.mjs` | Replace the `models` array with your processes. Keep the layout and output functions. Run `node docs/process/build.mjs`. |
@@ -192,7 +194,7 @@ After every change, render the drawing and look at it: lines crossing labels are
 |---|---|
 | `plan.md` | A line `Approach:`; the practice chosen and the alternatives considered; then scenarios (Given/When/Then) and the test plan, the test plan alone, or the verification list (command and expected result), depending on the approach |
 | `evidence/` | What proves each acceptance criterion: command output, screenshot, link |
-| `result.md` | What was done, what changed from the plan and why, what was learned, what went into `CLAUDE.md` |
+| `result.md` | What was done, what changed from the plan and why, what was learned, what went into `CLAUDE.md` or a guide |
 
 ### Architecture decision records
 
@@ -225,4 +227,4 @@ The project file wins over the personal one when they disagree.
 
 - **The loop merges on its own.** That is safe only as far as the finish line is trustworthy. Before CI exists, the check is a local command and its saved output.
 - **Lists embedded in files go stale.** The roadmap page and the process diagrams are updated by hand; the merge checklist is what keeps them current.
-- **A long `CLAUDE.md` costs context in every session.** Record what cannot be learned from the code, and link to `docs/` for the rest.
+- **A long `CLAUDE.md` costs context in every session.** Record what cannot be learned from the code, and link to `docs/` for the rest. In #221 half of the page went to three guides. The cost of that: a session that does not open the guide of its task repeats a mistake already recorded there.

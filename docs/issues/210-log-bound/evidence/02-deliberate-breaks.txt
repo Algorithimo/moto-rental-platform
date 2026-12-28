@@ -1,0 +1,61 @@
+Each rule of the change broken on purpose, one at a time and undone; the tests of the request log that fail.
+
+## the mark left out of the cut
+  failed: A_method_longer_than_the_maximum_is_written_cut_and_marked_as_cut
+  failed: A_path_longer_than_the_maximum_is_written_cut_and_marked_as_cut
+  failed: A_value_of_the_maximum_length_is_kept_and_one_character_more_is_cut_and_marked
+  Failed!  - Failed:     3, Passed:    22, Skipped:     0, Total:    25, Duration: 75 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the maximum lowered to 400
+  failed: A_value_of_the_maximum_length_is_kept_and_one_character_more_is_cut_and_marked
+  failed: The_longest_path_of_the_api_is_written_whole
+  Failed!  - Failed:     2, Passed:    23, Skipped:     0, Total:    25, Duration: 105 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the status taken out of the silence of /health
+  failed: An_endpoint_outside_the_limit_that_did_not_answer_well_is_written
+  Failed!  - Failed:     1, Passed:    24, Skipped:     0, Total:    25, Duration: 93 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the warning never written
+  failed: A_client_that_left_and_did_not_pass_the_limit_counts_as_refused
+  failed: A_refused_client_that_left_before_the_answer_was_written_writes_no_entry_of_its_own
+  failed: While_requests_go_on_being_refused_the_log_tells_it_once_in_each_window
+  Failed!  - Failed:     3, Passed:    22, Skipped:     0, Total:    25, Duration: 92 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  failed: A_client_that_left_before_the_limiter_ran_writes_no_entry_of_its_own
+  failed: Requests_refused_by_the_limit_do_not_write_an_entry_each_and_the_log_tells_the_limit_was_reached
+  Failed!  - Failed:     2, Passed:     7, Skipped:     0, Total:     9, Duration: 45 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the window ignored
+  failed: A_refused_client_that_left_before_the_answer_was_written_writes_no_entry_of_its_own
+  failed: While_requests_go_on_being_refused_the_log_tells_it_once_in_each_window
+  Failed!  - Failed:     2, Passed:    23, Skipped:     0, Total:    25, Duration: 100 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  failed: A_client_that_left_before_the_limiter_ran_writes_no_entry_of_its_own
+  failed: Requests_refused_by_the_limit_do_not_write_an_entry_each_and_the_log_tells_the_limit_was_reached
+  Failed!  - Failed:     2, Passed:     7, Skipped:     0, Total:     9, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the client that left before the limiter not counted
+  failed: A_client_that_left_and_did_not_pass_the_limit_counts_as_refused
+  Failed!  - Failed:     1, Passed:    24, Skipped:     0, Total:    25, Duration: 84 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  failed: A_client_that_left_before_the_limiter_ran_writes_no_entry_of_its_own
+  Failed!  - Failed:     1, Passed:     8, Skipped:     0, Total:     9, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the mark of the request past the limit not put
+  failed: A_client_that_left_after_it_passed_the_limit_is_written_as_served
+  Failed!  - Failed:     1, Passed:    24, Skipped:     0, Total:    25, Duration: 76 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  Passed!  - Failed:     0, Passed:     9, Skipped:     0, Total:     9, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## UseRateLimiter moved before the request log
+  Passed!  - Failed:     0, Passed:    25, Skipped:     0, Total:    25, Duration: 71 ms - MotorcycleRental.UnitTests.dll (net10.0)
+  failed: A_client_that_left_before_the_limiter_ran_writes_no_entry_of_its_own
+  failed: Every_answer_has_the_identifier_of_the_request_and_the_time_header
+  failed: Requests_refused_by_the_limit_do_not_write_an_entry_each_and_the_log_tells_the_limit_was_reached
+  Failed!  - Failed:     3, Passed:     6, Skipped:     0, Total:     9, Duration: 25 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the mark of the request past the limit not put, after the integration test of the review (classes RequestLogTests and ServerTimingTests)
+  failed: A_client_that_left_while_it_was_served_is_written_as_served
+  Assert.StartsWith() Failure: String start does not match
+  String:         "Limit of requests reached: GET /api/rentals/plans "···
+  Expected start: "Request completed"
+  Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)

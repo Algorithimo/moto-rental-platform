@@ -24,3 +24,5 @@ $ node docs/tools/check-plan.mjs docs/issues/206-return-date-floor/plan.md
 1 plans checked, 0 problems
 
 The printed lines of Rental.cs and RentalsController.cs were read against the text of the pages.
+
+The review found one line this reading had missed, because it is written "line 159" with no name of a file: diagnosis.md:85, ProcessReturn, now line 160.

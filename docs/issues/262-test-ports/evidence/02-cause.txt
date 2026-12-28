@@ -1,0 +1,99 @@
+# 02. Why UseKestrel(0) ends on port 5000 (port 5000 free; temporary test, not committed)
+command: dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~TmpProbeTests
+One host for each probe: api.NewHost (WithWebHostBuilder), except P4. Logger: RecordedLog (warnings of the framework included).
+
+free port n = 65109; ASPNETCORE_URLS=(unset) ASPNETCORE_HTTP_PORTS=(unset)
+P1 UseKestrel(0)
+  addresses=[http://localhost:5000] BaseAddress=http://localhost:5000/ health=200
+  urls=(none) http_ports=(none) Kestrel section=False
+  log entries in all: 0
+P2 UseKestrel(65109)
+  addresses=[http://localhost:5000] BaseAddress=http://localhost:5000/ health=200
+  urls=(none) http_ports=(none) Kestrel section=False
+  log entries in all: 0
+P3 UseKestrel()
+  addresses=[http://localhost:5000] BaseAddress=http://localhost:5000/ health=200
+  urls=(none) http_ports=(none) Kestrel section=False
+  log entries in all: 0
+P4 UseKestrel(0) on a subclass, no WithWebHostBuilder
+  addresses=[http://127.0.0.1:65113] BaseAddress=http://127.0.0.1:65113/ health=200
+  urls=(none) http_ports=(none) Kestrel section=False
+  log entries in all: 0
+P5 UseKestrel() + urls=http://127.0.0.1:0
+  addresses=[http://127.0.0.1:65115] BaseAddress=http://127.0.0.1:65115/ health=200
+  urls=http://127.0.0.1:0 http_ports=(none) Kestrel section=False
+  log entries in all: 0
+P6 UseKestrel(o => o.Listen(Loopback, 0))
+  addresses=[http://127.0.0.1:65117] BaseAddress=http://127.0.0.1:65117/ health=200
+  urls=(none) http_ports=(none) Kestrel section=False
+  log entries in all: 0
+
+Reading: the column of the plan that fits is E4 and only it.
+  E1 refuted by P4 (the number is obeyed on a host made from Program.cs).
+  E2 refuted by P2 (another number is lost too).
+  E3 refuted by P1: urls, http_ports and the section Kestrel are empty, and the two variables are unset.
+
+Source of Microsoft.AspNetCore.Mvc.Testing at tag v10.0.16, src/Mvc/Mvc.Testing/src/WebApplicationFactory.cs:
+--- lines 147,160
+    internal virtual WebApplicationFactory<TEntryPoint> WithWebHostBuilderCore(Action<IWebHostBuilder> configuration)
+    {
+        var factory = new DelegatedWebApplicationFactory(
+            ClientOptions,
+#pragma warning disable ASPDEPR008 // Type or member is obsolete
+            CreateServer,
+#pragma warning restore ASPDEPR008 // Type or member is obsolete
+            CreateServer,
+            CreateHost,
+            CreateWebHostBuilder,
+            CreateHostBuilder,
+            GetTestAssemblies,
+            ConfigureClient,
+            builder =>
+--- lines 191,196
+    public void UseKestrel(int port)
+    {
+        UseKestrel();
+
+        this._kestrelPort = port;
+    }
+--- lines 226,237
+    private void TryConfigureServerPort(Func<IServerAddressesFeature?> serverAddressFeatureAccessor)
+    {
+        if (_kestrelPort.HasValue)
+        {
+            var saf = serverAddressFeatureAccessor();
+            if (saf is not null)
+            {
+                saf.Addresses.Clear();
+                saf.Addresses.Add($"http://127.0.0.1:{_kestrelPort}");
+                saf.PreferHostingUrls = true;
+            }
+        }
+--- lines 345,350
+            SetContentRoot(webHostBuilder);
+            _configuration(webHostBuilder);
+            if (_useKestrel)
+            {
+                ConfigureBuilderToUseKestrel(webHostBuilder);
+            }
+--- lines 610,615
+    protected virtual IHost CreateHost(IHostBuilder builder)
+    {
+        var host = builder.Build();
+        TryConfigureServerPort(() => GetServerAddressFeature(host));
+        host.Start();
+        return host;
+--- lines 887,893
+        internal override WebApplicationFactory<TEntryPoint> WithWebHostBuilderCore(Action<IWebHostBuilder> configuration)
+        {
+            return new DelegatedWebApplicationFactory(
+                ClientOptions,
+                _createServer,
+                _createServerFromServiceProvider,
+                _createHost,
+
+UseKestrel(int) keeps the number in _kestrelPort of the factory it is called on (the derived one). The derived
+factory was given the method CreateHost of its parent (line 155 in the tag), and that method applies
+TryConfigureServerPort with the _kestrelPort of the parent, which is null. _useKestrel and the options of
+UseKestrel(Action) are read by ConfigureHostBuilder on the derived factory itself, so Kestrel starts, on its
+default address. Passing the address in the options of Kestrel is therefore obeyed (P6).

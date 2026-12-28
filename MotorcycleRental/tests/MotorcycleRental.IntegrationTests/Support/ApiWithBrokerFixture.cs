@@ -4,15 +4,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Notifications;
+using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
 using MotorcycleRental.Worker;
-using RabbitMQ.Client;
-using RabbitMQ.Client.Exceptions;
 using Testcontainers.RabbitMq;
 
 namespace MotorcycleRental.IntegrationTests.Support;
@@ -83,11 +81,27 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         builder.UseSetting("RabbitMQ:Password", Secret);
     }
 
-    /// <summary>What a test of this group does before it starts: empty tables and a consumer that listens.</summary>
+    /// <summary>
+    /// What a test of this group does before it starts. A marker goes the whole way first: outbox and queue keep their
+    /// order and the consumer handles one event at a time, so when the notification of the marker is stored, whatever
+    /// an earlier test left behind was handled too, and the tables can be emptied.
+    /// </summary>
     public async Task StartCleanAsync()
     {
+        // Of the cutoff year, or no notification would tell that it arrived
+        var marker = new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-MARKER", 2024, "Model A", "MRK1A23");
+        await OnDatabaseAsync(async db =>
+        {
+            db.OutboxMessages.Add(marker.ToOutboxMessage());
+            await db.SaveChangesAsync();
+        });
+        // The clients of the broker connect again by themselves every five seconds
+        await Eventually.TrueAsync(
+            () => OnDatabaseAsync(async db =>
+                await db.OutboxMessages.AnyAsync(m => m.Id == marker.Id && m.SentAt != null)
+                && await db.MotorcycleEvents.AnyAsync(e => e.MotorcycleId == marker.MotorcycleId)),
+            $"the marker of motorcycle {marker.MotorcycleId} sent and its notification stored", timeoutSeconds: 60);
         await ResetAsync();
-        await ConsumerIsListeningAsync();
     }
 
     /// <summary>A worker next to the one of the suite, with a virtual host made for one test.</summary>
@@ -138,30 +152,6 @@ public sealed class ApiWithBrokerFixture : ApiFixture
     {
         var result = await _rabbit.ExecAsync(["rabbitmqctl", .. command]);
         Assert.True(result.ExitCode == 0, $"rabbitmqctl {command[0]}: {result.Stdout} {result.Stderr}");
-    }
-
-    /// <summary>
-    /// Polls the broker until the queue of the consumer exists and one consumer listens to it. A message published
-    /// before that would be dropped by the exchange.
-    /// </summary>
-    public Task ConsumerIsListeningAsync()
-    {
-        var options = Services.GetRequiredService<IOptions<RabbitMQOptions>>().Value;
-        var factory = new ConnectionFactory { Uri = new Uri(_rabbit.GetConnectionString()) };
-
-        return Eventually.TrueAsync(() =>
-        {
-            try
-            {
-                using var connection = factory.CreateConnection();
-                using var channel = connection.CreateModel();
-                return Task.FromResult(channel.QueueDeclarePassive(options.QueueName).ConsumerCount == 1);
-            }
-            catch (OperationInterruptedException)
-            {
-                return Task.FromResult(false); // the queue does not exist yet
-            }
-        }, $"one consumer on the queue {options.QueueName}");
     }
 }
 

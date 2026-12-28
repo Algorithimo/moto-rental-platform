@@ -33,14 +33,6 @@ namespace MotorcycleRental.Api.Middleware
                 return Task.CompletedTask;
             });
 
-            // Log request
-            _logger.LogInformation(
-                "Incoming request: {Method} {Path} - RequestId: {RequestId}",
-                LogValue.CleanAndCut(context.Request.Method),
-                LogValue.CleanAndCut(context.Request.Path.ToString()),
-                requestId
-            );
-
             try
             {
                 await _next(context);

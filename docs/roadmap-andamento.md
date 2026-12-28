@@ -51,6 +51,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T41 | #255 read a driver or a motorcycle by its id without its rentals | done | +14 integration | PA-19 updated |
 | T42 | #257 charge at least one day on a return made on the start date | done | +21 unit, +6 integration | none |
 | T43 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
+| T44 | #262 the tests of the real web server listen on a port of their own | done | +2 integration | none |
 
 ## T1 - #158
 
@@ -661,7 +662,7 @@ Done: `/health` is answered without looking at the body; the document and its pa
 Learned: the middleware of the HTTPS redirection warns once in each test host, which a test that asks for an empty log has to leave out.
 
 ### PA-58 - A refusal by a unique index is written as an expected refusal, without the stack
-State: OPEN
+State: CONFIRMED by the owner on 2026-12-28
 Chosen: by the type of the exception; the refusal of the index and the one of the check are written alike, so a pair of requests cannot buy a stack.
 Other options: carry the database error inside the exception and log the stack when it is there (cost: `BusinessRuleException`, `UnitOfWork` and the seven `catch` blocks; many requests for one motorcycle write one stack each).
 Where: `catch` blocks of `BusinessRuleException` in the three services.
@@ -673,3 +674,53 @@ Chosen: leave; the limit of requests bounds how many, and the issue asks to keep
 Other options: log a bad request of the web server without the stack in `ErrorHandlingMiddleware`.
 Where: `Middleware/ErrorHandlingMiddleware.cs`.
 If changed: one `catch` and its test.
+
+## T44 - #262
+
+Done: the tests of the real web server take a port from the system (`OnTheWebServer()`), a test refuses a fixed port, and the test of the client that leaves waits for the server to end the request. No file of the product changed. Proofs in `docs/issues/262-test-ports/`.
+Learned: `UseKestrel(int)` has no effect on a host of `WithWebHostBuilder` (Mvc.Testing 10.0.16).
+
+## Reviewer observations for the end of the milestone
+
+A selection of the non-blocking observations of the reviewers of the tasks already done, one line each, as written when the task was reviewed. Left out: what belongs only to the pull request reviewed (its text, evidence files, checks still pending, clean-up of the machine), what was later seen to be resolved, style, and anything about security, identity or a path of a machine. Except where a line was seen resolved, they were not checked again against the current code. T1 (#158) and T2 (#159) were reviewed by the orchestrator and have no reviewer report.
+
+| Task | File | Observation |
+|---|---|---|
+| T4 #161 | `tests/MotorcycleRental.IntegrationTests` (limits) | Removing only the photo limit of the middleware keeps the tests green, because the controller still answers 413 (PA-6). |
+| T6 #163 | `Controllers/DriversController.cs` | The 400 "File is required" answered an anonymous object and not an `ApiResponse`; it was outside the scope. |
+| T7 #132 | `Requests` of the API | A number sent as text is accepted (`"year": "2024"`), while `plan: "7"` is refused. |
+| T7 #132 | `Errors/ErrorAnswer.cs` | `WriteAsync` does not check `Response.HasStarted`. |
+| T7 #132 | `tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs` | The pattern that looks for internal messages misses one without its key words. |
+| T8 #164 | `Application/ExternalServices` | No test stops a storage adapter from deciding formats again; the rule is kept by the interface only. |
+| T11 #56 | `docs/issues/056-outbox` | Sent rows of the outbox are never removed, and `/health/ready` of the API still asks the broker (PA-22, PA-23). |
+| T12 #165 | `appsettings.json` of the worker | The test of versioned settings does not guard it (PA-8). |
+| T15 #73 | `Api/Idempotency/IdempotencyMiddleware.cs` | Expired keys are never removed, and `Retry-After` is fixed at 1 s while a claim may last 60 s. |
+| T15 #73 | CORS settings of the API | `Idempotency-Replayed` and `Retry-After` are not exposed to the browser; it matters when the screens send the key. |
+| T19 #180 | `docs/adr` | The setting `Business:TimeZone` and the `BusinessClock` have no record of decision, only the plan. |
+| T19 #180 | `tests` (`HostAt`) | The helper depends on `TimeProvider` being registered as an instance, and would fail unreadably otherwise. |
+| T20 #181 | `Application/Services` | The sentence "changed by another request" is also answered when the record was deleted, including by the request of the client itself. |
+| T21 #185 | `tests` (birth date) | No test of the 18th birthday of who was born on 29 February near the limit, and some cases repeat another one. |
+| T21 #185, T23 #189 | `docs/risk-analysis.md` | RK-30 may be one more case of RK-22, and it happened twice with its probability kept; its title describes only the first case. |
+| T16 #138 | `.github/workflows/response-time.yml` | The version of k6 is an input of the action, which Dependabot does not update. |
+| T16 #138 | `perf` (k6 script) | In the worst case the `setup()` passes the `setupTimeout` of 5 minutes, and the run fails with an incomplete report. |
+| T22 #188 | `Application/Services` | The 409 of a wait that ended names the motorcycle even when what was held is something else. |
+| T24 #192, T25 #194 | `docs/adr/README.md` | It says an accepted decision is never edited, and three ADRs carry a dated section (PA-46). |
+| T24 #192 | `Repositories/RentalRepository.cs` | The limit of the wait depends on nothing opening the connection before `WithPartiesAsync`; this is not written. |
+| T25 #194 | `Api/Health/OutboxStateEndpoint.cs` | Any failure of the reading, a programming error included, answers 503. |
+| T26 #195 | `docs/outbox-baseline.md` | The burst varies much more than the two recorded runs show, and `build()` of the script has no unit test. |
+| T17 #133 | `Api/OpenApi/IdempotencyDocumentation.cs` | `Responses?["409"]` would break the whole document for an idempotent action that declares no 409. |
+| T17 #133 | `Api/OpenApi/RequestFields.cs` | A validator rule over a nested field would throw when the document is built. |
+| T17 #133 | `tests` (`IdempotencyDocumentationTests`) | No test keeps the own reason of the 409 of the rental and of the return next to the text of the key. |
+| T27 #201 | `.claude/hooks/planner-guard.mjs` | It accepts the plan of another issue of the same checkout, and its temporary files are never removed. |
+| T28 #203 | `.github/ISSUE_TEMPLATE/issue.md` | It still asks for the BDD and TDD sections, against the format of the issue of the planner. |
+| T34 #208 | `tests/MotorcycleRental.IntegrationTests/DriverSignUpTests.cs` | No test sends the licence photo of a driver stored with other digits; it was assumed to work, and not run. |
+| T30 #206 | `README.md`, `docs` (D113) | They say the simulation takes any date from the start, but `9999-12-31` answers 400. |
+| T32 #210 | `docs/issues/210-log-bound` | A request that never ends leaves no entry in the log, and the warning of the limit does not say the address (D121). |
+| T37 #221 | `CLAUDE.md` | It was 488 bytes below its size limit, and nothing in the pipeline warns when it passes. |
+| T33 #207 | `docs/requirements-specification.md` (FR-27) | It cites only the line that reads one rental, not the list of the driver. |
+| T35 #211 | `docs/issues/211-queue-wait` | The acknowledgement after a new connection is proven by its effect only; the source of the broker client was not read. |
+| T38 #228 | `Api/Requests/RequestBodyFormatter.cs` | A property filled by the constructor alone, or with a `private set`, is ignored without a notice. |
+| T29 #204 | `.github/rulesets/main.json` | GitHub answers fields the file does not have, so the comparison "equal to the file" needs an adjustment. |
+| T41 #255 | `tests/.../ReadWithoutRentalsTests.cs` | One more provider of EF for each observer: beyond 20 in the process, unrelated tests fail. |
+| T41 #255 | `IMotorcycleRepository.HasRentalsAsync` | No caller in the product, and it asks what the new reading asks. |
+| T43 #256 | `tests/.../RequestLogTests.cs` | Scenarios 6 (one entry for a 413) and 10 (page 200 and its files 429) have no complete test of their own. |

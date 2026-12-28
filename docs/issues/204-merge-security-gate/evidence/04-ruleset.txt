@@ -127,4 +127,3 @@ To https://github.com/Algorithimo/moto-rental-platform.git
  - [deleted]         proof/204-r6
 30679461	main
 0
-

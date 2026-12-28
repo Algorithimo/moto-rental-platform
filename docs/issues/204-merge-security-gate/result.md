@@ -51,7 +51,8 @@ The file with the added fields was applied on 2026-12-28 at 16:40 UTC and read b
 - The evidence of the rules is `04-ruleset.txt`, of `main` `05-main.txt` and of what followed the merge
   `06-after-merge.txt`.
 - G5 used R5.
-- M4: no other pull request was open.
+- M4: no other pull request was open when read after the merge of #234, at about 14:14Z (the time `evidence/06-after-merge.txt`
+  gives for M5; M4 has none of its own).
 - The header of `evidence/01-local.txt` says that its three sections of the first run read only the rules and the scan
   step; "What still passes" ran both shell steps.
 - The sample commits went to the public repository with an e-mail that was not meant to be there; the hurdle and its

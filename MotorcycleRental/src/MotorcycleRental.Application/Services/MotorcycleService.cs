@@ -235,7 +235,7 @@ namespace MotorcycleRental.Application.Services
                     _unitOfWork.DiscardChanges();
 
                     // A rental of this motorcycle waits for us, or we for it (ADR 0011); the foreign key stays the guard
-                    return _unitOfWork.Motorcycles.WithLockedAsync(id, async motorcycle =>
+                    return _unitOfWork.Motorcycles.WithLockedForRemovalAsync(id, async (motorcycle, hasRentals) =>
                     {
                         if (motorcycle == null)
                         {
@@ -243,7 +243,7 @@ namespace MotorcycleRental.Application.Services
                         }
 
                         // Verificar se pode deletar
-                        if (!motorcycle.CanBeDeleted())
+                        if (hasRentals)
                         {
                             return ApiResponse<bool>.Refusal(
                                 "Motorcycle cannot be deleted because it has rental records");

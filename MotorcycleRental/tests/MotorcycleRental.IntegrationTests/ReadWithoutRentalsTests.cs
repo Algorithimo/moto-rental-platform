@@ -30,6 +30,44 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
+    [Theory]
+    [InlineData("change of plate")]
+    [InlineData("removal")]
+    public async Task An_operation_on_one_record_reads_none_of_its_finished_rentals(string operation)
+    {
+        var (driver, motorcycle) = await StoreAsync(finished: 3);
+        await using var host = ObservedHost();
+        using var client = host.CreateClient();
+
+        var answer = operation switch
+        {
+            "driver by id" => await client.ReadAsync($"/api/drivers/{driver}"),
+            "driver by identifier" => await client.ReadAsync("/api/drivers/by-identifier/DRV-001"),
+            "motorcycle by id" => await client.ReadAsync($"/api/admin/motorcycles/{motorcycle}"),
+            "licence photo" => await SendPhotoAsync(client, driver),
+            "change of plate" => await ChangePlateAsync(client, motorcycle),
+            _ => await RemoveAsync(client, motorcycle)
+        };
+
+        if (operation == "removal") answer.AssertRefused(HasRecords);
+        else Assert.True(answer.Status == HttpStatusCode.OK, answer.ToString());
+        Assert.Equal(0, _rentalsRead.Count);
+    }
+
+    [Fact]
+    public async Task A_rented_motorcycle_with_finished_rentals_refuses_a_new_plate_and_reads_only_the_active_rental()
+    {
+        var (_, motorcycle) = await StoreAsync(finished: 3, active: true);
+        await using var host = ObservedHost();
+        using var client = host.CreateClient();
+
+        var answer = await ChangePlateAsync(client, motorcycle);
+
+        answer.AssertRefused("Cannot update plate while motorcycle has active rentals");
+        Assert.Equal(OldPlate, await StoredPlateAsync());
+        Assert.Equal(1, _rentalsRead.Count);
+    }
+
     [Fact]
     public async Task A_motorcycle_with_finished_rentals_only_accepts_a_new_plate()
     {

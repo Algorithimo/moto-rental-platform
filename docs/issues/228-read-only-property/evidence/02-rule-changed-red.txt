@@ -1,0 +1,28 @@
+Deliberate change for this run only: Where(p => p.Set is null) instead of 'is not null'.
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.With_a_read_only_field_the_others_are_still_refused(sent: ",\"total\":\"abc\" ") [186 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.With_a_read_only_field_the_others_are_still_refused(sent: "") [1 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.With_a_read_only_field_the_others_are_still_refused(sent: ",\"total\":7") [1 ms]
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.A_read_only_field_is_ignored_and_the_others_are_read(sent: ",\"nobody\":7") [2 ms]
+   Assert.Empty() Failure: Collection was not empty
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.A_read_only_field_is_ignored_and_the_others_are_read(sent: ",\"TOTAL\":7") [< 1 ms]
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.A_read_only_field_is_ignored_and_the_others_are_read(sent: ",\"total\":7") [< 1 ms]
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.A_read_only_field_is_ignored_and_the_others_are_read(sent: ",\"total\":\"abc\" ") [< 1 ms]
+   Assert.Empty() Failure: Collection was not empty
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.A_read_only_field_is_ignored_and_the_others_are_read(sent: "") [< 1 ms]
+   Assert.Empty() Failure: Collection was not empty
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.A_read_only_field_is_ignored_and_the_others_are_read(sent: ",\"nobody\":\"abc\" ") [< 1 ms]
+   Assert.Empty() Failure: Collection was not empty
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.Each_field_is_converted_once_and_only_its_last_value(body: "{\"identifier\":\"M-1\",\"year\":2024,\"model\":\""···, lastValues: "M-1,2024,Sport,ABC1D23") [6 ms]
+   Assert.Equal() Failure: Collections differ
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.Each_field_is_converted_once_and_only_its_last_value(body: "{\"identifier\":\"M-1\",\"year\":\"abc\",\"year\":"···, lastValues: "M-1,2024,Sport,ABC1D23") [< 1 ms]
+   Assert.Equal() Failure: Collections differ
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.Each_field_is_converted_once_and_only_its_last_value(body: "{\"identifier\":\"M-1\",\"year\":2020,\"year\":202"···, lastValues: "M-1,abc,Sport,ABC1D23") [< 1 ms]
+   Assert.Equal() Failure: Collections differ
+  Com falha MotorcycleRental.UnitTests.Api.RequestBodyFormatterTests.Each_field_is_converted_once_and_only_its_last_value(body: "{\"identifier\":\"a\",\"year\":2020,\"model\":\"b\"···, lastValues: "M-1,2024,Sport,ABC1D23") [< 1 ms]
+   Assert.Equal() Failure: Collections differ
+Com falha! – Com falha:    13, Aprovado:     0, Ignorado:     0, Total:    13, Duração: 235 ms - MotorcycleRental.UnitTests.dll (net10.0)

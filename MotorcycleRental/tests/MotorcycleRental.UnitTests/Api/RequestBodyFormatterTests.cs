@@ -44,16 +44,36 @@ public class RequestBodyFormatterTests
     }
 
     [Theory]
-    [InlineData(""" "total":7 """)]
+    [InlineData(""","total":7""")]
+    [InlineData(""","total":"abc" """)]
+    [InlineData(""","TOTAL":7""")]
+    // not sent, and a name that is no field: the same result
+    [InlineData("")]
+    [InlineData(""","nobody":7""")]
+    [InlineData(""","nobody":"abc" """)]
     public async Task A_read_only_field_is_ignored_and_the_others_are_read(string sent)
     {
-        var context = Context($$"""{"name":"Ana","count":2,{{sent}}}""", typeof(WithReadOnly));
+        var context = Context($$"""{"name":"Ana","count":2{{sent}}}""", typeof(WithReadOnly));
 
         var result = await new RequestBodyFormatter(Web).ReadRequestBodyAsync(context, Encoding.UTF8);
 
         Assert.Empty(context.ModelState.Keys);
         var request = Assert.IsType<WithReadOnly>(result.Model);
         Assert.Equal(("Ana", 2, 1), (request.Name, request.Count, request.Total));
+    }
+
+    [Theory]
+    [InlineData(""","total":7""")]
+    [InlineData(""","total":"abc" """)]
+    [InlineData("")]
+    public async Task With_a_read_only_field_the_others_are_still_refused(string sent)
+    {
+        var context = Context($$"""{"name":"","count":"abc"{{sent}}}""", typeof(WithReadOnly));
+
+        await new RequestBodyFormatter(Web).ReadRequestBodyAsync(context, Encoding.UTF8);
+
+        // the name by the validator, the count by the reader, and nothing for the read-only field
+        Assert.Equal(["count", "name"], context.ModelState.Keys.Order());
     }
 
     private static JsonSerializerOptions Web => new(JsonSerializerDefaults.Web) { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };

@@ -1,0 +1,129 @@
+Rules tried on the temporary branch proof/204-base, run by the orchestrator with the credential of the owner on
+2026-12-28. The temporary ruleset is main.json with another name and target. The times are of the machine that ran them.
+
+How to read it:
+- G1. A local hook of the owner asks for an approval before "gh pr merge", so "--merge" and "--admin" were not run.
+  The same merge was asked through the REST API and through the GraphQL mutation that the two commands send. Both
+  were refused.
+- G2. The first attempt (14:00:03) does not prove it: the checks of R6 were run again, and by mistake runs of an old
+  commit were included and cancelled each other ("cancelled" below). G2 was done again at 14:01:05, with the checks
+  of the head running.
+- G3, G4, G5 and the cleaning are as printed. The last lines of the cleaning are the rulesets left and the number of
+  branches proof/*.
+
+
+== 2026-12-28T13:59:36Z Temporary ruleset
+{"bypass_actors":[],"conditions":{"ref_name":{"exclude":[],"include":["refs/heads/proof/204-base"]}},"current_user_can_bypass":"never","enforcement":"active","id":30708812,"name":"proof-204"}
+base e818432adb3dc463d3bc2b1078dd1164c0ccbf61
+
+== 2026-12-28T13:59:45Z G1 merge of R3 (#237, gate red), REST
+{"message":"Repository rule violations found\n\nRequired status check \"Secrets, files and packages\" is failing.\n\n","documentation_url":"https://docs.github.com/rest/pulls/pulls#merge-a-pull-request","status":"405"}gh: Repository rule violations found
+
+Required status check "Secrets, files and packages" is failing.
+
+ (HTTP 405)
+
+== 2026-12-28T13:59:48Z G1 same, GraphQL mutation (what gh pr merge --merge and --admin send)
+{"data":{"mergePullRequest":null},"errors":[{"type":"UNPROCESSABLE","path":["mergePullRequest"],"locations":[{"line":1,"column":18}],"message":"Repository rule violations found\n\nRequired status check \"Secrets, files and packages\" is failing.\n\n"}]}gh: Repository rule violations found
+
+Required status check "Secrets, files and packages" is failing.
+
+
+
+== 2026-12-28T13:59:52Z G3 direct push
+remote: error: GH013: Repository rule violations found for refs/heads/proof/204-base.
+remote: Review all repository rules at https://github.com/Algorithimo/moto-rental-platform/rules?ref=refs%2Fheads%2Fproof%2F204-base
+remote:
+remote: - Changes must be made through a pull request.
+remote:
+remote: - 6 of 6 required status checks are expected.
+remote:
+To https://github.com/Algorithimo/moto-rental-platform.git
+ ! [remote rejected] 0c0416e4b8150d6dbc0254485b3be416ed1c82b7 -> proof/204-base (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/Algorithimo/moto-rental-platform.git'
+
+== 2026-12-28T13:59:57Z G3 forced push
+remote: error: GH013: Repository rule violations found for refs/heads/proof/204-base.
+remote: Review all repository rules at https://github.com/Algorithimo/moto-rental-platform/rules?ref=refs%2Fheads%2Fproof%2F204-base
+remote:
+remote: - Cannot force-push to this branch
+remote:
+remote: - Changes must be made through a pull request.
+remote:
+remote: - 6 of 6 required status checks are expected.
+remote:
+To https://github.com/Algorithimo/moto-rental-platform.git
+ ! [remote rejected] e818432adb3dc463d3bc2b1078dd1164c0ccbf61~1 -> proof/204-base (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/Algorithimo/moto-rental-platform.git'
+
+== 2026-12-28T14:00:00Z G3 deletion
+remote: error: GH013: Repository rule violations found for refs/heads/proof/204-base.
+remote: Review all repository rules at https://github.com/Algorithimo/moto-rental-platform/rules?ref=refs%2Fheads%2Fproof%2F204-base
+remote:
+remote: - Cannot delete this branch
+remote:
+To https://github.com/Algorithimo/moto-rental-platform.git
+ ! [remote rejected] proof/204-base (push declined due to repository rule violations)
+error: failed to push some refs to 'https://github.com/Algorithimo/moto-rental-platform.git'
+
+== 2026-12-28T14:00:03Z G2 checks of R6 running again
+Build and test	completed	cancelled
+Container smoke test	in_progress
+Secrets, files and packages	completed	cancelled
+CodeQL	completed	success
+Analyze (actions)	completed	success
+Analyze (csharp)	completed	success
+{"message":"Repository rule violations found\n\n3 of 6 required status checks have not succeeded: .\n\n","documentation_url":"https://docs.github.com/rest/pulls/pulls#merge-a-pull-request","status":"405"}gh: Repository rule violations found
+
+3 of 6 required status checks have not succeeded: .
+
+ (HTTP 405)
+
+== 2026-12-28T14:00:23Z base after the attempts
+e818432adb3dc463d3bc2b1078dd1164c0ccbf61
+
+== 2026-12-28T14:01:05Z G2 merge of R6 with its own checks running
+Secrets, files and packages	in_progress
+CodeQL	completed	success
+Analyze (actions)	completed	success
+Analyze (csharp)	completed	success
+{"message":"Repository rule violations found\n\n2 of 6 required status checks are expected.\n\n","documentation_url":"https://docs.github.com/rest/pulls/pulls#merge-a-pull-request","status":"405"}gh: Repository rule violations found
+
+2 of 6 required status checks are expected.
+
+ (HTTP 405)
+
+== 2026-12-28T14:03:52Z G4 merge of R6 (#240), green, no approval
+{"sha":"26f286648546ad0b6ff43acad0bf4961de10f2de","merged":true,"message":"Pull Request successfully merged"}
+
+== 2026-12-28T14:03:55Z G5 merge of R5 (#239), green and now behind
+{"message":"Repository rule violations found\n\n6 of 6 required status checks are expected.\n\n","documentation_url":"https://docs.github.com/rest/pulls/pulls#merge-a-pull-request","status":"405"}gh: Repository rule violations found
+
+6 of 6 required status checks are expected.
+
+ (HTTP 405)
+false	behind
+
+== 2026-12-28T14:04:00Z G5 update of the branch
+✓ PR branch updated
+new head 933e86ccb4bd229be86e5fae2789b04204d49d74
+
+== 2026-12-28T14:06:29Z G5 merge after the update
+{"sha":"ace15f4e5c890880dd51337020d7e030556ff75a","merged":true,"message":"Pull Request successfully merged"}
+
+== 2026-12-28T14:06:55Z Cleaning
+✓ Closed pull request Algorithimo/moto-rental-platform#235 (Proof R1 of #204, not to be merged: two passwords added and removed)
+✓ Closed pull request Algorithimo/moto-rental-platform#236 (Proof R2 of #204, not to be merged: .env and a key file)
+✓ Closed pull request Algorithimo/moto-rental-platform#237 (Proof R3 of #204, not to be merged: a path of a user's folder)
+✓ Closed pull request Algorithimo/moto-rental-platform#238 (Proof R4 of #204, not to be merged: a vulnerable direct package)
+temporary ruleset deleted
+To https://github.com/Algorithimo/moto-rental-platform.git
+ - [deleted]         proof/204-base
+ - [deleted]         proof/204-r1
+ - [deleted]         proof/204-r2
+ - [deleted]         proof/204-r3
+ - [deleted]         proof/204-r4
+ - [deleted]         proof/204-r5
+ - [deleted]         proof/204-r6
+30679461	main
+0

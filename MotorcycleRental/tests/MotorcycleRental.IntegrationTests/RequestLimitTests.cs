@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +26,8 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
 
     /// <summary>An endpoint that reads nothing from the database.</summary>
     private const string Plans = "/api/rentals/plans";
+    private const string Document = "/swagger/v1/swagger.json";
+    private const string Page = "/swagger/index.html";
 
     private static readonly string StorageFolder = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage");
 
@@ -110,6 +114,33 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
         const string nothingWaits = """{"waiting":0,"oldestAgeSeconds":0,"oldestAttempts":0}""";
         Assert.Equal([nothingWaits, nothingWaits, nothingWaits], served);
         Assert.Equal(Enumerable.Repeat("SELECT OutboxMessages", 3), reads);
+    }
+
+    [Fact]
+    public async Task Only_health_is_outside_the_limit_so_no_endpoint_outside_it_reads_a_body()
+    {
+        await using var host = LimitedHost(permits: 3);
+        using var client = host.CreateClient();
+
+        var outside = host.Services.GetRequiredService<EndpointDataSource>().Endpoints
+            .Where(e => e.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null)
+            .Select(e => ((RouteEndpoint)e).RoutePattern.RawText);
+
+        Assert.True(outside.SequenceEqual(["/health"]),
+            "An endpoint outside the limit of requests is outside the limit of size too: it must not read a body. Outside now: " + string.Join(", ", outside));
+    }
+
+    [Theory]
+    [InlineData("/health/ready")]
+    [InlineData("/health/outbox")]
+    [InlineData("/no-such-address")]
+    public async Task A_body_over_the_limit_is_refused_by_the_other_health_addresses_and_where_there_is_nothing(string path)
+    {
+        using var content = new ByteArrayContent(new byte[MaxJsonBodyBytes + 1]);
+
+        using var answer = await api.Client.PostAsync(path, content, TestContext.Current.CancellationToken);
+
+        (await Answer.FromAsync(answer)).AssertProblem(HttpStatusCode.RequestEntityTooLarge, "The request body is too large");
     }
 
     [Fact]
@@ -308,7 +339,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     }
 
     /// <summary>The same content sent without a Content-Length, as a client that streams would.</summary>
-    private sealed class ChunkedContent : HttpContent
+    internal sealed class ChunkedContent : HttpContent
     {
         private readonly HttpContent _content;
 

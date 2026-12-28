@@ -26,13 +26,13 @@ namespace MotorcycleRental.Api.Controllers.Admin
         /// <response code="200">The page asked for, with the total of all stored.</response>
         /// <response code="400">The page or its size is not valid: "errors" tells each one.</response>
         [HttpGet]
-        [ProducesResponseType<ApiResponse<NotificationListResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<PagedResult<NotificationResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> List(
-            [FromQuery] int page = ListNotificationsRequest.FirstPage,
-            [FromQuery] int pageSize = ListNotificationsRequest.DefaultPageSize)
+            [FromQuery] int page = PageRequest.FirstPage,
+            [FromQuery] int pageSize = PageRequest.DefaultPageSize)
         {
-            var result = await _notificationService.ListAsync(new ListNotificationsRequest(page, pageSize));
+            var result = await _notificationService.ListAsync(new PageRequest(page, pageSize));
             return HandleResponse(result);
         }
     }

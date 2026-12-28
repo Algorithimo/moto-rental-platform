@@ -21,13 +21,13 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
         }
 
-        public async Task<IEnumerable<Rental>> GetByDriverIdAsync(Guid driverId)
+        public async Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize)
         {
             return await DbSet
-                .Include(r => r.Motorcycle)
                 .Where(r => r.DriverId == driverId)
                 .OrderByDescending(r => r.CreatedAt)
-                .ToListAsync();
+                .ThenByDescending(r => r.Id)
+                .ToPageAsync(page, pageSize);
         }
 
         public async Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId)

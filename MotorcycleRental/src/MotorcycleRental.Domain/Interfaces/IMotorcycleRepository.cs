@@ -6,9 +6,11 @@ namespace MotorcycleRental.Domain.Interfaces
     {
         Task<Motorcycle?> GetByPlateAsync(string plate);
         Task<bool> ExistsByPlateAsync(string plate);
-        Task<IEnumerable<Motorcycle>> GetByPlateFilterAsync(string? plateFilter);
+        /// <summary>A page of the motorcycles whose plate has the filter (all without one), by plate, and how many they are.</summary>
+        Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageByPlateAsync(string? plateFilter, int page, int pageSize);
         Task<bool> HasRentalsAsync(Guid motorcycleId);
-        Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync();
+        /// <summary>A page of the motorcycles with no active rental, by model and then plate, and how many they are.</summary>
+        Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize);
 
         /// <summary>
         /// Reads a motorcycle with its rentals, for an operation that depends on them, and hands it (or null) to

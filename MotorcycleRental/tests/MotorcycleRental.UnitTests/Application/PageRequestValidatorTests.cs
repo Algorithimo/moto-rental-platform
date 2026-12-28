@@ -1,18 +1,18 @@
-using MotorcycleRental.Application.DTOs.Notification;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.Validators;
 
 namespace MotorcycleRental.UnitTests.Application;
 
-/// <summary>The paging rules of the list of notifications.</summary>
-public class ListNotificationsRequestValidatorTests
+/// <summary>The paging rules of every list in pages.</summary>
+public class PageRequestValidatorTests
 {
-    private static string[] Errors(ListNotificationsRequest request) =>
-        new ListNotificationsRequestValidator().Validate(request).Errors.Select(e => e.ErrorMessage).ToArray();
+    private static string[] Errors(PageRequest request) =>
+        new PageRequestValidator().Validate(request).Errors.Select(e => e.ErrorMessage).ToArray();
 
     [Fact]
     public void A_request_with_no_values_asks_for_the_first_page_of_20()
     {
-        var request = new ListNotificationsRequest();
+        var request = new PageRequest();
 
         Assert.Equal(1, request.Page);
         Assert.Equal(20, request.PageSize);
@@ -26,7 +26,7 @@ public class ListNotificationsRequestValidatorTests
     [InlineData(int.MaxValue, 100)]
     public void A_page_from_1_and_a_size_from_1_to_100_are_accepted(int page, int pageSize)
     {
-        Assert.Empty(Errors(new ListNotificationsRequest(page, pageSize)));
+        Assert.Empty(Errors(new PageRequest(page, pageSize)));
     }
 
     [Theory]
@@ -35,7 +35,7 @@ public class ListNotificationsRequestValidatorTests
     [InlineData(int.MinValue)]
     public void A_page_below_1_is_refused(int page)
     {
-        Assert.Equal(["Page must be at least 1"], Errors(new ListNotificationsRequest(page, 20)));
+        Assert.Equal(["Page must be at least 1"], Errors(new PageRequest(page, 20)));
     }
 
     [Theory]
@@ -45,12 +45,12 @@ public class ListNotificationsRequestValidatorTests
     [InlineData(int.MaxValue)]
     public void A_size_below_1_or_above_100_is_refused(int pageSize)
     {
-        Assert.Equal(["Page size must be between 1 and 100"], Errors(new ListNotificationsRequest(1, pageSize)));
+        Assert.Equal(["Page size must be between 1 and 100"], Errors(new PageRequest(1, pageSize)));
     }
 
     [Fact]
     public void A_wrong_page_and_a_wrong_size_are_both_reported()
     {
-        Assert.Equal(["Page must be at least 1", "Page size must be between 1 and 100"], Errors(new ListNotificationsRequest(0, 0)));
+        Assert.Equal(["Page must be at least 1", "Page size must be between 1 and 100"], Errors(new PageRequest(0, 0)));
     }
 }

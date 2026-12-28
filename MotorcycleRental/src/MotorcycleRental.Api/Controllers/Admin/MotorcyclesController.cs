@@ -17,16 +17,21 @@ namespace MotorcycleRental.Api.Controllers.Admin
         }
 
         /// <summary>List the motorcycles</summary>
-        /// <remarks>Every motorcycle, rented or not, in the order of the plates.</remarks>
+        /// <remarks>Every motorcycle, rented or not, in the order of the plates, in pages.</remarks>
         /// <param name="plate">Part of a plate or a whole one, in any case: only the motorcycles whose plate has it are listed. Without it, all are.</param>
-        /// <response code="200">The motorcycles found; the list is empty when there is none.</response>
-        /// <response code="400">The plate has a character that is not accepted.</response>
+        /// <param name="page">The number of the page; the first is 1.</param>
+        /// <param name="pageSize">How many motorcycles in a page, from 1 to {{maxPageSize}}.</param>
+        /// <response code="200">The page asked for, with the total of the motorcycles found; empty when there is none or the page is after the last one.</response>
+        /// <response code="400">The plate has a character that is not accepted, or the page or its size is not valid: "errors" tells each one.</response>
         [HttpGet]
-        [ProducesResponseType<ApiResponse<MotorcycleListResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<PagedResult<MotorcycleResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> GetAll([FromQuery] string? plate = null)
+        public async Task<IActionResult> GetAll(
+            [FromQuery] string? plate = null,
+            [FromQuery] int page = PageRequest.FirstPage,
+            [FromQuery] int pageSize = PageRequest.DefaultPageSize)
         {
-            var result = await _motorcycleService.GetAllAsync(plate);
+            var result = await _motorcycleService.GetAllAsync(plate, new PageRequest(page, pageSize));
             return HandleResponse(result);
         }
 

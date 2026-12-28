@@ -1,0 +1,31 @@
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:11.53]     MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "rentals") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "rentals") [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   101
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 86
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:11.80]     MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "available") [FAIL]
+[xUnit.net 00:00:11.87]     MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "motorcycles") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "available") [262 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   101
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 86
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "motorcycles") [65 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   101
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 86
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

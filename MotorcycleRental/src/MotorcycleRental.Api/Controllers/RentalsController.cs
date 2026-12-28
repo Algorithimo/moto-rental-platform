@@ -51,16 +51,21 @@ namespace MotorcycleRental.Api.Controllers
         }
 
         /// <summary>List the rentals of a driver</summary>
-        /// <remarks>Every rental of the driver, active or completed, newest first.</remarks>
+        /// <remarks>Every rental of the driver, active or completed, newest first, in pages.</remarks>
         /// <param name="driverId">The id of the driver, from the answer of the sign-up.</param>
-        /// <response code="200">The rentals; the list is empty when the driver has none or does not exist.</response>
-        /// <response code="400">The id is not in the format of an id.</response>
+        /// <param name="page">The number of the page; the first is 1.</param>
+        /// <param name="pageSize">How many rentals in a page, from 1 to {{maxPageSize}}.</param>
+        /// <response code="200">The page asked for, with the total of the driver; empty when the driver has none or does not exist, or the page is after the last one.</response>
+        /// <response code="400">The id, the page or its size is not valid: "errors" tells each one.</response>
         [HttpGet("driver/{driverId}")]
-        [ProducesResponseType<ApiResponse<IEnumerable<RentalResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType<ApiResponse<PagedResult<RentalResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<IActionResult> GetByDriverId(Guid driverId)
+        public async Task<IActionResult> GetByDriverId(
+            Guid driverId,
+            [FromQuery] int page = PageRequest.FirstPage,
+            [FromQuery] int pageSize = PageRequest.DefaultPageSize)
         {
-            var result = await _rentalService.GetByDriverIdAsync(driverId);
+            var result = await _rentalService.GetByDriverIdAsync(driverId, new PageRequest(page, pageSize));
             return HandleResponse(result);
         }
 

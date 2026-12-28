@@ -40,7 +40,7 @@ RUN dotnet tool install dotnet-ef --version 10.0.16 --tool-path /tools \
 
 # The migrator is what the migration job of the published environment runs (infra/migration-job.json):
 # psql, the script above and migrator/run.sh. It has no .NET.
-FROM alpine:3.23 AS migrator
+FROM alpine:3.25 AS migrator
 RUN apk add --no-cache bash ca-certificates curl jq postgresql-client
 WORKDIR /migrator
 COPY --from=migrations /migrations/migrations.sql .

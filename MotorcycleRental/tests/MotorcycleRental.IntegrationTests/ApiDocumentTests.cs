@@ -170,7 +170,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     [InlineData("PUT /api/admin/motorcycles/{id}/plate", "200", Motorcycle)]
     [InlineData("DELETE /api/admin/motorcycles/{id}", "200", "boolean")]
     [InlineData("GET /api/admin/notifications", "200", "items,page,pageSize,total")]
-    [InlineData("GET /api/motorcycles/available", "200", "motorcycles,totalCount")]
+    [InlineData("GET /api/motorcycles/available", "200", "items,page,pageSize,total")]
     [InlineData("GET /api/drivers/{id}", "200", Driver)]
     [InlineData("GET /api/drivers/by-identifier/{identifier}", "200", Driver)]
     [InlineData("POST /api/drivers", "201", Driver)]

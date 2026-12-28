@@ -52,7 +52,7 @@ internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleR
 
     public Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageByPlateAsync(string? plateFilter, int page, int pageSize) => throw new NotSupportedException();
     public Task<bool> HasRentalsAsync(Guid motorcycleId) => throw new NotSupportedException();
-    public Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync() => throw new NotSupportedException();
+    public Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize) => throw new NotSupportedException();
     public async Task<T> WithLockedAsync<T>(Guid id, Func<Motorcycle?, Task<T>> work) => await work(await GetByIdAsync(id));
 }
 

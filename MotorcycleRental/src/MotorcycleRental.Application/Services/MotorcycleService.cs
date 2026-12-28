@@ -141,16 +141,24 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<PagedResult<MotorcycleResponse>>.SuccessResponse(response);
         }
 
-        public async Task<ApiResponse<MotorcycleListResponse>> GetAvailableAsync()
+        public async Task<ApiResponse<PagedResult<MotorcycleResponse>>> GetAvailableAsync(PageRequest request)
         {
-            var motorcycles = (await _unitOfWork.Motorcycles.GetAvailableMotorcyclesAsync()).ToList();
+            var validationResult = await _listValidator.ValidateAsync(request);
+            if (!validationResult.IsValid)
+            {
+                return ApiResponse<PagedResult<MotorcycleResponse>>.ValidationFailure(validationResult.FieldErrors());
+            }
 
-            var response = new MotorcycleListResponse(
+            var (motorcycles, total) = await _unitOfWork.Motorcycles.GetPageAvailableAsync(request.Page, request.PageSize);
+
+            var response = new PagedResult<MotorcycleResponse>(
                 motorcycles.ToResponse(),
-                motorcycles.Count
+                request.Page,
+                request.PageSize,
+                total
             );
 
-            return ApiResponse<MotorcycleListResponse>.SuccessResponse(response);
+            return ApiResponse<PagedResult<MotorcycleResponse>>.SuccessResponse(response);
         }
 
         public async Task<ApiResponse<MotorcycleResponse>> UpdatePlateAsync(Guid id, UpdateMotorcyclePlateRequest request)

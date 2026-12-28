@@ -40,7 +40,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T30 | #206 refuse a return dated before the day it is registered (from the security audit) | in progress | | |
 | T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | done | +5 integration | none |
 | T32 | #210 bound what each request can write to the log (from the security audit) | done | +12 unit, +5 integration | none |
-| T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | planned | | |
+| T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | in review | +2 unit, +26 integration | none |
 | T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | done | +23 unit, +13 integration | none |
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | done | +14 unit, +9 integration | PA-56 |
 | T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
@@ -588,11 +588,17 @@ Other options: leave out of the known fields those whose `Set` is null, with a t
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`, the line of `field.Set!`.
 If changed: that line and one test; nothing depends on it.
 
+## T33 - #207
+
+Entered: in review (no pull request yet). Review: in review, returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds). Public URL: not verified yet, after the merge. Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
+Learned: the characterization changes only in the form of the three answers, and a test on the texts of the statements is what shows that none reads rows without a limit.
+Changed in the plan: one test more, for the newest rentals first.
+
 ## T35 - #211
 
 Entered: pull request #225. Verified by the pipeline; the check at the public URL is made after the merge, and only that the API still answers. Skills and tools: in the second part of the work, no skill (`simplify` launches agents, so the cleaning was done by hand on the diff).
 Learned: a delivery of the broker is read before the first `await`, or it holds the bytes of another message; a limit of one event in the broker is not one at a time when the connection drops.
-Changed in the plan: #211 went before #207.
+Changed in the plan: nothing in the order of work.
 
 ### PA-56 - A failure that is neither of the event nor passing sets good events aside
 State: OPEN

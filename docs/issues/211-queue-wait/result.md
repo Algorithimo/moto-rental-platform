@@ -14,7 +14,7 @@ a queue that nothing reads. It now stays in the queue and its notification is st
 | A stopped worker loses nothing | `A_worker_stopped_before_an_event_is_finished_loses_nothing`, two cases |
 | The log tells that an event waits | The first test: a warning with the id of the event and "stays in the queue" |
 | Smoke test | `evidence/06-smoke-test.txt`, from the pipeline |
-| RK-05 and the diagram | [Risk analysis](../../risk-analysis.md) 1.13, [process model](../../process.md) P1 |
+| RK-05 and the diagram | [Risk analysis](../../risk-analysis.md) 1.14, [process model](../../process.md) P1 |
 
 ## What the tests found
 
@@ -27,7 +27,8 @@ a queue that nothing reads. It now stays in the queue and its notification is st
 
 ## The numbers
 
-- Suite: 473 to 487 unit and 404 to 413 integration, all green (`evidence/04-suite.txt`). The new class takes about 65 s,
+- Suite: 14 unit and 9 integration cases more. All green on the `main` of the start (473 and 404 to 487 and 413) and again
+  after #207 entered (475 and 430 to 489 and 439), in `evidence/04-suite.txt`. The new class takes about 65 s,
   most of it real waits of the consumer.
 - Characterization: identical to `main` (`evidence/05-characterization.txt`).
 - Baseline of the outbox (`evidence/07-outbox-baseline.md`): at 2 and 20 events a second the notification keeps pace with the

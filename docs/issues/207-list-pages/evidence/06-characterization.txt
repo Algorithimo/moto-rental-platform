@@ -1,0 +1,77 @@
+Characterization (scenario of #4), main (dac36b9) against the branch, 2026-12-28.
+
+Both sides exported with git archive to a temporary folder and built there. A copy of docs/issues/004-dotnet10/run.sh named a
+PostgreSQL and a RabbitMQ container made for this run (ports 55432 and 55672, random password, removed afterwards), because
+the script drops the database it runs on. Nothing else of the script changed.
+
+== diff responses.json (788 / 797 lines)
+107c107
+<         "motorcycles": [
+---
+>         "items": [
+127c127,129
+<         "totalCount": 2
+---
+>         "page": 1,
+>         "pageSize": 20,
+>         "total": 2
+141c143
+<         "motorcycles": [
+---
+>         "items": [
+152c154,156
+<         "totalCount": 1
+---
+>         "page": 1,
+>         "pageSize": 20,
+>         "total": 1
+502,521c506,530
+<       "data": [
+<         {
+<           "id": "<id-6>",
+<           "motorcycleId": "<id-1>",
+<           "driverId": "<id-4>",
+<           "plan": "Days7",
+<           "startDate": "<today+1>",
+<           "expectedEndDate": "<today+8>",
+<           "endDate": null,
+<           "dailyRate": 30,
+<           "totalAmount": 210,
+<           "status": "Active",
+<           "returnDate": null,
+<           "penaltyAmount": null,
+<           "additionalAmount": null,
+<           "finalAmount": null,
+<           "createdAt": "<timestamp>",
+<           "updatedAt": "<timestamp>"
+<         }
+<       ],
+---
+>       "data": {
+>         "items": [
+>           {
+>             "id": "<id-6>",
+>             "motorcycleId": "<id-1>",
+>             "driverId": "<id-4>",
+>             "plan": "Days7",
+>             "startDate": "<today+1>",
+>             "expectedEndDate": "<today+8>",
+>             "endDate": null,
+>             "dailyRate": 30,
+>             "totalAmount": 210,
+>             "status": "Active",
+>             "returnDate": null,
+>             "penaltyAmount": null,
+>             "additionalAmount": null,
+>             "finalAmount": null,
+>             "createdAt": "<timestamp>",
+>             "updatedAt": "<timestamp>"
+>           }
+>         ],
+>         "page": 1,
+>         "pageSize": 20,
+>         "total": 1
+>       },
+== diff database.txt (6 / 6 lines)
+== diff schema.sql (139 / 139 lines)
+== diff no-broker.txt (9 / 9 lines)

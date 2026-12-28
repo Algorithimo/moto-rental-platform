@@ -5,6 +5,6 @@ namespace MotorcycleRental.Application.Interfaces
 {
     public interface INotificationService
     {
-        Task<ApiResponse<NotificationListResponse>> ListAsync(ListNotificationsRequest request);
+        Task<ApiResponse<PagedResult<NotificationResponse>>> ListAsync(PageRequest request);
     }
 }

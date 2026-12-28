@@ -14,7 +14,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private static string[] Plates(Answer answer) =>
-        answer.Data.GetProperty("motorcycles").EnumerateArray().Select(m => m.GetProperty("plate").GetString()!).ToArray();
+        answer.Data.GetProperty("items").EnumerateArray().Select(m => m.GetProperty("plate").GetString()!).ToArray();
 
     [Fact]
     public async Task With_no_motorcycle_registered_the_available_list_is_empty()
@@ -23,7 +23,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         Assert.Empty(Plates(answer));
-        Assert.Equal(0, answer.Data.GetProperty("totalCount").GetInt32());
+        Assert.Equal(0, answer.Data.GetProperty("total").GetInt32());
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         Assert.Equal(["ABC1D23"], Plates(answer));
-        Assert.Equal(1, answer.Data.GetProperty("totalCount").GetInt32());
+        Assert.Equal(1, answer.Data.GetProperty("total").GetInt32());
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
         var answer = await api.Client.ReadAsync("/api/motorcycles/available");
 
         Assert.Equal(["XYZ9K87"], Plates(answer));
-        Assert.Equal(1, answer.Data.GetProperty("totalCount").GetInt32());
+        Assert.Equal(1, answer.Data.GetProperty("total").GetInt32());
     }
 
     [Fact]

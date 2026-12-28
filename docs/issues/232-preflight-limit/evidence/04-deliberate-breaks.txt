@@ -1,0 +1,43 @@
+== A: branch of the preflight removed
+  Com falha RequestLogTests.Refused_preflights_write_one_warning_and_not_an_entry_each
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health/ready")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/api/admin/motorcycles")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health/outbox")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/nothing-here")
+  Com falha CorsLimitTests.Preflights_and_ordinary_requests_spend_one_limit
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(origin: "https://evil.example")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(origin: "https://app.example")
+  Com falha CorsLimitTests.An_ordinary_request_refused_by_the_limit_still_carries_the_header_of_its_allowed_origin
+  Com falha CorsLimitTests.Another_address_is_served_while_the_first_one_is_limited
+Com falha! – Com falha:    11, Aprovado:     3, Ignorado:     0, Total:    14, Duração: 938 ms - dll (net10.0)
+== B: one partition for all addresses
+  Com falha RequestLogTests.Refused_preflights_write_one_warning_and_not_an_entry_each
+  Com falha CorsLimitTests.Preflights_and_ordinary_requests_spend_one_limit
+  Com falha CorsLimitTests.Another_address_is_served_while_the_first_one_is_limited
+Com falha! – Com falha:     3, Aprovado:    11, Ignorado:     0, Total:    14, Duração: 21 s - dll (net10.0)
+== C: UseRateLimiter before UseCors
+  Com falha RequestLogTests.Refused_preflights_write_one_warning_and_not_an_entry_each
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health/ready")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/api/admin/motorcycles")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health/outbox")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/nothing-here")
+  Com falha CorsLimitTests.The_answer_of_a_preflight_of_an_allowed_origin_may_be_kept_for_ten_minutes
+  Com falha CorsLimitTests.Preflights_and_ordinary_requests_spend_one_limit
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(origin: "https://evil.example")
+  Com falha CorsLimitTests.A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(origin: "https://app.example")
+  Com falha CorsLimitTests.An_ordinary_request_refused_by_the_limit_still_carries_the_header_of_its_allowed_origin
+  Com falha CorsLimitTests.Another_address_is_served_while_the_first_one_is_limited
+Com falha! – Com falha:    12, Aprovado:     2, Ignorado:     0, Total:    14, Duração: 920 ms - dll (net10.0)
+== D: a limit used in place of no limiter
+  Com falha RequestLimitTests.Health_is_never_limited_and_spends_no_limit
+  Com falha CorsLimitTests.With_the_limit_turned_off_no_preflight_is_refused
+  Com falha CorsLimitTests.An_ordinary_request_refused_by_the_limit_still_carries_the_header_of_its_allowed_origin
+  Com falha CorsLimitTests.Another_address_is_served_while_the_first_one_is_limited
+Com falha! – Com falha:     4, Aprovado:    10, Ignorado:     0, Total:    14, Duração: 983 ms - dll (net10.0)
+== E: mark of /health ignored for every request
+  Com falha RequestLimitTests.Health_is_never_limited_and_spends_no_limit
+  Com falha CorsLimitTests.Preflights_and_ordinary_requests_spend_one_limit
+  Com falha CorsLimitTests.Another_address_is_served_while_the_first_one_is_limited
+Com falha! – Com falha:     3, Aprovado:    11, Ignorado:     0, Total:    14, Duração: 948 ms - dll (net10.0)

@@ -24,7 +24,7 @@ public class ReturnMessageTests
         var rental = Renting.Rental(RentalPlan.Days7, new DateTime(2030, 6, 10));
         unitOfWork.Rentals.Items.Add(rental);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-            new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 10));
+            new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 10));
 
         async Task<string?> MessageOf(int day) =>
             (await service.SimulateReturnAsync(rental.Id, new SimulateReturnRequest(new DateTime(2030, 6, day)))).Data!.Message;

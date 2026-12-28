@@ -19,9 +19,11 @@ namespace MotorcycleRental.Infrastructure.Messaging
         private IConnection? _connection;
         private IModel? _channel;
 
-        // CONFIGURAÇÕES DE RETRY
-        private const int MAX_RETRY_ATTEMPTS = 3;
-        private const int BASE_DELAY_MS = 1000;
+        // When the connection drops, the broker delivers again an event that is still being handled
+        private readonly SemaphoreSlim _oneAtATime = new(1);
+
+        // Failures in a row that kept an event in the queue, of any event: back to zero when an event leaves the queue
+        private int _failures;
 
         public MotorcycleEventConsumer(
             IOptions<RabbitMQOptions> options,
@@ -44,9 +46,11 @@ namespace MotorcycleRental.Infrastructure.Messaging
                 var consumer = new EventingBasicConsumer(_channel);
                 consumer.Received += async (model, ea) =>
                 {
-                    await ProcessMessageWithRetry(ea);
+                    await HandleAsync(ea, stoppingToken);
                 };
 
+                // One event at a time: the others wait in the queue, also behind one that is tried again
+                _channel!.BasicQos(prefetchSize: 0, prefetchCount: 1, global: false);
                 _channel.BasicConsume(
                     queue: _options.QueueName,
                     autoAck: false,
@@ -67,106 +71,130 @@ namespace MotorcycleRental.Infrastructure.Messaging
             }
         }
 
-        //MÉTODO COM RETRY E PROTEÇÃO
-        private async Task ProcessMessageWithRetry(BasicDeliverEventArgs ea)
+        /// <summary>
+        /// Handles one delivery and tells the broker what became of it. No exception leaves here: the event Received
+        /// waits for nobody, so an exception would end the process. An event the broker was told nothing about is
+        /// delivered again.
+        /// </summary>
+        private async Task HandleAsync(BasicDeliverEventArgs delivery, CancellationToken stopping)
         {
-            var body = ea.Body.ToArray();
-            var message = Encoding.UTF8.GetString(body);
-            var deliveryTag = ea.DeliveryTag;
+            // Read before the first wait: after it, the client of the broker uses this memory for something else
+            var message = Encoding.UTF8.GetString(delivery.Body.Span);
+            var messageId = delivery.BasicProperties?.MessageId ?? "unknown";
 
-            _logger.LogInformation("Processing message: {MessageId}", ea.BasicProperties?.MessageId ?? "unknown");
+            try
+            {
+                await _oneAtATime.WaitAsync(stopping);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
 
-            for (int attempt = 1; attempt <= MAX_RETRY_ATTEMPTS; attempt++)
+            try
+            {
+                _logger.LogInformation("Processing message: {MessageId}", messageId);
+
+                if (await IsDoneWithAsync(message, messageId, stopping))
+                {
+                    _channel!.BasicAck(delivery.DeliveryTag, multiple: false);
+                }
+                else
+                {
+                    _channel!.BasicNack(delivery.DeliveryTag, multiple: false, requeue: true);
+                }
+            }
+            catch (OperationCanceledException) when (stopping.IsCancellationRequested)
+            {
+                _logger.LogInformation("The worker stops before the event {MessageId} is finished; the broker keeps it", messageId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "The broker could not be told what became of the event {MessageId}; it delivers it again", messageId);
+            }
+            finally
+            {
+                _oneAtATime.Release();
+            }
+        }
+
+        /// <summary>True when the event leaves the queue: it was handled, or set aside. False, after a wait, when it stays.</summary>
+        private async Task<bool> IsDoneWithAsync(string message, string messageId, CancellationToken stopping)
+        {
+            for (var attempt = 1; ; attempt++)
             {
                 try
                 {
-                    //TENTAR PROCESSAR
                     await ProcessMessage(message);
 
-                    //SUCESSO - ACK da mensagem
-                    _channel?.BasicAck(deliveryTag, multiple: false);
+                    _failures = 0;
                     _logger.LogInformation("Message processed successfully on attempt {Attempt}", attempt);
-                    return;
+                    return true;
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error processing message on attempt {Attempt}/{MaxAttempts}",
-                        attempt, MAX_RETRY_ATTEMPTS);
+                    // A worker that stops closes what the handling needs: such a failure says nothing about the event
+                    stopping.ThrowIfCancellationRequested();
 
-                    if (attempt == MAX_RETRY_ATTEMPTS)
+                    switch (EventFailure.Decide(ex, attempt))
                     {
-                        //FALHOU TODAS AS TENTATIVAS
-                        await HandleFailedMessage(ea, ex);
-                        return;
-                    }
+                        case AfterFailure.KeepInTheQueue:
+                            await WaitInTheQueueAsync(ex, "it failed for a reason that can pass", messageId, stopping);
+                            return false;
 
-                    // EXPONENTIAL BACKOFF
-                    var delay = TimeSpan.FromMilliseconds(BASE_DELAY_MS * Math.Pow(2, attempt - 1));
-                    _logger.LogWarning("Retrying in {Delay}ms...", delay.TotalMilliseconds);
-                    await Task.Delay(delay);
+                        case AfterFailure.SetAside:
+                            _logger.LogError(ex, "Message failed after {MaxAttempts} attempts. Sending to DLQ: {Message}",
+                                EventFailure.MaxAttempts, message);
+                            try
+                            {
+                                SendToDeadLetterQueue(message, ex.Message);
+                            }
+                            catch (Exception refused)
+                            {
+                                await WaitInTheQueueAsync(refused, "it could not be set aside", messageId, stopping);
+                                return false;
+                            }
+
+                            _failures = 0;
+                            return true;
+
+                        default:
+                            var wait = EventFailure.WaitAfter(attempt);
+                            _logger.LogError(ex, "Error processing message on attempt {Attempt}/{MaxAttempts}; retrying in {Wait}",
+                                attempt, EventFailure.MaxAttempts, wait);
+                            await Task.Delay(wait, stopping);
+                            break;
+                    }
                 }
             }
         }
 
-        //LIDAR COM MENSAGENS QUE FALHARAM TODAS AS TENTATIVAS
-        private async Task HandleFailedMessage(BasicDeliverEventArgs ea, Exception lastException)
+        private async Task WaitInTheQueueAsync(Exception error, string reason, string messageId, CancellationToken stopping)
         {
-            var body = ea.Body.ToArray();
-            var message = Encoding.UTF8.GetString(body);
-
-            _logger.LogError(lastException,
-                "Message failed after {MaxAttempts} attempts. Sending to DLQ: {Message}",
-                MAX_RETRY_ATTEMPTS, message);
-
-            try
-            {
-                //ENVIAR PARA DEAD LETTER QUEUE
-                await SendToDeadLetterQueue(message, lastException.Message);
-
-                //ACK a mensagem original (para remover da fila principal)
-                _channel?.BasicAck(ea.DeliveryTag, multiple: false);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to send message to DLQ. NACK and requeue.");
-
-                //ÚLTIMO RECURSO: NACK sem requeue (descarta mensagem)
-                _channel?.BasicNack(ea.DeliveryTag, multiple: false, requeue: false);
-            }
+            _failures++;
+            var wait = EventFailure.WaitAfter(_failures);
+            _logger.LogWarning(error,
+                "The event {MessageId} stays in the queue: {Reason}, {Failures} in a row; next attempt in {Wait}",
+                messageId, reason, _failures, wait);
+            await Task.Delay(wait, stopping);
         }
 
         // DEAD LETTER QUEUE
-        private Task SendToDeadLetterQueue(string originalMessage, string errorMessage)
+        private void SendToDeadLetterQueue(string originalMessage, string errorMessage)
         {
-            try
+            var dlqMessage = new
             {
-                var dlqMessage = new
-                {
-                    OriginalMessage = originalMessage,
-                    ErrorMessage = errorMessage,
-                    FailedAt = DateTime.UtcNow,
-                    Attempts = MAX_RETRY_ATTEMPTS
-                };
+                OriginalMessage = originalMessage,
+                ErrorMessage = errorMessage,
+                FailedAt = DateTime.UtcNow,
+                Attempts = EventFailure.MaxAttempts
+            };
 
-                var dlqBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dlqMessage));
-                var dlqProperties = _channel!.CreateBasicProperties();
-                dlqProperties.Persistent = true;
-
-                // Publicar na DLQ (você precisa criar essa fila)
-                _channel.BasicPublish(
-                    exchange: _options.ExchangeName,
-                    routingKey: "motorcycle.failed", // Routing key para DLQ
-                    basicProperties: dlqProperties,
-                    body: dlqBody
-                );
-                return Task.CompletedTask;
-
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to send message to Dead Letter Queue");
-                throw;
-            }
+            // The original leaves the queue after this, so the copy has to be in the other one
+            _connection!.PublishConfirmed(
+                _options.ExchangeName,
+                "motorcycle.failed", // Routing key para DLQ
+                Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dlqMessage)));
         }
 
         // PROCESSAR MENSAGEM

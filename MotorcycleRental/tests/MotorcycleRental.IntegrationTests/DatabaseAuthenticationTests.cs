@@ -69,7 +69,7 @@ public class DatabaseAuthenticationTests(ApiFixture api) : IAsyncLifetime
 
         var listed = await client.ReadAsync("/api/admin/motorcycles");
         Assert.Equal(HttpStatusCode.OK, listed.Status);
-        Assert.Equal("ABC1D23", Assert.Single(listed.Data.GetProperty("motorcycles").EnumerateArray()).GetProperty("plate").GetString());
+        Assert.Equal("ABC1D23", Assert.Single(listed.Data.GetProperty("items").EnumerateArray()).GetProperty("plate").GetString());
         Assert.True(tokens.Asked > 0, "the token provider was never asked");
     }
 

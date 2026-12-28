@@ -100,7 +100,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Expect("BR-07 in the sign-up", signUp, "18 or older");
         Expect("BR-07 in the birth date", FieldOf("CreateDriverRequest", "birthDate"), "18 or older", "Asia/Tokyo");
 
-        Expect("BR-08 in the company number", FieldOf("CreateDriverRequest", "cnpj"), "14 digits", "not all the same", "one driver only");
+        Expect("BR-08 in the company number", FieldOf("CreateDriverRequest", "cnpj"), "14 digits from 0 to 9", "not all the same", "one driver only");
+        Expect("BR-09 in the licence number", FieldOf("CreateDriverRequest", "cnhNumber"), "11 digits from 0 to 9", "one driver only");
 
         var photo = document["POST /api/drivers/{id}/cnh-image"];
         var file = PublishedDocument.TextOf(photo.Body!.Value.GetProperty("content").GetProperty("multipart/form-data")
@@ -163,20 +164,20 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
     /// <summary>What each operation answers in "data": the fields a client reads next, one by one.</summary>
     [Theory]
-    [InlineData("GET /api/admin/motorcycles", "200", "motorcycles,totalCount")]
+    [InlineData("GET /api/admin/motorcycles", "200", "items,page,pageSize,total")]
     [InlineData("POST /api/admin/motorcycles", "201", Motorcycle)]
     [InlineData("GET /api/admin/motorcycles/{id}", "200", Motorcycle)]
     [InlineData("PUT /api/admin/motorcycles/{id}/plate", "200", Motorcycle)]
     [InlineData("DELETE /api/admin/motorcycles/{id}", "200", "boolean")]
     [InlineData("GET /api/admin/notifications", "200", "items,page,pageSize,total")]
-    [InlineData("GET /api/motorcycles/available", "200", "motorcycles,totalCount")]
+    [InlineData("GET /api/motorcycles/available", "200", "items,page,pageSize,total")]
     [InlineData("GET /api/drivers/{id}", "200", Driver)]
     [InlineData("GET /api/drivers/by-identifier/{identifier}", "200", Driver)]
     [InlineData("POST /api/drivers", "201", Driver)]
     [InlineData("POST /api/drivers/{id}/cnh-image", "200", Driver)]
     [InlineData("GET /api/rentals/plans", "200", "array of plan,days,dailyRate,totalAmount,earlyReturnPenaltyPercent,extraDayCharge")]
     [InlineData("GET /api/rentals/{id}", "200", Rental)]
-    [InlineData("GET /api/rentals/driver/{driverId}", "200", "array of " + Rental)]
+    [InlineData("GET /api/rentals/driver/{driverId}", "200", "items,page,pageSize,total")]
     [InlineData("POST /api/rentals", "201", Rental)]
     [InlineData("POST /api/rentals/{id}/simulate-return", "200", "returnDate,totalDays,dailyRate,baseAmount,penaltyAmount,additionalAmount,finalAmount,message")]
     [InlineData("POST /api/rentals/{id}/return", "200", Rental)]

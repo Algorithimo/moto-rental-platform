@@ -1,0 +1,54 @@
+The tests that need the broker, each seen red before the code that makes it green (test 1 is in 01-red.txt).
+
+== 6. No limit of events (before BasicQos). The pair is (events held by the worker, events in the queue).
+[xUnit.net 00:00:19.98]     MotorcycleRental.IntegrationTests.EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time [FAIL]
+[xUnit.net 00:00:19.98]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:19.98]       Expected: Tuple (1, 4)
+[xUnit.net 00:00:19.98]       Actual:   Tuple (5, 0)
+  Com falha MotorcycleRental.IntegrationTests.EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time [1 s]
+Total de testes: 1
+     Com falha: 1
+Tempo total: 37,5229 Segundos
+
+== 5. Expected green, and it was red: the body that reached the dead-letter queue was not the one published.
+The client of the broker uses the memory of a delivery again after the handler of Received returns, and the
+consumer read it a second time after the three attempts. The pair is (original body, attempts).
+[xUnit.net 00:00:20.47]     MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored [FAIL]
+[xUnit.net 00:00:20.47]       Assert.Equal() Failure: Values differ
+[xUnit.net 00:00:20.47]       Expected: Tuple ("this is not an event", 3)
+[xUnit.net 00:00:20.47]       Actual:   Tuple ("\x01\0\x01\0\0\0\x12\0\x14\0(\0\aGoodby", 3)
+  Com falha MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored [4 s]
+Total de testes: 2
+     Aprovados: 1
+     Com falha: 1
+
+== 8. The worker does not know of the stop, and what fails after it leaves the handler of Received, which is async void.
+Both cases reached their assertions, and the run failed: in a worker each of these ends the process.
+[xUnit.net 00:00:17.09]       Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+[xUnit.net 00:00:17.10]            at RabbitMQ.Client.Impl.AutorecoveringModel.BasicNack(UInt64 deliveryTag, Boolean multiple, Boolean requeue)
+[xUnit.net 00:00:17.10]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(106,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.ProcessMessageWithRetry(BasicDeliverEventArgs ea)
+[xUnit.net 00:00:17.10]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(46,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.<ExecuteAsync>b__7_0(Object model, BasicDeliverEventArg
+[xUnit.net 00:00:17.10] Catastrophic failure: System.ObjectDisposedException : Cannot access a disposed object.
+Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+[xUnit.net 00:00:20.81]       Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+[xUnit.net 00:00:20.81]            at RabbitMQ.Client.Impl.AutorecoveringModel.BasicNack(UInt64 deliveryTag, Boolean multiple, Boolean requeue)
+[xUnit.net 00:00:20.81]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(148,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.HandleFailedMessage(BasicDeliverEventArgs ea, String m
+[xUnit.net 00:00:20.81]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(116,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.ProcessMessageWithRetry(BasicDeliverEventArgs ea)
+[xUnit.net 00:00:20.81]         <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Messaging\MotorcycleEventConsumer.cs(46,0): at MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer.<ExecuteAsync>b__7_0(Object model, BasicDeliverEventArg
+[xUnit.net 00:00:20.81] Catastrophic failure: System.ObjectDisposedException : Cannot access a disposed object.
+Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: True) [1 s]
+  Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: False) [1 s]
+exit code 1
+
+== 9. Without the semaphore: the event delivered again after the reconnection is handled next to the first handling of it.
+[xUnit.net 00:00:27.25]     MotorcycleRental.IntegrationTests.EventQueueTests.The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on [FAIL]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 10. The dead-letter queue is gone: the event was acknowledged and lost, with no warning.
+[xUnit.net 00:00:36.07]     MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_set_aside_stays_in_the_queue [FAIL]
+   Not true after 20 s: a warning that the event stays in the queue
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)

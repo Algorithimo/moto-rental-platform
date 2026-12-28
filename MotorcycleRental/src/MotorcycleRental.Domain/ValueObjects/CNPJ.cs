@@ -1,5 +1,4 @@
-﻿using System.Text.RegularExpressions;
-using MotorcycleRental.Domain.Exceptions;
+﻿using MotorcycleRental.Domain.Exceptions;
 
 namespace MotorcycleRental.Domain.ValueObjects
 {
@@ -7,13 +6,15 @@ namespace MotorcycleRental.Domain.ValueObjects
     {
         public string Value { get; }
 
+        private CNPJ() { Value = null!; } // EF Core: a stored number is read as it is
+
         public CNPJ(string value)
         {
             if (string.IsNullOrWhiteSpace(value))
                 throw new BusinessRuleException("CNPJ_INVALID", "CNPJ cannot be empty");
 
             // Remove formatação
-            value = Regex.Replace(value, @"[^\d]", "");
+            value = DocumentDigits.Of(value);
 
             if (value.Length != 14)
                 throw new BusinessRuleException("CNPJ_INVALID", "CNPJ must have 14 digits");

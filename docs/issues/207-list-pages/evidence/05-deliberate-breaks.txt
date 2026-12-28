@@ -1,0 +1,43 @@
+== break: offset-int
+  Com falha A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "available") [774 ms]
+  Com falha A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "motorcycles") [72 ms]
+  Com falha A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "rentals") [201 ms]
+Com falha! – Com falha:     3, Aprovado:    23, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: no-second-key
+  Com falha Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "available") [39 ms]
+  Com falha Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "rentals") [52 ms]
+Com falha! – Com falha:     2, Aprovado:    24, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: count-before-filter
+  Com falha Each_list_makes_these_trips_and_none_reads_rows_without_a_limit(list: "motorcycles") [115 ms]
+  Com falha The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found [168 ms]
+Com falha! – Com falha:     2, Aprovado:    24, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: first-mistake-only
+  Com falha A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together [53 ms]
+Com falha! – Com falha:     1, Aprovado:    25, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: no-rented-filter
+  Com falha A_rented_motorcycle_is_in_no_page_of_the_available_ones [111 ms]
+  Com falha A_motorcycle_rented_between_the_count_and_the_page_is_not_listed [96 ms]
+Com falha! – Com falha:     2, Aprovado:    24, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: ids-first
+  Com falha Each_list_makes_these_trips_and_none_reads_rows_without_a_limit(list: "available") [80 ms]
+  Com falha A_motorcycle_rented_between_the_count_and_the_page_is_not_listed [113 ms]
+Com falha! – Com falha:     2, Aprovado:    24, Ignorado:     0, Total:    26, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: no-limit
+  Com falha A_rented_motorcycle_is_in_no_page_of_the_available_ones [80 ms]
+  Com falha Each_list_makes_these_trips_and_none_reads_rows_without_a_limit(list: "motorcycles") [141 ms]
+  Com falha Each_list_makes_these_trips_and_none_reads_rows_without_a_limit(list: "available") [105 ms]
+  Com falha Each_list_makes_these_trips_and_none_reads_rows_without_a_limit(list: "rentals") [129 ms]
+  Com falha With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "available") [352 ms]
+  Com falha With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "rentals") [180 ms]
+  Com falha With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "motorcycles") [361 ms]
+  Com falha Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "motorcycles") [61 ms]
+  Com falha Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "available") [52 ms]
+  Com falha Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "rentals") [52 ms]
+  Com falha A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "rentals") [122 ms]
+  Com falha A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "available") [212 ms]
+  Com falha A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "motorcycles") [240 ms]
+  Com falha A_motorcycle_rented_between_the_count_and_the_page_is_not_listed [90 ms]
+Com falha! – Com falha:    14, Aprovado:    12, Ignorado:     0, Total:    26, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== break: oldest-first
+  Com falha The_rentals_of_a_driver_come_newest_first [135 ms]
+Com falha! – Com falha:     1, Aprovado:    25, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

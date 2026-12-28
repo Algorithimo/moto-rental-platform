@@ -21,7 +21,7 @@ public class MotorcycleServiceRetryTests
 
     private MotorcycleService Service() =>
         new(_unitOfWork, new RetryService(NullLogger<RetryService>.Instance, new InstantDelays()),
-            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     [Fact]
     public async Task A_repeated_plate_is_refused_after_one_check()

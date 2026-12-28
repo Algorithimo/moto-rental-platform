@@ -1,0 +1,15 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln, 2026-12-28 (after the first return of the review)
+Aprovado!  – Com falha:     0, Aprovado:   475, Ignorado:     0, Total:   475, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   430, Ignorado:     0, Total:   430, Duração: 1 m 51 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+check-references docs/diagnosis.md: 98 references, 0 broken
+check-references docs/process.md: 29 references, 0 broken
+check-references docs/requirements-specification.md: 28 references, 0 broken
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 34, UC 15
+0 problems
+1 plans checked, 0 problems
+
+The reference checker proves only that each line exists. The printed lines of the references to source files that this
+branch changed, and the second numbers written as "line N" or "lines N" beside them, were read against the text of the
+three pages: diagnosis.md had three second numbers not moved (routes of the motorcycles, ProcessReturn, the commit of the
+rental), now corrected. risk-analysis.md and test-plan.md have no second number about such a file.

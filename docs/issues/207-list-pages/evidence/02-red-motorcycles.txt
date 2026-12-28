@@ -1,0 +1,80 @@
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:10.05]     MotorcycleRental.IntegrationTests.ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together [FAIL]
+[xUnit.net 00:00:10.75]     MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "motorcycles") [FAIL]
+[xUnit.net 00:00:10.79]     MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "motorcycles") [FAIL]
+[xUnit.net 00:00:10.81]     MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(list: "motorcycles") [FAIL]
+[xUnit.net 00:00:11.05]     MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "motorcycles") [FAIL]
+[xUnit.net 00:00:11.07]     MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(list: "motorcycles") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together [310 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+            ↓ (pos 1)
+Expected: "page: Page must be at least 1"
+Actual:   "plate: Plate has a character that is not accepted:"···
+            ↑ (pos 1)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, ValueTuple`2[] mistakes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 27
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 205
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "motorcycles") [695 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'page' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Number(Answer answer, String name) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 82
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 178
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "motorcycles") [34 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 137
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(list: "motorcycles") [21 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "motorcycles") [234 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   101
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 97
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(list: "motorcycles") [24 ms]
+  Mensagem de erro:
+   400 expected: 200 application/json {"success":true,"data":{"motorcycles":[{"id":"79de1b90-0bf0-4832-8922-96eac4bca550","identifier":"MOTO-001","year":2024,"model":"Model A","plate":"AAA0001","createdAt":"2026-12-27T23:19:04.097435Z","updatedAt":"2026-12-27T23:19:04.097435Z"}],"totalCount":1},"message":null,"errors":[]}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, ValueTuple`2[] mistakes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 26
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, String field, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 21
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 150
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:11.38]     MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "motorcycles") [FAIL]
+[xUnit.net 00:00:11.68]     MotorcycleRental.IntegrationTests.ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "motorcycles") [302 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 109
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found [306 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 196
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     8, Aprovado:     0, Ignorado:     0, Total:     8, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

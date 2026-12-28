@@ -23,7 +23,7 @@ Actors of the goal that no process drawn today has, because the code does not ha
 
 | # | Process | What happens |
 |---|---|---|
-| P1 | Motorcycle registration and notification | The administrator sends the data of a motorcycle. The platform validates it, refuses a plate that already exists, and saves the motorcycle together with its event. The event dispatcher sends the waiting events to the broker, in order, and tries again when it fails. The consumer receives the event and stores a notification when the year is the cutoff year. |
+| P1 | Motorcycle registration and notification | The administrator sends the data of a motorcycle. The platform validates it, refuses a plate that already exists, and saves the motorcycle together with its event. The event dispatcher sends the waiting events to the broker, in order, and tries again when it fails. The consumer receives one event at a time and stores a notification when the year is the cutoff year; while a failure can pass, as with the database out, the event stays in the queue and is tried again without limit, and an event that cannot be handled goes to a dead-letter queue after three attempts. |
 | P2 | Driver sign-up and licence photo | The driver sends personal, company and licence data. The platform validates it and refuses a company or licence number that already exists. Then the driver sends the photo of the licence, which the platform stores. |
 | P3 | Starting a rental | The driver chooses a motorcycle, a plan and a start date. The platform checks the licence category, that the driver has no active rental and that the motorcycle is free, then creates the rental with its daily rate, expected end and total. |
 | P4 | Returning a motorcycle | The driver informs the return date, first as a simulation if wanted. The platform calculates the amount with the penalty for an early return or the charge for extra days, and closes the rental. |
@@ -34,15 +34,15 @@ Each rule points to the place where the code applies it, or says that it does no
 
 | # | Rule | Process | Where the code applies it |
 |---|---|---|---|
-| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:57`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
+| BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:60`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
 | BR-02 | A plate has the format ABC1234 or ABC1D23 | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:23` |
 | BR-03 | The year of a motorcycle is between 1900 and next year, in the time zone of the business | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:75` |
-| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:85`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25` |
+| BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:88`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25` |
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
 | BR-06 | A motorcycle that was ever rented cannot be removed | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38` |
 | BR-07 | A driver is 18 or older, on the day of the business | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:37` |
-| BR-08 | A company number has 14 digits, is valid and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35` |
-| BR-09 | A licence number has 11 digits and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52` |
+| BR-08 | A company number has 14 digits, is valid and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:19`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35` |
+| BR-09 | A licence number has 11 digits and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:19`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52` |
 | BR-10 | A licence category is A, B or AB | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:45` |
 | BR-11 | The licence photo is a PNG or BMP file | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:9`. Divergence 9 |
 | BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51` |

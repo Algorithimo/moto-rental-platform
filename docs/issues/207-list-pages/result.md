@@ -1,0 +1,31 @@
+# Issue #207: result
+
+The three lists (motorcycles, available motorcycles, rentals of a driver) now answer pages, with the parameters, the
+defaults, the maximum, the refusals and the form of the notifications. The count and the cut are done by the database.
+
+## Proof of the criteria
+
+| Criterion | Proof |
+|---|---|
+| Each list seen failing first | `evidence/01-red-more-than-a-page.txt`; then by list in `02` (motorcycles), `03` (rentals) and `04` (available) |
+| Default page and total; past the end; invalid page; filter by plate; every row once | `ListPagesTests` |
+| Rented motorcycles in no page | `A_rented_motorcycle_is_in_no_page_of_the_available_ones`, `A_motorcycle_rented_between_the_count_and_the_page_is_not_listed` |
+| No query without a limit | `Each_list_makes_these_trips_and_none_reads_rows_without_a_limit` |
+| Each test seen failing by the change of the plan | `evidence/05-deliberate-breaks.txt` |
+| Only the form of the answers differs | `evidence/06-characterization.txt`: rows, schema and the start with no broker identical |
+| Suite and pages | `evidence/07-suite-and-checks.txt`: 475 unit and 430 integration pass |
+| Public URL | **Not verified yet**: it is done after the merge and the deploy |
+
+## What differs from the plan
+
+- One test more: `The_rentals_of_a_driver_come_newest_first`, because the walk with equal instants does not prove the first
+  key of the order.
+- The "seen red" of tests 2 to 9 before the code is by the form of the old answer; the change of the last column of the plan
+  was applied afterwards, in `evidence/05`.
+- The simplification was reviewed by the coder alone, without the four agents of the skill.
+
+## Left as it is
+
+- A page past the end costs one statement and any other two, so the motorcycles and the rentals make one trip more (D123).
+- A rental created between two pages can show a rental twice; only a cursor avoids it, out of scope.
+- The response time at the published API was not measured: run the response time workflow after the deploy.

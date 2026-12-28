@@ -41,8 +41,8 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
 | BR-06 | A motorcycle that was ever rented cannot be removed | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:38` |
 | BR-07 | A driver is 18 or older, on the day of the business | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:37` |
-| BR-08 | A company number has 14 digits, is valid and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35` |
-| BR-09 | A licence number has 11 digits and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52` |
+| BR-08 | A company number has 14 digits, is valid and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:19`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35` |
+| BR-09 | A licence number has 11 digits and belongs to one driver only | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:19`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:52` |
 | BR-10 | A licence category is A, B or AB | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:45` |
 | BR-11 | The licence photo is a PNG or BMP file | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:9`. Divergence 9 |
 | BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51` |

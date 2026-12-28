@@ -55,7 +55,7 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | RK-08 | 6 | A simulation and a return dated before the start are refused | Unit | #5 |
 | RK-09 | 6 | A rental created today starts tomorrow, whatever the client sends; the clock is injected | Unit | #5, #6 |
 | RK-10 | 6 | A driver with no photo is refused; with a photo, accepted | API (integration through HTTP) | #57 |
-| RK-11 | 6 | Secret scanning on every push; a pull request is refused when one of its commits brings a secret or a password in a form the scanner knows, a path of a user's folder, text in UTF-16 or a file that `.gitignore` names; the image starts only with configuration from the environment | Scanner in the pipeline; smoke test | #10, #15, #204 |
+| RK-11 | 6 | Secret scanning on every push; a pull request is refused when one of its commits brings a secret or a password in a form the scanner knows, a path of a user's folder, text in UTF-16 with a byte order mark or a file that `.gitignore` names; the image starts only with configuration from the environment | Scanner in the pipeline; smoke test | #10, #15, #204 |
 | RK-12 | 6 | The budget alert exists; the teardown command leaves no resource | Infrastructure checks, by command | #13 |
 | RK-13 | 6 | The solution builds and the whole suite passes on the supported runtime | Build and suite in the pipeline | #4, #9 |
 | RK-14 | 6 | A confirmation with a wrong signature or too old is refused; the same confirmation twice is recorded once | API (integration through HTTP) | #68 |
@@ -96,7 +96,7 @@ An issue of code:
 | When | The check | Green means |
 |---|---|---|
 | Before the pipeline exists (until #9) | `dotnet test MotorcycleRental/MotorcycleRental.sln`, output saved in `evidence/` | Every test passes, none skipped without a reason written beside it |
-| From #9 | The required checks of the pull request, listed in the ruleset of `main` (`.github/rulesets/main.json`) | All green; a red check blocks the merge. Since #204 the ruleset refuses that merge and a direct push; before it, waiting for green was a rule of the assistant |
+| From #9 | The required checks of the pull request, listed in the ruleset of `main` (`.github/rulesets/main.json`) | All green; a red check blocks the merge. As of 2026-12-28 the ruleset refuses a direct push and the merge with "Build and test" or "Container smoke test" not green; the file of #204 asks for six checks and a branch up to date, and is not applied yet |
 | From #17 | The smoke test after the deploy | The published environment answers |
 
 A GitHub milestone closes when the gate is green on `main`, the results are reported per requirement and the risk register was rated again. The IOC gate of the method (end of Milestone 2) needs, in addition, the end-to-end test green against the published environment. A test that fails is never switched off to pass a gate; if it is wrong, it is corrected in its own pull request with the reason.
@@ -112,7 +112,7 @@ A defect is first reproduced by a test that fails, then the commit that introduc
 | The owner | Decides the gates; approves the prototype running; walks the demo |
 | The assistant | Writes scenarios, tests and code; runs the gate; reports |
 | The client agent | Explores the published or local application in its own sandbox (#59) |
-| The pipeline | Runs the suite and the scanners on every pull request; the ruleset of `main` blocks the merge while a required check is red or running (#204) |
+| The pipeline | Runs the suite and the scanners on every pull request; the ruleset of `main` blocks the merge while a required check is red or running (#204; which checks are required today is in section 7) |
 
 ## 10. Reports
 

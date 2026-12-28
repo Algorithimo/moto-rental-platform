@@ -1,3 +1,3 @@
-dotnet test MotorcycleRental/MotorcycleRental.sln (branch of #256, on main 09bb0c8), 2026-12-28
-Aprovado!  – Com falha:     0, Aprovado:   512, Ignorado:     0, Total:   512, Duração: 3 s
-Aprovado!  – Com falha:     0, Aprovado:   483, Ignorado:     0, Total:   483, Duração: 3 m
+dotnet test MotorcycleRental/MotorcycleRental.sln (branch of #256 with main 693b257 merged), 2026-12-28
+Aprovado!  – Com falha:     0, Aprovado:   533, Ignorado:     0, Total:   533, Duração: 2 s
+Aprovado!  – Com falha:     0, Aprovado:   489, Ignorado:     0, Total:   489, Duração: 2 m 4 s

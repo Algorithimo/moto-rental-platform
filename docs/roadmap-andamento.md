@@ -49,7 +49,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
 | T40 | #232 count a CORS preflight against the limit of requests | done | +13 integration | none |
 | T41 | #255 read a driver or a motorcycle by its id without its rentals | done | +14 integration | PA-19 updated |
-| T42 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
+| T42 | #257 charge at least one day on a return made on the start date | done | +21 unit, +6 integration | none |
+| T43 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
 
 ## T1 - #158
 
@@ -648,7 +649,13 @@ Done: the readings of a driver and of a motorcycle by id or identifier bring no 
 Learned: a refusal that the foreign key also gives does not show which guard refused; the test asserts that no `DELETE` was sent.
 Changed in the plan: the two overrides of `GetByIdAsync` were removed instead of losing their `Include` (the base class reads the record alone), and the characterization was run, from a copy that names containers of its own.
 
-## T42 - #256
+## T42 - #257
+
+Done: the one calculation of the simulation and of the return counts at least one day used, so a return on the start date is charged the daily rate and the penalty, when the plan has one, on the days left; an early return with no penalty is told as early (D133, D134, RK-39). Proofs in `docs/issues/257-first-day-charge/`.
+Learned: the sentence of the simulation was chosen by the amounts alone, so an early return with no penalty was told as on the expected date on every early day, not only on the first.
+Changed in the plan: nothing.
+
+## T43 - #256
 
 Done: `/health` is answered without looking at the body; the document and its page pass the log and the limit; seven expected refusals are logged by their message. Proofs in `docs/issues/256-limit-and-log-gaps/`.
 Learned: the middleware of the HTTPS redirection warns once in each test host, which a test that asks for an empty log has to leave out.
@@ -666,4 +673,3 @@ Chosen: leave; the limit of requests bounds how many, and the issue asks to keep
 Other options: log a bad request of the web server without the stack in `ErrorHandlingMiddleware`.
 Where: `Middleware/ErrorHandlingMiddleware.cs`.
 If changed: one `catch` and its test.
-

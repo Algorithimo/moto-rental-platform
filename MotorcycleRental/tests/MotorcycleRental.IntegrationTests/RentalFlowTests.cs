@@ -13,11 +13,13 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private async Task<Answer> RentForSevenDaysAsync()
+    private Task<Answer> RentForSevenDaysAsync() => RentAsync("Days7");
+
+    private async Task<Answer> RentAsync(string plan)
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
-        return await api.Client.RentAsync(driver.Id, motorcycle.Id, "Days7");
+        return await api.Client.RentAsync(driver.Id, motorcycle.Id, plan);
     }
 
     [Fact]
@@ -145,6 +147,62 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(
             simulation.Amount("finalAmount"),
             simulation.Amount("baseAmount") + simulation.Amount("penaltyAmount") + simulation.Amount("additionalAmount"));
+    }
+
+    [Theory]
+    [InlineData("Days7", 30, 36, 66)]
+    [InlineData("Days15", 28, 156.80, 184.80)]
+    [InlineData("Days30", 22, 0, 22)]
+    [InlineData("Days45", 20, 0, 20)]
+    [InlineData("Days50", 18, 0, 18)]
+    public async Task A_return_on_the_first_day_answers_and_stores_what_its_simulation_said(
+        string plan, decimal baseAmount, decimal penalty, decimal final)
+    {
+        var rental = await RentAsync(plan);
+        await using var host = api.HostAt("2030-06-11T12:00:00Z");
+        using var client = host.CreateClient();
+        var body = new { returnDate = "2030-06-11" };
+
+        var simulation = await client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", body);
+        var returned = await client.PostAsync($"/api/rentals/{rental.Id}/return", body);
+
+        Assert.Equal(HttpStatusCode.OK, simulation.Status);
+        Assert.Equal(1, simulation.Data.GetProperty("totalDays").GetInt32());
+        Assert.Equal(baseAmount, simulation.Amount("baseAmount"));
+        Assert.Equal(penalty, simulation.Amount("penaltyAmount"));
+        Assert.Equal(0m, simulation.Amount("additionalAmount"));
+        Assert.Equal(final, simulation.Amount("finalAmount"));
+
+        Assert.Equal(HttpStatusCode.OK, returned.Status);
+        Assert.Equal(penalty, returned.Amount("penaltyAmount"));
+        Assert.Equal(0m, returned.Amount("additionalAmount"));
+        Assert.Equal(final, returned.Amount("finalAmount"));
+        // the answer of the return has no base amount
+        Assert.Equal(baseAmount, returned.Amount("finalAmount") - returned.Amount("penaltyAmount") - returned.Amount("additionalAmount"));
+
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal(RentalStatus.Completed, stored.Status);
+        Assert.Equal(penalty, stored.PenaltyAmount);
+        Assert.Equal(final, stored.FinalAmount);
+        Assert.Equal(new DateTime(2030, 6, 11), stored.ReturnDate);
+    }
+
+    /// <summary>A rental of 30 days completed on its first day before #257 was stored with a final amount of 0.</summary>
+    [Fact]
+    public async Task A_rental_completed_before_the_rule_is_read_with_the_amount_it_was_charged()
+    {
+        var rental = await RentAsync("Days30");
+        await using var host = api.HostAt("2030-06-11T12:00:00Z");
+        using var client = host.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-11" })).Status);
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlRawAsync(
+            """UPDATE "Rentals" SET "FinalAmount" = 0, "PenaltyAmount" = 0"""));
+
+        var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
+        var listed = await api.Client.ReadAsync($"/api/rentals/driver/{rental.Data.GetProperty("driverId").GetGuid()}");
+
+        Assert.Equal(0m, read.Amount("finalAmount"));
+        Assert.Equal(0m, Assert.Single(listed.Data.GetProperty("items").EnumerateArray()).GetProperty("finalAmount").GetDecimal());
     }
 
     [Theory]

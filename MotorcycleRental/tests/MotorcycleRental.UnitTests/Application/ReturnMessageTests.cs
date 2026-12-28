@@ -19,18 +19,54 @@ public class ReturnMessageTests
     public async Task An_amount_in_a_message_is_in_reais_whatever_the_language_of_the_machine(string culture)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+        var messageOf = MessagesOf(RentalPlan.Days7);
+
+        Assert.Equal("Early return detected. A penalty of R$ 18.00 will be applied.", await messageOf(15));
+        Assert.Equal("Return on expected date. No additional charges.", await messageOf(18));
+        Assert.Equal("Late return detected. An additional fee of R$ 100.00 will be applied.", await messageOf(20));
+    }
+
+    [Theory]
+    [InlineData(RentalPlan.Days30)]
+    [InlineData(RentalPlan.Days45)]
+    [InlineData(RentalPlan.Days50)]
+    public async Task An_early_return_with_no_penalty_is_told_as_early(RentalPlan plan)
+    {
+        var messageOf = MessagesOf(plan);
+        const string early = "Early return detected. No penalty will be applied; the days used are charged.";
+
+        Assert.Equal(early, await messageOf(11));
+        // the day before the expected end
+        Assert.Equal(early, await messageOf(11 + (int)plan - 1));
+    }
+
+    [Theory]
+    [InlineData(RentalPlan.Days30)]
+    [InlineData(RentalPlan.Days45)]
+    [InlineData(RentalPlan.Days50)]
+    public async Task On_a_plan_with_no_penalty_the_expected_day_and_a_late_day_are_told_as_before(RentalPlan plan)
+    {
+        var messageOf = MessagesOf(plan);
+
+        Assert.Equal("Return on expected date. No additional charges.", await messageOf(11 + (int)plan));
+        Assert.Equal("Late return detected. An additional fee of R$ 50.00 will be applied.", await messageOf(11 + (int)plan + 1));
+    }
+
+    [Fact]
+    public async Task A_first_day_return_on_the_7_day_plan_is_told_with_its_penalty() =>
+        Assert.Equal("Early return detected. A penalty of R$ 36.00 will be applied.", await MessagesOf(RentalPlan.Days7)(11));
+
+    /// <summary>The sentence of a return on a day of June 2030, for a rental that starts on the 11th.</summary>
+    private static Func<int, Task<string?>> MessagesOf(RentalPlan plan)
+    {
         var unitOfWork = new FakeUnitOfWork();
-        // starts on 11 June and is expected back on the 18th
-        var rental = Renting.Rental(RentalPlan.Days7, new DateTime(2030, 6, 10));
+        var rental = Renting.Rental(plan, new DateTime(2030, 6, 10));
         unitOfWork.Rentals.Items.Add(rental);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 10));
 
-        async Task<string?> MessageOf(int day) =>
-            (await service.SimulateReturnAsync(rental.Id, new SimulateReturnRequest(new DateTime(2030, 6, day)))).Data!.Message;
-
-        Assert.Equal("Early return detected. A penalty of R$ 18.00 will be applied.", await MessageOf(15));
-        Assert.Equal("Return on expected date. No additional charges.", await MessageOf(18));
-        Assert.Equal("Late return detected. An additional fee of R$ 100.00 will be applied.", await MessageOf(20));
+        // a day past the end of June goes on into July
+        return async day => (await service.SimulateReturnAsync(
+            rental.Id, new SimulateReturnRequest(new DateTime(2030, 6, 1).AddDays(day - 1)))).Data!.Message;
     }
 }

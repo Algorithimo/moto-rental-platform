@@ -49,7 +49,7 @@ public class ReturnDateTests
     }
 
     [Theory]
-    [InlineData(2, 42, 0, 42)]
+    [InlineData(2, 36, 0, 66)]
     [InlineData(8, 6, 0, 186)]
     [InlineData(9, 0, 0, 210)]
     [InlineData(10, 0, 50, 260)]

@@ -1,2 +1,0 @@
-Server=db;User Id=app;Password=6eae6ad6f2650dbc04f6939871e29739
-SAMPLE_PASS=296332b46806d46b809e3ccaaf77b3c3

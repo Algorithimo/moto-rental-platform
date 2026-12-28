@@ -46,7 +46,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
 | T38 | #228 a read-only property of a request must not make the API answer 500 | done | +9 unit | none |
-| T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | planned | | |
+| T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
 | T40 | #232 count a CORS preflight against the limit of requests | planned, after T39 | | |
 
 ## T1 - #158
@@ -621,3 +621,9 @@ If changed: before #23, where the worker signs in to the database with a token, 
 Entered: pull request #229 (merge 550abe3). Review: #229 approved with no return; the pull request of the records was returned once, for a sentence of the evidence that said the address had changed since the earlier checks, which had not been compared with the logs of the deploys. Verified at the public URL (`issues/228-read-only-property/evidence/05-public-url.txt`). Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and Microsoft Learn; the reviewer used no skill.
 Learned: a setter that is null says more than "read-only": a property filled only by the constructor, or with a `private set`, is ignored by the same line. The public address of today is read in the log of the last deploy, not in an old evidence.
 Changed in the plan: nothing.
+
+## T39 - #231
+
+Entered: pull request #241. There is no second pull request, so the merge commit and the verdict of the review are read in #241 itself. No check at the public URL, because no request to it can show the change. Skills and tools: the coder used `superpowers:systematic-debugging`, `superpowers:test-driven-development` and `dotnet-test:test-authoring`; the cleaning was done by hand on the diff (`simplify` launches agents).
+Learned: emptying the tables does not empty the queue; an event that the broker confirmed may still be on the way, and the order of the tests that shows it was different in another folder of the checkout.
+Changed in the plan: nothing in the order of work; the risk register gained RK-37.

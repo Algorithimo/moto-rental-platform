@@ -1,0 +1,12 @@
+diff --git a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleNotificationTests.cs b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleNotificationTests.cs
+index 7d12236..aef80cc 100644
+--- a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleNotificationTests.cs
++++ b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleNotificationTests.cs
+@@ -98,6 +98,7 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
+ 
+         await Eventually.TrueAsync(async () => await OutboxAsync() == (0, 0), "nothing waiting after the broker returned", timeoutSeconds: 60);
+         await Eventually.TrueAsync(async () => await ReadyAsync() == HttpStatusCode.OK, "ready again", timeoutSeconds: 60);
++        await Eventually.TrueAsync(async () => await NotificationsAsync() == 1, "[DEBUG-a1] the notification of the leaked event", timeoutSeconds: 60);
+     }
+ 
+     [Fact]

@@ -10,11 +10,7 @@ namespace MotorcycleRental.IntegrationTests;
 [Collection(ApiWithBrokerCollection.Name)]
 public class NotificationEndpointWithBrokerTests(ApiWithBrokerFixture api) : IAsyncLifetime
 {
-    public async ValueTask InitializeAsync()
-    {
-        await api.ResetAsync();
-        await api.ConsumerIsListeningAsync();
-    }
+    public async ValueTask InitializeAsync() => await api.StartCleanAsync();
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 

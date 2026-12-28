@@ -599,7 +599,7 @@ If changed: that line and one test; nothing depends on it.
 
 ## T29 - #204
 
-Entered: pull request #234 (merge 0b6ce0d) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: #234 approved with no return. Verified by the sample pull requests and by the attempts against a temporary branch (`issues/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
+Entered: pull request #234 (merge 0b6ce0d) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: a first one, before #234 was opened, found ways through the gate, which were corrected (`issues/204-merge-security-gate/evidence/01-local.txt`, "Found by the review and corrected"); #234 was then approved. Verified by the sample pull requests and by the attempts against a temporary branch (`issues/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
 Learned: in `issues/204-merge-security-gate/result.md`, "What was learned about the practice".
 Changed in the plan: in the same file.
 

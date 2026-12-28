@@ -23,9 +23,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     public const string Available = "available";
     public const string Rentals = "rentals";
 
-    private static readonly string[] EveryList = [Motorcycles, Available, Rentals];
-
-    public static TheoryData<string> Lists => new(EveryList);
+    public static TheoryData<string> Lists => new(Motorcycles, Available, Rentals);
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
@@ -40,7 +38,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     /// <summary>A driver has one active rental at a time, so each one is returned before the next is created.</summary>
     private static Rental ReturnedRental(Driver driver, Motorcycle motorcycle)
     {
-        var rental = Rental.Create(driver, motorcycle, Domain.Enums.RentalPlan.Days7, ApiFixture.Today);
+        var rental = Rental.Create(driver, motorcycle, RentalPlan.Days7, ApiFixture.Today);
         rental.ProcessReturn(ApiFixture.Today.AddDays(8), ApiFixture.Today);
         return rental;
     }
@@ -255,7 +253,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
         await api.OnDatabaseAsync(async db =>
         {
             var motorcycle = await db.Motorcycles.SingleAsync(m => m.Plate.Value == plate);
-            var rental = Rental.Create(driver, motorcycle, Domain.Enums.RentalPlan.Days7, ApiFixture.Today);
+            var rental = Rental.Create(driver, motorcycle, RentalPlan.Days7, ApiFixture.Today);
             db.Add(driver);
             db.Rentals.Add(rental);
             await db.SaveChangesAsync();

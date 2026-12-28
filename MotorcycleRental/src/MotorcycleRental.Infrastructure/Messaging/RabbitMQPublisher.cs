@@ -14,8 +14,6 @@ namespace MotorcycleRental.Infrastructure.Messaging
     /// </summary>
     public class RabbitMQPublisher : IMessagePublisher, IDisposable
     {
-        private static readonly TimeSpan ConfirmationTimeout = TimeSpan.FromSeconds(10);
-
         private readonly RabbitMQOptions _options;
         private readonly ILogger<RabbitMQPublisher> _logger;
         private readonly object _connecting = new();
@@ -40,34 +38,12 @@ namespace MotorcycleRental.Infrastructure.Messaging
             var body = Encoding.UTF8.GetBytes(messageBody);
             var actualRoutingKey = routingKey ?? _options.RoutingKey;
 
-            // A channel of its own for each message: a refusal of the broker closes the channel, not the publisher
-            using var channel = Connection().CreateModel();
-            channel.ConfirmSelect();
-
-            // The broker returns a message that no queue receives before it confirms it
-            var returned = false;
-            channel.BasicReturn += (_, _) => Volatile.Write(ref returned, true);
-
-            var properties = channel.CreateBasicProperties();
-            properties.Persistent = true;
-            properties.MessageId = message.Id.ToString();
-            properties.Timestamp = new AmqpTimestamp(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-            properties.Type = typeof(T).Name;
-
-            channel.BasicPublish(
-                exchange: _options.ExchangeName,
-                routingKey: actualRoutingKey,
-                mandatory: true,
-                basicProperties: properties,
-                body: body
-            );
-            channel.WaitForConfirmsOrDie(ConfirmationTimeout);
-
-            if (Volatile.Read(ref returned))
+            Connection().PublishConfirmed(_options.ExchangeName, actualRoutingKey, body, properties =>
             {
-                throw new InvalidOperationException(
-                    $"No queue receives the routing key {actualRoutingKey} of the exchange {_options.ExchangeName}");
-            }
+                properties.MessageId = message.Id.ToString();
+                properties.Timestamp = new AmqpTimestamp(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                properties.Type = typeof(T).Name;
+            });
 
             _logger.LogInformation(
                 "Message published: {MessageType} with Id {MessageId} to exchange {Exchange} with routing key {RoutingKey}",

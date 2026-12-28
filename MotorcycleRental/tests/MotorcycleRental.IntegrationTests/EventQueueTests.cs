@@ -136,4 +136,21 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
         AssertStoredOnce([.. events, after], await StoredAsync());
         Assert.Equal(1, worker.Probe.MostAtOnce);
     }
+
+    [Fact]
+    public async Task An_event_that_cannot_be_set_aside_stays_in_the_queue()
+    {
+        await using var worker = await api.StartWorkerOfItsOwnAsync();
+        worker.RemoveTheDeadLetterQueue();
+
+        worker.PublishText("this is not an event");
+
+        await Eventually.TrueAsync(() => Task.FromResult(worker.Log.Warnings.Any(line => line.Contains("stays in the queue"))), "a warning that the event stays in the queue");
+        worker.RestoreTheDeadLetterQueue();
+        var after = AnEvent();
+        await worker.PublishAsync(after);
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 1, "the notification of the event sent after", timeoutSeconds: 30);
+        AssertStoredOnce([after], await StoredAsync());
+        Assert.Equal(("this is not an event", 3), worker.OnlyDeadLetter());
+    }
 }

@@ -23,14 +23,14 @@ A company number or a licence number written in digits of another script is now 
 | The cleaning is written once | `evidence/07-references-and-artifacts.txt` |
 | Nothing else changed | `evidence/06-characterization.txt`: identical; no pending model change |
 | The quality gate | `evidence/05-suite.txt` |
-| The refusal verified at the public URL | Pending the deploy |
+| The refusal verified at the public URL | `evidence/08-public-url.txt`: 400 on `cnpj` and on `cnhNumber`, and neither driver is found after |
 
 ## What changed from the plan
 
 - The risk is RK-35, not RK-32, which #206 took; RK-33 and RK-34 are reserved for other issues. `docs/test-plan.md` is not changed: it lists the high risks only, and this one is medium.
 - The properties of `CNPJ` and `CNH` did not need `private set`.
 - With `DocumentDigits` back to `[^\d]`, the test of scenario 3 goes red too, by its rows with one digit more.
-- `docs/roadmap.html` and `docs/roadmap.md` were left to the caller.
+- The issue took two pull requests: #218 with the code, and a second one with the proof at the public URL, the roadmap and the hurdle about EF Core.
 
 ## What was learned
 

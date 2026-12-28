@@ -587,3 +587,16 @@ Chosen: left as it is: no request of today has such a property. The reviewer rep
 Other options: leave out of the known fields those whose `Set` is null, with a test (cost: small).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`, the line of `field.Set!`.
 If changed: that line and one test; nothing depends on it.
+
+## T35 - #211
+
+Entered: pull request #225. Verified by the pipeline; the check at the public URL is made after the merge, and only that the API still answers. Skills and tools: in the second part of the work, no skill (`simplify` launches agents, so the cleaning was done by hand on the diff).
+Learned: a delivery of the broker is read before the first `await`, or it holds the bytes of another message; a limit of one event in the broker is not one at a time when the connection drops.
+Changed in the plan: #211 went before #207.
+
+### PA-56 - A failure that is neither of the event nor passing sets good events aside
+State: OPEN
+Chosen: a refused password, a missing table or an error of the program has three attempts and then the dead-letter queue, as before. While such a mistake lasts, good events are set aside, and nothing reads that queue.
+Other options: only an event that cannot be read is set aside, and everything else waits (cost: one line in the decision and its tests; one event that meets an error of the program then stops all the others until somebody acts).
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`, `docs/issues/211-queue-wait/plan.md` ("Decisions for the owner").
+If changed: before #23, where the worker signs in to the database with a token, and a token that cannot be obtained may not count as a failure that can pass.

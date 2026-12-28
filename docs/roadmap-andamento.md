@@ -560,7 +560,7 @@ Changed in the plan: #208 went before #207, because the two share no code.
 
 Entered: pull request #216 (merge bddf49d). Verified at the public URL (`issues/206-return-date-floor/evidence/07-public-url.txt`), with a rental of an older check that had started the day before.
 Learned: the order of two refusals inside the entity is not observable through the API when the service asks the simulation first.
-Changed in the plan: the check at the public URL waited for the calendar, and #206 is the last of the issues of the audit to close.
+Changed in the plan: the check at the public URL waited for the calendar, and #206 and #207 close together, the last two issues of the audit.
 
 ## T31 - #209
 

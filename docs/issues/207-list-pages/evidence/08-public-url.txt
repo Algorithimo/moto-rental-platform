@@ -1,31 +1,66 @@
 At the public URL, 2026-12-28, after the deploy of the merge of pull request #225 (deploy run 52230370097 on ad7a956,
-success), which holds the change of #207 (pull request #226). Reads only. <id> is a driver with one rental,
-<none> a driver that does not exist.
+success), which holds the change of #207 (pull request #226). The line "Public URL" of the plan, with invented data:
+one motorcycle, one driver and two rentals of it, both returned at the end. Ids are written as <motorcycle>, <driver>
+and <rental N>. A rental starts the day after it is created, so each return is dated on that day.
 
-The three lists and the refusals (status, request, then the count of items and the rest of the page, or the body)
+--- a motorcycle just registered, found by its plate
+201 POST /api/admin/motorcycles  plate JLA5H72
+200 GET /api/admin/motorcycles?plate=JLA5H72  items=1 {"page":1,"pageSize":20,"total":1} [JLA5H72]
 
-200 /api/admin/motorcycles items=20 {"page":1,"pageSize":20,"total":287}
-200 /api/admin/motorcycles?page=2&pageSize=5 items=5 {"page":2,"pageSize":5,"total":287}
-200 /api/motorcycles/available?pageSize=5 items=5 {"page":1,"pageSize":5,"total":285}
-400 /api/admin/motorcycles?pageSize=101 {"title":"Bad Request","status":400,"errors":{"pageSize":["Page size must be between 1 and 100"]},"traceId":"00-8ff23691e741c051c61734aa9756672b-ab2d268f578882dd-02"}
-400 /api/admin/motorcycles?page=0 {"title":"Bad Request","status":400,"errors":{"page":["Page must be at least 1"]},"traceId":"00-740c99bd60adf6ae4eff4009e8ae249f-4b1c84fd5b6605ee-02"}
-200 /api/admin/motorcycles?page=100000&pageSize=100 items=0 {"page":100000,"pageSize":100,"total":287}
+--- the new motorcycle in the available ones, before and after it is rented
+every page of the available motorcycles, pageSize=100: 3 pages, 286 rows, total 286, the new motorcycle is in one of them
+201 POST /api/drivers  an invented driver
+201 POST /api/rentals  <rental 1> of <motorcycle> by <driver>, Active, starts 2026-12-29
+every page of the available motorcycles, pageSize=100: 3 pages, 285 rows, total 285, the new motorcycle is in none
+
+--- a driver with two rentals: rent, return, rent
+200 POST /api/rentals/<rental 1>/return  returnDate 2026-12-29, Completed
+201 POST /api/rentals  <rental 2> of <motorcycle> by <driver>, Active, starts 2026-12-29
+
+--- the motorcycles
+200 GET /api/admin/motorcycles  items=20 {"page":1,"pageSize":20,"total":288}
+200 GET /api/admin/motorcycles?pageSize=1&page=1  items=1 {"page":1,"pageSize":1,"total":288} [ABC2D62]
+200 GET /api/admin/motorcycles?pageSize=1&page=2  items=1 {"page":2,"pageSize":1,"total":288} [ABF8P78]
+200 GET /api/admin/motorcycles?page=100000  items=0 {"page":100000,"pageSize":20,"total":288}
+400 GET /api/admin/motorcycles?page=0  {"page":["Page must be at least 1"]}
+400 GET /api/admin/motorcycles?pageSize=101  {"pageSize":["Page size must be between 1 and 100"]}
+
+--- the available motorcycles
+200 GET /api/motorcycles/available  items=20 {"page":1,"pageSize":20,"total":285}
+200 GET /api/motorcycles/available?pageSize=1&page=1  items=1 {"page":1,"pageSize":1,"total":285} [CHK0479]
+200 GET /api/motorcycles/available?pageSize=1&page=2  items=1 {"page":2,"pageSize":1,"total":285} [QAZ2A23]
+200 GET /api/motorcycles/available?page=100000  items=0 {"page":100000,"pageSize":20,"total":285}
+400 GET /api/motorcycles/available?page=0  {"page":["Page must be at least 1"]}
+400 GET /api/motorcycles/available?pageSize=101  {"pageSize":["Page size must be between 1 and 100"]}
+
+--- the rentals of the driver
+200 GET /api/rentals/driver/<driver>  items=2 {"page":1,"pageSize":20,"total":2} [<rental 2> Active, <rental 1> Completed]
+200 GET /api/rentals/driver/<driver>?pageSize=1&page=1  items=1 {"page":1,"pageSize":1,"total":2} [<rental 2> Active]
+200 GET /api/rentals/driver/<driver>?pageSize=1&page=2  items=1 {"page":2,"pageSize":1,"total":2} [<rental 1> Completed]
+200 GET /api/rentals/driver/<driver>?page=100000  items=0 {"page":100000,"pageSize":20,"total":2}
+400 GET /api/rentals/driver/<driver>?page=0  {"page":["Page must be at least 1"]}
+400 GET /api/rentals/driver/<driver>?pageSize=101  {"pageSize":["Page size must be between 1 and 100"]}
+
+--- at the end, the second rental returned
+200 POST /api/rentals/<rental 2>/return  returnDate 2026-12-29, Completed
+200 GET /api/rentals/driver/<driver>?pageSize=2  items=2 {"page":1,"pageSize":2,"total":2} [<rental 2> Completed, <rental 1> Completed]
+
+The list of notifications, the form the others follow:
 200 /api/admin/notifications?pageSize=3 items=0 {"page":1,"pageSize":3,"total":0}
-200 /api/rentals/driver/<id> items=1 {"page":1,"pageSize":20,"total":1}
-200 /api/rentals/driver/<id>?pageSize=1 items=1 {"page":1,"pageSize":1,"total":1}
-400 /api/rentals/driver/<id>?pageSize=0 {"title":"Bad Request","status":400,"errors":{"pageSize":["Page size must be between 1 and 100"]},"traceId":"00-cfd82947ead5ef54b19ea5ad8e46cd8f-2ead7fd0d7417941-02"}
-200 /api/rentals/driver/<none> items=0 {"page":1,"pageSize":20,"total":0}
 
 Time (D123): 16 requests one after the other from one machine, the first left out, in milliseconds.
-"cliente" is measured by the caller, "servidor" is the header server-timing, "falhas" the answers that are not 200.
+"client" is measured by the caller, "server" is the header server-timing, "failures" the answers that are not 200.
+Measured before the data above was created, with reads only.
 
-health | cliente mediana 145.0 max 200.3 | servidor mediana 0.2 max 0.4 | falhas 0
-one motorcycle list 20 | cliente mediana 200.7 max 259.1 | servidor mediana 45.8 max 104.9 | falhas 0
-list 100 | cliente mediana 322.7 max 678.9 | servidor mediana 47.5 max 117.3 | falhas 0
-available 20 | cliente mediana 200.3 max 475.1 | servidor mediana 55.5 max 100.0 | falhas 0
-rentals of driver | cliente mediana 201.0 max 290.5 | servidor mediana 55.5 max 99.7 | falhas 0
+health | client median 145.0 max 200.3 | server median 0.2 max 0.4 | failures 0
+motorcycles 20 | client median 200.7 max 259.1 | server median 45.8 max 104.9 | failures 0
+list 100 | client median 322.7 max 678.9 | server median 47.5 max 117.3 | failures 0
+available 20 | client median 200.3 max 475.1 | server median 55.5 max 100.0 | failures 0
+rentals of driver | client median 201.0 max 290.5 | server median 55.5 max 99.7 | failures 0
 
-These times have no "before" at the same URL, so they do not tell what the second statement of D123 costs alone.
+No earlier measurement compares with these. The one of the list of motorcycles in #018
+(`../../018-managed-postgres/evidence/04-pipeline-and-running.txt`: whole request median 470 ms) was taken on the side of the
+client, with the table almost empty; so these times do not tell what the second statement of D123 costs alone.
 
 Workflow "Response time", run 52228498994, after the deploy of #226 (7e39e71). It does not measure the lists.
 

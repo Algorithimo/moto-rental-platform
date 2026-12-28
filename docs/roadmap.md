@@ -23,7 +23,7 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221 | up to 96h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228 | up to 97h |
 | 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89 | up to 81h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
@@ -97,4 +97,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-27 | Issue #221 added to Milestone 1 by decision of the owner, and done first: `CLAUDE.md` keeps what every task needs and the rest goes to three guides by area, because the whole page is paid for at each step of each agent. Backlog: 111 issues. |
 | 2026-12-28 | #212 closed before #207 and #211: the two come before it in the order and are still open, and #212 does not depend on them. |
 | 2026-12-28 | #206 and #207 closed together, after #208 to #212, the last two of the audit: the check of #206 at the public URL needed a rental created two days before. |
+| 2026-12-28 | Issue #228 added to Milestone 1: a property of a request with no setter would answer 500, introduced by #212 and seen by its review (PA-53); no request of the platform has one. Backlog: 112 issues. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

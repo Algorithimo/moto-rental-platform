@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Formatters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -35,16 +36,71 @@ public class RequestBodyFormatterTests
             TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
             Converters = { new NotedText(converted), new NotedNumber(converted) }
         };
-        var http = new DefaultHttpContext { RequestServices = new ServiceCollection().BuildServiceProvider() };
-        http.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
-        var context = new InputFormatterContext(
-            http, string.Empty, new ModelStateDictionary(),
-            new EmptyModelMetadataProvider().GetMetadataForType(typeof(CreateMotorcycleRequest)),
-            (stream, encoding) => new StreamReader(stream, encoding));
+        var context = Context(body, typeof(CreateMotorcycleRequest));
 
         await new RequestBodyFormatter(options).ReadRequestBodyAsync(context, Encoding.UTF8);
 
         Assert.Equal(lastValues.Split(',').Order(), converted.Order());
+    }
+
+    [Theory]
+    [InlineData(""","total":7""")]
+    [InlineData(""","total":"abc" """)]
+    [InlineData(""","TOTAL":7""")]
+    // not sent, and a name that is no field: the same result
+    [InlineData("")]
+    [InlineData(""","nobody":7""")]
+    [InlineData(""","nobody":"abc" """)]
+    public async Task A_read_only_field_is_ignored_and_the_others_are_read(string sent)
+    {
+        var context = Context($$"""{"name":"Ana","count":2{{sent}}}""", typeof(WithReadOnly));
+
+        var result = await new RequestBodyFormatter(Web).ReadRequestBodyAsync(context, Encoding.UTF8);
+
+        Assert.Empty(context.ModelState.Keys);
+        var request = Assert.IsType<WithReadOnly>(result.Model);
+        Assert.Equal(("Ana", 2, 1), (request.Name, request.Count, request.Total));
+    }
+
+    [Theory]
+    [InlineData(""","total":7""")]
+    [InlineData(""","total":"abc" """)]
+    [InlineData("")]
+    public async Task With_a_read_only_field_the_others_are_still_refused(string sent)
+    {
+        var context = Context($$"""{"name":"","count":"abc"{{sent}}}""", typeof(WithReadOnly));
+
+        await new RequestBodyFormatter(Web).ReadRequestBodyAsync(context, Encoding.UTF8);
+
+        // the name by the validator, the count by the reader, and nothing for the read-only field
+        Assert.Equal(["count", "name"], context.ModelState.Keys.Order());
+    }
+
+    private static JsonSerializerOptions Web => new(JsonSerializerDefaults.Web) { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+
+    private static InputFormatterContext Context(string body, Type type)
+    {
+        var services = new ServiceCollection().AddSingleton<IValidator<WithReadOnly>, WithReadOnlyValidator>();
+        var http = new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
+        http.Request.Body = new MemoryStream(Encoding.UTF8.GetBytes(body));
+        return new InputFormatterContext(
+            http, string.Empty, new ModelStateDictionary(),
+            new EmptyModelMetadataProvider().GetMetadataForType(type),
+            (stream, encoding) => new StreamReader(stream, encoding));
+    }
+
+    private sealed record WithReadOnly(string? Name, int? Count)
+    {
+        public int Total => 1;
+    }
+
+    private sealed class WithReadOnlyValidator : AbstractValidator<WithReadOnly>
+    {
+        public WithReadOnlyValidator()
+        {
+            RuleFor(r => r.Name).NotEmpty();
+            RuleFor(r => r.Count).GreaterThan(0);
+        }
     }
 
     private sealed class NotedText(List<string> converted) : JsonConverter<string>

@@ -49,15 +49,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
         public async Task<Driver?> GetByIdentifierAsync(string identifier)
         {
             return await DbSet
-                .Include(d => d.Rentals)
                 .FirstOrDefaultAsync(d => d.Identifier == identifier);
-        }
-
-        public override async Task<Driver?> GetByIdAsync(Guid id)
-        {
-            return await DbSet
-                .Include(d => d.Rentals)
-                .FirstOrDefaultAsync(d => d.Id == id);
         }
     }
 }

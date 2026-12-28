@@ -1,0 +1,46 @@
+Tests 1 to 3 of the plan on the code of main (0bacbaa), 2026-12-28, filtered to failures and the result line.
+Command: dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter FullyQualifiedName~ReadWithoutRentalsTests
+14 tests: the 10 below fail; tests 4 to 7 pass.
+
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\AvailableAndPlansTests.cs(80,9): warning CS8631: O tipo 'string?' não pode ser usado como parâmetro de tipo 'T' no tipo ou método genérico 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. A anulabilidade do argumento de tipo 'string?' não corresponde ao tipo de restrição 'System.IEquatable<string?>'. [<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj]
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.An_operation_on_one_record_reads_none_of_its_finished_rentals(operation: "removal") [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.An_operation_on_one_record_reads_none_of_its_finished_rentals(operation: "change of plate") [328 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.An_operation_on_one_record_reads_none_of_its_finished_rentals(operation: "licence photo") [339 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.An_operation_on_one_record_reads_none_of_its_finished_rentals(operation: "motorcycle by id") [283 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.An_operation_on_one_record_reads_none_of_its_finished_rentals(operation: "driver by id") [234 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.An_operation_on_one_record_reads_none_of_its_finished_rentals(operation: "driver by identifier") [209 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   3
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.A_rented_motorcycle_with_finished_rentals_refuses_a_new_plate_and_reads_only_the_active_rental [284 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   4
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.Reading_one_record_makes_one_trip(operation: "driver by id", trip: "SELECT Drivers") [204 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: "SELECT Drivers"
+Actual:   "SELECT Drivers, Rentals"
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.Reading_one_record_makes_one_trip(operation: "driver by identifier", trip: "SELECT Drivers") [189 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: "SELECT Drivers"
+Actual:   "SELECT Drivers, Rentals"
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.Reading_one_record_makes_one_trip(operation: "motorcycle by id", trip: "SELECT Motorcycles") [194 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: "SELECT Motorcycles"
+Actual:   "SELECT Motorcycles, Rentals"
+Com falha! – Com falha:    10, Aprovado:     4, Ignorado:     0, Total:    14, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)

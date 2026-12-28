@@ -117,6 +117,20 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_document_and_its_page_are_refused_past_the_limit_with_Retry_After()
+    {
+        await using var host = LimitedHost(permits: 3, configure: b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+        for (var i = 0; i < 3; i++) Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Document));
+
+        foreach (var path in new[] { Document, Page, "/swagger/swagger-ui.css" })
+        {
+            using var refused = await GetAsync(client, path);
+            await AssertTooManyAsync(refused);
+        }
+    }
+
+    [Fact]
     public async Task Only_health_is_outside_the_limit_so_no_endpoint_outside_it_reads_a_body()
     {
         await using var host = LimitedHost(permits: 3);
@@ -141,6 +155,18 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
         using var answer = await api.Client.PostAsync(path, content, TestContext.Current.CancellationToken);
 
         (await Answer.FromAsync(answer)).AssertProblem(HttpStatusCode.RequestEntityTooLarge, "The request body is too large");
+    }
+
+    [Fact]
+    public async Task The_document_the_page_and_the_other_addresses_spend_one_limit()
+    {
+        await using var host = LimitedHost(permits: 3, configure: b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+
+        foreach (var path in new[] { Document, Page, Plans }) Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, path, "203.0.113.1"));
+        foreach (var path in new[] { Document, Page, Plans }) Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, path, "203.0.113.1"));
+
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, Page, "203.0.113.2"));
     }
 
     [Fact]

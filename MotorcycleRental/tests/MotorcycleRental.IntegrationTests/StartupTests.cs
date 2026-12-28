@@ -2,6 +2,10 @@ using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi;
+using Swashbuckle.AspNetCore.SwaggerGen;
+using Microsoft.AspNetCore.TestHost;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
 using Npgsql;
@@ -53,12 +57,46 @@ public class StartupTests(ApiFixture api)
     [Fact]
     public async Task Swagger_is_served_outside_Development_only_when_its_flag_is_on()
     {
-        Assert.Equal(HttpStatusCode.NotFound, await StatusAsync(api.Client, "/swagger/v1/swagger.json"));
+        foreach (var path in new[] { "/swagger/v1/swagger.json", "/swagger/index.html" })
+        {
+            using var off = await api.Client.GetAsync(path, TestContext.Current.CancellationToken);
+            (await Answer.FromAsync(off)).AssertProblem(HttpStatusCode.NotFound, "There is nothing at this address");
+        }
 
         await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));
         using var client = host.CreateClient();
 
         Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/swagger/v1/swagger.json"));
+        Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, "/swagger/index.html"));
+    }
+
+    [Fact]
+    public async Task A_document_that_cannot_be_made_is_answered_500_in_the_shape_of_the_API()
+    {
+        var log = new RecordedLog();
+        await using var host = api.NewHost(b => b
+            .UseSetting("Swagger:Enabled", "true")
+            .UseSetting("RateLimit:PermitsPerMinute", "1")
+            .ConfigureTestServices(services =>
+            {
+                services.AddSingleton<ILoggerFactory>(log);
+                services.Configure<SwaggerGenOptions>(options => options.DocumentFilter<CannotBeMade>());
+            }));
+        using var client = host.CreateClient();
+
+        using var answer = await client.GetAsync("/swagger/v1/swagger.json", TestContext.Current.CancellationToken);
+        (await Answer.FromAsync(answer)).AssertProblem(HttpStatusCode.InternalServerError, "An error occurred while processing your request");
+        Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, "/swagger/v1/swagger.json"));
+
+        await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Any(e => e.Text.StartsWith("Request completed", StringComparison.Ordinal))), "the entry is written");
+        Assert.Single(log.Entries, e => e.Exception?.Message == CannotBeMade.Message);
+    }
+
+    private sealed class CannotBeMade : IDocumentFilter
+    {
+        public const string Message = "the document cannot be made, on purpose";
+
+        public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context) => throw new InvalidOperationException(Message);
     }
 
     [Fact]

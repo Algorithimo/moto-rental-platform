@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using MotorcycleRental.Application.ExternalServices;
+using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
@@ -36,6 +37,9 @@ public sealed class ApiWithBrokerFixture : ApiFixture
     /// <summary>Makes the worker fail once between sending an event and marking it as sent.</summary>
     internal FirstMarkingFails FirstMarkingFails { get; } = new();
 
+    /// <summary>Around the handler of the worker of the suite.</summary>
+    internal HandlerProbe Probe { get; } = new();
+
     protected override async Task AfterStartAsync()
     {
         var builder = WorkerHost.CreateBuilder([], settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
@@ -54,6 +58,8 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         builder.Services.RemoveAll<IMessagePublisher>();
         builder.Services.AddSingleton<RabbitMQPublisher>();
         builder.Services.AddSingleton<IMessagePublisher>(services => new RecordingPublisher(services.GetRequiredService<RabbitMQPublisher>()));
+        builder.Services.AddScoped<MotorcycleCreatedHandler>();
+        builder.Services.AddScoped(services => Probe.Around(services.GetRequiredService<MotorcycleCreatedHandler>()));
         _worker = builder.Build();
         await _worker.StartAsync();
     }
@@ -75,6 +81,13 @@ public sealed class ApiWithBrokerFixture : ApiFixture
         builder.UseSetting("RabbitMQ:Port", _rabbit.GetMappedPublicPort(5672).ToString());
         builder.UseSetting("RabbitMQ:UserName", User);
         builder.UseSetting("RabbitMQ:Password", Secret);
+    }
+
+    /// <summary>What a test of this group does before it starts: empty tables and a consumer that listens.</summary>
+    public async Task StartCleanAsync()
+    {
+        await ResetAsync();
+        await ConsumerIsListeningAsync();
     }
 
     /// <summary>A worker next to the one of the suite, with a virtual host made for one test.</summary>

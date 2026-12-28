@@ -576,7 +576,7 @@ Changed in the plan: #212 went before #207 and #211.
 
 ### PA-52 - A field name that is not text still costs an exception each time it is sent
 State: OPEN
-Chosen: only measured, as the plan said: a body of 65,536 bytes of such names takes about 15 ms more than the control, which passes the rule of 10 ms.
+Chosen: only measured, as the plan said: a body of 65,536 bytes of such names takes about 15 ms more than the control, which exceeds the 10 ms of the rule.
 Other options: create the issue written in `issues/212-one-conversion/result.md` ("Proposed issue, not created").
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs` (`NameOf`).
 If changed: create the issue with that text; nothing depends on it.

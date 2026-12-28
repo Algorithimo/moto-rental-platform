@@ -34,7 +34,9 @@ read-only field was answered 500 without the change and 200 with it.
 
 After the deploy of 550abe3, a motorcycle with an unknown field, an unreadable `year` and no `plate` was answered 400 with
 `year` and `plate` only, and nothing was stored; a valid one with an unknown field was answered 201, and was then deleted
-(`evidence/05-public-url.txt`). No request of the platform has a read-only property, so what was seen there is that the
-requests of today answer as before (C4), and the rule of an unknown field, which C3 gives to a read-only one.
+(`evidence/05-public-url.txt`). No request of the platform has a read-only property, and only the registration of a
+motorcycle was exercised: what was seen there is that it answers as before, with the rule of an unknown field, which C3
+gives to a read-only one. The general proof of C4 is the suite and the characterization (`evidence/03-suite.txt` and
+`evidence/04-characterization.txt`).
 
 The issue took two pull requests: #229 with the code, and a second one with this proof and the roadmap pages.

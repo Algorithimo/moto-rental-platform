@@ -1,9 +1,10 @@
 Public URL, after the deploy of the merge of pull request #229 (deploy.yml run 52244364335 on 550abe3, success;
 the container app runs the image of that commit). 2026-12-28T07:07Z
-The address is the one that run printed; the one used for the earlier checks no longer resolves.
+The address is the one that run printed.
 
-No request of the platform has a read-only property. What is proven here is that the requests of today answer as before
-(C4), and the rule of an unknown field, to which C3 makes a read-only field equal. "total" is the unknown field.
+No request of the platform has a read-only property. Only the registration of a motorcycle was exercised here: it
+answers as before, with the rule of an unknown field, to which C3 makes a read-only field equal. The general proof of C4
+is the suite and the characterization (03 and 04). "total" is the unknown field.
 
 GET /health -> 200 Healthy
 GET /api/admin/motorcycles -> 200, 288 motorcycles

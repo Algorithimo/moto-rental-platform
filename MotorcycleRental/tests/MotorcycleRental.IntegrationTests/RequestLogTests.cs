@@ -3,6 +3,8 @@ using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -97,6 +99,25 @@ public class RequestLogTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_client_that_left_while_it_was_served_is_written_as_served()
+    {
+        var log = new RecordingLogger();
+        await using var host = LoggedHost(log, permits: 5, b => b.ConfigureTestServices(services =>
+            services.Configure<MvcOptions>(options => options.Filters.Add(new DropsTheConnectionDuringTheAction()))));
+        host.UseKestrel(0);
+        using var client = host.CreateClient();
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, Plans);
+        request.Headers.Add(DropsTheConnectionWhenAsked.Header, "yes");
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.SendAsync(request, TestContext.Current.CancellationToken));
+
+        await Eventually.TrueAsync(() => Task.FromResult(!log.Lines.IsEmpty), "the entry is written");
+        var line = Assert.Single(log.Lines);
+        Assert.StartsWith("Request completed", line);
+        Assert.Contains("Status: 200", line);
+    }
+
+    [Fact]
     public async Task Every_answer_has_the_identifier_of_the_request_and_the_time_header()
     {
         await using var host = LoggedHost(new RecordingLogger(), permits: 2, b =>
@@ -134,6 +155,20 @@ public class RequestLogTests(ApiFixture api)
             });
             next(app);
         };
+    }
+
+    /// <summary>Closes the connection after the limiter let the request pass, and lets the action answer.</summary>
+    private sealed class DropsTheConnectionDuringTheAction : IAsyncActionFilter
+    {
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            if (context.HttpContext.Request.Headers.ContainsKey(DropsTheConnectionWhenAsked.Header))
+            {
+                context.HttpContext.Abort();
+                await Task.Delay(Timeout.Infinite, context.HttpContext.RequestAborted).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            }
+            await next();
+        }
     }
 
     /// <summary>An endpoint that reads nothing from the database.</summary>

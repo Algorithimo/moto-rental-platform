@@ -52,3 +52,10 @@ Each rule of the change broken on purpose, one at a time and undone; the tests o
   failed: Every_answer_has_the_identifier_of_the_request_and_the_time_header
   failed: Requests_refused_by_the_limit_do_not_write_an_entry_each_and_the_log_tells_the_limit_was_reached
   Failed!  - Failed:     3, Passed:     6, Skipped:     0, Total:     9, Duration: 25 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## the mark of the request past the limit not put, after the integration test of the review (classes RequestLogTests and ServerTimingTests)
+  failed: A_client_that_left_while_it_was_served_is_written_as_served
+  Assert.StartsWith() Failure: String start does not match
+  String:         "Limit of requests reached: GET /api/rentals/plans "···
+  Expected start: "Request completed"
+  Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)

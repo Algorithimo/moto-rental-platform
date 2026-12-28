@@ -219,7 +219,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Processar devolução
-                rental.ProcessReturn(request.ReturnDate.Value);
+                rental.ProcessReturn(request.ReturnDate.Value, _clock.Today());
 
                 await _unitOfWork.Rentals.UpdateAsync(rental);
                 await _unitOfWork.CommitAsync();

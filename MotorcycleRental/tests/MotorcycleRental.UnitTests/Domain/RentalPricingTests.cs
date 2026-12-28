@@ -135,9 +135,9 @@ public class RentalPricingTests
     public void A_rental_is_returned_only_once()
     {
         var rental = RentalStartingOn(RentalPlan.Days7, Start);
-        rental.ProcessReturn(March(9));
+        rental.ProcessReturn(March(9), today: March(9));
 
-        var again = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(9)));
+        var again = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(9), today: March(9)));
         var simulated = Assert.Throws<InvalidDomainOperationException>(() => rental.SimulateReturn(March(9)));
 
         Assert.Equal("Rental is not active", again.Message);
@@ -150,7 +150,7 @@ public class RentalPricingTests
         var rental = RentalStartingOn(RentalPlan.Days7, Start);
 
         var simulated = Assert.Throws<InvalidDomainOperationException>(() => rental.SimulateReturn(March(1)));
-        var processed = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(1)));
+        var processed = Assert.Throws<InvalidDomainOperationException>(() => rental.ProcessReturn(March(1), today: March(1)));
 
         Assert.Equal("Return date cannot be before the rental start date", simulated.Message);
         Assert.Equal("Return date cannot be before the rental start date", processed.Message);
@@ -164,7 +164,7 @@ public class RentalPricingTests
     {
         var rental = RentalStartingOn(RentalPlan.Days7, Start);
 
-        rental.ProcessReturn(March(11));
+        rental.ProcessReturn(March(11), today: March(11));
 
         Assert.Equal(RentalStatus.Completed, rental.Status);
         Assert.Equal(March(11), rental.ReturnDate);

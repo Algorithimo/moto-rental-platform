@@ -1,0 +1,18 @@
+Test 1 on the code of main (bddf49d), before any change.
+dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~DriverSignUpTests"
+
+FAIL A_registered_number_written_in_other_digits_is_refused_on_its_field(field: "cnhNumber", typed: "1234567890١")
+FAIL A_registered_number_written_in_other_digits_is_refused_on_its_field(field: "cnhNumber", typed: "١٢٣٤٥٦٧٨٩٠١")
+FAIL A_registered_number_written_in_other_digits_is_refused_on_its_field(field: "cnhNumber", typed: "１２３４５６７８９０１")
+FAIL A_registered_number_written_in_other_digits_is_refused_on_its_field(field: "cnpj", typed: "١٢٣٤٥٦٧٨٠٠٠١٩٥")
+FAIL A_registered_number_written_in_other_digits_is_refused_on_its_field(field: "cnpj", typed: "1234567800019٥")
+FAIL A_registered_number_written_in_other_digits_is_refused_on_its_field(field: "cnpj", typed: "１２３４５６７８０００１９５")
+
+400 expected: 201 application/json {"success":true,"data":{"id":"f3f4805e-968f-41f5-9b04-89ded1256d39","identifier":"DRV-002","name":"Driver One","cnpj":"98765432000110", ... "cnhNumber":"1234567890١"
+400 expected: 201 application/json {"success":true,"data":{"id":"14953410-384a-42eb-a0cb-341af9b72641","identifier":"DRV-002","name":"Driver One","cnpj":"98765432000110", ... "cnhNumber":"١٢٣٤٥٦٧٨٩٠١"
+400 expected: 201 application/json {"success":true,"data":{"id":"dbbdcec4-b2a2-428f-9cd9-c88268df9209","identifier":"DRV-002","name":"Driver One","cnpj":"98765432000110", ... "cnhNumber":"１２３４５６７８９０１"
+400 expected: 201 application/json {"success":true,"data":{"id":"fcde0f06-efcf-4b04-b108-506d195addb1","identifier":"DRV-002","name":"Driver One","cnpj":"١٢٣٤٥٦٧٨٠٠٠١٩٥", ... "cnhNumber":"10987654321"
+400 expected: 201 application/json {"success":true,"data":{"id":"b637f925-795a-4a4d-a43e-858b06800f0b","identifier":"DRV-002","name":"Driver One","cnpj":"1234567800019٥", ... "cnhNumber":"10987654321"
+400 expected: 201 application/json {"success":true,"data":{"id":"d3516b4e-e959-4113-b7a2-06b4e246e25c","identifier":"DRV-002","name":"Driver One","cnpj":"１２３４５６７８０００１９５", ... "cnhNumber":"10987654321"
+
+Com falha! – Com falha:     6, Aprovado:     9, Ignorado:     0, Total:    15, Duração: 2 s

@@ -1,0 +1,43 @@
+$ git blame -L 79,103 MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs
+d5503d0 (2025-08-13  79)         public void ProcessReturn(DateTime returnDate)
+d5503d0 (2025-08-13  80)         {
+d5503d0 (2025-08-13  81)             if (Status != RentalStatus.Active)
+d5503d0 (2025-08-13  82)                 throw new InvalidDomainOperationException("Rental is not active");
+d5503d0 (2025-08-13  83) 
+d5503d0 (2025-08-13  84)             var result = CalculateReturnValues(returnDate);
+d5503d0 (2025-08-13  85) 
+76b86e9 (2026-12-26  86)             ReturnDate = result.ReturnDate;
+029a1e8 (2026-12-22  87)             Period = Period.WithReturnDate(returnDate);
+d5503d0 (2025-08-13  88)             PenaltyAmount = result.PenaltyAmount;
+d5503d0 (2025-08-13  89)             AdditionalAmount = result.AdditionalAmount;
+d5503d0 (2025-08-13  90)             FinalAmount = result.FinalAmount;
+d5503d0 (2025-08-13  91)             Status = RentalStatus.Completed;
+d5503d0 (2025-08-13  92) 
+d5503d0 (2025-08-13  93)             UpdateTimestamp();
+d5503d0 (2025-08-13  94)         }
+d5503d0 (2025-08-13  95) 
+d5503d0 (2025-08-13  96)         private RentalReturnResult CalculateReturnValues(DateTime returnDate)
+d5503d0 (2025-08-13  97)         {
+8c44a4a (2026-12-22  98)             if (returnDate.Date < Period.StartDate)
+8c44a4a (2026-12-22  99)                 throw new InvalidDomainOperationException("Return date cannot be before the rental start date");
+8c44a4a (2026-12-22 100) 
+d5503d0 (2025-08-13 101)             var expectedDays = (int)Plan;
+d5503d0 (2025-08-13 102)             var actualDays = (returnDate.Date - Period.StartDate).Days;
+d5503d0 (2025-08-13 103) 
+
+$ git log --format='%h %ad %s' --date=short -S ProcessReturn -- '*Rental.cs' '*RentalService.cs'
+3493157 2026-12-24 Tell the field of a value that no column holds, and prove the shape over every endpoint (#132, RK-28)
+b3d6deb 2026-12-22 A return or a simulation with no date is refused (#130)
+d5503d0 2025-08-13 Projeto Concluido
+
+$ git show d5503d0 -- '*Entities/Rental.cs' (first version of the return: lines that name the signature)
++        public RentalReturnResult SimulateReturn(DateTime returnDate)
++            var result = CalculateReturnValues(returnDate);
++        public void ProcessReturn(DateTime returnDate)
++            var result = CalculateReturnValues(returnDate);
++        private RentalReturnResult CalculateReturnValues(DateTime returnDate)
+
+Finding: the return never received the current day. It was written without it in d5503d0, the first
+version of the code, and no later commit added or removed a lower limit of today (the only limit, the
+start of the rental, came with 8c44a4a, #5). It is an omission: there is no commit that broke a rule
+that existed, so there is nothing to bisect to.

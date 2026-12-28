@@ -29,7 +29,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Information);
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .WriteTo.Console()
-    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day, fileSizeLimitBytes: 10 * 1024 * 1024, rollOnFileSizeLimit: true, retainedFileCountLimit: 7)
     .CreateLogger();
 
 builder.Host.UseSerilog();
@@ -88,16 +88,16 @@ app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.
 
 app.UseHttpsRedirection();
 app.UseCors(CorsSettings.PolicyName);
-app.UseRateLimiter();
+app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();
 
 app.MapControllers();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).DisableRateLimiting();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
 // How late the outbox is: beside the health addresses, and no part of them
-app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).DisableRateLimiting().ExcludeFromDescription();
+app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).ExcludeFromDescription();
 
 // The schema comes from the migrations. They run here only when asked (local and Compose);
 // where a pipeline applies them, the setting stays off.

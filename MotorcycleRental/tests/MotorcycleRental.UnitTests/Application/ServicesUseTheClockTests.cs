@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.DTOs.Rental;
@@ -62,5 +63,24 @@ public class ServicesUseTheClockTests
         Assert.True(response.Success, string.Join("; ", response.Errors));
         Assert.Equal(new DateTime(2030, 6, 11), response.Data!.StartDate);
         Assert.Equal(new DateTime(2030, 6, 18), response.Data.ExpectedEndDate);
+    }
+
+    [Fact]
+    public async Task The_rental_service_refuses_a_return_dated_before_the_day_of_its_clock()
+    {
+        var unitOfWork = new FakeUnitOfWork();
+        var rental = Renting.Rental(RentalPlan.Days7, createdOn: new DateTime(2030, 6, 10));
+        unitOfWork.Rentals.Items.Add(rental);
+        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 21));
+
+        var refused = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 18)));
+
+        Assert.Equal(ErrorKind.Refusal, refused.Kind);
+        Assert.Equal(RentalStatus.Active, rental.Status);
+
+        var onToday = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 21)));
+
+        Assert.True(onToday.Success, string.Join("; ", onToday.Errors));
+        Assert.Equal(360m, onToday.Data!.FinalAmount);
     }
 }

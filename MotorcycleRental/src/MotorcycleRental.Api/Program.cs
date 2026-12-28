@@ -44,7 +44,9 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(CorsSettings.AllowedOrigins(builder.Configuration))
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              // a browser spends one request of the limit on a preflight: it may keep the answer for this long
+              .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
     });
 });
 
@@ -87,6 +89,11 @@ app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.StatusCode).WriteAsync(context.HttpContext));
 
 app.UseHttpsRedirection();
+// The CORS middleware answers a preflight and calls nothing after it, so the limit counts it here, first.
+// The endpoint is dropped for that: /health is outside the limit, and a preflight to it must not be.
+app.UseWhen(CorsSettings.IsPreflight, preflight => preflight
+    .Use((context, next) => { context.SetEndpoint(null); return next(context); })
+    .UseRateLimiter());
 app.UseCors(CorsSettings.PolicyName);
 app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();

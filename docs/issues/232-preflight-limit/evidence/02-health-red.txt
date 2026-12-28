@@ -1,0 +1,5 @@
+[xUnit.net 00:00:08.39]     MotorcycleRental.IntegrationTests.CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.CorsLimitTests.A_preflight_over_the_limit_is_refused_at_every_address_health_included(path: "/health") [32 ms]
+Expected: TooManyRequests
+Actual:   NoContent
+Com falha! – Com falha:     1, Aprovado:     6, Ignorado:     0, Total:     7, Duração: 559 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -14,11 +14,7 @@ namespace MotorcycleRental.IntegrationTests;
 [Collection(ApiWithBrokerCollection.Name)]
 public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifetime
 {
-    public async ValueTask InitializeAsync()
-    {
-        await api.ResetAsync();
-        await api.ConsumerIsListeningAsync();
-    }
+    public async ValueTask InitializeAsync() => await api.StartCleanAsync();
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
@@ -149,6 +145,41 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
         var stored = await api.OnDatabaseAsync(db => db.MotorcycleEvents.AsNoTracking().ToListAsync());
         Assert.Single(stored, e => e.MotorcycleId == delivered.MotorcycleId);
         Assert.Equal(2, stored.Count);
+    }
+
+    [Fact]
+    public async Task An_event_still_being_handled_when_a_test_starts_is_not_counted_by_it()
+    {
+        var left = new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-LEFT", 2024, "Model A", "LFT1A23");
+        var own = new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-OWN", 2024, "Model A", "OWN1A23");
+        Task start;
+        api.Probe.Hold();
+        // Released whatever happens: a held handler would stop every test that comes after
+        try
+        {
+            var calls = api.Probe.Calls;
+            await api.PublishAsync(left);
+            await Eventually.TrueAsync(() => Task.FromResult(api.Probe.Calls > calls), "the event left behind in the hands of the handler");
+            var published = api.PublishedByTheWorker().Count;
+
+            start = api.StartCleanAsync();
+
+            await Eventually.TrueAsync(
+                () => Task.FromResult(start.IsCompleted || api.PublishedByTheWorker().Count > published),
+                "the start of the next test ended, or sent something of its own");
+        }
+        finally
+        {
+            api.Probe.Release();
+        }
+
+        await start;
+        await api.PublishAsync(own);
+        await Eventually.TrueAsync(
+            () => api.OnDatabaseAsync(db => db.MotorcycleEvents.AnyAsync(e => e.SourceEventId == own.Id)),
+            "the notification of the event of this test");
+
+        Assert.Equal([own.Id], await api.OnDatabaseAsync(db => db.MotorcycleEvents.Select(e => e.SourceEventId).ToListAsync()));
     }
 
     [Fact]

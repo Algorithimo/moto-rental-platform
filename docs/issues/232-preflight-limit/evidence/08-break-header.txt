@@ -1,0 +1,8 @@
+Break C done again (review of #242): in 04-deliberate-breaks.txt the branch of the preflight stayed, so a preflight was counted twice and
+criterion 6 went red in its setup, before the header. Here: the branch removed and one UseRateLimiter, before UseCors.
+
+  Com falha MotorcycleRental.IntegrationTests.CorsLimitTests.An_ordinary_request_refused_by_the_limit_still_carries_the_header_of_its_allowed_origin [293 ms]
+   a browser cannot read the refusal
+     at MotorcycleRental.IntegrationTests.CorsLimitTests.An_ordinary_request_refused_by_the_limit_still_carries_the_header_of_its_allowed_origin() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\CorsLimitTests.cs:line 147
+   at MotorcycleRental.IntegrationTests.CorsLimitTests.An_ordinary_request_refused_by_the_limit_still_carries_the_header_of_its_allowed_origin() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\CorsLimitTests.cs:line 148
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 335 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

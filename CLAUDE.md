@@ -42,7 +42,7 @@ Run from the repository root. Each command was run and worked on the date shown;
 | Write the local passwords | `bash MotorcycleRental/init-env.sh` writes `MotorcycleRental/.env` (ignored by git) with a random password for each local service; it keeps a file that exists. Every Compose command needs it | 2026-12-22 |
 | Start everything in containers | `bash init-env.sh` and then `docker compose up -d --build --wait`, in `MotorcycleRental/`; the API answers on port 8080 as Production, with the migrations at start, Swagger and RabbitMQ turned on by settings in the Compose file | 2026-12-22: `/health/ready` 200 (through the smoke test) |
 | Check the code references of a page | `node docs/issues/001-diagnosis/check-references.mjs [page]` (default `docs/diagnosis.md`); read the printed lines against the text, because an existing line is not yet the right line | 2026-12-22: diagnosis 96 references, process model 27, 0 broken |
-| Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-27: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 33, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
+| Check the artifacts of the method | `node docs/tools/check-artifacts.mjs` (identifiers, references between pages, stated counts, traces; exit code 1 on a problem) | 2026-12-28: BR 22, UC 15, FR 34, NFR 16, DR 5, RK 35, 0 problems. A page owns a kind of identifier when it states "Counts by identifier: UC 15"; rows of other pages that open with that identifier are references |
 | Check the form of a plan | `node docs/tools/check-plan.mjs docs/issues/<folder>/plan.md` (the approach line and the sections it asks for, not their content; exit code 1 on a problem; the pipeline runs it on the plans a pull request adds) | 2026-12-27: the plan of #201, 0 problems |
 
 ## Patterns
@@ -147,6 +147,8 @@ One turn, for each issue:
 
 The finish line is outside the code and is verified, not declared: acceptance criteria met and CI green on the pull request; from #16 on, also the behaviour answering at the public URL. Before CI exists (#9), the check is the local command, with its output saved in the issue folder.
 
+A change that no request to the public URL can show is not checked there: `result.md` says so and why, the tests are its proof, and everything (`result.md`, the records, the closing of the issue) goes in its first pull request. The deploy after the merge still has to pass, and no pull request is opened to record it.
+
 ### Standing authorization
 
 The repository owner authorizes, inside the loop and without asking: commit on the issue branch, push, open the pull request and merge it into `main` once the finish line is met. Commits are never made directly on `main`.
@@ -177,7 +179,7 @@ The finish line of the loop, in one place. Every item is checked, not assumed:
 - [ ] Tests pass and CI is green on the pull request (before #9: the local command, output saved in `evidence/`).
 - [ ] The whole suite is green, not only the tests of the issue: this is the quality gate.
 - [ ] The diff was reviewed against `plan.md`; what differs from the plan is explained in `result.md`.
-- [ ] From #16 on: the behaviour was verified at the public URL.
+- [ ] From #16 on: the behaviour was verified at the public URL, or no request to it can show the change (see "Working in a loop").
 - [ ] No secret, credential or personal data in the diff.
 - [ ] The pull request body says `Closes #N`, so the merge closes the issue.
 - [ ] `plan.md` and `result.md` are in the issue folder.

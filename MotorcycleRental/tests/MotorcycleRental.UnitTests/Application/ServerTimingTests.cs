@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Logging.Abstractions;
+using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
 
 namespace MotorcycleRental.UnitTests.Application;
@@ -14,7 +15,8 @@ public class ServerTimingTests
         var response = new StartingResponse();
         var context = new DefaultHttpContext();
         context.Features.Set<IHttpResponseFeature>(response);
-        var middleware = new RequestLoggingMiddleware(_ => Task.Delay(5), NullLogger<RequestLoggingMiddleware>.Instance);
+        var middleware = new RequestLoggingMiddleware(_ => Task.Delay(5), NullLogger<RequestLoggingMiddleware>.Instance,
+            new LimitSettings(100, TimeSpan.FromSeconds(60), 1, 1), TimeProvider.System);
         var culture = CultureInfo.CurrentCulture;
 
         try

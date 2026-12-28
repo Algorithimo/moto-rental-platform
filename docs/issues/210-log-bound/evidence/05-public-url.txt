@@ -1,0 +1,19 @@
+At the public URL, after the deploy of 5ab700a (2026-12-27). From one machine, in one window of the limit
+(100 requests a minute for each address): GET /health once, then 120 GET /api/rentals/plans, six at a time.
+
+Answers (status, number of X-Request-ID headers, Server-Timing present, Retry-After present):
+health: 200
+    100 200 id=1 timing=1 retry=0
+     20 429 id=1 timing=1 retry=1
+seconds: 14
+
+The log of the API in the workspace for that window, read four minutes later and again after:
+lines: 101
+Request completed, plans, 200: 100
+Request completed, 429: 0
+Limit of requests reached: 1
+Incoming request: 0
+entries of /health: 0
+[02:01:47 WRN] Limit of requests reached: GET /api/rentals/plans - Status: 429 - RequestId: <id>. Other refusals are not written for 60 seconds
+
+The identifier of the warning is the X-Request-ID of one of the 20 refused requests.

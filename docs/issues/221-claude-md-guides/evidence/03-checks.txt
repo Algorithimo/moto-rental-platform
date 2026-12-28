@@ -1,0 +1,15 @@
+$ node docs/tools/check-artifacts.mjs
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 33, UC 15
+0 problems
+$ node docs/tools/check-plan.mjs docs/issues/221-claude-md-guides/plan.md
+1 plans checked, 0 problems
+$ node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs docs/tools/check-artifacts.test.mjs
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2197.0441

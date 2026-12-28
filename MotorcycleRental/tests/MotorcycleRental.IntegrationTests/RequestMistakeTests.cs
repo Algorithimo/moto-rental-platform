@@ -203,4 +203,62 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
         (await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{AnId}/cnh-image", content, TestContext.Current.CancellationToken)))
             .AssertProblem(HttpStatusCode.BadRequest, "The form could not be read: send multipart/form-data with the file in the field \"file\"");
     }
+
+    /// <summary>A valid motorcycle with the fields given, as they are written, in place of the year.</summary>
+    private Task<Answer> PostMotorcycleWithYearsAsync(string years) =>
+        PostAsync("/api/admin/motorcycles", $$"""{"identifier":"MOTO-001",{{years}},"model":"Sport","plate":"ABC1D23"}""");
+
+    private Task<int> CountMotorcyclesAsync() => api.OnDatabaseAsync(db => db.Motorcycles.CountAsync());
+
+    private Task<int> StoredYearAsync() => api.OnDatabaseAsync(db => db.Motorcycles.Select(m => m.Year).SingleAsync());
+
+    [Theory]
+    [InlineData("2020")]
+    [InlineData("\"abc\"")]
+    public async Task Of_a_field_sent_twice_the_last_value_is_stored(string first)
+    {
+        var answer = await PostMotorcycleWithYearsAsync($"\"year\":{first},\"year\":2024");
+
+        answer.AssertCreated();
+        Assert.Equal(2024, await StoredYearAsync());
+    }
+
+    [Theory]
+    [InlineData("2024", "\"abc\"")]
+    [InlineData("\"abc\"", "\"def\"")]
+    public async Task Of_a_field_sent_twice_an_unreadable_last_value_is_refused(string first, string last)
+    {
+        var answer = await PostMotorcycleWithYearsAsync($"\"year\":{first},\"year\":{last}");
+
+        answer.AssertInvalid("year", AWholeNumber);
+        Assert.Equal(0, await CountMotorcyclesAsync());
+    }
+
+    [Fact]
+    public async Task Of_a_field_sent_twice_an_empty_last_value_is_missing()
+    {
+        var answer = await PostMotorcycleWithYearsAsync("\"year\":2024,\"year\":null");
+
+        answer.AssertInvalid("year", "Year is required");
+        Assert.Equal(0, await CountMotorcyclesAsync());
+    }
+
+    [Fact]
+    public async Task A_field_sent_again_in_another_case_is_the_same_field()
+    {
+        var answer = await PostMotorcycleWithYearsAsync("\"year\":2020,\"YEAR\":2024");
+
+        answer.AssertCreated();
+        Assert.Equal(2024, await StoredYearAsync());
+    }
+
+    [Fact]
+    public async Task The_mistakes_of_a_body_with_repeated_fields_are_all_told()
+    {
+        var answer = await PostAsync("/api/admin/motorcycles",
+            """{"identifier":"MOTO-001","year":2024,"year":"abc","plate":"ABC1D23","plate":"1"}""");
+
+        answer.AssertInvalid(
+            ("model", "Model is required"), ("year", AWholeNumber), ("plate", "Plate must be in format ABC1234 or ABC1D23"));
+    }
 }

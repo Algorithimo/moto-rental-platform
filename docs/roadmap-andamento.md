@@ -49,7 +49,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
 | T40 | #232 count a CORS preflight against the limit of requests | done | +13 integration | none |
 | T41 | #255 read a driver or a motorcycle by its id without its rentals | done | +14 integration | PA-19 updated |
-| T42 | #257 charge at least one day on a return made on the start date | done | +14 unit, +6 integration | none |
+| T42 | #257 charge at least one day on a return made on the start date | done | +21 unit, +6 integration | none |
 
 ## T1 - #158
 

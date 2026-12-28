@@ -49,5 +49,5 @@ a queue that nothing reads. It now stays in the queue and its notification is st
 ## Left open
 
 - A failure that is neither of the event nor passing: PA-56 of [the progress page](../../roadmap-andamento.md).
-- After the merge: that the API still answers at the public URL. No worker is published until #23.
+- After the merge: the API answers at the public URL after the deploy of ad7a956 (run 52230370097, success; the reads and the return in `../207-list-pages/evidence/08-public-url.txt` and `../206-return-date-floor/evidence/07-public-url.txt`). The change is of the worker, which is not published until #23, so it was not checked there.
 - What the plan lists under "Left out" stays as it was.

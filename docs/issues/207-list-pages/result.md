@@ -14,7 +14,7 @@ defaults, the maximum, the refusals and the form of the notifications. The count
 | Each test seen failing by the change of the plan | `evidence/05-deliberate-breaks.txt` |
 | Only the form of the answers differs | `evidence/06-characterization.txt`: rows, schema and the start with no broker identical |
 | Suite and pages | `evidence/07-suite-and-checks.txt`: 475 unit and 430 integration pass |
-| Public URL | **Not verified yet**: it is done after the merge and the deploy |
+| Public URL | `evidence/08-public-url.txt` (2026-12-28): the three lists answer pages, a page size of 101 or 0 and a page 0 are 400 by field, a page past the end is empty with the total |
 
 ## What differs from the plan
 
@@ -33,4 +33,4 @@ defaults, the maximum, the refusals and the form of the notifications. The count
 
 - A page past the end costs one statement and any other two, so the motorcycles and the rentals make one trip more (D123).
 - A rental created between two pages can show a rental twice; only a cursor avoids it, out of scope.
-- The response time at the published API was not measured: run the response time workflow after the deploy.
+- At the published API, with 287 motorcycles, the server took a median of 46 to 56 ms for a list (`evidence/08`). There is no measurement of the lists before the change, so the cost of the second statement alone (D123) is not known. The response time workflow (run 52228498994) met every target; it does not measure the lists.

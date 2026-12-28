@@ -22,7 +22,7 @@ The behaviour is not a regression but two recorded choices, `d5b4587` (#161) and
 | Smoke test of the deploy on `main` | Passed in the deploy of 9c9d861 |
 | Measurement of the response time runs to the end | `evidence/06-response-time.md`: 30 samples of each endpoint |
 | Baseline of the outbox runs to the end | `evidence/04-outbox-baseline.md` |
-| Behaviour at the public URL | `evidence/05-public-url.txt`: of 15 requests to the readiness after 90 others, 10 served and 5 refused; of 10 to the outbox after 95, 5 and 5; `/health` 200 all the time |
+| Behaviour at the public URL | `evidence/05-public-url.txt`: of 15 requests to the readiness after 90 others, 10 served and 5 refused; of 10 to the outbox after 95, 5 and 5; `/health` 200 while the others were limited |
 
 Tests shown failing on purpose, one change at a time and each undone: `evidence/02-deliberate-breaks.txt`. Whole suite: `evidence/03-suite.txt`.
 

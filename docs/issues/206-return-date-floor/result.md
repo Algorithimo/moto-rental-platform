@@ -20,7 +20,7 @@ A return dated before the day it is registered is refused with 409 and the sente
 | "Today" is the day of the business | `For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo` |
 | The simulation answers as before | `A_simulated_return_answers_as_before_whatever_the_day_of_the_business`, green before the change |
 | The risk register is updated | RK-32 |
-| The refusal verified at the public URL | **Open.** Left to the owner, after the deploy, with an active rental created at least two days of Brasilia before (`evidence/07` is not written) |
+| The refusal verified at the public URL | `evidence/07-public-url.txt` (2026-12-28): a rental that started on 2026-12-27, declared returned on that day, was answered 409 with the sentence and stayed active with no final amount; declared on 2026-12-28, 200 and completed |
 
 ## What changed from the plan
 

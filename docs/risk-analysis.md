@@ -20,10 +20,10 @@ Exposure 6 to 9 is **high**, 3 to 4 **medium**, 1 to 2 **low**. The values are j
 | Level | Risks |
 |---|---|
 | High | 17 |
-| Medium | 13 |
+| Medium | 14 |
 | Low | 3 |
 
-By category: Security 6, Product 17, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
+By category: Security 7, Product 17, Delivery 5, Cost 1, Reputation 1, Project 1, Process 2.
 
 ## 3. Register
 

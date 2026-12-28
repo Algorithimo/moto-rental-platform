@@ -1,0 +1,29 @@
+At the public URL, 2026-12-28, after the deploy of the merge of pull request #225 (deploy run 52230370097 on ad7a956,
+success), which holds the change of #206. The day in Brasilia at the check is 2026-12-28.
+
+In place of step 1 of the plan: the rental 5eb0fba8-58fa-4151-be78-8ea906f4817f, in the evidence of older issues,
+7 days from 2026-12-27, active. The second one that could serve was not used.
+
+--- before
+GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f
+{"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T21:18:06.536433Z","updatedAt":"2026-12-26T21:18:06.536433Z"},"message":null,"errors":[]}
+ -> 200
+
+--- step 2: the start date, before today
+POST /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f/return {"returnDate":"2026-12-27"}
+{"title":"Conflict","status":409,"detail":"Return date cannot be before today. Send today's date or a later one","traceId":"00-1d96e0e76f90ea000da67b38902d205e-f52fe7a161a57152-02"}
+ -> 409
+
+GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f
+{"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T21:18:06.536433Z","updatedAt":"2026-12-26T21:18:06.536433Z"},"message":null,"errors":[]}
+ -> 200
+
+
+--- step 3: today
+POST /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f/return {"returnDate":"2026-12-28"}
+{"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":"2026-12-28T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2026-12-28T00:00:00","penaltyAmount":36.0000,"additionalAmount":0,"finalAmount":66.0000,"createdAt":"2026-12-26T21:18:06.536433Z","updatedAt":"2026-12-28T05:23:22.9443027Z"},"message":"Rental returned successfully","errors":[]}
+ -> 200
+
+GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f
+{"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":"2026-12-28T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2026-12-28T00:00:00","penaltyAmount":36.00,"additionalAmount":0.00,"finalAmount":66.00,"createdAt":"2026-12-26T21:18:06.536433Z","updatedAt":"2026-12-28T05:23:22.944302Z"},"message":null,"errors":[]}
+ -> 200

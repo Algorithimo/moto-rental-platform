@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Api.Middleware;
+using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Application;
 
@@ -20,10 +21,10 @@ public class LoggedRequestValuesTests
 
         await middleware.InvokeAsync(context);
 
-        Assert.Equal(2, log.Lines.Count);
-        Assert.All(log.Lines, line => Assert.DoesNotContain('\n', line));
-        Assert.All(log.Lines, line => Assert.DoesNotContain('\r', line));
-        Assert.All(log.Lines, line => Assert.Contains("/api/drivers/identifier/abc", line));
+        var line = Assert.Single(log.Lines);
+        Assert.DoesNotContain('\n', line);
+        Assert.DoesNotContain('\r', line);
+        Assert.Contains("/api/drivers/identifier/abc", line);
     }
 
     [Fact]
@@ -37,7 +38,7 @@ public class LoggedRequestValuesTests
 
         await middleware.InvokeAsync(context);
 
-        Assert.All(log.Lines, line => Assert.DoesNotContain('\n', line));
+        Assert.DoesNotContain('\n', Assert.Single(log.Lines));
     }
 
     [Fact]
@@ -88,14 +89,5 @@ public class LoggedRequestValuesTests
         Assert.NotEmpty(log.Lines);
         Assert.All(log.Lines, line => Assert.InRange(line.Length, 1, 700));
         Assert.All(log.Lines, line => Assert.Contains("...(cut)", line));
-    }
-
-    private sealed class RecordingLogger<T> : ILogger<T>
-    {
-        public List<string> Lines { get; } = [];
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-        public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-            Lines.Add(formatter(state, exception));
     }
 }

@@ -60,7 +60,7 @@ public class ReturnDateFloorTests(ApiFixture api) : IAsyncLifetime
     [InlineData("2030-06-21", "2030-06-22", 410, null)]
     [InlineData("2030-06-15", "2030-06-14", null, BeforeToday)]
     [InlineData("2030-06-15", "2030-06-15", 138, null)]
-    [InlineData("2030-06-10", "2030-06-11", 42, null)]
+    [InlineData("2030-06-10", "2030-06-11", 66, null)]
     [InlineData("2030-06-10", "2030-06-20", 310, null)]
     [InlineData("2030-06-10", "2030-06-10", null, BeforeStart)]
     [InlineData("2030-06-10", "2030-06-09", null, BeforeStart)]

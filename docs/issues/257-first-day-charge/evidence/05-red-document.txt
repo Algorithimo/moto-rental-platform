@@ -1,0 +1,8 @@
+Test 8, red before the XML comments.
+
+  ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [FAIL]
+   3 not stated:
+The first day in POST /api/rentals/{id}/simulate-return: "a return on the start date counts as one day used"
+The first day in POST /api/rentals/{id}/return: "a return on the start date counts as one day used"
+The days used of a simulation: "at least 1"
+Com falha! – Com falha:     1, Aprovado:    27, Ignorado:     0, Total:    28, Duração: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -104,7 +104,7 @@ namespace MotorcycleRental.Domain.Entities
                 throw new InvalidDomainOperationException("Return date cannot be before the rental start date");
 
             var expectedDays = (int)Plan;
-            var actualDays = (returnDate.Date - Period.StartDate).Days;
+            var actualDays = Math.Max(1, (returnDate.Date - Period.StartDate).Days); // the start date counts as one day used
 
             decimal penalty = 0;
             decimal additional = 0;

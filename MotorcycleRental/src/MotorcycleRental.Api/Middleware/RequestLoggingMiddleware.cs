@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Globalization;
+using Microsoft.AspNetCore.RateLimiting;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Api.Middleware
@@ -41,15 +42,22 @@ namespace MotorcycleRental.Api.Middleware
             {
                 stopwatch.Stop();
 
-                // Log response
-                _logger.LogInformation(
-                    "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - RequestId: {RequestId}",
-                    LogValue.CleanAndCut(context.Request.Method),
-                    LogValue.CleanAndCut(context.Request.Path.ToString()),
-                    context.Response.StatusCode,
-                    stopwatch.ElapsedMilliseconds,
-                    requestId
-                );
+                // Log response. An endpoint outside the limit of requests (/health) may be asked without end, so its
+                // 200 is not written; the mark of the endpoint tells it, whatever way the path was written
+                var silent = context.Response.StatusCode == StatusCodes.Status200OK
+                    && context.GetEndpoint()?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null;
+
+                if (!silent)
+                {
+                    _logger.LogInformation(
+                        "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - RequestId: {RequestId}",
+                        LogValue.CleanAndCut(context.Request.Method),
+                        LogValue.CleanAndCut(context.Request.Path.ToString()),
+                        context.Response.StatusCode,
+                        stopwatch.ElapsedMilliseconds,
+                        requestId
+                    );
+                }
             }
         }
     }

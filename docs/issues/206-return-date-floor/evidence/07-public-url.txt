@@ -5,7 +5,7 @@ In place of step 1 of the plan: the rental 5eb0fba8-58fa-4151-be78-8ea906f4817f,
 7 days from 2026-12-27, active. The second one that could serve was not used.
 
 --- before
-GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f 
+GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f
 {"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T21:18:06.536433Z","updatedAt":"2026-12-26T21:18:06.536433Z"},"message":null,"errors":[]}
  -> 200
 
@@ -14,7 +14,7 @@ POST /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f/return {"returnDate":"202
 {"title":"Conflict","status":409,"detail":"Return date cannot be before today. Send today's date or a later one","traceId":"00-1d96e0e76f90ea000da67b38902d205e-f52fe7a161a57152-02"}
  -> 409
 
-GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f 
+GET /api/rentals/5eb0fba8-58fa-4151-be78-8ea906f4817f
 {"success":true,"data":{"id":"5eb0fba8-58fa-4151-be78-8ea906f4817f","motorcycleId":"cebbef06-1967-4d1f-98bb-fcbcd8006ae4","driverId":"72eece04-8466-427f-bcdb-959cd917e4de","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T21:18:06.536433Z","updatedAt":"2026-12-26T21:18:06.536433Z"},"message":null,"errors":[]}
  -> 200
 

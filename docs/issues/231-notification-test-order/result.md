@@ -25,7 +25,7 @@ The third notification was not a duplicate. It was the event registered by the t
 
 The runs of the main checkout and of the pipeline are in [08](evidence/08-main-checkout-and-pipeline.txt). The commits after 842f0aa change only text.
 
-After the change ([05](evidence/05-after.txt)): each case of the group immediately before the target, and each case that stops the broker before each case that counts every notification, pass; the pairs after a test that stops the broker, and after the new one, pass five times each. The one pair that was red before had failed 1 time in 5, so 5 green runs of it are a weak proof by themselves; the proof that does not depend on luck is the new test.
+After the change ([05](evidence/05-after.txt)): each case of the group immediately before the target, and each case that stops the broker before each case that counts every notification, pass; they ran once each (56 pairs), and seven of them also ran five times each and passed: six after a test that stops the broker and one after the new one. The one pair that was red before had failed 1 time in 5, so 5 green runs of it are a weak proof by themselves; the proof that does not depend on luck is the new test.
 
 **The protection is still tested** ([06](evidence/06-protection.txt)). With only the check by id removed, the target stays green, because the unique index still holds. With the check removed and no `sourceEventId` stored, it fails on `Assert.Single` of the delivered event (2 matching items).
 

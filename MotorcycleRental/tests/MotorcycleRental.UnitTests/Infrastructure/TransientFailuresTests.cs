@@ -22,6 +22,7 @@ public class TransientFailuresTests
         { "an error of the database driver that says it is transient", new NpgsqlException("Dropped", new TimeoutException()) },
         { "the same, wrapped by the save of the object mapper", new DbUpdateException("Save failed", new NpgsqlException("Dropped", new IOException())) },
         { "the same, wrapped as an invalid operation", new InvalidOperationException("Failed", new NpgsqlException("Dropped", new SocketException())) },
+        { "a session ended by the restart of the database", new PostgresException("terminating connection due to administrator command", "FATAL", "FATAL", "57P01") },
         { "a broker that cannot be reached", new BrokerUnreachableException(new IOException("Refused")) },
         { "a channel to the broker that was closed", new AlreadyClosedException(ConnectionLost) },
         { "an operation of the broker interrupted", new OperationInterruptedException(ConnectionLost) },

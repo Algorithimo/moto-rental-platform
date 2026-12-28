@@ -12,6 +12,7 @@ namespace MotorcycleRental.IntegrationTests.Support;
 public sealed partial class DatabaseTrips
 {
     private readonly List<string> _trips = [];
+    private readonly List<string> _statements = [];
 
     public DatabaseTrips() => Interceptors = [new Commands(this), new Transactions(this)];
 
@@ -26,6 +27,18 @@ public sealed partial class DatabaseTrips
             _trips.Clear();
             return taken;
         }
+    }
+
+    /// <summary>The text of each command sent since the host started, for a test about what a statement asks.</summary>
+    public IReadOnlyList<string> Statements
+    {
+        get { lock (_trips) return _statements.ToList(); }
+    }
+
+    private void Add(DbCommand command)
+    {
+        lock (_trips) _statements.Add(command.CommandText);
+        Add(Describe(command.CommandText));
     }
 
     private void Add(string trip)
@@ -52,21 +65,21 @@ public sealed partial class DatabaseTrips
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData eventData,
             InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
         {
-            trips.Add(Describe(command.CommandText));
+            trips.Add(command);
             return ValueTask.FromResult(result);
         }
 
         public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(DbCommand command, CommandEventData eventData,
             InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
-            trips.Add(Describe(command.CommandText));
+            trips.Add(command);
             return ValueTask.FromResult(result);
         }
 
         public override ValueTask<InterceptionResult<object>> ScalarExecutingAsync(DbCommand command, CommandEventData eventData,
             InterceptionResult<object> result, CancellationToken cancellationToken = default)
         {
-            trips.Add(Describe(command.CommandText));
+            trips.Add(command);
             return ValueTask.FromResult(result);
         }
     }

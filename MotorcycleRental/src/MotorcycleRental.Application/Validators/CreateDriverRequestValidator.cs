@@ -30,7 +30,7 @@ namespace MotorcycleRental.Application.Validators
             RuleFor(x => x.CNPJ)
                 .NotEmpty().WithMessage("CNPJ is required")
                 .Must(BeValidCNPJFormat).WithMessage("CNPJ must have 14 digits")
-                .Must(cnpj => CNPJ.IsValid(Digits(cnpj))).WithMessage("CNPJ is not valid");
+                .Must(cnpj => CNPJ.IsValid(DocumentDigits.Of(cnpj))).WithMessage("CNPJ is not valid");
 
             RuleFor(x => x.BirthDate)
                 .NotEmpty().WithMessage("Birth date is required")
@@ -52,7 +52,7 @@ namespace MotorcycleRental.Application.Validators
             if (string.IsNullOrWhiteSpace(cnpj))
                 return false;
 
-            return Digits(cnpj).Length == 14;
+            return DocumentDigits.Of(cnpj).Length == 14;
         }
 
         private bool BeValidCNHFormat(string cnh)
@@ -60,10 +60,8 @@ namespace MotorcycleRental.Application.Validators
             if (string.IsNullOrWhiteSpace(cnh))
                 return false;
 
-            return Digits(cnh).Length == 11;
+            return DocumentDigits.Of(cnh).Length == 11;
         }
-
-        private static string Digits(string value) => System.Text.RegularExpressions.Regex.Replace(value, @"[^\d]", "");
 
         private bool BeAtLeast18YearsOld(DateTime? sent)
         {

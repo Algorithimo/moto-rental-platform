@@ -133,7 +133,7 @@
     <bpmn:sequenceFlow id="Flow_motorcycle_registration_18" sourceRef="Task_Store" targetRef="End_Stored" />
     <bpmn:textAnnotation id="Note_motorcycle_registration_5"><bpmn:text>The cutoff year is a setting (2024 when absent). The same event is stored once.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_motorcycle_registration_5" sourceRef="Note_motorcycle_registration_5" targetRef="Gw_Year" />
-    <bpmn:textAnnotation id="Note_motorcycle_registration_6"><bpmn:text>On failure: 3 attempts with increasing delay, then the message goes to a dead-letter queue.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_motorcycle_registration_6"><bpmn:text>A failure that can pass (database out): tried again without limit, and the other events wait. Any other: 3 attempts, then a dead-letter queue.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_motorcycle_registration_6" sourceRef="Note_motorcycle_registration_6" targetRef="Task_Store" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_motorcycle_registration">

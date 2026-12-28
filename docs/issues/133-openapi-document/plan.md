@@ -72,7 +72,7 @@ Choices inside the design:
 | 11 | The `.xml` files are in the published output, and the document is served by the image | Three files; the smoke test of the container | [12](evidence/12-published-output.txt) |
 | 12 | `check-references.mjs` for the diagnosis, the requirements and the process; `check-artifacts.mjs` | 0 broken, each line with the text it had; 0 problems | [13](evidence/13-references.txt) |
 | 13 | A new session of the client agent, compared with the first | Findings 4.7, 4.8 and 4.14 no longer reported | [15](evidence/15-client-session.md) |
-| 14 | The document at the public URL | As after | After the deploy |
+| 14 | The document at the public URL | As after | `evidence/17-public-url.txt` |
 | 15 | `IdempotencyDocumentationTests`; `ApiDocumentTests`: no request schema forbids an unknown field, the notification waits for its process, the photo is not required | Red, then green | [16](evidence/16-red-corrections.txt) |
 
 In the two documents of the evidence the address of the contact is masked.

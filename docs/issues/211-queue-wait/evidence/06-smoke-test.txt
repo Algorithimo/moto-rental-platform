@@ -1,0 +1,10 @@
+Container smoke test of the pipeline, pull request #225, job 161499573300, 2026-12-28 (MotorcycleRental/smoke-test.sh).
+Not run on the machine: its containers have the names and the ports of the development ones, which were in use.
+
+SMOKE TEST PASSED
+ok: GET /health/ready answered 200
+ok: a motorcycle was registered (database reached)
+ok: the API is still running and healthy 15 seconds later
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the worker sent the event and stored the notification of the motorcycle

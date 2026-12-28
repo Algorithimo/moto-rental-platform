@@ -29,7 +29,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Information);
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .WriteTo.Console()
-    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day, fileSizeLimitBytes: 10 * 1024 * 1024, rollOnFileSizeLimit: true, retainedFileCountLimit: 7)
     .CreateLogger();
 
 builder.Host.UseSerilog();
@@ -88,7 +88,7 @@ app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.
 
 app.UseHttpsRedirection();
 app.UseCors(CorsSettings.PolicyName);
-app.UseRateLimiter();
+app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();

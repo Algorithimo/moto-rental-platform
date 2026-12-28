@@ -1,0 +1,102 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'Name' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'CNPJ' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'CNH' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(24,16): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(24,16): warning CS8618: O propriedade não anulável 'Name' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(18,19): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(18,19): warning CS8618: O propriedade não anulável 'Model' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(18,19): warning CS8618: O propriedade não anulável 'Plate' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(20,16): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(20,16): warning CS8618: O propriedade não anulável 'Model' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Rental.cs(31,17): warning CS8618: O propriedade não anulável 'Period' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Events\OutboxMessage.cs(28,19): warning CS8618: O propriedade não anulável 'Type' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Events\OutboxMessage.cs(28,19): warning CS8618: O propriedade não anulável 'Payload' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Events\MotorcycleEvent.cs(17,19): warning CS8618: O propriedade não anulável 'EventData' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\AvailableAndPlansTests.cs(80,9): warning CS8631: O tipo 'string?' não pode ser usado como parâmetro de tipo 'T' no tipo ou método genérico 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. A anulabilidade do argumento de tipo 'string?' não corresponde ao tipo de restrição 'System.IEquatable<string?>'. [<repo>\MotorcycleRental\tests\Moto
+  MotorcycleRental.IntegrationTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:09.43]     MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "available") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "available") [985 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 84
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 142
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.02]     MotorcycleRental.IntegrationTests.ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones [FAIL]
+[xUnit.net 00:00:10.22]     MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "available") [FAIL]
+[xUnit.net 00:00:10.69]     MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "available") [FAIL]
+[xUnit.net 00:00:10.76]     MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(list: "available") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones [68 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'total' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Number(Answer answer, String name) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 87
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 219
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "available") [206 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 84
+   at MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 114
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "available") [25 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'page' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Number(Answer answer, String name) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 87
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 183
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(list: "available") [21 ms]
+  Mensagem de erro:
+   400 expected: 200 application/json {"success":true,"data":{"motorcycles":[{"id":"894b7bba-56c6-4b29-93ad-9c6efad1ee54","identifier":"MOTO-001","year":2024,"model":"Model A","plate":"AAA0001","createdAt":"2026-12-28T04:21:04.763462Z","updatedAt":"2026-12-28T04:21:04.763462Z"}],"totalCount":1},"message":null,"errors":[]}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, ValueTuple`2[] mistakes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 26
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, String field, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 21
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 155
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.87]     MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(list: "available") [FAIL]
+[xUnit.net 00:00:11.20]     MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "available") [FAIL]
+[xUnit.net 00:00:11.51]     MotorcycleRental.IntegrationTests.ListPagesTests.A_motorcycle_rented_between_the_count_and_the_page_is_not_listed [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(list: "available") [18 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'items' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 84
+   at MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 127
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "available") [226 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   101
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 102
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_motorcycle_rented_between_the_count_and_the_page_is_not_listed [110 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_motorcycle_rented_between_the_count_and_the_page_is_not_listed() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 244
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_motorcycle_rented_between_the_count_and_the_page_is_not_listed() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 248
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     8, Aprovado:    15, Ignorado:     0, Total:    23, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

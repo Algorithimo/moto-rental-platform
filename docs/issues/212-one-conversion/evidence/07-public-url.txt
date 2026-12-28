@@ -1,0 +1,11 @@
+Public URL, after the deploy of the merge of pull request #223 (deploy.yml run 52220513956 on 6403bf7, success;
+the container app runs the image of that commit). 2026-12-28T04:00Z
+
+GET /health -> 200 Healthy
+
+year 2024 and then "abc" in the same body, and no plate
+POST /api/admin/motorcycles {"identifier":"check-212-1798430459","model":"Check of issue 212","year":2024,"year":"abc"}
+ -> 400 {"title":"Bad Request","status":400,"errors":{"year":["Must be a whole number"],"plate":["Plate is required"]},"traceId":"00-d60afc29476bedd7117c0648b3a988cb-4d72a81fbc24836d-02"}
+
+nothing stored
+GET /api/admin/motorcycles -> 200, 256 motorcycles, none with the identifier check-212-1798430459

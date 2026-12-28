@@ -164,7 +164,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 
 **Motos (administrador)** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs`
 - Cadastra moto com identificador, ano, modelo e placa. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
-- Lista as motos, com filtro por placa; altera a placa; remove a moto que não tem locações.
+- Lista as motos, em páginas, com filtro por placa; altera a placa; remove a moto que não tem locações.
 - O cadastro grava a moto e o evento dela na mesma transação (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`). Um processo próprio (o worker, `MotorcycleRental/src/MotorcycleRental.Worker`) envia o evento ao RabbitMQ, lê da fila e o entrega à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
 
 **Entregadores** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`
@@ -198,6 +198,8 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 
 - Se o envio falha, o evento guarda o número de tentativas e o último erro, é tentado de novo sem limite de vezes, e os que vêm depois dele esperam.
 - Um worker que cai depois de enviar e antes de marcar envia o mesmo evento outra vez, com o mesmo identificador; o consumidor descarta a repetição.
+- O consumidor trata um evento de cada vez; os outros esperam na fila (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs`).
+- Se o tratamento falha por algo que pode passar, como o banco fora do ar, o evento volta para a fila e é tentado de novo sem limite de vezes, com uma espera que dobra de 1 a 60 segundos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`). Um evento que não pode ser tratado vai para a fila `motorcycle.failed.dlq` depois de três tentativas; nada lê essa fila.
 - Com mais de um worker, um envia de cada vez (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs`).
 - Os eventos já enviados continuam na tabela; nada os apaga.
 
@@ -234,7 +236,7 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | Método | Endpoint | O que faz |
 |---|---|---|
 | GET | `/api/admin/notifications` | Notificações gravadas, da mais nova para a mais antiga (`page`, `pageSize` até 100) |
-| GET | `/api/admin/motorcycles` | Lista motos (filtro opcional por placa) |
+| GET | `/api/admin/motorcycles` | Lista motos, em páginas (filtro opcional por placa) |
 | GET | `/api/admin/motorcycles/{id}` | Busca moto |
 | POST | `/api/admin/motorcycles` | Cadastra moto |
 | PUT | `/api/admin/motorcycles/{id}/plate` | Altera a placa |
@@ -243,16 +245,18 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | GET | `/api/drivers/by-identifier/{identifier}` | Busca entregador pelo identificador |
 | POST | `/api/drivers` | Cadastra entregador |
 | POST | `/api/drivers/{id}/cnh-image` | Envia a foto da CNH |
-| GET | `/api/motorcycles/available` | Motos sem locação ativa |
+| GET | `/api/motorcycles/available` | Motos sem locação ativa, em páginas |
 | GET | `/api/rentals/plans` | Planos: dias, diária, total, multa da devolução antecipada e valor do dia extra |
 | GET | `/api/rentals/{id}` | Busca locação |
-| GET | `/api/rentals/driver/{driverId}` | Locações de um entregador |
+| GET | `/api/rentals/driver/{driverId}` | Locações de um entregador, da mais nova para a mais antiga, em páginas |
 | POST | `/api/rentals` | Cria locação |
 | POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 | GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário; 429 acima do limite de requisições do endereço |
 | GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde; 429 acima do limite de requisições do endereço. Não entra no `/health/ready` |
+
+As listas de motos, de motos disponíveis e de locações de um entregador, e a de notificações, respondem uma página em `data`: `items`, `page`, `pageSize` e `total` (o da lista inteira). Sem parâmetros vem a primeira página, com 20 itens; `pageSize` vai até 100; uma página depois do fim vem vazia, com o total; página ou tamanho fora do intervalo recebe 400 com o campo.
 
 Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 

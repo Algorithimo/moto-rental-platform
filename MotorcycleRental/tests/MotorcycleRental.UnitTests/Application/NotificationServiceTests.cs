@@ -1,4 +1,5 @@
 using System.Text.Json;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Notification;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
@@ -16,7 +17,7 @@ public class NotificationServiceTests
     private readonly FakeUnitOfWork _unitOfWork = new();
 
     private NotificationService Service() =>
-        new(_unitOfWork, new ListNotificationsRequestValidator());
+        new(_unitOfWork, new PageRequestValidator());
 
     /// <summary>Stores a notification as the handler does, made `minutes` after noon.</summary>
     private MotorcycleEvent Stored(string plate, int minutes, string? eventData = null)
@@ -31,7 +32,7 @@ public class NotificationServiceTests
     [Fact]
     public async Task With_nothing_stored_the_list_is_empty_with_a_total_of_zero()
     {
-        var response = await Service().ListAsync(new ListNotificationsRequest());
+        var response = await Service().ListAsync(new PageRequest());
 
         Assert.True(response.Success);
         Assert.Empty(response.Data!.Items);
@@ -46,7 +47,7 @@ public class NotificationServiceTests
         var older = Stored("OLD1A11", minutes: 0);
         var newer = Stored("NEW2B22", minutes: 5);
 
-        var response = await Service().ListAsync(new ListNotificationsRequest());
+        var response = await Service().ListAsync(new PageRequest());
 
         var items = response.Data!.Items.ToList();
         Assert.Equal([newer.Id, older.Id], items.Select(i => i.Id));
@@ -64,7 +65,7 @@ public class NotificationServiceTests
     {
         var all = new[] { Stored("AAA1A11", 0), Stored("BBB1A11", 1), Stored("CCC1A11", 2), Stored("DDD1A11", 3), Stored("EEE1A11", 4) };
 
-        var second = await Service().ListAsync(new ListNotificationsRequest(Page: 2, PageSize: 2));
+        var second = await Service().ListAsync(new PageRequest(Page: 2, PageSize: 2));
 
         Assert.Equal([all[2].Id, all[1].Id], second.Data!.Items.Select(i => i.Id));
         Assert.Equal(2, second.Data.Page);
@@ -77,7 +78,7 @@ public class NotificationServiceTests
     {
         Stored("AAA1A11", 0);
 
-        var response = await Service().ListAsync(new ListNotificationsRequest(Page: 3, PageSize: 20));
+        var response = await Service().ListAsync(new PageRequest(Page: 3, PageSize: 20));
 
         Assert.True(response.Success);
         Assert.Empty(response.Data!.Items);
@@ -89,7 +90,7 @@ public class NotificationServiceTests
     {
         var broken = Stored("BRK1A11", 0, eventData: "not json");
 
-        var response = await Service().ListAsync(new ListNotificationsRequest());
+        var response = await Service().ListAsync(new PageRequest());
 
         var item = Assert.Single(response.Data!.Items);
         Assert.Equal(broken.Id, item.Id);
@@ -104,7 +105,7 @@ public class NotificationServiceTests
     {
         Stored("AAA1A11", 0);
 
-        var response = await Service().ListAsync(new ListNotificationsRequest(Page: 0, PageSize: 500));
+        var response = await Service().ListAsync(new PageRequest(Page: 0, PageSize: 500));
 
         Assert.False(response.Success);
         Assert.Null(response.Data);

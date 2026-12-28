@@ -1,0 +1,6 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln (2026-12-28, on the branch with the change); the result lines:
+
+Aprovado!  – Com falha:     0, Aprovado:   473, Ignorado:     0, Total:   473, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   404, Ignorado:     0, Total:   404, Duração: 1 m 48 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+No line of an existing test of RequestMistakeTests changed (git diff main: 58 lines added, 0 removed).

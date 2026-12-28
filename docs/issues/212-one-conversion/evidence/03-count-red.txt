@@ -1,0 +1,19 @@
+# Step 3: the count, red before the change
+
+`dotnet test tests/MotorcycleRental.UnitTests --filter "FullyQualifiedName~RequestBodyFormatterTests"`, with the formatter
+of `main`:
+
+```
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 296 ms - MotorcycleRental.UnitTests.dll (net10.0)
+```
+
+Every value converted, from a line written by the test for one run and then removed (`string.Join(" ", converted)`):
+
+```
+last M-1,2024,Sport,ABC1D23 | converted a 2020 b c d 2021 e f M-1 2024 Sport ABC1D23 M-1 2024 Sport ABC1D23
+last M-1,2024,Sport,ABC1D23 | converted M-1 2024 Sport ABC1D23 M-1 2024 Sport ABC1D23
+last M-1,abc,Sport,ABC1D23 | converted M-1 2020 2021 abc Sport ABC1D23 M-1 Sport ABC1D23
+last M-1,2024,Sport,ABC1D23 | converted M-1 abc def 2024 Sport ABC1D23 M-1 2024 Sport ABC1D23
+```
+
+The four numbers of the plan (2, 4, 3 and 4 conversions of a field) are confirmed by these lines.

@@ -43,7 +43,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | planned | | |
 | T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | done | +23 unit, +13 integration | none |
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | planned | | |
-| T36 | #212 convert each field of a request body once (from the security audit) | planned | | |
+| T36 | #212 convert each field of a request body once (from the security audit) | in progress | +4 unit, +7 integration | none |
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
 
 ## T1 - #158

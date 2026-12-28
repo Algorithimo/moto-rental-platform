@@ -39,7 +39,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T29 | #204 a gate for what enters `main` | in progress | | |
 | T30 | #206 refuse a return dated before the day it is registered (from the security audit) | in progress | | |
 | T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | done | +5 integration | none |
-| T32 | #210 bound what each request can write to the log (from the security audit) | planned | | |
+| T32 | #210 bound what each request can write to the log (from the security audit) | done | +12 unit, +5 integration | none |
 | T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | planned | | |
 | T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | done | +23 unit, +13 integration | none |
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | planned | | |
@@ -560,3 +560,9 @@ Changed in the plan: #208 went before #207, because the two share no code.
 Entered: pull request #215 (merge 9c9d861). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`issues/209-health-limit/evidence/05-public-url.txt`).
 Learned: a sentence with "only" is a claim about everything else, and it is checked against everything else.
 Changed in the plan: nothing.
+
+## T32 - #210
+
+Entered: pull request #220 (merge 5ab700a). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`issues/210-log-bound/evidence/05-public-url.txt`).
+Learned: the case the plan had missed, a client that leaves before the limit answers, came from the research of its doubts, not from its tests. This task ran as a chain of agents in one script (research, code, review), with the orchestrator only at its end.
+Changed in the plan: nothing. A CORS preflight is answered before the limit; it asks for an issue of its own.

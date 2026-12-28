@@ -134,10 +134,14 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         {
             var text = document[name].Description;
             Expect($"BR-19 in {name}", text, "the days used are charged, plus a penalty over the unused days");
+            Expect($"The first day in {name}", text, "a return on the start date counts as one day used");
             Expect($"BR-20 in {name}", text, "the total of the plan is charged, plus a fixed amount for each extra day");
             Expect($"BR-21 in {name}", text, "only an active rental");
             Expect($"The start date in {name}", text, "before the start date is refused");
         }
+
+        var simulationFields = document.Schemas.Single(s => s.Name.Contains("ReturnSimulation") && !s.Name.Contains("ApiResponse")).Json;
+        Expect("The days used of a simulation", PublishedDocument.TextOf(simulationFields.GetProperty("properties").GetProperty("totalDays"), "description"), "at least 1");
 
         var doReturn = document["POST /api/rentals/{id}/return"];
         const string floor = "before today, in the time zone Asia/Tokyo";

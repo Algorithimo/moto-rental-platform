@@ -1,0 +1,25 @@
+Tests 6 and 7 (RentalFlowTests): green, then each deliberate break.
+
+Aprovado!  – Com falha:     0, Aprovado:    21, Ignorado:     0, Total:    21, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+### BREAK: change 1 undone (no minimum of one day)
+  RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said(plan: "Days50", baseAmount: 18, penalty: 0, final: 18) [FAIL]
+Expected: 1
+Actual:   0
+  RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said(plan: "Days7", baseAmount: 30, penalty: 36, final: 66) [FAIL]
+  RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said(plan: "Days15", baseAmount: 28, penalty: 156,8, final: 184,8) [FAIL]
+  RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said(plan: "Days30", baseAmount: 22, penalty: 0, final: 22) [FAIL]
+  RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said(plan: "Days45", baseAmount: 20, penalty: 0, final: 20) [FAIL]
+Expected: 1
+Actual:   0
+Expected: 1
+Actual:   0
+Expected: 1
+Actual:   0
+Expected: 1
+Actual:   0
+Com falha! – Com falha:     5, Aprovado:     0, Ignorado:     0, Total:     5, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+### BREAK: the mapping answers another final amount
+  RentalFlowTests.A_rental_completed_before_the_rule_is_read_with_the_amount_it_was_charged [FAIL]
+Expected: 0
+Actual:   1,00
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

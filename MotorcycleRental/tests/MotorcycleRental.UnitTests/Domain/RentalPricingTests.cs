@@ -107,16 +107,69 @@ public class RentalPricingTests
         Assert.Equal(finalAmount, result.FinalAmount);
     }
 
-    [Fact]
-    public void Return_on_the_first_day_charges_only_the_penalty()
+    /// <summary>Plan, base, penalty and final of one day used. Table of docs/issues/257-first-day-charge/plan.md.</summary>
+    public static TheoryData<RentalPlan, decimal, decimal, decimal> OneDayUsed => new()
     {
-        var rental = RentalStartingOn(RentalPlan.Days7, Start);
+        { RentalPlan.Days7, 30m, 36m, 66m },
+        { RentalPlan.Days15, 28m, 156.80m, 184.80m },
+        { RentalPlan.Days30, 22m, 0m, 22m },
+        { RentalPlan.Days45, 20m, 0m, 20m },
+        { RentalPlan.Days50, 18m, 0m, 18m },
+    };
 
-        var result = rental.SimulateReturn(Start);
+    [Theory]
+    [MemberData(nameof(OneDayUsed))]
+    public void Return_on_the_first_day_is_charged_as_one_day_used(RentalPlan plan, decimal baseAmount, decimal penalty, decimal final)
+    {
+        var rental = RentalStartingOn(plan, Start);
 
-        Assert.Equal(0, result.ActualDays);
-        Assert.Equal(42m, result.PenaltyAmount);
-        Assert.Equal(42m, result.FinalAmount);
+        var simulated = rental.SimulateReturn(Start);
+        rental.ProcessReturn(Start, today: Start);
+
+        Assert.Equal(1, simulated.ActualDays);
+        Assert.Equal(baseAmount, simulated.BaseAmount);
+        Assert.Equal(penalty, simulated.PenaltyAmount);
+        Assert.Equal(0m, simulated.AdditionalAmount);
+        Assert.Equal(final, simulated.FinalAmount);
+        Assert.Equal(penalty, rental.PenaltyAmount);
+        Assert.Equal(final, rental.FinalAmount);
+        Assert.Equal(Start, rental.ReturnDate);
+    }
+
+    [Theory]
+    [MemberData(nameof(OneDayUsed))]
+    public void Return_on_the_second_day_costs_what_it_did(RentalPlan plan, decimal baseAmount, decimal penalty, decimal final)
+    {
+        var rental = RentalStartingOn(plan, Start);
+
+        var result = rental.SimulateReturn(Start.AddDays(1));
+
+        Assert.Equal(1, result.ActualDays);
+        Assert.Equal(baseAmount, result.BaseAmount);
+        Assert.Equal(penalty, result.PenaltyAmount);
+        Assert.Equal(final, result.FinalAmount);
+    }
+
+    /// <summary>Final amount two days after the start, a day before the expected end, on it and a day after it.</summary>
+    [Theory]
+    [InlineData(RentalPlan.Days7, 90, 186, 210, 260)]
+    [InlineData(RentalPlan.Days15, 201.60, 403.20, 420, 470)]
+    [InlineData(RentalPlan.Days30, 44, 638, 660, 710)]
+    [InlineData(RentalPlan.Days45, 40, 880, 900, 950)]
+    [InlineData(RentalPlan.Days50, 36, 882, 900, 950)]
+    public void Return_after_the_second_day_costs_what_it_did(
+        RentalPlan plan, decimal twoDaysIn, decimal dayBeforeEnd, decimal onTheEnd, decimal dayAfter)
+    {
+        var rental = RentalStartingOn(plan, Start);
+        var days = (int)plan;
+
+        foreach (var (daysUsed, final) in new[] { (2, twoDaysIn), (days - 1, dayBeforeEnd), (days, onTheEnd), (days + 1, dayAfter) })
+        {
+            var result = rental.SimulateReturn(Start.AddDays(daysUsed));
+
+            Assert.Equal(final, result.FinalAmount);
+            Assert.Equal(final, result.BaseAmount + result.PenaltyAmount + result.AdditionalAmount);
+        }
     }
 
     [Fact]

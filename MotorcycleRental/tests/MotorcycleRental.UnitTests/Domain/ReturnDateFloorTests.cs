@@ -40,7 +40,7 @@ public class ReturnDateFloorTests
     [InlineData(21, 21, 0, 150, 360)]
     [InlineData(21, 22, 0, 200, 410)]
     [InlineData(15, 15, 18, 0, 138)]
-    [InlineData(10, 11, 42, 0, 42)]
+    [InlineData(10, 11, 36, 0, 66)]
     [InlineData(10, 20, 0, 100, 310)]
     public void A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(
         int today, int declared, int penalty, int additional, int final)

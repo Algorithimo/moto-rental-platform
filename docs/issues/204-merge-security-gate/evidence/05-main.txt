@@ -1,0 +1,19 @@
+The ruleset of main and the settings, run by the orchestrator on 2026-12-28, after G1 to G5 and before the merge of
+#234. M2 compares what is read back with the file of that moment: GitHub added the fields listed, which the file
+declares since the second pull request of #204. The line after "current_user_can_bypass" is the types of the rules
+that apply to main.
+M6: GitHub accepted the PATCH (seen by the orchestrator, not printed here) and the setting read back "disabled".
+
+== 2026-12-28T14:07:11Z M1 the ruleset of main, from the file
+applied
+
+== 2026-12-28T14:07:13Z M2 read back
+equal to the file; added by GitHub: rules[2].parameters.required_reviewers=[] rules[2].parameters.require_extra_approval_for_unattributed_changes=true rules[2].parameters.allowed_merge_methods=["merge","squash","rebase"] rules[3].parameters.do_not_enforce_on_create=false
+current_user_can_bypass never
+deletion non_fast_forward pull_request required_status_checks
+
+== 2026-12-28T14:07:57Z M3
+true	0b6ce0d248963b0ea935747f6c38e3478f119e69
+
+== 2026-12-28T14:07:58Z M6
+{"dependabot_security_updates":{"status":"enabled"},"secret_scanning":{"status":"enabled"},"secret_scanning_non_provider_patterns":{"status":"disabled"},"secret_scanning_push_protection":{"status":"enabled"},"secret_scanning_validity_checks":{"status":"disabled"}}

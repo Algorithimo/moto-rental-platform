@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.3, 2026-12-27 (1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.4, 2026-12-28 (1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Objective and what is out
 
@@ -96,7 +96,7 @@ An issue of code:
 | When | The check | Green means |
 |---|---|---|
 | Before the pipeline exists (until #9) | `dotnet test MotorcycleRental/MotorcycleRental.sln`, output saved in `evidence/` | Every test passes, none skipped without a reason written beside it |
-| From #9 | The required checks of the pull request, listed in the ruleset of `main` (`.github/rulesets/main.json`) | All green; a red check blocks the merge. As of 2026-12-28 the ruleset refuses a direct push and the merge with "Build and test" or "Container smoke test" not green; the file of #204 asks for six checks and a branch up to date, and is not applied yet |
+| From #9 | The required checks of the pull request, listed in the ruleset of `main` (`.github/rulesets/main.json`) | All green; a red check blocks the merge. Since 2026-12-28 (#204) the ruleset asks for the six checks of the file and a branch up to date with `main`, and refuses a direct push, with no exception for anybody |
 | From #17 | The smoke test after the deploy | The published environment answers |
 
 A GitHub milestone closes when the gate is green on `main`, the results are reported per requirement and the risk register was rated again. The IOC gate of the method (end of Milestone 2) needs, in addition, the end-to-end test green against the published environment. A test that fails is never switched off to pass a gate; if it is wrong, it is corrected in its own pull request with the reason.

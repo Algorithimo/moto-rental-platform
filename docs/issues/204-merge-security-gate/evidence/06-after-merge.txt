@@ -1,0 +1,14 @@
+After the merge of #234 (0b6ce0d), read with gh by the coder on 2026-12-28.
+
+## M3. The push to main
+CI, run 52311706791: success. CodeQL, run 52311706841: success.
+Deploy the API, run 52312198983, started 14:10:57Z, ended 14:14:59Z: success. Its job "Build, push, deploy and smoke
+test": the migrations, "Deploy the image to the container app" and "Smoke test of the new revision and of the public
+URL", all success.
+
+## M4. Open pull requests
+$ gh pr list --state open
+(none)
+
+## M5. Pull requests of Dependabot, read at 14:14Z
+The latest was created on 2026-12-22 (#134): none opened or updated since the merge.

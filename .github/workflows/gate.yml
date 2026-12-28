@@ -1,0 +1,94 @@
+name: Pull request gate
+
+# What a pull request may not bring: a secret, a file that .gitignore names, a package with a known
+# vulnerability. The name of the job is required by .github/rulesets/main.json: rename both together.
+# No path filter and no job-level "if": a required check that does not start blocks for ever, and a
+# skipped one counts as passed.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Secrets, files and packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      # Always against main, also when the pull request points to another branch.
+      RANGE: origin/main..HEAD
+    steps:
+      # Actions are pinned to a commit; the comment says which version it is.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Every commit of the range is read, so what a later commit removes is still refused.
+      # --diff-merges=first-parent: git shows nothing for a merge commit by default.
+      # --text: a .gitattributes with "-diff" or "binary" would otherwise hide a file from the scanner.
+      # gitleaks ends with 0 and "no leaks found" when its git fails or only warns, and then it read nothing:
+      # the step fails on any error line of its log.
+      - name: Secrets and machine paths, in every commit
+        shell: bash
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 --output "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          commits=$(git rev-list --count "$RANGE")
+          echo "Commits to scan: $commits"
+          # Not --verbose: it prints the line of the finding, and a second secret of that line is in it.
+          echo '{{range .}}{{.RuleID}} {{.File}}:{{.StartLine}} commit {{.Commit}}{{"\n"}}{{end}}' > "$RUNNER_TEMP/findings.tmpl"
+          code=0
+          "$RUNNER_TEMP/gitleaks" git . --config .gitleaks.toml --log-opts="--text --diff-merges=first-parent $RANGE" \
+            --report-format template --report-template "$RUNNER_TEMP/findings.tmpl" --report-path - \
+            --redact --no-banner --no-color --ignore-gitleaks-allow 2> "$RUNNER_TEMP/gitleaks.log" || code=$?
+          cat "$RUNNER_TEMP/gitleaks.log"
+          if grep -qE ' (ERR|FTL) ' "$RUNNER_TEMP/gitleaks.log"; then
+            echo "::error::The scanner did not read what it had to (lines ERR or FTL above)"
+            exit 1
+          fi
+          exit "$code"
+
+      # check-ignore answers 0 (something is ignored), 1 (nothing) or 128 (error): an "if" around it would
+      # read an error as "nothing". The decision is taken without --verbose, which also counts a "!" line.
+      - name: Files that .gitignore names, and text in UTF-16
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          # The scanner does not read UTF-16 with a byte order mark, which is what ">" of Windows PowerShell 5.1 produces.
+          git log --text -p -U0 --diff-merges=first-parent --no-renames --format= "$RANGE" > "$RUNNER_TEMP/patch"
+          # Only the start of a file tells its encoding: the first line added by a hunk that begins at line 1.
+          # The same bytes in the middle of a binary file (a large image) say nothing.
+          LC_ALL=C awk '
+            /^diff --git /{first=0}
+            /^\+\+\+ /{file=substr($0,7)}
+            /^@@ /{first = ($0 ~ /^@@ [^@]*\+1(,[0-9]+)? @@/); next}
+            first && /^\+/{first=0; if (/^\+(\377\376|\376\377)/) {print file; found=1}}
+            END{exit found}' "$RUNNER_TEMP/patch" \
+            || { echo "::error::A commit of this pull request brings text in UTF-16 with a byte order mark (files above): save it as UTF-8"; exit 1; }
+          git log --diff-merges=first-parent --no-renames --diff-filter=d --format= --name-only "$RANGE" \
+            | sed '/^$/d' | sort -u > "$RUNNER_TEMP/touched"
+          code=0
+          git -c core.ignoreCase=true check-ignore --no-index --stdin < "$RUNNER_TEMP/touched" > "$RUNNER_TEMP/refused" || code=$?
+          if [ "$code" -eq 1 ]; then echo "No file refused"; exit 0; fi
+          if [ "$code" -ne 0 ]; then exit "$code"; fi
+          echo "::error::A commit of this pull request brings a file that .gitignore refuses (rule and file below)"
+          git -c core.ignoreCase=true check-ignore --no-index --verbose --stdin < "$RUNNER_TEMP/refused"
+          exit 1
+
+      # The default of fail-on-scopes is runtime alone, and the packages of the test projects would pass.
+      - name: Packages with a known vulnerability
+        if: ${{ !cancelled() }}
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown

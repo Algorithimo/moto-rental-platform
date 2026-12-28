@@ -1,0 +1,110 @@
+Checks of #204 on GitHub, run by the coder on 2026-12-28.
+
+## P2. The pull request of the issue (#234, head e818432adb3dc463d3bc2b1078dd1164c0ccbf61, job 161761369822)
+The six checks passed. The pull request had 27 commits; the log of the gate says:
+  Commits to scan: 28          (the 27 and the merge GitHub makes)
+  28 commits scanned.
+  No file refused
+  Dependency review did not detect any vulnerable packages with severity level "low" or higher.
+
+## P3
+$ git diff origin/main -- .github/workflows | grep -E '^\+.*(write|secrets\.|pull_request_target)'
+(empty)
+$ gh secret list
+(empty)
+
+## Red on purpose: pull requests against proof/204-base (R1 to R6), left open for G1 to G5
+The samples were made by command, only on the sample branches. The sample values and the sample name of a user
+were searched in the log of the gate of each pull request and in the logs of the jobs of R1: no match.
+In R1 and R3 the commit named may be the merge GitHub makes, which the range includes. CodeQL came on every one
+of them, although the base is not main.
+
+=== R1: pull request #235, head b563b70ec889bce5f6241559bca27f501c31d738, job 161766519839
+  check: Analyze (actions)	pass
+  check: Analyze (csharp)	pass
+  check: Build and test	pass
+  check: CodeQL	pass
+  check: Container smoke test	pass
+  check: Secrets, files and packages	fail
+  lines of the gate log with a sample value or name: 0
+Commits to scan: 30
+literal-password docs/issues/204-merge-security-gate/sample.txt:1 commit 145ec05df081f34969f7bb81c5375ec076e7d1f7
+literal-password docs/issues/204-merge-security-gate/sample.txt:2 commit 145ec05df081f34969f7bb81c5375ec076e7d1f7
+1:38PM WRN leaks found: 2
+##[error]Process completed with exit code 1.
+No file refused
+Dependency review did not detect any vulnerable packages with severity level "low" or higher.
+=== R2: pull request #236, head 64fbff557a5afe0a6805c424b591a9413c9a7e2e, job 161766555047
+  check: Analyze (actions)	pass
+  check: Analyze (csharp)	pass
+  check: Build and test	pass
+  check: CodeQL	pass
+  check: Container smoke test	pass
+  check: Secrets, files and packages	fail
+  lines of the gate log with a sample value or name: 0
+Commits to scan: 29
+1:38PM INF no leaks found
+##[error]A commit of this pull request brings a file that .gitignore refuses (rule and file below)
+.gitignore:19:*.env	docs/.env
+.gitignore:23:*.key	infra/sample.key
+##[error]Process completed with exit code 1.
+Dependency review did not detect any vulnerable packages with severity level "low" or higher.
+=== R3: pull request #237, head c19d1a4b917190c00217ce6fee7f10fc17b3e19d, job 161766588346
+  check: Analyze (actions)	pass
+  check: Analyze (csharp)	pass
+  check: Build and test	pass
+  check: CodeQL	pass
+  check: Container smoke test	pass
+  check: Secrets, files and packages	fail
+  lines of the gate log with a sample value or name: 0
+Commits to scan: 29
+machine-user-path docs/issues/204-merge-security-gate/sample-path.txt:1 commit 2cf5f40e52a4b308473962771cc17f3afed2ebcd
+machine-user-path docs/issues/204-merge-security-gate/sample-path.txt:1 commit c19d1a4b917190c00217ce6fee7f10fc17b3e19d
+1:38PM WRN leaks found: 2
+##[error]Process completed with exit code 1.
+No file refused
+Dependency review did not detect any vulnerable packages with severity level "low" or higher.
+=== R4: pull request #238, head fff9c13fb72d478a4f1fc199bb1e499e82fec88d, job 161766629226
+  check: Analyze (actions)	pass
+  check: Analyze (csharp)	pass
+  check: Build and test	pass
+  check: CodeQL	pass
+  check: Container smoke test	pass
+  check: Secrets, files and packages	fail
+  lines of the gate log with a sample value or name: 0
+Commits to scan: 29
+1:38PM INF no leaks found
+No file refused
+MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj » Newtonsoft.Json@12.0.3 – Improper Handling of Exceptional Conditions in Newtonsoft.Json (high severity)
+  ↪ https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+##[error]Dependency review detected vulnerable packages.
+=== R5: pull request #239, head c0ebb6cbae82128b7de991f6bd227dfeadfd5082, job 161766652993
+  check: Analyze (actions)	pass
+  check: Analyze (csharp)	pass
+  check: Build and test	pass
+  check: CodeQL	pass
+  check: Container smoke test	pass
+  check: Secrets, files and packages	pass
+  lines of the gate log with a sample value or name: 0
+Commits to scan: 29
+1:38PM INF no leaks found
+No file refused
+Dependency review did not detect any vulnerable packages with severity level "low" or higher.
+=== R6: pull request #240, head 12fc319078b9277296ca777b1eb018575cee100e, job 161766687278
+  check: Analyze (actions)	pass
+  check: Analyze (csharp)	pass
+  check: Build and test	pass
+  check: CodeQL	pass
+  check: Container smoke test	pass
+  check: Secrets, files and packages	pass
+  lines of the gate log with a sample value or name: 0
+Commits to scan: 29
+1:39PM INF no leaks found
+No file refused
+Dependency review did not detect any vulnerable packages with severity level "low" or higher.
+
+## R5, what is seen of a vulnerable package brought by another one (an observation)
+Newtonsoft.Json.Bson 1.0.2 brings Newtonsoft.Json 12.0.1 (GHSA-5crp-9r3c-p9vr, confirmed before the push with
+"dotnet list package --vulnerable --include-transitive"). The gate is green. "Build and test" says so only as a
+warning, in "Restore" and in "Build":
+  MotorcycleRental.Worker.csproj : warning NU1903: Package 'Newtonsoft.Json' 12.0.1 has a known high severity vulnerability

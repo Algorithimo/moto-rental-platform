@@ -40,3 +40,10 @@ Object name: 'RabbitMQ.Client.Impl.AutorecoveringModel'.
   Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: True) [1 s]
   Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: False) [1 s]
 exit code 1
+
+== 9. Without the semaphore: the event delivered again after the reconnection is handled next to the first handling of it.
+[xUnit.net 00:00:27.25]     MotorcycleRental.IntegrationTests.EventQueueTests.The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on [FAIL]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)

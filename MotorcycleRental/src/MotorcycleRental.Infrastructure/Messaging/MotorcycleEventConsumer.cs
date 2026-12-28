@@ -19,6 +19,9 @@ namespace MotorcycleRental.Infrastructure.Messaging
         private IConnection? _connection;
         private IModel? _channel;
 
+        // When the connection drops, the broker delivers again an event that is still being handled
+        private readonly SemaphoreSlim _oneAtATime = new(1);
+
         // Failures in a row that can pass, of any event: back to zero when an event leaves the queue
         private int _failures;
 
@@ -79,10 +82,19 @@ namespace MotorcycleRental.Infrastructure.Messaging
             var message = Encoding.UTF8.GetString(delivery.Body.Span);
             var messageId = delivery.BasicProperties?.MessageId ?? "unknown";
 
-            _logger.LogInformation("Processing message: {MessageId}", messageId);
+            try
+            {
+                await _oneAtATime.WaitAsync(stopping);
+            }
+            catch (OperationCanceledException)
+            {
+                return;
+            }
 
             try
             {
+                _logger.LogInformation("Processing message: {MessageId}", messageId);
+
                 if (await IsDoneWithAsync(message, messageId, stopping))
                 {
                     _channel!.BasicAck(delivery.DeliveryTag, multiple: false);
@@ -99,6 +111,10 @@ namespace MotorcycleRental.Infrastructure.Messaging
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "The broker could not be told what became of the event {MessageId}; it delivers it again", messageId);
+            }
+            finally
+            {
+                _oneAtATime.Release();
             }
         }
 

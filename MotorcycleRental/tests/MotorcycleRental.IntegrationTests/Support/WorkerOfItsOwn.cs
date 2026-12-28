@@ -94,7 +94,7 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         return (content.RootElement.GetProperty("OriginalMessage").GetString(), content.RootElement.GetProperty("Attempts").GetInt32());
     });
 
-    private int Consumers()
+    public int Consumers()
     {
         try
         {

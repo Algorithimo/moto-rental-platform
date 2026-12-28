@@ -65,13 +65,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .ToPageAsync(page, pageSize);
         }
 
-        public override async Task<Motorcycle?> GetByIdAsync(Guid id)
-        {
-            return await DbSet
-                .Include(m => m.Rentals)
-                .FirstOrDefaultAsync(m => m.Id == id);
-        }
-
         public Task<T> WithLockedAsync<T>(Guid id, Func<Motorcycle?, Task<T>> work) => LockedAsync(id, async () => await work(
             await DbSet
                 .Include(m => m.Rentals.Where(r => r.Status == Domain.Enums.RentalStatus.Active))

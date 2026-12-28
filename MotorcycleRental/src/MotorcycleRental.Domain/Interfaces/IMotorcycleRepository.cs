@@ -2,6 +2,7 @@
 
 namespace MotorcycleRental.Domain.Interfaces
 {
+    /// <remarks>A motorcycle read by id comes with none of its rentals (#255).</remarks>
     public interface IMotorcycleRepository : IBaseRepository<Motorcycle>
     {
         Task<Motorcycle?> GetByPlateAsync(string plate);

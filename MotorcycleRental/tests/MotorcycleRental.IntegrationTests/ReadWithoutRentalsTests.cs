@@ -31,6 +31,10 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Theory]
+    [InlineData("driver by id")]
+    [InlineData("driver by identifier")]
+    [InlineData("motorcycle by id")]
+    [InlineData("licence photo")]
     [InlineData("change of plate")]
     [InlineData("removal")]
     public async Task An_operation_on_one_record_reads_none_of_its_finished_rentals(string operation)
@@ -52,6 +56,28 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
         if (operation == "removal") answer.AssertRefused(HasRecords);
         else Assert.True(answer.Status == HttpStatusCode.OK, answer.ToString());
         Assert.Equal(0, _rentalsRead.Count);
+    }
+
+    [Theory]
+    [InlineData("driver by id", "SELECT Drivers")]
+    [InlineData("driver by identifier", "SELECT Drivers")]
+    [InlineData("motorcycle by id", "SELECT Motorcycles")]
+    public async Task Reading_one_record_makes_one_trip(string operation, string trip)
+    {
+        var (driver, motorcycle) = await StoreAsync(finished: 3);
+        await using var host = ObservedHost();
+        using var client = host.CreateClient();
+        _trips.Take();
+
+        var answer = await client.ReadAsync(operation switch
+        {
+            "driver by id" => $"/api/drivers/{driver}",
+            "driver by identifier" => "/api/drivers/by-identifier/DRV-001",
+            _ => $"/api/admin/motorcycles/{motorcycle}"
+        });
+
+        Assert.True(answer.Status == HttpStatusCode.OK, answer.ToString());
+        Assert.Equal([trip], _trips.Take());
     }
 
     [Fact]

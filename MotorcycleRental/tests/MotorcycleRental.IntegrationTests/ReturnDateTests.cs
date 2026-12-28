@@ -70,7 +70,7 @@ public class ReturnDateTests(ApiFixture api) : IAsyncLifetime
     [InlineData("2030-06-18T23:59:59", 0, 0, 210, "Return on expected date. No additional charges.")]
     [InlineData("2030-06-18T10:00:00Z", 0, 0, 210, "Return on expected date. No additional charges.")]
     [InlineData("2030-06-20T10:00:00-03:00", 0, 100, 310, "Late return detected. An additional fee of R$ 100.00 will be applied.")]
-    [InlineData("2030-06-11T23:59:59", 42, 0, 42, "Early return detected. A penalty of R$ 42.00 will be applied.")]
+    [InlineData("2030-06-11T23:59:59", 36, 0, 66, "Early return detected. A penalty of R$ 36.00 will be applied.")]
     public async Task A_return_sent_with_an_hour_has_the_amounts_status_and_sentence_of_its_day(
         string sent, decimal penalty, decimal additional, decimal final, string sentence)
     {

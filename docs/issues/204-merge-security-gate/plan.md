@@ -11,6 +11,8 @@ Two people work on this issue, and each step says whose it is:
 - **the coder** writes the files, runs the local checks, opens the pull request of the issue and the sample ones;
 - **the orchestrator** changes the settings of the repository, applies the rulesets, makes every attempt to merge or to push against a rule, and merges.
 
+State on 2026-12-28, read with `GET`, after this plan was written: the ruleset `main` of the repository (id 30679461, read on 2026-12-28) asks for a pull request with no approval and for two checks, "Build and test" and "Container smoke test", not for a branch up to date with `main`, refuses a force push and the deletion of the branch, and has no bypass. `.github/rulesets/main.json` proposes six checks and a branch up to date, and is **not applied**: M1 updates that ruleset, it does not create one.
+
 This plan and every file of the pull request are scanned by the new check. No text of this issue holds a sample password or a sample path: the samples are made at the moment, by command, and only on the sample branches.
 
 ## Alternatives considered
@@ -152,7 +154,7 @@ Add, with a comment that says the gate refuses what these lines name:
 
 An exception for a file name is a negated line here, with its reason.
 
-### 4. `.github/rulesets/main.json` (new)
+### 4. `.github/rulesets/main.json` (new file; the ruleset `main` already exists)
 
 Target: the default branch; `enforcement: active`; `bypass_actors: []`. Rules:
 
@@ -171,8 +173,8 @@ When GitHub returns parameters the file does not have (for example `allowed_merg
 | File | Change |
 |---|---|
 | `docs/test-plan.md` | Section 3, Security: #10 and #204. Section 4, RK-11: what the scanner refuses, `#10, #15, #204`. Section 7: the row "From #9" names the ruleset and says since when a red check blocks. Section 9: the pipeline blocks through the ruleset. New version line. No new row in section 4: the new risk is medium |
-| `docs/risk-analysis.md` | Notes on RK-11 (what is refused, what still passes: a short password in C# or Markdown, an address with a password inside) and RK-21 (direct packages and actions refused, transitive ones not). Ratings unchanged until the review of the milestone. New row, RK-33: "A change reaches `main`, and from there the published environment, without the gate: a direct push, or a merge with a check red or running". Process, P 1, I 3, 3 Medium, NFR-05 and NFR-06, not foreseen as a risk, #204. What is left: whoever holds the sign-in of the owner can change the ruleset, and a pull request can change its own workflow. Counts: 32 risks, 13 medium, Process 3, and the rows "31 of 31" |
-| `CLAUDE.md` | Pattern: what the gate refuses, where an exception goes, and that a renamed job is renamed in the ruleset too. Commands: apply the ruleset, read it back; "RK 31" becomes 32. Hurdles: only what really cost time |
+| `docs/risk-analysis.md` | Notes on RK-11 (what is refused, what still passes: a short password in C# or Markdown, an address with a password inside) and RK-21 (direct packages and actions refused, transitive ones not). Ratings unchanged until the review of the milestone. New row, RK-33: "A change reaches `main`, and from there the published environment, without the gate: a direct push, or a merge with a check red or running". Process, P 1, I 3, 3 Medium, NFR-05 and NFR-06, not foreseen as a risk, #204. What is left: whoever holds the sign-in of the owner can change the ruleset, and a pull request can change its own workflow. Counts, after the merges of `main` of 2026-12-28: 36 risks, 15 medium, Process 3, and the rows "36 of 36" |
+| `CLAUDE.md` | Pattern: what the gate refuses, where an exception goes, and that a renamed job is renamed in the ruleset too; "RK 35" becomes 36. The commands to apply the ruleset and read it back go in `docs/guide/testing.md`. Hurdles: only what really cost time |
 | `docs/readme-claude-setup.md` | "GitHub setup": the ruleset, its command, the way out below. The tree and the list of files to copy: the three new files |
 | `docs/milestones.md` | D108: the choices of this plan, under the standing instruction. The owner asked for the gate itself |
 | `docs/roadmap.html` | 204 in `SNAPSHOT.closed`, in the second pull request. The entry is already in `ISSUES` and in `roadmap.md` |
@@ -196,9 +198,9 @@ gitleaks is the binary of the same release for the local system, checked against
 | L1 | **The past of the repository.** The tree of the commit before the merge of #15 (`git archive`, unpacked in a temporary folder), scanned with the default rules and then with `.gitleaks.toml` | With the file, `literal-password` finds the passwords of `docker-compose.yml` and of `appsettings.json`. The difference between the two runs is why the rule exists |
 | L2 | **The tree of today**, from `git archive HEAD`, scanned the same way | The three old lines of `docs/issues/001-diagnosis/evidence/01-references.txt`, which no pull request brings. Anything else is read: a false match corrects the rule or gets an exception with its reason |
 | L3 | `git ls-files \| git -c core.ignoreCase=true check-ignore --no-index --stdin` | Nothing, exit 1: no versioned file is refused, `MotorcycleRental/.env.example` included |
-| L4 | In a throwaway clone, the two shell steps against commits with: a password added and then removed; one typed in a merge commit; a path in each of the four forms; an empty `.env`; a `Server.PFX` with binary content; a file renamed to `x.pem`; a refused file being deleted | All refused except the deletion. No value and no user name in the output |
+| L4 | In a throwaway clone, the two shell steps against commits with: a password added and then removed; one typed in a merge commit; a path in each of the four forms; an empty `.env`; a `Server.PFX` with binary content; a file renamed to `x.pem`; a refused file being deleted; text in UTF-16 with a byte order mark; a large image with the bytes of a mark at the start of a line in its middle | All refused except the deletion and the image (only the start of a file tells its encoding). No value and no user name in the output |
 | L5 | **They fail closed.** A range that does not exist; a wrong checksum; an address that does not answer; a `.gitleaks.toml` that does not parse | A code other than 0 in each |
-| L6 | `node docs/tools/check-plan.mjs` on this plan, `node docs/tools/check-artifacts.mjs`, `git diff --stat` | 0 problems, RK 32, only the lines meant |
+| L6 | `node docs/tools/check-plan.mjs` on this plan, `node docs/tools/check-artifacts.mjs`, `git diff --stat` | 0 problems, RK 36, only the lines meant |
 
 ### On the pull request of the issue
 
@@ -233,13 +235,13 @@ The rules, by the orchestrator, with the credential of the owner:
 
 If G1 passes with `--admin`, the criterion is not met: stop before `main` and show the owner. Nothing wrong has reached `main`.
 
-Cleaning, in this order: close the pull requests, delete the temporary ruleset, delete the branches. `gh api repos/<owner>/<repo>/rulesets` then lists none.
+Cleaning, in this order: close the pull requests, delete the temporary ruleset, delete the branches. `gh api repos/<owner>/<repo>/rulesets` then lists only `main`.
 
 ### `main`
 
 | # | Whose | Check | Expected |
 |---|---|---|---|
-| M1 | Orchestrator, after P2 and G1 to G5 | First time: `gh api --method POST repos/<owner>/<repo>/rulesets --input .github/rulesets/main.json`. From then on: `gh api --method PUT repos/<owner>/<repo>/rulesets/<id> --input .github/rulesets/main.json` | One ruleset named `main` |
+| M1 | Orchestrator, after P2 and G1 to G5 | `gh api --method PUT repos/<owner>/<repo>/rulesets/30679461 --input .github/rulesets/main.json` (the ruleset exists: no `POST`) | One ruleset named `main`, with six checks and the branch up to date |
 | M2 | Orchestrator | Read it back (`rulesets/<id>`) and compare name, target, enforcement, bypass, conditions and rules with the file, the rules ordered by type; read `rules/branches/main` too | Equal; no bypass; 0 approvals. No wrong push is tried against `main`: the same rules were proven on the temporary branch |
 | M3 | Orchestrator | Merge the pull request of the issue by the usual command; follow `deploy.yml` | Merged with green checks and no approval; the deploy passes and the public URL answers |
 | M4 | Orchestrator | Update the other open pull requests | Each gets the six checks |

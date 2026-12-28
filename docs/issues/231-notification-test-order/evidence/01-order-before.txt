@@ -48,6 +48,6 @@ order of the two runs: identical (diff)
 17 Passed StartupWithBrokerTests.The_API_works_in_no_background_and_cannot_publish_even_with_a_broker_configured
 18 Passed StartupWithBrokerTests.Ready_answers_200_when_the_database_and_the_broker_answer
 19 Passed NotificationEndpointWithBrokerTests.A_motorcycle_of_the_cutoff_year_registered_through_the_api_is_listed_as_a_notification
-FAILURE: Assert.Equal() Failure: Values differ
-Expected: 2
+FAILURE: Assert.Equal() Failure: Values differ
+Expected: 2
 Actual:   3

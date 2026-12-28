@@ -107,7 +107,7 @@ public class RequestLogTests(ApiFixture api)
         var log = new RecordingLogger();
         await using var host = LoggedHost(log, permits: 1, b => b.ConfigureTestServices(services =>
             services.AddSingleton<IStartupFilter, DropsTheConnectionWhenAsked>()));
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         var served = await GetAsync(client, Plans, "203.0.113.1");
 
@@ -132,7 +132,7 @@ public class RequestLogTests(ApiFixture api)
         var log = new RecordingLogger();
         await using var host = LoggedHost(log, permits: 5, b => b.ConfigureTestServices(services =>
             services.Configure<MvcOptions>(options => options.Filters.Add(new DropsTheConnectionDuringTheAction()))));
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
 
         using var request = new HttpRequestMessage(HttpMethod.Get, Plans);
@@ -201,7 +201,7 @@ public class RequestLogTests(ApiFixture api)
     {
         var log = new RecordedLog();
         await using var host = RecordedHost(log);
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         using var socket = await SendRawAsync(client, "Content-Length: 40000000\r\n\r\n");
 
@@ -215,7 +215,7 @@ public class RequestLogTests(ApiFixture api)
     {
         var log = new RecordedLog();
         await using var host = RecordedHost(log);
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         using var socket = await SendRawAsync(client, "Transfer-Encoding: chunked\r\nConnection: close\r\n\r\nnot-a-number\r\n");
 
@@ -231,7 +231,7 @@ public class RequestLogTests(ApiFixture api)
     {
         var log = new RecordedLog();
         await using var host = RecordedHost(log);
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         using (var socket = await SendRawAsync(client, "Transfer-Encoding: chunked\r\n\r\n5\r\nfirst\r\n"))
         {

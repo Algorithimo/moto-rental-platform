@@ -1,0 +1,28 @@
+Each rule broken on purpose, one at a time, and the source restored after each.
+
+## Break: DocumentDigits back to [^\d]
+  red: DriverDocumentTests.The_request_and_the_company_number_give_the_same_verdict
+  red: DriverDocumentTests.The_request_and_the_licence_number_give_the_same_verdict
+  Failed:     8, Passed:    15, Skipped:     0, Total:    23
+  red: DriverSignUpTests.A_registered_number_written_in_other_digits_is_refused_on_its_field
+  red: DriverSignUpTests.A_registered_number_is_refused_with_or_without_punctuation
+  Failed:     8, Passed:    14, Skipped:     0, Total:    22
+## Break: Only the validator with its own [^\d]
+  red: DriverDocumentTests.The_request_and_the_company_number_give_the_same_verdict
+  red: DriverDocumentTests.The_request_and_the_licence_number_give_the_same_verdict
+  Failed:     8, Passed:    15, Skipped:     0, Total:    23
+## Break: Only the company number value object with its own [^\d]
+  red: DriverDocumentTests.The_request_and_the_company_number_give_the_same_verdict
+  Failed:     4, Passed:    19, Skipped:     0, Total:    23
+## Break: Only the licence value object with its own [^\d]
+  red: DriverDocumentTests.The_request_and_the_licence_number_give_the_same_verdict
+  Failed:     4, Passed:    19, Skipped:     0, Total:    23
+## Break: Without the private constructor of CNPJ
+  red: DriverSignUpTests.A_driver_stored_with_other_digits_is_read_and_goes_on_renting
+  Failed:     1, Passed:    21, Skipped:     0, Total:    22
+## Break: Without the private constructor of CNH
+  red: DriverSignUpTests.A_driver_stored_with_other_digits_is_read_and_goes_on_renting
+  Failed:     1, Passed:    21, Skipped:     0, Total:    22
+## Break: The value object keeps the punctuation
+  red: DriverSignUpTests.A_registered_number_is_refused_with_or_without_punctuation
+  Failed:     6, Passed:    16, Skipped:     0, Total:    22

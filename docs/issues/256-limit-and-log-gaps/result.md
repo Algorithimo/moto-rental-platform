@@ -41,3 +41,4 @@ The deliberate breaks are in `evidence/02-deliberate-breaks.txt`, and the charac
 - One test was added beside test 1, for the body over the limit of the web server.
 - Tests 10 and 11 were not run before the change of `Program.cs`; they were seen failing with the block moved back.
 - The length of the entry of an expected refusal before the change was not measured.
+- Scenarios 6 (one entry for each 413) and 10 (the page answered 200 and its files 429) have no complete test of their own. Covered in part by `A_body_over_the_limit_is_refused_by_the_other_health_addresses_and_where_there_is_nothing` and the test of the endpoints that take a body (the 413, not the entry), and by `The_document_the_page_and_the_other_addresses_spend_one_limit` and `The_document_and_its_page_are_refused_past_the_limit_with_Retry_After` (one shared limit and a file of the page refused, not a page opened with one request left).

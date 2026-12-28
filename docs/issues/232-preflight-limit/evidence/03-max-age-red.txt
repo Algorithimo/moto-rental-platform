@@ -1,0 +1,3 @@
+  Com falha MotorcycleRental.IntegrationTests.CorsLimitTests.The_answer_of_a_preflight_of_an_allowed_origin_may_be_kept_for_ten_minutes [50 ms]
+   no time to keep the answer
+Com falha! – Com falha:     1, Aprovado:     7, Ignorado:     0, Total:     8, Duração: 607 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

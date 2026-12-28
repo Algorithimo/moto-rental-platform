@@ -85,4 +85,21 @@ public class CorsLimitTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(PreflightAsync(client, path: path)));
     }
+
+    [Fact]
+    public async Task The_answer_of_a_preflight_of_an_allowed_origin_may_be_kept_for_ten_minutes()
+    {
+        await using var host = LimitedHost(permits: 3);
+        using var client = host.CreateClient();
+
+        using var allowed = await PreflightAsync(client);
+        using var other = await PreflightAsync(client, Unknown);
+
+        Assert.Equal((HttpStatusCode.NoContent, HttpStatusCode.NoContent), (allowed.StatusCode, other.StatusCode));
+        Assert.Equal([Allowed], allowed.Headers.GetValues("Access-Control-Allow-Origin"));
+        Assert.Equal(["GET"], allowed.Headers.GetValues("Access-Control-Allow-Methods"));
+        Assert.True(allowed.Headers.TryGetValues("Access-Control-Max-Age", out var age), "no time to keep the answer");
+        Assert.Equal(["600"], age);
+        Assert.DoesNotContain(other.Headers, header => header.Key.StartsWith("Access-Control-", StringComparison.Ordinal));
+    }
 }

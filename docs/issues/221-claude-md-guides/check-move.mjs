@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 const before = process.argv[2] ?? 'a3e25e2';
 const pages = ['CLAUDE.md', 'docs/guide/cloud.md', 'docs/guide/testing.md', 'docs/guide/pages.md'];
 const sections = ['Commands', 'Patterns', 'Known hurdles'];
+const limit = 32 * 1024;
 const links = /\]\(([^)#\s]+)[^)]*\)/g;
 let problems = 0;
 const problem = (text) => { problems++; console.log(`PROBLEM ${text}`); };
@@ -41,5 +42,6 @@ for (const { page, text } of now) {
   console.log(`${page}: ${statSync(page).size} bytes, ${targets.length} relative links`);
 }
 
+if (statSync('CLAUDE.md').size > limit) problem(`CLAUDE.md is above ${limit} bytes`);
 console.log(`${problems} problems`);
 process.exitCode = problems ? 1 : 0;

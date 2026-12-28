@@ -87,4 +87,49 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         created.AssertCreated();
         Assert.Equal(stored, (await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHType);
     }
+
+    [Theory]
+    [InlineData("cnpj", "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0660\u0660\u0660\u0661\u0669\u0665")]
+    [InlineData("cnpj", "\uFF11\uFF12\uFF13\uFF14\uFF15\uFF16\uFF17\uFF18\uFF10\uFF10\uFF10\uFF11\uFF19\uFF15")]
+    [InlineData("cnpj", "1234567800019\u0665")]
+    [InlineData("cnhNumber", "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660\u0661")]
+    [InlineData("cnhNumber", "\uFF11\uFF12\uFF13\uFF14\uFF15\uFF16\uFF17\uFF18\uFF19\uFF10\uFF11")]
+    [InlineData("cnhNumber", "1234567890\u0661")]
+    public async Task A_registered_number_written_in_other_digits_is_refused_on_its_field(string field, string typed)
+    {
+        await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
+        var company = field == "cnpj";
+
+        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002",
+            cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
+
+        second.AssertInvalid(field, company ? "CNPJ must have 14 digits" : "CNH must have 11 digits");
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
+    }
+
+    [Fact]
+    public async Task A_driver_stored_with_other_digits_is_read_and_goes_on_renting()
+    {
+        const string company = "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0660\u0660\u0660\u0661\u0669\u0665";
+        const string licence = "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660\u0661";
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        rental.AssertCreated();
+        // as it was stored before #208; the sign-up no longer accepts it
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNPJ" = {company}, "CNHNumber" = {licence}"""));
+
+        foreach (var path in new[] { $"/api/drivers/{driver.Id}", "/api/drivers/by-identifier/DRV-001" })
+        {
+            var read = await api.Client.ReadAsync(path);
+            Assert.Equal(HttpStatusCode.OK, read.Status);
+            Assert.Equal(company, read.Data.GetProperty("cnpj").GetString());
+            Assert.Equal(licence, read.Data.GetProperty("cnhNumber").GetString());
+        }
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.ReadAsync($"/api/rentals/{rental.Id}")).Status);
+        var date = new { returnDate = "2030-06-18" };
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", date)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", date)).Status);
+        (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+    }
 }

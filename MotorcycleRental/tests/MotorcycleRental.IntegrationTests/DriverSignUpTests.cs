@@ -132,4 +132,26 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", date)).Status);
         (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
     }
+
+    [Theory]
+    [InlineData("cnpj", "12345678000195")]
+    [InlineData("cnpj", "12.345.678/0001-95")]
+    [InlineData("cnpj", "12345678000195\u0665")]
+    [InlineData("cnhNumber", "12345678901")]
+    [InlineData("cnhNumber", "123.456.789-01")]
+    [InlineData("cnhNumber", "12345678901\u0661")]
+    public async Task A_registered_number_is_refused_with_or_without_punctuation(string field, string typed)
+    {
+        (await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12.345.678/0001-95", cnhNumber: "123.456.789-01")).AssertCreated();
+        var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
+        Assert.Equal("12345678000195", stored.CNPJ.Value);
+        Assert.Equal("12345678901", stored.CNH.Number);
+        var company = field == "cnpj";
+
+        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002",
+            cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
+
+        second.AssertRefused(company ? "CNPJ already exists" : "CNH already exists");
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
+    }
 }

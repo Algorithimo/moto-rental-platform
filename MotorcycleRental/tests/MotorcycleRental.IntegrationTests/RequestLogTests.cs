@@ -57,6 +57,31 @@ public class RequestLogTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Refused_preflights_write_one_warning_and_not_an_entry_each()
+    {
+        var log = new RecordingLogger();
+        await using var host = LoggedHost(log, permits: 3);
+        using var client = host.CreateClient();
+
+        var answers = await Together.RunAsync(Enumerable.Range(0, 10)
+            .Select(_ => (Func<Task<HttpStatusCode>>)(async () =>
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Options, Plans);
+                request.Headers.Add("Origin", "https://app.example");
+                request.Headers.Add("Access-Control-Request-Method", "GET");
+                using var answer = await client.SendAsync(request, TestContext.Current.CancellationToken);
+                return answer.StatusCode;
+            })));
+        var last = await GetAsync(client, Plans, "203.0.113.2");
+
+        Assert.Equal((3, 7), (answers.Count(s => s == HttpStatusCode.NoContent), answers.Count(s => s == HttpStatusCode.TooManyRequests)));
+        await Eventually.TrueAsync(() => Task.FromResult(log.Lines.Count >= 5 && log.Lines.Any(line => line.Contains(last.Id))), "the entries are written");
+        Assert.Equal(5, log.Lines.Count);
+        Assert.Equal(3, log.Lines.Count(line => line.StartsWith("Request completed: OPTIONS", StringComparison.Ordinal)));
+        Assert.Single(log.Lines, line => line.StartsWith("Limit of requests reached: OPTIONS", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task A_health_that_answers_200_writes_no_entry()
     {
         var log = new RecordingLogger();

@@ -23,7 +23,7 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228 | up to 97h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232 | up to 100h |
 | 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89 | up to 81h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
@@ -99,4 +99,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-28 | #206 and #207 closed together, after #208 to #212, the last two of the audit: the check of #206 at the public URL needed a rental created two days before. |
 | 2026-12-28 | Issue #228 added to Milestone 1: a property of a request with no setter would answer 500, introduced by #212 and seen by its review (PA-53); no request of the platform has one. Backlog: 112 issues. |
 | 2026-12-28 | #228 closed before #204: #204 comes before it in the order and is still open, and #228 does not depend on it. |
+| 2026-12-28 | Issues #231 and #232 added to Milestone 1: an integration test of the notifications that passes or fails depending on the folder of the checkout (#231), and a CORS preflight that the limit of requests does not count (#232, noted in #210 and in RK-12). Order: after #228 and before #25, #231 and then #232, which is to be done before #31. Backlog: 114 issues. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

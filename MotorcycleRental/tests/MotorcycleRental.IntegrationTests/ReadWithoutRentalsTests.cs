@@ -24,9 +24,15 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
     private const string HasRecords = "Motorcycle cannot be deleted because it has rental records";
 
     private readonly DatabaseTrips _trips = new();
-    private readonly RentalsRead _rentalsRead = new();
+    // One for the class: EF Core builds an internal service provider for each instance of this kind of interceptor,
+    // and fails after twenty. The tests of the collection do not run in parallel.
+    private static readonly RentalsRead _rentalsRead = new();
 
-    public async ValueTask InitializeAsync() => await api.ResetAsync();
+    public async ValueTask InitializeAsync()
+    {
+        _rentalsRead.Reset();
+        await api.ResetAsync();
+    }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 

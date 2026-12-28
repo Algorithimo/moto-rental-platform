@@ -176,7 +176,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     [InlineData("POST /api/drivers/{id}/cnh-image", "200", Driver)]
     [InlineData("GET /api/rentals/plans", "200", "array of plan,days,dailyRate,totalAmount,earlyReturnPenaltyPercent,extraDayCharge")]
     [InlineData("GET /api/rentals/{id}", "200", Rental)]
-    [InlineData("GET /api/rentals/driver/{driverId}", "200", "array of " + Rental)]
+    [InlineData("GET /api/rentals/driver/{driverId}", "200", "items,page,pageSize,total")]
     [InlineData("POST /api/rentals", "201", Rental)]
     [InlineData("POST /api/rentals/{id}/simulate-return", "200", "returnDate,totalDays,dailyRate,baseAmount,penaltyAmount,additionalAmount,finalAmount,message")]
     [InlineData("POST /api/rentals/{id}/return", "200", Rental)]

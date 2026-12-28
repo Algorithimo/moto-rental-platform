@@ -28,7 +28,7 @@ public class ErrorKindTests
         new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-        new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+        new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
 
     private NotificationService Notifications() => new(_unitOfWork, new PageRequestValidator());
 
@@ -127,6 +127,12 @@ public class ErrorKindTests
     }
 
     [Fact]
+    public async Task The_rental_service_states_that_a_wrong_page_is_an_invalid_request()
+    {
+        Assert.Equal(ErrorKind.Validation, (await Rentals().GetByDriverIdAsync(Guid.NewGuid(), new PageRequest(Page: 0))).Kind);
+    }
+
+    [Fact]
     public async Task A_failure_of_the_database_leaves_every_service_as_the_exception_it_is()
     {
         var database = new UnreachableDatabase();
@@ -135,7 +141,7 @@ public class ErrorKindTests
         var motorcycles = new MotorcycleService(database, new RunOnce(),
             new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
         var rentals = new RentalService(database, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-            new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+            new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
         var notifications = new NotificationService(database, new PageRequestValidator());
         var id = Guid.NewGuid();
         var day = new DateTime(2030, 6, 20);
@@ -156,7 +162,7 @@ public class ErrorKindTests
             () => rentals.GetByIdAsync(id),
             () => rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day)),
             () => rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day)),
-            () => rentals.GetByDriverIdAsync(id),
+            () => rentals.GetByDriverIdAsync(id, new PageRequest()),
             () => notifications.ListAsync(new PageRequest()),
         ];
 

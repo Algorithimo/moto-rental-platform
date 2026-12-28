@@ -24,6 +24,7 @@ namespace MotorcycleRental.Application.Services
         private readonly IValidator<CreateRentalRequest> _createValidator;
         private readonly IValidator<SimulateReturnRequest> _simulateReturnValidator;
         private readonly IValidator<ProcessReturnRequest> _returnValidator;
+        private readonly IValidator<PageRequest> _listValidator;
         private readonly ILogger<RentalService> _logger;
         private readonly TimeProvider _clock;
 
@@ -32,6 +33,7 @@ namespace MotorcycleRental.Application.Services
             IValidator<CreateRentalRequest> createValidator,
             IValidator<SimulateReturnRequest> simulateReturnValidator,
             IValidator<ProcessReturnRequest> returnValidator,
+            IValidator<PageRequest> listValidator,
             ILogger<RentalService> logger,
             TimeProvider clock)
         {
@@ -40,6 +42,7 @@ namespace MotorcycleRental.Application.Services
             _createValidator = createValidator;
             _simulateReturnValidator = simulateReturnValidator;
             _returnValidator = returnValidator;
+            _listValidator = listValidator;
             _logger = logger;
         }
 
@@ -257,12 +260,24 @@ namespace MotorcycleRental.Application.Services
             return Task.FromResult(ApiResponse<IEnumerable<RentalPlanResponse>>.SuccessResponse(plans));
         }
 
-        public async Task<ApiResponse<IEnumerable<RentalResponse>>> GetByDriverIdAsync(Guid driverId)
+        public async Task<ApiResponse<PagedResult<RentalResponse>>> GetByDriverIdAsync(Guid driverId, PageRequest request)
         {
-            var rentals = await _unitOfWork.Rentals.GetByDriverIdAsync(driverId);
-            var rentalResponses = rentals.Select(r => r.ToResponse());
+            var validationResult = await _listValidator.ValidateAsync(request);
+            if (!validationResult.IsValid)
+            {
+                return ApiResponse<PagedResult<RentalResponse>>.ValidationFailure(validationResult.FieldErrors());
+            }
 
-            return ApiResponse<IEnumerable<RentalResponse>>.SuccessResponse(rentalResponses);
+            var (rentals, total) = await _unitOfWork.Rentals.GetPageByDriverAsync(driverId, request.Page, request.PageSize);
+
+            var response = new PagedResult<RentalResponse>(
+                rentals.Select(r => r.ToResponse()).ToList(),
+                request.Page,
+                request.PageSize,
+                total
+            );
+
+            return ApiResponse<PagedResult<RentalResponse>>.SuccessResponse(response);
         }
     }
 }

@@ -1,0 +1,74 @@
+Step 3. wt-day-rules, same folder, same order.
+
+Only the suspected test waits, at its end, for the notification of its event (debug-wait.patch.txt):
+Aprovado!  – Com falha:     0, Aprovado:   439, Ignorado:     0, Total:   439, Duração: 1 m 53 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+The wait removed again:
+Com falha! – Com falha:     1, Aprovado:   438, Ignorado:     0, Total:   439, Duração: 1 m 52 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+wt-231, temporary pair test (pair-test.cs.txt). Every other case of the group before the target, and each case
+that stops the broker before each case that counts every notification, once each:
+Aprovado!  – Com falha:     0, Aprovado:    55, Ignorado:     0, Total:    55, Duração: 8 m 45 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+stopped-attempts > broker-drops: 0 failed of 1
+broker-drops > cannot-set-aside: 0 failed of 1
+stopped-attempts > stopped-registration: 0 failed of 1
+broker-drops > cutoff: 0 failed of 1
+stopped-attempts > worker-stopped-handling: 0 failed of 1
+endpoint > target: 0 failed of 1
+worker-stopped-waiting > target: 0 failed of 1
+stopped-registration > cannot-set-aside: 0 failed of 1
+stopped-registration > another-year: 0 failed of 1
+another-year > target: 0 failed of 1
+broker-drops > database-out-silent: 0 failed of 1
+stopped-registration > database-out-closed: 0 failed of 1
+answer-lost > target: 0 failed of 1
+published-twice > target: 0 failed of 1
+stopped-attempts > many-waiting: 0 failed of 1
+broker-drops > unreadable: 0 failed of 1
+stopped-registration > endpoint: 0 failed of 1
+stopped-attempts > endpoint: 0 failed of 1
+startup-no-publisher > target: 0 failed of 1
+worker-stopped-handling > target: 0 failed of 1
+stopped-registration > worker-stopped-waiting: 0 failed of 1
+stopped-attempts > worker-stopped-waiting: 0 failed of 1
+stopped-attempts > cannot-set-aside: 0 failed of 1
+database-out-silent > target: 0 failed of 1
+stopped-registration > many-waiting: 0 failed of 1
+database-out-closed > target: 0 failed of 1
+broker-drops > database-out-closed: 0 failed of 1
+stopped-registration > answer-lost: 0 failed of 1
+stopped-attempts > cutoff: 0 failed of 1
+stopped-attempts > unreadable: 0 failed of 1
+unreadable > target: 0 failed of 1
+broker-drops > endpoint: 0 failed of 1
+stopped-registration > worker-stopped-handling: 0 failed of 1
+cannot-set-aside > target: 0 failed of 1
+stopped-attempts > another-year: 0 failed of 1
+stopped-registration > target: 0 failed of 1
+stopped-attempts > answer-lost: 0 failed of 1
+broker-drops > another-year: 0 failed of 1
+stopped-attempts > target: 0 failed of 1
+stopped-registration > broker-drops: 0 failed of 1
+no-queue > target: 0 failed of 1
+many-waiting > target: 0 failed of 1
+stopped-registration > database-out-silent: 0 failed of 1
+startup-ready > target: 0 failed of 1
+broker-drops > many-waiting: 0 failed of 1
+stopped-registration > unreadable: 0 failed of 1
+stopped-registration > cutoff: 0 failed of 1
+stopped-attempts > database-out-silent: 0 failed of 1
+stopped-attempts > database-out-closed: 0 failed of 1
+broker-drops > worker-stopped-waiting: 0 failed of 1
+broker-drops > target: 0 failed of 1
+cutoff > target: 0 failed of 1
+broker-drops > answer-lost: 0 failed of 1
+broker-drops > worker-stopped-handling: 0 failed of 1
+broker-drops > stopped-registration: 0 failed of 1
+
+The pairs that follow a case that stops the broker, five runs each:
+Com falha! – Com falha:     1, Aprovado:    29, Ignorado:     0, Total:    30, Duração: 3 m 17 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+stopped-registration > target: 0 failed of 5
+stopped-attempts > another-year: 1 failed of 5  | SECOND half (another-year) failed: Assert.Equal() Failure: Collections differ ↓ (pos 0) Expected: <generated> [6b99a036-8b1e-4ec9-af89-b45d1a24cacb] Actual: ListSelectIterator<MotorcycleEvent, Guid> [
+stopped-attempts > cutoff: 0 failed of 5
+broker-drops > target: 0 failed of 5
+stopped-attempts > target: 0 failed of 5
+stopped-attempts > endpoint: 0 failed of 5

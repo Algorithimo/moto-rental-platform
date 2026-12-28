@@ -1,0 +1,88 @@
+using System.Reflection;
+using MotorcycleRental.IntegrationTests.Support;
+
+namespace MotorcycleRental.IntegrationTests;
+
+// TEMPORARY, never committed: runs one case of the group and then another, each with its own start and end.
+[Collection(ApiWithBrokerCollection.Name)]
+public class TemporaryPairTests(ApiWithBrokerFixture api)
+{
+    private sealed record Case(string Name, Type Type, string Method, object[] Arguments);
+
+    private static readonly Type N = typeof(MotorcycleNotificationTests), E = typeof(NotificationEndpointWithBrokerTests),
+        Q = typeof(EventQueueTests), S = typeof(StartupWithBrokerTests);
+
+    private static Case Of(string name, Type type, string method, params object[] arguments) => new(name, type, method, arguments);
+
+    private static readonly Case[] Cases =
+    [
+        Of("target", N, "The_same_event_delivered_twice_stores_one_notification"),
+        Of("cutoff", N, "A_motorcycle_of_the_cutoff_year_produces_one_stored_notification_and_its_event_is_marked_as_sent"),
+        Of("stopped-registration", N, "With_the_broker_stopped_a_registration_succeeds_and_its_notification_appears_after_the_broker_returns"),
+        Of("stopped-attempts", N, "With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker"),
+        Of("published-twice", N, "An_event_published_twice_because_marking_it_failed_produces_one_notification"),
+        Of("another-year", N, "A_motorcycle_of_another_year_produces_none"),
+        Of("no-queue", N, "An_event_that_no_queue_receives_is_not_taken_as_published"),
+        Of("endpoint", E, "A_motorcycle_of_the_cutoff_year_registered_through_the_api_is_listed_as_a_notification"),
+        Of("database-out-closed", Q, "With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns", Outage.Closed),
+        Of("database-out-silent", Q, "With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns", Outage.Silent),
+        Of("many-waiting", Q, "With_many_events_waiting_one_is_handled_at_a_time"),
+        Of("unreadable", Q, "An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored"),
+        Of("answer-lost", Q, "An_event_whose_answer_was_lost_after_it_was_stored_is_stored_once"),
+        Of("worker-stopped-waiting", Q, "A_worker_stopped_before_an_event_is_finished_loses_nothing", true),
+        Of("worker-stopped-handling", Q, "A_worker_stopped_before_an_event_is_finished_loses_nothing", false),
+        Of("broker-drops", Q, "The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on"),
+        Of("cannot-set-aside", Q, "An_event_that_cannot_be_set_aside_stays_in_the_queue"),
+        Of("startup-no-publisher", S, "The_API_works_in_no_background_and_cannot_publish_even_with_a_broker_configured"),
+        Of("startup-ready", S, "Ready_answers_200_when_the_database_and_the_broker_answer"),
+    ];
+
+    private static readonly string[] StopTheBroker = ["stopped-registration", "stopped-attempts", "broker-drops"];
+    private static readonly string[] CountAll = ["target", "cutoff", "stopped-registration", "another-year", "endpoint",
+        "database-out-closed", "database-out-silent", "many-waiting", "unreadable", "answer-lost", "worker-stopped-waiting",
+        "worker-stopped-handling", "broker-drops", "cannot-set-aside"];
+
+    public static TheoryData<string, string, int> Pairs()
+    {
+        var only = Environment.GetEnvironmentVariable("PAIRS");
+        var times = int.Parse(Environment.GetEnvironmentVariable("PAIR_TIMES") ?? "1");
+        var pairs = only is { Length: > 0 }
+            ? only.Split(';').Select(p => (p.Split('>')[0], p.Split('>')[1]))
+            : Cases.Where(c => c.Name != "target").Select(c => (c.Name, "target"))
+                .Concat(from first in StopTheBroker from second in CountAll where first != second select (first, second))
+                .Distinct();
+        var data = new TheoryData<string, string, int>();
+        foreach (var (first, second) in pairs)
+            for (var i = 1; i <= times; i++) data.Add(first, second, i);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public async Task Pair(string first, string second, int run)
+    {
+        _ = run;
+        await RunAsync(first, "FIRST");
+        await RunAsync(second, "SECOND");
+    }
+
+    private async Task RunAsync(string name, string half)
+    {
+        var chosen = Cases.Single(c => c.Name == name);
+        var test = Activator.CreateInstance(chosen.Type, api)!;
+        try
+        {
+            if (test is IAsyncLifetime start) await start.InitializeAsync();
+            var result = chosen.Type.GetMethod(chosen.Method)!.Invoke(test, BindingFlags.DoNotWrapExceptions, null, chosen.Arguments, null);
+            if (result is Task task) await task;
+        }
+        catch (Exception error)
+        {
+            throw new Xunit.Sdk.XunitException($"{half} half ({name}) failed: {error.Message}");
+        }
+        finally
+        {
+            if (test is IAsyncLifetime end) await end.DisposeAsync();
+        }
+    }
+}

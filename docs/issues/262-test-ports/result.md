@@ -32,7 +32,7 @@
 
 - The proof of the client that leaves, before and after, is all in `03-client-leaves.txt`.
 - The break of `IdempotencyMiddleware` went red with its first form, so the body of the client was not touched. It is red where the test reads the replayed answer (no body), one line before the assertions on it.
-- `[CallerFilePath]` was checked on this machine; the pipeline of the pull request is its check there.
+- `[CallerFilePath]` also works in the pipeline: "Build and test" passed on the pull request (#263), with the other checks.
 - No check at the public URL: no request to it can show a change of the tests.
 
 ## What was learned about the practice

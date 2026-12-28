@@ -53,7 +53,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 **Covered**
 
 - Sign-up and read exist under `api/drivers` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:65`, lines 30 and 45).
-- Company number and licence number are validated (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:18`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:18`), the driver must be 18 or older (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:37`), and both numbers are unique by check (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:53`, line 59) and by index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35`, line 52).
+- Company number and licence number are validated (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:19`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:19`), the driver must be 18 or older (`MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:37`), and both numbers are unique by check (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:53`, line 59) and by index (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:35`, line 52).
 - The photo is sent to its own endpoint (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:87`), and storage sits behind an interface (`IStorageService`).
 
 **Missing or diverging**

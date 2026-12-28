@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.4, 2026-12-28 (1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.5, 2026-12-28 (1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Objective and what is out
 
@@ -46,7 +46,7 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | Risk | Exposure | What is tested | Level | Issue |
 |---|---|---|---|---|
 | RK-01 | 9 | Without a token, every protected route answers "not signed in"; a driver token is refused on administrator routes; a driver cannot read or change another driver | API (integration through HTTP); end to end for the sign-in | #28, #29, #38 |
-| RK-02 | 9 | Each plan: on time, one day early, one day late, first day, last day; penalty rates; extra-day charge | Unit | #5 |
+| RK-02 | 9 | Each plan: on time, one day early, one day late, first day of each of the five plans, charged as one day, last day; penalty rates; extra-day charge | Unit | #5, #257 |
 | RK-03 | 9 | A file whose content is not an image is refused whatever its name; a name with folder segments cannot leave the storage; a stored file is read back after a restart | Unit for the checks; integration against the storage emulator | #24 |
 | RK-04 | 9 | The image starts with the configuration of the cloud and answers the health endpoint; it starts with no broker configured | Smoke test of the container and after each deploy | #11, #15, #16, #17 |
 | RK-05 | 6 | With the broker down, a registration succeeds and its event is delivered when the broker returns; with the database out for the worker, an event stays in the queue and its notification is stored once when the database returns | Integration with a real broker and a real database | #8, #56, #211 |

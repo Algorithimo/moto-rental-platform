@@ -75,7 +75,7 @@
     <bpmn:sequenceFlow id="Flow_rental_return_11" sourceRef="Task_Complete" targetRef="End_Completed" />
     <bpmn:textAnnotation id="Note_rental_return_1"><bpmn:text>The driver can simulate the return any number of times first: the same calculation runs and nothing is saved.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_return_1" sourceRef="Note_rental_return_1" targetRef="Task_Inform" />
-    <bpmn:textAnnotation id="Note_rental_return_2"><bpmn:text>Penalty on unused days: 20% on the 7-day plan, 40% on the 15-day plan, none on the 30, 45 and 50-day plans.</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_rental_return_2"><bpmn:text>Penalty on unused days: 20% on the 7-day plan, 40% on the 15-day plan, none on the 30, 45 and 50-day plans. The first day counts as one day used.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_return_2" sourceRef="Note_rental_return_2" targetRef="Task_Early" />
     <bpmn:textAnnotation id="Note_rental_return_3"><bpmn:text>A return date before the start or before today is refused.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_return_3" sourceRef="Note_rental_return_3" targetRef="Gw_RentalActive" />

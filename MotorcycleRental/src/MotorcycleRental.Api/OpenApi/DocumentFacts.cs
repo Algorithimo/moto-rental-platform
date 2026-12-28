@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.OpenApi;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Application.Common;
-using MotorcycleRental.Application.DTOs.Notification;
+using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Domain.Pricing;
 using MotorcycleRental.Domain.ValueObjects;
@@ -25,7 +25,7 @@ namespace MotorcycleRental.Api.OpenApi
             ["photoFormats"] = string.Join(" or ", LicencePhotoFormats.Names),
             ["maxPhotoSize"] = Size(limits.MaxPhotoBytes),
             ["maxJsonSize"] = Size(limits.MaxJsonBodyBytes),
-            ["maxPageSize"] = ListNotificationsRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture),
+            ["maxPageSize"] = PageRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture),
             ["notifiedYear"] = notifications.CutoffYear.ToString(CultureInfo.InvariantCulture),
             ["businessTimeZone"] = clock.LocalTimeZone.Id,
             ["returnDate"] = ReturnDate(clock.Today())

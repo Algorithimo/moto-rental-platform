@@ -17,3 +17,8 @@ The class EventQueueTests alone:
   Aprovado MotorcycleRental.IntegrationTests.EventQueueTests.An_event_whose_answer_was_lost_after_it_was_stored_is_stored_once [2 s]
 Total de testes: 9
 Tempo total: 1,6394 Minutos
+
+The whole suite again, after #207 (main 7e39e71: 475 unit and 430 integration) was merged into the branch:
+Aprovado!  – Com falha:     0, Aprovado:   489, Ignorado:     0, Total:   489, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   439, Ignorado:     0, Total:   439, Duração: 1 m 56 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

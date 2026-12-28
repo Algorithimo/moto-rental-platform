@@ -55,9 +55,23 @@ GET /api/admin/motorcycles
 # Filtrar por placa
 GET /api/admin/motorcycles?plate=ABC
 
+# Segunda página, de 50 em 50
+GET /api/admin/motorcycles?page=2&pageSize=50
+
+# Motos disponíveis para locação
+GET /api/motorcycles/available?page=1&pageSize=20
+
 # Buscar por ID
 GET /api/admin/motorcycles/{id}
 ```
+
+As listas respondem uma página. Sem parâmetros vem a primeira, com 20 itens; `pageSize` vai até 100. As motos vêm na ordem das placas e as disponíveis na ordem dos modelos e depois das placas:
+
+```json
+{"success": true, "data": {"items": [], "page": 2, "pageSize": 50, "total": 3}}
+```
+
+`total` é o da lista inteira (com o filtro por placa, o que ele achou); uma página depois do fim vem vazia. Recusas (400, por campo, todas juntas): `"page": ["Page must be at least 1"]` e `"pageSize": ["Page size must be between 1 and 100"]`.
 
 ### **📋 Cenário 3: Atualização de Placa**
 
@@ -388,8 +402,8 @@ POST /api/rentals/invalid-id/return
 # Buscar locação por ID
 GET /api/rentals/{id}
 
-# Listar locações de um entregador
-GET /api/rentals/driver/{driverId}
+# Listar locações de um entregador, da mais nova para a mais antiga, em páginas (como no Cenário 2)
+GET /api/rentals/driver/{driverId}?page=1&pageSize=20
 
 # Buscar entregador por ID
 GET /api/drivers/{id}

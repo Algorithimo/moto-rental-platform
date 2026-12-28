@@ -5,7 +5,8 @@ namespace MotorcycleRental.Domain.Interfaces
 {
     public interface IRentalRepository : IBaseRepository<Rental>
     {
-        Task<IEnumerable<Rental>> GetByDriverIdAsync(Guid driverId);
+        /// <summary>A page of the rentals of a driver, newest first, and how many the driver has.</summary>
+        Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize);
         Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId);
         Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId);
         Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId);

@@ -38,7 +38,7 @@ TDD for a defect: the first test reproduces it and is seen red on the code as it
 | `WithLockedAsync` gives the motorcycle alone and each service asks what it needs | One more trip under the lock, and BR-05 leaves the entity or depends on a call that can be forgotten |
 | `WithLockedAsync` with the active rental for both, plus `HasRentalsAsync` | The removal would read the active rental, which the criteria refuse, and make one more trip |
 | The entity throws when its rentals were not read | Closes PA-19 for good, but depends on how EF Core fills a collection that starts null, and breaks tests that rent with a motorcycle read alone (`ListPagesTests.RentAsync`). Too much for a case the indexes already refuse |
-| Golden master (`run.sh`) to prove that the answers are the same | It drops the development database, which may not be touched. The tests below assert the answers, and the suite already covers the refusals |
+| Golden master (`run.sh`) alone as the proof that the answers are the same | As versioned it drops the development database, which may not be touched, and its scenario does not ask for every refusal. The tests below assert the answers; the owner asked for the characterization too, run from a copy that points to containers made for it (`evidence/04-characterization.txt`) |
 
 ## Test plan (TDD)
 

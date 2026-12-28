@@ -76,13 +76,6 @@ if (MessagingProviderSetting.Read(builder.Configuration) == MessagingProvider.Ra
 
 var app = builder.Build();
 
-// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked
-if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
 // Middleware pipeline
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<ErrorHandlingMiddleware>();
@@ -99,6 +92,13 @@ app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the requ
 app.UseMiddleware<RequestSizeMiddleware>();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();
+
+// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked
+if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.MapControllers();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();

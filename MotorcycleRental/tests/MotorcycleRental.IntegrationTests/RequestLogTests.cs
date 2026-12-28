@@ -243,6 +243,24 @@ public class RequestLogTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Each_file_of_the_document_served_writes_one_entry_and_the_refused_ones_one_warning()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log, permits: 2, b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+
+        var served = new[] { await GetAsync(client, "/swagger/v1/swagger.json"), await GetAsync(client, "/swagger/index.html") };
+        var refused = new[] { await GetAsync(client, "/swagger/v1/swagger.json"), await GetAsync(client, "/swagger/index.html") };
+
+        Assert.All(served, a => Assert.Equal(HttpStatusCode.OK, a.Status));
+        Assert.All(refused, a => Assert.Equal(HttpStatusCode.TooManyRequests, a.Status));
+        await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Count >= 3), "the entries are written");
+        Assert.Equal(3, log.Entries.Count);
+        Assert.All(served, a => Assert.Single(log.Entries, e => e.Text.StartsWith("Request completed", StringComparison.Ordinal) && e.Text.Contains(a.Id)));
+        Assert.Single(log.Entries, e => e.Text.StartsWith("Limit of requests reached", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task A_health_that_fails_is_written_with_its_stack()
     {
         var log = new RecordedLog();

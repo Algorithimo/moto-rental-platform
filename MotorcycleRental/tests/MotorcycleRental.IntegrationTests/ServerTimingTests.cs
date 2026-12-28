@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -23,5 +24,18 @@ public class ServerTimingTests(ApiFixture api)
         var match = Regex.Match(value, @"^app;dur=(\d+\.\d+)$");
         Assert.True(match.Success, value);
         Assert.InRange(double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture), 0, 60_000);
+    }
+    [Theory]
+    [InlineData("/swagger/v1/swagger.json")]
+    [InlineData("/swagger/index.html")]
+    public async Task The_document_and_its_page_are_answered_with_the_time_too(string path)
+    {
+        await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));
+        using var client = host.CreateClient();
+
+        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Matches(@"^app;dur=\d+\.\d+$", Assert.Single(response.Headers.GetValues("Server-Timing")));
     }
 }

@@ -1,0 +1,11 @@
+Step 5. The new test, before the change of StartCleanAsync (wt-231):
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: [e901c697-0cd6-4115-88cf-5ddae4392b94]
+Actual:   [887ebe06-53c0-41dc-8423-fd5dc064e748, e901c697-0cd6-4115-88cf-5ddae4392b94]
+           ↑ (pos 0)
+  Rastreamento de pilha:
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 794 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+After it:
+Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1, Duração: 880 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

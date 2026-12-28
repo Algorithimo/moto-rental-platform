@@ -45,7 +45,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | done | +14 unit, +9 integration | PA-56 |
 | T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
-| T38 | #228 a read-only property of a request must not make the API answer 500 | in progress | +9 unit | none |
+| T38 | #228 a read-only property of a request must not make the API answer 500 | done | +9 unit | none |
 
 ## T1 - #158
 
@@ -613,3 +613,9 @@ Chosen: a refused password, a missing table or an error of the program has three
 Other options: only an event that cannot be read is set aside, and everything else waits (cost: one line in the decision and its tests; one event that meets an error of the program then stops all the others until somebody acts).
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`, `docs/issues/211-queue-wait/plan.md` ("Decisions for the owner").
 If changed: before #23, where the worker signs in to the database with a token, and a token that cannot be obtained may not count as a failure that can pass.
+
+## T38 - #228
+
+Entered: pull request #229 (merge 550abe3). Review: #229 approved with no return; the pull request of the records was returned once, for a sentence of the evidence that said the address had changed since the earlier checks, which had not been compared with the logs of the deploys. Verified at the public URL (`issues/228-read-only-property/evidence/05-public-url.txt`). Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and Microsoft Learn; the reviewer used no skill.
+Learned: a setter that is null says more than "read-only": a property filled only by the constructor, or with a `private set`, is ignored by the same line. The public address of today is read in the log of the last deploy, not in an old evidence.
+Changed in the plan: nothing.

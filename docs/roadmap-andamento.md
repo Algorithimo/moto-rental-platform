@@ -41,7 +41,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | done | +5 integration | none |
 | T32 | #210 bound what each request can write to the log (from the security audit) | planned | | |
 | T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | planned | | |
-| T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | planned | | |
+| T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | done | +23 unit, +13 integration | none |
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | planned | | |
 | T36 | #212 convert each field of a request body once (from the security audit) | planned | | |
 
@@ -548,6 +548,12 @@ Chosen: the ages, the lengths of texts, the digits of the company number and of 
 Other options: fill them in from the code as the prices are (cost: small, a constant for each in the domain).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/OpenApi/DocumentFacts.cs`, `CLAUDE.md` ("Patterns").
 If changed: the comments that state them; nothing depends on it.
+
+## T34 - #208
+
+Entered: pull request #218 (merge b26b17a). Review: approved with no return. Verified at the public URL (`issues/208-ascii-digits/evidence/08-public-url.txt`).
+Learned: EF Core runs the public constructor of a value object when it reads a row, so a stricter rule there also decides which stored rows can be read.
+Changed in the plan: #208 went before #207, because the two share no code.
 
 ## T31 - #209
 

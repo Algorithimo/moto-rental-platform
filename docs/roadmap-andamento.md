@@ -36,7 +36,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T26 | #195 the outbox under a small load, as a baseline | done | +9 Node | PA-47, PA-48 |
 | T27 | #201 a planner agent, and the form of a plan checked by script | done | +21 Node | PA-49 |
 | T28 | #203 the rules, the model and the new issues of the planner | done | none (two blind runs, marked against a key) | PA-50 |
-| T29 | #204 a gate for what enters `main` | in progress | | |
+| T29 | #204 a gate for what enters `main` | done | none (verification) | none |
 | T30 | #206 refuse a return dated before the day it is registered (from the security audit) | done | +14 unit, +22 integration | none |
 | T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | done | +5 integration | none |
 | T32 | #210 bound what each request can write to the log (from the security audit) | done | +12 unit, +5 integration | none |
@@ -596,6 +596,12 @@ Chosen: left as it is: no request of today has such a property. The reviewer rep
 Other options: leave out of the known fields those whose `Set` is null, with a test (cost: small).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`, the line of `field.Set!`.
 If changed: that line and one test; nothing depends on it.
+
+## T29 - #204
+
+Entered: pull request #234 (merge 0b6ce0d) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: a first one, before #234 was opened, found ways through the gate, which were corrected (`issues/204-merge-security-gate/evidence/01-local.txt`, "Found by the review and corrected"); #234 was then approved. Verified by the sample pull requests and by the attempts against a temporary branch (`issues/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
+Learned: in `issues/204-merge-security-gate/result.md`, "What was learned about the practice".
+Changed in the plan: in the same file.
 
 ## T33 - #207
 

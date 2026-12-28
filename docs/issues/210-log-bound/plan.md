@@ -143,7 +143,8 @@ One change at a time, each undone, output in `evidence/02-deliberate-breaks.txt`
 - the mark left out of the cut: 1, 4 and 6 fail; the maximum lowered to 400: 5 fails;
 - the condition of the status taken out of the silence of `/health`: 9 fails;
 - the warning never written: 2, 10 and 11 fail; the window ignored: 2, 10 and 11 fail;
-- `UseRateLimiter` moved before the request log in `Program.cs`: 12 fails.
+- `UseRateLimiter` moved before the request log in `Program.cs`: 12 fails;
+- the mark not put by `Program.cs`: 15 fails.
 
 ### Verification outside the suite
 
@@ -195,4 +196,5 @@ The plan was written with no library to read. The researcher answered before the
    - A request with status 200, cancelled and with no mark is a refusal by the limit: it counts for the warning of the window, which states 429. The mark is what keeps a served request whose client left in the log.
    - Test 13 (unit, `RequestLogEntriesTests`): cancelled and not marked, one warning and no "Request completed"; cancelled and marked, one "Request completed".
    - Test 14 (integration, real web server, `UseKestrel(0)`): the connection is aborted before the limiter; over the limit no entry of "Request completed" is written, and one warning.
+   - Test 15 (integration, real web server, added after the review): under the limit, the connection is aborted while the action runs; one "Request completed" with status 200 and no warning. It proves that `Program.cs` puts the mark.
 6. A preflight is answered 204 by `CorsMiddleware` before the limiter, also for an origin that is not allowed. Source: `Program.cs`, `appsettings.json`; tag v10.0.0 of `dotnet/aspnetcore`, `CorsMiddleware.cs`, `CorsService.cs`. Added to the weaknesses accepted; the separate issue is still to be created.

@@ -1,0 +1,3 @@
+dotnet test MotorcycleRental/MotorcycleRental.sln, at e0326b5
+Aprovado!  – Com falha:     0, Aprovado:   498, Ignorado:     0, Total:   498, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   453, Ignorado:     0, Total:   453, Duração: 1 m 56 s - MotorcycleRental.IntegrationTests.dll (net10.0)

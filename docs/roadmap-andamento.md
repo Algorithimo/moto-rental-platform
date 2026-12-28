@@ -47,7 +47,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
 | T38 | #228 a read-only property of a request must not make the API answer 500 | done | +9 unit | none |
 | T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
-| T40 | #232 count a CORS preflight against the limit of requests | planned, after T39 | | |
+| T40 | #232 count a CORS preflight against the limit of requests | in a pull request; the check at the public URL waits for the merge | +13 integration | none |
 
 ## T1 - #158
 
@@ -627,3 +627,9 @@ Changed in the plan: nothing.
 Entered: pull request #241. There is no second pull request, so the merge commit and the verdict of the review are read in #241 itself. No check at the public URL, because no request to it can show the change. Skills and tools: the coder used `superpowers:systematic-debugging`, `superpowers:test-driven-development` and `dotnet-test:test-authoring`; the cleaning was done by hand on the diff (`simplify` launches agents).
 Learned: emptying the tables does not empty the queue; an event that the broker confirmed may still be on the way, and the order of the tests that shows it was different in another folder of the checkout.
 Changed in the plan: nothing in the order of work; the risk register gained RK-37.
+
+## T40 - #232
+
+Entered: nothing yet. A first pull request holds the code and the records; it does not close the issue, because the behaviour is verified at the public URL after the merge and its deploy, and that goes in a second one, with the roadmap pages. Skills and tools: `bdd-tdd`, `superpowers:test-driven-development`, `simplify` (by hand, without its agents); the source of ASP.NET Core 10 read with `gh api`.
+Learned: the CORS middleware answers a preflight and calls nothing after it, so whatever counts requests has to run before it; and `/health` matches an `OPTIONS` too.
+Changed in the plan: nothing.

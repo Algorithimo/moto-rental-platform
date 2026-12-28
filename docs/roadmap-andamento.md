@@ -49,6 +49,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
 | T40 | #232 count a CORS preflight against the limit of requests | done | +13 integration | none |
 | T41 | #255 read a driver or a motorcycle by its id without its rentals | done | +14 integration | PA-19 updated |
+| T42 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
 
 ## T1 - #158
 
@@ -226,7 +227,7 @@ Where: `Domain/Entities/Rental.cs`.
 If changed: the service and the tests of the creation; T14 (#57) adds its rule to the same place.
 
 ### PA-18 - A refused rental is logged as a warning with the exception
-State: OPEN
+State: CLOSED by #256: an expected refusal is logged by its message, without the exception; the entities still throw
 Chosen: leave; the refusals of the rental travel as the exception of the domain that other rules already use, and the answer is the same.
 Other options: the entity returns the reason instead of throwing (cost: small, in `Driver`, `Motorcycle` and `RentalService`), or log without the stack.
 Where: `RentalService.CreateAsync`.
@@ -646,3 +647,23 @@ Changed in the plan: nothing.
 Done: the readings of a driver and of a motorcycle by id or identifier bring no rental; the change of plate reads the active rental and the removal asks whether one exists (`WithLockedForRemovalAsync`), both after the lock; `Motorcycle.CanBeDeleted` removed. Proofs in `docs/issues/255-read-without-rentals/`.
 Learned: a refusal that the foreign key also gives does not show which guard refused; the test asserts that no `DELETE` was sent.
 Changed in the plan: the two overrides of `GetByIdAsync` were removed instead of losing their `Include` (the base class reads the record alone), and the characterization was run, from a copy that names containers of its own.
+
+## T42 - #256
+
+Done: `/health` is answered without looking at the body; the document and its page pass the log and the limit; seven expected refusals are logged by their message. Proofs in `docs/issues/256-limit-and-log-gaps/`.
+Learned: the middleware of the HTTPS redirection warns once in each test host, which a test that asks for an empty log has to leave out.
+
+### PA-58 - A refusal by a unique index is written as an expected refusal, without the stack
+State: OPEN
+Chosen: by the type of the exception; the refusal of the index and the one of the check are written alike, so a pair of requests cannot buy a stack.
+Other options: carry the database error inside the exception and log the stack when it is there (cost: `BusinessRuleException`, `UnitOfWork` and the seven `catch` blocks; many requests for one motorcycle write one stack each).
+Where: `catch` blocks of `BusinessRuleException` in the three services.
+If changed: those places and their tests.
+
+### PA-59 - A body that cannot be read at an endpoint inside the limit still writes a stack
+State: OPEN
+Chosen: leave; the limit of requests bounds how many, and the issue asks to keep the stack of what nobody expected.
+Other options: log a bad request of the web server without the stack in `ErrorHandlingMiddleware`.
+Where: `Middleware/ErrorHandlingMiddleware.cs`.
+If changed: one `catch` and its test.
+

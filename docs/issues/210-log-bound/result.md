@@ -16,7 +16,7 @@
 | Each rule seen failing when broken on purpose | `evidence/02-deliberate-breaks.txt` |
 | The whole suite | `evidence/03-suite.txt`: 446 unit and 384 integration tests pass; 469 and 397 after `main` entered the branch with #208 |
 | Limits of the files | `Program.cs`, line 32, and `evidence/04-log-files.txt` |
-| Behaviour at the public URL | Not done: it is checked after the deploy (the table of the plan) |
+| Behaviour at the public URL | `evidence/05-public-url.txt`: 120 requests in one window, 100 served and 20 refused; the log has 100 entries for the served, one warning for the 20 refused and none for `/health` |
 
 ## What changed from the plan
 

@@ -47,7 +47,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
 | T38 | #228 a read-only property of a request must not make the API answer 500 | done | +9 unit | none |
 | T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
-| T40 | #232 count a CORS preflight against the limit of requests | in a pull request; the check at the public URL waits for the merge | +13 integration | none |
+| T40 | #232 count a CORS preflight against the limit of requests | done | +13 integration | none |
 
 ## T1 - #158
 
@@ -630,6 +630,6 @@ Changed in the plan: nothing in the order of work; the risk register gained RK-3
 
 ## T40 - #232
 
-Entered: nothing yet. Pull request #242 holds the code and the records; it does not close the issue, because the behaviour is verified at the public URL after the merge and its deploy, and that goes in a second one, with the roadmap pages. Skills and tools: `bdd-tdd`, `superpowers:test-driven-development`, `simplify` (by hand, without its agents); the source of ASP.NET Core 10 read with `gh api`.
-Learned: the CORS middleware answers a preflight and calls nothing after it, so whatever counts requests has to run before it; and `/health` matches an `OPTIONS` too.
+Entered: pull request #242 (merge 5db5570), approved by the reviewer at b97d9e8 with nothing sent back, and a second one with the proof at the public URL, the characterization and the roadmap pages. In the merged tree 498 unit and 453 integration tests pass; the CI of `main` (run 52331905723) and the deploy (run 52332429585) succeeded. Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and `simplify` (by hand, without its agents) and read the source of ASP.NET Core 10 with `gh api`; the reviewer used no skill, and Bash, `gh` and Microsoft Learn.
+Learned: the CORS middleware answers a preflight and calls nothing after it, so whatever counts requests has to run before it; `/health` matches an `OPTIONS` too; and a deliberate break proves a criterion only when the red is at its assertion, not in the setup.
 Changed in the plan: nothing.

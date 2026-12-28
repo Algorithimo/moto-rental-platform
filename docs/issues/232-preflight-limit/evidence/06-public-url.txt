@@ -1,0 +1,31 @@
+Public URL after the deploy of 5db5570 (run 52332429585), 2026-12-28T16:07Z. URL: the one the deploy run prints.
+== one preflight, under the limit: OPTIONS /api/rentals/plans with Origin https://app.example
+HTTP/1.1 204 No Content
+
+== 110 preflights in a row to the same address, count by status
+     99 204
+     11 429
+== over the limit: preflight /api/rentals/plans
+HTTP/1.1 429 Too Many Requests
+content-type: application/problem+json
+retry-after: 60
+{"title":"Too Many Requests","status":429,"detail":"Too many requests. Try again in 60 seconds","traceId":"00-379e86758cb408e89bd3e0bb18d9dd06-7597d8b30872a855-02"}
+
+== over the limit: preflight /health
+HTTP/1.1 429 Too Many Requests
+content-type: application/problem+json
+retry-after: 60
+{"title":"Too Many Requests","status":429,"detail":"Too many requests. Try again in 60 seconds","traceId":"00-d49f5919773d5782c927a8bd38b05c94-271897206e8c00f6-02"}
+
+== over the limit: ordinary GET /health
+HTTP/1.1 200 OK
+content-type: text/plain
+Healthy
+
+== over the limit: ordinary GET /api/rentals/plans
+HTTP/1.1 429 Too Many Requests
+content-type: application/problem+json
+retry-after: 60
+{"title":"Too Many Requests","status":429,"detail":"Too many requests. Try again in 60 seconds","traceId":"00-ce7831b5e5e5784e82724473f51c05ff-9ead0df9fb8bae17-02"}
+
+end 16:07:41Z

@@ -21,9 +21,9 @@
 | Refused preflights write no entry each | `Refused_preflights_write_one_warning_and_not_an_entry_each` |
 | Limit off, none refused | `With_the_limit_turned_off_no_preflight_is_refused` |
 | Decisions recorded | [plan](plan.md), D127, D128 |
-| Verified at the public URL | **Not yet.** After the merge and its deploy |
+| Verified at the public URL | [06](evidence/06-public-url.txt), see below |
 
-The tests that were born green were seen failing against a deliberate change of the rule ([04](evidence/04-deliberate-breaks.txt)); the one of the time a preflight is kept was red first ([03](evidence/03-max-age-red.txt)).
+The tests that were born green were seen failing against a deliberate change of the rule ([04](evidence/04-deliberate-breaks.txt)). The review saw that the break meant for the header of the refusal (C) went red in the setup of its test, because the branch of the preflight stayed; done again without the branch, it goes red at the header ([08](evidence/08-break-header.txt)). The one of the time a preflight is kept was red first ([03](evidence/03-max-age-red.txt)).
 
 ## Results
 
@@ -33,7 +33,21 @@ The tests that were born green were seen failing against a deliberate change of 
 
 Nothing.
 
-## What is left
+## At the public URL
 
-- At the public URL: a preflight answered 204 and, over 100 in a minute from one address, 429 with `Retry-After`. The published API allows no origin, so no permission header and no `Access-Control-Max-Age` are expected there.
-- The characterization was not run: no request of its scenario is a preflight.
+After the deploy of 5db5570 (run 52332429585), from one address ([06](evidence/06-public-url.txt)):
+
+- under the limit, a preflight is answered 204 with no `Access-Control` header;
+- of the next 110 preflights 99 were answered 204 and 11 429, so 100 were served in the window;
+- over the limit a preflight is answered 429 with `Retry-After: 60` and the problem details, `/health` included;
+- at the same time an ordinary `GET /health` answered 200, and an ordinary request to another address 429.
+
+The published API allows no origin and only one address was used, so the permission of an allowed origin, its CORS header on a 429, the 10 minutes, another client being served and the log are not shown there: the tests are their proof.
+
+## Characterization
+
+Asked by the owner on `main`: the scenario of #4 over the code after #242 and over the code before it, against containers made for the run. Responses, rows, schema and the start with no broker are identical ([07](evidence/07-characterization.txt)). No request of the scenario is a preflight, so it proves that nothing else changed, not the new rule.
+
+## Review
+
+Approved at b97d9e8 with nothing sent back. Merged as 5db5570; 498 unit and 453 integration tests pass in the merged tree, and the CI of `main` (run 52331905723) succeeded.

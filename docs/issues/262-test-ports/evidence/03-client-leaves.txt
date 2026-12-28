@@ -22,3 +22,56 @@ run 18 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0,
 run 19 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
 run 20 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
 red: 0 of 20
+
+# After the change (the test waits for the server to begin and to end the request)
+with the same defect put back, 20 runs:
+run 1 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 2 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 3 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 4 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 5 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 6 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 7 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 8 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 9 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 10 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 11 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 12 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 13 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 14 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 15 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 16 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 17 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 18 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 19 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+run 20 exit 1 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1
+red: 20 of 20. First failure, on the assertion about the entries and not on a wait:
+  Mensagem de erro:
+   Assert.All() Failure: 2 out of 3 items in the collection did not pass.
+[0]: Item:  Entry { Category = MotorcycleRental.Api.Middleware.ErrorHandlingMiddleware, Level = Error, Text = An unhandled exception occurred, Exception = Microsoft.AspNetCore.Server.Kestrel.Core.BadHttpRequestException: Unexpected end of request content.
+               at Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Http.Http1ChunkedEncodingMessageBody.PumpAsync()
+               at System.IO.Pipelines.Pipe.GetReadResult(ReadResult& result)
+               at System.IO.Pipelines.Pipe.GetReadAsyncResult()
+
+without the defect, 20 runs:
+run 1 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 2 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 3 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 4 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 5 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 6 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 7 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 8 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 9 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 10 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 11 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 12 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 13 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 14 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 15 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 16 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 17 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 18 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 19 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+run 20 exit 0 Aprovado!  – Com falha:     0, Aprovado:     1, Ignorado:     0, Total:     1
+green: 20 of 20

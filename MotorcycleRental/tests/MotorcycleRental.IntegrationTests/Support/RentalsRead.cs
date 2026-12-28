@@ -13,6 +13,8 @@ public sealed class RentalsRead : IMaterializationInterceptor
 
     public int Count => _count;
 
+    public void Reset() => _count = 0;
+
     public object InitializedInstance(MaterializationInterceptionData materializationData, object entity)
     {
         if (entity is Rental) Interlocked.Increment(ref _count);

@@ -35,5 +35,6 @@ The CI of the pull request, the merge and the deploy had not happened when this 
 
 - The foreign key refuses the removal with the same sentence as the check, so only the absence of a `DELETE` tells which guard refused.
 - Counting the `Rental` objects built from rows (`IMaterializationInterceptor`) tells "asks whether one exists" from "reads them", which the text of the SQL does not.
+- That interceptor is a singleton of EF Core: one instance for each test builds one internal service provider each, and EF Core fails after twenty. The review found it by adding cases. Reproduced here with 25 temporary cases, each on a host of its own (19 of 39 tests failed, answered 500, with `ManyServiceProvidersCreatedWarning` in the log); with one instance for the class, reset at the start of each test, the 39 passed. The temporary cases were removed.
 
 Not measured: the effect on the time of a request. `IMotorcycleRepository.HasRentalsAsync` has no caller in the product, as before this issue; it was left.

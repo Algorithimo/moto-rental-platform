@@ -7,10 +7,10 @@ Aprovado!  – Com falha:     0, Aprovado:   467, Ignorado:     0, Total:   467,
 Base (main, 0bacbaa): 498 unit and 453 integration. The 14 new ones are ReadWithoutRentalsTests.
 
 Changes to tests since main (git diff --stat): no existing test class of concurrency, lock or trips is among them.
- .../ReadWithoutRentalsTests.cs                     | 207 +++++++++++++++++++++
- .../Support/RentalsRead.cs                         |  21 +++
+ .../ReadWithoutRentalsTests.cs                     | 213 +++++++++++++++++++++
+ .../Support/RentalsRead.cs                         |  23 +++
  .../MotorcycleRental.UnitTests/Support/Fakes.cs    |   5 +
- 3 files changed, 233 insertions(+)
+ 3 files changed, 241 insertions(+)
 
 15 pages read
 definitions: BR 22, DR 5, FR 34, NFR 16, RK 37, UC 15

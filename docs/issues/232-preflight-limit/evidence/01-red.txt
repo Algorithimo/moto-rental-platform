@@ -1,0 +1,10 @@
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj]
+  Com falha MotorcycleRental.IntegrationTests.CorsLimitTests.A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(origin: "https://evil.example") [171 ms]
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   NoContent
+  Com falha MotorcycleRental.IntegrationTests.CorsLimitTests.A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(origin: "https://app.example") [42 ms]
+   Assert.Equal() Failure: Values differ
+Expected: TooManyRequests
+Actual:   NoContent
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 252 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

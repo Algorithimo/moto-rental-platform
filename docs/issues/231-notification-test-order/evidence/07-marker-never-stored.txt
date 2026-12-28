@@ -1,0 +1,6 @@
+A marker that is never stored (temporary test: the handler held for good, then StartCleanAsync):
+  Mensagem de erro:
+   Not true after 60 s: the marker of motorcycle 9a7c64ad-b9b7-40b6-afe8-3affd48141db sent and its notification stored
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Eventually.TrueAsync(Func`1 check, String what, Int32 timeoutSeconds) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Eventually.cs:line 12
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 m - MotorcycleRental.IntegrationTests.dll (net10.0)

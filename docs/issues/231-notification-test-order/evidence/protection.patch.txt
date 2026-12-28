@@ -1,0 +1,22 @@
+diff --git a/MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs b/MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs
+index 3dcb093..2d3bc1c 100644
+--- a/MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs
++++ b/MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs
+@@ -28,7 +28,7 @@ namespace MotorcycleRental.Application.Notifications
+             }
+ 
+             // A broker may deliver the same event more than once
+-            if (await _unitOfWork.MotorcycleEvents.ExistsBySourceEventIdAsync(motorcycleCreated.Id))
++            if (false && await _unitOfWork.MotorcycleEvents.ExistsBySourceEventIdAsync(motorcycleCreated.Id))
+             {
+                 return NotificationOutcome.AlreadyHandled;
+             }
+@@ -38,7 +38,7 @@ namespace MotorcycleRental.Application.Notifications
+                 EventType.MotorcycleCreated,
+                 motorcycleCreated.Year,
+                 JsonSerializer.Serialize(motorcycleCreated),
+-                motorcycleCreated.Id
++                null
+             );
+             notification.MarkAsProcessed();
+ 

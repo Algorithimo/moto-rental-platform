@@ -1,0 +1,122 @@
+Step 6 and 9, commit 3cfcacd.
+
+== wt-231, whole suite
+Aprovado!  – Com falha:     0, Aprovado:   498, Ignorado:     0, Total:   498, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   440, Ignorado:     0, Total:   440, Duração: 1 m 50 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+group, by start time:
+ 1 Passed StartupWithBrokerTests.Ready_answers_200_when_the_database_and_the_broker_answer
+ 2 Passed StartupWithBrokerTests.The_API_works_in_no_background_and_cannot_publish_even_with_a_broker_configured
+ 3 Passed EventQueueTests.An_event_that_cannot_be_set_aside_stays_in_the_queue
+ 4 Passed EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: True)
+ 5 Passed EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: False)
+ 6 Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed)
+ 7 Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent)
+ 8 Passed EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time
+ 9 Passed EventQueueTests.An_event_whose_answer_was_lost_after_it_was_stored_is_stored_once
+10 Passed EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored
+11 Passed EventQueueTests.The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on
+12 Passed NotificationEndpointWithBrokerTests.A_motorcycle_of_the_cutoff_year_registered_through_the_api_is_listed_as_a_notification
+13 Passed MotorcycleNotificationTests.An_event_published_twice_because_marking_it_failed_produces_one_notification
+14 Passed MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification_and_its_event_is_marked_as_sent
+15 Passed MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+16 Passed MotorcycleNotificationTests.The_same_event_delivered_twice_stores_one_notification
+17 Passed MotorcycleNotificationTests.An_event_that_no_queue_receives_is_not_taken_as_published
+18 Passed MotorcycleNotificationTests.An_event_still_being_handled_when_a_test_starts_is_not_counted_by_it
+19 Passed MotorcycleNotificationTests.With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker
+20 Passed MotorcycleNotificationTests.With_the_broker_stopped_a_registration_succeeds_and_its_notification_appears_after_the_broker_returns
+
+== wt-day-rules, unit tests
+Aprovado!  – Com falha:     0, Aprovado:   498, Ignorado:     0, Total:   498, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+== wt-day-rules, whole integration project, two runs
+Aprovado!  – Com falha:     0, Aprovado:   440, Ignorado:     0, Total:   440, Duração: 1 m 52 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   440, Ignorado:     0, Total:   440, Duração: 1 m 53 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+order of the two runs: identical (diff)
+ 1 Passed MotorcycleNotificationTests.With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker
+ 2 Passed MotorcycleNotificationTests.The_same_event_delivered_twice_stores_one_notification
+ 3 Passed MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+ 4 Passed MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification_and_its_event_is_marked_as_sent
+ 5 Passed MotorcycleNotificationTests.An_event_published_twice_because_marking_it_failed_produces_one_notification
+ 6 Passed MotorcycleNotificationTests.An_event_that_no_queue_receives_is_not_taken_as_published
+ 7 Passed MotorcycleNotificationTests.With_the_broker_stopped_a_registration_succeeds_and_its_notification_appears_after_the_broker_returns
+ 8 Passed MotorcycleNotificationTests.An_event_still_being_handled_when_a_test_starts_is_not_counted_by_it
+ 9 Passed EventQueueTests.An_event_that_cannot_be_set_aside_stays_in_the_queue
+10 Passed EventQueueTests.An_event_that_cannot_be_read_is_set_aside_after_three_attempts_and_the_next_one_is_stored
+11 Passed EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: True)
+12 Passed EventQueueTests.A_worker_stopped_before_an_event_is_finished_loses_nothing(whileItWaits: False)
+13 Passed EventQueueTests.An_event_whose_answer_was_lost_after_it_was_stored_is_stored_once
+14 Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed)
+15 Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent)
+16 Passed EventQueueTests.The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on
+17 Passed EventQueueTests.With_many_events_waiting_one_is_handled_at_a_time
+18 Passed StartupWithBrokerTests.The_API_works_in_no_background_and_cannot_publish_even_with_a_broker_configured
+19 Passed StartupWithBrokerTests.Ready_answers_200_when_the_database_and_the_broker_answer
+20 Passed NotificationEndpointWithBrokerTests.A_motorcycle_of_the_cutoff_year_registered_through_the_api_is_listed_as_a_notification
+
+== wt-231, pair test again, with the new test as one more case
+Aprovado!  – Com falha:     0, Aprovado:    56, Ignorado:     0, Total:    56, Duração: 8 m 59 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+stopped-registration > worker-stopped-handling: 0 failed of 1
+stopped-registration > cutoff: 0 failed of 1
+stopped-attempts > cutoff: 0 failed of 1
+startup-ready > target: 0 failed of 1
+stopped-registration > database-out-silent: 0 failed of 1
+stopped-attempts > worker-stopped-handling: 0 failed of 1
+stopped-attempts > stopped-registration: 0 failed of 1
+stopped-registration > worker-stopped-waiting: 0 failed of 1
+no-queue > target: 0 failed of 1
+stopped-attempts > cannot-set-aside: 0 failed of 1
+stopped-registration > unreadable: 0 failed of 1
+stopped-attempts > broker-drops: 0 failed of 1
+broker-drops > stopped-registration: 0 failed of 1
+broker-drops > cutoff: 0 failed of 1
+stopped-registration > many-waiting: 0 failed of 1
+another-year > target: 0 failed of 1
+worker-stopped-handling > target: 0 failed of 1
+cannot-set-aside > target: 0 failed of 1
+database-out-silent > target: 0 failed of 1
+stopped-attempts > unreadable: 0 failed of 1
+broker-drops > target: 0 failed of 1
+answer-lost > target: 0 failed of 1
+broker-drops > worker-stopped-waiting: 0 failed of 1
+broker-drops > endpoint: 0 failed of 1
+stopped-registration > answer-lost: 0 failed of 1
+worker-stopped-waiting > target: 0 failed of 1
+many-waiting > target: 0 failed of 1
+broker-drops > cannot-set-aside: 0 failed of 1
+published-twice > target: 0 failed of 1
+broker-drops > database-out-closed: 0 failed of 1
+database-out-closed > target: 0 failed of 1
+stopped-registration > target: 0 failed of 1
+broker-drops > unreadable: 0 failed of 1
+endpoint > target: 0 failed of 1
+unreadable > target: 0 failed of 1
+stopped-registration > broker-drops: 0 failed of 1
+left-behind > target: 0 failed of 1
+stopped-attempts > another-year: 0 failed of 1
+broker-drops > answer-lost: 0 failed of 1
+stopped-attempts > worker-stopped-waiting: 0 failed of 1
+stopped-attempts > database-out-silent: 0 failed of 1
+broker-drops > worker-stopped-handling: 0 failed of 1
+stopped-attempts > answer-lost: 0 failed of 1
+stopped-attempts > endpoint: 0 failed of 1
+stopped-registration > endpoint: 0 failed of 1
+stopped-attempts > target: 0 failed of 1
+startup-no-publisher > target: 0 failed of 1
+stopped-attempts > database-out-closed: 0 failed of 1
+broker-drops > another-year: 0 failed of 1
+stopped-registration > another-year: 0 failed of 1
+broker-drops > database-out-silent: 0 failed of 1
+stopped-attempts > many-waiting: 0 failed of 1
+stopped-registration > database-out-closed: 0 failed of 1
+broker-drops > many-waiting: 0 failed of 1
+cutoff > target: 0 failed of 1
+stopped-registration > cannot-set-aside: 0 failed of 1
+
+Five runs each:
+Aprovado!  – Com falha:     0, Aprovado:    35, Ignorado:     0, Total:    35, Duração: 3 m 28 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+stopped-registration > target: 0 failed of 5
+stopped-attempts > endpoint: 0 failed of 5
+stopped-attempts > cutoff: 0 failed of 5
+stopped-attempts > another-year: 0 failed of 5
+stopped-attempts > target: 0 failed of 5
+broker-drops > target: 0 failed of 5
+left-behind > target: 0 failed of 5

@@ -1,0 +1,21 @@
+Step 2. wt-day-rules, same order, with the temporary output of debug-ids.patch.txt.
+Com falha! – Com falha:     1, Aprovado:   438, Ignorado:     0, Total:   439, Duração: 1 m 53 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+ 1 Passed MotorcycleNotificationTests.With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker
+ 2 Failed MotorcycleNotificationTests.The_same_event_delivered_twice_stores_one_notification
+ 3 Passed MotorcycleNotificationTests.A_motorcycle_of_another_year_produces_none
+
+[DEBUG-a1] target: delivered event 26963667-aced-4a91-958f-f66e41e6070b motorcycle 41de1890-0776-44df-b630-33aa28844831; sentinel motorcycle 1fd33bbc-6828-4aaf-8edd-02c5547b00f0
+[DEBUG-a1] target: stored notification SourceEventId b53e2374-c542-428d-ba29-7b5d14c9297c MotorcycleId c226347a-44dc-4c7a-b0ae-567a1da486cb
+[DEBUG-a1] target: stored notification SourceEventId 26963667-aced-4a91-958f-f66e41e6070b MotorcycleId 41de1890-0776-44df-b630-33aa28844831
+[DEBUG-a1] target: stored notification SourceEventId 2a2c8217-3648-49c8-bb73-966b77f43c14 MotorcycleId 1fd33bbc-6828-4aaf-8edd-02c5547b00f0
+[DEBUG-a1] published by the worker: event b53e2374-c542-428d-ba29-7b5d14c9297c motorcycle c226347a-44dc-4c7a-b0ae-567a1da486cb
+[DEBUG-a1] published by the worker: event 26963667-aced-4a91-958f-f66e41e6070b motorcycle 41de1890-0776-44df-b630-33aa28844831
+[DEBUG-a1] published by the worker: event 26963667-aced-4a91-958f-f66e41e6070b motorcycle 41de1890-0776-44df-b630-33aa28844831
+[DEBUG-a1] published by the worker: event 2a2c8217-3648-49c8-bb73-966b77f43c14 motorcycle 1fd33bbc-6828-4aaf-8edd-02c5547b00f0
+[DEBUG-a1] attempts test: registered motorcycle c226347a-44dc-4c7a-b0ae-567a1da486cb, outbox event b53e2374-c542-428d-ba29-7b5d14c9297c
+[DEBUG-a1] published by the worker: event b53e2374-c542-428d-ba29-7b5d14c9297c motorcycle c226347a-44dc-4c7a-b0ae-567a1da486cb
+[DEBUG-a1] published by the worker: event 2a2c8217-3648-49c8-bb73-966b77f43c14 motorcycle 1fd33bbc-6828-4aaf-8edd-02c5547b00f0
+
+Reading: the third notification (SourceEventId b53e2374) is the event registered by the test that ran just before,
+With_the_broker_stopped_the_attempts_of_the_oldest_event_grow_and_the_readiness_tells_only_of_the_broker.
+The three ids are distinct: no real duplicate. The delivered event has one notification although it was published twice.

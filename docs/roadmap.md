@@ -100,5 +100,6 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-28 | Issue #228 added to Milestone 1: a property of a request with no setter would answer 500, introduced by #212 and seen by its review (PA-53); no request of the platform has one. Backlog: 112 issues. |
 | 2026-12-28 | #228 closed before #204: #204 comes before it in the order and is still open, and #228 does not depend on it. |
 | 2026-12-28 | Issues #231 and #232 added to Milestone 1: an integration test of the notifications that passes or fails depending on the folder of the checkout (#231), and a CORS preflight that the limit of requests does not count (#232, noted in #210 and in RK-12). Order: after #228 and before #25, #231 and then #232, which is to be done before #31. Backlog: 114 issues. |
+| 2026-12-28 | #232 closed before #204: #204 comes before it in the order and is still open, and #232 does not depend on it. |
 | 2026-12-28 | #204 closed: a pull request is refused when it brings a secret, a careless file or a vulnerable package, and `main` takes a change only by a pull request with the six checks green and up to date. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

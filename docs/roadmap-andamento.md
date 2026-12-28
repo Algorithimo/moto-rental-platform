@@ -48,6 +48,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T38 | #228 a read-only property of a request must not make the API answer 500 | done | +9 unit | none |
 | T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | done | +1 integration | none |
 | T40 | #232 count a CORS preflight against the limit of requests | done | +13 integration | none |
+| T41 | #255 read a driver or a motorcycle by its id without its rentals | done | +14 integration | PA-19 updated |
 
 ## T1 - #158
 
@@ -233,7 +234,7 @@ If changed: a few lines and their tests.
 
 ### PA-19 - A driver or a motorcycle read without its rentals looks free to the factory
 State: OPEN
-Chosen: leave; the only path that rents reads both with their rentals, and the unique indexes of ADR 0006 are the guard under concurrency.
+Chosen: leave, with no new guard (kept in #255); the only path that rents (`RentalService`, inside `WithPartiesAsync`) reads both with their active rentals and has a test for it, and the unique indexes of ADR 0006 refuse a second active rental. Since #255 the readings by id and by identifier bring no rental; `WithLockedAsync` brings the active one of the motorcycle.
 Other options: the factory receives the facts as parameters (cost: the caller may state a wrong fact), or a test that a repository method without the rentals is not used to rent.
 Where: `Rental.Create`, `plan.md` of the issue.
 If changed: the signature of the factory and its tests.
@@ -639,3 +640,9 @@ Changed in the plan: nothing in the order of work; the risk register gained RK-3
 Entered: pull request #242 (merge 5db5570), approved by the reviewer at b97d9e8 with nothing sent back, and a second one with the proof at the public URL, the characterization and the roadmap pages. In the merged tree 498 unit and 453 integration tests pass; the CI of `main` (run 52331905723) and the deploy (run 52332429585) succeeded. Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and `simplify` (by hand, without its agents) and read the source of ASP.NET Core 10 with `gh api`; the reviewer used no skill, and Bash, `gh` and Microsoft Learn.
 Learned: the CORS middleware answers a preflight and calls nothing after it, so whatever counts requests has to run before it; `/health` matches an `OPTIONS` too; and a deliberate break proves a criterion only when the red is at its assertion, not in the setup.
 Changed in the plan: nothing.
+
+## T41 - #255
+
+Done: the readings of a driver and of a motorcycle by id or identifier bring no rental; the change of plate reads the active rental and the removal asks whether one exists (`WithLockedForRemovalAsync`), both after the lock; `Motorcycle.CanBeDeleted` removed. Proofs in `docs/issues/255-read-without-rentals/`.
+Learned: a refusal that the foreign key also gives does not show which guard refused; the test asserts that no `DELETE` was sent.
+Changed in the plan: the two overrides of `GetByIdAsync` were removed instead of losing their `Include` (the base class reads the record alone), and the characterization was run, from a copy that names containers of its own.

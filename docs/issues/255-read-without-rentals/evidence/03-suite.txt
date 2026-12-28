@@ -1,0 +1,22 @@
+The whole suite on the branch of #255, 2026-12-28.
+Command: dotnet test MotorcycleRental/MotorcycleRental.sln (exit 0; result lines below)
+
+Aprovado!  – Com falha:     0, Aprovado:   498, Ignorado:     0, Total:   498, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   467, Ignorado:     0, Total:   467, Duração: 1 m 56 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+Base (main, 0bacbaa): 498 unit and 453 integration. The 14 new ones are ReadWithoutRentalsTests.
+
+Changes to tests since main (git diff --stat): no existing test class of concurrency, lock or trips is among them.
+ .../ReadWithoutRentalsTests.cs                     | 207 +++++++++++++++++++++
+ .../Support/RentalsRead.cs                         |  21 +++
+ .../MotorcycleRental.UnitTests/Support/Fakes.cs    |   5 +
+ 3 files changed, 233 insertions(+)
+
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 37, UC 15
+0 problems
+1 plans checked, 0 problems
+docs/process.md: 29 references, 0 broken
+docs/diagnosis.md: 100 references, 0 broken
+docs/requirements-specification.md: 28 references, 0 broken
+roadmap.html, counted by a script: 118 issues, 118 unique; 72 closed, all listed; roadmap.md says Backlog: 118

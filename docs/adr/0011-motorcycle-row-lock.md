@@ -95,3 +95,5 @@ So `FOR UPDATE` is no longer a protection against code that forgets the lock: it
 **What it costs.** The rental is created from a motorcycle read before the wait. Of it only the identifier and "has no active rental" are used, and for the second the unique index decides (ADR 0006).
 
 **Options not taken:** keep the lock and turn off the automatic savepoints (5 trips); a transaction only for the limit (5); the limit for every connection of the API (it would change what other operations answer); a timeout of the command (it would not tell a wait from a slow database, and what timed out may have been stored). They are compared in the [plan of #192](../issues/192-rental-creation-time/plan.md).
+
+**Note of 2026-12-28 (#255).** Under the lock there are now two readings. The change of plate reads the motorcycle with its active rental only (`WithLockedAsync`); the removal reads the motorcycle alone and, in the same statement, whether any rental of it exists (`WithLockedForRemovalAsync`). Both are still statements of their own, after the lock. The decision does not change.

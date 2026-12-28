@@ -1,6 +1,6 @@
 # Progress: close the open issues of Milestone 1 in the order set by the architecture review
 
-Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 242 unit and 107 integration tests after #163 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL.
+Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 242 unit and 107 integration tests after #163 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL (where a request to it can show the change: `CLAUDE.md`, "Working in a loop").
 
 The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 2026-12-24); each issue is its own specification, with `plan.md` and `result.md` in its folder. This page is where a session resumes from. Roles: the orchestrator plans, integrates and records; a coding agent builds one issue in its own worktree with the test first; a reviewing agent approves or rejects with proof.
 
@@ -46,6 +46,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
 | T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
 | T38 | #228 a read-only property of a request must not make the API answer 500 | done | +9 unit | none |
+| T39 | #231 an integration test of the notifications passes or fails depending on the folder of the checkout | planned | | |
+| T40 | #232 count a CORS preflight against the limit of requests | planned, after T39 | | |
 
 ## T1 - #158
 
@@ -573,7 +575,7 @@ Changed in the plan: nothing.
 
 Entered: pull request #220 (merge 5ab700a). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`issues/210-log-bound/evidence/05-public-url.txt`).
 Learned: the case the plan had missed, a client that leaves before the limit answers, came from the research of its doubts, not from its tests. This task ran as a chain of agents in one script (research, code, review), with the orchestrator only at its end.
-Changed in the plan: nothing. A CORS preflight is answered before the limit; it asks for an issue of its own.
+Changed in the plan: nothing. A CORS preflight is answered before the limit; it asks for an issue of its own, created on 2026-12-28 as #232.
 
 ## T36 - #212
 

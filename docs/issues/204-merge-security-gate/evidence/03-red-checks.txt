@@ -76,6 +76,7 @@ Commits to scan: 29
 1:38PM INF no leaks found
 No file refused
 MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj » Newtonsoft.Json@12.0.3 – Improper Handling of Exceptional Conditions in Newtonsoft.Json (high severity)
+  ↪ https://github.com/advisories/GHSA-5crp-9r3c-p9vr
 ##[error]Dependency review detected vulnerable packages.
 === R5: pull request #239, head c0ebb6cbae82128b7de991f6bd227dfeadfd5082, job 161766652993
   check: Analyze (actions)	pass

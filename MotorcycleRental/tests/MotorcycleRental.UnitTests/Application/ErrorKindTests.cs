@@ -155,7 +155,7 @@ public class ErrorKindTests
             () => motorcycles.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2030, "Model A", "ABC1D23")),
             () => motorcycles.GetByIdAsync(id),
             () => motorcycles.GetAllAsync(null, new PageRequest()),
-            () => motorcycles.GetAvailableAsync(),
+            () => motorcycles.GetAvailableAsync(new PageRequest()),
             () => motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9876")),
             () => motorcycles.DeleteAsync(id),
             () => rentals.CreateAsync(new CreateRentalRequest(id, id, RentalPlan.Days7)),

@@ -55,17 +55,14 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .AnyAsync(r => r.MotorcycleId == motorcycleId);
         }
 
-        public async Task<IEnumerable<Motorcycle>> GetAvailableMotorcyclesAsync()
+        public async Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize)
         {
-            var rentedMotorcycleIds = await Context.Rentals
-                .Where(r => r.Status == Domain.Enums.RentalStatus.Active)
-                .Select(r => r.MotorcycleId)
-                .ToListAsync();
-
+            // The active rentals are asked inside each statement, so their ids are never read into memory
             return await DbSet
-                .Where(m => !rentedMotorcycleIds.Contains(m.Id))
+                .Where(m => !Context.Rentals.Any(r => r.MotorcycleId == m.Id && r.Status == Domain.Enums.RentalStatus.Active))
                 .OrderBy(m => m.Model)
-                .ToListAsync();
+                .ThenBy(m => m.Plate.Value)
+                .ToPageAsync(page, pageSize);
         }
 
         public override async Task<Motorcycle?> GetByIdAsync(Guid id)

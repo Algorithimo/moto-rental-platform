@@ -1,8 +1,13 @@
+using System.Data.Common;
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -18,7 +23,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     public const string Available = "available";
     public const string Rentals = "rentals";
 
-    private static readonly string[] EveryList = [Motorcycles, Rentals];
+    private static readonly string[] EveryList = [Motorcycles, Available, Rentals];
 
     public static TheoryData<string> Lists => new(EveryList);
 
@@ -198,6 +203,83 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
         var answer = await api.Client.ReadAsync(path);
 
         Assert.Equal(stored.Reverse(), Keys(Rentals, answer));
+    }
+
+    [Fact]
+    public async Task A_rented_motorcycle_is_in_no_page_of_the_available_ones()
+    {
+        var (path, plates) = await StoreAsync(Available, 1, 2, 3, 4, 5);
+        var second = await RentAsync(NewDriver(), plates[1]);
+        await RentAsync(new Driver("DRV-002", "Driver Two", "11222333000181", new DateTime(1990, 5, 15), "98765432100",
+            CNHType.A, ApiFixture.Today), plates[3]);
+
+        var first = await api.Client.ReadAsync(path + "?page=1&pageSize=2");
+        var last = await api.Client.ReadAsync(path + "?page=2&pageSize=2");
+
+        Assert.Equal((3, 3), (Number(first, "total"), Number(last, "total")));
+        Assert.Equal([plates[0], plates[2], plates[4]], Keys(Available, first).Concat(Keys(Available, last)));
+
+        await api.OnDatabaseAsync(async db =>
+        {
+            var rental = await db.Rentals.SingleAsync(r => r.Id == second);
+            rental.ProcessReturn(ApiFixture.Today.AddDays(8), ApiFixture.Today);
+            await db.SaveChangesAsync();
+        });
+        var after = await api.Client.ReadAsync(path);
+
+        Assert.Equal([plates[0], plates[1], plates[2], plates[4]], Keys(Available, after));
+    }
+
+    [Fact]
+    public async Task A_motorcycle_rented_between_the_count_and_the_page_is_not_listed()
+    {
+        var (path, plates) = await StoreAsync(Available, 1, 2, 3);
+        var otherRequest = new AnotherRequestBeforeThePage(() => RentAsync(NewDriver(), plates[1]));
+        await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
+            services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(otherRequest))));
+        using var client = host.CreateClient();
+
+        var answer = await client.ReadAsync(path);
+
+        Assert.True(otherRequest.Played);
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        Assert.Equal([plates[0], plates[2]], Keys(Available, answer));
+        Assert.Equal(3, Number(answer, "total"));
+        Assert.Equal(2, Number(await client.ReadAsync(path), "total"));
+    }
+
+    /// <summary>Rents a stored motorcycle to a new driver, with a connection of its own. Answers the id of the rental.</summary>
+    private async Task<Guid> RentAsync(Driver driver, string plate)
+    {
+        var id = Guid.Empty;
+        await api.OnDatabaseAsync(async db =>
+        {
+            var motorcycle = await db.Motorcycles.SingleAsync(m => m.Plate.Value == plate);
+            var rental = Rental.Create(driver, motorcycle, Domain.Enums.RentalPlan.Days7, ApiFixture.Today);
+            db.Add(driver);
+            db.Rentals.Add(rental);
+            await db.SaveChangesAsync();
+            id = rental.Id;
+        });
+        return id;
+    }
+
+    /// <summary>Does the work of another request just before the first statement of the host that cuts a page.</summary>
+    private sealed class AnotherRequestBeforeThePage(Func<Task> work) : DbCommandInterceptor
+    {
+        public bool Played { get; private set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command,
+            CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            if (!Played && command.CommandText.Contains("LIMIT", StringComparison.Ordinal))
+            {
+                Played = true;
+                await work();
+            }
+
+            return result;
+        }
     }
 
     [Fact]

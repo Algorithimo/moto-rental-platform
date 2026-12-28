@@ -96,4 +96,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-27 | #208 closed before #207, #210 and #211: it shares no code with them. |
 | 2026-12-27 | Issue #221 added to Milestone 1 by decision of the owner, and done first: `CLAUDE.md` keeps what every task needs and the rest goes to three guides by area, because the whole page is paid for at each step of each agent. Backlog: 111 issues. |
 | 2026-12-28 | #212 closed before #207 and #211: the two come before it in the order and are still open, and #212 does not depend on them. |
+| 2026-12-28 | #206 closed after #208 to #212: its check at the public URL needed a rental created two days before. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

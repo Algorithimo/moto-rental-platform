@@ -40,6 +40,56 @@ public class LoggedRequestValuesTests
         Assert.All(log.Lines, line => Assert.DoesNotContain('\n', line));
     }
 
+    [Fact]
+    public async Task A_path_longer_than_the_maximum_is_written_cut_and_marked_as_cut()
+    {
+        var log = new RecordingLogger<RequestLoggingMiddleware>();
+        var middleware = new RequestLoggingMiddleware(_ => Task.CompletedTask, log);
+        var context = new DefaultHttpContext();
+        context.Request.Method = "GET";
+        context.Request.Path = "/" + new string('a', 5000);
+
+        await middleware.InvokeAsync(context);
+
+        Assert.NotEmpty(log.Lines);
+        Assert.All(log.Lines, line => Assert.InRange(line.Length, 1, 700));
+        Assert.All(log.Lines, line => Assert.Contains("...(cut)", line));
+    }
+
+    [Fact]
+    public async Task The_longest_path_of_the_api_is_written_whole()
+    {
+        var log = new RecordingLogger<RequestLoggingMiddleware>();
+        var middleware = new RequestLoggingMiddleware(_ => Task.CompletedTask, log);
+        var context = new DefaultHttpContext();
+        context.Request.Method = "GET";
+        // 50 characters is the longest identifier of a driver, and each of these is written as 9
+        context.Request.Path = "/api/drivers/by-identifier/" + new string('\u4e2d', 50);
+        var written = "/api/drivers/by-identifier/" + string.Concat(Enumerable.Repeat("%E4%B8%AD", 50));
+
+        await middleware.InvokeAsync(context);
+
+        Assert.NotEmpty(log.Lines);
+        Assert.All(log.Lines, line => Assert.Contains(written + " ", line));
+        Assert.All(log.Lines, line => Assert.DoesNotContain("...(cut)", line));
+    }
+
+    [Fact]
+    public async Task A_method_longer_than_the_maximum_is_written_cut_and_marked_as_cut()
+    {
+        var log = new RecordingLogger<RequestLoggingMiddleware>();
+        var middleware = new RequestLoggingMiddleware(_ => Task.CompletedTask, log);
+        var context = new DefaultHttpContext();
+        context.Request.Method = new string('G', 5000);
+        context.Request.Path = "/";
+
+        await middleware.InvokeAsync(context);
+
+        Assert.NotEmpty(log.Lines);
+        Assert.All(log.Lines, line => Assert.InRange(line.Length, 1, 700));
+        Assert.All(log.Lines, line => Assert.Contains("...(cut)", line));
+    }
+
     private sealed class RecordingLogger<T> : ILogger<T>
     {
         public List<string> Lines { get; } = [];

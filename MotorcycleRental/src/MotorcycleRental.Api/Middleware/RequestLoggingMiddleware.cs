@@ -62,16 +62,18 @@ namespace MotorcycleRental.Api.Middleware
             {
                 stopwatch.Stop();
 
-                // Log response. Refusals by the limit come without end, so they write no entry each. An endpoint outside the limit of requests (/health) may be asked without end, so its
-                // 200 is not written; the mark of the endpoint tells it, whatever way the path was written
-                var silent = context.Response.StatusCode == StatusCodes.Status200OK
-                    && context.GetEndpoint()?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null;
-
-                // only the limiter answers 429; for a client that had left before it ran, it answers no status at all
-                var refused = context.Response.StatusCode == StatusCodes.Status429TooManyRequests
-                    || (context.Response.StatusCode == StatusCodes.Status200OK
+                // Log response. Refusals by the limit come without end, so they write no entry each. Only the limiter
+                // answers 429; for a client that had left before it ran, it sets no status, and the 200 is not true
+                var status = context.Response.StatusCode;
+                var refused = status == StatusCodes.Status429TooManyRequests
+                    || (status == StatusCodes.Status200OK
                         && context.RequestAborted.IsCancellationRequested
                         && !context.Items.ContainsKey(PastTheLimit));
+
+                // An endpoint outside the limit of requests (/health) may be asked without end, so its 200 is not
+                // written; the mark of the endpoint tells it, whatever way the path was written
+                var silent = status == StatusCodes.Status200OK
+                    && context.GetEndpoint()?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null;
 
                 if (refused)
                 {
@@ -83,7 +85,7 @@ namespace MotorcycleRental.Api.Middleware
                         "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - RequestId: {RequestId}",
                         LogValue.CleanAndCut(context.Request.Method),
                         LogValue.CleanAndCut(context.Request.Path.ToString()),
-                        context.Response.StatusCode,
+                        status,
                         stopwatch.ElapsedMilliseconds,
                         requestId
                     );

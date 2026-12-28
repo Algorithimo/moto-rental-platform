@@ -1,0 +1,9 @@
+# 05. Port 5000 held by another process, after the change (same commands as 01)
+commit: 4ed997a
+holder before:
+  TCP    127.0.0.1:5000         0.0.0.0:0              LISTENING       824
+exit 0
+holder after:
+  TCP    127.0.0.1:5000         0.0.0.0:0              LISTENING       824
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 1 m 58 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+lines with 'address already in use': 0

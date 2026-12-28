@@ -26,6 +26,8 @@ Unit tests: 498 to 512. Integration tests: 467 to 483. With `main` 693b257 (#257
 | Suite green and records updated | `evidence/03-suite.txt` |
 | At the public URL | **Not checked here.** To be checked after the merge, by another session, as `plan.md` says |
 
+2026-12-28, on the criterion of the conflict: a refusal caught by the unique index is logged by its message only, like the one of the check; the owner confirmed it (PA-58).
+
 The deliberate breaks are in `evidence/02-deliberate-breaks.txt`, and the characterization, identical to `main` 09bb0c8, in `evidence/05-characterization.txt`; not repeated after the merge of #257, which changed no code of #256.
 
 ## What the plan had not confirmed

@@ -1,0 +1,66 @@
+# 04. Each test of the real web server still fails with the defect it guards (each break made in src, run, and undone)
+## RequestLoggingMiddleware: refused is only the status 429
+  -                    || (status == StatusCodes.Status200OK
+  +                    || (false && status == StatusCodes.Status200OK
+  exit 1
+  failed: RequestLogTests.A_client_that_left_before_the_limiter_ran_writes_no_entry_of_its_own
+     Assert.Equal() Failure: Values differ
+  Expected: 3
+  Actual:   4
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 357 ms
+## RequestLoggingMiddleware: no condition on PastTheLimit
+  -                        && !context.Items.ContainsKey(PastTheLimit));
+  +                        );
+  exit 1
+  failed: RequestLogTests.A_client_that_left_while_it_was_served_is_written_as_served
+     Assert.StartsWith() Failure: String start does not match
+  String:         "Limit of requests reached: GET /api/rentals/plans "···
+  Expected start: "Request completed"
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 376 ms
+## RequestSizeMiddleware: the defect of step 3
+  -            if (endpoint?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null)
+  +            if (false && endpoint?.Metadata.GetMetadata<DisableRateLimitingAttribute>() is not null)
+  exit 1
+  failed: RequestLogTests.Health_with_a_body_that_cannot_be_read_answers_200_and_writes_no_stack
+  failed: RequestLogTests.A_client_that_leaves_in_the_middle_of_a_body_to_health_writes_nothing
+  failed: RequestLogTests.Health_answers_200_to_a_body_declared_larger_than_the_web_server_takes
+     Assert.StartsWith() Failure: String start does not match
+  String:         "HTTP/1.1 400 Bad Request\r\nConnection: close\r\nConte"···
+  Expected start: "HTTP/1.1 200"
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 597 ms
+## IdempotencyKey.IsValid: no rule of the empty key
+  -            sent is [{ Length: <= MaxLength } key] && !string.IsNullOrWhiteSpace(key) && !key.Any(char.IsControl);
+  +            sent is [{ Length: <= MaxLength } key] && !key.Any(char.IsControl);
+  exit 1
+  failed: IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "")
+     400 expected: 201 application/json {"success":true,"data":{"id":"caab0bb1-eb0e-4700-8569-0d3b626189e3","motorcycleId":"996b3fde-2676-4821-bb3a-0482ca2acf01","driverId":"e1d09fa3-2fa3-43b0-8d07-3088
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 1 s
+## IdempotencyKey.IsValid: no rule of the control character
+  -            sent is [{ Length: <= MaxLength } key] && !string.IsNullOrWhiteSpace(key) && !key.Any(char.IsControl);
+  +            sent is [{ Length: <= MaxLength } key] && !string.IsNullOrWhiteSpace(key);
+  exit 1
+  failed: IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "a\tb")
+     400 expected: 201 application/json {"success":true,"data":{"id":"6d969157-14b0-4e18-a467-c01e6e7f2954","motorcycleId":"8e1dd0a8-99d6-4e04-9748-2dd3fcf09aac","driverId":"106410c7-2faf-407e-aafb-93ef
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 1 s
+## IdempotencyKey.IsValid: no rule of the length
+  -            sent is [{ Length: <= MaxLength } key] && !string.IsNullOrWhiteSpace(key) && !key.Any(char.IsControl);
+  +            sent is [{ } key] && !string.IsNullOrWhiteSpace(key) && !key.Any(char.IsControl);
+  exit 1
+  failed: IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "256")
+     400 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-079aba35166bd33ac8e0f8776b20f907-84
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 1 s
+## IdempotencyMiddleware: RequestAborted not replaced
+  -            context.RequestAborted = CancellationToken.None;
+  +            ;
+  exit 1
+  failed: IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept
+     System.Text.Json.JsonReaderException : The input does not contain any JSON tokens. Expected the input to start with a valid JSON token, when isFinalBlock is true. LineNumber: 0 | BytePositionInLine
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+The last one is red where the test reads the replayed answer: the answer kept has no body.
+When_the_client_gives_up went red with the first break of the plan, so the second was not needed.
+
+## They still run on the real web server: OnTheWebServer() doing nothing
+  failed: RealWebServerTests.Two_hosts_on_the_real_web_server_run_at_the_same_time
+  failed: IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs(key: "")
+  Com falha! – Com falha:     2, Aprovado:     2, Ignorado:     0, Total:     4, Duração: 1 s

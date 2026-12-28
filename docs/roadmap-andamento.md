@@ -653,7 +653,7 @@ Changed in the plan: the two overrides of `GetByIdAsync` were removed instead of
 
 Done: the one calculation of the simulation and of the return counts at least one day used, so a return on the start date is charged the daily rate and the penalty, when the plan has one, on the days left; an early return with no penalty is told as early (D133, D134, RK-39). Proofs in `docs/issues/257-first-day-charge/`.
 Learned: the sentence of the simulation was chosen by the amounts alone, so an early return with no penalty was told as on the expected date on every early day, not only on the first.
-Changed in the plan: nothing.
+Changed in the plan: one test more than planned, `A_first_day_return_on_the_7_day_plan_is_told_with_its_penalty` (`docs/issues/257-first-day-charge/result.md`).
 
 ## T43 - #256
 

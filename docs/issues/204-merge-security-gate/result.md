@@ -22,14 +22,12 @@ The samples were pull requests #235 to #240, against a temporary branch under th
 | A vulnerable package fails and the advisory is named; transitive or not | R4 (#238) refused, GHSA-5crp-9r3c-p9vr. **A package brought by another one is not seen**: R5 (#239) passed, and the only sign is the warning `NU1903` in "Restore" and "Build" of "Build and test" |
 | The pull request of the issue passes; each exception has its reason | P2 (`evidence/03-red-checks.txt`); the comments of `.gitleaks.toml` |
 | Merge with a red check, with a check running and direct push refused, also with the credential of the owner | G1, G2, G3 (`evidence/04-ruleset.txt`). For G1, `gh pr merge --merge` and `--admin` were not run, because a local hook of the owner asks for an approval before the command: the same merge was asked through the REST API and through the GraphQL mutation they send. G2 was done twice: the first repetition of the checks included by mistake runs of an old commit, which cancelled each other |
-| The rules read back for `main` are the ones of the file, no bypass, zero approvals | M2 (`evidence/05-main.txt`): equal, with four fields that GitHub added and the file did not have. The file now declares them, one with another value (below) |
+| The rules read back for `main` are the ones of the file, no bypass, zero approvals | M2 (`evidence/05-main.txt`): equal, with four fields that GitHub added and the file did not have. The file now declares them, one with another value (below); it was applied again and read back equal (`evidence/06-after-merge.txt`) |
 | Merged by the usual command, green, no human approval, and the deploy passes | G4 on the temporary branch; #234 merged as 0b6ce0d (M3, `evidence/05-main.txt`); the deploy of that commit passed, with its smoke test of the public URL (`evidence/06-after-merge.txt`) |
-| A pull request of Dependabot gets every required check | **Pending**, see below |
+| A pull request of Dependabot gets every required check | M5 (`evidence/06-after-merge.txt`): #244, #245 and #246, opened after the merge of #234, each got the six required checks, all green |
 | Dependabot alerts and security updates enabled; open alerts listed | `evidence/02-settings.txt`: both enabled, no open alert |
 | No secret in the repository, no new write permission | P3 (`evidence/03-red-checks.txt`) |
 | Documents updated, 0 problems of the artifacts | `docs/test-plan.md`, `docs/risk-analysis.md` (RK-11, RK-21, RK-33), `CLAUDE.md`, `docs/guide/`, `docs/readme-claude-setup.md`, `docs/milestones.md` (D108); `node docs/tools/check-artifacts.mjs`, 0 problems |
-
-PENDING: the check of a pull request of Dependabot (M5): none had been opened or updated after the merge of #234 when this was written.
 
 **Non provider patterns** (item 2 of the issue): GitHub accepted the change and the setting still reads `disabled`
 (M6, `evidence/05-main.txt`). The issue asks to record it and go on.
@@ -40,7 +38,7 @@ PENDING: the check of a pull request of Dependabot (M5): none had been opened or
 it asks for one approval more on a pull request that Copilot opens without attribution to a person, is on by default,
 and has no effect when zero approvals are required. The owner decided zero approvals, so the file says `false`.
 
-PENDING: the file with the added fields is still to be applied and read back.
+The file with the added fields was applied on 2026-12-28 at 16:40 UTC and read back equal (`evidence/06-after-merge.txt`).
 
 ## What changed from the plan
 

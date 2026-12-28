@@ -115,7 +115,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (BusinessRuleException ex)
             {
-                _logger.LogWarning(ex, "Business rule violation");
+                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
                 return ApiResponse<RentalResponse>.Refusal(ex.Message);
             }
         }
@@ -190,7 +190,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (InvalidDomainOperationException ex)
             {
-                _logger.LogWarning(ex, "Cannot simulate return");
+                _logger.LogWarning("Cannot simulate return: {Reason}", ex.Message);
                 return ApiResponse<RentalReturnSimulationResponse>.Refusal(ex.Message);
             }
         }
@@ -240,7 +240,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (InvalidDomainOperationException ex)
             {
-                _logger.LogWarning(ex, "Cannot process return");
+                _logger.LogWarning("Cannot process return: {Reason}", ex.Message);
                 return ApiResponse<RentalResponse>.Refusal(ex.Message);
             }
             catch (ConcurrencyConflictException ex)

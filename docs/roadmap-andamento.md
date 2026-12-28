@@ -50,6 +50,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T40 | #232 count a CORS preflight against the limit of requests | done | +13 integration | none |
 | T41 | #255 read a driver or a motorcycle by its id without its rentals | done | +14 integration | PA-19 updated |
 | T42 | #257 charge at least one day on a return made on the start date | done | +21 unit, +6 integration | none |
+| T43 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
 
 ## T1 - #158
 
@@ -227,7 +228,7 @@ Where: `Domain/Entities/Rental.cs`.
 If changed: the service and the tests of the creation; T14 (#57) adds its rule to the same place.
 
 ### PA-18 - A refused rental is logged as a warning with the exception
-State: OPEN
+State: CLOSED by #256: an expected refusal is logged by its message, without the exception; the entities still throw
 Chosen: leave; the refusals of the rental travel as the exception of the domain that other rules already use, and the answer is the same.
 Other options: the entity returns the reason instead of throwing (cost: small, in `Driver`, `Motorcycle` and `RentalService`), or log without the stack.
 Where: `RentalService.CreateAsync`.
@@ -653,3 +654,22 @@ Changed in the plan: the two overrides of `GetByIdAsync` were removed instead of
 Done: the one calculation of the simulation and of the return counts at least one day used, so a return on the start date is charged the daily rate and the penalty, when the plan has one, on the days left; an early return with no penalty is told as early (D133, D134, RK-39). Proofs in `docs/issues/257-first-day-charge/`.
 Learned: the sentence of the simulation was chosen by the amounts alone, so an early return with no penalty was told as on the expected date on every early day, not only on the first.
 Changed in the plan: nothing.
+
+## T43 - #256
+
+Done: `/health` is answered without looking at the body; the document and its page pass the log and the limit; seven expected refusals are logged by their message. Proofs in `docs/issues/256-limit-and-log-gaps/`.
+Learned: the middleware of the HTTPS redirection warns once in each test host, which a test that asks for an empty log has to leave out.
+
+### PA-58 - A refusal by a unique index is written as an expected refusal, without the stack
+State: OPEN
+Chosen: by the type of the exception; the refusal of the index and the one of the check are written alike, so a pair of requests cannot buy a stack.
+Other options: carry the database error inside the exception and log the stack when it is there (cost: `BusinessRuleException`, `UnitOfWork` and the seven `catch` blocks; many requests for one motorcycle write one stack each).
+Where: `catch` blocks of `BusinessRuleException` in the three services.
+If changed: those places and their tests.
+
+### PA-59 - A body that cannot be read at an endpoint inside the limit still writes a stack
+State: OPEN
+Chosen: leave; the limit of requests bounds how many, and the issue asks to keep the stack of what nobody expected.
+Other options: log a bad request of the web server without the stack in `ErrorHandlingMiddleware`.
+Where: `Middleware/ErrorHandlingMiddleware.cs`.
+If changed: one `catch` and its test.

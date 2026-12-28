@@ -9,7 +9,7 @@ namespace MotorcycleRental.Application.Interfaces
         Task<ApiResponse<RentalResponse>> GetByIdAsync(Guid id);
         Task<ApiResponse<RentalReturnSimulationResponse>> SimulateReturnAsync(Guid id, SimulateReturnRequest request);
         Task<ApiResponse<RentalResponse>> ProcessReturnAsync(Guid id, ProcessReturnRequest request);
-        Task<ApiResponse<IEnumerable<RentalResponse>>> GetByDriverIdAsync(Guid driverId);
+        Task<ApiResponse<PagedResult<RentalResponse>>> GetByDriverIdAsync(Guid driverId, PageRequest request);
         Task<ApiResponse<IEnumerable<RentalPlanResponse>>> GetPlansAsync();
     }
 }

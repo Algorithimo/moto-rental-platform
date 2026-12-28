@@ -31,7 +31,7 @@ public class BusinessDayTests
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-            new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, clock);
+            new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, clock);
 
         var response = await service.CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
 

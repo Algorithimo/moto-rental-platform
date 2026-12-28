@@ -1,0 +1,88 @@
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:08.82]     MotorcycleRental.IntegrationTests.ListPagesTests.The_rentals_of_a_driver_come_newest_first [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.The_rentals_of_a_driver_come_newest_first [1 s]
+  Mensagem de erro:
+   System.InvalidOperationException : The requested operation requires an element of type 'Object', but the target element has type 'Array'.
+  Rastreamento de pilha:
+     at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetNamedPropertyValue(Int32 index, ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(String propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.The_rentals_of_a_driver_come_newest_first() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 200
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:09.17]     MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "rentals") [FAIL]
+[xUnit.net 00:00:09.31]     MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "rentals") [FAIL]
+[xUnit.net 00:00:09.59]     MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "rentals") [FAIL]
+[xUnit.net 00:00:09.62]     MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(list: "rentals") [FAIL]
+[xUnit.net 00:00:09.78]     MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "rentals") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(list: "rentals") [41 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : The requested operation requires an element of type 'Object', but the target element has type 'Array'.
+  Rastreamento de pilha:
+     at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetNamedPropertyValue(Int32 index, ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(String propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Number(Answer answer, String name) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 82
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 178
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(list: "rentals") [135 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : The requested operation requires an element of type 'Object', but the target element has type 'Array'.
+  Rastreamento de pilha:
+     at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetNamedPropertyValue(Int32 index, ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(String propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 109
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(list: "rentals") [28 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : The requested operation requires an element of type 'Object', but the target element has type 'Array'.
+  Rastreamento de pilha:
+     at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetNamedPropertyValue(Int32 index, ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(String propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 137
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(list: "rentals") [29 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : The requested operation requires an element of type 'Object', but the target element has type 'Array'.
+  Rastreamento de pilha:
+     at System.Text.Json.ThrowHelper.ThrowJsonElementWrongTypeException(JsonTokenType expectedType, JsonTokenType actualType)
+   at System.Text.Json.JsonDocument.TryGetNamedPropertyValue(Int32 index, ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(ReadOnlySpan`1 propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.TryGetProperty(String propertyName, JsonElement& value)
+   at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.ListPagesTests.Keys(String list, Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 79
+   at MotorcycleRental.IntegrationTests.ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(list: "rentals") [129 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: 100
+Actual:   101
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.ListPagesTests.A_list_with_more_rows_than_the_largest_page_answers_one_page(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 97
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:10.10]     MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(list: "rentals") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(list: "rentals") [39 ms]
+  Mensagem de erro:
+   400 expected: 200 application/json {"success":true,"data":[{"id":"df29ce8c-c16c-47d2-a099-19c6cf715b3b","motorcycleId":"8493ad22-a3ac-4750-878e-14a9106f5e3f","driverId":"dc117acc-371e-4108-9b5f-129f3e41171d","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":"2030-06-18T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2030-06-18T00:00:00","penaltyAmount":0.00,"additionalAmount":0.00,"finalAmount":210.00,"createdAt":"2026-12-27T23:24:20.020104Z","updatedAt":"2026-12-27T23:24:20.020104Z"}],"message":null,"errors":[]}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, ValueTuple`2[] mistakes) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 26
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertInvalid(Answer answer, String field, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 21
+   at MotorcycleRental.IntegrationTests.ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications(String list) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ListPagesTests.cs:line 150
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     7, Aprovado:     8, Ignorado:     0, Total:    15, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -67,7 +67,7 @@ internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
 
 internal sealed class FakeRentals(FakeDrivers drivers, FakeMotorcycles motorcycles) : FakeRepository<Rental>, IRentalRepository
 {
-    public Task<IEnumerable<Rental>> GetByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
+    public Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize) => throw new NotSupportedException();
     public Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
     public Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
     public Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();

@@ -18,7 +18,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     public const string Available = "available";
     public const string Rentals = "rentals";
 
-    private static readonly string[] EveryList = [Motorcycles];
+    private static readonly string[] EveryList = [Motorcycles, Rentals];
 
     public static TheoryData<string> Lists => new(EveryList);
 
@@ -181,6 +181,23 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal([2, 2, 1], pages.Select(p => p.Length));
         Assert.Equal(expected, pages.SelectMany(p => p));
+    }
+
+    [Fact]
+    public async Task The_rentals_of_a_driver_come_newest_first()
+    {
+        var (path, stored) = await StoreAsync(Rentals, 1, 2, 3);
+        for (var i = 0; i < stored.Length; i++)
+        {
+            var id = Guid.Parse(stored[i]);
+            var instant = new DateTime(2030, 6, 10 + i, 12, 0, 0, DateTimeKind.Utc);
+            await api.OnDatabaseAsync(db => db.Rentals.Where(r => r.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.CreatedAt, instant)));
+        }
+
+        var answer = await api.Client.ReadAsync(path);
+
+        Assert.Equal(stored.Reverse(), Keys(Rentals, answer));
     }
 
     [Fact]

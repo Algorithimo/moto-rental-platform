@@ -56,7 +56,7 @@ public class ServicesUseTheClockTests
         var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", today);
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);
-        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
 
         var response = await service.CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
 
@@ -71,7 +71,7 @@ public class ServicesUseTheClockTests
         var unitOfWork = new FakeUnitOfWork();
         var rental = Renting.Rental(RentalPlan.Days7, createdOn: new DateTime(2030, 6, 10));
         unitOfWork.Rentals.Items.Add(rental);
-        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 21));
+        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 21));
 
         var refused = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 18)));
 

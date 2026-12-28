@@ -1,0 +1,88 @@
+using System.Net;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using MotorcycleRental.IntegrationTests.Support;
+
+namespace MotorcycleRental.IntegrationTests;
+
+/// <summary>
+/// A preflight, the OPTIONS request a browser sends before some calls from another origin, counts against the limit of
+/// requests of its address (#232).
+/// </summary>
+[Collection(ApiCollection.Name)]
+public class CorsLimitTests(ApiFixture api)
+{
+    private const string Allowed = "https://app.example";
+    private const string Unknown = "https://evil.example";
+
+    /// <summary>An endpoint that reads nothing from the database.</summary>
+    private const string Plans = "/api/rentals/plans";
+
+    private WebApplicationFactory<Program> LimitedHost(int permits, Action<IWebHostBuilder>? configure = null) =>
+        api.NewHost(b =>
+        {
+            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
+            b.UseSetting("Cors:AllowedOrigins:0", Allowed);
+            configure?.Invoke(b);
+        });
+
+    private static Task<HttpResponseMessage> PreflightAsync(
+        HttpClient client, string origin = Allowed, string path = Plans, string address = "203.0.113.1") =>
+        SendAsync(client, HttpMethod.Options, path, address, origin, ("Access-Control-Request-Method", "GET"));
+
+    private static async Task<HttpResponseMessage> SendAsync(
+        HttpClient client, HttpMethod method, string path, string address, string origin, params (string Name, string Value)[] headers)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("X-Forwarded-For", address);
+        foreach (var (name, value) in headers) request.Headers.Add(name, value);
+        return await client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    private static async Task<HttpStatusCode> StatusAsync(Task<HttpResponseMessage> sent)
+    {
+        using var answer = await sent;
+        return answer.StatusCode;
+    }
+
+    private static async Task SpendAsync(HttpClient client, int preflights)
+    {
+        for (var i = 0; i < preflights; i++)
+        {
+            Assert.Equal(HttpStatusCode.NoContent, await StatusAsync(PreflightAsync(client)));
+        }
+    }
+
+    [Theory]
+    [InlineData(Allowed)]
+    [InlineData(Unknown)]
+    public async Task A_preflight_over_the_limit_is_answered_429_whether_its_origin_is_allowed_or_not(string origin)
+    {
+        await using var host = LimitedHost(permits: 3);
+        using var client = host.CreateClient();
+        await SpendAsync(client, 3);
+
+        using var refused = await PreflightAsync(client, origin);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        var seconds = refused.Headers.RetryAfter?.Delta?.TotalSeconds;
+        Assert.InRange(seconds ?? 0, 1, 60);
+        (await Answer.FromAsync(refused)).AssertProblem(HttpStatusCode.TooManyRequests, $"Too many requests. Try again in {seconds} seconds");
+    }
+
+    [Theory]
+    [InlineData("/api/admin/motorcycles")]
+    [InlineData("/health/ready")]
+    [InlineData("/health/outbox")]
+    [InlineData("/health")]
+    [InlineData("/nothing-here")]
+    public async Task A_preflight_over_the_limit_is_refused_at_every_address_health_included(string path)
+    {
+        await using var host = LimitedHost(permits: 3);
+        using var client = host.CreateClient();
+        await SpendAsync(client, 3);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(PreflightAsync(client, path: path)));
+    }
+}

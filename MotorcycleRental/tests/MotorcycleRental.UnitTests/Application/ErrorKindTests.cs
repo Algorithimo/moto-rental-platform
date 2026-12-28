@@ -25,12 +25,12 @@ public class ErrorKindTests
         NullLogger<DriverService>.Instance, TenthOfJune2030);
 
     private MotorcycleService Motorcycles() => new(_unitOfWork, new RunOnce(),
-        new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+        new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
 
     private RentalService Rentals() => new(_unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-        new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+        new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
 
-    private NotificationService Notifications() => new(_unitOfWork, new ListNotificationsRequestValidator());
+    private NotificationService Notifications() => new(_unitOfWork, new PageRequestValidator());
 
     private Driver StoredDriver(CNHType category = CNHType.A)
     {
@@ -114,7 +114,19 @@ public class ErrorKindTests
     [Fact]
     public async Task The_notification_service_states_that_a_wrong_page_is_an_invalid_request()
     {
-        Assert.Equal(ErrorKind.Validation, (await Notifications().ListAsync(new ListNotificationsRequest(Page: 0))).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Notifications().ListAsync(new PageRequest(Page: 0))).Kind);
+    }
+
+    [Fact]
+    public async Task The_motorcycle_service_states_that_a_wrong_page_is_an_invalid_request()
+    {
+        Assert.Equal(ErrorKind.Validation, (await Motorcycles().GetAllAsync(null, new PageRequest(Page: 0))).Kind);
+    }
+
+    [Fact]
+    public async Task The_rental_service_states_that_a_wrong_page_is_an_invalid_request()
+    {
+        Assert.Equal(ErrorKind.Validation, (await Rentals().GetByDriverIdAsync(Guid.NewGuid(), new PageRequest(Page: 0))).Kind);
     }
 
     [Fact]
@@ -124,10 +136,10 @@ public class ErrorKindTests
         var drivers = new DriverService(database, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
         var motorcycles = new MotorcycleService(database, new RunOnce(),
-            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
+            new CreateMotorcycleRequestValidator(TenthOfJune2030), new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
         var rentals = new RentalService(database, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-            new ProcessReturnRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
-        var notifications = new NotificationService(database, new ListNotificationsRequestValidator());
+            new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
+        var notifications = new NotificationService(database, new PageRequestValidator());
         var id = Guid.NewGuid();
         var day = new DateTime(2030, 6, 20);
 
@@ -139,16 +151,16 @@ public class ErrorKindTests
             () => drivers.UpdateCNHImageAsync(id, Photo()),
             () => motorcycles.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2030, "Model A", "ABC1D23")),
             () => motorcycles.GetByIdAsync(id),
-            () => motorcycles.GetAllAsync(),
-            () => motorcycles.GetAvailableAsync(),
+            () => motorcycles.GetAllAsync(null, new PageRequest()),
+            () => motorcycles.GetAvailableAsync(new PageRequest()),
             () => motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9876")),
             () => motorcycles.DeleteAsync(id),
             () => rentals.CreateAsync(new CreateRentalRequest(id, id, RentalPlan.Days7)),
             () => rentals.GetByIdAsync(id),
             () => rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day)),
             () => rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day)),
-            () => rentals.GetByDriverIdAsync(id),
-            () => notifications.ListAsync(new ListNotificationsRequest()),
+            () => rentals.GetByDriverIdAsync(id, new PageRequest()),
+            () => notifications.ListAsync(new PageRequest()),
         ];
 
         foreach (var operation in operations)

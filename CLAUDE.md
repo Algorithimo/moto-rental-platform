@@ -24,9 +24,10 @@ The commands, patterns and hurdles of each area are in its guide. Open the one o
 
 | When the task | Read |
 |---|---|
-| touches Azure, a deploy, the pipeline or the public URL; adds a migration; measures the response time or may change it | [docs/guide/cloud.md](docs/guide/cloud.md) |
-| writes an integration or an architecture test; changes the domain or what the API answers; runs the characterization, the client agent or the containers | [docs/guide/testing.md](docs/guide/testing.md) |
-| changes a page, a diagram or the roadmap | [docs/guide/pages.md](docs/guide/pages.md) |
+| touches Azure or a deploy, or is checked at the public URL; adds a migration; adds or updates a package; measures the response time or may change it | [docs/guide/cloud.md](docs/guide/cloud.md) |
+| writes an integration or an architecture test; changes the domain or what the API answers; runs the API, the worker or the containers; adds a project or a package; checks code written by an agent; closes a milestone | [docs/guide/testing.md](docs/guide/testing.md) |
+| changes the pipeline | both of the above |
+| changes a page, a diagram, the roadmap, a checker of `docs/tools/`, the planner or its guard | [docs/guide/pages.md](docs/guide/pages.md) |
 
 ## Commands
 
@@ -83,6 +84,9 @@ Run from the repository root. Each command was run and worked on the date shown;
 | The output of a failing test, pasted as evidence, held the full path of the local folder in every line of a stack trace: the name of the user of the machine and of the folder, in a public repository. The reviewer found it before the first push, and the commits of the branch were rewritten (#185). | Before committing evidence, search it for the path of the machine (`grep -rn "Users" docs/issues/<folder>/evidence`) and replace the prefix by `<repo>`. A path that reached a pushed commit stays in the history. |
 | Comments in two services said that a change to a rental of the record would refuse the save, and a plan of causes copied them; the save went through (#181). `DbSet.Update` on a record already tracked marks that record, not the related ones, so only its own removal conflicts. | Prove each cause with a test that reaches it before writing what it answers; a comment about concurrency is a claim. |
 | A stricter rule in the constructor of a value object would have made drivers already stored unreadable: EF Core runs that public constructor at each read of a row, and the API answered 409 (#208). | Give the value object a private constructor with no parameters, which EF Core prefers, and prove it with a test that writes the old row by SQL and reads it through the API. |
+| With coverage collection on, an architecture test failed only in the pipeline configuration: the coverage tool adds a reference to `netstandard` to the assembly it instruments (#9). Found by running the commands of the workflow locally before the first push. | Run a new pipeline step locally with the exact command first. A command piped to `grep` or `tail` hides its exit code: use `set -o pipefail` or read the summary line. |
+| A value that starts with a slash is rewritten by Git Bash for any program, not only `az`: `gh workflow run ... -f health_path=/health-broken` sent a path of the local disk, and the run failed for the wrong reason (#17). | Prefix the command with `MSYS_NO_PATHCONV=1`; and read the line of the log of a failure seen on purpose, not only its colour. |
+| After the machine shut down during a build, tests failed reading `appsettings.json` ("'0x00' is an invalid start of a value") and the index of a worktree was corrupt (#158). | Delete `bin/` and `obj/` of the solution and build again; rebuild a corrupt index with `git reset` (it keeps the working tree). |
 
 ## Method
 

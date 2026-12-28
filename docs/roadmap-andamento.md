@@ -590,6 +590,6 @@ If changed: that line and one test; nothing depends on it.
 
 ## T33 - #207
 
-Entered: in review (no pull request yet). Review: in review. Public URL: not verified yet, after the merge. Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
+Entered: in review (no pull request yet). Review: in review, returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds). Public URL: not verified yet, after the merge. Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
 Learned: the characterization changes only in the form of the three answers, and a test on the texts of the statements is what shows that none reads rows without a limit.
 Changed in the plan: one test more, for the newest rentals first.

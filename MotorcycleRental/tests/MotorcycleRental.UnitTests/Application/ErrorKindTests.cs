@@ -120,10 +120,7 @@ public class ErrorKindTests
     [Fact]
     public async Task The_motorcycle_service_states_that_a_wrong_page_is_an_invalid_request()
     {
-        var motorcycles = new MotorcycleService(_unitOfWork, new RunOnce(), new CreateMotorcycleRequestValidator(TenthOfJune2030),
-            new UpdateMotorcyclePlateRequestValidator(), new PageRequestValidator(), NullLogger<MotorcycleService>.Instance, TenthOfJune2030);
-
-        Assert.Equal(ErrorKind.Validation, (await motorcycles.GetAllAsync(null, new PageRequest(Page: 0))).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Motorcycles().GetAllAsync(null, new PageRequest(Page: 0))).Kind);
     }
 
     [Fact]

@@ -20,9 +20,14 @@ defaults, the maximum, the refusals and the form of the notifications. The count
 
 - One test more: `The_rentals_of_a_driver_come_newest_first`, because the walk with equal instants does not prove the first
   key of the order.
+- Another: `With_nothing_stored_the_list_is_empty_with_a_total_of_zero`, scenario 3 apart from test 2.
 - The "seen red" of tests 2 to 9 before the code is by the form of the old answer; the change of the last column of the plan
   was applied afterwards, in `evidence/05`.
 - The simplification was reviewed by the coder alone, without the four agents of the skill.
+
+## Learned
+
+- A script that moves only the `path:line` references leaves the second numbers ("line N") behind, and the checker stays green because the lines exist: the review found three.
 
 ## Left as it is
 

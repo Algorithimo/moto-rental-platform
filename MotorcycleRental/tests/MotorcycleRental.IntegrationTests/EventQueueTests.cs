@@ -114,4 +114,26 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
         AssertStoredOnce([motorcycleCreated], await StoredAsync());
         Assert.Equal(0, worker.DeadLetters());
     }
+
+    [Fact]
+    public async Task The_broker_that_drops_while_an_event_is_handled_does_not_make_two_at_once_and_the_consumer_goes_on()
+    {
+        await using var worker = await api.StartWorkerOfItsOwnAsync();
+        MotorcycleCreatedEvent[] events = [AnEvent(), AnEvent()];
+        worker.Probe.Hold();
+        foreach (var motorcycleCreated in events) await worker.PublishAsync(motorcycleCreated);
+        await Eventually.TrueAsync(() => Task.FromResult(worker.Probe.Calls == 1), "the first event held");
+
+        await api.WithTheBrokerStoppedAsync(() => Task.CompletedTask);
+
+        // The client connects again by itself after five seconds; one ready: the other was delivered again
+        await Eventually.TrueAsync(() => Task.FromResult((worker.Consumers(), worker.Ready()) == (1, 1)), "the consumer back, with one event", timeoutSeconds: 60);
+        worker.Probe.Release();
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 2, "the two events stored");
+        var after = AnEvent();
+        await worker.PublishAsync(after);
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Contains(after.Id), "the event sent after stored");
+        AssertStoredOnce([.. events, after], await StoredAsync());
+        Assert.Equal(1, worker.Probe.MostAtOnce);
+    }
 }

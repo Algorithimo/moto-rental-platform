@@ -1,0 +1,52 @@
+After the merge of #234 (0b6ce0d), read with gh by the coder on 2026-12-28.
+
+## M3. The push to main
+CI, run 52311706791: success. CodeQL, run 52311706841: success.
+Deploy the API, run 52312198983, started 14:10:57Z, ended 14:14:59Z: success. Its job "Build, push, deploy and smoke
+test": the migrations, "Deploy the image to the container app" and "Smoke test of the new revision and of the public
+URL", all success.
+
+## M4. Open pull requests
+$ gh pr list --state open
+(none)
+
+## M5. Pull requests of Dependabot, read at 14:14Z
+The latest was created on 2026-12-22 (#134): none opened or updated since the merge.
+
+Read again at 16:40Z, after Dependabot had opened #244 (16:36:38Z), #245 (16:36:50Z) and #246 (16:37:02Z).
+Name, conclusion and end of each check:
+
+== 244
+CodeQL  SUCCESS  2026-12-28T16:37:19Z
+Analyze (actions)  SUCCESS  2026-12-28T16:37:26Z
+Build and test  SUCCESS  2026-12-28T16:39:31Z
+Analyze (csharp)  SUCCESS  2026-12-28T16:38:39Z
+Secrets, files and packages  SUCCESS  2026-12-28T16:36:58Z
+Container smoke test  SUCCESS  2026-12-28T16:37:53Z
+== 245
+CodeQL  SUCCESS  2026-12-28T16:37:35Z
+Secrets, files and packages  SUCCESS  2026-12-28T16:37:35Z
+Analyze (actions)  SUCCESS  2026-12-28T16:37:43Z
+Container smoke test  SUCCESS  2026-12-28T16:38:05Z
+Build and test  SUCCESS  2026-12-28T16:39:34Z
+Analyze (csharp)  SUCCESS  2026-12-28T16:38:52Z
+== 246
+CodeQL  SUCCESS  2026-12-28T16:37:34Z
+Secrets, files and packages  SUCCESS  2026-12-28T16:37:21Z
+Container smoke test  SUCCESS  2026-12-28T16:38:34Z
+Build and test  SUCCESS  2026-12-28T16:39:26Z
+Analyze (csharp)  SUCCESS  2026-12-28T16:39:13Z
+Analyze (actions)  SUCCESS  2026-12-28T16:37:40Z
+Read at 2026-12-28 16:40:06Z.
+
+## The ruleset of main, applied again from the file
+$ gh api --method PUT repos/<owner>/<repo>/rulesets/30679461 --input .github/rulesets/main.json
+Applied on 2026-12-28 at 16:40 UTC. Then, gh api repos/<owner>/<repo>/rulesets/30679461, compared field by field with
+the file (name, target, enforcement, bypass_actors, conditions, rules):
+equal to the file; updated_at 2026-12-28T16:40:21Z; bypass_actors []; current_user_can_bypass never
+
+$ gh api repos/<owner>/<repo>/rules/branches/main
+rules: deletion non_fast_forward pull_request required_status_checks
+required_approving_review_count 0, require_extra_approval_for_unattributed_changes false,
+strict_required_status_checks_policy true, checks: Build and test; Container smoke test; Analyze (csharp);
+Analyze (actions); CodeQL; Secrets, files and packages

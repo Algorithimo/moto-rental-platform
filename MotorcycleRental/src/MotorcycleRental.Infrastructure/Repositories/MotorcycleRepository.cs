@@ -72,7 +72,22 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 
-        public async Task<T> WithLockedAsync<T>(Guid id, Func<Motorcycle?, Task<T>> work)
+        public Task<T> WithLockedAsync<T>(Guid id, Func<Motorcycle?, Task<T>> work) => LockedAsync(id, async () => await work(
+            await DbSet
+                .Include(m => m.Rentals.Where(r => r.Status == Domain.Enums.RentalStatus.Active))
+                .FirstOrDefaultAsync(m => m.Id == id)));
+
+        public Task<T> WithLockedForRemovalAsync<T>(Guid id, Func<Motorcycle?, bool, Task<T>> work) => LockedAsync(id, async () =>
+        {
+            // One statement, because a trip made with the lock held is time that the others wait
+            var found = await DbSet
+                .Where(m => m.Id == id)
+                .Select(m => new { Motorcycle = m, HasRentals = Context.Rentals.Any(r => r.MotorcycleId == m.Id) })
+                .FirstOrDefaultAsync();
+            return await work(found?.Motorcycle, found?.HasRentals ?? false);
+        });
+
+        private async Task<T> LockedAsync<T>(Guid id, Func<Task<T>> readAndWork)
         {
             await using var transaction = await Context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
 
@@ -87,7 +102,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
             // A statement of its own, after the lock: each one sees what was committed when it began, so rentals read
             // together with the lock would be the ones from before the wait.
-            var result = await work(await GetByIdAsync(id));
+            var result = await readAndWork();
 
             await transaction.CommitAsync();
             return result;

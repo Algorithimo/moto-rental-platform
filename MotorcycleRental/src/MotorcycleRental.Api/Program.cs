@@ -29,7 +29,7 @@ builder.Logging.SetMinimumLevel(LogLevel.Information);
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
     .WriteTo.Console()
-    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day)
+    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day, fileSizeLimitBytes: 10 * 1024 * 1024, rollOnFileSizeLimit: true, retainedFileCountLimit: 7)
     .CreateLogger();
 
 builder.Host.UseSerilog();

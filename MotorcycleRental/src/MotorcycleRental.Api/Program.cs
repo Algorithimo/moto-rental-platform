@@ -44,7 +44,9 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(CorsSettings.AllowedOrigins(builder.Configuration))
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              // a browser spends one request of the limit on a preflight: it may keep the answer for this long
+              .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
     });
 });
 

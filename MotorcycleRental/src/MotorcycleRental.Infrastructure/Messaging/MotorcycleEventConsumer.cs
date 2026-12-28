@@ -22,7 +22,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
         // When the connection drops, the broker delivers again an event that is still being handled
         private readonly SemaphoreSlim _oneAtATime = new(1);
 
-        // Failures in a row that can pass, of any event: back to zero when an event leaves the queue
+        // Failures in a row that kept an event in the queue, of any event: back to zero when an event leaves the queue
         private int _failures;
 
         public MotorcycleEventConsumer(
@@ -139,13 +139,22 @@ namespace MotorcycleRental.Infrastructure.Messaging
                     switch (EventFailure.Decide(ex, attempt))
                     {
                         case AfterFailure.KeepInTheQueue:
-                            await WaitInTheQueueAsync(ex, messageId, stopping);
+                            await WaitInTheQueueAsync(ex, "it failed for a reason that can pass", messageId, stopping);
                             return false;
 
                         case AfterFailure.SetAside:
                             _logger.LogError(ex, "Message failed after {MaxAttempts} attempts. Sending to DLQ: {Message}",
                                 EventFailure.MaxAttempts, message);
-                            await SendToDeadLetterQueue(message, ex.Message);
+                            try
+                            {
+                                SendToDeadLetterQueue(message, ex.Message);
+                            }
+                            catch (Exception refused)
+                            {
+                                await WaitInTheQueueAsync(refused, "it could not be set aside", messageId, stopping);
+                                return false;
+                            }
+
                             _failures = 0;
                             return true;
 
@@ -160,48 +169,32 @@ namespace MotorcycleRental.Infrastructure.Messaging
             }
         }
 
-        private async Task WaitInTheQueueAsync(Exception error, string messageId, CancellationToken stopping)
+        private async Task WaitInTheQueueAsync(Exception error, string reason, string messageId, CancellationToken stopping)
         {
             _failures++;
             var wait = EventFailure.WaitAfter(_failures);
             _logger.LogWarning(error,
-                "The event {MessageId} stays in the queue: it failed for a reason that can pass, {Failures} in a row; next attempt in {Wait}",
-                messageId, _failures, wait);
+                "The event {MessageId} stays in the queue: {Reason}, {Failures} in a row; next attempt in {Wait}",
+                messageId, reason, _failures, wait);
             await Task.Delay(wait, stopping);
         }
 
         // DEAD LETTER QUEUE
-        private Task SendToDeadLetterQueue(string originalMessage, string errorMessage)
+        private void SendToDeadLetterQueue(string originalMessage, string errorMessage)
         {
-            try
+            var dlqMessage = new
             {
-                var dlqMessage = new
-                {
-                    OriginalMessage = originalMessage,
-                    ErrorMessage = errorMessage,
-                    FailedAt = DateTime.UtcNow,
-                    Attempts = EventFailure.MaxAttempts
-                };
+                OriginalMessage = originalMessage,
+                ErrorMessage = errorMessage,
+                FailedAt = DateTime.UtcNow,
+                Attempts = EventFailure.MaxAttempts
+            };
 
-                var dlqBody = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dlqMessage));
-                var dlqProperties = _channel!.CreateBasicProperties();
-                dlqProperties.Persistent = true;
-
-                // Publicar na DLQ (você precisa criar essa fila)
-                _channel.BasicPublish(
-                    exchange: _options.ExchangeName,
-                    routingKey: "motorcycle.failed", // Routing key para DLQ
-                    basicProperties: dlqProperties,
-                    body: dlqBody
-                );
-                return Task.CompletedTask;
-
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to send message to Dead Letter Queue");
-                throw;
-            }
+            // The original leaves the queue after this, so the copy has to be in the other one
+            _connection!.PublishConfirmed(
+                _options.ExchangeName,
+                "motorcycle.failed", // Routing key para DLQ
+                Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dlqMessage)));
         }
 
         // PROCESSAR MENSAGEM

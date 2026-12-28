@@ -94,6 +94,15 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         return (content.RootElement.GetProperty("OriginalMessage").GetString(), content.RootElement.GetProperty("Attempts").GetInt32());
     });
 
+    public void RemoveTheDeadLetterQueue() => OnBroker(channel => channel.QueueDelete(DeadLetterQueue));
+
+    public void RestoreTheDeadLetterQueue() => OnBroker(channel =>
+    {
+        channel.QueueDeclare(DeadLetterQueue, durable: true, exclusive: false, autoDelete: false);
+        channel.QueueBind(DeadLetterQueue, _broker.ExchangeName, "motorcycle.failed");
+        return true;
+    });
+
     public int Consumers()
     {
         try

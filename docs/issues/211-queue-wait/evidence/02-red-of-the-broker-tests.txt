@@ -47,3 +47,8 @@ exit code 1
 Expected: 1
 Actual:   2
 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 10. The dead-letter queue is gone: the event was acknowledged and lost, with no warning.
+[xUnit.net 00:00:36.07]     MotorcycleRental.IntegrationTests.EventQueueTests.An_event_that_cannot_be_set_aside_stays_in_the_queue [FAIL]
+   Not true after 20 s: a warning that the event stays in the queue
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)

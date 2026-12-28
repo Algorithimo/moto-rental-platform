@@ -99,7 +99,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (BusinessRuleException ex)
             {
-                _logger.LogWarning(ex, "Business rule violation");
+                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
                 return ApiResponse<MotorcycleResponse>.Refusal(ex.Message);
             }
         }
@@ -214,7 +214,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (Exception ex) when (ex is InvalidDomainOperationException or BusinessRuleException)
             {
-                _logger.LogWarning(ex, "Cannot update motorcycle plate");
+                _logger.LogWarning("Cannot update motorcycle plate: {Reason}", ex.Message);
                 return ApiResponse<MotorcycleResponse>.Refusal(ex.Message);
             }
             catch (ConcurrencyConflictException ex)

@@ -1,0 +1,15 @@
+Settings of the repository, 2026-12-27, changed and read back by the orchestrator.
+
+$ gh api --method PUT repos/<owner>/<repo>/vulnerability-alerts
+$ gh api -i repos/<owner>/<repo>/vulnerability-alerts   (204: enabled, 404: disabled)
+HTTP/2.0 204 No Content
+
+$ gh api --method PUT repos/<owner>/<repo>/automated-security-fixes
+$ gh api repos/<owner>/<repo>/automated-security-fixes
+{"enabled":true,"paused":false}
+
+$ gh api "repos/<owner>/<repo>/dependabot/alerts?state=open"
+no open alert
+
+$ gh secret list
+(empty)

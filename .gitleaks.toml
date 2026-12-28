@@ -1,0 +1,58 @@
+# What the gate of the pull requests refuses inside a file (.github/workflows/gate.yml). This file is the
+# only place for an exception: comments "gitleaks:allow" are turned off and .gitignore refuses a
+# .gitleaksignore, which gitleaks obeys with no option to stop it.
+# An exception has a comment that says why, and names a path and a value (condition = "AND") unless the
+# value alone says it all. No folder is excluded.
+
+[extend]
+useDefault = true
+
+# The folder of a user of a machine. Windows, macOS (and Git Bash), Linux, and the folder names that the
+# assistant derives from a path. Only the name of the user is captured, so --redact hides it. After a
+# drive letter the case does not matter, as on Windows; without one it does, or a route /users/ is taken.
+[[rules]]
+id = "machine-user-path"
+description = "Path of a user's folder"
+regex = '''(?:[A-Za-z]:[\\/]+(?i:Users)[\\/]+|/[A-Za-z]/(?i:Users)/|/Users/|/home/|[A-Za-z]--(?i:Users)-)([\p{L}0-9][\p{L}0-9._~-]*)'''
+
+[[rules.allowlists]]
+description = "runner is the user of the machines of GitHub: it names nobody, and logs of the pipeline are evidence"
+regexes = ['''^runner$''']
+
+# What the default rules miss and this repository had until #15: short values, names ending in PASS.
+# Only in files of settings and of output: in C# and Markdown "password =" is common and is not a value.
+# "[ \t]*" and not "\s*", which would take the name on the next line for the value of an empty setting.
+[[rules]]
+id = "literal-password"
+description = "Password written in a file of settings or of output"
+regex = '''(?i)(?:password|passwd|pwd|[_-]pass)["']?[ \t]*[:=][ \t]*["']?([\w!@#^&+/.~-][^\s"';,<>{}$|()\[\]]{3,})'''
+path = '''(?i)\.(?:json|yml|yaml|env|example|config|xml|ini|props|sh|ps1|sql|log|txt)$'''
+keywords = ["pass", "pwd"]
+
+# The example key of the header Idempotency-Key, written in the guide of the API, in its test and in the
+# first red run of that test. It opens nothing: it only names a request.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = [
+  '''^MotorcycleRental/docs/Guia_API\.md$''',
+  '''^MotorcycleRental/tests/MotorcycleRental\.IntegrationTests/IdempotencyTests\.cs$''',
+  '''^docs/issues/073-idempotency-key/evidence/01-red\.txt$''',
+]
+regexes = ['''^8e03978e-40d5-43e8-bc93-6894a57f9324$''']
+
+# Output of deploys kept as evidence: the tag of an image is the commit it was built from, and the word
+# "api" before it is taken for the name of a key.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/issues/[^/]+/evidence/''']
+regexTarget = "match"
+regexes = ['''^moto-rental-[a-z]+:[0-9a-f]{40}"?$''']
+
+# The name of a replica of the published API, in the same kind of output, for the same reason.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^docs/issues/[^/]+/evidence/''']
+regexes = ['''^ca-moto-rental-api--[a-z0-9-]+$''']

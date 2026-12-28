@@ -1,0 +1,12 @@
+Browser (Playwright, a new context), API on a free local port with Swagger on and the default limit of 100 requests a
+minute. 17 operations listed, no 429. Requests counted by the "Request completed" entries of the API.
+
+First opening of /swagger: 9 requests (8 when /swagger/index.html is asked directly)
+  301 /swagger
+  200 /swagger/index.html, index.css, swagger-ui.css, index.js, swagger-ui-bundle.js, swagger-ui-standalone-preset.js,
+      favicon-32x32.png, v1/swagger.json
+Second opening in the same browser: 8 requests (the redirect was kept by the browser)
+  304 /swagger/index.html and the six files of the page
+  200 /swagger/v1/swagger.json
+
+The browser of this machine also showed addresses added by its antivirus; the API logged none of them.

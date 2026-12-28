@@ -88,7 +88,8 @@ namespace MotorcycleRental.Api.Requests
         /// <summary>The request with the fields that could be read; the others are reported by the documented name of the field.</summary>
         private object Read(JsonElement body, Type type, Dictionary<string, string> unreadable)
         {
-            var known = _options.GetTypeInfo(type).Properties.ToDictionary(
+            // a property with no setter is no field, even one of the constructor: what is sent for it is ignored
+            var known = _options.GetTypeInfo(type).Properties.Where(p => p.Set is not null).ToDictionary(
                 p => p.Name, _options.PropertyNameCaseInsensitive ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
             var last = new Dictionary<JsonPropertyInfo, JsonElement>();
 

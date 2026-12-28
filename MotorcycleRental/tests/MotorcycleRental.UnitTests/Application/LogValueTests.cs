@@ -23,6 +23,15 @@ public class LogValueTests
     public void A_value_with_no_control_character_is_kept_as_it_is(string value) =>
         Assert.Equal(value, LogValue.Clean(value));
 
+    [Fact]
+    public void A_value_of_the_maximum_length_is_kept_and_one_character_more_is_cut_and_marked()
+    {
+        var longest = new string('a', 500);
+
+        Assert.Equal(longest, LogValue.CleanAndCut(longest));
+        Assert.Equal(longest + "...(cut)", LogValue.CleanAndCut(longest + "b"));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

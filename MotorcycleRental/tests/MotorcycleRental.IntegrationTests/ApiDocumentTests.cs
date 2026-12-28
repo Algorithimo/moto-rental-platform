@@ -100,7 +100,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Expect("BR-07 in the sign-up", signUp, "18 or older");
         Expect("BR-07 in the birth date", FieldOf("CreateDriverRequest", "birthDate"), "18 or older", "Asia/Tokyo");
 
-        Expect("BR-08 in the company number", FieldOf("CreateDriverRequest", "cnpj"), "14 digits", "not all the same", "one driver only");
+        Expect("BR-08 in the company number", FieldOf("CreateDriverRequest", "cnpj"), "14 digits from 0 to 9", "not all the same", "one driver only");
+        Expect("BR-09 in the licence number", FieldOf("CreateDriverRequest", "cnhNumber"), "11 digits from 0 to 9", "one driver only");
 
         var photo = document["POST /api/drivers/{id}/cnh-image"];
         var file = PublishedDocument.TextOf(photo.Body!.Value.GetProperty("content").GetProperty("multipart/form-data")
@@ -137,6 +138,13 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
             Expect($"BR-21 in {name}", text, "only an active rental");
             Expect($"The start date in {name}", text, "before the start date is refused");
         }
+
+        var doReturn = document["POST /api/rentals/{id}/return"];
+        const string floor = "before today, in the time zone Asia/Tokyo";
+        Expect("The floor of today in the return", doReturn.Description, $"{floor}, is refused");
+        Expect("The floor of today in the refusal of the return",
+            doReturn.Responses.Where(r => r.Status == "409").Select(r => PublishedDocument.TextOf(r.Json, "description")).Single(), floor);
+        Assert.DoesNotContain("before today", document["POST /api/rentals/{id}/simulate-return"].Json.GetRawText(), StringComparison.OrdinalIgnoreCase);
 
         Expect("The size of a JSON body", document.Overview, "48 KiB");
         foreach (var step in new[]

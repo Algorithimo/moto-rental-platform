@@ -136,6 +136,7 @@ namespace MotorcycleRental.Api.Controllers
         ///
         /// - Only an active rental can be returned, and it is returned once.
         /// - A return before the start date is refused.
+        /// - A return dated before today, in the time zone {{businessTimeZone}}, is refused: send today's date or a later one.
         /// - Return on the expected end: the total of the plan is charged.
         /// - Early return: the days used are charged, plus a penalty over the unused days.
         /// - Late return: the total of the plan is charged, plus a fixed amount for each extra day.
@@ -149,7 +150,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="200">The rental, completed, with what was charged in finalAmount.</response>
         /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
         /// <response code="404">There is no rental with this id.</response>
-        /// <response code="409">The rental is not active, or the day is before its start date.</response>
+        /// <response code="409">The rental is not active, or the day is before its start date or before today, in the time zone {{businessTimeZone}}.</response>
         [HttpPost("{id}/return")]
         [Idempotent]
         [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]

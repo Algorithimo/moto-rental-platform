@@ -285,7 +285,7 @@ const models = [{
   notes: [
     { target: 'Task_Inform', x: 380, y: 44, w: 340, text: 'The driver can simulate the return any number of times first: the same calculation runs and nothing is saved.' },
     { target: 'Task_Early', x: 760, y: 44, w: 340, text: 'Penalty on unused days: 20% on the 7-day plan, 40% on the 15-day plan, none on the 30, 45 and 50-day plans.' },
-    { target: 'Gw_RentalActive', x: 96, y: 336, w: 140, h: 90, text: 'A return date before the start of the rental is refused.' },
+    { target: 'Gw_RentalActive', x: 96, y: 336, w: 140, h: 90, text: 'A return date before the start or before today is refused.' },
     { target: 'Task_Complete', x: 810, y: 356, w: 310, divergence: true, text: 'Divergence: no flow leads to the cancelled status.' }]
 }];
 

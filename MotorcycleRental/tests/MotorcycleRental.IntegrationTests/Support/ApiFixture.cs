@@ -44,6 +44,19 @@ public class ApiFixture : IAsyncLifetime
             configure(builder);
         });
 
+    /// <summary>The API at an instant, in the time zone of the clock that its start registered.</summary>
+    public WebApplicationFactory<Program> HostAt(string instant, string? zone = null) => NewHost(b =>
+    {
+        if (zone is not null) b.UseSetting("Business:TimeZone", zone);
+        b.ConfigureTestServices(services =>
+        {
+            var registered = services.Single(s => s.ServiceType == typeof(TimeProvider)).ImplementationInstance as TimeProvider;
+            Assert.True(registered is not null, "The API is expected to register its clock as an instance: this test reads the time zone from it");
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(new FixedClock(DateTimeOffset.Parse(instant), registered.LocalTimeZone));
+        });
+    });
+
     public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), StartBrokerAsync());

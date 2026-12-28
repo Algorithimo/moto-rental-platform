@@ -1,0 +1,9 @@
+Test 2 with the one cleaning (DocumentDigits) in the seven places and no private constructor yet.
+It passed on the code of main. Now reading the stored row runs the public constructor, which refuses it.
+
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: OK
+Actual:   Conflict
+DriverSignUpTests.cs:line 125
+Com falha! – Com falha:     1, Aprovado:    15, Ignorado:     0, Total:    16, Duração: 2 s

@@ -1,0 +1,18 @@
+$ bash docs/issues/004-dotnet10/run.sh net10.0 before   (binaries built at ab6c2d3, the commit before the change)
+$ bash docs/issues/004-dotnet10/run.sh net10.0 after    (binaries built at the branch, after the last change of code)
+OUT_DIR pointed to a folder outside the repository.
+
+diff before-responses.json after-responses.json: empty
+diff before-database.txt after-database.txt: empty
+diff before-schema.sql after-schema.sql: empty
+diff before-no-broker.txt after-no-broker.txt: empty
+
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0
+
+The scenario returns two days late with a date after today and sends today to a rental that starts
+tomorrow, so it does not reach the new refusal: it proves only that nothing else moved.

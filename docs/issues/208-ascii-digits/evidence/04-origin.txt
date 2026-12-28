@@ -1,0 +1,13 @@
+Where the expression came from (history up to bddf49d).
+
+git log --format='%h %as %s' -S'[^\d]' bddf49d -- MotorcycleRental
+3493157 2026-12-24 Tell the field of a value that no column holds, and prove the shape over every endpoint (#132, RK-28)
+d5503d0 2025-08-13 Projeto Concluido
+
+git blame bddf49d on the four files
+CNPJ.cs line 16, CNH.cs line 16, DriverRepository.cs lines 17, 26, 34, 42: d5503d0
+CreateDriverRequestValidator.cs line 66: 3493157, which gathered into one method the two copies that d5503d0 had
+
+git show d5503d0: the expression is added 8 times (validator 2, CNPJ 1, CNH 1, repository 4)
+
+The defect is as old as the files, which d5503d0 added. There is no earlier good commit, so git bisect was not run.

@@ -38,12 +38,13 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T28 | #203 the rules, the model and the new issues of the planner | done | none (two blind runs, marked against a key) | PA-50 |
 | T29 | #204 a gate for what enters `main` | in progress | | |
 | T30 | #206 refuse a return dated before the day it is registered (from the security audit) | in progress | | |
-| T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | in progress | | |
-| T32 | #210 bound what each request can write to the log (from the security audit) | planned | | |
+| T31 | #209 limit the health addresses that ask the database and the broker (from the security audit) | done | +5 integration | none |
+| T32 | #210 bound what each request can write to the log (from the security audit) | done | +12 unit, +5 integration | none |
 | T33 | #207 page the lists of motorcycles, available motorcycles and rentals of a driver (from the security audit) | planned | | |
-| T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | planned | | |
+| T34 | #208 accept only the digits 0 to 9 in a company number and in a licence number (from the security audit) | done | +23 unit, +13 integration | none |
 | T35 | #211 keep an event in the queue while the database is out for a moment (from the security audit) | planned | | |
-| T36 | #212 convert each field of a request body once (from the security audit) | planned | | |
+| T36 | #212 convert each field of a request body once (from the security audit) | done | +4 unit, +7 integration | PA-52, PA-53 |
+| T37 | #221 split `CLAUDE.md` into guides by area | done | none (text only) | none |
 
 ## T1 - #158
 
@@ -476,7 +477,7 @@ Learned: a measure of a background process is answered by something that does no
 Changed in the plan: nothing.
 
 ### PA-45 - The state of the outbox is public, and its count grows with the line
-State: OPEN
+State: CLOSED by #209 for the limit: both health addresses count against the limit of requests (D110). What remains: the address is public until #28, and the count still grows with the line.
 Chosen: `/health/outbox` with no authentication and outside the limit of requests, like the other addresses of health; the count walks every waiting row (1.8 ms with 5,000, 232 ms with 500,000, measured by the reviewer); any failure of the read answers 503 "Unhealthy", with the error in the log.
 Other options: count up to a ceiling and answer "10000+" (cost: one subquery); put the address behind the sign-in of Milestone 2 (cost: a check from outside needs a credential); answer 500 for what is not the database (cost: tell the failures apart in the endpoint).
 Where: `Api/Health/OutboxStateEndpoint.cs`, `Infrastructure/Repositories/OutboxRepository.cs`.
@@ -539,7 +540,7 @@ If changed: one sentence.
 ## T17 - #133
 
 Entered: pull request #213 (merge ab6c2d3). Review: rejected once (a sentence said that numbers were filled in from the code, and they were not), then approved. Verified at the public URL (`issues/133-openapi-document/evidence/17-public-url.txt`).
-Learned: the test that looks for a rule in the document knows only the rules listed in it; a session of the client agent found statements the API does not keep, which the tests did not. One of them became #206.
+Learned: the test that looks for a rule in the document knows only the rules listed in it; a session of the client agent found statements the API does not keep, which the tests did not. One of its findings became #206.
 Changed in the plan: the seven issues of the security audit enter before #25.
 
 ### PA-51 - Some rules of the document are text written by hand
@@ -548,3 +549,41 @@ Chosen: the ages, the lengths of texts, the digits of the company number and of 
 Other options: fill them in from the code as the prices are (cost: small, a constant for each in the domain).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/OpenApi/DocumentFacts.cs`, `CLAUDE.md` ("Patterns").
 If changed: the comments that state them; nothing depends on it.
+
+## T34 - #208
+
+Entered: pull request #218 (merge b26b17a). Review: approved with no return. Verified at the public URL (`issues/208-ascii-digits/evidence/08-public-url.txt`).
+Learned: EF Core runs the public constructor of a value object when it reads a row, so a stricter rule there also decides which stored rows can be read.
+Changed in the plan: #208 went before #207, because the two share no code.
+
+## T31 - #209
+
+Entered: pull request #215 (merge 9c9d861). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`issues/209-health-limit/evidence/05-public-url.txt`).
+Learned: a sentence with "only" is a claim about everything else, and it is checked against everything else.
+Changed in the plan: nothing.
+
+## T32 - #210
+
+Entered: pull request #220 (merge 5ab700a). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`issues/210-log-bound/evidence/05-public-url.txt`).
+Learned: the case the plan had missed, a client that leaves before the limit answers, came from the research of its doubts, not from its tests. This task ran as a chain of agents in one script (research, code, review), with the orchestrator only at its end.
+Changed in the plan: nothing. A CORS preflight is answered before the limit; it asks for an issue of its own.
+
+## T36 - #212
+
+Entered: pull request #223 (merge 6403bf7). Review: approved with no return. Verified at the public URL (`issues/212-one-conversion/evidence/07-public-url.txt`). Skills and tools: the coder used `superpowers:test-driven-development` and `simplify`; the reviewer used no skill, and Microsoft Learn.
+Learned: the cost of a repeated field was in the values that cannot be read; with readable values it did not pass the rule written before measuring.
+Changed in the plan: #212 went before #207 and #211.
+
+### PA-52 - A field name that is not text still costs an exception each time it is sent
+State: OPEN
+Chosen: only measured, as the plan said: a body of 65,536 bytes of such names takes about 15 ms more than the control, which exceeds the 10 ms of the rule.
+Other options: create the issue written in `issues/212-one-conversion/result.md` ("Proposed issue, not created").
+Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs` (`NameOf`).
+If changed: create the issue with that text; nothing depends on it.
+
+### PA-53 - A property of a request with no setter would answer 500
+State: OPEN
+Chosen: left as it is: no request of today has such a property. The reviewer reproduced it with a record of a test: the new code answers with a `NullReferenceException` (500) where the old one ignored the field.
+Other options: leave out of the known fields those whose `Set` is null, with a test (cost: small).
+Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs`, the line of `field.Set!`.
+If changed: that line and one test; nothing depends on it.

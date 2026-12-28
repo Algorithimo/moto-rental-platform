@@ -1,0 +1,33 @@
+Characterization (scenario of #4), `main` against the branch, 2026-12-28.
+
+`bash docs/issues/004-dotnet10/run.sh net10.0 <name>` after a build: once with `RequestBodyFormatter.cs` of `main` (the only
+file under `src/` that differs), once with the branch. The script drops the database it runs on, so it was run from a copy
+that names a PostgreSQL and a RabbitMQ container made for this run (ports 55432 and 55672, random password, removed
+afterwards) instead of the development containers, which hold data. Nothing else of the script changed.
+
+`diff` of main against branch:
+
+- responses.json: identical (788 lines)
+- database.txt: identical (6 lines)
+- schema.sql: identical (139 lines)
+- no-broker.txt: identical (9 lines)
+
+Database and start with no broker, of the branch:
+
+```
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0
+start with no broker reachable:
+health answered: 200
+registration of a motorcycle answered: 201
+process alive 90 seconds later: yes
+log, consumer reported a fatal error: 0
+log, host announced it is shutting down: 0
+log, exception types: 
+events in the outbox: sent, waiting:
+2|1
+```

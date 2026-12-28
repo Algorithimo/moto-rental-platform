@@ -31,18 +31,18 @@ bytes. Local numbers, never a result of NFR-16.
   measurements are of the same code but for this change.
 - The characterization ran against a PostgreSQL and a RabbitMQ container made for it, not the development ones, because the
   script drops the database it runs on and that one holds data.
-- The roadmap: as with #209 and #210, the issue is marked closed (`SNAPSHOT.closed` of `roadmap.html`, "done" in
-  `roadmap-andamento.md`) with the check at the public URL, after the deploy. `roadmap-andamento.md` says "in progress" here.
+- The issue took two pull requests: #223 with the code, and a second one with the proof at the public URL and the
+  roadmap pages.
 
 ## What was open in the plan, now confirmed
 
 - `JsonPropertyInfo.Set` sets the properties of the positional records, `null` included (the suite sends them).
 - The API starts and answers the 400 of the measurement with `Host=unused` as its connection string.
 
-## Still to do after the deploy
+## At the public URL
 
-At the public URL: a motorcycle with `year` 2024 then `"abc"` and no `plate` is answered 400 with `year` and `plate`, and
-nothing is stored.
+After the deploy of 6403bf7, a motorcycle with `year` 2024 then `"abc"` and no `plate` was answered 400 with `year` and
+`plate`, and nothing was stored (`evidence/07-public-url.txt`).
 
 ## Risk register
 

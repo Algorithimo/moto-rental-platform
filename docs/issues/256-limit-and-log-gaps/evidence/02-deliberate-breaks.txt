@@ -1,0 +1,40 @@
+== /health/outbox marked outside the limit
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MotorcycleRental.IntegrationTests.RequestLimitTests.Only_health_is_outside_the_limit_so_no_endpoint_outside_it_reads_a_body [FAIL]
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 306 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+== every status of a marked endpoint silenced
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MotorcycleRental.IntegrationTests.RequestLogTests.A_health_that_fails_is_written_with_its_stack [FAIL]
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== size middleware lets every request pass
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MotorcycleRental.IntegrationTests.RequestLimitTests.A_body_over_the_limit_is_refused_by_the_other_health_addresses_and_where_there_is_nothing(path: "/health/ready") [FAIL]
+MotorcycleRental.IntegrationTests.RequestLimitTests.A_body_over_the_limit_is_refused_by_the_other_health_addresses_and_where_there_is_nothing(path: "/no-such-address") [FAIL]
+MotorcycleRental.IntegrationTests.RequestLimitTests.A_body_over_the_limit_is_refused_by_the_other_health_addresses_and_where_there_is_nothing(path: "/health/outbox") [FAIL]
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 396 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the block of the document moved back before the pipeline
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+MotorcycleRental.IntegrationTests.ServerTimingTests.The_document_and_its_page_are_answered_with_the_time_too(path: "/swagger/v1/swagger.json") [FAIL]
+MotorcycleRental.IntegrationTests.ServerTimingTests.The_document_and_its_page_are_answered_with_the_time_too(path: "/swagger/index.html") [FAIL]
+MotorcycleRental.IntegrationTests.RequestLimitTests.The_document_the_page_and_the_other_addresses_spend_one_limit [FAIL]
+MotorcycleRental.IntegrationTests.StartupTests.A_document_that_cannot_be_made_is_answered_500_in_the_shape_of_the_API [FAIL]
+Com falha! – Com falha:     4, Aprovado:     1, Ignorado:     0, Total:     5, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the flag of the document ignored
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MotorcycleRental.IntegrationTests.StartupTests.Swagger_is_served_outside_Development_only_when_its_flag_is_on [FAIL]
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 526 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the exception removed from every catch that keeps it
+ 3 files changed, 7 insertions(+), 7 deletions(-)
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "delete", thrown: "ConcurrencyConflictException") [FAIL]
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "rental", thrown: "ConcurrencyConflictException") [FAIL]
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "delete", thrown: "BusinessRuleException") [FAIL]
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "photo", thrown: "ConcurrencyConflictException") [FAIL]
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "plate change", thrown: "ConcurrencyConflictException") [FAIL]
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "rental", thrown: "EntityNotFoundException") [FAIL]
+MotorcycleRental.UnitTests.Application.ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "return", thrown: "ConcurrencyConflictException") [FAIL]
+Com falha! – Com falha:     7, Aprovado:     0, Ignorado:     0, Total:     7, Duração: 204 ms - MotorcycleRental.UnitTests.dll (net10.0)
+== the exception removed from the error middleware
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MotorcycleRental.IntegrationTests.RequestLogTests.An_error_500_writes_its_stack [FAIL]
+Collection: [Entry { Category = Microsoft.EntityFrameworkCore.Database.Connection, Level = Error, Text = An error occurred using the connection to database 'none' on server 'tcp://127.0.0.1:1'., Excep
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

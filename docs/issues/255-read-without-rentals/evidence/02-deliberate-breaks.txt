@@ -1,0 +1,24 @@
+Each break made on purpose on the code of the branch (f0e2008), run against ReadWithoutRentalsTests (14 tests), and undone.
+The answer of break 1, which the status assertion shows before the stored plate is read (200 with the new plate):
+   409 expected: 200 application/json {"success":true,"data":{"id":"413ee169-93f5-4a9f-ae86-3c4aca1ffb7f","identifier":"MOTO-001","year":2024,"model":"Model A","plate":"DEF4G56","createdAt":"2026-12-28T17:39:47.496095Z","updatedAt":"2026-12-28T17:39:47.6253322Z"},"message":"Plate updated successfully","errors":[]}
+
+1. The active rental left out of WithLockedAsync
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.A_rented_motorcycle_with_finished_rentals_refuses_a_new_plate_and_reads_only_the_active_rental [182 ms]
+Com falha! – Com falha:     1, Aprovado:    13, Ignorado:     0, Total:    14, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+2. The removal told that no rental exists
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.A_removal_that_waited_for_a_rental_is_refused_by_the_check_and_no_delete_is_sent [548 ms]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.A_motorcycle_with_finished_rentals_only_is_not_removed_and_no_delete_is_sent [170 ms]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+Com falha! – Com falha:     2, Aprovado:    12, Ignorado:     0, Total:    14, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+3. The existence asked before the lock
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.A_removal_that_waited_for_a_rental_is_refused_by_the_check_and_no_delete_is_sent [440 ms]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+  Com falha MotorcycleRental.IntegrationTests.ReadWithoutRentalsTests.A_removal_reads_the_motorcycle_and_asks_for_rentals_in_one_trip_after_the_lock [137 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: "LOCK Motorcycles"
+Actual:   "SELECT"
+Com falha! – Com falha:     2, Aprovado:    12, Ignorado:     0, Total:    14, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

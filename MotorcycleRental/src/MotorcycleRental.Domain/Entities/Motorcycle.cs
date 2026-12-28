@@ -35,11 +35,6 @@ namespace MotorcycleRental.Domain.Entities
             UpdateTimestamp();
         }
 
-        public bool CanBeDeleted()
-        {
-            return !_rentals.Any();
-        }
-
         public bool IsAvailable()
         {
             return !HasActiveRental();

@@ -1,5 +1,5 @@
-# Version updates, once a week. Minor and patch updates of one ecosystem come together in one pull request;
-# a major update comes alone, because it needs reading.
+# Version updates are off (D135): a limit of 0 opens none. Security updates are not affected by it.
+# To turn them on again, delete the `open-pull-requests-limit: 0` lines.
 version: 2
 updates:
   - package-ecosystem: nuget
@@ -10,7 +10,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     groups:
       nuget-minor-and-patch:
         update-types: [minor, patch]
@@ -21,6 +21,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
@@ -30,6 +31,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
     groups:
       actions-minor-and-patch:
         update-types: [minor, patch]
@@ -39,6 +41,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
 
   # The base images of the Dockerfile of the API. A new major of .NET is a decision, as for the SDK.
   - package-ecosystem: docker
@@ -49,6 +52,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

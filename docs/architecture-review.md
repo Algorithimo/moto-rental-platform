@@ -45,7 +45,7 @@ flowchart LR
     Main["branch main"]
     CI["ci.yml<br/>build, testes, smoke test do container<br/>(em todo PR e push na main)"]
     CodeQL["codeql.yml<br/>(PR, push na main e semanal)"]
-    Dep["Dependabot<br/>(semanal)"]
+    Dep["Dependabot<br/>(só correções de segurança)"]
     Login["azure-login.yml<br/>(manual, ou push na main que muda infra/)<br/>só entra no Azure e lista o grupo"]
     Deploy["deploy.yml<br/>(depois do CI verde na main, ou manual)<br/>build e push das 2 imagens,<br/>inicia o job, implanta, smoke test"]
     Main --> CI --> Deploy

@@ -22,9 +22,21 @@ Nothing.
 
 `JsonPropertyInfo.Set` is null both for a property with no setter and for one that only the constructor fills. Since #212
 the request is created from an empty object, so a property of the second kind could not receive what was sent: it is left
-out with the others. The requests of today have `init`, which is a setter.
+out with the others. The requests of today have `init`, which is a setter. A property with a `private set` and no
+`[JsonInclude]` falls in the same rule, what is sent for it is ignored, because `System.Text.Json` does not use a
+non-public setter without that attribute
+([documentation](https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/immutability#non-public-members-and-property-accessors)).
 
-## Still to check
+The review also proved the change over HTTP, in a throwaway clone with a controller made for it: `total: 7` in a
+read-only field was answered 500 without the change and 200 with it.
 
-The public URL, after the deploy, in a second pull request. No request of the platform has a read-only property, so what
-can be seen there is that the requests of today answer as before.
+## At the public URL
+
+After the deploy of 550abe3, a motorcycle with an unknown field, an unreadable `year` and no `plate` was answered 400 with
+`year` and `plate` only, and nothing was stored; a valid one with an unknown field was answered 201, and was then deleted
+(`evidence/05-public-url.txt`). No request of the platform has a read-only property, and only the registration of a
+motorcycle was exercised: what was seen there is that it answers as before, with the rule of an unknown field, which C3
+gives to a read-only one. The general proof of C4 is the suite and the characterization (`evidence/03-suite.txt` and
+`evidence/04-characterization.txt`).
+
+The issue took two pull requests: #229 with the code, and a second one with this proof and the roadmap pages.

@@ -98,4 +98,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-28 | #212 closed before #207 and #211: the two come before it in the order and are still open, and #212 does not depend on them. |
 | 2026-12-28 | #206 and #207 closed together, after #208 to #212, the last two of the audit: the check of #206 at the public URL needed a rental created two days before. |
 | 2026-12-28 | Issue #228 added to Milestone 1: a property of a request with no setter would answer 500, introduced by #212 and seen by its review (PA-53); no request of the platform has one. Backlog: 112 issues. |
+| 2026-12-28 | #228 closed before #204: #204 comes before it in the order and is still open, and #228 does not depend on it. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

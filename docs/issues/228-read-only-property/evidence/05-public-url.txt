@@ -1,0 +1,26 @@
+Public URL, after the deploy of the merge of pull request #229 (deploy.yml run 52244364335 on 550abe3, success;
+the container app runs the image of that commit). 2026-12-28T07:07Z
+The address is the one that run printed.
+
+No request of the platform has a read-only property. Only the registration of a motorcycle was exercised here: it
+answers as before, with the rule of an unknown field, to which C3 makes a read-only field equal. The general proof of C4
+is the suite and the characterization (03 and 04). "total" is the unknown field.
+
+GET /health -> 200 Healthy
+GET /api/admin/motorcycles -> 200, 288 motorcycles
+
+an unknown field, an unreadable year and no plate
+POST /api/admin/motorcycles {"identifier":"check-228-1798441648-a","model":"Check of issue 228","year":"abc","total":7}
+ -> 400 {"title":"Bad Request","status":400,"errors":{"year":["Must be a whole number"],"plate":["Plate is required"]},"traceId":"00-5e960530da9d7eb7d9eff626802618c9-19687548bda8cdbc-02"}
+
+nothing stored
+GET /api/admin/motorcycles (every page) -> 200, 288 motorcycles, none with the identifier check-228-1798441648-a
+
+a valid registration with an unknown field
+POST /api/admin/motorcycles {"identifier":"check-228-1798441648","model":"Check of issue 228","year":2023,"plate":"DEQ4E50","total":7}
+ -> 201 {"success":true,"data":{"id":"53e9e4dd-b453-4405-af4f-a68a410f3fc1","identifier":"check-228-1798441648","year":2023,"model":"Check of issue 228","plate":"DEQ4E50","createdAt":"2026-12-28T07:07:55.6532313Z","updatedAt":"2026-12-28T07:07:55.6532319Z"},"message":"Motorcycle created successfully","errors":[]}
+
+only that motorcycle deleted, by the id returned (its creation event stays in the outbox)
+DELETE /api/admin/motorcycles/53e9e4dd-b453-4405-af4f-a68a410f3fc1 -> 200 "Motorcycle deleted successfully"
+GET /api/admin/motorcycles/53e9e4dd-b453-4405-af4f-a68a410f3fc1 -> 404 "Motorcycle not found"
+GET /api/admin/motorcycles (every page) -> 200, 288 motorcycles, none with the identifier check-228-1798441648

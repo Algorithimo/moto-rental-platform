@@ -1,0 +1,6 @@
+FAIL: the port 8080 of api is published on every address, not on the loopback one
+FAIL: the port 5050 of pgadmin is published on every address, not on the loopback one
+FAIL: the port 5432 of postgres is published on every address, not on the loopback one
+FAIL: the port 5672 of rabbitmq is published on every address, not on the loopback one
+FAIL: the port 15672 of rabbitmq is published on every address, not on the loopback one
+exit 1

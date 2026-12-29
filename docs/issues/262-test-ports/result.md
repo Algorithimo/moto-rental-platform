@@ -26,7 +26,11 @@
 
 ## The limit of the check
 
-`FixedPortTests` reads the sources line by line. It does not follow a port kept in a variable, nor a way to listen whose name it does not know.
+`FixedPortTests` reads the sources line by line. It does not follow a port kept in a variable, nor a way to listen whose name it does not know. It also leaves the helper itself out, so a `ListenLocalhost(5000)` inside `RealWebServer.cs` is not seen by it; `RealWebServerTests` is what catches that.
+
+## Records
+
+(a) PA-58 confirmed by the owner on 2026-12-28, in `roadmap-andamento.md`, D132 and the `result.md` of #256. (b) #262 in `roadmap.html` and `roadmap.md`; #253 and #254 left for after Milestone 2 by decision of the owner of the same day, said and drawn so in both, with their milestone unchanged. (c) The observations of the reviewers copied into `roadmap-andamento.md`, none left out.
 
 ## What differs from the plan
 

@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.5, 2026-12-28 (1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.6, 2026-12-29 (1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Objective and what is out
 
@@ -63,7 +63,7 @@ One row per high risk of the register, in its order. A risk is not considered mi
 | RK-16 | 6 | Not a test: followed by the order of work and reviewed at each gate | Review at the gate | – |
 | RK-27 | 6 | The server time of each endpoint of the happy path, 95th percentile, is within 100 ms with the instance running; the first request after a scale to zero is measured and reported apart | Performance check in the pipeline and against the published environment | #138 |
 | RK-28 | 6 | A sign-up without a licence category is refused; a return with no date is refused; the parts of a simulated return add up to its final amount. An exploratory session of the client agent is repeated before a milestone closes, because these were found by a stranger and not by a scripted test | Integration with a real database; exploratory session | #129, #130, #131, #59 |
-| RK-32 | 6 | A return dated before the day it is registered is refused and nothing is recorded, with a date before and after the expected end; one instant in two time zones gets the answer of each; the simulation takes any date from the start on | Unit; integration with a real database | #206 |
+| RK-32 | 6 | A return dated before the day it is registered, or after the last day accepted, is refused and nothing is recorded, with a date before and after the expected end; one instant in two time zones gets the answer of each; the simulation takes any date from the start on | Unit; integration with a real database | #206, #266 |
 
 Medium and low risks are tested by the acceptance criteria of their issues; their cases are written with the functional test cases (#86).
 

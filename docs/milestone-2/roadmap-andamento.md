@@ -12,8 +12,9 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 |---|---|---|---|---|
 | T58 | #282 put the threat model of the system in the repository | done | none (a document) | PA-84, PA-85 |
 | T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
-| T60 | #27 local identity provider in Compose | done | none new (the smoke test of the image gained checks) | PA-89, PA-92 |
+| T60 | #27 local identity provider in Compose | done | none new (the smoke test of the image gained checks) | PA-89, PA-94 |
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
+| T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 
 ## Open points
 
@@ -63,17 +64,31 @@ If changed: one more service, or a script, that applies the file.
 State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
-Where: `docs/architecture.md`, `docs/milestones.md`.
+Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
 ### PA-91 - Nothing in the pipeline compares the architecture overview with the code
 State: OPEN
 Chosen: the script of #84 is run by command, and the testing guide says when.
 Other options: move it to `docs/tools/`, with its tests, and add a step to the pipeline.
-Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `.github/workflows/ci.yml`.
+Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `.github/workflows/ci.yml`.
 If changed: the script, its tests and one step.
 
-### PA-92 - The third criterion of #27 is met in part
+### PA-92 - The sign-up asks for an identifier that no artifact mentions
+State: OPEN
+Chosen: the [system use cases](../system-use-cases.md) follow the code: the driver types it (`CreateDriverRequest` requires it, unique among the drivers), while UC-06, FR-10 and #35 do not list it.
+Other options: the screen makes one and does not show it; the API stops asking for it, now that a person is known by the sign-in.
+Where: SUC-08 of `docs/system-use-cases.md`, plans of #29 and #35.
+If changed: SUC-08, and with the last option the sign-up of the API.
+
+### PA-93 - Who starts the payment
+State: OPEN
+Chosen: the page writes "the charge is asked for" and leaves who asks to #66: UC-12 says the provider charges after the return, #70 says the return screen starts it, #67 only says the simulator accepts a charge request, and TM-50 asks that what the simulator offers for tests is not usable by a client.
+Other options: recommended to #66: the platform asks for the charge when it registers the return, so the amount comes from the platform and not from the browser; or the screen asks the simulator.
+Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67 and #70.
+If changed: those two use cases.
+
+### PA-94 - The third criterion of #27 is met in part
 State: OPEN, not answered by the owner
 Chosen: in the work, by the option ADR 0003 recommends (D186): the versioned file has the test people, marked as such, and their random passwords stay outside the repository.
 Other options: the passwords in the realm file, as the criterion says. TM-44 would then be accepted by decision of the owner, and not treated.
@@ -84,10 +99,11 @@ If changed: small, in those files and in the Compose file, but it reaches only a
 
 | Task | File | Observation |
 |---|---|---|
-| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. Settled in D186; the criterion is met in part and waits for the owner (PA-92). |
+| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. Settled in D186; the criterion is met in part and waits for the owner (PA-94). |
 | T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
 | T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
+| T62 #85 | `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` | The script does not check the order of the refusals, and skips the lines with "planned" or "decided in". |
 
 ## Causes of refusal
 

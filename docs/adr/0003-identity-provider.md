@@ -251,7 +251,7 @@ Also for #27 and #28:
 
 ## Addition of 2026-12-29: what #27 settled
 
-Keycloak is in `MotorcycleRental/docker-compose.yml`. The passwords of the test people are made by `init-env.sh` and are not versioned (D186, not answered by the owner); the accounts live in the PostgreSQL of the stack, so one command erases them with the drivers (D190); the issuer is one for everybody, with `KC_HOSTNAME` and `KC_HOSTNAME_BACKCHANNEL_DYNAMIC` seen working (D191). What each failure answers was seen, and is in the [result of #27](../milestone-2/027-local-identity-provider/result.md).
+Keycloak is in `MotorcycleRental/docker-compose.yml`. The passwords of the test people are made by `init-env.sh` and are not versioned (D186, not answered by the owner); the accounts live in the PostgreSQL of the stack, so one command erases them with the drivers (D193); the issuer is one for everybody, with `KC_HOSTNAME` and `KC_HOSTNAME_BACKCHANNEL_DYNAMIC` seen working (D194). What each failure answers was seen, and is in the [result of #27](../milestone-2/027-local-identity-provider/result.md).
 
 ## Sources
 

@@ -114,4 +114,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-29 | Issue #274 closed: text files are LF, and a small edit shows as a small diff. |
 | 2026-12-29 | Issue #276 closed: every pull request runs the checkers and their tests and compares what it changes in the roadmap with GitHub; the whole roadmap is compared each Monday. |
 | 2026-12-29 | Issue #275 closed: a plate in small letters or with spaces is accepted on both paths. |
+| 2026-12-29 | Issue #279 closed: the pipeline fails on a package with a known vulnerability, also one brought by another. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

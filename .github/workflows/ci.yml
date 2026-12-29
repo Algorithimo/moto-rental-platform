@@ -45,7 +45,8 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Restore
-        run: dotnet restore MotorcycleRental/MotorcycleRental.sln
+        # A package with a known vulnerability fails here (MotorcycleRental/Directory.Build.props).
+        run: dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
 
       - name: Build
         run: dotnet build MotorcycleRental/MotorcycleRental.sln --no-restore --configuration Release

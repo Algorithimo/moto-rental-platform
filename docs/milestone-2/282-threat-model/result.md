@@ -4,16 +4,16 @@ State: the page and its records are written, with the corrections of the second 
 
 ## Done
 
-- [docs/threat-model.md](../../threat-model.md), from the draft of the security agent, brought to `main` at f01b212: 56 threats (23 treated, 2 accepted, 31 open), 18 questions for the sign-in, and the drawing.
+- [docs/threat-model.md](../../threat-model.md), from the draft of the security agent, brought to `main` at f01b212: 56 threats (23 treated, 4 accepted, 29 open), 18 questions for the sign-in, and the drawing.
 - Four new issues: #302, #303 and #305 (Milestone 2) and #304 (Milestone 1). Their numbers are in RK-21, RK-32, RK-11, RK-29, RK-33 and RK-12.
-- D173 to D175, PA-84, PA-85, the progress page of Milestone 2, the row in "Read before you start" of `CLAUDE.md`, and the roadmap pages. RK-51 was not used.
+- D173 to D177, PA-84, PA-85, the progress page of Milestone 2, the row in "Read before you start" of `CLAUDE.md`, and the roadmap pages. RK-51 was not used.
 
 ## What changed from the plan
 
 - `main` was merged at f01b212: the deploy and the Azure sign-in check are started by hand only. Section 1 of the page says the environment is turned off until the migration, as the workflows say, and the actors and the legend of the drawing follow.
 - The plan expected `main` to name Keycloak and to leave the published provider as waiting for a decision. No page of `main` and no issue says it yet. The page names Keycloak from the plan, and the draft's "#26 records it" became "its decision record is the work of #26".
 
-- The second reading found TM-33, TM-35 and TM-37 marked accepted with no acceptance of the owner for what they say: they are open, with #305. It also found the sentence of TB-9 wider than the code (now the method and the path of a request) and sources that did not prove TM-11, TM-24 or missed a record for the replaced photo.
+- The second reading found TM-33, TM-35 and TM-37 marked accepted with no acceptance of the owner for what they say: they were opened, with #305. The owner answered on 2026-12-29: TM-35 and TM-37 are accepted (D176, D177), and TM-33 stays open until the return to the cloud (a comment on #305). It also found the sentence of TB-9 wider than the code (now the method and the path of a request) and sources that did not prove TM-11, TM-24 or missed a record for the replaced photo.
 - The owner confirmed on 2026-12-29 that the local sign-in uses Keycloak and that the provider of the cloud waits for the migration.
 
 - The plan asked for a column of the reviewer in the table of V12. It is not there: a commit after the review would ask for a new review. His answer, line by line, is a comment on the pull request.
@@ -36,7 +36,10 @@ State: the page and its records are written, with the corrections of the second 
 | V15 | passed: the owner was told in a private conversation on 2026-12-29 | |
 | V16 | the six required checks of the pull request of this issue are the proof; no code changed | |
 
+## Approval of Milestone 1
+
+The owner approved Milestone 1, confirmed the decisions of its list and ordered Milestone 2 to start on 2026-12-29. The records are in `docs/milestones.md`, the progress pages, the roadmap and the pages that said a decision waited. The open points were not confirmed.
+
 ## Left out
 
-- The approval of Milestone 1, the confirmation of its list of decisions and the start of Milestone 2 wait for the owner. None of the lines marked [conditional] in the plan was changed, and the progress page of Milestone 2 says nothing about the start.
 - No request to the public URL can show a document.

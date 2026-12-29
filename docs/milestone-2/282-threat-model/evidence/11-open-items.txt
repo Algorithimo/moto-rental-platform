@@ -1,5 +1,5 @@
 V11, answers of the second security agent to "does this teach how to do it?". No text had to be removed.
-TM-33, TM-35 and TM-37 were read again after their rows became open: the answer is the same.
+TM-33, TM-35 and TM-37 were read again after their rows became open: the answer is the same. TM-35 and TM-37 are accepted since (D176, D177) and left this list.
 
 TM-01: no
 TM-02: no
@@ -17,8 +17,6 @@ TM-29: no
 TM-30: no
 TM-31: no
 TM-33: no
-TM-35: no
-TM-37: no
 TM-39: no
 TM-41: no
 TM-44: no

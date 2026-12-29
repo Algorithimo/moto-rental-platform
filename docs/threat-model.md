@@ -227,11 +227,11 @@ Spoofing, repudiation and elevation of privilege are the ones of TB-1: a photo a
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-32 | TB-5 | Spoofing | A stored key of the cloud is stolen from the pipeline | treated | none | #14: no key is stored. `infra/github-identity.sh` and `.github/workflows/deploy.yml` |
-| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | open | RK-29 | #305. The owner chose the role Contributor on the resource group (D63, D67): it trusts `main` only and has no role outside the group |
+| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | open | RK-29 | #305. The owner chose the role Contributor on the resource group (D63, D67): it trusts `main` only and has no role outside the group. The answer on the rest waits for the return to the cloud |
 | TM-34 | TB-5 | Tampering | A change reaches `main` without the checks | treated | RK-33 | #204. `.github/rulesets/main.json` |
-| TM-35 | TB-5 | Tampering | Whoever holds the sign-in of the owner changes the rules, or a pull request changes the checks that judge it | open | RK-33 | #305. The owner decided that no approval is asked (#204) |
+| TM-35 | TB-5 | Tampering | Whoever holds the sign-in of the owner changes the rules, or a pull request changes the checks that judge it | accepted | RK-33 | D176, by the owner: no approval is asked (#204), in a one-person project |
 | TM-36 | TB-5 | Information disclosure | A secret enters the public repository | treated | RK-11 | #15, #204. `.github/workflows/gate.yml` and `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs` |
-| TM-37 | TB-5 | Information disclosure | A secret in a form that the scanner does not know enters the repository | open | RK-11 | #305 |
+| TM-37 | TB-5 | Information disclosure | A secret in a form that the scanner does not know enters the repository | accepted | RK-11 | D177, by the owner |
 | TM-38 | TB-5 | Tampering | A package with a known vulnerability enters, directly or brought by another | treated | RK-21 | #204, #279. `.github/workflows/ci.yml` and `MotorcycleRental/Directory.Build.props` |
 | TM-39 | TB-5 | Tampering | A tool of the build or a base image has a known vulnerability, and no check looks at it | open | RK-21 | #302 |
 | TM-40 | TB-5 | Tampering | Somebody who is not the platform reads or replaces an image | treated | none | #16: no anonymous access and no shared user. `infra/platform.json` |
@@ -364,7 +364,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 23 treated, 2 accepted and 31 open. 36 come from a risk of the register and 20 have none.
+There are 56 threats: 23 treated, 4 accepted and 29 open. 36 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
@@ -414,6 +414,6 @@ The 8 security risks of the register each have at least one threat.
 | #302 | TM-39 |
 | #303 | TM-14 |
 | #304 | TM-54 |
-| #305 | TM-33, TM-35, TM-37 |
+| #305 | TM-33 |
 
-**Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78.
+**Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.

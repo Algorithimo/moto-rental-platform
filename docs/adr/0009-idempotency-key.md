@@ -1,6 +1,6 @@
 # 0009. A repeated request with the same key gets the first answer, kept in PostgreSQL
 
-- Status: accepted under the owner's standing instruction; to be confirmed at the gate of the phase
+- Status: accepted under the owner's standing instruction; confirmed by the owner on 2026-12-29
 - Date: 2026-12-24
 - Decided by: the recommended options were taken without waiting for the owner; the other options and their cost are below
 - Issue: #73

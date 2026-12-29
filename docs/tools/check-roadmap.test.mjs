@@ -25,3 +25,7 @@ test('a saved status for an issue that is not in the list is named', () => {
 test('a task id used by two rows is named with its two issues', () => {
   assert.deepEqual(pages({ rows: [['T1', 1], ['T2', 2], ['T2', 3]] }), ['task T2 is used by #2 and #3']);
 });
+
+test('a task id missing from the sequence is named', () => {
+  assert.deepEqual(pages({ rows: [['T1', 1], ['T4', 2]] }), ['task T2 is missing from the table', 'task T3 is missing from the table']);
+});

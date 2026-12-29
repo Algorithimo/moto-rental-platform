@@ -1,0 +1,7 @@
+api
+client-agent
+egress-proxy
+pgadmin
+postgres
+rabbitmq
+worker

@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.3, 2026-12-27 (1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.4, 2026-12-29 (1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -196,9 +196,9 @@ A business use case says what an actor achieves, in the language of the business
 - **Exceptions:**
   - Rental already returned, even at the same moment: refused.
   - Date before the start of the rental: refused.
-  - Date before the day the return is registered: refused.
+  - Date before the day the return is registered, or after the expected end when that day is not today: refused.
 - **Rules:** BR-19, BR-20, BR-21
-- **Today:** Exists (the same moment since #64; a date before today since #206)
+- **Today:** Exists (the same moment since #64; a date before today since #206; a date after the last day accepted since #266)
 
 ### UC-12 Pay the amount due
 

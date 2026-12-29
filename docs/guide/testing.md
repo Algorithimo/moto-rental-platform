@@ -15,6 +15,7 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 
 ## Patterns
 
+- A test of a late return sends it to `ApiFixture.HostAt` on that day, because a date after the expected end is refused (#266).
 - To test with the broker down, `ApiWithBrokerFixture.WithTheBrokerStoppedAsync` stops the broker inside its container: a container that stops and starts again changes its port. The integration tests build the host of the worker with `WorkerHost.CreateBuilder` and start it next to the API (`ApiWithBrokerFixture`), so a notification test crosses two hosts as it does two processes.
 - To test the consumer with the database out for it alone, or with queues of its own, `ApiWithBrokerFixture.StartWorkerOfItsOwnAsync` starts a second worker on a virtual host made for the test, with a door in front of the database (`Door.Shut`) and a probe around the handler (`Probe.Hold`). The body of a delivery is read before the first `await`: after it the client of the broker uses that memory again.
 - Integration tests read a refusal only through `Support/Refusals.cs` (`AssertInvalid`, `AssertRefused`, `AssertNotFound`, `AssertProblem`). `EveryEndpointTests` discovers the endpoints, so a new one is checked for the shape with no new test.

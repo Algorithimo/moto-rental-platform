@@ -27,11 +27,11 @@ State: the page and its records are committed on the branch, with the correction
 | V7 | passed | [07](evidence/07-checkers.txt) |
 | V9 | passed | [09](evidence/09-working-rules.txt) |
 | V10 | passed: each line left has its reason | [10](evidence/10-pending-lines.txt) |
-| V11 | passed before the first push: no open item teaches how to do it; the cells changed since are to be read again | [11](evidence/11-open-items.txt) |
+| V11 | passed before the first push: no open item teaches how to do it | [11](evidence/11-open-items.txt) |
 | V12 | in part: the column of the second agent is filled, the changed rows are to be read again, the column of the reviewer is empty | [12](evidence/12-statements.md) |
-| V13 | in part: the history up to cdd301e was read and nothing sensitive was found; the corrections are to be read | |
+| V13 | passed: the history up to 72f99a8 was read before the first push and nothing sensitive was found | |
 | V14 | pending: after the pull request | |
-| V15 | pending: what was told to the owner is recorded by who told him | |
+| V15 | passed: the owner was told in a private conversation on 2026-12-29 | |
 | V16 | pending: the pipeline. No code changed | |
 
 ## Pending

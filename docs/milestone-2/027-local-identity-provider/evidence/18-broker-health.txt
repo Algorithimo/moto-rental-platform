@@ -6,3 +6,5 @@ round 5, ping: healthy; connections refused after that, one each 0.1 s: 120
 round 1, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0
 round 2, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0
 round 3, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0
+round 4, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0
+round 5, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0

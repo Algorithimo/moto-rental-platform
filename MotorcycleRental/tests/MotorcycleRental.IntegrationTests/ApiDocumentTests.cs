@@ -150,6 +150,14 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
             doReturn.Responses.Where(r => r.Status == "409").Select(r => PublishedDocument.TextOf(r.Json, "description")).Single(), floor);
         Assert.DoesNotContain("before today", document["POST /api/rentals/{id}/simulate-return"].Json.GetRawText(), StringComparison.OrdinalIgnoreCase);
 
+        const string lastDay = "the last day accepted";
+        var returnRequest = document.Schemas.Single(s => s.Name == "ProcessReturnRequest").Json;
+        Expect("The last day of the return", doReturn.Description, lastDay);
+        Expect("The last day in the refusal of the return",
+            doReturn.Responses.Where(r => r.Status == "409").Select(r => PublishedDocument.TextOf(r.Json, "description")).Single(), lastDay);
+        Expect("The last day of the date of the return", PublishedDocument.TextOf(returnRequest.GetProperty("properties").GetProperty("returnDate"), "description"), lastDay);
+        Assert.DoesNotContain(lastDay, document["POST /api/rentals/{id}/simulate-return"].Json.GetRawText(), StringComparison.OrdinalIgnoreCase);
+
         Expect("The size of a JSON body", document.Overview, "48 KiB");
         foreach (var step in new[]
         {

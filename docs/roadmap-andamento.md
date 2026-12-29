@@ -53,7 +53,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T43 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
 | T44 | #262 the tests of the real web server listen on a port of their own | done | +2 integration | none |
 | T45 | #264 seven statements that Milestone 1 left false, from the review of the milestone | done | none (documents only) | none |
-| T46 | #267 the local stack publishes its ports on the loopback address only | done | a check of the Compose file in the smoke test | PA-64, PA-65 |
+| T46 | #266 a return dated after the expected end is refused, unless that day is today | done | +7 unit, +9 integration | none |
+| T47 | #267 the local stack publishes its ports on the loopback address only | done | a check of the Compose file in the smoke test | PA-64, PA-65 |
 
 ## T1 - #158
 
@@ -686,6 +687,11 @@ Learned: `UseKestrel(int)` has no effect on a host of `WithWebHostBuilder` (Mvc.
 
 The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/issues/264-false-statements/`.
 
+## T46 - #266
+
+Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. Open: the check at the public URL, after the merge, by another session.
+Changed in the general plan: nothing.
+
 ## Reviewer observations for the end of the milestone
 
 A selection of the non-blocking observations of the reviewers of the tasks already done, one line each, as written when the task was reviewed. Left out: what belongs only to the pull request reviewed (its text, evidence files, checks still pending, clean-up of the machine), what was later seen to be resolved, style, and anything about security, identity or a path of a machine. Except where a line was seen resolved, they were not checked again against the current code. T1 (#158) and T2 (#159) were reviewed by the orchestrator and have no reviewer report.
@@ -735,7 +741,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T44 #262 | `docs/roadmap.html` | #228 has a size in the file and no size label on GitHub. Older than this task. |
 | T44 #262 | `docs/risk-analysis.md` | The traceability says "38 of 38" risks in one row and "37 of 37" in the next. Resolved by #264. |
 
-## T46 - #267
+## T47 - #267
 
 Entered: pull request of the branch `issue/267-loopback-ports`. Review: not yet.
 Learned: on Windows, `localhost` is tried as `::1` first, and a port published on `127.0.0.1` alone costs about 2 s for each new connection of a client that does not try both at once. The issue counts six published ports; the file has five.

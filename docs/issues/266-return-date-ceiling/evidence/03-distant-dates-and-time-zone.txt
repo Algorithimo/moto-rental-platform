@@ -1,0 +1,19 @@
+## Test 4, the distant dates before the check of the amount left the return
+
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-10", declared: "7506-04-08", final: null, sentence: "Return date cannot be after the expected end of th"···) [132 ms]
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-10", declared: "9999-12-31", final: null, sentence: "Return date cannot be after the expected end of th"···) [81 ms]
+Com falha! – Com falha:     2, Aprovado:    28, Ignorado:     0, Total:    30, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Green after it
+
+Aprovado!  – Com falha:     0, Aprovado:    33, Ignorado:     0, Total:    33, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Test 5, the service reading the clock of the system
+
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo(zone: "America/Sao_Paulo", accepted: True) [1 s]
+   Assert.Equal() Failure: Values differ
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo(zone: "Asia/Tokyo", accepted: False) [110 ms]
+   Assert.Equal() Failure: Strings differ
+  Com falha MotorcycleRental.IntegrationTests.ReturnDateFloorTests.For_one_instant_tomorrow_in_Brasilia_is_today_in_Tokyo(zone: "Asia/Tokyo", accepted: True) [88 ms]
+   Assert.Equal() Failure: Values differ
+Com falha! – Com falha:     3, Aprovado:     1, Ignorado:     0, Total:     4, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

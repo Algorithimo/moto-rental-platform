@@ -58,7 +58,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T48 | #268 remove expired idempotency keys and sent outbox events | done | +8 unit, +23 integration | PA-66 |
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
-| T51 | #275 a plate is judged by one rule on both paths | done | +11 unit, +12 integration | none (D155 to confirm) |
+| T51 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
 
 ## T1 - #158
 

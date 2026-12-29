@@ -29,7 +29,7 @@ probe that runs on the old commits ([evidence/02-bisect.txt](evidence/02-bisect.
 
 ## Checks
 
-- Whole suite: 559 unit and 536 integration tests pass (548 and 524 before): evidence 11.
+- Whole suite: 559 unit and 538 integration tests pass (548 and 524 before): evidence 11.
 - Characterization, `main` against the branch: identical (evidence 12). Its scenario sends plates in capital letters, so
   it shows that nothing else moved, not the new behaviour.
 - `check-artifacts.mjs`: 0 problems. Code references of the diagnosis, the process and the requirements: 0 broken.
@@ -38,6 +38,9 @@ probe that runs on the old commits ([evidence/02-bisect.txt](evidence/02-bisect.
 
 - Scenario 4 (a rented motorcycle changed to the plate of another one, with spaces) was not in the issue: it answered
   "Cannot update plate while motorcycle has active rentals" instead of "Plate already exists".
+- One request accepted before is refused now: a change of plate to the own plate of the motorcycle written with spaces
+  around it answered 200, because the check did not see it, and is now 409 "Plate already exists", as the same plate
+  without spaces already was (evidence 13). The reason of D155 says so.
 
 ## What was learned
 

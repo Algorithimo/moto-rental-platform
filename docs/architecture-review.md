@@ -36,7 +36,7 @@ Os testes de arquitetura também carregam o Worker: ele não depende da Api e n�
 
 ## 2. Implantação: o que existe hoje no GitHub e no Azure
 
-Fonte: `infra/*.json`, `infra/*.sh` e `.github/workflows/`. Não existem hoje no Azure: o Worker (por isso os eventos esperam na tabela `OutboxMessages`), um broker de mensagens (#23), armazenamento de arquivos (#24) e o front-end (#31).
+O ambiente no Azure está desligado desde 2026-12-29, até a Milestone 5; o desenho mostra como ele é quando ligado. Fonte: `infra/*.json`, `infra/*.sh` e `.github/workflows/`. Não existem hoje no Azure: o Worker (por isso os eventos esperam na tabela `OutboxMessages`), um broker de mensagens (#23), armazenamento de arquivos (#24) e o front-end (#31).
 
 ```mermaid
 flowchart LR

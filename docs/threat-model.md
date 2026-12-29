@@ -228,7 +228,7 @@ Spoofing, repudiation and elevation of privilege are the ones of TB-1: a photo a
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-32 | TB-5 | Spoofing | A stored key of the cloud is stolen from the pipeline | treated | none | #14: no key is stored. `infra/github-identity.sh` and `.github/workflows/deploy.yml` |
-| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | open | RK-29 | #305. The owner chose the role Contributor on the resource group (D63, D67): it trusts `main` only and has no role outside the group. The answer on the rest waits for the return to the cloud |
+| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | open | RK-29 | #309. The owner chose the role Contributor on the resource group (D63, D67): it trusts `main` only and has no role outside the group. The answer on the rest waits for the return to the cloud |
 | TM-34 | TB-5 | Tampering | A change reaches `main` without the checks | treated | RK-33 | #204. `.github/rulesets/main.json` |
 | TM-35 | TB-5 | Tampering | Whoever holds the sign-in of the owner changes the rules, or a pull request changes the checks that judge it | accepted | RK-33 | D176, by the owner: no approval is asked (#204), in a one-person project |
 | TM-36 | TB-5 | Information disclosure | A secret enters the public repository | treated | RK-11 | #15, #204. `.github/workflows/gate.yml` and `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs` |
@@ -415,6 +415,6 @@ The 8 security risks of the register each have at least one threat.
 | #302 | TM-39 |
 | #303 | TM-14 |
 | #304 | TM-54 |
-| #305 | TM-33 |
+| #309 | TM-33 |
 
 **Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.

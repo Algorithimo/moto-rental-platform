@@ -1,574 +1,862 @@
-# 📖 Guia Completo de Cenários da API - Motorcycle Rental
+# Guia da API - Motorcycle Rental
 
-## 🎯 Visão Geral
+Para quem chama a API pela primeira vez: um caminho que funciona, do cadastro da moto à devolução, com o que a API responde a cada requisição. A lista de campos, limites e status de cada endpoint está no documento da API (Swagger, ligado por `Swagger:Enabled`), e as regras das recusas, no [README](../../README.md#respostas-e-erros).
 
-Este documento detalha todos os cenários possíveis de uso da API Motorcycle Rental, incluindo regras de negócio, validações, cálculos de planos e multas.
+As requisições e respostas abaixo foram enviadas e comparadas em 2026-12-29, na ordem do guia, com o banco vazio (`docs/issues/281-pages-match-code/`). Com o Docker Compose a API responde em `http://127.0.0.1:8080`.
 
----
+| Marca | Significa |
+|---|---|
+| `{motoId}`, `{entregadorId}`, `{locacaoId}` e parecidas | Um id de uma resposta anterior |
+| `{inicio}`, `{inicio+5}` | Um dia contado a partir do primeiro dia da locação, `yyyy-MM-dd` |
+| `"..."` | O campo existe e o valor muda a cada execução |
 
-## 🏍️ Cenários de Gestão de Motos (Admin)
+## Motos (administrador)
 
-### **📋 Cenário 1: Cadastro de Moto**
+### Cadastro
 
-#### **✅ Cenário de Sucesso:**
-```json
+O evento da moto cadastrada é guardado na mesma gravação que a moto. O worker o envia ao RabbitMQ, o lê e, se a moto é do ano de corte (2024 por padrão), grava uma notificação.
+
+```http
 POST /api/admin/motorcycles
+Content-Type: application/json
+
+{"identifier": "MOTO-2024-001", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{motoId}", "identifier": "MOTO-2024-001", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234", "createdAt": "...", "updatedAt": "..."}, "message": "Motorcycle created successfully", "errors": []}
+```
+
+```http
+POST /api/admin/motorcycles
+Content-Type: application/json
+
+{"identifier": "MOTO-2023-001", "year": 2023, "model": "Yamaha Factor", "plate": "DEF2345"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{outraMotoId}", "identifier": "MOTO-2023-001", "year": 2023, "model": "Yamaha Factor", "plate": "DEF2345", "createdAt": "...", "updatedAt": "..."}, "message": "Motorcycle created successfully", "errors": []}
+```
+
+```http
+POST /api/admin/motorcycles
+Content-Type: application/json
+
+{"identifier": "MOTO-2023-002", "year": 2023, "model": "Honda Biz", "plate": "GHI3456"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{terceiraMotoId}", "identifier": "MOTO-2023-002", "year": 2023, "model": "Honda Biz", "plate": "GHI3456", "createdAt": "...", "updatedAt": "..."}, "message": "Motorcycle created successfully", "errors": []}
+```
+
+Placa repetida e placa fora do formato. Um pedido sem um campo obrigatório é recusado com 400, e `errors` diz cada um.
+
+```http
+POST /api/admin/motorcycles
+Content-Type: application/json
+
+{"identifier": "MOTO-X", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234"}
+```
+
+```http
+HTTP 409
+
 {
-  "identifier": "MOTO-2024-001",
-  "year": 2024,
-  "model": "Honda CG 160",
-  "plate": "ABC1234"
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Plate already exists",
+  "traceId": "..."
 }
 ```
 
-**Resultado:**
-- ✅ Moto criada no banco
-- ✅ Evento publicado no RabbitMQ
-- ✅ Consumer processa evento (se ano = 2024)
-- ✅ Evento salvo na tabela `MotorcycleEvents`
-
-#### **❌ Cenários de Erro:**
-```json
-// Placa já existe
+```http
 POST /api/admin/motorcycles
-{
-  "plate": "ABC1234" // ❌ "Plate already exists"
-}
+Content-Type: application/json
 
-// Ano inválido
-{
-  "year": 1800 // ❌ "Year must be between 1900 and 2025"
-}
+{"identifier": "MOTO-X", "year": 2024, "model": "Honda CG 160", "plate": "INVALID"}
+```
 
-// Placa formato inválido
+```http
+HTTP 400
+
 {
-  "plate": "INVALID" // ❌ "Plate format is invalid"
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "plate": [
+      "Plate must be in format ABC1234 or ABC1D23"
+    ]
+  },
+  "traceId": "..."
 }
 ```
 
-### **📋 Cenário 2: Consulta de Motos**
+### Consulta
 
-```bash
-# Listar todas
+As listas respondem uma página (sem parâmetros, a primeira, com 20 itens; `pageSize` vai até 100). As motos vêm na ordem das placas; as disponíveis, na ordem dos modelos e depois das placas. `total` é o da lista inteira, com o filtro.
+
+```http
 GET /api/admin/motorcycles
+```
 
-# Filtrar por placa
+```http
+HTTP 200
+
+{"success": true, "data": {"items": [{"id": "{motoId}", "identifier": "MOTO-2024-001", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234", "createdAt": "...", "updatedAt": "..."}, {"id": "{outraMotoId}", "identifier": "MOTO-2023-001", "year": 2023, "model": "Yamaha Factor", "plate": "DEF2345", "createdAt": "...", "updatedAt": "..."}, {"id": "{terceiraMotoId}", "identifier": "MOTO-2023-002", "year": 2023, "model": "Honda Biz", "plate": "GHI3456", "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 3}, "message": null, "errors": []}
+```
+
+```http
 GET /api/admin/motorcycles?plate=ABC
-
-# Segunda página, de 50 em 50
-GET /api/admin/motorcycles?page=2&pageSize=50
-
-# Motos disponíveis para locação
-GET /api/motorcycles/available?page=1&pageSize=20
-
-# Buscar por ID
-GET /api/admin/motorcycles/{id}
 ```
 
-As listas respondem uma página. Sem parâmetros vem a primeira, com 20 itens; `pageSize` vai até 100. As motos vêm na ordem das placas e as disponíveis na ordem dos modelos e depois das placas:
+```http
+HTTP 200
 
-```json
-{"success": true, "data": {"items": [], "page": 2, "pageSize": 50, "total": 3}}
+{"success": true, "data": {"items": [{"id": "{motoId}", "identifier": "MOTO-2024-001", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234", "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 1}, "message": null, "errors": []}
 ```
 
-`total` é o da lista inteira (com o filtro por placa, o que ele achou); uma página depois do fim vem vazia. Recusas (400, por campo, todas juntas): `"page": ["Page must be at least 1"]` e `"pageSize": ["Page size must be between 1 and 100"]`.
+```http
+GET /api/admin/motorcycles?page=2&pageSize=2
+```
 
-### **📋 Cenário 3: Atualização de Placa**
+```http
+HTTP 200
 
-#### **✅ Cenário de Sucesso:**
-```json
-PUT /api/admin/motorcycles/{id}/plate
+{"success": true, "data": {"items": [{"id": "{terceiraMotoId}", "identifier": "MOTO-2023-002", "year": 2023, "model": "Honda Biz", "plate": "GHI3456", "createdAt": "...", "updatedAt": "..."}], "page": 2, "pageSize": 2, "total": 3}, "message": null, "errors": []}
+```
+
+```http
+GET /api/admin/motorcycles?page=0&pageSize=101
+```
+
+```http
+HTTP 400
+
 {
-  "plate": "XYZ9876"
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "page": [
+      "Page must be at least 1"
+    ],
+    "pageSize": [
+      "Page size must be between 1 and 100"
+    ]
+  },
+  "traceId": "..."
 }
 ```
 
-#### **❌ Cenários de Erro:**
-```json
-// Moto tem locação ativa
-PUT /api/admin/motorcycles/{id}/plate
-// ❌ "Cannot update plate while motorcycle has active rentals"
+```http
+GET /api/admin/motorcycles/{motoId}
+```
 
-// Nova placa já existe
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{motoId}", "identifier": "MOTO-2024-001", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+```
+
+### Notificações
+
+Só a moto de 2024 aparece, pouco depois do cadastro (é o worker que grava).
+
+```http
+GET /api/admin/notifications
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"items": [{"id": "...", "motorcycleId": "{motoId}", "year": 2024, "storedAt": "...", "identifier": "MOTO-2024-001", "model": "Honda CG 160", "plate": "ABC1234"}], "page": 1, "pageSize": 20, "total": 1}, "message": null, "errors": []}
+```
+
+### Alteração da placa
+
+```http
+PUT /api/admin/motorcycles/{outraMotoId}/plate
+Content-Type: application/json
+
+{"plate": "JKL4567"}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{outraMotoId}", "identifier": "MOTO-2023-001", "year": 2023, "model": "Yamaha Factor", "plate": "JKL4567", "createdAt": "...", "updatedAt": "..."}, "message": "Plate updated successfully", "errors": []}
+```
+
+```http
+PUT /api/admin/motorcycles/{outraMotoId}/plate
+Content-Type: application/json
+
+{"plate": "ABC1234"}
+```
+
+```http
+HTTP 409
+
 {
-  "plate": "ABC1234" // ❌ "Plate already exists"
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Plate already exists",
+  "traceId": "..."
 }
 ```
 
-### **📋 Cenário 4: Exclusão de Moto**
+## Entregadores
 
-#### **✅ Cenário de Sucesso:**
-```bash
-DELETE /api/admin/motorcycles/{id}
-# ✅ Moto sem histórico de locações
-```
+### Cadastro
 
-#### **❌ Cenário de Erro:**
-```bash
-DELETE /api/admin/motorcycles/{id}
-# ❌ "Motorcycle cannot be deleted because it has rental records"
-```
+`cnhType` é `"A"`, `"B"` ou `"AB"`; um número é recusado.
 
----
-
-## 👤 Cenários de Gestão de Entregadores
-
-### **📋 Cenário 5: Cadastro de Entregador**
-
-#### **✅ Cenário de Sucesso:**
-```json
+```http
 POST /api/drivers
+Content-Type: application/json
+
+{"identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15", "cnhNumber": "12345678901", "cnhType": "A"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
+```
+
+```http
+POST /api/drivers
+Content-Type: application/json
+
+{"identifier": "DRIVER-002", "name": "Maria Souza", "cnpj": "98765432000198", "birthDate": "1990-05-15", "cnhNumber": "10987654321", "cnhType": "B"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{entregadorBId}", "identifier": "DRIVER-002", "name": "Maria Souza", "cnpj": "98765432000198", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "10987654321", "cnhType": "B", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
+```
+
+```http
+POST /api/drivers
+Content-Type: application/json
+
+{"identifier": "DRIVER-003", "name": "Ana Lima", "cnpj": "11222333000181", "birthDate": "1990-05-15", "cnhNumber": "55566677788", "cnhType": "AB"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{entregadorCId}", "identifier": "DRIVER-003", "name": "Ana Lima", "cnpj": "11222333000181", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "55566677788", "cnhType": "AB", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
+```
+
+```http
+POST /api/drivers
+Content-Type: application/json
+
+{"identifier": "DRIVER-004", "name": "Outro Nome", "cnpj": "12345678000195", "birthDate": "1990-05-15", "cnhNumber": "22233344455", "cnhType": "A"}
+```
+
+```http
+HTTP 409
+
 {
-  "identifier": "DRIVER-001",
-  "name": "João Silva",
-  "cnpj": "12345678000195",
-  "birthDate": "1990-05-15",
-  "cnhNumber": "12345678901",
-  "cnhType": "A"  // "A", "B" ou "AB"; um número é recusado
+  "title": "Conflict",
+  "status": 409,
+  "detail": "CNPJ already exists",
+  "traceId": "..."
 }
 ```
 
-#### **❌ Cenários de Erro:**
-```json
-// CNPJ já existe
-{
-  "cnpj": "12345678000195" // ❌ "CNPJ already exists"
-}
+### Foto da CNH
 
-// CNH já existe
-{
-  "cnhNumber": "12345678901" // ❌ "CNH already exists"
-}
+PNG ou BMP, no campo `file`. O servidor dá o nome ao arquivo e o grava em `temp-storage/`, na pasta em que a API roda. `file=<nome>` abaixo indica o arquivo enviado.
 
-// Menor de 18 anos
-{
-  "birthDate": "2010-01-01" // ❌ "Driver must be at least 18 years old"
-}
-
-// CNPJ inválido
-{
-  "cnpj": "123" // ❌ "CNPJ must have 14 digits"
-}
-
-// CNH inválida
-{
-  "cnhNumber": "123" // ❌ "CNH must have 11 digits"
-}
-```
-
-### **📋 Cenário 6: Upload de Foto CNH**
-
-#### **✅ Cenário de Sucesso:**
-```bash
-POST /api/drivers/{id}/cnh-image
+```http
+POST /api/drivers/{entregadorId}/cnh-image
 Content-Type: multipart/form-data
-File: imagem.png ou imagem.bmp
+
+file=cnh.png
 ```
 
-**Resultado:**
-- ✅ Arquivo salvo em `/temp-storage/cnh/{driverId}/`
-- ✅ URL atualizada no banco
-- ✅ Driver.CNHImageUrl preenchido
+```http
+HTTP 200
 
-#### **❌ Cenários de Erro:**
-```bash
-# Formato inválido
-File: imagem.jpg // ❌ "Invalid image format. Only PNG and BMP are allowed"
-
-# Arquivo vazio
-File: (empty) // ❌ "File is required"
-
-# Driver não existe
-POST /api/drivers/invalid-id/cnh-image // ❌ "Driver not found"
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
 ```
 
----
+```http
+POST /api/drivers/{entregadorId}/cnh-image
+Content-Type: multipart/form-data
 
-## 🏍️ Cenários de Locação de Motos
+file=cnh.jpg
+```
 
-### **📋 Cenário 7: Criação de Locação**
+```http
+HTTP 400
 
-#### **✅ Cenário de Sucesso:**
-```json
+{
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "file": [
+      "Invalid image format. Only PNG and BMP are allowed"
+    ]
+  },
+  "traceId": "..."
+}
+```
+
+```http
+POST /api/drivers/{entregadorId}/cnh-image
+Content-Type: multipart/form-data
+
+outro=valor
+```
+
+```http
+HTTP 400
+
+{
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "file": [
+      "File is required"
+    ]
+  },
+  "traceId": "..."
+}
+```
+
+```http
+POST /api/drivers/invalid-id/cnh-image
+Content-Type: multipart/form-data
+
+file=cnh.png
+```
+
+```http
+HTTP 400
+
+{
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "id": [
+      "Must be an id in the format 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+    ]
+  },
+  "traceId": "..."
+}
+```
+
+```http
+POST /api/drivers/00000000-0000-0000-0000-000000000000/cnh-image
+Content-Type: multipart/form-data
+
+file=cnh.png
+```
+
+```http
+HTTP 404
+
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Driver not found",
+  "traceId": "..."
+}
+```
+
+### Consulta
+
+```http
+GET /api/drivers/{entregadorId}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+```
+
+```http
+GET /api/drivers/by-identifier/DRIVER-001
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+```
+
+## Locação
+
+### Planos e motos disponíveis
+
+Os preços de cada plano são os que a API responde aqui.
+
+```http
+GET /api/rentals/plans
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": [{"plan": "Days7", "days": 7, "dailyRate": 30, "totalAmount": 210, "earlyReturnPenaltyPercent": 20, "extraDayCharge": 50}, {"plan": "Days15", "days": 15, "dailyRate": 28, "totalAmount": 420, "earlyReturnPenaltyPercent": 40, "extraDayCharge": 50}, {"plan": "Days30", "days": 30, "dailyRate": 22, "totalAmount": 660, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50}, {"plan": "Days45", "days": 45, "dailyRate": 20, "totalAmount": 900, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50}, {"plan": "Days50", "days": 50, "dailyRate": 18, "totalAmount": 900, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50}], "message": null, "errors": []}
+```
+
+```http
+GET /api/motorcycles/available?page=1&pageSize=20
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"items": [{"id": "{terceiraMotoId}", "identifier": "MOTO-2023-002", "year": 2023, "model": "Honda Biz", "plate": "GHI3456", "createdAt": "...", "updatedAt": "..."}, {"id": "{motoId}", "identifier": "MOTO-2024-001", "year": 2024, "model": "Honda CG 160", "plate": "ABC1234", "createdAt": "...", "updatedAt": "..."}, {"id": "{outraMotoId}", "identifier": "MOTO-2023-001", "year": 2023, "model": "Yamaha Factor", "plate": "JKL4567", "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 3}, "message": null, "errors": []}
+```
+
+### Criação
+
+O pedido não tem data: a locação começa no dia seguinte ao do registro, no fuso do negócio (`Business:TimeZone`, Brasília). `plan` é `"Days7"`, `"Days15"`, `"Days30"`, `"Days45"` ou `"Days50"`; um número é recusado.
+
+O cabeçalho opcional `Idempotency-Key`, um valor novo para cada operação, permite reenviar sem repetir o efeito; a devolução também o aceita. As regras estão no [README](../../README.md#repetir-uma-requisição-sem-repetir-o-efeito).
+
+```http
 POST /api/rentals
+Content-Type: application/json
+Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
+
+{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days7"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": null, "plan": "Days7", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
+```
+
+O mesmo pedido, com a mesma chave, recebe a primeira resposta, sem segunda locação. A mesma chave com outro corpo é recusada.
+
+```http
+POST /api/rentals
+Content-Type: application/json
+Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
+
+{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days7"}
+```
+
+```http
+HTTP 201
+Idempotency-Replayed: true
+
+{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": null, "plan": "Days7", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
+```
+
+```http
+POST /api/rentals
+Content-Type: application/json
+Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
+
+{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days15"}
+```
+
+```http
+HTTP 422
+
 {
-  "driverId": "guid-do-entregador",
-  "motorcycleId": "guid-da-moto",
-  "plan": "Days7",  // "Days7", "Days15", "Days30", "Days45" ou "Days50"; um número é recusado
-  "startDate": "2024-08-15"  // Deve ser dia seguinte ou posterior
+  "title": "Unprocessable Entity",
+  "status": 422,
+  "detail": "This Idempotency-Key was already used with another request. Use a new key for a new request",
+  "traceId": "..."
 }
 ```
 
-**Regras Aplicadas:**
-- ✅ Data início = primeiro dia após criação
-- ✅ Cálculo automático de preços por plano
-- ✅ Status = Active
+Entregador com CNH só B, entregador que já tem locação ativa e moto já alugada:
 
-#### **❌ Cenários de Erro:**
-```json
-// Entregador não habilitado
-{
-  "driverId": "driver-cnh-tipo-b" // ❌ "Only drivers with CNH type A or AB are allowed"
-}
+```http
+POST /api/rentals
+Content-Type: application/json
 
-// Entregador já tem locação ativa
-{
-  "driverId": "driver-com-locacao-ativa" // ❌ "Driver already has an active rental"
-}
+{"driverId": "{entregadorBId}", "motorcycleId": "{outraMotoId}", "plan": "Days7"}
+```
 
-// Moto não disponível
-{
-  "motorcycleId": "moto-ja-alugada" // ❌ "Motorcycle is not available"
-}
+```http
+HTTP 409
 
-// Data de início inválida
 {
-  "startDate": "2024-08-13" // ❌ "Start date must be tomorrow or later"
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Driver cannot rent. Only drivers with CNH type A or AB are allowed",
+  "traceId": "..."
 }
 ```
 
-### **📋 Cenário 8: Planos de Locação e Preços**
+```http
+POST /api/rentals
+Content-Type: application/json
 
-#### **💰 Tabela de Preços:**
+{"driverId": "{entregadorId}", "motorcycleId": "{outraMotoId}", "plan": "Days7"}
+```
 
-| Plano | Dias | Preço/Dia | Total Exemplo |
-|-------|------|-----------|---------------|
-| Days7 | 7 dias | R$ 30,00 | R$ 210,00 |
-| Days15 | 15 dias | R$ 28,00 | R$ 420,00 |
-| Days30 | 30 dias | R$ 22,00 | R$ 660,00 |
-| Days45 | 45 dias | R$ 20,00 | R$ 900,00 |
-| Days50 | 50 dias | R$ 18,00 | R$ 900,00 |
+```http
+HTTP 409
 
-#### **🗓️ Cálculo de Datas:**
-```json
-// Exemplo: Plano de 7 dias iniciando 15/08/2024
 {
-  "plan": "Days7",
-  "startDate": "2024-08-15"
-}
-
-// Resultado automático:
-{
-  "startDate": "2024-08-15",
-  "expectedEndDate": "2024-08-22", // +7 dias
-  "dailyRate": 30.00,
-  "totalAmount": 210.00
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Driver already has an active rental",
+  "traceId": "..."
 }
 ```
 
-### **📋 Cenário 9: Simulação de Devolução**
+```http
+POST /api/rentals
+Content-Type: application/json
 
-#### **✅ Devolução no Prazo:**
-```json
-POST /api/rentals/{id}/simulate-return
-{
-  "returnDate": "2024-08-22"  // Data prevista exata
-}
+{"driverId": "{entregadorCId}", "motorcycleId": "{motoId}", "plan": "Days7"}
+```
 
-// Resposta:
+```http
+HTTP 409
+
 {
-  "returnDate": "2024-08-22",
-  "totalDays": 7,
-  "dailyRate": 30.00,
-  "baseAmount": 210.00,
-  "penaltyAmount": 0.00,
-  "additionalAmount": 0.00,
-  "finalAmount": 210.00,
-  "message": "Return on expected date. No additional charges."
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Motorcycle is not available",
+  "traceId": "..."
 }
 ```
 
-#### **⚠️ Devolução Antecipada (com Multa):**
+### Simulação de devolução
 
-##### **Plano 7 dias - Multa 20%:**
-```json
-POST /api/rentals/{id}/simulate-return
-{
-  "returnDate": "2024-08-20"  // 2 dias antes
-}
+No dia previsto, 2 dias antes (multa de 20% das diárias não usadas, no plano de 7 dias) e 3 dias depois (R$ 50 por dia):
 
-// Resposta:
-{
-  "returnDate": "2024-08-20",
-  "totalDays": 5,
-  "dailyRate": 30.00,
-  "baseAmount": 150.00,      // 5 dias × R$ 30
-  "penaltyAmount": 12.00,    // 20% sobre 2 dias não usados (R$ 60 × 20%)
-  "additionalAmount": 0.00,
-  "finalAmount": 162.00,
-  "message": "Early return detected. A penalty of R$ 12.00 will be applied."
-}
+```http
+POST /api/rentals/{locacaoId}/simulate-return
+Content-Type: application/json
+
+{"returnDate": "{inicio+7}"}
 ```
 
-##### **Plano 15 dias - Multa 40%:**
-```json
-// Locação de 15 dias, devolvendo 5 dias antes
-POST /api/rentals/{id}/simulate-return
-{
-  "returnDate": "2024-08-25"  // 5 dias antes do previsto
-}
+```http
+HTTP 200
 
-// Resposta:
-{
-  "penaltyAmount": 56.00,    // 40% sobre 5 dias não usados (R$ 140 × 40%)
-  "message": "Early return detected. A penalty of R$ 56.00 will be applied."
-}
+{"success": true, "data": {"returnDate": "{inicio+7}T00:00:00", "totalDays": 7, "dailyRate": 30, "baseAmount": 210, "penaltyAmount": 0, "additionalAmount": 0, "finalAmount": 210, "message": "Return on expected date. No additional charges."}, "message": null, "errors": []}
 ```
 
-#### **📈 Devolução Atrasada (com Adicional):**
-```json
-POST /api/rentals/{id}/simulate-return
-{
-  "returnDate": "2024-08-25"  // 3 dias após prazo
-}
+```http
+POST /api/rentals/{locacaoId}/simulate-return
+Content-Type: application/json
 
-// Resposta:
-{
-  "returnDate": "2024-08-25",
-  "totalDays": 10,           // 7 dias + 3 extras
-  "baseAmount": 210.00,      // Valor original do plano
-  "penaltyAmount": 0.00,
-  "additionalAmount": 150.00, // 3 dias × R$ 50,00
-  "finalAmount": 360.00,     // R$ 210 + R$ 150
-  "message": "Late return detected. An additional fee of R$ 150.00 will be applied."
-}
+{"returnDate": "{inicio+5}"}
 ```
 
-#### **🗓️ Como a data enviada é lida:**
+```http
+HTTP 200
+
+{"success": true, "data": {"returnDate": "{inicio+5}T00:00:00", "totalDays": 5, "dailyRate": 30, "baseAmount": 150, "penaltyAmount": 12, "additionalAmount": 0, "finalAmount": 162, "message": "Early return detected. A penalty of R$ 12.00 will be applied."}, "message": null, "errors": []}
+```
+
+```http
+POST /api/rentals/{locacaoId}/simulate-return
+Content-Type: application/json
+
+{"returnDate": "{inicio+10}"}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"returnDate": "{inicio+10}T00:00:00", "totalDays": 10, "dailyRate": 30, "baseAmount": 210, "penaltyAmount": 0, "additionalAmount": 150, "finalAmount": 360, "message": "Late return detected. An additional fee of R$ 150.00 will be applied."}, "message": null, "errors": []}
+```
+
+### Como a data enviada é lida
 
 Envie só o dia, `yyyy-MM-dd`. Se vier com hora, vale para `returnDate` e para `birthDate`:
 
 | Enviado | Dia considerado |
 |---|---|
 | `2027-01-01` ou `2027-01-01T22:00:00` | O dia escrito, 1º de janeiro |
-| `2027-01-01T22:00:00-03:00` (com deslocamento) | O dia daquele momento no fuso do negócio (`Business:TimeZone`, Brasília): 1º de janeiro |
+| `2027-01-01T22:00:00-03:00` (com deslocamento) | O dia daquele momento no fuso do negócio (Brasília): 1º de janeiro |
 | `2027-01-02T01:00:00Z` (terminada em `Z`) | O dia escrito, 2 de janeiro, sem conversão, embora em Brasília ainda seja dia 1º |
 
-De `birthDate` vale só o dia: a hora não muda a idade (no 18º aniversário o cadastro é aceito com qualquer hora), e a resposta e o banco têm o dia sem hora e sem `Z`, como `2008-12-25T00:00:00`.
+De `birthDate` e `returnDate` vale só o dia, e as respostas o trazem sem hora e sem `Z`. As três formas, na simulação:
 
-De `returnDate` também vale só o dia: a resposta da simulação (`simulate-return`) e a da devolução (`return`), como a consulta da locação e o banco, têm o dia sem hora e sem `Z`, como `2024-08-20T00:00:00`.
+```http
+POST /api/rentals/{locacaoId}/simulate-return
+Content-Type: application/json
 
-### **📋 Cenário 10: Processamento de Devolução**
+{"returnDate": "{inicio+5}T22:00:00"}
+```
 
-#### **✅ Devolução Real:**
-```json
-POST /api/rentals/{id}/return
+```http
+HTTP 200
+
+{"success": true, "data": {"returnDate": "{inicio+5}T00:00:00", "totalDays": 5, "dailyRate": 30, "baseAmount": 150, "penaltyAmount": 12, "additionalAmount": 0, "finalAmount": 162, "message": "Early return detected. A penalty of R$ 12.00 will be applied."}, "message": null, "errors": []}
+```
+
+```http
+POST /api/rentals/{locacaoId}/simulate-return
+Content-Type: application/json
+
+{"returnDate": "{inicio+5}T22:00:00-03:00"}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"returnDate": "{inicio+5}T00:00:00", "totalDays": 5, "dailyRate": 30, "baseAmount": 150, "penaltyAmount": 12, "additionalAmount": 0, "finalAmount": 162, "message": "Early return detected. A penalty of R$ 12.00 will be applied."}, "message": null, "errors": []}
+```
+
+```http
+POST /api/rentals/{locacaoId}/simulate-return
+Content-Type: application/json
+
+{"returnDate": "{inicio+5}T01:00:00Z"}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"returnDate": "{inicio+5}T00:00:00", "totalDays": 5, "dailyRate": 30, "baseAmount": 150, "penaltyAmount": 12, "additionalAmount": 0, "finalAmount": 162, "message": "Early return detected. A penalty of R$ 12.00 will be applied."}, "message": null, "errors": []}
+```
+
+### Moto alugada
+
+A placa de uma moto com locação ativa não muda, e uma moto com locações não é removida.
+
+```http
+PUT /api/admin/motorcycles/{motoId}/plate
+Content-Type: application/json
+
+{"plate": "MNO5678"}
+```
+
+```http
+HTTP 409
+
 {
-  "returnDate": "2024-08-20"
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Cannot update plate while motorcycle has active rentals",
+  "traceId": "..."
 }
-
-// Resultado:
-- Status alterado para "Completed"
-- Valores calculados e salvos no banco
-- Moto fica disponível para nova locação
 ```
 
-### **Repetição segura (`Idempotency-Key`)**
-
-A criação da locação e a devolução aceitam o cabeçalho opcional `Idempotency-Key`. Use um valor novo para cada operação e o mesmo valor ao reenviar:
-
-```json
-POST /api/rentals
-Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
-
-// Reenvio com a mesma chave e o mesmo corpo:
-- Mesmo status e mesmo corpo da primeira resposta, com "Idempotency-Replayed: true"
-- Nenhuma segunda locação
-
-// Mesma chave com outro corpo: 422
-// Mesma chave com a primeira ainda em andamento: 409 com Retry-After
+```http
+DELETE /api/admin/motorcycles/{motoId}
 ```
 
-As regras completas estão no [README](../../README.md#repetir-uma-requisição-sem-repetir-o-efeito).
+```http
+HTTP 409
 
-#### **❌ Cenários de Erro:**
-```json
-// Locação não ativa
-POST /api/rentals/{completed-rental-id}/return
-// ❌ "Rental is not active"
+{
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Motorcycle cannot be deleted because it has rental records",
+  "traceId": "..."
+}
+```
 
-// Locação não encontrada
+### Devolução
+
+A data vai do que for mais tarde, o início ou hoje, até o fim previsto; depois do fim previsto, só a data de hoje. A moto volta a ficar disponível.
+
+```http
+POST /api/rentals/{locacaoId}/return
+Content-Type: application/json
+
+{"returnDate": "{inicio+5}"}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}, "message": "Rental returned successfully", "errors": []}
+```
+
+```http
+POST /api/rentals/{locacaoId}/return
+Content-Type: application/json
+
+{"returnDate": "{inicio+5}"}
+```
+
+```http
+HTTP 409
+
+{
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Rental is not active",
+  "traceId": "..."
+}
+```
+
+```http
 POST /api/rentals/invalid-id/return
-// ❌ "Rental not found"
+Content-Type: application/json
+
+{"returnDate": "{inicio+5}"}
 ```
 
----
+```http
+HTTP 400
 
-## 🔍 Cenários de Consulta
+{
+  "title": "Bad Request",
+  "status": 400,
+  "errors": {
+    "id": [
+      "Must be an id in the format 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+    ]
+  },
+  "traceId": "..."
+}
+```
 
-### **📋 Cenário 11: Consultas de Locação**
+```http
+POST /api/rentals/00000000-0000-0000-0000-000000000000/return
+Content-Type: application/json
+
+{"returnDate": "{inicio+5}"}
+```
+
+```http
+HTTP 404
+
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Rental not found",
+  "traceId": "..."
+}
+```
+
+### Plano de 15 dias
+
+Devolver 5 dias antes: multa de 40% sobre as diárias não usadas.
+
+```http
+POST /api/rentals
+Content-Type: application/json
+
+{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days15"}
+```
+
+```http
+HTTP 201
+
+{"success": true, "data": {"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
+```
+
+```http
+POST /api/rentals/{segundaLocacaoId}/simulate-return
+Content-Type: application/json
+
+{"returnDate": "{inicio+10}"}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"returnDate": "{inicio+10}T00:00:00", "totalDays": 10, "dailyRate": 28, "baseAmount": 280, "penaltyAmount": 56, "additionalAmount": 0, "finalAmount": 336, "message": "Early return detected. A penalty of R$ 56.00 will be applied."}, "message": null, "errors": []}
+```
+
+### Consultas de locação
+
+As locações de um entregador vêm da mais nova para a mais antiga.
+
+```http
+GET /api/rentals/{segundaLocacaoId}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+```
+
+```http
+GET /api/rentals/driver/{entregadorId}?page=1&pageSize=20
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"items": [{"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 2}, "message": null, "errors": []}
+```
+
+## Remoção de moto sem locações
+
+```http
+DELETE /api/admin/motorcycles/{outraMotoId}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": true, "message": "Motorcycle deleted successfully", "errors": []}
+```
+
+## Falha passageira do banco
+
+Uma falha que passa é tentada de novo, até três tentativas; o log da API tem um aviso por nova tentativa: `Attempt 1 of 3 failed for a passing reason; trying again`. Com o banco parado, a alteração da placa responde 500:
 
 ```bash
-# Buscar locação por ID
-GET /api/rentals/{id}
-
-# Listar locações de um entregador, da mais nova para a mais antiga, em páginas (como no Cenário 2)
-GET /api/rentals/driver/{driverId}?page=1&pageSize=20
-
-# Buscar entregador por ID
-GET /api/drivers/{id}
-
-# Buscar entregador por identificador
-GET /api/drivers/by-identifier/{identifier}
+docker compose stop postgres
 ```
 
----
+<!-- run: stop-database -->
 
-## 📊 Cenários de Regras de Negócio
+```http
+PUT /api/admin/motorcycles/{terceiraMotoId}/plate
+Content-Type: application/json
 
-### **📋 Cenário 12: Validações de CNH**
+{"plate": "PQR6789"}
+```
 
-#### **✅ CNH Válidas para Locação:**
-- **Tipo A**: ✅ Pode alugar motos
-- **Tipo AB**: ✅ Pode alugar motos  
-- **Tipo B**: ❌ NÃO pode alugar motos
+```http
+HTTP 500
 
-#### **🧪 Teste de Validação:**
-```json
-// Driver com CNH tipo B tentando alugar
-POST /api/rentals
 {
-  "driverId": "driver-cnh-tipo-b",
-  "motorcycleId": "any-moto",
-  "plan": "Days7"
+  "title": "Internal Server Error",
+  "status": 500,
+  "detail": "An error occurred while processing your request",
+  "traceId": "..."
 }
-
-// ❌ Erro: "Driver cannot rent. Only drivers with CNH type A or AB are allowed"
 ```
 
-### **📋 Cenário 13: Controle de Locações Simultâneas**
+<!-- run: expect-log 2 "failed for a passing reason" -->
 
-#### **Regra:** Um entregador só pode ter **1 locação ativa** por vez.
+Com o banco de volta, o mesmo pedido é aceito:
 
-```json
-// Entregador já tem locação ativa
-POST /api/rentals
-{
-  "driverId": "driver-com-locacao-ativa"
-}
-
-// ❌ "Driver already has an active rental"
-```
-
-#### **Regra:** Uma moto só pode ter **1 locação ativa** por vez.
-
-```json
-// Moto já está alugada
-POST /api/rentals
-{
-  "motorcycleId": "moto-ja-alugada"
-}
-
-// ❌ "Motorcycle is not available"
-```
-
----
-
-## 🚨 Cenários de Mensageria (RabbitMQ)
-
-### **📋 Cenário 14: Eventos de Moto**
-
-#### **✅ Moto Ano 2024:**
-```json
-POST /api/admin/motorcycles
-{
-  "year": 2024,
-  "model": "Honda CG 160",
-  "plate": "ABC2024"
-}
-
-// Fluxo:
-1. ✅ Moto criada no banco
-2. ✅ Evento publicado no RabbitMQ
-3. ✅ Consumer detecta ano = 2024
-4. ✅ Evento salvo na tabela MotorcycleEvents
-```
-
-#### **⚪ Moto Outro Ano:**
-```json
-POST /api/admin/motorcycles
-{
-  "year": 2023,
-  "model": "Yamaha MT-03",
-  "plate": "ABC2023"
-}
-
-// Fluxo:
-1. ✅ Moto criada no banco
-2. ✅ Evento publicado no RabbitMQ
-3. ⚪ Consumer ignora (ano ≠ 2024)
-4. ❌ Evento NÃO salvo na tabela
-```
-
-#### **🔍 Verificação de Eventos:**
-```sql
--- Consultar eventos processados
-SELECT "MotorcycleId", "Year", "EventData", "ProcessedAt" 
-FROM "MotorcycleEvents" 
-WHERE "Year" = 2024;
-```
-
----
-
-## 🔄 Cenários de Resiliência (Retry Policy)
-
-### **📋 Cenário 15: Falha Temporária de Banco**
-
-#### **Comportamento com Retry:**
 ```bash
-# PostgreSQL offline
-docker-compose stop postgres
-
-# Tentativa de criar moto
-POST /api/admin/motorcycles
-{...}
-
-# Logs mostram:
-💾 Tentando validar e salvar moto no banco...
-🔄 Retry 1/3 - Erro: Failed to connect to 127.0.0.1:5432
-💾 Tentando validar e salvar moto no banco...
-🔄 Retry 2/3 - Erro: Failed to connect to 127.0.0.1:5432
-💾 Tentando validar e salvar moto no banco...
-🔄 Retry 3/3 - Erro: Failed to connect to 127.0.0.1:5432
-❌ Error creating motorcycle after all retries
-
-# PostgreSQL online novamente
-docker-compose start postgres
-
-# Nova tentativa
-POST /api/admin/motorcycles
-{...}
-# ✅ Sucesso imediato
+docker compose start postgres
 ```
 
----
+<!-- run: start-database -->
 
-## 📋 Resumo de Status Codes
+```http
+PUT /api/admin/motorcycles/{terceiraMotoId}/plate
+Content-Type: application/json
 
-| Cenário | Status Code | Resposta |
-|---------|-------------|----------|
-| Sucesso | 200 | `{"success": true, "data": {...}}` |
-| Criação | 201 | `{"success": true, "data": {...}}` |
-| Erro no pedido | 400 | `{"title": "Bad Request", "status": 400, "errors": {"plate": ["..."]}}` |
-| Não encontrado | 404 | `{"title": "Not Found", "status": 404, "detail": "Rental not found"}` |
-| Regra de negócio | 409 | `{"title": "Conflict", "status": 409, "detail": "Plate already exists"}` |
-| Chave já usada com outro corpo | 422 | `{"title": "Unprocessable Entity", "status": 422, "detail": "..."}` |
-| Erro interno | 500 | `{"title": "Internal Server Error", "status": 500, "detail": "..."}` |
+{"plate": "PQR6789"}
+```
 
-Toda recusa é `application/problem+json`; a tabela completa está no [README](../../README.md#respostas-e-erros).
+```http
+HTTP 200
 
----
+{"success": true, "data": {"id": "{terceiraMotoId}", "identifier": "MOTO-2023-002", "year": 2023, "model": "Honda Biz", "plate": "PQR6789", "createdAt": "...", "updatedAt": "..."}, "message": "Plate updated successfully", "errors": []}
+```
 
-## 🎯 Conclusão
+## Respostas
 
-Este guia cobre **todos os cenários possíveis** da API Motorcycle Rental, incluindo:
-
-- ✅ **15 cenários principais** documentados
-- ✅ **Regras de negócio** detalhadas  
-- ✅ **Cálculos de multas** e adicionais
-- ✅ **Validações** completas
-- ✅ **Mensageria** com RabbitMQ
-- ✅ **Resiliência** com retry policy
-- ✅ **Exemplos práticos** de teste
-
-**Para testes completos, execute os cenários na ordem sugerida!** 🚀
+Um sucesso vem como `{"success": true, "data": ..., "message": ..., "errors": []}`, com 200, ou 201 na criação. Toda recusa é `application/problem+json`, com `errors` por campo ou `detail`; a tabela dos status está no [README](../../README.md#respostas-e-erros).

@@ -351,7 +351,7 @@ POST /api/rentals
 }
 ```
 
-Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Application/DTOs`. Mais cenários em [MotorcycleRental/docs/Guia_API.md](MotorcycleRental/docs/Guia_API.md), que ainda não foi conferido contra o código linha a linha.
+Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Application/DTOs`. Um caminho do cadastro à devolução, com a resposta de cada requisição, está em [MotorcycleRental/docs/Guia_API.md](MotorcycleRental/docs/Guia_API.md).
 
 ## Modelo de dados
 

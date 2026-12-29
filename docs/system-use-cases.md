@@ -1,0 +1,537 @@
+# System use cases
+
+Version 1.0, 2026-12-29, checked against the code at commit `6465db5` (#85). Written under the standing instruction; approval of the owner pending. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+
+## 1. How to read this page
+
+A use case here says how the platform, **as Milestone 2 leaves it**, answers each step of an actor.
+
+- A step or an answer that the code does not have yet says "planned (#n)", with the issue that builds it. Everything else exists today.
+- A step that depends on a choice nobody made yet says "decided in #n" and takes no side. These are gathered in section 9.
+- In a card, `A1`, `A2`... are the alternative flows and `E1`, `E2`... the exceptions, so that a test case can point to one of them, as in "SUC-12 E3".
+- A sentence between double quotes in a flow or in an exception is what the API answers today. "…" stands for a value.
+- What any request can receive is in section 3 and is not repeated in the cards.
+- The endpoints are described in [architecture.md](architecture.md) and the rules (BR-) in [process.md](process.md). They are only named here.
+- No field, button or position of a screen is described: that is the prototype (#87).
+
+## 2. Overview
+
+15 are detailed: the ones that the screens of Milestone 2, the payment and the live updates need. The other 4 are in section 8 with the reason.
+
+| # | Name | Actor | Business use case | Screen | Detailed |
+|---|---|---|---|---|---|
+| SUC-01 | Sign in | Administrator, Driver | UC-13 | planned (#32) | yes |
+| SUC-02 | Consult the fleet | Administrator | UC-02 | planned (#33) | yes |
+| SUC-03 | Register a motorcycle | Administrator | UC-01 | planned (#33) | yes |
+| SUC-04 | Consult the notifications | Administrator | UC-05 | planned (#34) | yes |
+| SUC-05 | Correct a plate | Administrator | UC-03 | none | no |
+| SUC-06 | Remove a motorcycle | Administrator | UC-04 | none | no |
+| SUC-07 | Store a notification | Notification consumer | UC-15 | none | no |
+| SUC-08 | Sign up as a driver | Driver | UC-06 | planned (#35) | yes |
+| SUC-09 | See one's own registration | Driver | UC-06 | planned (#35) | yes |
+| SUC-10 | Send the licence photo | Driver | UC-07 | planned (#35) | yes |
+| SUC-11 | See available motorcycles and plans | Driver | UC-08 | planned (#36) | yes |
+| SUC-12 | Rent a motorcycle | Driver | UC-09 | planned (#36) | yes |
+| SUC-13 | See one's own rentals | Driver | UC-09, UC-11 | planned (#36, #37) | yes |
+| SUC-14 | Simulate a return | Driver | UC-10 | planned (#37) | yes |
+| SUC-15 | Return a motorcycle | Driver | UC-11 | planned (#37) | yes |
+| SUC-16 | Follow the payment of a rental | Driver | UC-12 | planned (#70) | yes |
+| SUC-17 | Receive the confirmation of a payment | Payment provider | UC-12 | none | yes |
+| SUC-18 | See changes without refreshing | Administrator, Driver | UC-05, UC-08, UC-12 | planned (#70) | yes |
+| SUC-19 | Follow a request across the parts | Operator | UC-14 | planned (#43) | no |
+
+## 3. What any request can receive
+
+A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](adr/0007-error-shape-and-status-codes.md)). The answers from 400 to 429 in this table store nothing. After a 500, or with no answer, the operation may have been done.
+
+| Status | Sentence | When |
+|---|---|---|
+| 400 | by field, in `errors`, all together | A field missing or in the wrong format, an id that is not an id, a page or a page size out of range (20 in a page by default, 100 at most) |
+| 401 and 403 | none yet | No sign-in, wrong role: planned (#28). Which endpoints stay public is decided in #28 |
+| 400 | "The request has no body: send a JSON object with the fields", "The body is not valid JSON: send a JSON object with the fields", "The body must be a JSON object, with the fields between { and }" or "The request could not be read", in `detail` | A body that cannot be read at all; for a form, SUC-10 E2 |
+| 404 | "There is nothing at this address" | No endpoint has the address |
+| 405 | "This address does not accept this method" | The address exists and not for this method |
+| 404 | the sentence of the use case | The record does not exist. The same answer for the record of another driver, planned (#29) |
+| 413 | "The request body is too large" | Body over the limit of size |
+| 415 | "This type of content is not accepted: …" | Another type of content |
+| 429 | "Too many requests. Try again in … seconds" | Over the limit of requests |
+| 500 | "An error occurred while processing your request" | Nobody expected it |
+| no answer | none | The connection was lost, and the operation may have been done. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15). Repeating the registration of a motorcycle that was stored is refused with "Plate already exists" (SUC-03 E2), and repeating a sign-up that was stored with "CNPJ already exists" (SUC-08 E2). A photo sent again is accepted and takes the place of the one before (SUC-10 A1) |
+
+**With the sign-in.** Only a signed-in person registers as a driver, once and for themself (D181). Who creates an account gets the role driver by itself, and nobody becomes administrator by signing up (D183). Today the request says who the driver is (`driverId` in the body or in the address); with the sign-in it comes from the token, planned (#29).
+
+## 4. Access
+
+### SUC-01 Sign in
+
+- **Actor:** Administrator, Driver.
+- **Business use case:** UC-13.
+- **Requirements:** FR-30, FR-31.
+- **Screen:** planned (#32).
+- **Precondition:** the person has an account at the identity provider, planned (#27).
+- **Endpoint:** none of the API. The sign-in happens at the identity provider, planned (#27), and the API checks the token it receives, planned (#28).
+- **Main flow:**
+  1. The person asks to sign in, and the application sends them to the identity provider, planned (#32).
+  2. The person proves who they are at the identity provider, planned (#27).
+  3. The provider sends the person back with a token that carries the role, `admin` or `driver`, planned (#27, #32).
+  4. The application shows what the role may use and hides the rest, planned (#32). The API checks the token and the role at each request, planned (#28).
+- **Alternative flows:**
+  - A1. The person has no account: they create one at the identity provider and get the role driver, planned (#27).
+  - A2. The person signs out, and nothing of their role is shown any more, planned (#32). A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
+  - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#28, #32).
+  - A4. The provider is down and the API already has its keys: requests with a token still valid are answered as usual, planned (#28).
+- **Exceptions:**
+  - E1. The provider does not accept what the person typed: the provider says so and no token is given, planned (#27).
+  - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored, planned (#28).
+  - E3. A token whose role may not do the action: 403, nothing is stored, planned (#28).
+  - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403, planned (#28). The tolerance of the clock at that end is decided in #28.
+  - E5. The provider is down: nobody can sign in or renew, planned (#27). The status of a request when the API cannot read the keys of the provider is decided in #28.
+  - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored, planned (#28).
+- **Rules:** BR-22, not applied today: planned (#28, #29).
+
+## 5. Fleet
+
+### SUC-02 Consult the fleet
+
+- **Actor:** Administrator.
+- **Business use case:** UC-02.
+- **Requirements:** FR-03, FR-32.
+- **Screen:** planned (#33).
+- **Precondition:** signed in as administrator, planned (#28). Today anyone may call.
+- **Endpoint:** `GET /api/admin/motorcycles`, `GET /api/admin/motorcycles/{id}`.
+- **Main flow:**
+  1. The administrator asks for the motorcycles.
+  2. The platform answers a page of them, rented or not, in the order of the plates, with the total.
+- **Alternative flows:**
+  - A1. With part of a plate, in any case of letters: only the motorcycles whose plate has it.
+  - A2. No motorcycle matches, or the page is after the last one: an empty list.
+  - A3. Another page or page size is asked for.
+  - A4. One motorcycle is asked for by its id: the platform answers its data, with the current plate.
+- **Exceptions:**
+  - E1. No motorcycle has the id: 404, "Motorcycle not found".
+  - E2. The part of the plate has a character that cannot be stored: 400, told in the field of the plate.
+- **Rules:** none, no numbered rule applies to reading the fleet.
+
+### SUC-03 Register a motorcycle
+
+- **Actor:** Administrator.
+- **Business use case:** UC-01.
+- **Requirements:** FR-01, FR-02, FR-06, FR-32.
+- **Screen:** planned (#33).
+- **Precondition:** signed in as administrator, planned (#28). Today anyone may call.
+- **Endpoint:** `POST /api/admin/motorcycles`.
+- **Main flow:**
+  1. The administrator informs identifier, year, model and plate.
+  2. The platform checks the fields and that no motorcycle has the plate.
+  3. The platform records the motorcycle and, in the same operation, the event of the registration (SUC-07), and answers 201 with the motorcycle and its address.
+- **Alternative flows:**
+  - A1. The plate is sent in small letters or with spaces around it: it is accepted and kept in capitals.
+  - A2. The identifier is one that another motorcycle has: it is accepted, the identifier may repeat (D12).
+  - A3. The year is the cutoff year: a notification is stored later by the worker (SUC-07). The answer does not say whether there will be one.
+- **Exceptions:**
+  - E1. Fields missing or not valid: 400, all told together, among them "Plate must be in format ABC1234 or ABC1D23" and "Year must be between 1900 and …". Nothing is stored.
+  - E2. The plate belongs to a motorcycle, also when two registrations arrive at the same moment: 409, "Plate already exists". Nothing is stored for the refused one.
+- **Rules:** BR-01, BR-02, BR-03, BR-04.
+
+### SUC-04 Consult the notifications
+
+- **Actor:** Administrator.
+- **Business use case:** UC-05.
+- **Requirements:** FR-09, FR-32.
+- **Screen:** planned (#34).
+- **Precondition:** signed in as administrator, planned (#28). Today anyone may call.
+- **Endpoint:** `GET /api/admin/notifications`.
+- **Main flow:**
+  1. The administrator asks for the notifications.
+  2. The platform answers a page of the ones stored, newest first, with the total.
+- **Alternative flows:**
+  - A1. None stored, or the page is after the last one: an empty list.
+  - A2. Another page or page size is asked for.
+  - A3. A motorcycle of the cutoff year was just registered and the worker did not store the notification yet: it is listed at a later request, or appears by itself (SUC-18), planned (#69, #70).
+- **Exceptions:** none beyond section 3.
+- **Rules:** BR-04.
+
+## 6. Driver registration
+
+### SUC-08 Sign up as a driver
+
+- **Actor:** Driver.
+- **Business use case:** UC-06.
+- **Requirements:** FR-10, FR-11, FR-33.
+- **Screen:** planned (#35).
+- **Precondition:** signed in, and not yet registered as a driver, planned (#29). Today anyone may call.
+- **Endpoint:** `POST /api/drivers`.
+- **Main flow:**
+  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers.
+  2. The platform checks the fields, and that no driver has the company number, the licence number or the identifier.
+  3. The platform records the driver and answers 201 with the driver and its address.
+  4. The driver goes on to send the licence photo (SUC-10).
+- **Alternative flows:**
+  - A1. The category is B: the sign-up is accepted, and this driver cannot rent (SUC-12).
+  - A2. The company number or the licence number is sent with punctuation: only its digits count.
+- **Exceptions:**
+  - E1. Fields missing or not valid: 400, all told together, among them "Driver must be at least 18 years old", "CNPJ is not valid" and "CNH must have 11 digits". Nothing is stored.
+  - E2. The company number belongs to a driver: 409, "CNPJ already exists", also when two requests arrive together. Nothing is stored for the refused one.
+  - E3. The licence number belongs to a driver: 409, "CNH already exists", also when two requests arrive together. Nothing is stored for the refused one.
+  - E4. The identifier belongs to a driver: 409, "Identifier already exists", also when two requests arrive together. Nothing is stored for the refused one.
+  - E5. The person is already a driver, also when two requests arrive together or when the answer of a first sign-up was lost and it is repeated: 409, one driver is stored, planned (#29).
+- **Rules:** BR-07, BR-08, BR-09, BR-10.
+
+### SUC-09 See one's own registration
+
+- **Actor:** Driver.
+- **Business use case:** UC-06.
+- **Requirements:** FR-12, FR-33.
+- **Screen:** planned (#35).
+- **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
+- **Endpoint:** `GET /api/drivers/{id}`, `GET /api/drivers/by-identifier/{identifier}`.
+- **Main flow:**
+  1. The driver asks for their registration, by the id of the sign-up. How the screen finds it from the sign-in alone is decided in #29: no endpoint does it today.
+  2. The platform answers the data of the driver, with where the licence photo is stored, when one was sent.
+- **Alternative flows:**
+  - A1. The registration is asked for by the identifier the client chose.
+  - A2. No photo was sent: the answer has none. A field that says whether it was received is planned (#57).
+- **Exceptions:**
+  - E1. No driver has the id or the identifier: 404, "Driver not found".
+- **Rules:** none, no numbered rule applies to reading a registration.
+
+### SUC-10 Send the licence photo
+
+- **Actor:** Driver.
+- **Business use case:** UC-07.
+- **Requirements:** FR-13, FR-14, FR-33.
+- **Screen:** planned (#35).
+- **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
+- **Endpoint:** `POST /api/drivers/{id}/cnh-image`.
+- **Main flow:**
+  1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting).
+  2. The platform checks that there is a file, its size, that the driver exists and the extension of the name. Checking the content is planned (#24).
+  3. The platform keeps the file under a name of its own, links it to the driver and answers the driver with where the photo was stored.
+- **Alternative flows:**
+  - A1. A new photo is sent: it takes the place of the one before. Removing the replaced file is planned (#24).
+- **Exceptions:**
+  - E1. No file: 400, "File is required". Nothing is stored.
+  - E2. The body is not a form that can be read: 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored.
+  - E3. The photo is larger than the limit: 413, "The photo is larger than … bytes" or "The request body is too large". Nothing is stored.
+  - E4. No driver has the id: 404, "Driver not found". Nothing is stored.
+  - E5. Another format: 400, "Invalid image format. Only …". Nothing is stored.
+  - E6. Another request changed the driver at the same moment: 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The link to the photo is not stored.
+- **Rules:** BR-11.
+
+## 7. Rental and payment
+
+### SUC-11 See available motorcycles and plans
+
+- **Actor:** Driver.
+- **Business use case:** UC-08.
+- **Requirements:** FR-15, FR-16, FR-33.
+- **Screen:** planned (#36).
+- **Precondition:** none today. Whether these two stay public is decided in #28.
+- **Endpoint:** `GET /api/motorcycles/available`, `GET /api/rentals/plans`.
+- **Main flow:**
+  1. The driver asks what can be rented.
+  2. The platform answers a page of the motorcycles with no active rental, in the order of the models and then of the plates, with the total.
+  3. The platform answers the plans, with their days, daily rate, total, penalty of an early return and charge of an extra day.
+- **Alternative flows:**
+  - A1. No motorcycle is free: an empty list, and the plans are still shown.
+  - A2. Another page or page size is asked for.
+  - A3. A motorcycle is rented or returned by someone else: the list changes at the next request, or by itself (SUC-18), planned (#69, #70).
+  - A4. The expected end of a plan is wanted before renting: no answer brings it before the rental exists. How the screen gets it is decided in #36.
+- **Exceptions:** none beyond section 3.
+- **Rules:** BR-14, BR-15.
+
+### SUC-12 Rent a motorcycle
+
+- **Actor:** Driver.
+- **Business use case:** UC-09.
+- **Requirements:** FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-33.
+- **Screen:** planned (#36).
+- **Precondition:** registered as a driver (SUC-08), and a motorcycle and a plan chosen (SUC-11). Signed in as that driver, planned (#29).
+- **Endpoint:** `POST /api/rentals`.
+- **Main flow:**
+  1. The driver chooses a motorcycle and a plan, sees the total and confirms. The client sends the request with an `Idempotency-Key`.
+  2. The platform checks the fields, that the driver exists, is of category A or AB and has no active rental, and that the motorcycle exists and has none.
+  3. The platform creates an active rental that starts on the next day, with the daily rate, the expected end and the total, and answers 201 with the rental and its address.
+- **Alternative flows:**
+  - A1. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. One rental is stored ([ADR 0009](adr/0009-idempotency-key.md)).
+  - A2. The first request with the key was refused and its cause corrected: the same refusal comes back until the key expires (24 hours, a setting), so a new attempt takes a new key. Nothing is stored.
+  - A3. The first request with the key was answered 500: the repeated one runs again. At most one rental is stored.
+  - A4. No key, and the answer of a created rental was lost: repeating is refused as in E5, and SUC-13 shows the rental.
+- **Exceptions:**
+  - E1. The key is not valid: 400, "The header Idempotency-Key must have one value of 1 to … characters, with no control character". Nothing is stored.
+  - E2. Fields missing or not valid: 400, all told together, among them "Plan is required: Days7, Days15, Days30, Days45 or Days50". Nothing is stored.
+  - E3. No driver has the id: 404, "Driver not found". Nothing is stored.
+  - E4. The driver has category B only: 409, "Driver cannot rent. Only drivers with CNH type A or AB are allowed". Nothing is stored.
+  - E5. The driver has an active rental, also when two requests arrive together: 409, "Driver already has an active rental". No second rental is stored.
+  - E6. No motorcycle has the id: 404, "Motorcycle not found". Nothing is stored.
+  - E7. The motorcycle is rented, also when two requests arrive together: 409, "Motorcycle is not available". No second rental is stored.
+  - E8. Another request held the motorcycle for too long: 409, "The motorcycle was changed or deleted by another request. Read it again and repeat the operation". Nothing is stored.
+  - E9. The driver has not sent the licence photo: refused, planned (#57). No status or sentence was chosen, and #57 asks the owner to confirm the rule.
+  - E10. Repeated while the first request with the key is still running: 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One rental at most.
+  - E11. The same key with another body: 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". Nothing new is stored.
+  - E12. The process stopped after saving and before keeping the answer: a repeated request is answered 409, "The first request with this Idempotency-Key is still running. Try again in a moment", until the claim ends (60 seconds, a setting), and then 409, "Driver already has an active rental". One rental is stored, and SUC-13 shows it.
+  - E13. The person is signed in and not registered as a driver: 409, which says to register first. Nothing is stored, planned (#29).
+- **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18. BR-18 is not applied today: planned (#57).
+
+### SUC-13 See one's own rentals
+
+- **Actor:** Driver.
+- **Business use case:** UC-09, UC-11.
+- **Requirements:** FR-27, FR-33.
+- **Screen:** planned (#36, #37).
+- **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
+- **Endpoint:** `GET /api/rentals/{id}`, `GET /api/rentals/driver/{driverId}`.
+- **Main flow:**
+  1. The driver asks for their rentals.
+  2. The platform answers a page of them, active or completed, newest first, with the total.
+- **Alternative flows:**
+  - A1. One rental is asked for by its id: status, dates and, after the return, what was charged.
+  - A2. The driver has no rental, or no driver has the id: an empty list, not 404.
+  - A3. Another page or page size is asked for.
+- **Exceptions:**
+  - E1. No rental has the id: 404, "Rental not found".
+  - E2. The list of the rentals of another driver is asked for: 404, as for any record of another driver (D150), planned (#29). Today it is answered to anyone, and how this meets the empty list of A2 is decided in #29.
+- **Rules:** none, no numbered rule applies to reading a rental.
+
+### SUC-14 Simulate a return
+
+- **Actor:** Driver.
+- **Business use case:** UC-10.
+- **Requirements:** FR-23, FR-25, FR-33.
+- **Screen:** planned (#37).
+- **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver, planned (#29).
+- **Endpoint:** `POST /api/rentals/{id}/simulate-return`.
+- **Main flow:**
+  1. The driver informs a return date, any day from the start of the rental.
+  2. The platform answers the days used, the penalty or the extra charge and the final amount, with a sentence that says which case it is. Nothing is stored.
+- **Alternative flows:**
+  - A1. Early, on the plan of 7 or 15 days: the days used are charged, plus a penalty over the unused days.
+  - A2. Early, on the plan of 30, 45 or 50 days: the days used are charged, with no penalty.
+  - A3. On the expected end: the total of the plan.
+  - A4. Late: the total of the plan, plus a fixed amount for each extra day.
+  - A5. On the start date: one day is charged as used.
+- **Exceptions:**
+  - E1. No date: 400, "Return date is required".
+  - E2. No rental has the id: 404, "Rental not found".
+  - E3. The rental is not active: 409, "Rental is not active".
+  - E4. The date is before the start: 409, "Return date cannot be before the rental start date".
+  - E5. The amount is larger than a rental can hold: 400, "Return date is too far in the future".
+- **Rules:** BR-19, BR-20, BR-21.
+
+### SUC-15 Return a motorcycle
+
+- **Actor:** Driver. Who confirms a return is decided in #303.
+- **Business use case:** UC-11.
+- **Requirements:** FR-22, FR-24, FR-25, FR-26, FR-33.
+- **Screen:** planned (#37).
+- **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver, planned (#29).
+- **Endpoint:** `POST /api/rentals/{id}/return`.
+- **Main flow:**
+  1. The driver informs the return date and confirms. The client sends the request with an `Idempotency-Key`.
+  2. The platform accepts a date from today up to the expected end of the rental or, when that has passed, today only, and never before the start. So a rental created today cannot be returned today, and a late amount that was simulated for any day is registered only on that day.
+  3. The platform charges as the simulation of the same day does, records the end date, completes the rental and answers it. The motorcycle is free again. It cannot be undone.
+  4. The charge is asked to the payment provider, planned (#70). Who asks for it is decided in #66 (SUC-16).
+- **Alternative flows:**
+  - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. What a return registered before its day charges is decided in #303.
+  - A2. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. The rental is returned once ([ADR 0009](adr/0009-idempotency-key.md)).
+  - A3. The first request with the key was refused and its cause corrected: the same refusal comes back until the key expires (24 hours, a setting), so a new attempt takes a new key. Nothing is stored.
+  - A4. The first request with the key was answered 500: the repeated one runs again. At most one return is stored.
+  - A5. No key, and the answer of a return was lost: repeating is refused as in E4, and SUC-13 shows the rental.
+- **Exceptions:**
+  - E1. The key is not valid: 400, "The header Idempotency-Key must have one value of 1 to … characters, with no control character". Nothing is stored.
+  - E2. No date: 400, "Return date is required". Nothing is stored.
+  - E3. No rental has the id: 404, "Rental not found". Nothing is stored.
+  - E4. The rental is not active, also when two returns arrive at the same moment: 409, "Rental is not active". No second return is stored.
+  - E5. The date is before the start: 409, "Return date cannot be before the rental start date". Nothing is stored.
+  - E6. The date is before today: 409, "Return date cannot be before today. Send today's date". Nothing is stored.
+  - E7. The date is after the last day accepted: 409, "Return date cannot be after the expected end of the rental. …". Nothing is stored.
+  - E8. Repeated while the first request with the key is still running: 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One return at most.
+  - E9. The same key with another body: 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". Nothing new is stored.
+  - E10. The process stopped after saving and before keeping the answer: a repeated request is answered 409, "The first request with this Idempotency-Key is still running. Try again in a moment", until the claim ends (60 seconds, a setting), and then 409, "Rental is not active". One return is stored, and SUC-13 shows the rental.
+- **Rules:** BR-19, BR-20, BR-21.
+
+### SUC-16 Follow the payment of a rental
+
+- **Actor:** Driver.
+- **Business use case:** UC-12.
+- **Requirements:** FR-28, FR-29.
+- **Screen:** planned (#70).
+- **Precondition:** a rental just returned (SUC-15), by the signed-in driver, planned (#29).
+- **Endpoint:** none yet. The charge and the reading of the payment state are planned (#67, #68). Where the state is read is decided in #68.
+- **Main flow:**
+  1. After the return, the charge is asked to the payment provider, a simulator where no real money moves, planned (#67, #70). Who asks is decided in #66.
+  2. The screen shows "waiting for payment", planned (#70).
+  3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
+- **Alternative flows:**
+  - A1. The connection of the live channel dropped: on reconnecting, the screen reads the current state again, planned (#70).
+- **Exceptions:**
+  - E1. The confirmation does not arrive: the rental stays waiting for payment, planned (#68). What happens after that is decided in #66.
+- **Rules:** none, no numbered rule applies to the payment yet.
+
+### SUC-17 Receive the confirmation of a payment
+
+- **Actor:** Payment provider, a simulator, planned (#67).
+- **Business use case:** UC-12.
+- **Requirements:** FR-28.
+- **Screen:** none: one system calls another.
+- **Precondition:** a charge was asked for a returned rental, planned (#67).
+- **Endpoint:** none yet. The address that receives the events is planned (#68), with the contract decided in #66.
+- **Main flow:**
+  1. The provider sends a signed event that says the payment was confirmed, planned (#67).
+  2. The platform checks the signature and the age of the event before trusting it, planned (#68).
+  3. The platform marks the rental as paid, records the id of the event and acknowledges, planned (#68).
+  4. The driver is told (SUC-18), planned (#69).
+- **Alternative flows:**
+  - A1. The same event arrives twice, in sequence or at the same moment: both are acknowledged and it is applied once, planned (#68).
+  - A2. The rental is already paid: it is not changed again, planned (#68).
+  - A3. The receiver fails or takes too long: the provider sends the event again with a growing delay, planned (#67).
+- **Exceptions:**
+  - E1. The signature is not valid: rejected and nothing is changed, planned (#68). The status is decided in #66.
+  - E2. The event is older than the tolerance: rejected and nothing is changed, planned (#68). The tolerance and the status are decided in #66.
+  - E3. No rental matches the event: nothing is changed and the provider stops retrying, planned (#68). The status is decided in #66.
+- **Rules:** none, no numbered rule applies to the payment yet.
+
+### SUC-18 See changes without refreshing
+
+- **Actor:** Administrator, Driver.
+- **Business use case:** UC-05, UC-08, UC-12.
+- **Requirements:** FR-29.
+- **Screen:** planned (#70).
+- **Precondition:** signed in, planned (#28, #29).
+- **Endpoint:** none yet. The live channel is planned (#69), and its kind is decided in #66.
+- **Main flow:**
+  1. After the sign-in, the application connects to the live channel with the token, planned (#69, #70).
+  2. The platform sends each person what their role may see, planned (#69): to a driver, the confirmation of their own payment and the motorcycles that stopped or started being available; to an administrator, each new notification.
+  3. The screen that shows the list or the payment changes with no reload, planned (#70).
+- **Alternative flows:**
+  - A1. The connection drops: the application reconnects and reads the current state again, planned (#70).
+- **Exceptions:**
+  - E1. A connection with no valid token: refused, planned (#69).
+  - E2. A request for the events of another role: refused, planned (#69).
+- **Rules:** none, no numbered rule applies to the live channel.
+
+## 8. Not detailed
+
+| # | Name | Endpoint | Rules | Requirements | Why not detailed |
+|---|---|---|---|---|---|
+| SUC-05 | Correct a plate | `PUT /api/admin/motorcycles/{id}/plate` | BR-01, BR-02, BR-05 | FR-02, FR-04 | #33 leaves it out of the screen unless time remains |
+| SUC-06 | Remove a motorcycle | `DELETE /api/admin/motorcycles/{id}` | BR-06 | FR-05 | #33 leaves it out of the screen unless time remains |
+| SUC-07 | Store a notification | none: the worker | BR-04 | FR-06, FR-07, FR-08 | Nobody asks for it and no screen shows it: the worker does it |
+| SUC-19 | Follow a request across the parts | none: a monitoring panel, planned (#41 to #43) | none | FR-34 | The panel is chosen in the issues that build it |
+
+The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox`, serve no use case: they are for whoever runs the platform.
+
+## 9. What is not decided
+
+| Open choice | Use cases | Where it is decided |
+|---|---|---|
+| Which endpoints stay public: the health, the state of the outbox, the document of the API, the plans and the available motorcycles | SUC-01, SUC-11 | decided in #28 |
+| The tolerance of the clock at the end of a token, which is how long a role that was taken away still works (PA-87) | SUC-01 | decided in #28 |
+| The status of a request when the keys of the provider cannot be read | SUC-01 | decided in #28 |
+| Where the browser keeps the tokens | SUC-01 | decided in #32 |
+| What the administrator may do with the data of a driver | SUC-09, SUC-13 | decided in #28 and #29 |
+| How the screen finds the registration of who signed in | SUC-09, SUC-13 | decided in #29 |
+| What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
+| What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |
+| How the caller joins the scope of the idempotency key | SUC-12, SUC-15 | decided in #29 |
+| Whether the identifier of the sign-up is typed, made by the screen or dropped (PA-92); the page follows the code, the driver types it | SUC-08 | decided in #29 and #35 |
+| Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |
+| How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
+| The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
+| Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
+| Who asks for the charge: the platform or the screen (PA-93) | SUC-15, SUC-16 | decided in #66 |
+| The statuses of the answers to the payment provider, the tolerance, and what happens when a confirmation never arrives | SUC-16, SUC-17 | decided in #66 |
+| Where the payment state is read | SUC-16 | decided in #68 |
+| The kind of live channel | SUC-18 | decided in #66 |
+| The monitoring panel | SUC-19 | decided in #41 and #43 |
+
+## 10. Traceability
+
+Counts by identifier: SUC 19
+
+Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 17; health addresses with no use case: 3.
+
+Requirements not covered: none.
+
+### Business use cases to system use cases
+
+| Business use case | System use cases |
+|---|---|
+| UC-01 | SUC-03 |
+| UC-02 | SUC-02 |
+| UC-03 | SUC-05 |
+| UC-04 | SUC-06 |
+| UC-05 | SUC-04, SUC-18 |
+| UC-06 | SUC-08, SUC-09 |
+| UC-07 | SUC-10 |
+| UC-08 | SUC-11, SUC-18 |
+| UC-09 | SUC-12, SUC-13 |
+| UC-10 | SUC-14 |
+| UC-11 | SUC-13, SUC-15 |
+| UC-12 | SUC-16, SUC-17, SUC-18 |
+| UC-13 | SUC-01 |
+| UC-14 | SUC-19 |
+| UC-15 | SUC-07 |
+
+### Functional requirements to system use cases
+
+A requirement under a use case of section 8 only is covered and not detailed.
+
+| Requirement | System use cases |
+|---|---|
+| FR-01 | SUC-03 |
+| FR-02 | SUC-03, SUC-05 |
+| FR-03 | SUC-02 |
+| FR-04 | SUC-05 |
+| FR-05 | SUC-06 |
+| FR-06 | SUC-03, SUC-07 |
+| FR-07 | SUC-07 |
+| FR-08 | SUC-07 |
+| FR-09 | SUC-04 |
+| FR-10 | SUC-08 |
+| FR-11 | SUC-08 |
+| FR-12 | SUC-09 |
+| FR-13 | SUC-10 |
+| FR-14 | SUC-10 |
+| FR-15 | SUC-11 |
+| FR-16 | SUC-11 |
+| FR-17 | SUC-12 |
+| FR-18 | SUC-12 |
+| FR-19 | SUC-12 |
+| FR-20 | SUC-12 |
+| FR-21 | SUC-12 |
+| FR-22 | SUC-12, SUC-15 |
+| FR-23 | SUC-14 |
+| FR-24 | SUC-15 |
+| FR-25 | SUC-14, SUC-15 |
+| FR-26 | SUC-15 |
+| FR-27 | SUC-13 |
+| FR-28 | SUC-16, SUC-17 |
+| FR-29 | SUC-16, SUC-18 |
+| FR-30 | SUC-01 |
+| FR-31 | SUC-01 |
+| FR-32 | SUC-02, SUC-03, SUC-04 |
+| FR-33 | SUC-08, SUC-09, SUC-10, SUC-11, SUC-12, SUC-13, SUC-14, SUC-15 |
+| FR-34 | SUC-19 |
+
+### Endpoints to system use cases
+
+| Endpoint | System use cases |
+|---|---|
+| `GET /api/admin/motorcycles` | SUC-02 |
+| `GET /api/admin/motorcycles/{id}` | SUC-02 |
+| `POST /api/admin/motorcycles` | SUC-03 |
+| `PUT /api/admin/motorcycles/{id}/plate` | SUC-05 |
+| `DELETE /api/admin/motorcycles/{id}` | SUC-06 |
+| `GET /api/admin/notifications` | SUC-04 |
+| `POST /api/drivers` | SUC-08 |
+| `GET /api/drivers/{id}` | SUC-09 |
+| `GET /api/drivers/by-identifier/{identifier}` | SUC-09 |
+| `POST /api/drivers/{id}/cnh-image` | SUC-10 |
+| `GET /api/motorcycles/available` | SUC-11 |
+| `GET /api/rentals/plans` | SUC-11 |
+| `POST /api/rentals` | SUC-12 |
+| `GET /api/rentals/{id}` | SUC-13 |
+| `GET /api/rentals/driver/{driverId}` | SUC-13 |
+| `POST /api/rentals/{id}/simulate-return` | SUC-14 |
+| `POST /api/rentals/{id}/return` | SUC-15 |

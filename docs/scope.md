@@ -1,6 +1,6 @@
 # Scope: the complete method next to the reduced one
 
-Status on 2026-12-22: accepted under the owner's standing instruction; to be confirmed at the LCO gate ([milestones.md](milestones.md)).
+Status on 2026-12-22: accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22 ([milestones.md](milestones.md)).
 
 This project follows the method of the reference software factory: OpenUP in 40 steps and four phases (Conception, Elaboration, Construction, Transition), with two processes in parallel, development and test, that exchange artifacts. Each artifact is created by one role and approved or rejected by the client before the next one starts, and each phase ends in a gate decided by the client.
 

@@ -1,6 +1,6 @@
 # Baseline of the outbox under a small load
 
-What it is for: to compare a change to how the events of the outbox are found or sent (change data capture, for example, see [ADR 0008](adr/0008-transactional-outbox.md)) with a number. It is not a target and it says nothing about capacity. Issue #195.
+What it is for: to compare a change to how the events of the outbox are found or sent (change data capture, for example, see [ADR 0008](adr/0008-transactional-outbox.md)) with a number. The numbers of this page are of 2026-12-27. It is not a target and it says nothing about capacity. Issue #195.
 
 ## Run it
 

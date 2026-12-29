@@ -1,0 +1,322 @@
+# Architecture overview
+
+Version 1.0, 2026-12-29. Checked against the code at commit aa3d0ac. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+
+Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
+
+## 1. How to read this page
+
+"Today" is the commit above. What does not exist yet is marked "planned", always with its issue. Each fact has one home, and the other pages link to it:
+
+| Fact | Home |
+|---|---|
+| Running parts, local deployment, tables, endpoints, how each quality is addressed | this page |
+| Layers of the code and their dependencies; the Azure environment as its templates have it, turned off; its identities | [architecture-review.md](architecture-review.md) (in Portuguese) |
+| The published environment as it should be in Milestone 5 | [architecture-target.md](architecture-target.md) (in Portuguese) |
+| Threats and boundaries of trust | [threat-model.md](threat-model.md) |
+| Options and reasons of a decision | its [record](adr/README.md) |
+| The story of each evolution, with before, after and cost | [study guide](Estudos/guia-de-estudo.md), section 3 (in Portuguese) |
+
+## 2. The parts and how they talk
+
+Solid: exists today. Green and dashed: planned. Redis (#39) is deferred and is not drawn.
+
+```mermaid
+flowchart TB
+  client(["Any HTTP client"])
+  api["API"]
+  worker["Worker"]
+  db[("PostgreSQL")]
+  broker[["RabbitMQ"]]
+  photos["Folder of the licence photos<br/>inside the container of the API"]
+  pgadmin["pgAdmin"]
+  agent["Client agent"]
+  proxy["Egress proxy"]
+
+  front["Angular front end<br/>planned (#31)"]
+  idp["Keycloak<br/>planned (#27)"]
+  storage["Storage of the photos<br/>planned (#24)"]
+  payment["Payment simulator<br/>planned (#67)"]
+  telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
+
+  client -->|"requests"| api
+  api -->|"rows, events, idempotency keys"| db
+  api -->|"photo"| photos
+  api -->|"connection check of /health/ready only"| broker
+  worker -->|"reads the outbox, stores notifications"| db
+  worker -->|"sends and consumes events"| broker
+  pgadmin -->|"queries"| db
+  agent -->|"requests"| api
+  agent -->|"calls its model provider"| proxy
+
+  front -.->|"requests with a token"| api
+  front -.->|"sign-in"| idp
+  api -.->|"keys that check a token"| idp
+  api -.->|"photo"| storage
+  payment -.->|"signed confirmation (#68)"| api
+  api -.->|"live events (#69)"| front
+  api -.->|"spans and metrics"| telemetry
+
+  classDef planned fill:#d1e7dd,stroke:#0f5132,stroke-dasharray:5 4
+  class front,idp,storage,payment,telemetry planned
+```
+
+| Part | What it does | Talks to, and for what | Where in the code | State |
+|---|---|---|---|---|
+| API | Answers the HTTP requests; stores each event with the fact it tells and sends none | PostgreSQL: rows, events, idempotency keys. Photo folder: writes. RabbitMQ: only opens a connection when `/health/ready` is asked | `MotorcycleRental/src/MotorcycleRental.Api` | exists |
+| Worker | Sends the events of the outbox and consumes them; removes the sent ones after a time. No HTTP endpoint | PostgreSQL: outbox and notifications. RabbitMQ: publishes and consumes | `MotorcycleRental/src/MotorcycleRental.Worker` | exists |
+| PostgreSQL | Keeps the data, and keeps the rules that must hold under concurrent requests | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data` | exists |
+| RabbitMQ | Carries the events of the motorcycles | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | exists |
+| Folder of the licence photos | Keeps the photos; they go with the container | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` | exists, replaced by planned (#24) |
+| pgAdmin | Page to look at the local database | PostgreSQL | `MotorcycleRental/docker-compose.yml` | exists |
+| Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
+| Keycloak | Signs people in and says their role | Front end; API checks its tokens | – | planned (#27), checked by the API: planned (#28) |
+| Angular front end | Screens of the administrator and the driver | API and Keycloak | – | planned (#31) |
+| Payment simulator | Sends signed payment events to the API | API | – | planned (#67), received by the API: planned (#68) |
+| Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
+| Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |
+| Redis | Cache | – | – | deferred (#39), see section 8 |
+
+The code is five projects (`Api`, `Worker`, `Application`, `Domain`, `Infrastructure`); who depends on whom is drawn in [architecture-review.md](architecture-review.md), section 1.
+
+## 3. Where it runs
+
+Today it runs on one computer, from `MotorcycleRental/docker-compose.yml`. Every port is published on `127.0.0.1` only.
+
+| Service | Image or target | Ports on the machine | Waits for | Starts |
+|---|---|---|---|---|
+| `postgres` | `postgres:16-alpine` | 5432 | – | always |
+| `pgadmin` | `dpage/pgadmin4:latest` | 5050 | `postgres` started | always |
+| `rabbitmq` | `rabbitmq:3-management-alpine` | 5672, 15672 | – | always |
+| `api` | `MotorcycleRental/Dockerfile`, default stage | 8080 | `postgres` and `rabbitmq` healthy | always |
+| `worker` | `MotorcycleRental/Dockerfile`, target `worker` | none | `postgres` and `rabbitmq` healthy, `api` started | always |
+| `client-agent` | `MotorcycleRental/client-agent` | none | `api` and `egress-proxy` started | on demand |
+| `egress-proxy` | `MotorcycleRental/client-agent/proxy` | none | – | on demand |
+
+What Milestone 2 adds to the local stack. The name of each new service is chosen in its issue.
+
+| Added | State |
+|---|---|
+| Keycloak with its two test users | planned (#27) |
+| Emulator of the file storage | planned (#24) |
+| Container of the front end | planned (#31) |
+| Payment provider simulator | planned (#67) |
+| Dashboard of traces and metrics | planned (#41) |
+
+The cloud: the environment as the templates have it is in [architecture-review.md](architecture-review.md), section 2, and the one wanted is in [architecture-target.md](architecture-target.md). It is turned off since 2026-12-29 until Milestone 5.
+
+## 4. Data model
+
+One database. The history of the migrations is one more table, which belongs to EF Core and is not listed.
+
+```mermaid
+erDiagram
+  Motorcycles ||--o{ Rentals : "MotorcycleId"
+  Drivers ||--o{ Rentals : "DriverId"
+
+  Motorcycles {
+    uuid Id PK
+    string Identifier
+    int Year
+    string Model
+    string Plate UK
+    timestamptz CreatedAt
+    timestamptz UpdatedAt
+  }
+  Drivers {
+    uuid Id PK
+    string Identifier UK
+    string Name
+    string CNPJ UK
+    date BirthDate
+    string CNHNumber UK
+    string CNHType
+    string CNHImageUrl
+    timestamptz CreatedAt
+    timestamptz UpdatedAt
+  }
+  Rentals {
+    uuid Id PK
+    uuid MotorcycleId FK
+    uuid DriverId FK
+    string Plan
+    numeric DailyRate
+    date StartDate
+    date ExpectedEndDate
+    date EndDate
+    date ReturnDate
+    numeric TotalAmount
+    numeric PenaltyAmount
+    numeric AdditionalAmount
+    numeric FinalAmount
+    string Status
+    xid xmin
+    timestamptz CreatedAt
+    timestamptz UpdatedAt
+  }
+  MotorcycleEvents {
+    uuid Id PK
+    uuid MotorcycleId
+    string EventType
+    jsonb EventData
+    int Year
+    uuid SourceEventId UK
+    timestamptz ProcessedAt
+    timestamptz CreatedAt
+    timestamptz UpdatedAt
+  }
+  OutboxMessages {
+    uuid Id PK
+    bigint Position
+    string Type
+    jsonb Payload
+    timestamptz OccurredAt
+    timestamptz SentAt
+    int Attempts
+    string LastError
+    timestamptz CreatedAt
+    timestamptz UpdatedAt
+  }
+  IdempotencyKeys {
+    uuid Id PK
+    string Scope UK
+    string Key UK
+    string RequestHash
+    int Status
+    bytea Body
+    string ContentType
+    string Location
+    timestamptz ClaimedAt
+    timestamptz ExpiresAt
+  }
+```
+
+`MotorcycleEvents` holds the id of a motorcycle with no foreign key. `xmin` is a column of PostgreSQL itself, used as the version of a rental. The two indexes of `Rentals` are unique among the active rentals only; `IdempotencyKeys` has one unique index over `Scope` and `Key` together.
+
+| Table | What it keeps | Columns | Unique indexes | Requirement |
+|---|---|---|---|---|
+| `Motorcycles` | The fleet | `Id`, `Identifier`, `Year`, `Model`, `Plate`, `CreatedAt`, `UpdatedAt` | `IX_Motorcycles_Plate` | DR-01 |
+| `Drivers` | The drivers and the reference to the licence photo | `Id`, `Identifier`, `Name`, `CNPJ`, `BirthDate`, `CNHNumber`, `CNHType`, `CNHImageUrl`, `CreatedAt`, `UpdatedAt` | `IX_Drivers_Identifier`, `IX_Drivers_CNPJ`, `IX_Drivers_CNH` | DR-02 |
+| `Rentals` | Each rental and its amounts | `Id`, `MotorcycleId`, `DriverId`, `Plan`, `DailyRate`, `StartDate`, `ExpectedEndDate`, `EndDate`, `ReturnDate`, `TotalAmount`, `PenaltyAmount`, `AdditionalAmount`, `FinalAmount`, `Status`, `xmin`, `CreatedAt`, `UpdatedAt` | `UX_Rentals_ActiveMotorcycle`, `UX_Rentals_ActiveDriver` | DR-03 |
+| `MotorcycleEvents` | The notifications | `Id`, `MotorcycleId`, `EventType`, `EventData`, `Year`, `SourceEventId`, `ProcessedAt`, `CreatedAt`, `UpdatedAt` | `UX_MotorcycleEvents_SourceEventId` | DR-04 |
+| `OutboxMessages` | Events waiting to be sent, and the sent ones for a time | `Id`, `Position`, `Type`, `Payload`, `OccurredAt`, `SentAt`, `Attempts`, `LastError`, `CreatedAt`, `UpdatedAt` | – | FR-06 |
+| `IdempotencyKeys` | The first answer to a request, to repeat it | `Id`, `Scope`, `Key`, `RequestHash`, `Status`, `Body`, `ContentType`, `Location`, `ClaimedAt`, `ExpiresAt` | `UX_IdempotencyKeys_Scope_Key` | FR-22 |
+
+The payment of a rental (DR-05) has no table yet: planned (#68).
+
+## 5. Endpoints
+
+Today the API asks nobody who they are: anyone may call every endpoint. "Intended" is the actor of the [business use cases](business-use-cases.md); it is enforced when the protection arrives, planned (#28), and each driver is limited to what is theirs, planned (#29). Which endpoints stay public is not decided.
+
+| Method | Path | What it does | Today | Intended | Requirement |
+|---|---|---|---|---|---|
+| GET | `/api/admin/motorcycles` | Lists the motorcycles, filtered by plate, in pages | anyone | administrator | FR-03 |
+| GET | `/api/admin/motorcycles/{id}` | Shows one motorcycle | anyone | administrator | FR-03 |
+| POST | `/api/admin/motorcycles` | Registers a motorcycle | anyone | administrator | FR-01, FR-02, FR-06 |
+| PUT | `/api/admin/motorcycles/{id}/plate` | Changes the plate | anyone | administrator | FR-04 |
+| DELETE | `/api/admin/motorcycles/{id}` | Removes a motorcycle never rented | anyone | administrator | FR-05 |
+| GET | `/api/admin/notifications` | Lists the notifications, newest first | anyone | administrator | FR-09 |
+| GET | `/api/motorcycles/available` | Lists the motorcycles with no active rental | anyone | decided in #28 | FR-15 |
+| GET | `/api/drivers/{id}` | Shows a driver by key | anyone | the driver; the administrator is decided in #28 and #29 | FR-12 |
+| GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | anyone | the driver; the administrator is decided in #28 and #29 | FR-12 |
+| POST | `/api/drivers` | Signs up a driver | anyone | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
+| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | anyone | the driver | FR-13, FR-14 |
+| GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | decided in #28 | FR-16 |
+| GET | `/api/rentals/{id}` | Shows a rental | anyone | the driver | FR-27 |
+| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | anyone | the driver | FR-27 |
+| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | anyone | the driver | FR-17 to FR-22 |
+| POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | anyone | the driver | FR-23, FR-25 |
+| POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | anyone | the driver | FR-24, FR-25, FR-22, FR-26 |
+| GET | `/health` | Says that the process answers | anyone | decided in #28 | – |
+| GET | `/health/ready` | Asks the database and the configured broker | anyone | decided in #28 | – |
+| GET | `/health/outbox` | Tells how late the outbox is, in numbers only | anyone | decided in #28 | – |
+
+With `Swagger:Enabled` on, the API also serves its document and the page of it; who sees them is decided in #28.
+
+| Method | Path | Planned endpoint | Requirement |
+|---|---|---|---|
+| – | none decided | Receives the confirmation of a payment, planned (#68) | FR-28 |
+| – | none decided | Live channel over WebSocket, planned (#69) | FR-29 |
+
+## 6. Decisions
+
+- [0001](adr/0001-plan-scope.md): evolve the challenge API into a published full-stack product, along one happy path.
+- [0002](adr/0002-azure-services-and-cost.md): the Azure services and their regions.
+- [0003](adr/0003-identity-provider.md): Keycloak locally, and the role in the claim `roles`.
+- [0005](adr/0005-architecture-principles.md): four modules with dependencies pointing inward, enforced by tests.
+- [0006](adr/0006-concurrency.md): rules under concurrent requests are kept by the database.
+- [0007](adr/0007-error-shape-and-status-codes.md): every refusal is problem details, with a status for each kind.
+- [0008](adr/0008-transactional-outbox.md): an event is stored with its fact, and the worker sends it.
+- [0009](adr/0009-idempotency-key.md): a repeated request with the same key gets the first answer.
+- [0010](adr/0010-response-time-measurement.md): the response time is measured by k6.
+- [0011](adr/0011-motorcycle-row-lock.md): a rule about a motorcycle and its rentals is kept by a lock of its row.
+
+## 7. Qualities
+
+Each non-functional requirement ([specification](requirements-specification.md), section 3): `addressed` (a part, a file or a record does it), `planned` (an open issue brings it, or what is missing of it) or `open`.
+
+| Requirement | What addresses it | State |
+|---|---|---|
+| NFR-01 | The whole happy path through a public link: nothing is public today, the environment is off | planned (#308) |
+| NFR-02 | Budget alert, scale to zero and teardown are chosen in [ADR 0002](adr/0002-azure-services-and-cost.md); the cloud part of the cache waits | planned (#40) |
+| NFR-03 | `.github/workflows/gate.yml` refuses a secret; `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs` guards the settings; federated identity by `infra/github-identity.sh` | addressed |
+| NFR-04 | .NET 10, a long-term version, pinned by [global.json](../global.json) | addressed |
+| NFR-05 | Unit and integration tests on every pull request (`.github/workflows/ci.yml`); the end-to-end test is missing | planned (#38) |
+| NFR-06 | Scans of `.github/workflows/gate.yml` and `.github/workflows/codeql.yml`; tools and base images are not audited | planned (#302) |
+| NFR-07 | One image from `MotorcycleRental/Dockerfile`, settings from the environment, schema by migrations; the cloud half is off | planned (#308) |
+| NFR-08 | The worker is its own process and events leave by the outbox ([ADR 0008](adr/0008-transactional-outbox.md)); the managed broker is missing | planned (#23) |
+| NFR-09 | The storage sits behind `IStorageService`; only the temporary folder exists | planned (#24) |
+| NFR-10 | [ADR 0005](adr/0005-architecture-principles.md), enforced by `MotorcycleRental/tests/MotorcycleRental.UnitTests/Architecture/ArchitectureTests.cs` | addressed |
+| NFR-11 | A cache for the most read queries: deferred by the owner until the target of NFR-16 is missed even after #312 (D184) | open: deferred |
+| NFR-12 | No part and no record keeps it: public text is kept true by review | open: kept by review |
+| NFR-13 | [The decision records](adr/README.md) | addressed |
+| NFR-14 | The environment from code | planned (#45 to #48) |
+| NFR-15 | A visitor walks the demo alone, with a way to reset the data | planned (#49) |
+| NFR-16 | [ADR 0010](adr/0010-response-time-measurement.md) measures it and [ADR 0011](adr/0011-motorcycle-row-lock.md) holds the cost of the lock; [the result of #192](milestone-1/192-rental-creation-time/result.md) says when it was met and when not. The list of the available motorcycles grows with the table, planned (#312) | addressed |
+
+## 8. Why each part is here
+
+From the simple to the complex. A part costs something, so it needs a limitation that justifies it. The last column says how strong the proof is: **measured** (a number from a run), **reproduced** (a test or a run failed because of it), **reasoned** (written, not measured) or **none**.
+
+| Part | The limitation | Proof | Kind |
+|---|---|---|---|
+| PostgreSQL and RabbitMQ | None recorded: they came with the original API | none | none |
+| Unique indexes and the version of the row | Requests that arrived together rented one motorcycle many times | [the failing tests](issues/064-concurrency/evidence/01-defect-reproduced.txt) | reproduced |
+| Lock of the row of the motorcycle | The plate changed while the motorcycle was being rented. Today the lock serves the change of plate and the removal | [the failing test](milestone-1/188-plate-change-race/evidence/02-red.txt) | reproduced |
+| Outbox | With the broker out, the API answered 500 and the motorcycle stayed saved | [the run before the outbox](milestone-1/056-outbox/evidence/before-no-broker.txt), [what it meant](milestone-1/022-worker/result.md) | reproduced |
+| Worker as its own process | The API sleeps when nobody calls it, so it cannot be trusted with the consumer | [NFR-08](requirements-specification.md), [ADR 0008](adr/0008-transactional-outbox.md) | reasoned |
+| Idempotency key | An answer that was lost could not be asked for again: the repeated request was refused | [the failing tests](milestone-1/073-idempotency-key/evidence/01-red.txt) | reproduced |
+| Lists in pages | A list brought everything. The gain in time was not measured | [the failing tests](milestone-1/207-list-pages/evidence/01-red-more-than-a-page.txt) | reproduced |
+| Limit of requests and of size | One client could send without bound. No load that hurts was measured | [how it was before](milestone-1/161-limits/plan.md) | reasoned |
+| Keycloak, planned (#27) | Without a sign-in anyone is the administrator, and passwords of our own are a burden | [ADR 0003](adr/0003-identity-provider.md), "From the simple to the complex" | reasoned |
+| Storage of the photos, planned (#24) | The photos are lost when the container restarts | [RK-03](risk-analysis.md) | reasoned |
+| Index and simpler total, planned (#312) | The list of the available motorcycles leaves the target as the motorcycles grow | [the measurement](milestone-2/039-redis-cache/measurement.md) | measured |
+| Redis, deferred (#39) | The measurement did not show the need for it | [the same measurement](milestone-2/039-redis-cache/measurement.md), D184 | measured, against it |
+| Traces, planned (#41 to #43) | To see where the time of a rental went, a program had to be written | [the program](milestone-1/192-rental-creation-time/measure.mjs), [the result](milestone-1/192-rental-creation-time/result.md) | reasoned |
+| Live channel, planned (#69) | A screen would show a motorcycle already taken. How often is not known | none | none |
+| Front end, planned (#31), and payment simulator, planned (#67) | No technical limitation: the requirements ask for them (FR-32, FR-33, FR-28) | none | none |
+
+## 9. Limits and known threats
+
+- There is no sign-in: it is the largest open threat (RK-01).
+- The licence photo is accepted by its name alone and lost with the container (RK-03).
+- Without a worker, events wait in the outbox and no notification appears.
+- Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.
+- Nothing runs in the cloud today, so nothing here says how the published environment behaves now.
+
+The other threats, each with its state, are in sections 5 and 6 of the [threat model](threat-model.md).
+
+## 10. Traceability
+
+| Section | Derived from | Counted |
+|---|---|---|
+| 2. Parts | `MotorcycleRental/src`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
+| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 7 |
+| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 8, foreign keys: 2 |
+| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 20, endpoints of controllers: 17 |
+| 6. Decisions | `docs/adr` | decision records: 10 |
+| 7. Qualities | non-functional requirements | qualities: 16, addressed: 5, planned: 9, open: 2 |
+| 8. Why each part is here | the evidence and the records each row links | – |
+| 9. Limits | threat model, risk analysis | – |
+
+Compared with the code by `node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`.

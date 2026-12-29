@@ -1,5 +1,5 @@
 // Checks the artifacts of the method: identifiers, references between pages, stated counts and traces.
-// Usage: node docs/tools/check-artifacts.mjs [page.md ...]   (default: every .md directly under docs/)
+// Usage: node docs/tools/check-artifacts.mjs [page.md ...]   (default: every .md directly under docs/ and docs/milestone-N/)
 // Exit code 1 when a reference is broken, a kind is owned by two pages, a stated count is wrong
 // or an item has no trace to the previous artifact.
 //
@@ -72,7 +72,8 @@ export function checkArtifacts(pages, options = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = process.argv.length > 2 ? process.argv.slice(2) : readdirSync('docs').filter(f => f.endsWith('.md')).sort().map(f => 'docs/' + f);
+  const folders = ['docs', ...readdirSync('docs').filter(d => /^milestone-\d+$/.test(d)).sort().map(d => 'docs/' + d)];
+  const files = process.argv.length > 2 ? process.argv.slice(2) : folders.flatMap(d => readdirSync(d).filter(f => f.endsWith('.md')).sort().map(f => d + '/' + f));
   const pages = Object.fromEntries(files.map(f => [f, readFileSync(f, 'utf8')]));
   const { counts, problems } = checkArtifacts(pages, { trace: PROJECT_TRACE });
   console.log(files.length + ' pages read');

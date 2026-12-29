@@ -160,7 +160,7 @@ async function main(args) {
   const page = path => readFileSync(path, 'utf8');
   const roadmap = readRoadmap(page('docs/roadmap.html'));
   if (!args.includes('--against-github')) {
-    const progress = readProgress(page('docs/roadmap-andamento.md'));
+    const progress = readProgress(page('docs/milestone-1/roadmap-andamento.md'));
     return tell(checkPages(roadmap, progress), [], `${roadmap.issues.length} listed issues, ${progress.rows.length} tasks`);
   }
   const base = option('--base');

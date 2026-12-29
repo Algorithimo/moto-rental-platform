@@ -2,10 +2,11 @@
 // Prints each reference with the line it points to. Exit code 1 if any reference is broken.
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 
-// The pages read when none is given. docs/issues is left out: its pages are records of a moment.
+// The pages read when none is given. The folder of an issue is left out: its pages are records of a moment.
+const milestones = () => existsSync('docs') ? readdirSync('docs').filter(d => /^milestone-\d+$/.test(d)).sort().map(d => 'docs/' + d) : [];
 const set = () => [
   ...['README.md', 'CLAUDE.md'].filter(p => existsSync(p)),
-  ...['docs', 'docs/guide', 'docs/adr'].filter(d => existsSync(d))
+  ...['docs', 'docs/guide', 'docs/adr', ...milestones()].filter(d => existsSync(d))
     .flatMap(d => readdirSync(d).filter(f => f.endsWith('.md')).sort().map(f => d + '/' + f)),
 ];
 

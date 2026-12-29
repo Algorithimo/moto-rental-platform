@@ -109,7 +109,8 @@ jobs:
           git show HEAD^1:docs/roadmap.html > "$RUNNER_TEMP/base.html"
           node docs/tools/check-roadmap.mjs --against-github --base "$RUNNER_TEMP/base.html" --pull "$PULL"
 
-      # Only the plans the pull request adds: the ones already in main are not asked for the form.
+      # Only the plans the pull request adds: the ones already in main are not asked for the form, also when
+      # their folder is moved, which the diff shows as a rename.
       - name: Form of the plans added by the pull request
         if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         shell: bash
@@ -117,7 +118,7 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_REF"
-          git diff -z --name-only --no-renames --diff-filter=A FETCH_HEAD HEAD -- ':(glob)docs/issues/*/plan.md' | xargs -0 node docs/tools/check-plan.mjs
+          git diff -z --name-only --find-renames --diff-filter=A FETCH_HEAD HEAD -- ':(glob)docs/issues/*/plan.md' ':(glob)docs/milestone-*/*/plan.md' | xargs -0 node docs/tools/check-plan.mjs
 
   # Is the image usable? Builds it, starts the API with its database and broker from the Compose file,
   # and fails when the health endpoint, the user of the process or a first registration is wrong.

@@ -103,3 +103,8 @@ test('a difference the pull request does not touch is a warning that names it', 
   assert.deepEqual(r.problems, []);
   assert.deepEqual(r.warnings, ['#1 is saved as closed and is open on GitHub', '#2 is in Milestone 1 on GitHub and is not in the list']);
 });
+
+test('a wrong entry added by the pull request is a problem', () => {
+  const r = check({ head: [[entry(1), entry(99)], [1]] });
+  assert.deepEqual(r, { problems: ['#99 is in the list and is not an issue of GitHub'], warnings: [] });
+});

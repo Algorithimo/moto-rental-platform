@@ -79,7 +79,12 @@ export function closedBy(body, repo) {
   return [...found].filter(m => !m[1] || m[1].toLowerCase() === repo.toLowerCase()).map(m => Number(m[2]));
 }
 
-export const touchedBy = () => new Set();
-export function report(differences) {
-  return { problems: [], warnings: differences.map(d => d.text) };
+// The numbers whose entry was added, removed or changed, or that entered or left the saved status.
+export function touchedBy(base, head) {
+  const before = new Map(base.issues.map(i => [i.n, JSON.stringify(i)]));
+  return new Set(head.issues.filter(i => before.get(i.n) !== JSON.stringify(i)).map(i => i.n));
+}
+export function report(differences, touched) {
+  const texts = fails => differences.filter(d => touched.has(d.issue) === fails).map(d => d.text);
+  return { problems: texts(true), warnings: texts(false) };
 }

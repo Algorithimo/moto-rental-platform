@@ -1,0 +1,30 @@
+== v11b
+RUN=characterization-f22994771df2 exit=1 seconds=172
+last lines:
+run characterization-f22994771df2
+database on 127.0.0.1:34623, broker on 127.0.0.1:35577
+the database stopped
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v11c-worker
+RUN=characterization-360031f853d3 exit=1 seconds=28
+last lines:
+database on 127.0.0.1:62502, broker on 127.0.0.1:62504
+the worker stopped
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v11c-api2
+RUN=characterization-61962f9e98ba exit=1 seconds=25
+last lines:
+Node.js v24.12.0
+the API stopped
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v11d
+RUN=characterization-c667fa569b1d exit=1 seconds=241
+last lines:
+database on 127.0.0.1:34622, broker on 127.0.0.1:35574
+Error response from daemon: container 030b1e4d0b3705f688454f8907dedc4ff95549c54d595464b05fd595d5789c0d is not running
+a query on the database failed
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing

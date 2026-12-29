@@ -1,0 +1,30 @@
+V6: read-only snapshot before the first run and after the last
+== before
+2026-12-29T08:34:25Z
+/motorcycle_rental_db id=a60c72e8da94 running=true started=2026-12-29T05:52:54.887489397Z restarts=0
+/motorcycle_rental_rabbitmq id=f05c05b34b3d running=true started=2026-12-29T05:53:12.590389011Z restarts=0
+data digest: a31b9cd0f068886bb90b9e05e654fae9c1f9550fb3c362a171c0dc353182bb10 *-
+rows by table:
+Drivers 2
+IdempotencyKeys 0
+MotorcycleEvents 1
+Motorcycles 2
+OutboxMessages 3
+Rentals 2
+__EFMigrationsHistory 7
+queues:
+== after
+2026-12-29T09:22:18Z
+/motorcycle_rental_db id=a60c72e8da94 running=true started=2026-12-29T05:52:54.887489397Z restarts=0
+/motorcycle_rental_rabbitmq id=f05c05b34b3d running=true started=2026-12-29T05:53:12.590389011Z restarts=0
+data digest: a31b9cd0f068886bb90b9e05e654fae9c1f9550fb3c362a171c0dc353182bb10 *-
+rows by table:
+Drivers 2
+IdempotencyKeys 0
+MotorcycleEvents 1
+Motorcycles 2
+OutboxMessages 3
+Rentals 2
+__EFMigrationsHistory 7
+queues:
+docker events stop/kill/die/restart/destroy/pause of the two containers in the interval: 0

@@ -1,0 +1,6 @@
+V8: during one run
+db ports: {"5432/tcp":[{"HostIp":"127.0.0.1","HostPort":"35027"}]}
+broker ports: {"5672/tcp":[{"HostIp":"127.0.0.1","HostPort":"35028"}]}
+listeners of the API process (first start and start with no broker):
+api 127.0.0.1:35041
+api 127.0.0.1:35073

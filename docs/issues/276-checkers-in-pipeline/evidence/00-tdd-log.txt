@@ -89,3 +89,5 @@ Red and green of each test of the plan, in the order run (number of the plan; 28
 28b green # pass 37
 34b red: not ok 38 - on GitHub Actions "not compared" is annotated too error: |- 
 34b green # pass 38
+34c (V3 showed one number of the two) red: not ok 36 - on GitHub Actions there is one annotation of each kind with every number; outside it there is none error: |- The input did not match the regular expression /^::error::Roadmap: #1, #2\r?$/m
+34c green # pass 38

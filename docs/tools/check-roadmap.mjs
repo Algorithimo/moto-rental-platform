@@ -136,6 +136,13 @@ async function readAll(get, pull) {
   return { issues, body: answer.body };
 }
 
+function tell(problems, warnings, what) {
+  for (const p of problems) console.log(`PROBLEM: ${p}`);
+  for (const w of warnings) console.log(`WARNING: ${w}`);
+  console.log(`${what}: ${problems.length} problems, ${warnings.length} warnings`);
+  return problems.length ? 1 : 0;
+}
+
 async function main(args) {
   const option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
   const page = path => readFileSync(path, 'utf8');
@@ -146,7 +153,11 @@ async function main(args) {
     console.log(`${base ? 'WARNING' : 'PROBLEM'}: not compared: ${github.notCompared}`);
     return base ? 0 : 1;
   }
-  return 0;
+  const closing = closedBy(github.body, roadmap.repo);
+  const before = base && readRoadmap(page(base));
+  const { problems, warnings } = report(compare(roadmap, github.issues, closing), before && touchedBy(before, roadmap));
+  const hint = p => base ? p.replace(/^#(\d+) is saved as closed and is open.*/, '$& (if this pull request closes it, write Closes #$1 in its body and run the job again)') : p;
+  return tell(problems.map(hint), warnings, `compared ${roadmap.issues.length} listed issues`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await main(process.argv.slice(2));

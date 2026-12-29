@@ -255,3 +255,23 @@ test('the full comparison with GitHub not answering fails with the reason', asyn
   assert.match(out, /PROBLEM: not compared: GitHub answered 403/);
   assert.doesNotMatch(out, /0 problems|0 differences/);
 });
+
+test('the full comparison names every difference, fails, and says the same when run again', async () => {
+  const issues = [item(1), item(2), item(3)];
+  const first = await command(['--against-github'], { issues });
+  assert.equal(first.code, 1, first.out);
+  for (const n of [1, 2, 3]) assert.match(first.out, new RegExp(`PROBLEM: #${n} `));
+  assert.match(first.out, /3 problems, 0 warnings/);
+  assert.deepEqual(await command(['--against-github'], { issues }), first);
+  const same = await command(['--against-github']);
+  assert.equal(same.code, 0, same.out);
+});
+
+test('a pull request fails for what it changes, and passes when it closes what it saves', async () => {
+  const issues = [item(1)];
+  const wrong = await command(PR, { issues, base: [[entry(1)], [9]] });
+  assert.equal(wrong.code, 1, wrong.out);
+  assert.match(wrong.out, /PROBLEM: #1 is saved as closed and is open on GitHub \(if this pull request closes it, write Closes #1 in its body and run the job again\)/);
+  const closing = await command(PR, { issues, base: [[entry(1)], [9]], body: 'Closes #1' });
+  assert.equal(closing.code, 0, closing.out);
+});

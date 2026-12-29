@@ -2,7 +2,7 @@
 
 This is the estimate of 2026-12-22: the state of the code it tells is that of that day, and the state of today is in the [business use cases](business-use-cases.md).
 
-Version 1.2, 2026-12-29 (1.2 says so here, dates the column of the state, counts UC-15 as partial on that day and adds a note to T2, #281; 1.1 counts the third exception of UC-11, added by #206; 6 transactions are still average, so no total changes). 1.0 of 2026-12-22. Step 6 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.3, 2026-12-29 (1.3 tells the recount with the system use cases, #85, in a note of section 8; no total changes. 1.2 says so here, dates the column of the state, counts UC-15 as partial on that day and adds a note to T2, #281; 1.1 counts the third exception of UC-11, added by #206; 6 transactions are still average, so no total changes). 1.0 of 2026-12-22. Step 6 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## Result
 
@@ -114,6 +114,7 @@ What the estimate is for in this project: it gives a size that does not depend o
 ## 8. Premises and limits
 
 - The count uses business use cases, which are coarser than system use cases; the method is usually applied to the latter. It will be recounted when the system use cases exist (#85) if their transactions change a weight.
+- Note of 2026-12-29 (#85): the recount was made by the script of #85 over the [system use cases](system-use-cases.md), for each business use case whose system use cases are all detailed, counting the steps of the main flow, the alternative flows and the exceptions; a system use case of several business use cases counts in each. The transactions are: UC-01 8, UC-02 8, UC-05 11, UC-06 16, UC-07 10, UC-08 13, UC-09 26, UC-10 12, UC-11 25, UC-12 21 and UC-13 12. All eleven would be complex (15): UC-02, UC-05 and UC-08 would go from 5 to 15, and UC-01, UC-06, UC-07, UC-09, UC-10, UC-11, UC-12 and UC-13 from 10 to 15. UC-03, UC-04, UC-14 and UC-15 are not detailed and keep theirs. The table and the total stay as estimated (D192): the number grew with the detail of the writing, and with the alternative flows, which the count of section 1 leaves out.
 - Ratings are judgements. Changing one rating by one point moves the result by at most 2.7 points (a technical factor of weight 2) or 8.1 points (an environment factor of weight 2).
 - The technical and commercial proposal (steps 7 and 8 of the method) is not applicable: there is no external client and nothing is sold. Recorded in [scope.md](scope.md) and as decision D2 in [milestones.md](milestones.md).
 

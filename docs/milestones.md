@@ -43,6 +43,7 @@ Decision: **pending**.
 | Artifact | Version | State |
 |---|---|---|
 | [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85 to #88 after the prototype |
+| [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84 and #86 to #88 after the prototype |
 
 ## IOC: end of Construction
 
@@ -452,3 +453,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D187 | #84 | One home for each fact of the architecture: `docs/architecture.md` has the running parts, the local deployment, the tables, the endpoints and the qualities, and links the pages that have the rest. It is in English, cites files and never line numbers, and states no count by identifier | Three pages about architecture would repeat each other, and a line number moves with each change |
 | D188 | #84 | The architecture overview describes the local stack, as it is and as Milestone 2 leaves it; the cloud is only linked | Everything is local first and Azure is Milestone 5 (D179, D180, D181) |
 | D189 | #84 | No checked file with the document of the API and no separate contract test: the choice of the LCO gate is kept, and looked at again in the plan of #31 | `ApiDocumentTests` already fails on a new or removed operation or field, and no client exists yet. Not chosen: the generated document as a versioned file |
+| D190 | #85 | A system use case describes the platform as Milestone 2 leaves it: what the code does not have says "planned (#n)", an open choice says "decided in #n" and takes no side, each flow has a label, and an exception gives the status and the sentence the API answers today | The prototype and the test cases need the target; without the mark a reader would take it for what exists. Not chosen: only what the code does today |
+| D191 | #85 | 19 system use cases, 15 detailed and 4 in one line (correct a plate, remove a motorcycle, store a notification, follow a request) | The 15 are what the screens, the payment and the live updates of Milestone 2 need. Not chosen: every one detailed, and one for each endpoint |
+| D192 | #85 | The use case points stay as the estimate of 2026-12-22; the recount with the system use cases is told in a dated note, with the weights that would change | A transaction is a step or an exception (D10), a number that grows when a refusal is written in more detail, not when the product does. Not chosen: replacing the total |

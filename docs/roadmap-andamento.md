@@ -62,7 +62,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
 | T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
 | T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 to confirm) |
-| T55 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 to confirm) |
+| T55 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
+| T56 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 to confirm) |
 
 ## T1 - #158
 
@@ -776,6 +777,9 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
 | T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
 | T52 #275 | `docs/risk-analysis.md` | The table of the end of the milestone still says "True today" for RK-30: it is a dated record, left as it is. |
+| T55 #277 | `ctrl-c.ps1`, `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | The console event is sometimes lost when sent just after a command starts (4 of 5 tries of the reviewer with the whole script, 6 of 10 with a short copy): `run.sh` goes on to the end and exits 0; nothing was left; a minimal script with a `trap` loses the event too; that the cause is in the bash of Git is a supposition; by the signal to the group, 14 of 14. |
+| T55 #277 | `docs/issues/277-characterization-containers/evidence/06-development-stack.txt` | The last snapshot of the stack is earlier than the last run, made after the merge of #275; a later check by the reviewer showed it the same. |
+| T55 #277 | `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | Three cases carry `seconds=x`, with no time measured. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -814,7 +818,7 @@ When: on a machine with no development stack, or when the owner lets the stack b
 Where: `docs/issues/273-milestone-1-end/evidence/04-pa64-real-stack.txt`.
 
 ### PA-65 - The characterization of #4 connects by the name `localhost`
-State: OPEN
+State: CLOSED by #277: the script connects to `127.0.0.1`, on the port of a container of the run
 Chosen: leave `docs/issues/004-dotnet10/run.sh`, which is outside this task; it connects (run from a copy, `evidence/07-characterization.txt`). On Windows each new connection to the database and the broker would wait about 2 s. `perf/outbox-baseline.sh` had the same name and now gives `127.0.0.1`, so a new baseline stays comparable with the recorded one.
 Other options: a second line for each port, on `::1`.
 Where: `docs/issues/004-dotnet10/run.sh`.
@@ -835,7 +839,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #274 | Line endings normalized, so that a small edit shows as a small diff | done |
 | #275 | A plate in lower case is refused at registration and accepted at the change of plate | done |
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | done |
-| #277 | Containers of its own for the characterization | open |
+| #277 | Containers of its own for the characterization | done |
 | #278 | Members of interfaces that nobody calls removed | done |
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
 | #280 | Expected refusals of a use case answered and logged in one place | done |
@@ -853,7 +857,16 @@ Changed in the general plan: nothing.
 ## T51 - #276
 
 Done: the job "Build and test" runs every test file, the checker of the artifacts, the one of the code references over every page that may hold them and the new `docs/tools/check-roadmap.mjs`; `roadmap.yml` compares the whole roadmap with GitHub each Monday and by hand. Proofs in `docs/issues/276-checkers-in-pipeline/`.
-Entered: pull request of the branch `issue/276-checkers-in-pipeline`. Review: not yet done.
+Entered: pull request #286. Review: approved, with nothing sent back. Its session added no .NET test (548 unit and 524 integration) and took the Node tests from 50 to 94.
+Seen by the review and only recorded:
+
+- `check-roadmap.mjs` ignores an option written wrong and exits 0.
+- No test proves that the token reaches the reading of GitHub.
+- Taking `...base.closed` out of `touchedBy` fails no test.
+- A milestone not named "Milestone N" would be printed as "Milestone NaN".
+- A pull request that does not exist gives "not compared" and exit 0 (PA-70).
+- A pull request from a fork and the schedule of `roadmap.yml` were not proved.
+
 Changed in the general plan: nothing.
 
 ### PA-70 - A refusal of GitHub for good leaves the pull requests green
@@ -899,7 +912,21 @@ Entered: pull request #297 (merge d59f911). Session of #278: +0 tests (559 and 5
 Noted and not changed: nobody creates the value `Failure` of `ErrorKind` any more, so the last branch of `ErrorAnswer.From<T>` has no test (D164, to confirm); `evidence/03-characterization.txt` of #278 keeps only the summary of the comparison.
 Changed in the general plan: nothing.
 
-## T55 - #280
+## T55 - #277
+
+Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/issues/277-characterization-containers/`.
+Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch.
+Changed in the general plan: nothing.
+
+### PA-74 - Two moments of the characterization were not seen live
+State: OPEN
+Chosen: not to stop the development stack, which holds data: that the script runs with it stopped is proved by a stand-in of `docker` that answers "No such container" to its containers and by the connections of the run. A Ctrl+C was given by a console event to a hidden console and by a signal, not by the key in a terminal window.
+Other options: stop the stack once and run the script; press Ctrl+C in a terminal during a run.
+Seen by the review: an exit of 0 from a run given Ctrl+C by `ctrl-c.ps1` can be a lost event; repeat it.
+Where: `docs/issues/277-characterization-containers/evidence/05-stack-not-seen.txt` and `12-interrupted.txt`.
+If changed: two runs, no change of code.
+
+## T56 - #280
 
 Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.

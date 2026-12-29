@@ -116,5 +116,6 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-29 | Issue #275 closed: a plate in small letters or with spaces is accepted on both paths. |
 | 2026-12-29 | Issue #279 closed: the pipeline fails on a package with a known vulnerability, also one brought by another. |
 | 2026-12-29 | Issue #278 closed: the members of the interfaces that nothing called are removed. |
+| 2026-12-29 | Issue #277 closed: the characterization of the API runs on containers of its own and leaves the development database alone. |
 | 2026-12-29 | Issue #280 closed: the three services answer and log their expected refusals in one place. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

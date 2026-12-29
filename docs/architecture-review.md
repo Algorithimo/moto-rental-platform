@@ -49,9 +49,10 @@ flowchart LR
     Resp["response-time.yml<br/>(manual)"]
     Road["roadmap.yml<br/>(semanal e manual)<br/>roadmap contra o GitHub"]
     Dep["Dependabot<br/>(só correções de segurança)"]
-    Login["azure-login.yml<br/>(manual, ou push na main que muda infra/)<br/>só entra no Azure e lista o grupo"]
-    Deploy["deploy.yml<br/>(depois do CI verde na main, ou manual)<br/>build e push das 2 imagens,<br/>inicia o job, implanta, smoke test"]
-    Main --> CI --> Deploy
+    Login["azure-login.yml<br/>(manual)<br/>só entra no Azure e lista o grupo"]
+    Deploy["deploy.yml<br/>(manual desde 2026-12-29)<br/>build e push das 2 imagens,<br/>inicia o job, implanta, smoke test"]
+    Main --> CI
+    Main --> Deploy
   end
   subgraph AZ["Azure: grupo de recursos rg-moto-rental"]
     Budget["Orçamento com 3 alertas de custo"]

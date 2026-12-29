@@ -70,3 +70,8 @@ test('an issue in another milestone, or in none, is named', () => {
   assert.deepEqual(compare([entry(1, 1), entry(2, 0)], [], [gh(1, false, 2), gh(2, false, null)]),
     ['#1 is listed in Milestone 1 and is in Milestone 2 on GitHub', '#2 is listed in Milestone 0 and has no milestone on GitHub']);
 });
+
+test('a saved status that is not the real one is named, in both directions', () => {
+  assert.deepEqual(compare([entry(1), entry(2)], [1], [gh(1), gh(2, true)]),
+    ['#1 is saved as closed and is open on GitHub', '#2 is closed on GitHub and is not saved as closed']);
+});

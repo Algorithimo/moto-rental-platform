@@ -62,6 +62,10 @@ export function compare(roadmap, github) {
     if (entry && entry.m !== i.m) {
       tell(i.n, `is listed in Milestone ${entry.m} and ${i.m === null ? 'has no milestone' : `is in Milestone ${i.m}`} on GitHub`);
     }
+    if (!entry) continue;
+    const saved = roadmap.closed.includes(i.n);
+    if (saved && !i.closed) tell(i.n, 'is saved as closed and is open on GitHub');
+    if (!saved && i.closed) tell(i.n, 'is closed on GitHub and is not saved as closed');
   }
   return differences;
 }

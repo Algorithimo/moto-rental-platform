@@ -3,13 +3,9 @@ name: Azure sign-in check
 # Proves that the pipeline signs in to Azure with a federated credential and no stored key (issue #14),
 # and that the identity sees the resource group of the project and nothing else.
 # The credential trusts the main branch only, so this cannot run from a pull request.
+# Started by hand only since 2026-12-29, while the Azure environment is off.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - infra/**
-      - .github/workflows/azure-login.yml
 
 permissions:
   contents: read

@@ -1,0 +1,32 @@
+At the public URL, 2026-12-29, after the deploy of the merge of pull request #283 (deploy run 52468423315 on c1c510b,
+success). The day in Brasilia at the check is 2026-12-29.
+
+The rental e035f24f-5cd1-48f7-9514-e22deb010a11, left in progress by the check of an older issue (fictitious data),
+7 days from 2026-12-27. A read of b65426c0-c32e-4eea-9462-d5ca8cbb3fc6, also from an older check, answered 404 and it was not used.
+
+No rental already late exists there: the published database was created empty on 2026-12-23 (guide/cloud.md) and the
+shortest plan is of 7 days, so none ends before 2026-12-30. For a late rental the sentence is proved by the tests only (01-red.txt, 02-suite.txt).
+
+--- before
+GET /api/rentals/e035f24f-5cd1-48f7-9514-e22deb010a11 
+{"success":true,"data":{"id":"e035f24f-5cd1-48f7-9514-e22deb010a11","motorcycleId":"dfe72fc2-5dd7-45f6-be3c-7934b496d6e0","driverId":"015082ea-9936-4b0c-8167-e8225143798b","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T20:28:29.681156Z","updatedAt":"2026-12-26T20:28:29.681157Z"},"message":null,"errors":[]}
+ -> 200
+
+--- a date before today, after the start
+POST /api/rentals/e035f24f-5cd1-48f7-9514-e22deb010a11/return {"returnDate":"2026-12-28"}
+{"title":"Conflict","status":409,"detail":"Return date cannot be before today. Send today's date","traceId":"00-630c8c795a410dc64346fff9a5bed4a8-55edc5608714355e-02"}
+ -> 409
+
+--- after the refusal
+GET /api/rentals/e035f24f-5cd1-48f7-9514-e22deb010a11 
+{"success":true,"data":{"id":"e035f24f-5cd1-48f7-9514-e22deb010a11","motorcycleId":"dfe72fc2-5dd7-45f6-be3c-7934b496d6e0","driverId":"015082ea-9936-4b0c-8167-e8225143798b","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-26T20:28:29.681156Z","updatedAt":"2026-12-26T20:28:29.681157Z"},"message":null,"errors":[]}
+ -> 200
+
+--- today, which leaves the demonstration data returned
+POST /api/rentals/e035f24f-5cd1-48f7-9514-e22deb010a11/return {"returnDate":"2026-12-29"}
+{"success":true,"data":{"id":"e035f24f-5cd1-48f7-9514-e22deb010a11","motorcycleId":"dfe72fc2-5dd7-45f6-be3c-7934b496d6e0","driverId":"015082ea-9936-4b0c-8167-e8225143798b","plan":"Days7","startDate":"2026-12-27T00:00:00","expectedEndDate":"2027-01-03T00:00:00","endDate":"2026-12-29T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2026-12-29T00:00:00","penaltyAmount":30.0000,"additionalAmount":0,"finalAmount":90.0000,"createdAt":"2026-12-26T20:28:29.681156Z","updatedAt":"2026-12-29T07:00:56.2386662Z"},"message":"Rental returned successfully","errors":[]}
+ -> 200
+
+--- the sentence about "Z" in the published document (GET /swagger/v1/swagger.json)
+One that ends in \"Z\" is read as the day written.
+ -> 200

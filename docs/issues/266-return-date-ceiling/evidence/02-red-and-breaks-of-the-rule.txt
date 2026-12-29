@@ -1,0 +1,29 @@
+## Test 2, before the rule
+
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_after_the_last_day_accepted_is_refused_and_nothing_is_recorded(today: 18, declared: 19) [6 ms]
+   Assert.Throws() Failure: No exception was thrown
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_after_the_last_day_accepted_is_refused_and_nothing_is_recorded(today: 10, declared: 19) [< 1 ms]
+   Assert.Throws() Failure: No exception was thrown
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_after_the_last_day_accepted_is_refused_and_nothing_is_recorded(today: 21, declared: 22) [< 1 ms]
+   Assert.Throws() Failure: No exception was thrown
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_after_the_last_day_accepted_is_refused_and_nothing_is_recorded(today: 10, declared: 20) [< 1 ms]
+   Assert.Throws() Failure: No exception was thrown
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_after_the_last_day_accepted_is_refused_and_nothing_is_recorded(today: 15, declared: 19) [< 1 ms]
+   Assert.Throws() Failure: No exception was thrown
+Com falha! – Com falha:     5, Aprovado:    13, Ignorado:     0, Total:    18, Duração: 126 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+## Test 3, rule broken with >=
+
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 10, declared: 18, penalty: 0, additional: 0, final: 210) [2 ms]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 20, declared: 20, penalty: 0, additional: 100, final: 310) [< 1 ms]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 18, declared: 18, penalty: 0, additional: 0, final: 210) [< 1 ms]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 15, declared: 18, penalty: 0, additional: 0, final: 210) [< 1 ms]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 21, declared: 21, penalty: 0, additional: 150, final: 360) [< 1 ms]
+Com falha! – Com falha:     5, Aprovado:    15, Ignorado:     0, Total:    20, Duração: 114 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+## Test 3, rule broken: the last day is always today
+
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 10, declared: 18, penalty: 0, additional: 0, final: 210) [2 ms]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 15, declared: 18, penalty: 0, additional: 0, final: 210) [< 1 ms]
+  Com falha MotorcycleRental.UnitTests.Domain.ReturnDateFloorTests.A_return_dated_on_the_day_it_is_registered_or_later_is_charged_by_its_date(today: 10, declared: 11, penalty: 36, additional: 0, final: 66) [< 1 ms]
+Com falha! – Com falha:     3, Aprovado:    17, Ignorado:     0, Total:    20, Duração: 112 ms - MotorcycleRental.UnitTests.dll (net10.0)

@@ -53,6 +53,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T43 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
 | T44 | #262 the tests of the real web server listen on a port of their own | done | +2 integration | none |
 | T45 | #264 seven statements that Milestone 1 left false, from the review of the milestone | done | none (documents only) | none |
+| T46 | #266 a return dated after the expected end is refused, unless that day is today | done | +7 unit, +9 integration | none |
 
 ## T1 - #158
 
@@ -684,6 +685,11 @@ Learned: `UseKestrel(int)` has no effect on a host of `WithWebHostBuilder` (Mvc.
 ## T45 - #264
 
 The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/issues/264-false-statements/`.
+
+## T46 - #266
+
+Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. Open: the check at the public URL, after the merge, by another session.
+Changed in the general plan: nothing.
 
 ## Reviewer observations for the end of the milestone
 

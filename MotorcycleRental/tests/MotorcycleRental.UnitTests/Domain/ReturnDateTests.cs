@@ -60,7 +60,7 @@ public class ReturnDateTests
             var rental = ARental();
 
             var simulated = rental.SimulateReturn(sent);
-            rental.ProcessReturn(sent, today: new DateTime(2026, 3, 2));
+            rental.ProcessReturn(sent, today: new DateTime(2026, 3, day));
 
             Assert.Equal((penalty, additional, final), (simulated.PenaltyAmount, simulated.AdditionalAmount, simulated.FinalAmount));
             Assert.Equal((penalty, additional, final), (rental.PenaltyAmount, rental.AdditionalAmount, rental.FinalAmount));

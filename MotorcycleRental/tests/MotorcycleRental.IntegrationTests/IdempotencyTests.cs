@@ -275,7 +275,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var rental = (await SendAsync(api.Client, Rentals, await RentalRequestAsync())).Answer;
 
         var answers = await Together.RunAsync(Enumerable.Range(0, 12).Select(_ => (Func<Task<Sent>>)(() =>
-            SendAsync(api.Client, $"{Rentals}/{rental.Id}/return", new { returnDate = "2030-06-20" }))));
+            SendAsync(api.Client, $"{Rentals}/{rental.Id}/return", new { returnDate = "2030-06-18" }))));
 
         var first = AssertOneAppliedAndTheOthersWaitOrRepeat(answers);
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
@@ -300,8 +300,8 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var rental = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(), key: null)).Answer;
         var path = $"{Rentals}/{rental.Id}/return";
 
-        var first = await SendAsync(api.Client, path, new { returnDate = "2030-06-20" });
-        var repeated = await SendAsync(api.Client, path, new { returnDate = "2030-06-20" });
+        var first = await SendAsync(api.Client, path, new { returnDate = "2030-06-18" });
+        var repeated = await SendAsync(api.Client, path, new { returnDate = "2030-06-18" });
 
         Assert.Equal(HttpStatusCode.OK, first.Status);
         AssertReplayOf(first, repeated);
@@ -383,8 +383,8 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var one = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(1), key: null)).Answer.Id;
         var two = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(2), key: null)).Answer.Id;
 
-        var first = await SendAsync(api.Client, $"{Rentals}/{one}/return", new { returnDate = "2030-06-20" });
-        var second = await SendAsync(api.Client, $"{Rentals}/{two}/return", new { returnDate = "2030-06-20" });
+        var first = await SendAsync(api.Client, $"{Rentals}/{one}/return", new { returnDate = "2030-06-18" });
+        var second = await SendAsync(api.Client, $"{Rentals}/{two}/return", new { returnDate = "2030-06-18" });
 
         Assert.Equal((HttpStatusCode.OK, one, null), (first.Status, first.Answer.Id, first.Replayed));
         Assert.Equal((HttpStatusCode.OK, two, null), (second.Status, second.Answer.Id, second.Replayed));

@@ -67,5 +67,7 @@ export function compare(roadmap, github) {
     if (saved && !i.closed) tell(i.n, 'is saved as closed and is open on GitHub');
     if (!saved && i.closed) tell(i.n, 'is closed on GitHub and is not saved as closed');
   }
+  const known = new Set(github.map(i => i.n));
+  for (const n of listed.keys()) if (!known.has(n)) tell(n, 'is in the list and is not an issue of GitHub');
   return differences;
 }

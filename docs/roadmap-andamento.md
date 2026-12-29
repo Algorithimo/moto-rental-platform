@@ -58,6 +58,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T48 | #268 remove expired idempotency keys and sent outbox events | done | +8 unit, +23 integration | PA-66 |
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
+| T51 | #275 a plate is judged by one rule on both paths | done | +11 unit, +12 integration | none (D155 to confirm) |
 
 ## T1 - #158
 
@@ -825,7 +826,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | Issue | What | State |
 |---|---|---|
 | #274 | Line endings normalized, so that a small edit shows as a small diff | done |
-| #275 | A plate in lower case is refused at registration and accepted at the change of plate | open |
+| #275 | A plate in lower case is refused at registration and accepted at the change of plate | done |
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | open |
 | #277 | Containers of its own for the characterization | open |
 | #278 | Members of interfaces that nobody calls removed | open |
@@ -840,4 +841,10 @@ Done: `.gitattributes` states LF for text, the evidence folders are not converte
 Entered: pull request #285 (merge adb7ff9).
 Session of #274: no test added (548 and 524), refused once by the review. Its observation, a false sentence about published costs in `issues/274-line-endings/result.md`, was corrected by the pull request of #275.
 Review: refused once at c37b257, for the records only; the part of the line endings was approved.
+Changed in the general plan: nothing.
+
+## T51 - #275
+
+Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/issues/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
+Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it.
 Changed in the general plan: nothing.

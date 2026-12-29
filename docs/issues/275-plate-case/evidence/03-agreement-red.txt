@@ -1,0 +1,56 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.UnitTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:01.76]     MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "  abc1d23  ", refusal: null) [FAIL]
+[xUnit.net 00:00:01.77]     MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "  ABC1D23  ", refusal: null) [FAIL]
+[xUnit.net 00:00:01.77]     MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "abc1d23", refusal: null) [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "  abc1d23  ", refusal: null) [106 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: string[]                                      []
+Actual:   ListSelectIterator<ValidationFailure, string> ["Plate must be in format ABC1234 or ABC1D23"]
+                                                         ↑ (pos 0)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(String plate, String refusal) in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\PlateAgreementTests.cs:line 33
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)
+  Com falha MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "  ABC1D23  ", refusal: null) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: string[]                                      []
+Actual:   ListSelectIterator<ValidationFailure, string> ["Plate must be in format ABC1234 or ABC1D23"]
+                                                         ↑ (pos 0)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(String plate, String refusal) in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\PlateAgreementTests.cs:line 33
+   at InvokeStub_PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+  Com falha MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "abc1d23", refusal: null) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: string[]                                      []
+Actual:   ListSelectIterator<ValidationFailure, string> ["Plate must be in format ABC1234 or ABC1D23"]
+                                                         ↑ (pos 0)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(String plate, String refusal) in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\PlateAgreementTests.cs:line 33
+   at InvokeStub_PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "abc1234", refusal: null) [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(plate: "abc1234", refusal: null) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: string[]                                      []
+Actual:   ListSelectIterator<ValidationFailure, string> ["Plate must be in format ABC1234 or ABC1D23"]
+                                                         ↑ (pos 0)
+  Rastreamento de pilha:
+     at MotorcycleRental.UnitTests.Application.PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(String plate, String refusal) in <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\Application\PlateAgreementTests.cs:line 33
+   at InvokeStub_PlateAgreementTests.Both_paths_give_one_verdict_about_a_plate(Object, Span`1)
+   at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
+
+Com falha! – Com falha:     4, Aprovado:     7, Ignorado:     0, Total:    11, Duração: 142 ms - MotorcycleRental.UnitTests.dll (net10.0)

@@ -39,7 +39,7 @@ docs/
   tools/check-plan.mjs        checker of the form of a plan, with its tests
   tools/check-roadmap.mjs     checker of the roadmap pages, alone and against GitHub, with its tests
   <artifact>.md               one page per artifact of the method (see "The artifacts of the method")
-  issues/NNN-short-name/      one folder per issue, created when work on it starts
+  milestone-N/NNN-short-name/ one folder per issue, by its milestone, created when work on it starts
     plan.md                   approach line, practice and alternatives; scenarios, test plan or verification list
     evidence/                 command outputs and screenshots that prove the acceptance criteria
     result.md                 what was done, what changed from the plan, what was learned
@@ -55,7 +55,7 @@ A skill is loaded only when someone invokes it; writing its name in `CLAUDE.md` 
 - **A new issue** is written by the planner, as text in its report, with no file: whoever called it creates the issue and the owner is told. When the loop does that without asking is in `CLAUDE.md` ("Standing authorization"); the rules of the text are in the agent.
 - **The sections live in `plan.md`** of the issue folder, and the issue body gets a link. Only a direct conversation with the owner waits for approval.
 - **The checker** (`node docs/tools/check-plan.mjs <plan.md>`) says which section the approach asks for is missing or empty. It does not judge the content: that is the reviewer's. The pipeline runs it on the `plan.md` files a pull request adds, not on the ones already in `main`.
-- **The guard** (`.claude/hooks/planner-guard.mjs`, in the hooks of the agent's frontmatter) refuses a write outside `docs/issues/<folder>/plan.md` and sends the agent back while a plan it allowed this agent to write fails: three times at most, and then the pipeline is what refuses that plan. What each agent wrote is kept in the temporary folder of the machine. Claude Code skips the hooks of a project agent until the workspace trust dialog of the folder was accepted, and a `-p` session does not count.
+- **The guard** (`.claude/hooks/planner-guard.mjs`, in the hooks of the agent's frontmatter) refuses a write outside `docs/issues/<folder>/plan.md` or `docs/milestone-N/<folder>/plan.md` and sends the agent back while a plan it allowed this agent to write fails: three times at most, and then the pipeline is what refuses that plan. What each agent wrote is kept in the temporary folder of the machine. Claude Code skips the hooks of a project agent until the workspace trust dialog of the folder was accepted, and a `-p` session does not count.
 
 ## Sections of CLAUDE.md
 
@@ -203,7 +203,9 @@ The generator `build.mjs` takes one model per process and writes both the `.bpmn
 
 After every change, render the drawing and look at it: lines crossing labels are fixed by moving a node to another column or a note to another side.
 
-### docs/issues/NNN-short-name/: how one issue was done
+### docs/milestone-N/NNN-short-name/: how one issue was done
+
+N is the number in the title of the issue's milestone; the folders of Milestone 0 stay in `docs/issues/`, and the pages of the whole project in `docs/`.
 
 | File | Content |
 |---|---|

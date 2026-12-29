@@ -1,5 +1,5 @@
 // Proves that the split of CLAUDE.md lost, repeated and reworded nothing.
-// Run from the repository root: node docs/issues/221-claude-md-guides/check-move.mjs [commit before the split]
+// Run from the repository root: node docs/milestone-1/221-claude-md-guides/check-move.mjs [commit before the split]
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';

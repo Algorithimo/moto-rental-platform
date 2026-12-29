@@ -37,7 +37,7 @@ condition = "AND"
 paths = [
   '''^MotorcycleRental/docs/Guia_API\.md$''',
   '''^MotorcycleRental/tests/MotorcycleRental\.IntegrationTests/IdempotencyTests\.cs$''',
-  '''^docs/issues/073-idempotency-key/evidence/01-red\.txt$''',
+  '''^docs/milestone-1/073-idempotency-key/evidence/01-red\.txt$''',
 ]
 regexes = ['''^8e03978e-40d5-43e8-bc93-6894a57f9324$''']
 
@@ -46,7 +46,7 @@ regexes = ['''^8e03978e-40d5-43e8-bc93-6894a57f9324$''']
 [[allowlists]]
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^docs/issues/[^/]+/evidence/''']
+paths = ['''^docs/(?:issues|milestone-[0-9]+)/[^/]+/evidence/''']
 regexTarget = "match"
 regexes = ['''^moto-rental-[a-z]+:[0-9a-f]{40}"?$''']
 
@@ -54,5 +54,5 @@ regexes = ['''^moto-rental-[a-z]+:[0-9a-f]{40}"?$''']
 [[allowlists]]
 targetRules = ["generic-api-key"]
 condition = "AND"
-paths = ['''^docs/issues/[^/]+/evidence/''']
+paths = ['''^docs/(?:issues|milestone-[0-9]+)/[^/]+/evidence/''']
 regexes = ['''^ca-moto-rental-api--[a-z0-9-]+$''']

@@ -80,7 +80,7 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
         The creation of a rental went to the database {made.Count} times, and {expected.Count} were expected.
         Expected: {string.Join(" | ", expected)}
         Made:     {string.Join(" | ", made)}
-        Fewer trips: change the list. One more: each costs about 14 ms at the published API (docs/issues/192-rental-creation-time),
+        Fewer trips: change the list. One more: each costs about 14 ms at the published API (docs/milestone-1/192-rental-creation-time),
         so look first for a way to send it together with another; if it has to stay, change the list and say why in the pull request.
         """);
 }

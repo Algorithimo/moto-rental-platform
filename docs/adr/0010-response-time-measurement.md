@@ -28,7 +28,7 @@ NFR-16 asks for 100 ms of server time, 95th percentile, for each endpoint of the
 | 4 | Who gets the header | Every client, on every answer of the pipeline of the application (Swagger was served before it and had none; since #256, 2026-12-28, the document and its page pass the pipeline and have it) | Only with a key or a setting: hides the number from strangers, and is one more thing to configure. To change: one condition |
 | 5 | When it runs | By hand | On a schedule: spends the free allowance and leaves records in the published database at each run |
 | 6 | The first request | Timed apart (`/health/ready`), called a cold start only when no replica was running before it | Always called a cold start: would be false when the app was already up |
-| 7 | What the percentiles leave out | One warm-up iteration of the path, reported apart. D20 reads the target "with the instance running": an instance that has not yet answered each endpoint is still starting. In a freshly started local API the first iteration was far above the target and the next ones far below ([evidence](../issues/138-response-time/evidence/07-local-target-100.txt)) | No warm-up: one slow sample in 30 does not move the p95, but the first request would sit among the samples of a run with few iterations. More warm-up iterations: more records left. To change: one call in the setup of the script. **The owner confirms this reading** |
+| 7 | What the percentiles leave out | One warm-up iteration of the path, reported apart. D20 reads the target "with the instance running": an instance that has not yet answered each endpoint is still starting. In a freshly started local API the first iteration was far above the target and the next ones far below ([evidence](../milestone-1/138-response-time/evidence/07-local-target-100.txt)) | No warm-up: one slow sample in 30 does not move the p95, but the first request would sit among the samples of a run with few iterations. More warm-up iterations: more records left. To change: one call in the setup of the script. **The owner confirms this reading** |
 
 ## Pros and cons of the options for the tool
 
@@ -97,4 +97,4 @@ Read on 2026-12-26.
 - `Server-Timing`: https://www.w3.org/TR/server-timing/
 - `ContainerAppHTTPLogs`: https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/containerapphttplogs
 - Time for logs of Azure to arrive: https://learn.microsoft.com/en-us/azure/azure-monitor/logs/data-ingestion-time
-- What was run here: [the local runs](../issues/138-response-time/evidence/) named in the [plan](../issues/138-response-time/plan.md).
+- What was run here: [the local runs](../milestone-1/138-response-time/evidence/) named in the [plan](../milestone-1/138-response-time/plan.md).

@@ -11,8 +11,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkPlan } from '../../docs/tools/check-plan.mjs';
 
-// docs/issues/<folder>/plan.md of the project, or of a worktree kept inside it.
-const PLAN = /^(\.claude\/worktrees\/[^/]+\/)?docs\/issues\/[^/]+\/plan\.md$/;
+// docs/issues/<folder>/plan.md or docs/milestone-N/<folder>/plan.md of the project, or of a worktree kept inside it.
+const PLAN = /^(\.claude\/worktrees\/[^/]+\/)?docs\/(issues|milestone-\d+)\/[^/]+\/plan\.md$/;
 
 export function isPlanPath(projectDir, filePath, paths = path) {
   const relative = paths.relative(projectDir, paths.resolve(projectDir, filePath));
@@ -43,7 +43,7 @@ function answer(input, projectDir) {
   if (input.hook_event_name === 'PreToolUse') {
     const file = input.tool_input?.file_path;
     if (!file || !isPlanPath(projectDir, file)) {
-      return { code: 2, say: 'refused: ' + file + ' is not the plan of an issue. The planner writes docs/issues/<folder>/plan.md and nothing else.' };
+      return { code: 2, say: 'refused: ' + file + ' is not the plan of an issue. The planner writes docs/issues/<folder>/plan.md or docs/milestone-N/<folder>/plan.md and nothing else.' };
     }
     memory(input).add({ plan: path.resolve(projectDir, file) });
     return { code: 0 };

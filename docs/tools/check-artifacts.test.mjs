@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkArtifacts } from './check-artifacts.mjs';
 
 // A page owns a kind of identifier when it states its count: "Counts by identifier: BR 2".
@@ -55,4 +60,16 @@ test('the trace of an item defined by a heading is looked for in its section', (
   const pages = { 'rules.md': rules, 'uc.md': owns('UC', 2, '### UC-01 Register\n\n- Rules: BR-01\n\n### UC-02 Loose\n\n- Rules: none\n') };
   const r = checkArtifacts(pages, { trace: { UC: ['BR'] } });
   assert.deepEqual(r.problems, ['uc.md: UC-02 has no trace to BR']);
+});
+
+test('with no page given, the pages of docs/ and of the folders of the milestones are read, not the ones of an issue', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'artifacts-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const [path, text] of [['docs', rules], ['docs/milestone-1', 'BR-07\n'], ['docs/milestone-1/001-x', 'BR-08\n']]) {
+    mkdirSync(join(dir, path), { recursive: true });
+    writeFileSync(join(dir, path, 'a.md'), text);
+  }
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('./check-artifacts.mjs', import.meta.url))], { cwd: dir, encoding: 'utf8' });
+  assert.match(run.stdout, /2 pages read/);
+  assert.match(run.stdout, /docs\/milestone-1\/a\.md: BR-07 is referenced and not defined\n1 problems/);
 });

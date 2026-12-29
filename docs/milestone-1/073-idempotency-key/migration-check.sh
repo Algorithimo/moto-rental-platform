@@ -4,7 +4,7 @@
 # role of the applications, which no script granted anything on that table by name, writes and reads it.
 # Nothing here touches Azure or the Compose stack: its own containers, network and random passwords, no port on
 # the host, all removed at the end.
-#   bash docs/issues/073-idempotency-key/migration-check.sh
+#   bash docs/milestone-1/073-idempotency-key/migration-check.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 export MSYS_NO_PATHCONV=1
@@ -16,7 +16,7 @@ image="$name-migrator"
 database=motorcycle_rental
 random() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n'; }
 super_password=$(random); admin_password=$(random)
-work="docs/issues/073-idempotency-key/.work-$$"
+work="docs/milestone-1/073-idempotency-key/.work-$$"
 mkdir "$work"
 cleanup() {
   docker rm --force "$server" > /dev/null 2>&1 || true

@@ -67,4 +67,4 @@ The API answered a refusal in two shapes: its own envelope (`success`, `data`, `
 ## Sources
 
 - RFC 9457, Problem Details for HTTP APIs: the members `title`, `status` and `detail`, the media type, and the permission to add extension members.
-- The behaviour before was observed, not read: the [characterization of `main`](../issues/132-error-shape/evidence/before-responses.json); after, the [difference](../issues/132-error-shape/evidence/05-characterization.diff) and the [answers of the running server](../issues/132-error-shape/evidence/06-on-the-web-server.txt).
+- The behaviour before was observed, not read: the [characterization of `main`](../milestone-1/132-error-shape/evidence/before-responses.json); after, the [difference](../milestone-1/132-error-shape/evidence/05-characterization.diff) and the [answers of the running server](../milestone-1/132-error-shape/evidence/06-on-the-web-server.txt).

@@ -1,0 +1,34 @@
+Local runs use a temporary copy of MotorcycleRental/ outside the repository, because the development containers
+hold the default names and ports and were not touched. Changed in the copy: container names (t267_*), image names (t267-*),
+host ports 5432->25432, 5672->25672, 15672->35672 (8080 and 5050 unchanged), Compose project t267 (smoke test: t267-smoke).
+The host address, 127.0.0.1, is the one of the final file. Windows 11, Docker Desktop, 2026-12-29.
+
+$ docker ps --filter name=t267
+t267_worker 
+t267_api 127.0.0.1:8080->8080/tcp
+t267_pgadmin 127.0.0.1:5050->80/tcp
+t267_rabbitmq 127.0.0.1:25672->5672/tcp, 127.0.0.1:35672->15672/tcp
+t267_db 127.0.0.1:25432->5432/tcp
+http://localhost:8080/health/ready 200 from 127.0.0.1
+http://localhost:8080/swagger/index.html 200 from 127.0.0.1
+http://localhost:35672/ 200 from 127.0.0.1
+http://localhost:5050/misc/ping 200 from 127.0.0.1
+
+$ node connect.js localhost ...   (TCP connection)
+localhost:8080 connected (16 ms)
+localhost:5050 connected (1 ms)
+localhost:25432 connected (1 ms)
+localhost:25672 connected (2 ms)
+localhost:35672 connected (1 ms)
+
+$ node connect.js network ...   (the network address of the machine)
+<redacted>:8080 ECONNREFUSED (2046 ms)
+<redacted>:5050 ECONNREFUSED (2042 ms)
+<redacted>:25432 ECONNREFUSED (2037 ms)
+<redacted>:25672 ECONNREFUSED (2039 ms)
+<redacted>:35672 ECONNREFUSED (2036 ms)
+
+Before the change, the development containers of this machine (still published as the old file says):
+<redacted>:5432 connected (3 ms)
+<redacted>:5672 connected (1 ms)
+<redacted>:15672 connected (1 ms)

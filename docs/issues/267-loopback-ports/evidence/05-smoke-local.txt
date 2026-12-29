@@ -1,0 +1,15 @@
+Local runs use a temporary copy of MotorcycleRental/ outside the repository, because the development containers
+hold the default names and ports and were not touched. Changed in the copy: container names (t267_*), image names (t267-*),
+host ports 5432->25432, 5672->25672, 15672->35672 (8080 and 5050 unchanged), Compose project t267 (smoke test: t267-smoke).
+The host address, 127.0.0.1, is the one of the final file. Windows 11, Docker Desktop, 2026-12-29.
+
+$ bash smoke-test.sh   (result lines)
+ok: the 5 published ports have a loopback address
+ok: GET /health/ready answered 200
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: a motorcycle was registered (database reached)
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+exit 0

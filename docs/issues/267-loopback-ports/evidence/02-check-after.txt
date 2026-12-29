@@ -1,0 +1,2 @@
+ok: the 5 published ports have a loopback address
+exit 0

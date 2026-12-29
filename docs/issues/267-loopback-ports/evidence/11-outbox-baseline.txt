@@ -1,0 +1,30 @@
+perf/outbox-baseline.sh of the branch (with 127.0.0.1 in its two lines of variables), run from a temporary copy of the repository
+against a PostgreSQL and a RabbitMQ made for this run, published on 127.0.0.1 (random password, removed afterwards).
+A proof of connection with small values, not a measurement. 2026-12-29, Windows, Docker Desktop.
+
+Changed in the copy (< branch, > copy):
+< PG=motorcycle_rental_db
+< MQ=motorcycle_rental_rabbitmq
+> PG=t267_pg
+> MQ=t267_mq
+< ENV_FILE="${ENV_FILE:-MotorcycleRental/.env}"
+> ENV_FILE=throwaway.env
+< export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=5432;Database=$DB;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
+< export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD" RabbitMQ__VirtualHost="$VHOST"
+> export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=25432;Database=$DB;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
+> export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__Port=25672 RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD" RabbitMQ__VirtualHost="$VHOST"
+
+$ LOW_RATE=1 HIGH_RATE=2 STEADY_SECONDS=5 BURST=5 IDLE_SECONDS=5 API_PORT=18968 bash perf/outbox-baseline.sh
+outbox-baseline: building
+outbox-baseline: part warm
+outbox-baseline: part low
+outbox-baseline: part high
+outbox-baseline: part burst
+outbox-baseline: idle for 5 s
+exit 0
+
+| Part | Load | Events | Until sent (ms): median / p95 / largest | Until notified (ms): median / p95 / largest | Largest waiting | Largest age (s) | Line empty after the last registration (s) |
+|---|---|---|---|---|---|---|---|
+| Steady, low | 1 per second for 5 s | 6 | 94 / 146 / 146 | 93 / 140 / 140 | 1 | 0 | – |
+| Steady, near the batch | 2 per second for 5 s | 11 | 780 / 949 / 949 | 778 / 947 / 947 | 2 | 0 | – |
+| Burst | 5, one user, one after the other | 5 | 581 / 582 / 582 | 580 / 581 / 581 | 5 | 0 | 0.58 |

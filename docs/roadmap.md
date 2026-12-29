@@ -23,7 +23,7 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232, #253 to #257, #262, #264, #266, #267, #268 (#253 and #254 left for after Milestone 2) | up to 121h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232, #253 to #257, #262, #264, #266, #267, #268 (#253 and #254 left for after Milestone 2), #273 | up to 121h |
 | 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89 | up to 81h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
@@ -108,4 +108,6 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-28 | The review of Milestone 1 as a whole, at `e214c73`, found seven statements that the pages no longer keep; issue #264 was added to Milestone 1 and closed with them corrected. Backlog: 121 issues. |
 | 2026-12-29 | Issues #266, #267 and #268 added to Milestone 1: a return dated after the expected end of the rental is accepted with no bound (#266, from the security audit that closes the milestone, at `edebdd6`, and decided by the owner), the ports of the local Compose stack are published on every address of the machine (#267) and expired idempotency keys and sent outbox events are never removed (#268). Backlog: 124 issues. |
 | 2026-12-29 | Issue #268 closed: expired idempotency keys and sent outbox events are removed after a time. |
+| 2026-12-29 | Issue #267 closed: the ports of the local Compose stack are published on the machine itself only. |
+| 2026-12-29 | Issue #273, the record of the end of Milestone 1 (review, tests per requirement and risks), added to Milestone 1 and closed. The decision to close the milestone and to start Milestone 2 is the owner's and is pending. Backlog: 125 issues, before #274 to #282. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

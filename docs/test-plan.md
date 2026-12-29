@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.6, 2026-12-29 (1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.7, 2026-12-29 (1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Objective and what is out
 
@@ -8,7 +8,7 @@ The plan says which kinds of test exist in this project, what each one proves, i
 
 Out of this plan: the test cases themselves (functional test cases are #86, UI test cases #88, written in Elaboration), and the choice of each test library, which is made in the first issue that needs it, with the options shown to the owner.
 
-Today there is no automated test in the repository ([diagnosis.md](diagnosis.md)). Everything below is planned, and each line names the issue that makes it real.
+When this plan was written, on 2026-12-22, there was no automated test in the repository ([diagnosis.md](diagnosis.md)). Each line names the issue that makes it real; what exists today is told by requirement in [milestones.md](milestones.md).
 
 ## 2. Functional tests: the pyramid
 
@@ -41,7 +41,7 @@ Beside the pyramid:
 
 ## 4. Planned tests for the high risks
 
-One row per high risk of the register, in its order. A risk is not considered mitigated until these tests exist and pass.
+One row per risk that was rated high when it entered the register; the ratings of today are in the [register](risk-analysis.md). A risk is not considered mitigated until these tests exist and pass.
 
 | Risk | Exposure | What is tested | Level | Issue |
 |---|---|---|---|---|
@@ -130,7 +130,7 @@ For the owner at the LCO gate; nothing was created or changed.
 
 | From | To | Result |
 |---|---|---|
-| High risks | Planned tests | 17 of 17 have a row in section 4; 16 are tests and 1 (RK-16) is a review at the gate |
+| Risks rated high when they entered the register | Planned tests | 17 of 17 have a row in section 4; 16 are tests and 1 (RK-16) is a review at the gate |
 | Levels of the pyramid | Issues | 4 of 4 name the issue that introduces them |
 | Non-functional kinds | What is done | 4 of 4 say what is done and what is not |
 | Quality gate | A command or a check | 3 moments, each with its check |

@@ -11,7 +11,7 @@ namespace MotorcycleRental.UnitTests.Domain;
 /// </summary>
 public class ReturnDateFloorTests
 {
-    private const string BeforeToday = "Return date cannot be before today. Send today's date or a later one";
+    private const string BeforeToday = "Return date cannot be before today. Send today's date";
     private const string AfterTheLastDay = "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed";
 
     private static Rental ARental() => Renting.Rental(RentalPlan.Days7, createdOn: new DateTime(2030, 6, 10));

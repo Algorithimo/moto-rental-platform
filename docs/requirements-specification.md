@@ -79,7 +79,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 |---|---|---|---|
 | DR-01 | Motorcycle: identifier, year, model, plate (unique) | BR-01, BR-02, BR-03 | Exists |
 | DR-02 | Driver: identifier (unique), name, company number (unique), birth date, licence number (unique), licence category, reference to the licence photo | BR-07, BR-08, BR-09, BR-10, BR-11 | Exists |
-| DR-03 | Rental: motorcycle, driver, plan, daily rate, start, expected end, end, total, penalty, extra charge, final amount, status | BR-15, BR-17, BR-19, BR-20, BR-21 | Exists; the end is never filled (#5) |
+| DR-03 | Rental: motorcycle, driver, plan, daily rate, start, expected end, end, total, penalty, extra charge, final amount, status | BR-15, BR-17, BR-19, BR-20, BR-21 | Exists; the end is recorded since #5 |
 | DR-04 | Notification: motorcycle, year, when it was received, and the identifier of the event that caused it | BR-04 | Exists, with the event identifier since #21 |
 | DR-05 | Payment: rental, amount, status, and the identifier of the confirmation received | UC-12 | Planned (#68) |
 

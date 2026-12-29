@@ -55,6 +55,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T45 | #264 seven statements that Milestone 1 left false, from the review of the milestone | done | none (documents only) | none |
 | T46 | #266 a return dated after the expected end is refused, unless that day is today | done | +7 unit, +9 integration | none |
 | T47 | #267 the local stack publishes its ports on the loopback address only | done | a check of the Compose file in the smoke test | PA-64, PA-65 |
+| T48 | #268 remove expired idempotency keys and sent outbox events | done | +8 unit, +23 integration | PA-66 |
+| T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 
 ## T1 - #158
 
@@ -297,7 +299,7 @@ If changed: a small issue of its own, with a test first; the characterization sc
 
 - The resources of Azure of T9 (#24), T10 (#23) and T13 (#166) are not created now. The work goes on with what needs none (T15, T19, T20, T16, T17), then Milestone 2 from the sign-in (#26 to #30), which treats the largest risk of the published API (no authentication), and comes back to Azure after it. The question of what each resource creates and costs is asked again at that moment, with the choice PA-20 asks of #23.
 - #56 went into `main` with its last criterion not met and stays open: accepted as done; the reason (a branch of 80 files not left waiting) is in its result.
-- Milestone 1 is therefore not closed before Milestone 2 starts: its review happens when T9, T10, T13, T14 and T18 are done.
+- Milestone 1 is therefore not closed before Milestone 2 starts: its review happens when T9, T10, T13, T14 and T18 are done. Changed on 2026-12-29: the owner had the record of the work that does not wait for the sign-in made now (#273, T49); closing the milestone stays his decision.
 
 ## T15 - #73
 
@@ -692,7 +694,7 @@ The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task
 Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. The check at the public URL passed on 2026-12-29 (`evidence/07-public-url.txt` of its folder).
 Changed in the general plan: nothing.
 
-## T47 - #268
+## T48 - #268
 
 Done: expired idempotency keys are removed by the API, after the answer of a request that took a key, and sent events by the worker, in a service apart from the dispatcher (D142, D143). Proofs in `docs/issues/268-expired-rows/`.
 Changed in the general plan: nothing.
@@ -752,19 +754,48 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T44 #262 | `docs/roadmap.html` | The tooltip of #253 and #254 says only "Milestone 1", not that they were left for later; the table and the text say it. |
 | T44 #262 | `docs/roadmap.html` | #228 has a size in the file and no size label on GitHub. Older than this task. |
 | T44 #262 | `docs/risk-analysis.md` | The traceability says "38 of 38" risks in one row and "37 of 37" in the next. Resolved by #264. |
+| T45 #264 | `docs/risk-analysis.md` | RK-02 and RK-04 said in section 4 that they were true of the code, and the row of RK-04 "Open until #15". Resolved by #273. |
+| T46 #266 | `Domain/Entities/Rental.cs` | The refusal of a date before today ended in "or a later one", false for a late rental. Resolved by #273 (D147). |
+| T46 #266 | `tests/MotorcycleRental.IntegrationTests` | A refused return repeated with its `Idempotency-Key` (scenario 7 of the plan) has no test of its own; the refusal replayed is tested with the creation of a rental. |
+| T47 #267 | `docs/risk-analysis.md` | RK-41 pointed to NFR-03, which is about secrets. #273 says in the row that no requirement is about it. |
+| T47 #267 | `MotorcycleRental/check-ports.sh` | With no `.env`, the useful message is followed by an error stack of Node; the exit code is right. |
+| T48 #268 | `tests/MotorcycleRental.UnitTests/Infrastructure/SentEventsRemovalServiceTests.cs` | `While_every_removal_fails_the_events_are_sent` stays green without the `catch` of the service; another test proves the rule (seen by the reviewer). |
+| T48 #268 | `Infrastructure/Messaging/SentEventsRemovalService.cs` | A worker stopped in the middle of a removal logs the cancellation as a failure (read in the code, not reproduced). |
+| T48 #268 | `docs/issues/268-expired-rows/evidence` | The reviewer checked the characterization, the transition of the migrations, the measure and the `EXPLAIN` by the evidence only. |
+
+## Proposals of the final review of Milestone 1
+
+Each was checked against the branch of #273. Where an issue of 2026-12-29 covers one, it is named; the others wait for a decision of the owner.
+
+| # | Proposal |
+|---|---|
+| 1 | The rule of the plate is in two places that disagree: the registration refuses small letters (`CreateMotorcycleRequestValidator`), and the change of plate accepts them (`Plate.HasValidFormat`). Covered by #275, whose choice (both accept) is to confirm. |
+| 2 | Code with no use in the product: `ApiResponse.Failure` (used by a test) and `IMotorcycleRepository.HasRentalsAsync`. Covered by #278. |
+| 3 | Rows never removed: resolved by #268. |
+| 4 | Repeated pieces: `AboveZero` (two settings), `new ConnectionFactory` (publisher, consumer, probe), the text `EVENT_ALREADY_HANDLED` (two), the refusal of the removal (service and `ForeignKeyViolations`), `az acr login` (twice in `deploy.yml`). |
+| 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. Covered by #276. |
+| 6 | `docs/adr/README.md` says an accepted decision is never edited, and ADRs carry dated sections (PA-46); its table still names East US 2 for ADR 0002. The rule about dated sections is covered by #281, to confirm; #281 does not name the region. |
+| 7 | Pages of Milestone 0 out of date: the two sentences of the requirements specification (DR-03) and of the test plan were corrected by #273; `MotorcycleRental/docs/Guia_API.md` still describes the API as it was (a notification published at once, the photo in `temp-storage`). The rest is covered by #281. |
+
+## T49 - #273
+
+#274 to #282, created on 2026-12-29, and the decisions of the owner of that day other than those of D145 to D147 enter the roadmap pages and this one by the first pull request after #273, by his order.
+
+Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/issues/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
+Changed in the general plan: nothing.
 
 ## T47 - #267
 
-Entered: pull request of the branch `issue/267-loopback-ports`. Review: not yet.
+Entered: pull request of the branch `issue/267-loopback-ports`. Review: merged by pull request #270 on 2026-12-29 with the required checks green; no verdict of a review is recorded here.
 Learned: on Windows, `localhost` is tried as `::1` first, and a port published on `127.0.0.1` alone costs about 2 s for each new connection of a client that does not try both at once. The issue counts six published ports; the file has five.
 Changed in the plan: nothing.
 
 ### PA-64 - Criteria proven only in a copy of the stack
 State: OPEN
-Chosen: the development containers of the machine hold the default names and ports and have data, so the stack, the smoke test, the README steps, the characterization and k6 ran from a temporary copy with other names and ports and the same host address. The pipeline runs `smoke-test.sh` as it is.
-Missing: on a machine with no development stack running, `bash MotorcycleRental/smoke-test.sh`, then `docker compose up -d --build --wait` and a connection to 5432, 5672, 15672, 5050 and 8080 at `localhost` and at the network address.
-When: the next time the development containers of this machine are created again.
-Where: `docs/issues/267-loopback-ports/evidence/`.
+Chosen: tried again on 2026-12-29 (#273), with the database and the broker of the development stack created again with the file of #267 and not stopped. Met: 5432, 5672, 15672, 5050 (pgAdmin added for the check) and 8080 (API added, migrations at start off) accept at `localhost` and refuse at every network address of the machine.
+Missing, with the reason: `smoke-test.sh` locally (it uses the names and ports of the stack, which would have to be stopped); the whole `up` with the worker (it would send the event waiting in the development database, a change of data); the steps of the README with the API outside the containers (they need the passwords of `.env`, which is not read).
+When: on a machine with no development stack, or when the owner lets the stack be stopped and its data changed.
+Where: `docs/issues/273-milestone-1-end/evidence/04-pa64-real-stack.txt`.
 
 ### PA-65 - The characterization of #4 connects by the name `localhost`
 State: OPEN

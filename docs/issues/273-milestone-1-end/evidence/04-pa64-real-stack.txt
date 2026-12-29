@@ -1,0 +1,19 @@
+PA-64 on the development stack, 2026-12-29. Its database and broker (created again that day with the file of #267) were not stopped or created again: same container ids before and after (a60c72e8da94, f05c05b34b3d).
+
+Added with: docker compose -f <main checkout at e6e818e>/MotorcycleRental/docker-compose.yml -f <override> up -d --build --no-deps pgadmin api
+The override sets Database__MigrateOnStartup=false, because the database holds 7 of the 8 migrations of the code (20261229044006_IdempotencyKeyExpiryIndex, of #268, is not applied).
+Removed after, by name: motorcycle_rental_api, motorcycle_rental_pgadmin.
+
+GET http://127.0.0.1:8080/health/ready: 200
+GET http://127.0.0.1:5050/login: 200
+
+5 network addresses of the machine (not written here)
+port 5432: localhost accepted; network addresses refused, refused, refused, refused, refused
+port 5672: localhost accepted; network addresses refused, refused, refused, refused, refused
+port 15672: localhost accepted; network addresses refused, refused, refused, refused, refused
+port 5050: localhost accepted; network addresses refused, refused, refused, refused, refused
+port 8080: localhost accepted; network addresses refused, refused, refused, refused, refused
+
+Rows before and after (motorcycles|drivers|rentals|outbox|outbox waiting|idempotency keys|notifications|migrations): 2|2|2|3|1|0|1|7 and 2|2|2|3|1|0|1|7
+
+Not done: smoke-test.sh locally (it uses the names and ports of the stack, which would have to be stopped); the whole 'up' with the worker (it would send the 1 waiting event, a change of data); the steps of the README with the API outside the containers (they need the passwords of the .env, which is not read).

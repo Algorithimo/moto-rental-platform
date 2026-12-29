@@ -1,0 +1,3 @@
+Suite after the change, 2026-12-29: dotnet test (unit and integration projects, after one build of the solution).
+Aprovado!  – Com falha:     0, Aprovado:   548, Ignorado:     0, Total:   548, Duração: 2 s
+Aprovado!  – Com falha:     0, Aprovado:   524, Ignorado:     0, Total:   524, Duração: 2 m 11 s

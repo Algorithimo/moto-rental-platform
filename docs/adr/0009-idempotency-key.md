@@ -82,3 +82,13 @@ The answer could be saved in the transaction of the operation: a claim, an opera
 ## Sources
 
 - The behaviour was observed, not read: [red first](../issues/073-idempotency-key/evidence/01-red.txt), [deliberate breaks](../issues/073-idempotency-key/evidence/02-deliberate-breaks.txt), and the tests named in the [plan](../issues/073-idempotency-key/plan.md). That an answer is cut when the client leaves was seen on the real web server: an empty 201 was stored and replayed.
+
+## Addition of 2026-12-29: expired keys are removed
+
+Made in #268 (D142). The text above is left as it was accepted: its cost "nothing removes the expired ones yet" is what this section pays.
+
+- **What:** a key that expired `Idempotency:RemoveAfterHours` ago or more (default 24, so 48 hours after the first request) is removed, the oldest first, at most 100 in one statement, through the index `IX_IdempotencyKeys_ExpiresAt`. The extra time keeps the claim of an operation still running, so its answer is kept. The setting must be longer than the slowest operation.
+- **When and where:** by the API, in the local stack and published, after the answer of a request that took a key was sent (`Response.OnCompleted`). No worker and no background service of the API is needed. The statement waits for no row another request holds (`FOR UPDATE SKIP LOCKED`), is given 5 seconds, and a failure is a warning in the log: the next request with a new key tries again.
+- **What it costs:** one more trip to the database after the answer of a request with a new key, none without a key. It holds one connection a little longer, and on HTTP/1.1 the next request of the same connection waits for it.
+- **What stays:** when no request with a new key arrives, the last expired keys stay until one does (PA-66).
+- **Left:** before the answer (one trip more that the client waits for); in the statement of the claim (a removal that fails would fail the claim); one request in N; the migration job (removes only at a deploy, and works as the owner of the tables); the worker (none published until #23); a background service in the API (refused by D91).

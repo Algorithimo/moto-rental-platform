@@ -101,3 +101,12 @@ Sources, PostgreSQL 16, read on 2026-12-27:
 - S2. [Logical decoding examples](https://www.postgresql.org/docs/16/logicaldecoding-example.html): the prerequisites.
 - S3. [`max_slot_wal_keep_size`](https://www.postgresql.org/docs/16/runtime-config-replication.html).
 - S4. [`wal_level`](https://www.postgresql.org/docs/16/runtime-config-wal.html).
+
+## Addition of 2026-12-29: sent events are removed
+
+Made in #268 (D143). The text above is left as it was accepted: its cost "nothing removes them yet" is what this section pays.
+
+- **What:** an event sent `Outbox:RemoveSentAfterDays` ago or more (default 7) is removed, the oldest first, at most 500 in one statement. An event that waits has no `SentAt` and is never removed, however old it is or however often it failed. Seven days leave time to read `Attempts` and `LastError` of an event after a problem.
+- **When and where:** by the worker, in a service of its own (`SentEventsRemovalService`), apart from the dispatcher and without its lock: a full round is followed at once by another, otherwise the next is one hour later, and so is the next after a failure. In the local stack that is the worker of the Compose file. In the published environment no worker runs until #23, and no event is sent there, so there is none to remove.
+- **A delivery repeated after the removal** is still recognised: the consumer looks for the event in `MotorcycleEvents`, whose rows stay.
+- **Left:** removal inside the round of the dispatcher (a slow or failing removal would delay the events and share their transaction); deleting the event when it is sent (loses the attempts, the last error and the time the issue asks for).

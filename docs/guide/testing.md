@@ -15,6 +15,7 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 
 ## Patterns
 
+- Work done after the answer (`Response.OnCompleted`) is seen by a test with `Eventually`: the client has the answer before it ran. An exception there changes no answer, so a test of its failure reads the log; a scoped service lives in it only when the request read its services before the registration, as a parameter of `InvokeAsync` does (#268).
 - A test of a late return sends it to `ApiFixture.HostAt` on that day, because a date after the expected end is refused (#266).
 - To test with the broker down, `ApiWithBrokerFixture.WithTheBrokerStoppedAsync` stops the broker inside its container: a container that stops and starts again changes its port. The integration tests build the host of the worker with `WorkerHost.CreateBuilder` and start it next to the API (`ApiWithBrokerFixture`), so a notification test crosses two hosts as it does two processes.
 - To test the consumer with the database out for it alone, or with queues of its own, `ApiWithBrokerFixture.StartWorkerOfItsOwnAsync` starts a second worker on a virtual host made for the test, with a door in front of the database (`Door.Shut`) and a probe around the handler (`Probe.Hold`). The body of a delivery is read before the first `await`: after it the client of the broker uses that memory again.

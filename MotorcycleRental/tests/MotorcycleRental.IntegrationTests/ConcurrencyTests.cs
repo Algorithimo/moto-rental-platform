@@ -75,11 +75,11 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = (await MotorcyclesAsync(1)).Single();
         var driver = (await DriversAsync(1)).Single();
-        var rental = await api.Client.RentAsync(driver, motorcycle);
+        var rental = await api.Client.RentAsync(driver, motorcycle, "Days15");
 
-        // Each request returns on a different day, so each would charge a different amount.
+        // Each request returns on a different day of the plan, from the 12th of June, so each would charge a different amount.
         var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
-            api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = $"2030-06-{18 + i:00}" }))));
+            api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = $"2030-06-{12 + i:00}" }))));
 
         var accepted = answers.Where(a => a.Status == HttpStatusCode.OK).ToList();
         Assert.True(accepted.Count == 1,

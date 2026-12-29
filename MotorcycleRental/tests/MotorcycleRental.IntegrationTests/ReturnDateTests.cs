@@ -76,8 +76,12 @@ public class ReturnDateTests(ApiFixture api) : IAsyncLifetime
     {
         var rental = await RentForSevenDaysAsync();
 
-        var simulation = await SendAsync(rental, "simulate-return", sent);
-        var returned = await SendAsync(rental, "return", sent);
+        // A date after the expected end is accepted only on that day
+        await using var host = api.HostAt($"{sent[..10]}T12:00:00Z");
+        using var client = host.CreateClient();
+
+        var simulation = await client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = sent });
+        var returned = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = sent });
 
         Assert.Equal(HttpStatusCode.OK, simulation.Status);
         Assert.Equal(HttpStatusCode.OK, returned.Status);

@@ -64,4 +64,15 @@ public class ExpectedRefusalTests
         Assert.Equal((ErrorKind.Refusal, "Changed"), (answer.Kind, Assert.Single(answer.Errors)));
         AssertEntry("Conflict with another request", thrown);
     }
+
+    [Fact]
+    public async Task A_record_deleted_meanwhile_is_answered_not_found_and_logged_with_the_exception()
+    {
+        var thrown = new EntityNotFoundException("gone");
+
+        var answer = await RunAsync(thrown, ExpectedRefusal.DeletedMeanwhile("Deleted meanwhile"));
+
+        Assert.Equal((ErrorKind.NotFound, "gone"), (answer.Kind, Assert.Single(answer.Errors)));
+        AssertEntry("Deleted meanwhile", thrown);
+    }
 }

@@ -50,9 +50,11 @@ If changed: the validation of #28.
 | T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. |
 | T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
+| T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
 
 ## Causes of refusal
 
 | Task | Refused for | Cause |
 |---|---|---|
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
+| T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |

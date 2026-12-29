@@ -1,17 +1,17 @@
-Keycloak 26.8.4 ready after 56 s
+Keycloak 26.8.4 ready after 62 s
 
 == K1: token of the administrator, a person of the file
 access token:
 {
-  "exp": 1798580274,
-  "iat": 1798579974,
-  "jti": "onrtro:6136d47b-4652-df0c-7822-01c9729a99da",
+  "exp": 1798581673,
+  "iat": 1798581373,
+  "jti": "onrtro:05bed578-ed19-a3b6-a4d9-7c0614fab946",
   "iss": "http://127.0.0.1:18026/realms/moto-rental",
   "aud": "moto-rental-api",
-  "sub": "0792fa6c-1007-4089-830c-bd8f7d6290d7",
+  "sub": "8b39aade-298d-4f75-841f-58c506aea545",
   "typ": "Bearer",
   "azp": "moto-rental-cli",
-  "sid": "3z960dRqAmiulsbuAKJ6nOfi",
+  "sid": "IFisSZxYn2Mpq6o3sOfBSfwQ",
   "acr": "1",
   "realm_access": {
     "roles": [
@@ -38,16 +38,16 @@ PASS K1 exp less iat is 300
 == K2: a person creates an account in the registration form
 access token:
 {
-  "exp": 1798580276,
-  "iat": 1798579976,
-  "auth_time": 1798579976,
-  "jti": "onrtac:e568624a-b2fe-2efa-ae08-1abe8a852a8d",
+  "exp": 1798581675,
+  "iat": 1798581375,
+  "auth_time": 1798581375,
+  "jti": "onrtac:625e4124-30fc-010c-a4fb-438cbe882f76",
   "iss": "http://127.0.0.1:18026/realms/moto-rental",
   "aud": "moto-rental-api",
-  "sub": "bf175ce3-c350-453a-bab4-0f374658acc0",
+  "sub": "0222a65d-b15b-4f39-be34-e64de54ee755",
   "typ": "Bearer",
   "azp": "moto-rental-web",
-  "sid": "Ps-gFKfrvAL9sQilIhvuG3Ld",
+  "sid": "sy2tAhHiXn-GboSdta355uhN",
   "acr": "1",
   "allowed-origins": [
     "http://127.0.0.1:18026"
@@ -79,15 +79,15 @@ PASS K3 the next token has the same roles
 == K5a: no role mapper, looked at with the driver of the file
 access token:
 {
-  "exp": 1798580277,
-  "iat": 1798579977,
-  "jti": "onrtro:4f0327ba-b488-4251-a972-6350095cc0e4",
+  "exp": 1798581676,
+  "iat": 1798581376,
+  "jti": "onrtro:299da7d3-bd10-ab74-77ee-228755e79006",
   "iss": "http://127.0.0.1:18026/realms/moto-rental",
   "aud": "moto-rental-api",
-  "sub": "920c3855-21e0-4fbe-8e17-ba4280f4e04a",
+  "sub": "5745e460-4269-4700-bf6b-5a7ddb3d1590",
   "typ": "Bearer",
   "azp": "moto-rental-cli",
-  "sid": "DNnNZSopFhM5ettUXXZnmqjI",
+  "sid": "3M3Slr8E_gR2lQc8qfURRK_2",
   "acr": "1",
   "realm_access": {
     "roles": [
@@ -108,18 +108,18 @@ PASS K5a the role is inside realm_access
 == K5b: with the mapper and fullScopeAllowed on, the person of K2
 access token:
 {
-  "exp": 1798580278,
-  "iat": 1798579978,
-  "jti": "onrtro:6b9371ac-e79d-dd56-208b-1aad347e09e9",
+  "exp": 1798581676,
+  "iat": 1798581376,
+  "jti": "onrtro:3cd52b65-81a2-b33c-1970-450d502719c9",
   "iss": "http://127.0.0.1:18026/realms/moto-rental",
   "aud": [
     "moto-rental-api",
     "account"
   ],
-  "sub": "bf175ce3-c350-453a-bab4-0f374658acc0",
+  "sub": "0222a65d-b15b-4f39-be34-e64de54ee755",
   "typ": "Bearer",
   "azp": "moto-rental-cli",
-  "sid": "ZhEkXLvYx1xB0aPE3mSOAJVo",
+  "sid": "P0fY_S9sd98PXAzF7c0Tx_eM",
   "acr": "1",
   "realm_access": {
     "roles": [
@@ -157,15 +157,15 @@ PASS K5b roles holds more than driver
 == K4: the role is taken from a person and the token is renewed
 renewed access token:
 {
-  "exp": 1798580278,
-  "iat": 1798579978,
-  "jti": "onrtrt:c2938291-c4a9-1cf3-7501-6d6d12ade5ee",
+  "exp": 1798581677,
+  "iat": 1798581377,
+  "jti": "onrtrt:a09018a1-5920-7fd0-fb05-6fad9a560841",
   "iss": "http://127.0.0.1:18026/realms/moto-rental",
   "aud": "moto-rental-api",
-  "sub": "0792fa6c-1007-4089-830c-bd8f7d6290d7",
+  "sub": "8b39aade-298d-4f75-841f-58c506aea545",
   "typ": "Bearer",
   "azp": "moto-rental-cli",
-  "sid": "8GjQHxN5H34kTEXwQXNLbRa2",
+  "sid": "3fiTDWGXl2WzF2YOeb5GfQIs",
   "acr": "1",
   "scope": "profile email",
   "email_verified": false,
@@ -179,8 +179,16 @@ renewed access token:
 PASS K4 the renewed token has no admin
 PASS K4 the old token still says admin until exp
 
+== K7: what the file gives a person written in it (realm probe, probe-realm.json)
+     person with no realmRoles: roles null
+PASS K7 a person with no realmRoles has no role, not even the default ones
+     person with the role "drivr": roles ["drivr"]
+PASS K7 a role typed wrong is created and reaches the token
+     person with no e-mail and no names: 400 invalid_grant: Account is not fully set up
+PASS K7 the password grant refuses a person with no e-mail and no names
+
 == K6: clean up
 PASS K6 no container and no network of the check is left
 PASS K6 the 7 containers and 7 networks of others that were there are still there
 
-0 failed, 62 s
+0 failed, 69 s

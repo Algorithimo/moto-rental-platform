@@ -11,7 +11,7 @@
 
 ## The check with Keycloak
 
-`node docs/milestone-2/026-identity-provider/evidence/token-check/check.mjs`, one throwaway container: [the output](evidence/02-token-check.txt) ends with 0 failed in 62 s. K1 to K6 as the plan expected. `roles` held exactly `admin` or exactly `driver`, `account` was not in `aud`, `sub` was there with no `clientScopes` list, and the life was 300 s.
+`node docs/milestone-2/026-identity-provider/evidence/token-check/check.mjs`, one throwaway container: [the output](evidence/02-token-check.txt) ends with 0 failed in 69 s. K1 to K6 as the plan expected, and K7 added after the review. `roles` held exactly `admin` or exactly `driver`, `account` was not in `aud`, `sub` was there with no `clientScopes` list, and the life was 300 s.
 
 The container, the network and the image were removed at the end.
 
@@ -28,7 +28,11 @@ The container, the network and the image were removed at the end.
 
 Outputs in [06-verification.txt](evidence/06-verification.txt). V16 (the six checks) is of the pull request.
 
-Found by V15 and left as it is, outside this change: the sequence drawing of section 2 of [architecture-target.md](../../architecture-target.md) does not render on GitHub.
+V15 found that the sequence drawing of section 2 of [architecture-target.md](../../architecture-target.md) did not render on GitHub. The cause was a `;` in a note, which the drawing language reads as the end of a statement; it is now a comma and "e" ([before and after](evidence/07-sequence-drawing.txt)). This is one line more than the plan had for that page.
+
+## The review
+
+The first review refused `af4b91e` for sources: a figure cited from a page that does not have it, and facts "read in the source" with no link. Both are corrected, and three of those facts are now seen in step K7 of the check, on a second small realm (`probe-realm.json`), which the plan did not have. The check was run again for it (0 failed, 69 s), so the example token of the record is of that run.
 
 ## Left open
 

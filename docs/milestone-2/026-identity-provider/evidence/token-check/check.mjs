@@ -143,6 +143,22 @@ async function checks() {
   console.log(`     old token: roles ${JSON.stringify(old.roles)}, ${old.exp - Math.floor(Date.now() / 1000)} s left until exp`);
   expect('K4 the renewed token has no admin', ![fresh.roles ?? []].flat().includes('admin'));
   expect('K4 the old token still says admin until exp', same(old.roles, 'admin') && old.exp * 1000 > Date.now());
+
+  console.log('\n== K7: what the file gives a person written in it (realm probe, probe-realm.json)');
+  // fullScopeAllowed is left on here, so that every role the person has would show.
+  const probe = async (username) => {
+    const r = await fetch(`${BASE}/realms/probe/protocol/openid-connect/token`, { method: 'POST', body: new URLSearchParams({ grant_type: 'password', client_id: 'probe-cli', username, password: env.DRIVER_PASSWORD }) });
+    return { status: r.status, body: await r.json() };
+  };
+  const noRoles = content((await probe('no-roles@example.test')).body.access_token);
+  console.log(`     person with no realmRoles: roles ${JSON.stringify(noRoles.roles ?? null)}`);
+  expect('K7 a person with no realmRoles has no role, not even the default ones', (noRoles.roles ?? []).length === 0);
+  const typo = content((await probe('typo@example.test')).body.access_token);
+  console.log(`     person with the role "drivr": roles ${JSON.stringify(typo.roles ?? null)}`);
+  expect('K7 a role typed wrong is created and reaches the token', same(typo.roles ?? [], 'drivr'));
+  const noNames = await probe('no-names');
+  console.log(`     person with no e-mail and no names: ${noNames.status} ${noNames.body.error}: ${noNames.body.error_description}`);
+  expect('K7 the password grant refuses a person with no e-mail and no names', noNames.body.error === 'invalid_grant' && noNames.body.error_description === 'Account is not fully set up');
 }
 
 if (lines('ps', '-a', '--format', '{{.Names}}').includes(NAME) || lines('network', 'ls', '--format', '{{.Name}}').includes(NET)) {

@@ -29,3 +29,8 @@ test('a task id used by two rows is named with its two issues', () => {
 test('a task id missing from the sequence is named', () => {
   assert.deepEqual(pages({ rows: [['T1', 1], ['T4', 2]] }), ['task T2 is missing from the table', 'task T3 is missing from the table']);
 });
+
+test('a task section with no row for its issue is named: no row, or a row under another id', () => {
+  assert.deepEqual(pages({ sections: [['T3', 7], ['T1', 2]] }),
+    ['section T3 has no row for #7', 'section T1 has no row for #2']);
+});

@@ -33,6 +33,9 @@ export function checkPages(roadmap, progress) {
   }
   const last = Math.max(0, ...ids.map(id => Number(id.slice(1))));
   for (let k = 1; k <= last; k++) if (!ids.includes('T' + k)) problems.push(`task T${k} is missing from the table`);
+  for (const s of progress.sections) {
+    if (!progress.rows.some(r => r.task === s.task && r.issue === s.issue)) problems.push(`section ${s.task} has no row for #${s.issue}`);
+  }
   // next rule
   return problems;
 }

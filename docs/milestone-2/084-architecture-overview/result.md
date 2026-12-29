@@ -13,7 +13,7 @@ No code changed. No request can show a document, so nothing was checked on the C
 | Criterion | State | Proof |
 |---|---|---|
 | Every endpoint listed exists or names its issue | met | [01](evidence/01-check.txt): 20 and 20; [02](evidence/02-deliberate-breaks.txt): a removed and an invented endpoint fail |
-| Every non-functional requirement is addressed or listed as open | met | [01](evidence/01-check.txt): 16 and 16 (5 addressed, 9 planned, 2 open) |
+| Every non-functional requirement is addressed or listed as open | met | [01](evidence/01-check.txt): 16 and 16 (4 addressed, 10 planned, 2 open) |
 | Traceability table with counts that match | met | section 10, compared by the script |
 | No invented usage number | met | [03](evidence/03-numbers.txt) |
 | Approved by the owner, with the date | **in part** | the approval is pending and written as pending in [milestones](../../milestones.md) (PA-90) |
@@ -26,6 +26,14 @@ The other checks of the plan: services [04](evidence/04-compose-services.txt), p
 - The study guide no longer names the emulator of the file storage, because #24 does not name one. It gained a row for the new page.
 - V11 was to be seen with no sign-in: the browser of Playwright had a session of GitHub open, and only read the public pages. The screenshots are cut to the drawings.
 - The first view of the parts drawing, after scrolling, showed its lower node cut off; a fresh load shows it whole.
+
+## Second round, after the review of 43c8f9a
+
+- The screenshot of the data model was blank: it was cut from a full page capture without being opened. Taken again and opened, with the other two.
+- Section 5 gained the planned reading of the licence photo (#24), says that `/health` stays anonymous (#28), marks what is missing of FR-13, FR-14 (#24) and FR-20 (#57), and leaves the reading of rentals by the administrator to #28 and #29. The states of the other requirements cited in sections 4 and 5 were compared with the specification.
+- The script now fails when an existing endpoint cites a requirement not met and its row does not name the issue; an eighth deliberate break shows it.
+- The drawing has the arrow of the worker to traces and metrics; who asks the payment simulator for a charge is said to be not decided.
+- NFR-16 is planned (#312), not addressed, against the first answer of the plan: the list of the available motorcycles misses the target as the table grows.
 
 ## What was learned about the practice
 

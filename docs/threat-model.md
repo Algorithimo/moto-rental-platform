@@ -39,7 +39,7 @@ A threat treated in part is two rows.
 
 | Actor | May do today | Should be able to do |
 |---|---|---|
-| Visitor | Everything the API offers, because it does not ask who calls | See what is public, and sign up |
+| Visitor | Everything the API offers, because it does not ask who calls | See what is public, and create an account |
 | Driver | The same as a visitor | Read and change only what is theirs: their record, their photo, their rentals |
 | Administrator | The same as a visitor | Register, change and remove motorcycles; read the notifications |
 | Owner | Change the repository, its rules and the cloud account | The same |
@@ -59,7 +59,7 @@ flowchart TB
   end
 
   subgraph TB7["TB-7 Identity provider"]
-    keycloak["Identity provider, local: Keycloak (#26, #27)"]
+    keycloak["Identity provider, local: Keycloak (#27)"]
     idpcloud["Identity provider, published (#30)"]
   end
 
@@ -254,7 +254,7 @@ The other categories have no row: the local stack holds invented data and serves
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-44 | TB-7 | Spoofing | The people made for tests, or a secret of the local provider, are versioned with a value that works somewhere else | open | none | #27 |
-| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #26, #28 |
+| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #27, #28. [ADR 0003](adr/0003-identity-provider.md) says who gives the role; nothing enforces it yet |
 | TM-46 | TB-7 | Spoofing | A sign-in is taken from the browser of a person and used by another | open | none | #32 |
 | TM-47 | TB-7 | Spoofing | The people made for tests, or the settings made for development, reach the published environment | open | none | #30 |
 
@@ -287,7 +287,7 @@ Spoofing and elevation of privilege have no row: today the log is read only with
 
 Questions, not answers. The plan of the issue named answers each one, and says which threats it closes.
 
-**What is known on 2026-12-29:** the owner chose Keycloak as the local provider; its decision record is the work of #26. The provider of the published environment is not chosen.
+**What is known on 2026-12-29:** the local provider is Keycloak, and the role reaches the API in the claim `roles` ([ADR 0003](adr/0003-identity-provider.md), #26). The provider of the published environment is not chosen; it is chosen in #30. By decision of the owner, registering as a driver asks for a sign-in.
 
 ### Before anything is published again: the local sign-in
 
@@ -398,8 +398,7 @@ The 8 security risks of the register each have at least one threat.
 |---|---|
 | #23 | TM-26 (with #166), TM-27 |
 | #24 | TM-29, TM-30, TM-31 |
-| #26 | TM-45 (with #28) |
-| #27 | TM-44 |
+| #27 | TM-44, TM-45 (with #28) |
 | #28 | TM-04, TM-05, TM-07 |
 | #29 | TM-01, TM-02, TM-03, TM-06 |
 | #30 | TM-47 |

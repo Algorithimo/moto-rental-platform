@@ -11,6 +11,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | Id | Issue | State | Tests | Open points |
 |---|---|---|---|---|
 | T58 | #282 put the threat model of the system in the repository | done | none (a document) | PA-84, PA-85 |
+| T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
 
 ## Open points
 
@@ -28,19 +29,19 @@ Other options: read the progress page of every milestone, with its tests.
 Where: `docs/tools/check-roadmap.mjs`.
 If changed: the path of the page and its tests.
 
-## Reviewer observations for the end of the milestone
+### PA-86 - The provider of the published environment is not named
+State: OPEN
+Chosen: #30 compares and decides ([ADR 0003](../adr/0003-identity-provider.md) gives its questions). The first criterion of #26 is met in part, by the choice of the owner.
+Other options: decide now.
+Where: `docs/adr/0003-identity-provider.md`, issue #30.
+If changed: a new record and the text of #30.
 
-| Task | File | Observation |
-|---|---|---|
-| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. |
-| T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
-| T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
-
-## Causes of refusal
-
-| Task | Refused for | Cause |
-|---|---|---|
-| T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
+### PA-87 - A role that was taken away still works until the token ends
+State: OPEN
+Chosen: accept the delay: five minutes locally, plus the tolerance of the clock. The default tolerance of .NET is five minutes more; recommended to #28: 30 seconds.
+Other options: ask the provider at each request, one more trip each time, against the target of 100 ms (NFR-16).
+Where: the validation of #28.
+If changed: the validation of #28.
 
 ### PA-88 - What happens to #39 if #312 meets the target
 State: OPEN
@@ -48,3 +49,19 @@ Chosen: #39 stays open in Milestone 2, deferred (D184), last in the order. If #3
 Other options: close #39 then, or do it as a study of Redis, said as such.
 Where: #39, #40 and #308 (which count on it), NFR-11.
 If changed: the state of those issues and the text of NFR-11.
+
+## Reviewer observations for the end of the milestone
+
+| Task | File | Observation |
+|---|---|---|
+| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. |
+| T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
+| T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
+| T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
+
+## Causes of refusal
+
+| Task | Refused for | Cause |
+|---|---|---|
+| T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
+| T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |

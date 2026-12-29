@@ -33,6 +33,7 @@ O melhor exemplo está nas etapas 1 a 3 da tabela da seção 3: a correção de 
 | 10 | [Pedido repetido, ADR 0009](../adr/0009-idempotency-key.md) | Como responder duas vezes sem alugar duas vezes |
 | 11 | [Arquitetura alvo](../architecture-target.md) | Para onde o sistema vai. **Leia com a seção 6 ao lado** |
 | 12 | [Issues da Milestone 2](../milestone-2/README.md) e `raias-previa.html`, desta pasta | O que vem por aí. A ordem que vale é a da prévia das raias |
+| 13 | [Provedor de identidade, ADR 0003](../adr/0003-identity-provider.md) | Login do simples ao complexo: senha, token assinado, OpenID Connect, e como o papel chega à API |
 
 Se tiver pouco tempo, leia 2, 5, 6 e 7. Eles cobrem a parte mais forte do projeto para a sua lista.
 

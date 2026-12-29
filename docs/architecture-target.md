@@ -14,7 +14,7 @@ flowchart TB
     direction LR
     Main["branch main"] --> CI["ci.yml<br/>+ lint, testes e build do front (#31)<br/>+ teste ponta a ponta (#38)"] --> Deploy["deploy.yml<br/>API, Worker, migrations e front"]
   end
-  IdP["Provedor de identidade OIDC<br/>login e papéis (ADR 0003: #26, #30)"]
+  IdP["Provedor de identidade OIDC<br/>login e papéis (local: Keycloak, ADR 0003; publicado: #30)"]
   Web["Front-end Angular<br/>hospedagem estática (#31)"]
   subgraph AZ["Azure — grupo de recursos rg-moto-rental"]
     ACR["Container Registry"]
@@ -59,7 +59,7 @@ flowchart TB
   class IdP,Web decidir
 ```
 
-A decidir: qual provedor de identidade (ADR 0003, issue #26) e qual hospedagem estática para o front (issue #308). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) não muda este desenho, e a migração para o Azure depende dele. O Redis (#39) foi adiado: só entra se a meta de 100 ms falhar mesmo depois da #312 (D184).
+O provedor de identidade local é o Keycloak ([ADR 0003](adr/0003-identity-provider.md)). A decidir: qual provedor de identidade no ambiente publicado (issue #30) e qual hospedagem estática para o front (issue #308). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) não muda este desenho, e a migração para o Azure depende dele. O Redis (#39) foi adiado: só entra se a meta de 100 ms falhar mesmo depois da #312 (D184).
 
 Cada ambiente usa um broker só: RabbitMQ no Docker Compose local, Azure Service Bus na nuvem. Os dois ficam atrás da mesma interface e a configuração `Messaging:Provider` escolhe qual usar. A API publicada (desligada desde 2026-12-29) está configurada com `Messaging:Provider=None`: não há fila na nuvem até a #23.
 
@@ -82,7 +82,7 @@ sequenceDiagram
   W->>PG: marca o evento como enviado
   SB->>W: entrega — issue 23
   W->>PG: se a moto é do ano de corte e o ID é novo, grava a notificação
-  Note over PG,W: se a falha não puder passar, depois de várias tentativas a mensagem vai para a fila de mensagens mortas; uma falha que passa deixa a mensagem na fila
+  Note over PG,W: se a falha não puder passar, depois de várias tentativas a mensagem vai para a fila de mensagens mortas,<br/>e uma falha que passa deixa a mensagem na fila
   Adm->>API: consulta as notificações
   API-->>Adm: lista com a notificação
 ```
@@ -99,7 +99,7 @@ flowchart TB
   IdDeploy{{"id do pipeline"}}
   IdMig{{"id das migrations (#162)"}}
   IdApp{{"id das aplicações"}}
-  IdP["Provedor de identidade OIDC (#26 a #30)"]
+  IdP["Provedor de identidade OIDC<br/>(local: Keycloak; publicado: #30)"]
   RG["Grupo de recursos"]
   PG[("PostgreSQL")]
   ACR["Container Registry"]

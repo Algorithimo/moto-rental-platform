@@ -29,12 +29,12 @@ public class SentEventsRemovalServiceTests
         .AddSingleton<IUnitOfWork>(_unitOfWork)
         .BuildServiceProvider();
 
-    private SentEventsRemovalService Service(IServiceProvider services) => new(
-        services.GetRequiredService<IServiceScopeFactory>(), new OutboxSettings(), _clock,
+    private SentEventsRemovalService Service(IServiceProvider services, OutboxSettings? settings = null) => new(
+        services.GetRequiredService<IServiceScopeFactory>(), settings ?? new OutboxSettings(), _clock,
         NullLogger<SentEventsRemovalService>.Instance);
 
     /// <summary>Runs the service until it tried that many removals: what each removed, and the waits before it.</summary>
-    private async Task<List<(int Removed, TimeSpan[] Waits)>> RunUntilAsync(int rounds)
+    private async Task<List<(int Removed, TimeSpan[] Waits)>> RunUntilAsync(int rounds, OutboxSettings? settings = null)
     {
         var made = new List<(int, TimeSpan[])>();
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -45,7 +45,7 @@ public class SentEventsRemovalServiceTests
             if (made.Count == rounds) done.SetResult();
         };
         await using var services = Services();
-        using var service = Service(services);
+        using var service = Service(services, settings);
         await service.StartAsync(TestContext.Current.CancellationToken);
         await done.Task.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
         await service.StopAsync(TestContext.Current.CancellationToken);
@@ -64,6 +64,20 @@ public class SentEventsRemovalServiceTests
         Assert.Equal([500, 1, 0], rounds.Select(r => r.Removed));
         Assert.Empty(rounds[1].Waits);
         Assert.Equal([Hour], rounds[2].Waits);
+    }
+
+    [Fact]
+    public async Task Only_the_events_sent_longer_ago_than_the_setting_are_removed()
+    {
+        Events(2, sent: false);
+        var (older, newer) = (_unitOfWork.Outbox.Items[0], _unitOfWork.Outbox.Items[1]);
+        older.MarkAsSent(DateTime.UtcNow.AddDays(-3));
+        newer.MarkAsSent(DateTime.UtcNow.AddDays(-1));
+
+        // two days, and not the default of seven, under which both would stay
+        await RunUntilAsync(1, new OutboxSettings { RemoveSentAfter = TimeSpan.FromDays(2) });
+
+        Assert.Equal([newer], _unitOfWork.Outbox.Items);
     }
 
     [Fact]

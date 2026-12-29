@@ -140,6 +140,8 @@ The request that starts a removal is `{}` with another key: it is refused with 4
 | 29 | `The_worker_hosts_the_dispatcher_of_the_outbox_and_the_consumer` (`WorkerTests`): the list gains `SentEventsRemovalService` | 5 |
 | 30 | (B) `A_worker_that_starts_removes_the_events_sent_long_ago` (`MotorcycleNotificationTests`, `StartWorkerOfItsOwnAsync`) | 5 |
 | 31 | (B) `An_event_delivered_again_after_its_row_was_removed_is_stored_as_one_notification`: register, wait for the notification and the mark, remove, publish the same event again, then a second motorcycle whose notification is awaited | 7 |
+| 32 | (U) `Only_the_events_sent_longer_ago_than_the_setting_are_removed` (`SentEventsRemovalServiceTests`), with a setting that is not the default. Added after the review | 5 |
+| 33 | (I) `A_request_removes_no_more_than_100_expired_keys_the_oldest_first_and_the_next_one_the_rest` (`IdempotencyTests`). Added after the review | 9 |
 
 ### Failures of the removal, in one place
 

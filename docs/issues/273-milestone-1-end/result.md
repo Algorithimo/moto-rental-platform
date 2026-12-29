@@ -1,0 +1,32 @@
+# Result of #273: the record of the end of Milestone 1
+
+The review, the tests per requirement, the risks rated again and the new versions are in [milestones.md](../../milestones.md) and [risk-analysis.md](../../risk-analysis.md). The refusal of a return dated before today now ends in "Send today's date". The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
+
+| Acceptance criterion | State | Proof |
+|---|---|---|
+| The review names every issue and matches GitHub (54 closed, 8 left and #273) | Met | `evidence/05-checks.txt` |
+| Each requirement delivered has its tests named, and each exists and passed | Met; FR-13 is partial in the product, and three non-functional ones have no automated test, told as such | `evidence/05-checks.txt` |
+| Every open risk has a rating with a reason dated 2026-12-29, no false statement in its row | Met; the ratings are to be confirmed by the owner (D148) | register, section 6; each row was read, and `check-artifacts.mjs` checks the counts, not the sentences |
+| The versions are listed with their source | Met | milestones.md |
+| The rule of the criterion met in part is in `CLAUDE.md`, once | Met | checklist before merging |
+| 409 with the new sentence, rental in progress and late; test seen failing before | Met | `evidence/01-red.txt`, `02-suite.txt` |
+| Each part of PA-64 met, or open with its reason | Met: ports at `localhost` and at the network addresses checked; three parts stay open | `evidence/04-pa64-real-stack.txt` |
+| Checkers at 0 problems and the whole suite green | Met: 548 unit, 524 integration | `evidence/05-checks.txt`, `06-final-suite.txt` |
+| The new sentence is seen at the public URL | **Pending** until the merge deploys it | – |
+
+## Different from the plan and the issue
+
+- The sentence about a date with an offset is in the description of `ApiDocument.cs`, not in an XML comment; it gained "One that ends in "Z" is read as the day written", with a test seen failing.
+- The limits of the final review were not written down when it was made, so the page says that.
+- The exploratory session of the client agent was not repeated before this close; it needs the credential of the owner. Recorded in the review.
+- Lowering the probability of the mitigated risks moved them down: 5 high, 20 medium and 14 low, against 17, 16 and 6.
+- The section of #268 in the progress page was also numbered T47; it is now T48.
+- The development database holds 7 of the 8 migrations (the index of #268 is missing). Nothing was applied to it.
+
+## What was learned about the practice
+
+Comparing the lists of the page with GitHub and with the results of the run by script is cheap and catches what reading does not. A script cannot tell whether a sentence of a risk is still true; that took reading each row.
+
+## Verification at the public URL
+
+Pending.

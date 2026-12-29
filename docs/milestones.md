@@ -77,6 +77,158 @@ The stop at the start of a GitHub milestone. The owner answered "go" with the re
 | #15 | Its readiness check also looks at the broker, not only at the database; the issue was edited |
 | Stops inside the milestone | The choice of services and their cost in #12; before any resource is created from #13 on. The account and the login of the cloud stay with the owner |
 
+## Review of Milestone 1 (2026-12-29)
+
+Not a gate of the method: the stop at the end of a GitHub milestone. The work that does not wait for the sign-in is done. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
+
+| Subject | Outcome |
+|---|---|
+| Delivered | 54 issues closed, listed below; this record (#273) closes with its own pull request; 8 are left |
+| Tests at the start | 107 unit and 36 integration, at the review of Milestone 0 |
+| Tests at the end | 548 unit and 524 integration, 0 failures, on the branch of #273 (2026-12-29) |
+| Risks | Rated again, with the reason of each ([risk analysis](risk-analysis.md), section 6, version 1.28); to be confirmed by the owner (D148) |
+| Exploratory session of the client agent | **Not repeated** before this close, although the test plan of RK-28 and the testing guide ask for it: it needs the credential of the owner |
+
+### Delivered, issue by issue
+
+| Issue | Delivered |
+|---|---|
+| #12 | ADR-0002: Azure services and monthly cost |
+| #13 | Azure bootstrap: resource group, budget alert and teardown command |
+| #14 | GitHub to Azure federated identity (OIDC), no stored keys |
+| #15 | Environment-safe startup: per-environment config, no credentials in repo |
+| #16 | First deploy: API live with health endpoint and Swagger on a public URL |
+| #17 | Continuous deploy on merge to main with a smoke test |
+| #18 | Managed PostgreSQL with migrations applied by the pipeline |
+| #19 | Expose available motorcycles and rental plans endpoints |
+| #20 | Expose a notifications query endpoint |
+| #21 | Messaging abstraction: transport-agnostic consumer and configurable cutoff year |
+| #22 | Move the consumer to its own worker process |
+| #73 | Idempotency key on the endpoints that create or settle a rental |
+| #132 | One error shape, with messages a customer can act on |
+| #133 | Describe the API in its OpenAPI document |
+| #138 | Measure response time against the 100 ms target |
+| #139 | Stop request values from forging log lines |
+| #158 | Name the licence photo on the server, never from the file name sent |
+| #159 | CORS: no origin allowed by default, the list comes from a setting |
+| #160 | Retry only what can succeed, and give an event one id for all its attempts |
+| #161 | Limit the rate and the size of requests at the public URL |
+| #162 | Give the migration job its own identity, with no role on the resource group |
+| #163 | Application results carry the kind of error, not only its text |
+| #164 | Move the rules that sit outside the domain back into it |
+| #165 | Put the worker under the architecture tests |
+| #180 | The day of the business does not depend on the clock of the machine |
+| #181 | Refusals that say what the customer can do, in place of four generic sentences |
+| #185 | A birth date sent with an hour on the 18th birthday is refused by the entity |
+| #188 | A change of plate passes when a rental of the motorcycle is created at the same moment |
+| #189 | The return of a rental answers the date with the hour sent, and the later read answers the day |
+| #192 | The creation of a rental answers above the target of 100 ms |
+| #194 | Tell how long the oldest event has been waiting in the outbox |
+| #195 | Record how the outbox behaves under a small load, as the number to compare a change against |
+| #201 | Plan each issue with a planner agent, and check the form of the plan by script |
+| #203 | Give the planner the rules the blind runs asked for, run it on Opus and let it write new issues |
+| #204 | Refuse a pull request with a secret, a careless file or a vulnerable package, and let nothing into main without green checks |
+| #206 | Refuse a return dated before the day it is registered |
+| #207 | Page the lists of motorcycles, available motorcycles and rentals of a driver |
+| #208 | Accept only the digits 0 to 9 in a company number and in a licence number |
+| #209 | Limit the health addresses that ask the database and the broker |
+| #210 | Bound what each request can write to the log |
+| #211 | Keep an event in the queue while the database is out for a moment |
+| #212 | Convert each field of a request body once |
+| #221 | Split CLAUDE.md: what every task needs stays, the rest goes to guides by area |
+| #228 | A read-only property of a request must not make the API answer 500 |
+| #231 | An integration test of the notifications passes or fails depending on the folder of the checkout |
+| #232 | Count a CORS preflight against the limit of requests |
+| #255 | Read a driver or a motorcycle by its id without loading every rental it ever had |
+| #256 | Close what still escapes the limit of requests and the bound of the log |
+| #257 | Charge at least one day when a motorcycle is returned on the first day of the rental |
+| #262 | Run the integration suite with port 5000 taken, and twice at the same time on one machine |
+| #264 | Correct seven statements that Milestone 1 left false in the README, the process model and the risk register |
+| #266 | Refuse a return dated after the expected end of the plan, unless that day is today |
+| #267 | Publish the ports of the local Compose stack on the machine itself only |
+| #268 | Remove expired idempotency keys and sent outbox events after a time |
+
+### Left for later
+
+| Issue | What | Until |
+|---|---|---|
+| #23 | Service Bus and the published worker | Until the sign-in of Milestone 2 |
+| #24 | Licence photo in Blob storage | Until the sign-in of Milestone 2 |
+| #25 | README of phase 1 | Until the sign-in of Milestone 2 |
+| #56 | Outbox: the code is in `main`; open for the check at the public URL, which needs the worker of #23 | Until the sign-in of Milestone 2 |
+| #57 | Licence photo required to rent | Until the sign-in of Milestone 2 |
+| #166 | Alerts when the API stops or a deploy fails | Until the sign-in of Milestone 2 |
+| #253 | RabbitMQ 4 and version 7 of its client | After Milestone 2 |
+| #254 | Major versions of the packages | After Milestone 2 |
+
+### Tests of each requirement delivered
+
+Classes of `MotorcycleRental/tests/`; every one of them ran and passed in the run of 2026-12-29 ([proof](issues/273-milestone-1-end/evidence/05-checks.txt)). A requirement with no test says so.
+
+| Requirement | Issues | Tests | Result |
+|---|---|---|---|
+| FR-03, FR-27 | #207 | ListPagesTests, PageRequestValidatorTests | Passed |
+| FR-04 | #188 | PlateChangeRaceTests | Passed |
+| FR-06 | #56, #160, #211 | OutboxTests, OutboxDispatcherTests, EventQueueTests | Passed |
+| FR-07 | #21 | MotorcycleCreatedHandlerTests, MotorcycleNotificationTests, WorkerTests | Passed |
+| FR-08 | #21, #56 | MotorcycleCreatedHandlerTests, NotificationConcurrencyTests | Passed |
+| FR-09 | #20 | NotificationServiceTests, NotificationListingTests, NotificationEndpointWithBrokerTests | Passed |
+| FR-10 | #185 | DriverBirthDateTests, BirthDateAgreementTests, BirthDateTests, DriverSignUpTests | Passed |
+| FR-11 | #208 | DriverDocumentTests, DriverSignUpTests | Passed |
+| FR-13 (partial) | #158 | LicencePhotoNameTests, LicencePhotoUploadTests | Passed |
+| FR-15, FR-16 | #19 | RentalPlanCatalogTests, AvailableAndPlansTests | Passed |
+| FR-18 | #180 | BusinessDayTests | Passed |
+| FR-22 | #73 | IdempotencyMiddlewareTests, IdempotencyStoreTests, IdempotencyTests | Passed |
+| FR-23 | #180, #257 | RentalPricingTests, ReturnMessageTests, RentalFlowTests | Passed |
+| FR-24, FR-25 | #189, #206, #257, #266 | RentalPricingTests, ReturnDateTests, ReturnDateFloorTests | Passed |
+| NFR-02 | #13 | none: proven by the commands of `infra/`, run (`docs/issues/013-azure-bootstrap/`) | No automated test |
+| NFR-03 | #14, #15, #162, #204 | VersionedSettingsTests, DatabaseAuthenticationTests; the sign-in of the pipeline has no test, only its runs | Passed |
+| NFR-07 | #15, #18 | StartupTests, DatabaseTests; the image by `MotorcycleRental/smoke-test.sh` in the pipeline | Passed |
+| NFR-08 (partial) | #21, #22 | ArchitectureTests, WorkerTests | Passed |
+| NFR-01 | #16, #17 | none: proven by the smoke test after each deploy (`infra/smoke-test-api.sh`) | No automated test |
+| NFR-13 | #12 | none: a document (ADR 0002) | No automated test |
+| NFR-16 | #138, #192 | RentalCreationTripsTests, ServerTimingTests; the target itself is measured by `.github/workflows/response-time.yml` | Passed |
+
+### Final review and security audit
+
+| Subject | Outcome |
+|---|---|
+| Final review | By a reviewer who took part in no task, at commit `e214c73`: refused for seven false statements in pages, corrected by #264, then approved at `edebdd6`. It also made seven proposals, not decided yet ([progress](roadmap-andamento.md), T48) |
+| Security audit | At commit `edebdd6`, by reading the code only: 19 of 23 blocks (the other four had not changed since the audit before), a second check by another agent, a crossing between blocks, history, variants and supply chain. 18 findings confirmed, which are 9 defects; 4 weaknesses that alone give no attack; 7 candidates refuted; no chain. 137 packages in 7 projects, transitive included, none with a known vulnerability or deprecated |
+| What became an issue, done | The date of a return in the future (#266), the expired keys (#268), the ports of the local stack (#267) |
+| Still open, with what covers it | No sign-in (RK-01, #26 to #30); nothing shows that the document of a sign-up is of who sends it (RK-01, sign-in of Milestone 2); replaced photos stay on disk (#24); a rental with no photo (#57); the firewall of the database (RK-29); the daily cap of the log (RK-12) |
+| For the sign-in (#28, #29) | The check of the owner of a record covers also the reading of a driver and of a rental by id and the simulation, and who calls enters the scope of the idempotency key |
+| Proposed hardening | Turn the warnings NU1901 to NU1904 of the restore into errors in the pipeline (RK-21) |
+| Answered by documentation | The ingress of Container Apps adds the address it saw at the end of `X-Forwarded-For` ([Microsoft Learn](https://learn.microsoft.com/azure/container-apps/ingress-overview#http-headers)); the code reads the last one, so a forged header does not change the client of the limit |
+| Not checked by the audit | Nothing was run; the container images; the published environment; of 10 searches for variants 3 ran, because the others had the same causes |
+| Not checked by the review | Its limits were not written down |
+
+### New versions, looked for by hand on 2026-12-29 (D135)
+
+None is applied here.
+
+| What | Today | Newest | Jump | Source |
+|---|---|---|---|---|
+| Microsoft.AspNetCore.OpenApi, Mvc.Testing; Microsoft.EntityFrameworkCore, .Design, .Relational, .Tools; Microsoft.Extensions.Options.ConfigurationExtensions | 10.0.16 | 11.0.1 | major, with .NET 11 | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | 11.0.0 | major, with .NET 11 | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| FluentValidation and its dependency injection | 11.12.0 | 12.2.0 | major | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| RabbitMQ.Client | 6.8.1 | 7.3.1 | major (#253) | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| Serilog.AspNetCore | 8.0.3 | 11.0.1 | three majors | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| Serilog.Sinks.File | 6.0.0 | 8.0.0 | two majors | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| Swashbuckle.AspNetCore | 10.3.1 | 11.0.1 | major | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| xunit.v3 | 3.2.2 | 4.0.4 | major | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| xunit.runner.visualstudio | 3.1.5 | 4.0.2 | major | `dotnet list MotorcycleRental/MotorcycleRental.sln package --outdated`; with `--highest-minor` it lists nothing |
+| Tool dotnet-ef | 10.0.16 | 11.0.1 | major | `api.nuget.org/v3-flatcontainer/<package>/index.json` |
+| Tool dotnet-reportgenerator-globaltool | 5.6.3 | 5.6.5 | patch | `api.nuget.org/v3-flatcontainer/<package>/index.json` |
+| Images `dotnet/sdk`, `dotnet/aspnet`, `dotnet/runtime` | 10.0 | 11.0 | major | `mcr.microsoft.com/v2/dotnet/<image>/tags/list` |
+| Image `postgres` (Compose and tests; the published server is 16 too) | 16-alpine | 19-alpine | three majors | `hub.docker.com/v2/repositories/library/postgres/tags` |
+| Image `rabbitmq` | 3-management-alpine | 4.4-management-alpine | major (#253) | Docker Hub, `library/rabbitmq` tags |
+| Image `node` of the client agent | 22-slim | 26-slim | two LTS lines | Docker Hub, `library/node` tags, and `nodejs.org/dist/index.json` |
+| Image `alpine` | 3.25 | 3.25 | none | Docker Hub, `library/alpine` tags |
+| Images `dpage/pgadmin4:latest` and the npm package of the client agent | `latest` | – | not pinned: each build takes the newest | `docker-compose.yml`, `client-agent/Dockerfile` |
+| k6 | 2.4.0 | 2.4.0 | none | `gh api repos/grafana/k6/releases/latest` |
+| Actions: cache 6.1.0, checkout 7.0.1, dependency-review 5.0.1, setup-dotnet 6.1.0, upload-artifact 7.0.2, azure/login 3.1.1, codeql-action 4.39.7, setup-k6 1.3.0 | as listed | the same | none | `gh api repos/<owner>/<action>/releases/latest`; for codeql-action, its newest `v4` release |
+
 ## Decisions taken under the standing instruction
 
 D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later ones are to be confirmed at the next gate.
@@ -122,7 +274,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D37 | #9 | One workflow with one job; the tests start their own containers on the runner; coverage by coverlet and ReportGenerator, shown in the job summary and kept as an artifact, with no threshold | The issue puts thresholds out of scope; a second definition of the containers would drift from the tests |
 | D38 | #9 | The proof that a failing test fails the check was a second pull request, closed without merging and with its branch deleted | The criterion can only be shown on GitHub; nothing of it reaches `main` |
 | D39 | #10 | CodeQL as a workflow file, not the default setup of the repository; C# analysed from source | Versioned, reviewed and pinned like the pipeline |
-| D40 | #10 | Dependabot weekly and grouped; major versions of the .NET SDK ignored | Less noise for one person; the LTS line is the decision of #4 |
+| D40 | #10 | Dependabot weekly and grouped; major versions of the .NET SDK ignored. Replaced in part by D135 | Less noise for one person; the LTS line is the decision of #4 |
 | D41 | #11 | The API of the Compose file runs in the Development environment | Only there the schema is created at start and Swagger is on; #15 replaces both conditions |
 | D42 | #11 | The smoke test registers a motorcycle and looks again after 15 seconds, beyond the health endpoint the issue asks for | `/health` answers 200 with no database and no broker; seen in the three deliberate breaks |
 | D43 | #11 | The smoke test is a second job of the pipeline; base images of .NET follow the SDK rule in Dependabot (no major) | Independent of the test job, about one minute; the LTS line is the decision of #4 |
@@ -194,7 +346,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D109 | #206 | The rule is in the entity: `ProcessReturn` receives the day of the business and refuses a return dated before it, answered 409 as the refusal before the start. To confirm: a motorcycle handed back on one day and registered on the next is charged for the next day, also across midnight of Brasilia, because the API has no caller it could trust for the earlier day until #28 and #29 | The pattern of the repository is that an entity receives the day as a parameter; a rule in the validator would answer 400 and put a business rule outside the domain |
 | D110 | #209 | `/health/ready` and `/health/outbox` count against the limit of requests of the client address, as every other endpoint; of the health addresses, only `/health` stays outside. This changes the part "outside the limit of requests" of D104 and the scenario of #161 for these two addresses | Each of their requests makes the one replica and the one database work, and the checks of the platform ask only `/health`. Against an answer kept for some seconds (bounds whatever the number of addresses, at the cost of a cache and a late readiness), a lower limit of their own and a limit of requests at the same time. The bound is for each address, to confirm |
 | D111 | #206 | A date before the start and before today gets the sentence of the start | Every answer that existed stays as it was |
-| D112 | #206 | The sentence is fixed, with no day in it: "Return date cannot be before today. Send today's date or a later one". To confirm: a client in a time zone west of Brasilia, late in its evening, sends its own today and is refused without being told the day | A day in the sentence needs a format of its own and is stale when a refusal is replayed by its `Idempotency-Key` on the next day |
+| D112 | #206 | The sentence is fixed, with no day in it: "Return date cannot be before today. Send today's date or a later one". To confirm: a client in a time zone west of Brasilia, late in its evening, sends its own today and is refused without being told the day. The sentence is replaced by D147 | A day in the sentence needs a format of its own and is stale when a refusal is replayed by its `Idempotency-Key` on the next day |
 | D113 | #206 | The simulation is not changed: it takes any date from the start on | Out of scope of the issue: it is a quote for a date the driver chooses (FR-23) |
 | D114 | #206 | No new requirement or business rule: FR-25 gains the case and BR-20 the sentence about the day; the risk is a new row, RK-32, not foreseen | The issue asks to update them; RK-28 and RK-08 are about other causes |
 | D118 | #208 | A driver stored before with digits of another script is kept and answered as stored; reads and rents as any driver | The row cannot be written in 0 to 9 without the risk of meeting the driver who has that number, and converting and joining are out of scope. Refusing to read it would stop a rental in progress from being returned |
@@ -214,7 +366,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D132 | #256 | An expected refusal is logged by its message, chosen by the type of the exception | The log does not tell whether the check or the unique index refused (PA-58). Confirmed by the owner on 2026-12-28 |
 | D133 | #257 | By the owner, 2026-12-28: a return on the first day counts as one day used, on every plan, and the penalty falls on the days left; the return stays allowed. Replaces the part of D24 that charges only the penalty | On the plans with no penalty the first day cost nothing |
 | D134 | #257 | An early return with no penalty is told as "Early return detected. No penalty will be applied; the days used are charged."; early is decided by the days used against the days of the plan, not by the amount of the penalty | It keeps the opening words of the other early sentence, and stays right if a plan changes its penalty |
-| D135 | Dependencies | By the owner, 2026-12-28: Dependabot opens no pull request for version updates, in any ecosystem; security updates stay on; new versions are looked for by hand at the end of each milestone. Replaces the weekly and grouped part of D40 | The automatic pull requests filled the owner's profile |
+| D135 | Dependencies | By the owner, 2026-12-28: Dependabot opens no pull request for version updates, in any ecosystem; security updates stay on; new versions are looked for by hand at the end of each milestone. Replaces the weekly and grouped part of D40. Confirmed by the owner on 2026-12-29 (D145) | The automatic pull requests filled the owner's profile |
 | D136 | #266 | By the owner, 2026-12-29: the last day a return accepts is the later of today and the expected end. Replaces the part of D47 that accepts any date after today | A mistyped year closed the rental at once with a charge of years, and a return cannot be undone |
 | D137 | #266 | The refusal is one fixed sentence with no day in it. To confirm: a client east of Brasilia whose day has already changed sends its own today for a late rental and is refused without being told the day | As D112: a day in the sentence needs a format and is stale when the refusal is replayed by its `Idempotency-Key` |
 | D138 | #266 | The 400 "Return date is too far in the future" leaves the return and stays in the simulation | Kept before the entity it would answer first for distant dates. Without it, an amount that does not fit needs a rental more than 5,000 years late |
@@ -223,3 +375,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D141 | #267 | The local k6 of `perf/README.md` joins the network of the API container instead of asking the address of the host | The measurement no longer passes through the published port; a local number already says nothing about NFR-16 |
 | D142 | #268 | Expired idempotency keys are removed by the API, after the answer of a request that took a key, 24 hours after the expiry | No client waits for it, and it needs no worker, which is not published until #23. The other places are in ADR 0009 |
 | D143 | #268 | Sent events are removed by the worker, in a service apart from the dispatcher, 7 days after they were sent | A removal that is slow or fails does not delay the events; seven days leave time to read what failed. ADR 0008 |
+| D145 | #273 | By the owner, 2026-12-29: D135 is confirmed, and D40 is replaced in part by it | New versions are looked for by hand at the end of each milestone |
+| D146 | #273 | By the owner, 2026-12-29: a pull request may be merged with an acceptance criterion met in part, when `result.md` says so and the doubt is recorded as an open point | The rule is in the checklist of `CLAUDE.md` |
+| D147 | #273 | By the owner, 2026-12-29: the refusal of a return dated before today is "Return date cannot be before today. Send today's date". Replaces the sentence of D112 | "or a later one" was false for a rental already late |
+| D148 | #273 | The open risks are rated again at the end of Milestone 1: a mitigation delivered and kept by a test lowers the probability ([risk analysis](risk-analysis.md), section 6) | Section 6 of the register; to be confirmed by the owner |

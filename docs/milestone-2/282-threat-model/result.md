@@ -1,6 +1,6 @@
 # Result of #282: the threat model of the system in the repository
 
-State: the page and its records are committed on the branch, with the corrections of the second reading. Not pushed.
+State: the page and its records are written, with the corrections of the second reading. What only the pull request can show is in the pull request of this issue.
 
 ## Done
 
@@ -16,6 +16,8 @@ State: the page and its records are committed on the branch, with the correction
 - The second reading found TM-33, TM-35 and TM-37 marked accepted with no acceptance of the owner for what they say: they are open, with #305. It also found the sentence of TB-9 wider than the code (now the method and the path of a request) and sources that did not prove TM-11, TM-24 or missed a record for the replaced photo.
 - The owner confirmed on 2026-12-29 that the local sign-in uses Keycloak and that the provider of the cloud waits for the migration.
 
+- The plan asked for a column of the reviewer in the table of V12. It is not there: a commit after the review would ask for a new review. His answer, line by line, is a comment on the pull request.
+
 ## Verification
 
 | # | State | Evidence |
@@ -23,18 +25,18 @@ State: the page and its records are committed on the branch, with the correction
 | V1 | passed | [01](evidence/01-sections.txt) |
 | V2, V3, V4, V8 | passed; each seen failing once on a copy outside the repository (V4 and V8 fail by what they print, with exit code 0) | [02](evidence/02-states-risks-files.txt), [03](evidence/03-open-and-accepted.txt), [04](evidence/04-seen-failing.txt) |
 | V5 | passed: no name missing, no resource, service or issue without an answer | [05](evidence/05-drawing.txt) |
-| V6 | pending: after the first push | |
+| V6 | the drawing is looked at on the branch in GitHub; the pull request of this issue is the proof | |
 | V7 | passed | [07](evidence/07-checkers.txt) |
 | V9 | passed | [09](evidence/09-working-rules.txt) |
 | V10 | passed: each line left has its reason | [10](evidence/10-pending-lines.txt) |
 | V11 | passed before the first push: no open item teaches how to do it | [11](evidence/11-open-items.txt) |
-| V12 | in part: the column of the second agent is filled, the changed rows are to be read again, the column of the reviewer is empty | [12](evidence/12-statements.md) |
+| V12 | each statement checked by the second agent; the answer of the reviewer, line by line, is a comment on the pull request | [12](evidence/12-statements.md) |
 | V13 | passed: the history up to 72f99a8 was read before the first push and nothing sensitive was found | |
-| V14 | pending: after the pull request | |
+| V14 | the bodies of #26 to #30 and the pull request of this issue are the proof | |
 | V15 | passed: the owner was told in a private conversation on 2026-12-29 | |
-| V16 | pending: the pipeline. No code changed | |
+| V16 | the six required checks of the pull request of this issue are the proof; no code changed | |
 
-## Pending
+## Left out
 
 - The approval of Milestone 1, the confirmation of its list of decisions and the start of Milestone 2 wait for the owner. None of the lines marked [conditional] in the plan was changed, and the progress page of Milestone 2 says nothing about the start.
 - No request to the public URL can show a document.

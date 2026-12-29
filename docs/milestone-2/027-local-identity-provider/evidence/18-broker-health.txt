@@ -1,0 +1,8 @@
+round 1, ping: healthy; connections refused after that, one each 0.1 s: 114
+round 2, ping: healthy; connections refused after that, one each 0.1 s: 132
+round 3, ping: healthy; connections refused after that, one each 0.1 s: 106
+round 4, ping: healthy; connections refused after that, one each 0.1 s: 301
+round 5, ping: healthy; connections refused after that, one each 0.1 s: 120
+round 1, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0
+round 2, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0
+round 3, -q check_port_connectivity: healthy; connections refused after that, one each 0.1 s: 0

@@ -47,10 +47,12 @@ services:
     networks:
       - motorcycle_rental_network
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      # The port, and not "ping", which answers some ten seconds before the broker listens: the worker stops when it is refused.
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
       interval: 10s
       timeout: 5s
       retries: 5
+      start_period: 60s
 
   # The API, built from the Dockerfile of this folder. It starts only after the database and the broker are healthy.
   # It runs as it would in the cloud (Production), and each thing a developer wants is a setting of its own:

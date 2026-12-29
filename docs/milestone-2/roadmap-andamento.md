@@ -80,3 +80,4 @@ If changed: the script, its tests and one step.
 |---|---|---|
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
 | T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |
+| T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |

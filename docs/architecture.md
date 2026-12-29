@@ -36,7 +36,7 @@ flowchart TB
   front["Angular front end<br/>planned (#31)"]
   idp["Keycloak<br/>planned (#27)"]
   storage["Storage of the photos<br/>planned (#24)"]
-  payment["Payment simulator<br/>planned (#67)"]
+  payment["Payment simulator<br/>planned (#67)<br/>who asks it for a charge is not decided"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
 
   client -->|"requests"| api
@@ -56,6 +56,7 @@ flowchart TB
   payment -.->|"signed confirmation (#68)"| api
   api -.->|"live events (#69)"| front
   api -.->|"spans and metrics"| telemetry
+  worker -.->|"spans and metrics"| telemetry
 
   classDef planned fill:#d1e7dd,stroke:#0f5132,stroke-dasharray:5 4
   class front,idp,storage,payment,telemetry planned
@@ -72,7 +73,7 @@ flowchart TB
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
 | Keycloak | Signs people in and says their role | Front end; API checks its tokens | – | planned (#27), checked by the API: planned (#28) |
 | Angular front end | Screens of the administrator and the driver | API and Keycloak | – | planned (#31) |
-| Payment simulator | Sends signed payment events to the API | API | – | planned (#67), received by the API: planned (#68) |
+| Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. Who sends that request is not decided | API: the signed events | – | planned (#67), received by the API: planned (#68) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
 | Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |
 | Redis | Cache | – | – | deferred (#39), see section 8 |
@@ -206,7 +207,7 @@ The payment of a rental (DR-05) has no table yet: planned (#68).
 
 ## 5. Endpoints
 
-Today the API asks nobody who they are: anyone may call every endpoint. "Intended" is the actor of the [business use cases](business-use-cases.md); it is enforced when the protection arrives, planned (#28), and each driver is limited to what is theirs, planned (#29). Which endpoints stay public is not decided.
+Today the API asks nobody who they are: anyone may call every endpoint. "Intended" is the actor of the [business use cases](business-use-cases.md); it is enforced when the protection arrives, planned (#28), and each driver is limited to what is theirs, planned (#29). `/health` stays anonymous (#28); which other endpoints stay public is not decided.
 
 | Method | Path | What it does | Today | Intended | Requirement |
 |---|---|---|---|---|---|
@@ -220,14 +221,14 @@ Today the API asks nobody who they are: anyone may call every endpoint. "Intende
 | GET | `/api/drivers/{id}` | Shows a driver by key | anyone | the driver; the administrator is decided in #28 and #29 | FR-12 |
 | GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | anyone | the driver; the administrator is decided in #28 and #29 | FR-12 |
 | POST | `/api/drivers` | Signs up a driver | anyone | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
-| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | anyone | the driver | FR-13, FR-14 |
+| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | anyone | the driver | FR-13, FR-14; what is missing of them is planned (#24) |
 | GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | decided in #28 | FR-16 |
-| GET | `/api/rentals/{id}` | Shows a rental | anyone | the driver | FR-27 |
-| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | anyone | the driver | FR-27 |
-| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | anyone | the driver | FR-17 to FR-22 |
+| GET | `/api/rentals/{id}` | Shows a rental | anyone | the driver; the administrator is decided in #28 and #29 | FR-27 |
+| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | anyone | the driver; the administrator is decided in #28 and #29 | FR-27 |
+| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | anyone | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
 | POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | anyone | the driver | FR-23, FR-25 |
 | POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | anyone | the driver | FR-24, FR-25, FR-22, FR-26 |
-| GET | `/health` | Says that the process answers | anyone | decided in #28 | – |
+| GET | `/health` | Says that the process answers | anyone | anyone: it stays anonymous (#28) | – |
 | GET | `/health/ready` | Asks the database and the configured broker | anyone | decided in #28 | – |
 | GET | `/health/outbox` | Tells how late the outbox is, in numbers only | anyone | decided in #28 | – |
 
@@ -237,6 +238,7 @@ With `Swagger:Enabled` on, the API also serves its document and the page of it; 
 |---|---|---|---|
 | – | none decided | Receives the confirmation of a payment, planned (#68) | FR-28 |
 | – | none decided | Live channel over WebSocket, planned (#69) | FR-29 |
+| – | none decided | Reads the licence photo back, for who is authorised, planned (#24) | – |
 
 ## 6. Decisions
 
@@ -272,7 +274,7 @@ Each non-functional requirement ([specification](requirements-specification.md),
 | NFR-13 | [The decision records](adr/README.md) | addressed |
 | NFR-14 | The environment from code | planned (#45 to #48) |
 | NFR-15 | A visitor walks the demo alone, with a way to reset the data | planned (#49) |
-| NFR-16 | [ADR 0010](adr/0010-response-time-measurement.md) measures it and [ADR 0011](adr/0011-motorcycle-row-lock.md) holds the cost of the lock; [the result of #192](milestone-1/192-rental-creation-time/result.md) says when it was met and when not. The list of the available motorcycles grows with the table, planned (#312) | addressed |
+| NFR-16 | [ADR 0010](adr/0010-response-time-measurement.md) measures it and [ADR 0011](adr/0011-motorcycle-row-lock.md) holds the cost of the lock; [the result of #192](milestone-1/192-rental-creation-time/result.md) says when it was met and when not. The list of the available motorcycles grows with the table and misses the target as it grows | planned (#312) |
 
 ## 8. Why each part is here
 
@@ -315,7 +317,7 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 | 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 8, foreign keys: 2 |
 | 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 20, endpoints of controllers: 17 |
 | 6. Decisions | `docs/adr` | decision records: 10 |
-| 7. Qualities | non-functional requirements | qualities: 16, addressed: 5, planned: 9, open: 2 |
+| 7. Qualities | non-functional requirements | qualities: 16, addressed: 4, planned: 10, open: 2 |
 | 8. Why each part is here | the evidence and the records each row links | – |
 | 9. Limits | threat model, risk analysis | – |
 

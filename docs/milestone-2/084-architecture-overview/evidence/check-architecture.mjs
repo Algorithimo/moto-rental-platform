@@ -101,6 +101,25 @@ for (const cells of rows(section(5))) {
   else if (cells[0] !== 'Method' && !/#\d+/.test(cells.join(' '))) differ(`endpoints: a row with no path names no issue: ${cells.join(' | ')}`);
 }
 compare('endpoints', endpoints, pageEndpoints);
+
+// An existing endpoint that cites a requirement not met yet names, in its row, an issue that brings what is missing.
+const requirements = {};
+for (const cells of rows(read('docs/requirements-specification.md'))) {
+  if (/^FR-\d+$/.test(cells[0])) requirements[cells[0]] = { state: cells[4], issues: all(cells[5], /#\d+/g).map((m) => m[0]) };
+}
+if (Object.keys(requirements).length === 0) differ('requirements: nothing found in the specification');
+for (const cells of rows(section(5)).filter((c) => /^(GET|POST|PUT|DELETE|PATCH)$/.test(c[0]))) {
+  const cited = (cells[5] ?? '').replace(/FR-(\d+) to FR-(\d+)/g, (_, from, to) =>
+    Array.from({ length: to - from + 1 }, (_, i) => `FR-${String(+from + i).padStart(2, '0')}`).join(' '));
+  const named = all(cells.join(' '), /\bplanned \(([^)]*)\)/g).flatMap((m) => m[1].match(/#\d+/g) ?? []);
+  for (const id of new Set(cited.match(/FR-\d+/g))) {
+    const { state, issues } = requirements[id] ?? {};
+    if (!state) differ(`requirements: ${id} is not in the specification`);
+    else if (state !== 'Met' && !issues.some((issue) => named.includes(issue))) {
+      differ(`requirements: ${cells[0]} ${cells[1]} cites ${id}, ${state}, and the row does not name ${issues.join(' or ')} as planned`);
+    }
+  }
+}
 compare('operations of the document tests', documented, controllers);
 
 const dataRows = rows(section(4)).filter((cells) => /^`\w+`$/.test(cells[0]));

@@ -174,3 +174,14 @@ test('when GitHub never answers, the time limit gives "not compared" with the re
   const result = await read({}, { fetch: never, timeout: 20 });
   assert.match(result.notCompared, /timeout/i);
 });
+
+test('when the second page fails, nothing of what was read is kept', async () => {
+  const hundred = Array.from({ length: 100 }, (_, k) => item(k + 1));
+  const result = await read({ issues: [hundred, () => { throw new TypeError('connection lost'); }] });
+  assert.deepEqual(result, { notCompared: 'connection lost' });
+});
+
+test('when the body of the pull request is not answered, nothing is compared', async () => {
+  const result = await read({ pull: () => json({ message: 'Not Found' }, 404) });
+  assert.deepEqual(result, { notCompared: 'GitHub answered 404' });
+});

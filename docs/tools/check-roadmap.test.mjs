@@ -91,3 +91,15 @@ test('an issue the pull request closes counts as closed', () => {
   assert.deepEqual(compare([entry(1)], [1], [gh(1)], [1]), []);
   assert.deepEqual(compare([entry(1)], [], [gh(1)], [1]), ['#1 is closed on GitHub and is not saved as closed']);
 });
+
+// Part 2 of a pull request: the head of the pages against GitHub, and what it changes against its base.
+function check({ base = [[entry(1)], [1]], head = base, github = [gh(1, true)] } = {}) {
+  const before = base && roadmap(...base), after = roadmap(...head);
+  return road.report(road.compare(after, github), before && road.touchedBy(before, after));
+}
+
+test('a difference the pull request does not touch is a warning that names it', () => {
+  const r = check({ github: [gh(1), gh(2)] });
+  assert.deepEqual(r.problems, []);
+  assert.deepEqual(r.warnings, ['#1 is saved as closed and is open on GitHub', '#2 is in Milestone 1 on GitHub and is not in the list']);
+});

@@ -78,3 +78,8 @@ export function closedBy(body, repo) {
   const found = (body || '').matchAll(/(?<![\w-])(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\s+([\w.-]+\/[\w.-]+)?#(\d+)(?!\w)/gi);
   return [...found].filter(m => !m[1] || m[1].toLowerCase() === repo.toLowerCase()).map(m => Number(m[2]));
 }
+
+export const touchedBy = () => new Set();
+export function report(differences) {
+  return { problems: [], warnings: differences.map(d => d.text) };
+}

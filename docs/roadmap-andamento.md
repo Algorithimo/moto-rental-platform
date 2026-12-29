@@ -930,5 +930,5 @@ If changed: two runs, no change of code.
 
 Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
-Entered: pull request of the branch `issue/280-expected-refusals`. Session of #280: +39 unit and +2 integration (598 and 540).
+Entered: pull request #298. Session of #280: +39 unit and +2 integration (598 and 540).
 Changed in the general plan: nothing.

@@ -45,4 +45,5 @@ probe that runs on the old commits ([evidence/02-bisect.txt](evidence/02-bisect.
 ## What was learned
 
 A second copy of a rule was found by asking both places about the same inputs; the check of a repeated plate was a third
-place that normalized in its own way, and the unique index hid it in every case but one.
+place that normalized in its own way, and the unique index hid it in every case but two: the rented motorcycle, and
+the change to the own plate written with spaces, which was answered 200.

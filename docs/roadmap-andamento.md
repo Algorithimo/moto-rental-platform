@@ -770,6 +770,10 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T50 #274 | `.git-blame-ignore-revs` | 305 blank lines are still attributed to 8a8ac42 by `git blame`, a limit of git. |
 | T50 #274 | `docs/milestones.md` | The review of Milestone 1 still gives #274 as open, in its introduction and in "Still open": it is a dated record. |
 | T50 #274 | `docs/issues/274-line-endings/evidence/08-characterization.txt` | It keeps the summary only, not the files compared. |
+| T52 #275 | `Infrastructure/Repositories/MotorcycleRepository.cs` | `GetByPlateAsync` puts the plate in capital letters without trimming it, and nothing calls it. |
+| T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
+| T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
+| T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -867,5 +871,5 @@ If changed: two rules and their tests.
 ## T52 - #275
 
 Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/issues/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
-Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it, and a change to the own plate written with spaces was answered 200.
+Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
 Changed in the general plan: nothing.

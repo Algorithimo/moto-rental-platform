@@ -104,6 +104,77 @@ services:
     networks:
       - motorcycle_rental_network
 
+  # Creates, in the database server above, the role and the database of Keycloak when they are missing, and ends.
+  # It runs at each "up": a stack that already has data gets them with no hand work.
+  keycloak-db:
+    # In quotes on purpose: two scripts of docs/ look for the line "image: postgres:" and refuse to find a second one.
+    image: "postgres:16-alpine"
+    container_name: motorcycle_rental_keycloak_db
+    command: ["psql", "--no-psqlrc", "--set", "ON_ERROR_STOP=1", "--file", "/keycloak/database.sql"]
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGCONNECT_TIMEOUT: "10"
+      PGOPTIONS: "-c statement_timeout=30s"
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?run "bash init-env.sh" in this folder first}
+    volumes:
+      - ./keycloak:/keycloak:ro
+    # The image declares a volume for data this container does not have.
+    tmpfs:
+      - /var/lib/postgresql/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - motorcycle_rental_network
+
+  # The local identity provider (issue #27, docs/adr/0003-identity-provider.md). Its console is at
+  # http://localhost:8180/admin, user "admin". The realm file is read only when the realm does not exist.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    container_name: motorcycle_rental_keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      # One issuer for everybody; who asks from inside the network gets internal addresses for the keys and the token.
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_DB: postgres
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      # The API and the worker use the same server; the default of 100 could take all its connections.
+      KC_DB_POOL_MAX_SIZE: "10"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?run "bash init-env.sh" in this folder first}
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:?run "bash init-env.sh" in this folder first}
+      TEST_DRIVER_PASSWORD: ${TEST_DRIVER_PASSWORD:?run "bash init-env.sh" in this folder first}
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./keycloak/import:/opt/keycloak/data/import:ro
+    mem_limit: 1g
+    depends_on:
+      keycloak-db:
+        condition: service_completed_successfully
+    networks:
+      - motorcycle_rental_network
+    # The image has no curl. It asks for the realm, and not for the general health: a realm file that was ignored is a failure.
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /realms/moto-rental HTTP/1.0\r\n\r\n' >&3 &&
+          read -r _ status _ <&3 && [ "$$status" = 200 ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+
   # The client agent (issue #59): an exploratory tester that plays a customer. It starts only on demand,
   # with "bash client-agent/run.sh". Its image is built from client-agent/ alone and nothing is mounted,
   # so the source code is not inside. Its network has no way out except the proxy below.

@@ -4,7 +4,7 @@ Escrito em 29/12/2026. Quase todos os documentos estão em inglês; os dois de a
 
 Os documentos gerais continuam em `docs/`, porque outras páginas apontam para eles; aqui ficam os links. Os links de código abrem a versão 7351f2b, a que foi lida, para a linha não mudar de lugar.
 
-Nesta pasta também está a [prévia das raias](raias-previa.html), com a ordem do que falta fazer. O GitHub mostra só o código dessa página: abra o arquivo no navegador, a partir da sua cópia do projeto.
+A ordem do que falta fazer está nas raias, em `docs/roadmap.html`. O GitHub mostra só o código dessa página: abra o arquivo no navegador, a partir da sua cópia do projeto. A [prévia das raias](raias-previa.html), desta pasta, ficou como registro: é anterior ao adiamento do Redis.
 
 ## 1. Por que ir do simples ao complexo
 
@@ -32,7 +32,7 @@ O melhor exemplo está nas etapas 1 a 3 da tabela da seção 3: a correção de 
 | 9 | [Medição dos eventos](../outbox-baseline.md) | Quanto custa essa solução, em milissegundos |
 | 10 | [Pedido repetido, ADR 0009](../adr/0009-idempotency-key.md) | Como responder duas vezes sem alugar duas vezes |
 | 11 | [Arquitetura alvo](../architecture-target.md) | Para onde o sistema vai. **Leia com a seção 6 ao lado** |
-| 12 | [Issues da Milestone 2](../milestone-2/README.md) e `raias-previa.html`, desta pasta | O que vem por aí. A ordem que vale é a da prévia das raias |
+| 12 | [Issues da Milestone 2](../milestone-2/README.md) e `docs/roadmap.html` | O que vem por aí. A ordem que vale é a das raias |
 | 13 | [Provedor de identidade, ADR 0003](../adr/0003-identity-provider.md) | Login do simples ao complexo: senha, token assinado, OpenID Connect, e como o papel chega à API |
 
 Se tiver pouco tempo, leia 2, 5, 6 e 7. Eles cobrem a parte mais forte do projeto para a sua lista.
@@ -56,14 +56,14 @@ Os tempos da etapa 3 são o percentil 95: de cada 100 pedidos, 95 levam esse tem
 
 | Evolução | Situação | O que faltaria medir |
 |---|---|---|
-| Redis, que guarda respostas prontas na memória ([39](https://github.com/Algorithimo/moto-rental-platform/issues/39)) | Prevista. A issue diz que essas consultas são "as mais lidas", mas não há medida de uso. As listas levavam de 46 a 56 ms (mediana) com 287 motos, abaixo da meta | O tempo da lista com muito mais motos e muitos usuários juntos, antes e depois |
+| Redis, que guarda respostas prontas na memória ([39](https://github.com/Algorithimo/moto-rental-platform/issues/39)) | Adiada, porque [a medida](../milestone-2/039-redis-cache/measurement.md) não mostrou a necessidade. Com 300 motos, a lista de disponíveis cumpre a meta de 100 ms. Com 100 mil, ela falha, mas um índice e um total mais simples deixaram as consultas cerca de 13 vezes mais rápidas, sem cache | O tempo da API depois do índice e do total simples ([312](https://github.com/Algorithimo/moto-rental-platform/issues/312)). O Redis volta se a meta falhar mesmo assim |
 | Kubernetes, que administra vários contêineres ([48](https://github.com/Algorithimo/moto-rental-platform/issues/48)) | Prevista. O motivo escrito é aprender a ferramenta | Um limite do Docker Compose. Como estudo é válido; como necessidade, não está provado |
 | Atualização ao vivo das telas ([69](https://github.com/Algorithimo/moto-rental-platform/issues/69)) | Prevista. O problema está descrito, sem medida | Quantas vezes alguém tenta alugar uma moto que acabou de sair |
 | Rastros ([41](https://github.com/Algorithimo/moto-rental-platform/issues/41)) | Prevista, com prova indireta: na #192 foi preciso [escrever um programa](../milestone-1/192-rental-creation-time/measure.mjs) só para ver para onde ia o tempo | Repetir aquela análise usando o rastro |
 | Listas em páginas ([#207](../milestone-1/207-list-pages/result.md)) | Feita. O teste provou que a lista trazia tudo; o ganho de tempo não foi medido | O tempo com a tabela cheia, antes e depois |
 | Processo separado para os eventos ([#22](../milestone-1/022-worker/result.md)) | Feita. O motivo é de projeto: a API desliga quando ninguém usa, e quem lê a fila não pode depender dela. A separação foi testada, a necessidade não foi medida | Os dois juntos e separados, sob carga |
 
-Também não existe nenhum teste de carga que procure o limite (a [medição dos eventos](../outbox-baseline.md) usa uma carga pequena): não sabemos quantos pedidos por segundo o sistema aguenta. **Minha recomendação é medir as listas antes de começar a 39.** Se o Redis não se justificar, isso também é aprendizado.
+O único teste que procurou um limite foi o das listas de motos, com até 50 clientes e 100 mil motos. No resto (a [medição dos eventos](../outbox-baseline.md) usa uma carga pequena), não sabemos quantos pedidos por segundo o sistema aguenta. **O Redis não se justificou agora, e isso também é aprendizado.**
 
 ## 5. A sua lista, tema por tema
 
@@ -138,7 +138,6 @@ Isso não é defeito. Pela sua própria regra, separar em microsserviços exigir
 
 Situação em 29/12/2026. As decisões desse dia (tudo local primeiro, Azure só no fim) ainda não entraram em todos eles:
 
-- **[roadmap.md](../roadmap.md) e `docs/roadmap.html`**: mostram a ordem antiga, com a nuvem no meio. Use a prévia das raias desta pasta até eles serem atualizados; depois disso, valem eles.
-- **[Arquitetura alvo](../architecture-target.md)**: desenha a Milestone 2 terminando no Azure. Agora ela termina no seu computador: RabbitMQ no lugar do Service Bus, Azurite (imitação local do armazenamento do Azure) para as fotos, Redis e Keycloak em contêiner. O texto também diz que o Milestone 3 é opcional; o Kubernetes local passou a vir antes da migração.
+- **[Arquitetura alvo](../architecture-target.md)**: desenha a Milestone 2 terminando no Azure. Agora ela termina no seu computador: RabbitMQ no lugar do Service Bus, Azurite (imitação local do armazenamento do Azure) para as fotos e Keycloak em contêiner. O Redis do desenho foi adiado.
 - **[Revisão da arquitetura](../architecture-review.md)**: descreve a API e o banco no Azure. Eles existem, mas estão parados desde 29/12/2026.
 - **ADR 0008, 0009 e 0011**: o começo é a decisão original, e as mudanças estão no fim. Leia até o final.

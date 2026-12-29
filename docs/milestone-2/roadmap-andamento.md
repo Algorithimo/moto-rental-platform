@@ -43,6 +43,13 @@ Other options: ask the provider at each request, one more trip each time, agains
 Where: the validation of #28.
 If changed: the validation of #28.
 
+### PA-88 - What happens to #39 if #312 meets the target
+State: OPEN
+Chosen: #39 stays open in Milestone 2, deferred (D184), last in the order. If #312 meets the target, the owner decides at the end of the milestone.
+Other options: close #39 then, or do it as a study of Redis, said as such.
+Where: #39, #40 (which depends on it), NFR-11.
+If changed: the state of those issues and the text of NFR-11.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |

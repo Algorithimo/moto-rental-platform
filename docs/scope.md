@@ -53,7 +53,7 @@ The backlog is organised in GitHub milestones that were defined before the metho
 | Milestone 0: Reliable base | Conception (#76 to #83), then early Construction (tests, pipeline, image) | LCO, after #82 |
 | Milestone 1: Cloud | Construction of the back end and the CI/CD of Transition, brought forward | – |
 | Milestone 2: Full stack and differentiators | Elaboration (#84 to #88) at its start, then Construction | LCA, after #88; IOC at its end |
-| Milestone 3: Infrastructure as code (optional) | Transition | – |
+| Milestone 3: Infrastructure as code | Transition | – |
 | Milestone 5: Migration to Azure (before Milestone 4) | Transition: the cloud part of what was built locally, for the beta release | – |
 | Milestone 4: Wrap-up | Transition: acceptance, release, memorial | – |
 

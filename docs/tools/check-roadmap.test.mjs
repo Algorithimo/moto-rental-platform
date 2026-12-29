@@ -300,3 +300,8 @@ test('on GitHub Actions there is one annotation of each kind with every number; 
   assert.deepEqual(out.split(/\r?\n/).filter(l => l.startsWith('::')), ['::error::Roadmap: #1', '::warning::Roadmap: #2, #3']);
   assert.doesNotMatch((await run(false)).out, /^::/m);
 });
+
+test('no text that comes from GitHub is told when its answer is not JSON', async () => {
+  const result = await read({ issues: [() => json('<title>from GitHub</title>')] });
+  assert.deepEqual(result, { notCompared: 'the answer is not JSON' });
+});

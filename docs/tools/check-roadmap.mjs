@@ -104,7 +104,10 @@ export async function readGitHub({ fetch, api, repo, pull, token, timeout = 3000
     try {
       const response = await fetch(`${api}/repos/${repo}/${path}`, { headers, signal });
       if (response.status !== 200) throw new NotRead(`GitHub answered ${response.status}`);
-      return await response.json();
+      return await response.json().catch(error => {
+        // The message of a parse error quotes the answer.
+        throw error instanceof SyntaxError ? new NotRead('the answer is not JSON') : error;
+      });
     } catch (error) {
       if (error instanceof NotRead) throw error;
       throw new NotRead(error.cause?.code ?? error.message);

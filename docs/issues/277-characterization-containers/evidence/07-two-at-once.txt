@@ -1,0 +1,19 @@
+V7: two runs started together, names a and b, one OUT_DIR, a decoy .env present
+== a RUN=characterization-acd9e5fd7808 exit=0 ended 05:48:05
+database on 127.0.0.1:38675, broker on 127.0.0.1:38680
+listening on: http://127.0.0.1:61128
+volumes noted: 2; left: nothing
+== b RUN=characterization-f832eaf03782 exit=0 ended 05:48:06
+database on 127.0.0.1:38678, broker on 127.0.0.1:38689
+listening on: http://127.0.0.1:61135
+volumes noted: 2; left: nothing
+a against new:
+responses.json: 0 lines of difference, 809 lines
+database.txt: 0 lines of difference, 6 lines
+schema.sql: 0 lines of difference, 140 lines
+no-broker.txt: 0 lines of difference, 9 lines
+b against new:
+responses.json: 0 lines of difference, 809 lines
+database.txt: 0 lines of difference, 6 lines
+schema.sql: 0 lines of difference, 140 lines
+no-broker.txt: 0 lines of difference, 9 lines

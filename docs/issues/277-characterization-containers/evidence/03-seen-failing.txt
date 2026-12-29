@@ -1,0 +1,9 @@
+V3: in a temporary clone, the sentence 'CNPJ already exists' changed on purpose, built, and the new script run there
+== diff new-responses.json broken-responses.json
+280c280
+<       "detail": "CNPJ already exists",
+---
+>       "detail": "CNPJ already exists (changed on purpose)",
+== diff new-database.txt broken-database.txt
+== diff new-schema.sql broken-schema.sql
+== diff new-no-broker.txt broken-no-broker.txt

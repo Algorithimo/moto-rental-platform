@@ -1,0 +1,59 @@
+V12a and V12c: ctrl-c.ps1 (a console Ctrl+C event to a hidden console)
+== v12a-broker
+RUN=characterization-9a66a75b9ffb exit=Ctrl+C sent: True; exit code 130  seconds=33
+last lines:
+run characterization-9a66a75b9ffb
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v12a-last
+RUN=characterization-6f81b60e86a9 exit=Ctrl+C sent: True; exit code 130  seconds=130
+last lines:
+run characterization-6f81b60e86a9
+database on 127.0.0.1:33909, broker on 127.0.0.1:54945
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v12a-up
+RUN=characterization-16e0111a794c exit=Ctrl+C sent: True; exit code 130  seconds=100
+last lines:
+run characterization-16e0111a794c
+database on 127.0.0.1:33905, broker on 127.0.0.1:54942
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v12c-twice
+RUN=characterization-4ada4a89f15e exit=Ctrl+C sent: True, again: True; exit code 130  seconds=99
+last lines:
+run characterization-4ada4a89f15e
+database on 127.0.0.1:33908, broker on 127.0.0.1:54944
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+
+V12b: kill -INT / -TERM to the process group (set -m)
+== v12b-int-s1
+RUN=characterization-3dd4f4cae5ee exit=130 seconds=x
+last lines:
+run characterization-3dd4f4cae5ee
+database on 127.0.0.1:49997, broker on 127.0.0.1:49998
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v12b-int-s2
+RUN=characterization-f5b92d864fe2 exit=130 seconds=x
+last lines:
+run characterization-f5b92d864fe2
+database on 127.0.0.1:36368, broker on 127.0.0.1:36370
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v12b-int-s3
+RUN=characterization-b7a65cdee8c1 exit=130 seconds=x
+last lines:
+run characterization-b7a65cdee8c1
+database on 127.0.0.1:47214, broker on 127.0.0.1:47215
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v12b-term
+RUN=characterization-ba86f097dc68 exit=143 seconds=93
+last lines:
+database on 127.0.0.1:33901, broker on 127.0.0.1:33904
+Terminated                 timeout --foreground -k 5 180 node docs/issues/004-dotnet10/scenario.mjs "$URL" > "$WORK/$NAME-responses.json"
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+API and worker processes of the worktree left after: 0

@@ -1,0 +1,35 @@
+== v10a
+RUN=characterization-1697df971eea exit=1 seconds=92
+last lines:
+run characterization-1697df971eea
+the database was not ready in 60 s
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 1; left: nothing
+== v10b
+RUN=characterization-f698b050c6dc exit=1 seconds=170
+last lines:
+run characterization-f698b050c6dc
+the broker was not ready in 120 s
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v10c
+RUN=characterization-c554480e0c9c exit=1 seconds=45
+last lines:
+run characterization-c554480e0c9c
+the database stopped
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+
+== v11a-noargs
+exit=1 message: usage: bash docs/issues/004-dotnet10/run.sh <framework> <name>
+containers: run id never printed 0; docker commands: not recorded
+old files still there: 4 of 4
+== v11a-nobuild
+exit=1 message: not built: <repo>/MotorcycleRental/src/MotorcycleRental.Api/bin/Debug/net99.0/MotorcycleRental.Api.dll (run dotnet build first)
+containers: run id never printed 0; docker commands: not recorded
+old files still there: 4 of 4
+== v11a-nodocker
+exit=1 message: Docker is not answering
+containers: run id never printed 0; docker commands: info;
+old files still there: 4 of 4
+(a run refused before it starts anything keeps the files of the same name: design step 1 of plan.md)

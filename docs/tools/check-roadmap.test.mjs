@@ -65,3 +65,8 @@ test('the same state on both sides has no difference', () => {
 test('an issue of a milestone that is not in the list is named', () => {
   assert.deepEqual(compare([entry(1)], [], [gh(1), gh(7, false, 2)]), ['#7 is in Milestone 2 on GitHub and is not in the list']);
 });
+
+test('an issue in another milestone, or in none, is named', () => {
+  assert.deepEqual(compare([entry(1, 1), entry(2, 0)], [], [gh(1, false, 2), gh(2, false, null)]),
+    ['#1 is listed in Milestone 1 and is in Milestone 2 on GitHub', '#2 is listed in Milestone 0 and has no milestone on GitHub']);
+});

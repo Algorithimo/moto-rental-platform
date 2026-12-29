@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
@@ -593,11 +594,17 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var clock = new MovableClock();
         var fails = true;
         var attempts = 0;
-        await using var host = Host(clock, configure: OnRemoval(_ =>
+        var log = new RecordedLog();
+        var failing = OnRemoval(_ =>
         {
             Interlocked.Increment(ref attempts);
             return fails ? throw new IOException("the removal") : Task.CompletedTask;
-        }));
+        });
+        await using var host = Host(clock, configure: b =>
+        {
+            failing(b);
+            b.ConfigureTestServices(services => services.AddSingleton<ILoggerFactory>(log));
+        });
         using var client = host.CreateClient();
         var rental = await RentalRequestAsync();
         await SeedExpiredKeyAsync(clock);
@@ -608,6 +615,9 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         AssertReplayOf(first, await SendAsync(client, Rentals, rental));
         await Eventually.TrueAsync(() => Task.FromResult(Volatile.Read(ref attempts) == 1), "one removal tried");
         Assert.True(await HasKeyAsync("old"));
+        await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Any(entry =>
+                entry.Level == LogLevel.Warning && entry.Exception is IOException && entry.Category.EndsWith("IdempotencyMiddleware"))),
+            "the failure is a warning of the middleware");
 
         fails = false;
         await StartARemovalAsync(client, "another");

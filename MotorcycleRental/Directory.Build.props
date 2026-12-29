@@ -1,0 +1,19 @@
+<Project>
+
+  <!-- The pipeline restores with -p:AuditAsError=true: a package with a known vulnerability (NU1901 to NU1904),
+       direct or brought by another, or advisories that could not be read (NU1900, NU1905), fail the restore.
+       A local restore and the build of the image only warn. What to do when it stops: "When an advisory stops
+       the pipeline" in docs/guide/cloud.md. -->
+  <PropertyGroup Condition="'$(AuditAsError)' == 'true'">
+    <WarningsAsErrors>$(WarningsAsErrors);NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Exceptions, only for an advisory with no fixed version: one NuGetAuditSuppress for each, with its reason
+       and the date to look again. None today.
+  <ItemGroup>
+    Reason: ... Look again on: YYYY-MM-DD.
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-xxxx-xxxx-xxxx" />
+  </ItemGroup>
+  -->
+
+</Project>

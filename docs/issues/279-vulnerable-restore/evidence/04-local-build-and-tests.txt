@@ -1,0 +1,10 @@
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln   (no property, main state)
+exit 0
+0
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental
+exit 0
+    16 Aviso(s)
+    0 Erro(s)
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   559, Ignorado:     0, Total:   559, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)

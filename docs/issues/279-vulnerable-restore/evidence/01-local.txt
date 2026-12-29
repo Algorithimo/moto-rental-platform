@@ -1,0 +1,106 @@
+# V1: the branch as it is
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true
+exit 0
+
+# V2: Newtonsoft.Json 12.0.3, direct, in the worker
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1903: Aviso como Erro: O pacote 'Newtonsoft.Json' 12.0.3 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1903: Aviso como Erro: O pacote 'Newtonsoft.Json' 12.0.3 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+exit 1
+
+# V6: the same without the property, restore and build
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : warning NU1903: O pacote 'Newtonsoft.Json' 12.0.3 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : warning NU1903: O pacote 'Newtonsoft.Json' 12.0.3 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+exit 0
+
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental -nodeReuse:false
+    0 Erro(s)
+    20 Aviso(s)
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : warning NU1903: O pacote 'Newtonsoft.Json' 12.0.3 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : warning NU1903: O pacote 'Newtonsoft.Json' 12.0.3 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+exit 0
+
+# V4a: exception for GHSA-5crp-9r3c-p9vr, with Newtonsoft.Json 12.0.3
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true
+exit 0
+
+# V4b: the same exception, plus log4net 2.0.8 in the worker
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-4f7c-pmjv-c25w
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-834f-w75c-wxm6
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g956-ph29-3vq5
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-j8mm-w573-8v6c
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-jqh7-qm7m-vcgg
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-qwr2-h49j-j5m8
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-r5vq-477m-wcfc
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-r886-mf8r-26c7
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-wf3f-44xg-jxj3
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1904: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma crítico vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-2cwj-8chv-9pp9
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-4f7c-pmjv-c25w
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-834f-w75c-wxm6
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g956-ph29-3vq5
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-j8mm-w573-8v6c
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-jqh7-qm7m-vcgg
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-qwr2-h49j-j5m8
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-r5vq-477m-wcfc
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-r886-mf8r-26c7
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-wf3f-44xg-jxj3
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1904: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma crítico vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-2cwj-8chv-9pp9
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-4f7c-pmjv-c25w
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-834f-w75c-wxm6
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-g956-ph29-3vq5
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-j8mm-w573-8v6c
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-jqh7-qm7m-vcgg
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-qwr2-h49j-j5m8
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-r5vq-477m-wcfc
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-r886-mf8r-26c7
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1902: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-wf3f-44xg-jxj3
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1904: Aviso como Erro: O pacote 'log4net' 2.0.8 tem uma crítico vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-2cwj-8chv-9pp9
+exit 1
+
+# V5: an audit source that does not answer
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true --no-http-cache
+<repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj : error NU1900: Aviso como Erro: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj : error NU1905: Aviso como Erro: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj : error NU1900: Aviso como Erro: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj : error NU1905: Aviso como Erro: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj : error NU1900: Aviso como Erro: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj : error NU1905: Aviso como Erro: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1900: Aviso como Erro: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1905: Aviso como Erro: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1900: Aviso como Erro: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1905: Aviso como Erro: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1900: Aviso como Erro: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1905: Aviso como Erro: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+exit 1
+
+# V5b: the same without the property
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force --no-http-cache
+<repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj : warning NU1905: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj : warning NU1905: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj : warning NU1905: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : warning NU1905: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : warning NU1905: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : warning NU1900: Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://127.0.0.1:1/v3/index.json.
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : warning NU1905: A fonte de Auditoria 'unreachable' não forneceu dados de vulnerabilidade.
+exit 0
+
+# V3: Newtonsoft.Json.Bson 1.0.2 (no advisory of its own), in the worker
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true
+<repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj : error NU1903: Aviso como Erro: O pacote 'Newtonsoft.Json' 12.0.1 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1903: Aviso como Erro: O pacote 'Newtonsoft.Json' 12.0.1 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+exit 1
+O projeto 'MotorcycleRental.Worker' tem o(s) seguinte(s) grafo(s) de dependência
+para 'Newtonsoft.Json':
+
+  [net10.0]
+  └── Newtonsoft.Json.Bson (v1.0.2)
+      └── Newtonsoft.Json (v12.0.1)
+
+

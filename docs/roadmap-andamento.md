@@ -60,7 +60,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
 | T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +44 Node | PA-70, PA-71 |
 | T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
-| T53 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
+| T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
+| T54 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
 
 ## T1 - #158
 
@@ -775,6 +776,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
 | T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
 | T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
+| T52 #275 | `docs/risk-analysis.md` | The table of the end of the milestone still says "True today" for RK-30: it is a dated record, left as it is. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -882,9 +884,24 @@ If changed: two rules and their tests.
 
 Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/issues/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
 Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
+Entered: pull request #289 (merge e022f5d). Session of #275: +11 unit and +14 integration (559 and 538), never sent back.
 Changed in the general plan: nothing.
 
-## T53 - #277
+## T53 - #279
+
+Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/issues/279-vulnerable-restore/`.
+Learned: SDK 10 already audited transitive packages; what was missing was only that the warning failed something.
+Entered: pull request of the branch `issue/279-vulnerable-restore`. Review: not yet done.
+Changed in the general plan: nothing.
+
+### PA-76 - The .NET tools and the base images are not audited
+State: OPEN
+Chosen: nothing. The audit covers the packages of the solution; `dotnet-reportgenerator-globaltool` (`dotnet-tools.json`) and `dotnet-ef` (stage `migrations` of the Dockerfile) are restored as tools, which the audit of a project does not see. The base images are out of the scope of the issue.
+Other options: a step that asks the advisories for the tools.
+Where: `dotnet-tools.json`, `MotorcycleRental/Dockerfile`.
+If changed: one step in the pipeline.
+
+## T54 - #277
 
 Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/issues/277-characterization-containers/`.
 Entered: pull request of the branch `issue/277-characterization-containers`. Review: not yet done.

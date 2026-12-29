@@ -21,7 +21,6 @@ public class BaseControllerTests
     {
         Assert.Equal(StatusCodes.Status409Conflict, StatusOf(ApiResponse<string>.Refusal("Driver not found")));
         Assert.Equal(StatusCodes.Status400BadRequest, StatusOf(ApiResponse<string>.ValidationFailure(new FieldError("driverId", "Driver not found"))));
-        Assert.Equal(StatusCodes.Status500InternalServerError, StatusOf(ApiResponse<string>.Failure("Driver not found")));
         Assert.Equal(StatusCodes.Status404NotFound, StatusOf(ApiResponse<string>.NotFound("There is no such driver")));
         Assert.Equal(StatusCodes.Status200OK, StatusOf(ApiResponse<string>.SuccessResponse("Driver not found")));
     }

@@ -1,6 +1,8 @@
 $ dotnet restore MotorcycleRental/MotorcycleRental.sln   (no property, main state)
 exit 0
 0
+(note added by #278: the `0` above was saved without the command that printed it; on the branch of #278,
+`dotnet restore MotorcycleRental/MotorcycleRental.sln --force` printed 0 lines with `NU19`)
 $ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental
 exit 0
     16 Aviso(s)

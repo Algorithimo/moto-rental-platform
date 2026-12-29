@@ -1,0 +1,75 @@
+Search for each member of the issue, C# files of src/ and tests/ (bin and obj left out), from MotorcycleRental/:
+grep -rnE '\b(GetAllAsync|ExistsAsync|GetByPlateAsync|HasRentalsAsync|GetByCNPJAsync|GetByCNHAsync|GetByMotorcycleIdAsync|GetActiveRentalByDriverIdAsync|GetActiveRentalByMotorcycleIdAsync|GetByStatusAsync|HasActiveRentalAsync|GetByYearAsync|GetUnprocessedEventsAsync|RollbackAsync|DeleteFileAsync|DownloadFileAsync)\b|ApiResponse<[^>]*>\.Failure\b| Failure\(string|I(Motorcycle|Driver|Rental|MotorcycleEvent)Repository, ' --include=*.cs src tests
+
+## Before (origin/main, 647e804)
+src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:34:            var result = await _motorcycleService.GetAllAsync(plate, new PageRequest(page, pageSize));
+src/MotorcycleRental.Application/DTOs/Common/ApiResponse.cs:45:        public static ApiResponse<T> Failure(string error) => Error(ErrorKind.Failure, [error]);
+src/MotorcycleRental.Application/ExternalServices/IStorageService.cs:6:        Task<bool> DeleteFileAsync(string fileUrl);
+src/MotorcycleRental.Application/ExternalServices/IStorageService.cs:7:        Task<Stream?> DownloadFileAsync(string fileUrl);
+src/MotorcycleRental.Application/Interfaces/IMotorcycleService.cs:10:        Task<ApiResponse<PagedResult<MotorcycleResponse>>> GetAllAsync(string? plateFilter, PageRequest request);
+src/MotorcycleRental.Application/Services/MotorcycleService.cs:119:        public async Task<ApiResponse<PagedResult<MotorcycleResponse>>> GetAllAsync(string? plateFilter, PageRequest request)
+src/MotorcycleRental.Domain/Interfaces/IBaseRepository.cs:6:        Task<IEnumerable<T>> GetAllAsync();
+src/MotorcycleRental.Domain/Interfaces/IBaseRepository.cs:10:        Task<bool> ExistsAsync(Guid id);
+src/MotorcycleRental.Domain/Interfaces/IDriverRepository.cs:8:        Task<Driver?> GetByCNPJAsync(string cnpj);
+src/MotorcycleRental.Domain/Interfaces/IDriverRepository.cs:9:        Task<Driver?> GetByCNHAsync(string cnhNumber);
+src/MotorcycleRental.Domain/Interfaces/IMotorcycleEventRepository.cs:7:        Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year);
+src/MotorcycleRental.Domain/Interfaces/IMotorcycleEventRepository.cs:8:        Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync();
+src/MotorcycleRental.Domain/Interfaces/IMotorcycleRepository.cs:8:        Task<Motorcycle?> GetByPlateAsync(string plate);
+src/MotorcycleRental.Domain/Interfaces/IMotorcycleRepository.cs:12:        Task<bool> HasRentalsAsync(Guid motorcycleId);
+src/MotorcycleRental.Domain/Interfaces/IRentalRepository.cs:10:        Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId);
+src/MotorcycleRental.Domain/Interfaces/IRentalRepository.cs:11:        Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId);
+src/MotorcycleRental.Domain/Interfaces/IRentalRepository.cs:12:        Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId);
+src/MotorcycleRental.Domain/Interfaces/IRentalRepository.cs:13:        Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status);
+src/MotorcycleRental.Domain/Interfaces/IRentalRepository.cs:14:        Task<bool> HasActiveRentalAsync(Guid motorcycleId);
+src/MotorcycleRental.Domain/Interfaces/IUnitOfWork.cs:16:        Task RollbackAsync();
+src/MotorcycleRental.Infrastructure/DependencyInjection.cs:44:            services.AddScoped<IMotorcycleRepository, MotorcycleRepository>();
+src/MotorcycleRental.Infrastructure/DependencyInjection.cs:45:            services.AddScoped<IDriverRepository, DriverRepository>();
+src/MotorcycleRental.Infrastructure/DependencyInjection.cs:46:            services.AddScoped<IRentalRepository, RentalRepository>();
+src/MotorcycleRental.Infrastructure/DependencyInjection.cs:47:            services.AddScoped<IMotorcycleEventRepository, MotorcycleEventRepository>();
+src/MotorcycleRental.Infrastructure/Repositories/BaseRepository.cs:24:        public virtual async Task<IEnumerable<T>> GetAllAsync()
+src/MotorcycleRental.Infrastructure/Repositories/BaseRepository.cs:47:        public virtual async Task<bool> ExistsAsync(Guid id)
+src/MotorcycleRental.Infrastructure/Repositories/DriverRepository.cs:15:        public async Task<Driver?> GetByCNPJAsync(string cnpj)
+src/MotorcycleRental.Infrastructure/Repositories/DriverRepository.cs:24:        public async Task<Driver?> GetByCNHAsync(string cnhNumber)
+src/MotorcycleRental.Infrastructure/Repositories/MotorcycleEventRepository.cs:14:        public async Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year)
+src/MotorcycleRental.Infrastructure/Repositories/MotorcycleEventRepository.cs:22:        public async Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync()
+src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:28:        public async Task<Motorcycle?> GetByPlateAsync(string plate)
+src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:54:        public async Task<bool> HasRentalsAsync(Guid motorcycleId)
+src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:33:        public async Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId)
+src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:42:        public async Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId)
+src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:49:        public async Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId)
+src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:56:        public async Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status)
+src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:66:        public async Task<bool> HasActiveRentalAsync(Guid motorcycleId)
+src/MotorcycleRental.Infrastructure/Repositories/UnitOfWork.cs:76:        public async Task RollbackAsync()
+src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:71:        public Task<bool> DeleteFileAsync(string fileUrl)
+src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:77:        public Task<Stream?> DownloadFileAsync(string fileUrl)
+tests/MotorcycleRental.UnitTests/Api/BaseControllerTests.cs:24:        Assert.Equal(StatusCodes.Status500InternalServerError, StatusOf(ApiResponse<string>.Failure("Driver not found")));
+tests/MotorcycleRental.UnitTests/Application/ErrorKindTests.cs:123:        Assert.Equal(ErrorKind.Validation, (await Motorcycles().GetAllAsync(null, new PageRequest(Page: 0))).Kind);
+tests/MotorcycleRental.UnitTests/Application/ErrorKindTests.cs:154:            () => motorcycles.GetAllAsync(null, new PageRequest()),
+tests/MotorcycleRental.UnitTests/Application/ErrorKindTests.cs:183:        public Task RollbackAsync() => Task.CompletedTask;
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:26:    public Task<IEnumerable<T>> GetAllAsync() => Task.FromResult<IEnumerable<T>>(Items);
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:30:    public Task<bool> ExistsAsync(Guid id) => Task.FromResult(Items.Any(x => x.Id == id));
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:43:    public Task<Motorcycle?> GetByPlateAsync(string plate) => Task.FromResult(Items.FirstOrDefault(m => m.Plate.Value == plate));
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:54:    public Task<bool> HasRentalsAsync(Guid motorcycleId) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:66:    public Task<Driver?> GetByCNPJAsync(string cnpj) => Task.FromResult(Items.FirstOrDefault(d => d.CNPJ.Value == cnpj));
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:67:    public Task<Driver?> GetByCNHAsync(string cnhNumber) => Task.FromResult(Items.FirstOrDefault(d => d.CNH.Number == cnhNumber));
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:76:    public Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:77:    public Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:78:    public Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:79:    public Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:80:    public Task<bool> HasActiveRentalAsync(Guid motorcycleId) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:87:    public Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:88:    public Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync() => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:172:    public Task RollbackAsync() => Task.CompletedTask;
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:185:    public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:186:    public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:200:    public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
+tests/MotorcycleRental.UnitTests/Support/Fakes.cs:201:    public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
+
+## After
+src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:34:            var result = await _motorcycleService.GetAllAsync(plate, new PageRequest(page, pageSize));
+src/MotorcycleRental.Application/Interfaces/IMotorcycleService.cs:10:        Task<ApiResponse<PagedResult<MotorcycleResponse>>> GetAllAsync(string? plateFilter, PageRequest request);
+src/MotorcycleRental.Application/Services/MotorcycleService.cs:119:        public async Task<ApiResponse<PagedResult<MotorcycleResponse>>> GetAllAsync(string? plateFilter, PageRequest request)
+tests/MotorcycleRental.UnitTests/Application/ErrorKindTests.cs:123:        Assert.Equal(ErrorKind.Validation, (await Motorcycles().GetAllAsync(null, new PageRequest(Page: 0))).Kind);
+tests/MotorcycleRental.UnitTests/Application/ErrorKindTests.cs:154:            () => motorcycles.GetAllAsync(null, new PageRequest()),
+
+What is left is IMotorcycleService.GetAllAsync, the list of motorcycles of the application service: in use and out of the scope.

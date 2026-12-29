@@ -23,11 +23,9 @@ internal abstract class FakeRepository<T> : IBaseRepository<T>, IFakeChangeTrack
     private readonly List<T> _uncommitted = [];
 
     public Task<T?> GetByIdAsync(Guid id) => Task.FromResult(Items.FirstOrDefault(x => x.Id == id));
-    public Task<IEnumerable<T>> GetAllAsync() => Task.FromResult<IEnumerable<T>>(Items);
     public Task<T> AddAsync(T entity) { Items.Add(entity); _uncommitted.Add(entity); return Task.FromResult(entity); }
     public Task UpdateAsync(T entity) => Task.CompletedTask;
     public Task DeleteAsync(T entity) { Items.Remove(entity); return Task.CompletedTask; }
-    public Task<bool> ExistsAsync(Guid id) => Task.FromResult(Items.Any(x => x.Id == id));
 
     public void Committed() => _uncommitted.Clear();
 
@@ -40,7 +38,6 @@ internal abstract class FakeRepository<T> : IBaseRepository<T>, IFakeChangeTrack
 
 internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleRepository
 {
-    public Task<Motorcycle?> GetByPlateAsync(string plate) => Task.FromResult(Items.FirstOrDefault(m => m.Plate.Value == plate));
     /// <summary>How many times the service asked whether a plate is taken.</summary>
     public int PlateChecks { get; private set; }
 
@@ -51,7 +48,6 @@ internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleR
     }
 
     public Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageByPlateAsync(string? plateFilter, int page, int pageSize) => throw new NotSupportedException();
-    public Task<bool> HasRentalsAsync(Guid motorcycleId) => throw new NotSupportedException();
     public Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize) => throw new NotSupportedException();
     public async Task<T> WithLockedAsync<T>(Guid id, Func<Motorcycle?, Task<T>> work) => await work(await GetByIdAsync(id));
     public async Task<T> WithLockedForRemovalAsync<T>(Guid id, Func<Motorcycle?, bool, Task<T>> work)
@@ -63,8 +59,6 @@ internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleR
 
 internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
 {
-    public Task<Driver?> GetByCNPJAsync(string cnpj) => Task.FromResult(Items.FirstOrDefault(d => d.CNPJ.Value == cnpj));
-    public Task<Driver?> GetByCNHAsync(string cnhNumber) => Task.FromResult(Items.FirstOrDefault(d => d.CNH.Number == cnhNumber));
     public Task<bool> ExistsByCNPJAsync(string cnpj) => Task.FromResult(Items.Any(d => d.CNPJ.Value == cnpj));
     public Task<bool> ExistsByCNHAsync(string cnhNumber) => Task.FromResult(Items.Any(d => d.CNH.Number == cnhNumber));
     public Task<Driver?> GetByIdentifierAsync(string identifier) => Task.FromResult(Items.FirstOrDefault(d => d.Identifier == identifier));
@@ -73,19 +67,12 @@ internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
 internal sealed class FakeRentals(FakeDrivers drivers, FakeMotorcycles motorcycles) : FakeRepository<Rental>, IRentalRepository
 {
     public Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize) => throw new NotSupportedException();
-    public Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
-    public Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId) => throw new NotSupportedException();
-    public Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId) => throw new NotSupportedException();
-    public Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status) => throw new NotSupportedException();
-    public Task<bool> HasActiveRentalAsync(Guid motorcycleId) => throw new NotSupportedException();
     public async Task<T> WithPartiesAsync<T>(Guid driverId, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work) =>
         await work(await drivers.GetByIdAsync(driverId), await motorcycles.GetByIdAsync(motorcycleId));
 }
 
 internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IMotorcycleEventRepository
 {
-    public Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year) => throw new NotSupportedException();
-    public Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync() => throw new NotSupportedException();
     public Task<bool> ExistsBySourceEventIdAsync(Guid sourceEventId) => Task.FromResult(Items.Any(e => e.SourceEventId == sourceEventId));
     public Task<(IReadOnlyList<MotorcycleEvent> Items, int Total)> GetPageNewestFirstAsync(int page, int pageSize)
     {
@@ -169,7 +156,6 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
         foreach (var repository in Repositories) repository.Discard();
     }
     private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox];
-    public Task RollbackAsync() => Task.CompletedTask;
     public void Dispose() { }
 }
 
@@ -182,8 +168,6 @@ internal sealed class RunOnce : IRetryService
 internal sealed class NoStorage : IStorageService
 {
     public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType) => throw new NotSupportedException();
-    public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
-    public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
 }
 
 /// <summary>A storage that keeps nothing and records the name it was asked to write.</summary>
@@ -196,7 +180,4 @@ internal sealed class RecordingStorage : IStorageService
         Uploaded.Add(fileName);
         return Task.FromResult($"/temp-storage/{fileName}");
     }
-
-    public Task<bool> DeleteFileAsync(string fileUrl) => throw new NotSupportedException();
-    public Task<Stream?> DownloadFileAsync(string fileUrl) => throw new NotSupportedException();
 }

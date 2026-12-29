@@ -17,5 +17,11 @@ namespace MotorcycleRental.Domain.Interfaces
         /// what the sender has not stored yet is not seen.
         /// </summary>
         Task<OutboxLine> ReadLineAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Removes at most <paramref name="max"/> events sent at <paramref name="sentUntil"/> or before, the oldest
+        /// first, and answers how many. An event that waits is never removed.
+        /// </summary>
+        Task<int> RemoveSentAsync(DateTime sentUntil, int max, CancellationToken cancellationToken = default);
     }
 }

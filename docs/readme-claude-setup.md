@@ -109,7 +109,7 @@ Labels used here. Create them with `gh label create <name> --color <hex> --descr
 
 | Group | Labels |
 |---|---|
-| Phase | `phase-0` to `phase-4`, one per milestone |
+| Phase | `phase-0` to `phase-5`, one per milestone |
 | Kind of work | `backend`, `infra`, `frontend`, `tests`, `docs`, `decision` |
 | Size | `S` (up to 1 hour), `M` (up to 2 hours), `L` (up to 4 hours) |
 | Approach | `bdd+tdd`, `tdd`, `verification` |
@@ -122,7 +122,7 @@ The file of the ruleset of `main` (`.github/rulesets/main.json`) asks for a pull
 When the rules block a merge:
 
 - **A job is renamed.** The pull request changes the workflow and `main.json` together. Its own checks have the new name, so just before the merge the ruleset is applied from that branch. The other open pull requests are then updated.
-- **GitHub Actions is down.** Wait: a merge would gain nothing, because the deploy needs Actions too.
+- **GitHub Actions is down.** Wait: the required checks run there.
 - **It cannot wait.** The owner decides, not the assistant: `gh api --method PUT repos/<owner>/<repo>/rulesets/<id> -f enforcement=disabled`, the merge, and then the command that applies the file, which puts it back. Read it back: nothing warns that it was left disabled.
 
 ## Steps for a new project

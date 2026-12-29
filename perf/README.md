@@ -19,6 +19,8 @@ Another measurement, in this folder too: how long an event of the outbox takes u
 
 ## By the workflow (published API)
 
+The published environment is off since 2026-12-29: this does not run until it is back (#308). The local measurement below still does.
+
 ```bash
 gh workflow run response-time.yml --ref main                          # 30 iterations, target 100 ms
 gh workflow run response-time.yml --ref main -f wait_for_zero=true    # waits for the scale to zero and reports the cold start

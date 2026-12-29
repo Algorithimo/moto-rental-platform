@@ -148,7 +148,7 @@ One turn, for each issue:
 3. Implement, open the pull request, check the part of the finish line that comes before the merge (see "Checklist before merging"). If it fails, fix and repeat.
 4. Write `result.md` and the records in the same pull request (the roadmap already showing the issue as closed), merge it when that part is met, update `main`, delete the branch and go to the next issue.
 
-The finish line is outside the code and is verified, not declared. Before the merge: the acceptance criteria are met, a behaviour is checked on the local Compose stack with its proof in `evidence/`, and CI is green on the pull request. Before CI exists (#9), the check is the local command, with its output saved in the issue folder. A change that no request can show is proved by its tests, and `result.md` says so and why.
+The finish line is outside the code and is verified, not declared. Before the merge: the acceptance criteria are met ("Checklist before merging" says when in part is enough), a behaviour is checked on the local Compose stack with its proof in `evidence/`, and CI is green on the pull request. Before CI exists (#9), the check is the local command, with its output saved in the issue folder. A change that no request can show is proved by its tests, and `result.md` says so and why.
 
 Since 2026-12-29 the published environment is off: there is no deploy to wait for. The rule of the public URL comes back in Milestone 5: after the merge the deploy passes and the behaviour answers at the public URL, told in a comment on the issue, without the address; no second pull request is opened, and an issue whose check fails is reopened.
 

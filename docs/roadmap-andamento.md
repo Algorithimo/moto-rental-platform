@@ -918,7 +918,7 @@ Changed in the general plan: nothing.
 ## T55 - #277
 
 Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/issues/277-characterization-containers/`.
-Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch.
+Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch. Merged as `a523bca`. No .NET test was added. The recorded `new-*` run of the characterization is earlier than #278; #280 ran the script over `main` with it.
 Changed in the general plan: nothing.
 
 ### PA-74 - Two moments of the characterization were not seen live
@@ -933,5 +933,5 @@ If changed: two runs, no change of code.
 
 Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
-Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540).
+Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540). Merged as `e59b4b8`. The output of the suite, `04-suite.txt`, is of the commit `238d67c`: after it only texts and a comment changed, and the pipeline ran on the last commit.
 Changed in the general plan: nothing.

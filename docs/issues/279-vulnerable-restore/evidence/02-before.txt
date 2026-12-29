@@ -1,0 +1,5 @@
+# Before: the sample pull requests with the step "Restore" still without the property (commit be575ca of the branch, where ci.yml was not yet changed).
+# #290, direct package: "Build and test" green, warnings only. Run 52486702425.
+Restore	2026-12-29T09:00:27.9462780Z ##[group]Run dotnet restore MotorcycleRental/MotorcycleRental.sln
+Restore	2026-12-29T09:00:29.9508720Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : warning NU1903: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+Restore	2026-12-29T09:00:29.9511930Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : warning NU1903: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr

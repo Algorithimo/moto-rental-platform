@@ -55,14 +55,14 @@ Os tempos da etapa 3 são o percentil 95: de cada 100 pedidos, 95 levam esse tem
 
 | Evolução | Situação | O que faltaria medir |
 |---|---|---|
-| Redis, que guarda respostas prontas na memória ([39](https://github.com/Algorithimo/moto-rental-platform/issues/39)) | Prevista. A issue diz que essas consultas são "as mais lidas", mas não há medida de uso. As listas levavam de 46 a 56 ms (mediana) com 287 motos, abaixo da meta | O tempo da lista com muito mais motos e muitos usuários juntos, antes e depois |
+| Redis, que guarda respostas prontas na memória ([39](https://github.com/Algorithimo/moto-rental-platform/issues/39)) | Adiada, porque [a medida](../milestone-2/039-redis-cache/measurement.md) não mostrou a necessidade. Com 300 motos, a lista de disponíveis cumpre a meta de 100 ms. Com 100 mil, ela falha, mas um índice e um total mais simples deixaram as consultas cerca de 13 vezes mais rápidas, sem cache | O tempo da API depois do índice e do total simples ([312](https://github.com/Algorithimo/moto-rental-platform/issues/312)). O Redis volta se a meta falhar mesmo assim |
 | Kubernetes, que administra vários contêineres ([48](https://github.com/Algorithimo/moto-rental-platform/issues/48)) | Prevista. O motivo escrito é aprender a ferramenta | Um limite do Docker Compose. Como estudo é válido; como necessidade, não está provado |
 | Atualização ao vivo das telas ([69](https://github.com/Algorithimo/moto-rental-platform/issues/69)) | Prevista. O problema está descrito, sem medida | Quantas vezes alguém tenta alugar uma moto que acabou de sair |
 | Rastros ([41](https://github.com/Algorithimo/moto-rental-platform/issues/41)) | Prevista, com prova indireta: na #192 foi preciso [escrever um programa](../milestone-1/192-rental-creation-time/measure.mjs) só para ver para onde ia o tempo | Repetir aquela análise usando o rastro |
 | Listas em páginas ([#207](../milestone-1/207-list-pages/result.md)) | Feita. O teste provou que a lista trazia tudo; o ganho de tempo não foi medido | O tempo com a tabela cheia, antes e depois |
 | Processo separado para os eventos ([#22](../milestone-1/022-worker/result.md)) | Feita. O motivo é de projeto: a API desliga quando ninguém usa, e quem lê a fila não pode depender dela. A separação foi testada, a necessidade não foi medida | Os dois juntos e separados, sob carga |
 
-Também não existe nenhum teste de carga que procure o limite (a [medição dos eventos](../outbox-baseline.md) usa uma carga pequena): não sabemos quantos pedidos por segundo o sistema aguenta. **Minha recomendação é medir as listas antes de começar a 39.** Se o Redis não se justificar, isso também é aprendizado.
+O único teste que procurou um limite foi o das listas de motos, com até 50 clientes e 100 mil motos. No resto (a [medição dos eventos](../outbox-baseline.md) usa uma carga pequena), não sabemos quantos pedidos por segundo o sistema aguenta. **O Redis não se justificou agora, e isso também é aprendizado.**
 
 ## 5. A sua lista, tema por tema
 

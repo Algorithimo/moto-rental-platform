@@ -41,3 +41,10 @@ If changed: the path of the page and its tests.
 | Task | Refused for | Cause |
 |---|---|---|
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
+
+### PA-88 - What happens to #39 if #312 meets the target
+State: OPEN
+Chosen: #39 stays open in Milestone 2, deferred (D184), last in the order. If #312 meets the target, the owner decides at the end of the milestone.
+Other options: close #39 then, or do it as a study of Redis, said as such.
+Where: #39, #40 and #308 (which count on it), NFR-11.
+If changed: the state of those issues and the text of NFR-11.

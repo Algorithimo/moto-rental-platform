@@ -33,6 +33,7 @@ docs/
   process.md                  business processes as the code runs them today, with divergences
   process/build.mjs           generator of the BPMN files and their drawings
   process/*.bpmn, *.svg       generated; never edited by hand
+  threat-model.md             threats at each boundary of trust, read before the plan of each issue of the sign-in
   scope.md, milestones.md     the method: artifacts complete and reduced, and each go or no-go
   adr/                        architecture decision records, with their index
   tools/check-artifacts.mjs   checker of the identifiers and counts of the artifacts, with its tests

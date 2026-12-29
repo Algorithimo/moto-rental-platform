@@ -23,8 +23,8 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232, #253 to #257, #262, #264, #266, #267, #268 (#253 and #254 left for after Milestone 2), #273 to #281 | up to 133h |
-| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89, #282 | up to 83h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232, #253 to #257, #262, #264, #266, #267, #268 (#253 and #254 left for after Milestone 2), #273 to #281, #304 | up to 135h |
+| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89, #282, #302, #303, #305 | up to 87h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
 
@@ -119,4 +119,7 @@ Dated entries of what was actually done, oldest first. Add an entry when a miles
 | 2026-12-29 | Issue #277 closed: the characterization of the API runs on containers of its own and leaves the development database alone. |
 | 2026-12-29 | Issue #280 closed: the three services answer and log their expected refusals in one place. |
 | 2026-12-29 | Issue #281 closed: the pages outside the folders of the issues say what the code does, the guide of the API runs request by request, and the handover to Milestone 2 is written. |
+| 2026-12-29 | Issues #302 to #305 added, from the threat model (#282). #302, #303 and #304 are for three open weaknesses of the risk register that no open issue had: the tools and base images not audited (#302) and the return registered before its day (#303) in Milestone 2, and the daily cap of the log (#304) in Milestone 1, after #166. #305, in Milestone 2, asks the owner to accept or treat three limits that the register names and that had no acceptance of his. Backlog: 138 issues. |
+| 2026-12-29 | Issue #282 closed: the threat model of the system is in the repository ([threat-model.md](threat-model.md)). |
+| 2026-12-29 | The owner approved Milestone 1, confirmed the decisions taken under the standing instruction up to it and ordered Milestone 2 to start. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

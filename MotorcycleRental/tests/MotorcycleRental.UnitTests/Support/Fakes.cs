@@ -1,6 +1,5 @@
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Domain.Entities;
-using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Interfaces;
 
@@ -156,6 +155,19 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
         foreach (var repository in Repositories) repository.Discard();
     }
     private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox];
+    public void Dispose() { }
+}
+
+/// <summary>A database that fails: the given exception leaves the first repository asked, and the commit.</summary>
+internal sealed class FailingUnitOfWork(Exception failure) : IUnitOfWork
+{
+    public IMotorcycleRepository Motorcycles => throw failure;
+    public IDriverRepository Drivers => throw failure;
+    public IRentalRepository Rentals => throw failure;
+    public IMotorcycleEventRepository MotorcycleEvents => throw failure;
+    public IOutboxRepository Outbox => throw failure;
+    public Task<int> CommitAsync() => throw failure;
+    public void DiscardChanges() { }
     public void Dispose() { }
 }
 

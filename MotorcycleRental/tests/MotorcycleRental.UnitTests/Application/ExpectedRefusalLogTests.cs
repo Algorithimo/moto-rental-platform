@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.DTOs.Motorcycle;
@@ -151,6 +152,6 @@ public class ExpectedRefusalLogTests
         Assert.Same(failure, Assert.Single(Entries).Exception);
     }
 
-    private IEnumerable<(string Text, Exception? Exception)> Entries =>
+    private IEnumerable<(string Text, Exception? Exception, LogLevel Level, string Template)> Entries =>
         _driverLog.Entries.Concat(_motorcycleLog.Entries).Concat(_rentalLog.Entries);
 }

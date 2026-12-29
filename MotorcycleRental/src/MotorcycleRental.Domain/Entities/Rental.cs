@@ -86,7 +86,7 @@ namespace MotorcycleRental.Domain.Entities
             // An earlier day would charge less than the days the motorcycle was out. Asked after the start date, so a
             // date before both is told about the start
             if (returnDate.Date < today.Date)
-                throw new InvalidDomainOperationException("Return date cannot be before today. Send today's date or a later one");
+                throw new InvalidDomainOperationException("Return date cannot be before today. Send today's date");
 
             // The last day accepted is the expected end or, once it has passed, today
             var lastDay = today.Date > Period.ExpectedEndDate ? today.Date : Period.ExpectedEndDate;

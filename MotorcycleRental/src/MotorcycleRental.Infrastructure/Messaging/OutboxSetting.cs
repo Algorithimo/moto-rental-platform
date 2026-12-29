@@ -14,7 +14,8 @@ namespace MotorcycleRental.Infrastructure.Messaging
             {
                 PollingInterval = TimeSpan.FromSeconds(AboveZero(configuration, OutboxSettings.PollingIntervalKey, byDefault.PollingInterval.TotalSeconds)),
                 BatchSize = AboveZero(configuration, OutboxSettings.BatchSizeKey, byDefault.BatchSize),
-                MaxRetryDelay = TimeSpan.FromSeconds(AboveZero(configuration, OutboxSettings.MaxRetryDelayKey, byDefault.MaxRetryDelay.TotalSeconds))
+                MaxRetryDelay = TimeSpan.FromSeconds(AboveZero(configuration, OutboxSettings.MaxRetryDelayKey, byDefault.MaxRetryDelay.TotalSeconds)),
+                RemoveSentAfter = TimeSpan.FromDays(AboveZero(configuration, OutboxSettings.RemoveSentAfterKey, byDefault.RemoveSentAfter.TotalDays))
             };
         }
 

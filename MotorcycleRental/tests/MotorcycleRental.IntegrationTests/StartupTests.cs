@@ -40,6 +40,16 @@ public class StartupTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_time_of_removal_of_zero_stops_the_API_and_names_the_setting()
+    {
+        await using var host = api.NewHost(b => b.UseSetting("Idempotency:RemoveAfterHours", "0"));
+
+        var error = Assert.ThrowsAny<Exception>(() => host.CreateClient());
+
+        Assert.Contains("Idempotency:RemoveAfterHours", error.Message);
+    }
+
+    [Fact]
     public async Task Ready_answers_503_when_a_configured_broker_is_unreachable()
     {
         await using var host = api.NewHost(b =>

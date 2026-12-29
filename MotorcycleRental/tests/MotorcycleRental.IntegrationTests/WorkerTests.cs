@@ -29,6 +29,19 @@ public class WorkerTests
     }
 
     [Fact]
+    public void A_time_of_removal_of_zero_stops_the_worker_and_names_the_setting()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => WorkerHost.CreateBuilder([], settings =>
+            settings.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Messaging:Provider"] = "RabbitMQ",
+                ["Outbox:RemoveSentAfterDays"] = "0"
+            })));
+
+        Assert.Contains("Outbox:RemoveSentAfterDays", error.Message);
+    }
+
+    [Fact]
     public void The_worker_knows_nothing_of_the_API_or_of_HTTP()
     {
         var references = typeof(WorkerHost).Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToList();

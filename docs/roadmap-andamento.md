@@ -837,7 +837,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | done |
 | #277 | Containers of its own for the characterization | open |
 | #278 | Members of interfaces that nobody calls removed | open |
-| #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | open |
+| #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
 | #280 | Expected refusals of a use case answered and logged in one place | open |
 | #281 | Pages that no longer match the code brought up to date | open |
 | #282 | The threat model of the system in the repository (Milestone 2) | open |
@@ -881,7 +881,7 @@ Changed in the general plan: nothing.
 
 Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/issues/279-vulnerable-restore/`.
 Learned: SDK 10 already audited transitive packages; what was missing was only that the warning failed something.
-Entered: pull request of the branch `issue/279-vulnerable-restore`. Review: not yet done.
+Entered: pull request #295 (merge 647e804). Session of #279: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #278.
 Changed in the general plan: nothing.
 
 ### PA-76 - The .NET tools and the base images are not audited

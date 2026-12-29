@@ -1,0 +1,23 @@
+V5: the development stack was running; a stand-in 'docker' first in PATH records every command and answers 'No such container' to any that names motorcycle_rental
+run: exit 0, the same four files as new
+docker commands recorded: 33; that name the stack: 0
+commands, by verb:
+     15 exec
+      2 image
+      1 info
+      8 inspect
+      2 port
+      2 ps
+      1 rm
+      2 run
+far ports of every connection of the API and the worker (sampled with Get-NetTCPConnection; 0 is a listener; 35027 the database and 35028 the broker of the run; the others are clients of the API):
+api 0
+api 35027
+api 35046
+api 35047
+api 35075
+worker 0
+worker 35027
+worker 35028
+$ grep -cE 'motorcycle_rental|localhost|5432:|5672:|5067' run.sh: 0
+NOT SEEN LIVE: a run with the development stack stopped.

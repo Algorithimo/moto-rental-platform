@@ -1,0 +1,43 @@
+V13a: the answer of 'docker run' lost
+== v13a
+RUN=characterization-f8036505dc55 exit=1 seconds=406
+last lines:
+run characterization-f8036505dc55
+lost answer
+the database could not be started
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 0; left: nothing
+commands:
+run -d --pull never --name characterization-f8036505dc55-db --label characterization-run=characterization-f8036505dc55 -e POSTGRES_PASSWORD -p 127.0.0.1::5432 postgres:16-alpine
+ps -aq --filter label=characterization-run=characterization-f8036505dc55
+rm --force --volumes 9fb85cb0643d
+ps -aq --filter label=characterization-run=characterization-f8036505dc55
+
+V13b: the first 'docker exec' sleeps 600 s
+== v13b
+RUN=characterization-e06059e2e0b4 exit=1 seconds=103
+last lines:
+run characterization-e06059e2e0b4
+the database was not ready in 60 s
+of the four files, in OUT_DIR: 0 (with the old content: 0)
+volumes noted: 2; left: nothing
+
+V13c: 'docker rm' refused once, then always
+== v13c-once
+RUN=characterization-6f1116d6af6f exit=0 seconds=247
+last lines:
+run characterization-6f1116d6af6f
+database on 127.0.0.1:34627, broker on 127.0.0.1:35582
+done v13c-once
+of the four files, in OUT_DIR: 4 (with the old content: 0)
+volumes noted: 2; left: nothing
+== v13c-always
+RUN=characterization-0005a82d8013 exit=1 seconds=246
+last lines:
+containers of characterization-0005a82d8013 may be left; remove them with:
+  docker rm --force --volumes $(docker ps -aq --filter label=characterization-run=characterization-0005a82d8013)
+the four files were recorded
+of the four files, in OUT_DIR: 4 (with the old content: 0)
+volumes noted: 2; left: containers volume:98a160383902a032d975f26a62e017b9eb401acd0f913ee0ed65a54e94197952 volume:768a4bdd1a0ccae1cf5248e91dee9d2bcb6cb187a176931d22c95063ba45c3ab 
+the command of the message, given to the real docker:
+volumes noted: 2; left: nothing

@@ -102,7 +102,6 @@ Every divergence is a risk here, or is explained.
 - At the end of each GitHub milestone the risks are rated again: a mitigation that was delivered and tested lowers the probability, and the change is recorded with the date.
 - A defect found is compared with this register in the same pull request: either a risk foreseen happened (its row gains the reference), or nobody foresaw it and a row is added. The share of defects that nobody foresaw is the honest measure of this analysis; no such figure exists yet.
 - First entry of that kind: the defect of the artifact checker found in #79 was not foreseen. It is RK-23, added here.
-- 2026-12-29 (#281): RK-15 happened, as foreseen: pages and the guide of the API described requests, answers and states that the code no longer had. They were corrected and the guide was run request by request. The rating does not change, because no check proves that a sentence is true.
 - 2026-12-22, #5: a date of a new rental was returned with a time zone offset. Foreseen as RK-22; the row carries the reference.
 - 2026-12-22, review of Milestone 0, approved by the owner: RK-06 and RK-07 go from high to medium (the mitigation of #64 was delivered and is kept by `ConcurrencyTests`); RK-26 is closed; RK-28 stays high, because the cases sent to #132 are open; RK-22 stays medium, because it happened a third time (#59). Defects of the milestone that nobody foresaw: the three cases of RK-28 and the one of RK-23.
 
@@ -128,6 +127,7 @@ Every divergence is a risk here, or is explained.
 - 2026-12-29, #268: the tables of the idempotency keys and of the outbox only grew. A cost written in ADR 0008 and ADR 0009, not a defect: no row is added and no rating changes.
 - 2026-12-29, #275: a plate in small letters is refused at the registration and accepted at the change of plate. RK-30 happening again, found while the close of the milestone was prepared; its row carries the reference, and it is open.
 - 2026-12-29, #275: fixed, the registration asks the rule of the domain, and the check of a repeated plate trims as the domain does. RK-30 is rated 1 x 2 again (3 x 2 at the end of the milestone): a test keeps both paths. It is there since d5503d0, the first commit with code (`git bisect`).
+- 2026-12-29 (#281): RK-15 happened, as foreseen: pages and the guide of the API described requests, answers and states that the code no longer had. They were corrected and the guide was run request by request. The rating does not change, because no check proves that a sentence is true.
 
 ### Rating of 2026-12-29, end of Milestone 1
 

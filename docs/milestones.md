@@ -165,7 +165,7 @@ Not a gate of the method: the stop at the end of a GitHub milestone. Not all the
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | #273 merged |
 | #277 | Containers of its own for the characterization | Nothing |
 | #278 | Members of interfaces that nobody calls removed | Nothing; easier after #277 |
-| #279 | The pipeline fails on a vulnerable package, also a transitive one (decided by the owner on 2026-12-29) | The issue of the checkers in the pipeline |
+| #279 | The pipeline fails on a vulnerable package, also a transitive one (decided by the owner on 2026-12-29) | #276 |
 | #280 | Expected refusals of a use case answered and logged in one place | #278 |
 | #281 | Pages that no longer match the code brought up to date | #273 and the others of this group that change pages or answers |
 

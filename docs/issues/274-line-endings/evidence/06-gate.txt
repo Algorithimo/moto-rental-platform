@@ -1,0 +1,17 @@
+V6: the steps of .github/workflows/gate.yml over origin/main..HEAD (gitleaks 8.30.1 in a container, on a clone)
+7:19AM INF Unknown SCM platform. Use --platform to include links in findings. host=
+7:19AM INF 2 commits scanned.
+7:19AM INF scanned ~89410 bytes (89.41 KB) in 194ms
+7:19AM INF no leaks found
+exit code: 0
+-- UTF-16 and ignored files
+UTF-16 step exit code: 0
+check-ignore exit code: 1 (1 = nothing refused), 16 files
+-- a password planted with CRLF line endings, in the clone only (the scanner has to refuse it)
+warning: in the working copy of 'planted.json', CRLF will be replaced by LF the next time Git touches it
+i/lf w/crlf
+7:19AM INF Unknown SCM platform. Use --platform to include links in findings. host=
+7:19AM INF 3 commits scanned.
+7:19AM INF scanned ~89441 bytes (89.44 KB) in 205ms
+7:19AM WRN leaks found: 1
+exit code: 1

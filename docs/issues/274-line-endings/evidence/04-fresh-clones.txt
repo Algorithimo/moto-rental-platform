@@ -1,0 +1,31 @@
+V4: fresh clone of the branch
+== Windows: git version 2.56.1.windows.2, core.autocrlf=true
+git status --porcelain: 0 lines
+after git add --renormalize .: 0 lines
+files with CRLF in the working tree outside evidence: 0
+== Windows: git version 2.56.1.windows.2, core.autocrlf=false
+git status --porcelain: 0 lines
+after git add --renormalize .: 0 lines
+files with CRLF in the working tree outside evidence: 0
+Unable to find image 'alpine/git:latest' locally
+latest: Pulling from alpine/git
+9e676624dee9: Pulling fs layer
+1cb3b5574a6e: Pulling fs layer
+9e676624dee9: Download complete
+1cb3b5574a6e: Download complete
+9e676624dee9: Pull complete
+1cb3b5574a6e: Pull complete
+Digest: sha256:6b1d697616ee661cada7b2eb3e46202087ccb6aa14cdee2b316b3cf0f2930d06
+Status: Downloaded newer image for alpine/git:latest
+== Linux (container): git version 2.56.1, core.autocrlf=false
+git status --porcelain: 0 lines
+after git add --renormalize .: 0 lines
+files with CRLF in the working tree outside evidence: 0
+== Linux (container): git version 2.56.1, core.autocrlf=true
+git status --porcelain: 0 lines
+after git add --renormalize .: 0 lines
+files with CRLF in the working tree outside evidence: 0
+== Linux (container): git version 2.56.1, core.autocrlf=input
+git status --porcelain: 0 lines
+after git add --renormalize .: 0 lines
+files with CRLF in the working tree outside evidence: 0

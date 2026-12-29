@@ -1,0 +1,13 @@
+git ls-files --eol, counted by (index, working tree)
+before (5f374f7):
+      4 i/-text w/-text
+     12 i/crlf w/crlf
+     19 i/lf w/crlf
+   1132 i/lf w/lf
+     15 i/mixed w/mixed
+after:
+      4 i/-text w/-text
+      1 i/crlf w/crlf
+   1167 i/lf w/lf
+     12 i/mixed w/mixed
+after, CRLF or mixed outside the evidence folders: 0

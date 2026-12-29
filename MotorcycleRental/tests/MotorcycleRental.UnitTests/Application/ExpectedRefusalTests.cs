@@ -1,0 +1,34 @@
+using Microsoft.Extensions.Logging;
+using MotorcycleRental.Application.DTOs.Common;
+using MotorcycleRental.Application.Services;
+using MotorcycleRental.Domain.Exceptions;
+using MotorcycleRental.UnitTests.Support;
+
+namespace MotorcycleRental.UnitTests.Application;
+
+/// <summary>The one place that runs a use case and answers the refusals it expects (#280).</summary>
+public class ExpectedRefusalTests
+{
+    private readonly RecordingLogger<ExpectedRefusalTests> _log = new();
+
+    private Task<ApiResponse<bool>> RunAsync(Exception thrown, params ExpectedRefusal[] expected) =>
+        ExpectedRefusal.HandledAsync<bool>(_log, expected, () => Task.FromException<ApiResponse<bool>>(thrown));
+
+    private void AssertEntry(string text, Exception? exception)
+    {
+        var entry = Assert.Single(_log.Entries);
+        Assert.Equal((LogLevel.Warning, text), (entry.Level, entry.Text));
+        Assert.Same(exception, entry.Exception);
+    }
+
+    [Fact]
+    public async Task The_answer_of_a_use_case_is_returned_as_it_is_and_nothing_is_written()
+    {
+        foreach (var answer in new[] { ApiResponse<bool>.SuccessResponse(true, "done"), ApiResponse<bool>.Refusal("no") })
+        {
+            Assert.Same(answer, await ExpectedRefusal.HandledAsync(_log, [], () => Task.FromResult(answer)));
+        }
+
+        Assert.Empty(_log.Entries);
+    }
+}

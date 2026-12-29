@@ -762,6 +762,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T48 #268 | `tests/MotorcycleRental.UnitTests/Infrastructure/SentEventsRemovalServiceTests.cs` | `While_every_removal_fails_the_events_are_sent` stays green without the `catch` of the service; another test proves the rule (seen by the reviewer). |
 | T48 #268 | `Infrastructure/Messaging/SentEventsRemovalService.cs` | A worker stopped in the middle of a removal logs the cancellation as a failure (read in the code, not reproduced). |
 | T48 #268 | `docs/issues/268-expired-rows/evidence` | The reviewer checked the characterization, the transition of the migrations, the measure and the `EXPLAIN` by the evidence only. |
+| T49 #273 | `docs/roadmap-andamento.md` | Proposal 4 of the final review, the repeated pieces, still has no issue. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -782,6 +783,8 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 #274 to #282, created on 2026-12-29, and the decisions of the owner of that day other than those of D145 to D147 enter the roadmap pages and this one by the first pull request after #273, by his order.
 
 Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/issues/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
+Review: refused once (the list of issues, the reason of RK-30, requirements missing from the table of tests), approved at 5baec8c. Cause: issues created after the commit of the record, and two checks of the record that were incomplete.
+Public URL: the new sentence was answered with 409 on 2026-12-29, after the deploy of c1c510b (`evidence/07-public-url.txt`); a rental already late does not exist there yet, so that case is proved by the tests only.
 Changed in the general plan: nothing.
 
 ## T47 - #267

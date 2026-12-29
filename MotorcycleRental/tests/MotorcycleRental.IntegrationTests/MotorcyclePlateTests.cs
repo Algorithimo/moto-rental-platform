@@ -44,6 +44,16 @@ public class MotorcyclePlateTests(ApiFixture api) : IAsyncLifetime
         answer.AssertRefused("Plate already exists");
     }
 
+    [Theory]
+    [InlineData("ABC1D23")]
+    [InlineData("  abc1d23  ")]
+    public async Task The_own_plate_of_a_motorcycle_is_refused_with_spaces_as_without_them(string sent)
+    {
+        var created = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
+
+        (await ChangePlateAsync(created.Id, sent)).AssertRefused("Plate already exists");
+    }
+
     private async Task<Answer> ChangePlateAsync(Guid id, string? plate) => await Answer.FromAsync(
         await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{id}/plate", new { plate }, TestContext.Current.CancellationToken));
 

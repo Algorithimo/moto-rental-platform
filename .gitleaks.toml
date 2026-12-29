@@ -56,3 +56,11 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^docs/(?:issues|milestone-[0-9]+)/[^/]+/evidence/''']
 regexes = ['''^ca-moto-rental-api--[a-z0-9-]+$''']
+
+# The answer of check-realm.sh, kept as evidence: does not receive "<name>_PASSWORD": Keycloak could keep the text.
+# The word after the name of the variable is taken for its value.
+[[allowlists]]
+targetRules = ["literal-password"]
+condition = "AND"
+paths = ['''^docs/milestone-2/027-local-identity-provider/evidence/05-realm-file\.txt$''']
+regexes = ['''^Keycloak$''']

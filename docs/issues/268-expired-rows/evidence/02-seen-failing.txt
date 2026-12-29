@@ -1,0 +1,40 @@
+Each rule broken alone, on the finished code, then restored with git checkout.
+
+== the extra time left out
+IdempotencyTests.An_operation_slower_than_its_claim_keeps_its_answer_when_a_removal_runs_in_between [FAIL]
+Com falha! – Com falha:     1, Aprovado:    28, Ignorado:     0, Total:    29, Duração: 9 s - dll (net10.0)
+
+== <= turned round
+IdempotencyStoreTests.Two_removals_at_once_take_different_rows_and_neither_waits [FAIL]
+IdempotencyStoreTests.One_round_removes_no_more_than_its_limit_the_oldest_first_and_repeated_rounds_finish [FAIL]
+IdempotencyStoreTests.A_key_goes_when_the_extra_time_after_its_expiry_has_passed_and_the_others_stay [FAIL]
+IdempotencyStoreTests.Keys_taken_over_and_removed_at_the_same_moment_are_never_lost [FAIL]
+Com falha! – Com falha:     4, Aprovado:    11, Ignorado:     0, Total:    15, Duração: 1 s - dll (net10.0)
+
+== no LIMIT
+OutboxTests.One_round_removes_no_more_events_than_its_limit_and_repeated_rounds_finish [FAIL]
+IdempotencyStoreTests.Two_removals_at_once_take_different_rows_and_neither_waits [FAIL]
+IdempotencyStoreTests.One_round_removes_no_more_than_its_limit_the_oldest_first_and_repeated_rounds_finish [FAIL]
+Com falha! – Com falha:     3, Aprovado:    25, Ignorado:     0, Total:    28, Duração: 3 s - dll (net10.0)
+
+== FOR UPDATE SKIP LOCKED left out
+IdempotencyStoreTests.Two_removals_at_once_take_different_rows_and_neither_waits [FAIL]
+IdempotencyStoreTests.A_key_being_taken_over_is_left_alone_and_the_removal_does_not_wait [FAIL]
+IdempotencyStoreTests.An_answer_being_kept_during_a_removal_stays [FAIL]
+Com falha! – Com falha:     3, Aprovado:    12, Ignorado:     0, Total:    15, Duração: 32 s - dll (net10.0)
+
+== condition on OccurredAt instead of SentAt
+OutboxTests.A_removal_works_while_a_dispatcher_holds_its_transaction_and_the_line_is_the_same [FAIL]
+OutboxTests.An_event_goes_when_the_time_after_it_was_sent_has_passed_and_one_that_waits_never_does [FAIL]
+OutboxTests.With_removals_running_the_waiting_events_are_sent_in_the_order_they_were_stored [FAIL]
+Com falha! – Com falha:     3, Aprovado:    10, Ignorado:     0, Total:    13, Duração: 2 s - dll (net10.0)
+
+== catch of the callback and of the service removed
+IdempotencyTests.When_the_removal_fails_the_answer_is_the_same_and_a_later_request_removes [FAIL]
+Com falha! – Com falha:     1, Aprovado:    28, Ignorado:     0, Total:    29, Duração: 30 s - dll (net10.0)
+Infrastructure.SentEventsRemovalServiceTests.A_removal_that_fails_is_tried_again_an_hour_later_and_removes [FAIL]
+Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3, Duração: 20 s - dll (net10.0)
+
+== await before the answer instead of the callback
+IdempotencyTests.A_removal_that_never_ends_holds_no_answer_and_gives_up_after_its_limit [FAIL]
+Com falha! – Com falha:     1, Aprovado:    28, Ignorado:     0, Total:    29, Duração: 10 s - dll (net10.0)

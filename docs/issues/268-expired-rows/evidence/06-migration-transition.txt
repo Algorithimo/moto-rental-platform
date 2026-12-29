@@ -1,0 +1,35 @@
+== Images: the migrator of this branch, and the one of main before the issue ==
+ok: built
+== The published state of today, made by the migrator of main as old-admin ==
+  job: ok: migrations applied: 0 before, 8 after
+ok: tables owned by old-admin: 7
+== Seen failing first: what the transition is for ==
+  job: FAIL: tables that do not belong to migrations_owner: Drivers of old-admin, IdempotencyKeys of old-admin, MotorcycleEvents of old-admin, Motorcycles of old-admin, OutboxMessages of old-admin, Rentals of old-admin, __EFMigrationsHistory of old-admin. If they belong to a previous administrator, run once with PREVIOUS_ADMIN_ROLE
+ok: rows after the refusals: identical
+== The transition: the job with both identities ==
+  job: ok: migrations applied: 8 before, 8 after
+ok: tables not owned by migrations_owner: 0
+ok: tables owned by migrations_owner: 7
+ok: rows: identical
+ok: members of migrations_owner: "new-admin"
+ok: migrations_owner signs in, administers: f|f
+== The transition again, and after an interruption: nothing changes ==
+  job: ok: migrations applied: 8 before, 8 after
+ok: roles, schema, privileges and rows identical after the second run
+ok: a grant left by an interrupted transition is removed by the next run
+== The report names what would still block the removal ==
+ok: the four are named, in every database
+== new-admin alone applies a migration that changes a table of the past ==
+  job: ok: migrations applied: 8 before, 9 after
+ok: owner of the new table: migrations_owner
+ok: migrations in the history: 9
+== The applications still read and write, the new table included, and nothing else ==
+ok: rows of the applications: 5|three
+== old-admin is removed, as the service does when it stops being an administrator ==
+ok: DROP ROLE "old-admin"
+  job: ok: migrations applied: 9 before, 9 after
+  job: ok: migrations applied: 9 before, 9 after
+== An empty database: the first installation ==
+  job: ok: migrations applied: 0 before, 8 after
+ok: tables of the empty database owned by migrations_owner: 7
+PASS: the transition holds on a local PostgreSQL 16

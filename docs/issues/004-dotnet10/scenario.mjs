@@ -63,7 +63,9 @@ await call('return: simulate, on the expected day', 'POST', '/api/rentals/' + ri
 await call('return: simulate, 2 days late', 'POST', '/api/rentals/' + rid + '/simulate-return', { returnDate: day(10) });
 await call('motorcycle: delete one with a rental', 'DELETE', '/api/admin/motorcycles/' + id1);
 await call('return: process, 2 days late', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(10) });
-await call('return: process again', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(10) });
+// since #266 a date after the expected end is refused while that day is not today
+await call('return: process, on the expected day', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(8) });
+await call('return: process again', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(8) });
 await call('motorcycle: delete one without rentals', 'DELETE', '/api/admin/motorcycles/' + id2);
 // steps added by #5: the start chosen by the client is ignored, a return before the start is refused, the end date is stored
 const r2 = await call('rental: create asking to start in 30 days', 'POST', '/api/rentals', { driverId: dr1, motorcycleId: id1, plan: 'Days15', startDate: day(30) });

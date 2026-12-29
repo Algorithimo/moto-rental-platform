@@ -12,6 +12,6 @@ endpoints: 20 in the code, 20 in the page
 operations of the document tests: 17, the same
 tables: 6 and 6; unique indexes: 8; foreign keys: 2
 services: 7; decision records: 10; qualities: 16 and 16
-addressed: 5, planned: 9, open: 2; planned issues mentioned: 49
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 52
 0 differences
 exit 0

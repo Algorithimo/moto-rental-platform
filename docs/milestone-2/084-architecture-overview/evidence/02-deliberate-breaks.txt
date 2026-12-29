@@ -12,7 +12,7 @@ DIFFERENCE columns of OutboxMessages in the table: in the code and not in the pa
 exit 1
 == (d) row of NFR-09 removed
 DIFFERENCE qualities: in the code and not in the page: NFR-09
-DIFFERENCE stated counts: planned: 9 stated, 8 counted
+DIFFERENCE stated counts: planned: 10 stated, 9 counted
 2 differences
 exit 1
 == (e) stated count changed
@@ -25,6 +25,10 @@ DIFFERENCE planned issues: #26 is closed
 exit 1
 == (g) path misspelt
 DIFFERENCE paths: not found: MotorcycleRental/src/MotorcycleRental.Workr
+1 differences
+exit 1
+== (h) the missing part of a requirement not met removed from its row
+DIFFERENCE requirements: POST `/api/rentals` cites FR-20, Planned, and the row does not name #57 as planned
 1 differences
 exit 1
 == untouched page

@@ -1,0 +1,14 @@
+V2: pull request #286, run 52477962874, commit 5f290d1. Job "Build and test" success.
+
+[Tests of the checkers and of the reports] # tests 94
+[Tests of the checkers and of the reports] # pass 94
+[Tests of the checkers and of the reports] # fail 0
+[Identifiers and counts of the artifacts] definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+[Identifiers and counts of the artifacts] 0 problems
+[Code references of the pages] docs/diagnosis.md: 100 references, 0 broken
+[Code references of the pages] docs/process.md: 31 references, 0 broken
+[Code references of the pages] docs/requirements-specification.md: 29 references, 0 broken
+[Code references of the pages] 160 references, 0 broken
+[The roadmap pages by themselves] 134 listed issues, 51 tasks: 0 problems, 0 warnings
+[The roadmap against GitHub] compared 134 listed issues: 0 problems, 0 warnings
+[Form of the plans added by the pull request] 1 plans checked, 0 problems

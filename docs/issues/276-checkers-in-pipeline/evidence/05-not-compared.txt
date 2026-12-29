@@ -1,0 +1,12 @@
+V5: sample B with --api http://127.0.0.1:9 in both workflows.
+Pull request: run 52479150057 (success). Full comparison: run 52479141108 (failure).
+Node refuses port 9 before it connects, so the reason it gives is "fetch failed".
+
+== pull request
+[The roadmap against GitHub] WARNING: not compared: fetch failed
+[The roadmap against GitHub] ##[warning]Roadmap: not compared: fetch failed
+
+== full comparison
+[Compare the roadmap with GitHub] PROBLEM: not compared: fetch failed
+[Compare the roadmap with GitHub] ##[error]Roadmap: not compared: fetch failed
+[Compare the roadmap with GitHub] ##[error]Process completed with exit code 1.

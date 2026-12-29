@@ -15,19 +15,15 @@
 68	OPEN
 69	OPEN
 166	OPEN
+204	CLOSED
 302	OPEN
 303	OPEN
 304	OPEN
+305	OPEN
 == acceptances cited
  TM-17 | ADR 0002: there is no ceiling on the bill, only the alert 
  TM-21 | D78, by the owner; looked at again before a beta version 
- TM-33 | D63 and D67, by the owner: it trusts `main` only and has no role outside the group 
- TM-35 | D108: no approval is asked, because there is no second reviewer 
- TM-37 | D108 
-| D63 | #14 | Chosen by the owner on 2026-12-22: a managed identity inside the resource group (not an app registration), trusted for the main branch only, with Contributor on the resource group | The teardown removes it; a pull request cannot act on the cloud |
-| D67 | #16 | Two templates: the platform (it grants AcrPull) is deployed with the sign-in of the owner; the application is deployed by the pipeline, which keeps Contributor on the group | Chosen by the owner on 2026-12-22 at the stop of #16: the pipeline gets no wider role |
 | D78 | #18 | Chosen by the owner on 2026-12-23: public endpoint with the firewall open to Azure services only | A private network brings the fixed charge of the environment; the rule admits other customers of Azure, so the sign-in is what protects the data |
-| D108 | #204 | The owner asked for a gate on what enters `main`; its choices are taken under the standing instruction: gitleaks as a binary with its checksum, with two rules of the repository; `git check-ignore` over the names a pull request touches, so `.gitignore` is the list of refused files; `dependency-review-action` on the change; a ruleset with no bypass and no approval that asks for a branch up to date (applied to the ruleset `main` on 2026-12-28); the file declares every field GitHub returns, with the extra approval for unattributed Copilot pull requests off, because zero approvals was decided | Each is free and needs no write permission. Against `gitleaks-action` (its licence and its write permission), a list of names of its own, NuGet Audit as an error (an advisory published overnight would stop every pull request and the deploy) and a branch behind `main` at the merge |
 5:- Decided by: the repository owner (the options were shown with prices and what was not confirmed; the recommended combination was chosen on 2026-12-22)
 99:What scales to zero: the API and the worker. What charges by the hour whatever the use: the database (after the free months), the registry (after them) and Redis. What happens when the free period ends: nothing stops; the database and the registry start to be charged, about 21 dollars a month, unless the teardown command of #13 was run. In the first 30 days the 200 dollars of credit cover any mistake; after the move to pay-as-you-go there is no ceiling, only the alert.
 120:Decided by the repository owner on 2026-12-23, in #18. The free trial subscription cannot create a PostgreSQL flexible server in East US 2: the service answers "Subscriptions are restricted from provisioning in this region" ([evidence](../milestone-1/018-managed-postgres/evidence/01-region.txt)). The options shown were to move everything to a region that is not restricted, to put only the database elsewhere, or to ask support for an exception. The owner chose to move everything to North Central US: the price list has the same prices there for the database (0.017 an hour), Container Apps, the registry, Service Bus Basic and Managed Redis B0; blob storage is 0.0208 instead of 0.0184 per GB a month. The estimate above stands. Brazil South was offered again and declined for its price after the free months (about 38 dollars a month instead of 21). Wherever this record says East US 2, read North Central US.

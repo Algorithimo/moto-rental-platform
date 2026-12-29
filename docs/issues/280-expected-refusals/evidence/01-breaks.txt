@@ -1,0 +1,146 @@
+Deliberate breaks of #280: one at a time, in ExpectedRefusal.cs (B8 in RentalService.cs), then the code restored.
+Run for each: the unit project; for B4, B6, B8 and B9 also IdempotencyTests and ForeignKeyConflictTests.
+
+B1 a rule is logged with its exception
+  Com falha! – Com falha:    16, Aprovado:   582, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "photo", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "registration", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "return", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "sign-up", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "simulation", thrown: "InvalidOperation")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "photo", message: "Refused by the database")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "plate change", message: "Cannot update plate while motorcycle has active re"···)
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "registration", message: "Plate already exists")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "rental", message: "Motorcycle is not available")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "return", message: "Rental is not active")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "sign-up", message: "Refused by the database")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "simulation", message: "Return date cannot be before the rental start date")
+    red: ExpectedRefusalTests.A_rule_that_refuses_is_answered_with_its_message_and_logged_without_the_exception
+
+B2 the last guard is logged without its exception
+  Com falha! – Com falha:     3, Aprovado:   595, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "delete", thrown: "BusinessRule")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "delete", thrown: "BusinessRuleException")
+    red: ExpectedRefusalTests.The_last_guard_of_the_database_is_answered_with_its_message_and_logged_with_the_exception
+
+B3 a conflict answers the message of the exception
+  Com falha! – Com falha:     7, Aprovado:   591, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "delete", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "photo", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "return", thrown: "Conflict")
+    red: ErrorKindTests.A_record_changed_by_another_request_is_a_refusal_with_the_message_of_the_operation
+    red: ExpectedRefusalTests.A_conflict_is_answered_with_the_sentence_of_the_operation_and_logged_with_the_exception
+
+B4 a record deleted meanwhile answers Refusal
+  Com falha! – Com falha:     2, Aprovado:   596, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "NotFound")
+    red: ExpectedRefusalTests.A_record_deleted_meanwhile_is_answered_not_found_and_logged_with_the_exception
+  Com falha! – Com falha:     2, Aprovado:    33, Ignorado:     0, Total:    35, Duração: 12 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+    red: A_rental_of_what_is_deleted_while_it_is_saved_answers_404_as_the_check_does(table: "Drivers", message: "Driver not found")
+    red: A_rental_of_what_is_deleted_while_it_is_saved_answers_404_as_the_check_does(table: "Motorcycles", message: "Motorcycle not found")
+
+B5 the filter accepts any DomainException
+  Com falha! – Com falha:    18, Aprovado:   580, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "delete", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "delete", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "photo", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "photo", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "plate", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "registration", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "registration", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "registration", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "rental", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "return", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "return", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "sign-up", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "sign-up", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "sign-up", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "simulation", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "simulation", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "simulation", thrown: "NotFound")
+    red: ExpectedRefusalTests.A_refusal_that_is_not_in_the_list_leaves_as_it_is_and_writes_nothing
+
+B6 it catches Exception and answers a refusal
+  Com falha! – Com falha:     2, Aprovado:   596, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: ErrorKindTests.A_failure_of_the_database_leaves_every_service_as_the_exception_it_is
+    red: ExpectedRefusalTests.An_exception_that_is_no_refusal_leaves_as_it_is_and_writes_nothing
+  Com falha! – Com falha:     2, Aprovado:    33, Ignorado:     0, Total:    35, Duração: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+    red: A_failure_is_not_stored_and_the_same_key_runs_again
+    red: A_rental_that_fails_for_a_cause_nobody_expected_is_500_with_its_stack_in_the_log_and_the_key_is_free
+
+B7 the entry is written as Information
+  Com falha! – Com falha:    19, Aprovado:   579, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "delete", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "delete", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "photo", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "photo", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "registration", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "return", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "return", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "sign-up", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "simulation", thrown: "InvalidOperation")
+    red: ExpectedRefusalTests.A_conflict_is_answered_with_the_sentence_of_the_operation_and_logged_with_the_exception
+    red: ExpectedRefusalTests.A_record_deleted_meanwhile_is_answered_not_found_and_logged_with_the_exception
+    red: ExpectedRefusalTests.A_rule_that_refuses_is_answered_with_its_message_and_logged_without_the_exception
+    red: ExpectedRefusalTests.The_last_guard_of_the_database_is_answered_with_its_message_and_logged_with_the_exception
+
+B8 DeletedMeanwhile taken out of the list of the rental
+  Com falha! – Com falha:     2, Aprovado:   596, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "NotFound")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "rental", thrown: "EntityNotFoundException")
+  Aprovado!  – Com falha:     0, Aprovado:    35, Ignorado:     0, Total:    35, Duração: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+B9 a refusal is logged and thrown again
+  Com falha! – Com falha:    38, Aprovado:   560, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "delete", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "delete", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "photo", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "photo", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "plate", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "registration", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "rental", thrown: "NotFound")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "return", thrown: "Conflict")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "return", thrown: "InvalidOperation")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "sign-up", thrown: "BusinessRule")
+    red: EachOperationRefusalTests.An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "simulation", thrown: "InvalidOperation")
+    red: ErrorKindTests.A_record_changed_by_another_request_is_a_refusal_with_the_message_of_the_operation
+    red: ErrorKindTests.The_motorcycle_service_states_the_kind_of_each_answer_that_is_not_a_success
+    red: ErrorKindTests.The_rental_service_states_the_kind_of_each_answer_that_is_not_a_success
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "photo", message: "Refused by the database")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "plate change", message: "Cannot update plate while motorcycle has active re"···)
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "registration", message: "Plate already exists")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "rental", message: "Motorcycle is not available")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "return", message: "Rental is not active")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "sign-up", message: "Refused by the database")
+    red: ExpectedRefusalLogTests.An_expected_refusal_writes_its_message_and_no_exception(operation: "simulation", message: "Return date cannot be before the rental start date")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "delete", thrown: "BusinessRuleException")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "delete", thrown: "ConcurrencyConflictException")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "photo", thrown: "ConcurrencyConflictException")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "plate change", thrown: "ConcurrencyConflictException")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "rental", thrown: "ConcurrencyConflictException")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "rental", thrown: "EntityNotFoundException")
+    red: ExpectedRefusalLogTests.What_nobody_expected_keeps_its_exception(operation: "return", thrown: "ConcurrencyConflictException")
+    red: ExpectedRefusalTests.A_conflict_is_answered_with_the_sentence_of_the_operation_and_logged_with_the_exception
+    red: ExpectedRefusalTests.A_record_deleted_meanwhile_is_answered_not_found_and_logged_with_the_exception
+    red: ExpectedRefusalTests.A_rule_that_refuses_is_answered_with_its_message_and_logged_without_the_exception
+    red: ExpectedRefusalTests.The_last_guard_of_the_database_is_answered_with_its_message_and_logged_with_the_exception
+    red: MotorcycleServiceRetryTests.A_repeated_plate_is_refused_after_one_check
+    red: ServicesUseTheClockTests.The_rental_service_refuses_a_return_dated_before_the_day_of_its_clock
+  Com falha! – Com falha:     2, Aprovado:    33, Ignorado:     0, Total:    35, Duração: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+    red: A_repeated_request_gets_the_first_refusal_even_after_its_cause_is_gone
+    red: A_repeated_return_gets_the_first_refusal_even_after_the_rental_was_returned

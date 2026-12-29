@@ -4,3 +4,4 @@
 
 # The evidence of an issue is a record: git converts nothing there.
 docs/issues/*/evidence/** -text
+docs/milestone-*/*/evidence/** -text

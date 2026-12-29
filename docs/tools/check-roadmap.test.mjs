@@ -17,3 +17,7 @@ test('an issue listed twice is named, and so is one saved as closed twice', () =
   assert.deepEqual(pages({ issues: [entry(1), entry(2), entry(2)], closed: [1, 1] }),
     ['#2 is listed twice', '#1 is saved as closed twice']);
 });
+
+test('a saved status for an issue that is not in the list is named', () => {
+  assert.deepEqual(pages({ closed: [1, 9] }), ['#9 has a saved status and is not in the list']);
+});

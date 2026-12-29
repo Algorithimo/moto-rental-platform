@@ -23,7 +23,7 @@ The review, the tests per requirement, the risks rated again and the new version
 - The section of #268 in the progress page was also numbered T47; it is now T48.
 - The development database holds 7 of the 8 migrations (the index of #268 is missing). Nothing was applied to it.
 
-- #274 to #282 were created while the record was written. #274 to #281 are in the review; none of them is in `roadmap.html` or `roadmap.md`, which the owner wants in the first pull request after this one.
+- #274 to #282 were created while the record was written. #274 to #281 are in the review; none of them is in `roadmap.html` or `roadmap.md` yet: the owner asked for them to be registered by the first pull request after this one, which postpones none of them.
 - The first review refused the record for three points: the new issues, the reason of RK-30 and requirements missing from the table of tests.
 
 ## What was learned about the practice

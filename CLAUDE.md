@@ -77,9 +77,8 @@ Run from the repository root. Each command was run and worked on the date shown;
 |---|---|
 | Adding or removing a line in a source file moves every `path:line` reference to it in `docs/` (removing one `using` from `Program.cs` moved six). | After changing a file that the pages cite, run the reference checker for each page and read the printed lines. A second number written as "line N" or "lines N and M" is checked too and printed under the path before it, but the checker proves only that the line exists: moving the `path:line` references alone, by hand or by script, leaves these behind (#207). |
 | A finding about an issue written from its title was wrong (#80 said #64 did not cover a case that its acceptance criteria name). | Before saying what an issue does or does not cover, read its body with `gh issue view`. |
-| `docs/roadmap.html` does not discover issues: the list is embedded in the file and only open/closed status is read from GitHub. | When an issue is created, add it to `ISSUES` in `roadmap.html` at its place in the order of work, and update the phase row in `roadmap.md`. When an issue is closed, add its number to `SNAPSHOT.closed` (and the date) in `roadmap.html`: that saved status is what the page shows when GitHub does not answer. |
-| Three small edits showed as whole-file diffs (#6): the source files mix LF and CRLF, some with a byte order mark, and an editing tool rewrote every line ending. | After editing a source file, read `git diff --stat`; a small change with a diff the size of the file is a change of line endings. Restore the endings before committing. |
-| `file(...).text()` followed by `write`, the edit tool and `dotnet ef migrations add` each changed the line endings or the byte order mark of source files (again in #64). | Edit source files byte for byte (or with `sed`), and after generating a migration restore the endings of the model snapshot before committing; `git diff --stat` must show only the lines meant. |
+| `docs/roadmap.html` does not discover issues: the list is embedded in the file and only open/closed status is read from GitHub. | When an issue is created, add it to `ISSUES` in `roadmap.html` at its place in the order of work, and update the phase row in `roadmap.md`. The pull request that closes an issue already adds its number to `SNAPSHOT.closed` (and the date) in `roadmap.html`: that saved status is what the page shows when GitHub does not answer. |
+| A tool that rewrote every line ending made a change of three lines a diff of the whole file (#6, #64). | `.gitattributes` stores and checks out text as LF, so a CRLF written by a tool is not committed (except in a file with a lone CR, which git takes for binary and does not convert); the evidence folders of the issues are not converted (#274). A checkout made before keeps CRLF in a working file until git writes it again. A byte order mark is still content: after an edit, `git diff --stat` must show only the lines meant. `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes `git blame` skip the normalizing commit (GitHub does it by itself). |
 | In PowerShell, `bash` is the one of WSL and fails with "execvpe(/bin/bash) failed" when no distribution is installed (#59). | Call the bash of Git by its full path: `& "C:\Program Files\Git\bin\bash.exe" <script>`. |
 | A rebase stopped with "Aborting commit due to empty commit message": the messages of the commits started with `#160`, and git reads a line that starts with `#` as a comment (#160). | Start a commit message with a word, not with `#`; to continue such a rebase, `git commit --cleanup=verbatim -m "..."` and `git -c core.commentChar=';' rebase --continue`. |
 | A refusal of the database that Npgsql counts as passing (a lock timeout, `55P03`) reached `UnitOfWork` inside one exception more than a unique violation does, so a filter on `DbUpdateException` missed it and the answer was 500 (#188). | Filter `InvalidOperationException` whose inner exception is the `DbUpdateException`, and see the test red first. |
@@ -144,16 +143,16 @@ One turn, for each issue:
 
 1. Take the next open issue of the milestone whose dependencies are closed and create its folder (see "Issue folder").
 2. Plan by the approach of the issue and record the plan in `plan.md`. The plan does not wait for approval; this includes the approval steps of the `bdd-tdd` skill, which become records in `plan.md`.
-3. Implement, open the pull request, check the finish line (see "Checklist before merging"). If it fails, fix and repeat.
-4. When the finish line is met, write `result.md`, merge the pull request, update `main`, delete the branch and go to the next issue.
+3. Implement, open the pull request, check the part of the finish line that comes before the merge (see "Checklist before merging"). If it fails, fix and repeat.
+4. Write `result.md` and the records in the same pull request (the roadmap already showing the issue as closed), merge it when that part is met, update `main`, delete the branch and go to the next issue. What is checked at the public URL after the deploy is told in a comment on the issue, without the address, and opens no second pull request; if the check fails, the issue is reopened.
 
-The finish line is outside the code and is verified, not declared: acceptance criteria met and CI green on the pull request; from #16 on, also the behaviour answering at the public URL. Before CI exists (#9), the check is the local command, with its output saved in the issue folder.
+The finish line is outside the code and is verified, not declared. Before the merge: the acceptance criteria that can be checked then are met, and CI is green on the pull request. After the merge, from #16 on: the deploy passed, and the behaviour answers at the public URL. Before CI exists (#9), the check is the local command, with its output saved in the issue folder.
 
-A change that no request to the public URL can show is not checked there: `result.md` says so and why, the tests are its proof, and everything (`result.md`, the records, the closing of the issue) goes in its first pull request. The deploy after the merge still has to pass, and no pull request is opened to record it.
+A change that no request to the public URL can show is not checked there: `result.md` says so and why, and the tests are its proof. The deploy after the merge still has to pass.
 
 ### Standing authorization
 
-The repository owner authorizes, inside the loop and without asking: commit on the issue branch, push, open the pull request and merge it into `main` once the finish line is met. Commits are never made directly on `main`.
+The repository owner authorizes, inside the loop and without asking: commit on the issue branch, push, open the pull request and merge it into `main` once the part of the finish line that comes before the merge is met. Commits are never made directly on `main`.
 
 An issue found necessary inside the loop is also created without asking, with the text the planner wrote; the owner is told in the report of the turn (number, title, why), and it enters `docs/roadmap.html` and `docs/roadmap.md` in the pull request of the work that found it.
 
@@ -175,20 +174,20 @@ Browser and computer use are only for checking the application (local or public 
 
 ## Checklist before merging
 
-The finish line of the loop, in one place. Every item is checked, not assumed:
+The finish line of the loop, in one place. Every item is checked, not assumed, before the merge unless it says after:
 
-- [ ] Each acceptance criterion of the issue is met, with its proof in `evidence/`. A pull request may be merged with a criterion met in part when `result.md` says so and the doubt is recorded as an open point.
+- [ ] Each acceptance criterion of the issue is met, with its proof in `evidence/`; a criterion that can only be checked after the deploy is proved by the comment on the issue. A pull request may be merged with a criterion met in part when `result.md` says so and the doubt is recorded as an open point.
 - [ ] Tests pass and CI is green on the pull request (before #9: the local command, output saved in `evidence/`).
 - [ ] The whole suite is green, not only the tests of the issue: this is the quality gate.
 - [ ] The diff was reviewed against `plan.md`; what differs from the plan is explained in `result.md`.
-- [ ] From #16 on: the behaviour was verified at the public URL, or no request to it can show the change (see "Working in a loop").
+- [ ] From #16 on, after the merge: the deploy passed, and the behaviour was verified at the public URL and told in a comment on the issue, without the address, or `result.md` says that no request can show the change. A check that fails reopens the issue (see "Working in a loop").
 - [ ] No secret, credential or personal data in the diff.
 - [ ] The pull request body says `Closes #N`, so the merge closes the issue.
 - [ ] `plan.md` and `result.md` are in the issue folder.
 - [ ] If a drawn behaviour changed: `docs/process` model and divergence table updated.
 - [ ] If a defect was found: the risk register is updated (once it exists).
 - [ ] If an artifact of the method changed: its traceability table and counts are checked.
-- [ ] If an issue was created or closed out of order: `docs/roadmap.html` and `docs/roadmap.md` updated.
+- [ ] `docs/roadmap.html` and `docs/roadmap.md` show the issue as closed, and any issue created.
 - [ ] If something cost time and can happen again: recorded where "This file evolves" says, and so is a way of doing things that was settled or a command that changed.
 
 ## Issue folder

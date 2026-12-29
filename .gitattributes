@@ -1,0 +1,6 @@
+# Text is LF in the repository and in every working tree, whatever core.autocrlf says: bash and the containers
+# need LF, and nothing here needs CRLF.
+* text=auto eol=lf
+
+# The evidence of an issue is a record: git converts nothing there.
+docs/issues/*/evidence/** -text

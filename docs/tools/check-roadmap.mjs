@@ -139,6 +139,13 @@ async function readAll(get, pull) {
 function tell(problems, warnings, what) {
   for (const p of problems) console.log(`PROBLEM: ${p}`);
   for (const w of warnings) console.log(`WARNING: ${w}`);
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    // One annotation of each kind: GitHub shows only ten of each for a step.
+    for (const [level, texts] of [['error', problems], ['warning', warnings]]) {
+      const numbers = texts.map(t => t.match(/#\d+/)?.[0] ?? t);
+      if (texts.length) console.log(`::${level}::Roadmap: ${[...new Set(numbers)].join(', ')}`);
+    }
+  }
   console.log(`${what}: ${problems.length} problems, ${warnings.length} warnings`);
   return problems.length ? 1 : 0;
 }

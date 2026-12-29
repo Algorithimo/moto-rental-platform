@@ -293,3 +293,10 @@ test('the command with no option checks the pages by themselves', async () => {
   assert.equal(code, 1, out);
   assert.match(out, /PROBLEM: #1 is listed twice/);
 });
+
+test('on GitHub Actions there is one annotation of each kind with every number; outside it there is none', async () => {
+  const run = actions => command(PR, { issues: [item(1), item(2), item(3)], base: [[entry(1)], [9]], actions });
+  const { out } = await run(true);
+  assert.deepEqual(out.split(/\r?\n/).filter(l => l.startsWith('::')), ['::error::Roadmap: #1', '::warning::Roadmap: #2, #3']);
+  assert.doesNotMatch((await run(false)).out, /^::/m);
+});

@@ -11,7 +11,7 @@ This page is the one numbered list of what the product must do. A test, a risk a
 - **DR-** data requirement: what must be kept.
 - **State** compares the requirement with the code on 2026-12-29 (first read on 2026-12-22 from [diagnosis.md](diagnosis.md) and updated by the issues since): *Met* (with the place in the code), *Partial* (what exists and the issue that completes it) or *Planned* (the issues that deliver it).
 
-The product scenario is fiction; no requirement here carries a volume or a number of users, because none was measured or asked for. The one response-time target (NFR-16) was given by the owner; it is a target; the times measured so far are in the [result of #138](issues/138-response-time/result.md).
+The product scenario is fiction; no requirement here carries a volume or a number of users, because none was measured or asked for. The one response-time target (NFR-16) was given by the owner; it is a target; the times measured so far are in the [result of #138](milestone-1/138-response-time/result.md).
 
 ## 2. Functional requirements
 
@@ -71,7 +71,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | NFR-13 | Decisions of architecture are recorded with the options that were discarded | Working rules | #2, #12, #26, #44, #66 |
 | NFR-14 | The environment can be recreated from code (optional) | Optional phase | #45, #46, #47, #48 |
 | NFR-15 | A visitor can walk the demo alone, with demo users and a way to reset the data | The goal | #49 |
-| NFR-16 | The API answers within 100 ms. Read as: time spent by the server on a request, 95th percentile, for every endpoint of the happy path, with the instance already running (the first request after a scale to zero is outside the target and is reported apart) | Target given by the owner at the LCO gate; the reading is decision D20, to confirm | #138: a check run on demand measures it. Not met on 2026-12-26: the creation of a rental was above 100 ms in the two runs that compared with the target ([result](issues/138-response-time/result.md)). #192, 2026-12-27: met by every endpoint with the process up for some minutes, and not always in the first minutes after a start ([result](issues/192-rental-creation-time/result.md)) |
+| NFR-16 | The API answers within 100 ms. Read as: time spent by the server on a request, 95th percentile, for every endpoint of the happy path, with the instance already running (the first request after a scale to zero is outside the target and is reported apart) | Target given by the owner at the LCO gate; the reading is decision D20, to confirm | #138: a check run on demand measures it. Not met on 2026-12-26: the creation of a rental was above 100 ms in the two runs that compared with the target ([result](milestone-1/138-response-time/result.md)). #192, 2026-12-27: met by every endpoint with the process up for some minutes, and not always in the first minutes after a start ([result](milestone-1/192-rental-creation-time/result.md)) |
 
 ## 4. Data requirements
 

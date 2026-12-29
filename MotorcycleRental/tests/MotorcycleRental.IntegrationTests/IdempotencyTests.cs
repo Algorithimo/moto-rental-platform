@@ -24,7 +24,7 @@ namespace MotorcycleRental.IntegrationTests;
 
 /// <summary>
 /// A request repeated with the same Idempotency-Key, against the real database (#73, ADR 0009). The scenarios are the
-/// ones of docs/issues/073-idempotency-key/plan.md.
+/// ones of docs/milestone-1/073-idempotency-key/plan.md.
 /// </summary>
 [Collection(ApiCollection.Name)]
 public class IdempotencyTests(ApiFixture api) : IAsyncLifetime

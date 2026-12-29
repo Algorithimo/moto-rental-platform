@@ -4,7 +4,7 @@
 
 - The pages outside the folders of the issues were corrected from the code, or say of which day they are.
 - The guide of the API was rewritten: 51 requests, each with its answer. `run-guide.sh` sends all of them to the API and the worker of the build, on containers of its own, and compares status, headers and body in both directions.
-- The handover to Milestone 2 is at the start of [the progress page](../../roadmap-andamento.md).
+- The handover to Milestone 2 is at the start of [the progress page](../roadmap-andamento.md).
 - D170 to D172 are recorded as to be confirmed by the owner; PA-35, PA-41 and PA-46 are closed; PA-82 is new. No new risk: RK-15 was foreseen.
 
 ## Items of the plan

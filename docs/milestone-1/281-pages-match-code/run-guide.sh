@@ -2,12 +2,12 @@
 # Runs every request of the guide of the API against the API and the worker of the build, on a database and a
 # broker of the run, on 127.0.0.1 with passwords made up for it. It follows docs/issues/004-dotnet10/run.sh.
 # It needs Docker and a build. The evidence is written only by a run with no difference.
-# Usage (from the repository root): bash docs/issues/281-pages-match-code/run-guide.sh [guide] [evidence file]
+# Usage (from the repository root): bash docs/milestone-1/281-pages-match-code/run-guide.sh [guide] [evidence file]
 set -euo pipefail
 die() { echo "$*" >&2; exit 1; }
 d() { timeout --foreground -k 5 60 docker "$@"; }
 ROOT="$(pwd -W 2>/dev/null || pwd)"
-HERE=docs/issues/281-pages-match-code
+HERE=docs/milestone-1/281-pages-match-code
 GUIDE="${1:-MotorcycleRental/docs/Guia_API.md}"; OUT="${2:-$HERE/evidence/02-guide-run.txt}"
 API=MotorcycleRental/src/MotorcycleRental.Api; DLL="$ROOT/$API/bin/Debug/net10.0/MotorcycleRental.Api.dll"
 WORKER=MotorcycleRental/src/MotorcycleRental.Worker; WDLL="$ROOT/$WORKER/bin/Debug/net10.0/MotorcycleRental.Worker.dll"

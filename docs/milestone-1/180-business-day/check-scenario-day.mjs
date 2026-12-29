@@ -1,6 +1,6 @@
 // Proves the date function of the characterization at instants on each side of the boundaries, whatever the machine.
-// Usage: node docs/issues/180-business-day/check-scenario-day.mjs [time zone of the machine]   (exit code 1 on a difference)
-import { businessDay } from '../004-dotnet10/business-day.mjs';
+// Usage: node docs/milestone-1/180-business-day/check-scenario-day.mjs [time zone of the machine]   (exit code 1 on a difference)
+import { businessDay } from '../../issues/004-dotnet10/business-day.mjs';
 
 if (process.argv[2]) process.env.TZ = process.argv[2];
 

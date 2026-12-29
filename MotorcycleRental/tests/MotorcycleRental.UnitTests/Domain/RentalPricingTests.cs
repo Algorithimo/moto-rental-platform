@@ -107,7 +107,7 @@ public class RentalPricingTests
         Assert.Equal(finalAmount, result.FinalAmount);
     }
 
-    /// <summary>Plan, base, penalty and final of one day used. Table of docs/issues/257-first-day-charge/plan.md.</summary>
+    /// <summary>Plan, base, penalty and final of one day used. Table of docs/milestone-1/257-first-day-charge/plan.md.</summary>
     public static TheoryData<RentalPlan, decimal, decimal, decimal> OneDayUsed => new()
     {
         { RentalPlan.Days7, 30m, 36m, 66m },

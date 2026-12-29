@@ -58,7 +58,7 @@ Each choice, with the options that were left:
 - Bad: **a refusal is repeated for 24 hours**, even after its cause is gone. A client that corrected the cause must send a new key; the document says so.
 - Bad: **an edge stays open.** If the process dies after the operation was saved and before its answer was kept, the retry after 60 seconds runs again, and the rule of the business answers it ("Driver already has an active rental"), as without a key. The same when the answer cannot be written (the client still gets it). Never a second effect, but not the first answer.
 - Bad: an operation slower than the claim lets a second one start. The rules of ADR 0006 keep one effect, and the answer of the slow one is not kept.
-- Bad: the table grows by one row for each new key, and nothing removes the expired ones yet. The row of a rental is 832 bytes, 548 of them the answer ([measured](../issues/073-idempotency-key/evidence/05-on-the-web-server.txt)), without its two indexes; 1,000 requests with a key a day would be some 300 MB a year.
+- Bad: the table grows by one row for each new key, and nothing removes the expired ones yet. The row of a rental is 832 bytes, 548 of them the answer ([measured](../milestone-1/073-idempotency-key/evidence/05-on-the-web-server.txt)), without its two indexes; 1,000 requests with a key a day would be some 300 MB a year.
 - Bad: the table holds, beside each key, what the client was sent: ids, dates and amounts of a rental. No name, document number or credential is in those answers. An endpoint whose answer holds more than that has to be looked at before it is marked.
 - Bad: a request with a key costs two more statements, and a repeated one two and no operation.
 - What it costs: no money. One migration.
@@ -81,7 +81,7 @@ The answer could be saved in the transaction of the operation: a claim, an opera
 
 ## Sources
 
-- The behaviour was observed, not read: [red first](../issues/073-idempotency-key/evidence/01-red.txt), [deliberate breaks](../issues/073-idempotency-key/evidence/02-deliberate-breaks.txt), and the tests named in the [plan](../issues/073-idempotency-key/plan.md). That an answer is cut when the client leaves was seen on the real web server: an empty 201 was stored and replayed.
+- The behaviour was observed, not read: [red first](../milestone-1/073-idempotency-key/evidence/01-red.txt), [deliberate breaks](../milestone-1/073-idempotency-key/evidence/02-deliberate-breaks.txt), and the tests named in the [plan](../milestone-1/073-idempotency-key/plan.md). That an answer is cut when the client leaves was seen on the real web server: an empty 201 was stored and replayed.
 
 ## Addition of 2026-12-29: expired keys are removed
 

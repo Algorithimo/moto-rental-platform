@@ -61,3 +61,7 @@ const compare = (issues, closed, github, closing = []) => road.compare(roadmap(i
 test('the same state on both sides has no difference', () => {
   assert.deepEqual(compare([entry(1), entry(2, 2)], [1], [gh(1, true), gh(2, false, 2), gh(3, false, null), gh(4, true, null)]), []);
 });
+
+test('an issue of a milestone that is not in the list is named', () => {
+  assert.deepEqual(compare([entry(1)], [], [gh(1), gh(7, false, 2)]), ['#7 is in Milestone 2 on GitHub and is not in the list']);
+});

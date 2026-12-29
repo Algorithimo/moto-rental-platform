@@ -1,6 +1,5 @@
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Domain.Entities;
-using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Interfaces;
 

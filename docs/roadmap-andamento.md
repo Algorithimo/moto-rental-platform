@@ -894,5 +894,6 @@ If changed: one step in the pipeline.
 
 Done: the members of the interfaces that nothing called, the factory of a result of kind failure and the four registrations of repositories are gone. Proofs in `docs/issues/278-unused-members/`.
 Learned: none had gained a caller since the issue was written. The API and the worker start as Development, which checks every registration, so a removed registration that something asked for would have stopped the start.
-Entered: pull request of the branch `issue/278-unused-members`. Review: not yet done.
+Entered: pull request #297 (merge d59f911). Session of #278: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #280.
+Noted and not changed: nobody creates the value `Failure` of `ErrorKind` any more, so the last branch of `ErrorAnswer.From<T>` has no test (D164, to confirm); `evidence/03-characterization.txt` of #278 keeps only the summary of the comparison.
 Changed in the general plan: nothing.

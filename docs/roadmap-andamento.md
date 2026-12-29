@@ -21,17 +21,20 @@ For the session that starts Milestone 2. Only what no other page says; the rest 
 
 ### Not confirmed by the owner
 
-Decisions taken under the standing instruction, each with its line in [milestones.md](milestones.md): D20 to D40, D42 to D45, D47 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
+Decisions taken under the standing instruction, each with its line in [milestones.md](milestones.md): D20 to D40, D42 to D45, D48 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
 
-The last ones:
+The last ones, and the parts still to confirm of decisions that the owner took or that were replaced in part:
 
+- D106: the guard of the planner lets the agent finish after three refusals and the checker does not read the content of a plan (taken under the standing instruction); nothing measured the quality of a plan yet, to confirm (PA-49, answered since by #203)
+- D108: the choices of the gate of `main` were taken under the standing instruction, except NuGet Audit, replaced by D161
+- D121: the warning of a refusal by the limit names no address, to confirm
 - D148: The open risks are rated again at the end of Milestone 1
 - D152: The new checks are steps at the end of the job "Build and test", not a job of their own
-- D153: The whole roadmap is compared with GitHub each Monday and by hand, in a workflow of its own that is not a ...
-- D154: The code references are checked in `README.md`, `CLAUDE.md`, `docs/*.md`, `docs/guide/*.md` and ...
-- D155: A plate in small letters or with spaces around it is accepted on both paths, at the registration as at the ...
+- D153: the whole roadmap is compared with GitHub each Monday and by hand, in a workflow of its own that is not a required check
+- D154: the code references are checked in `README.md`, `CLAUDE.md`, `docs/*.md`, `docs/guide/*.md` and `docs/adr/*.md`, found at each run; the folders of the issues are left out
+- D155: a plate in small letters or with spaces around it is accepted on both paths, registration and change of plate, and is kept in capitals
 - D158: The characterization of the API brings its own database and broker, with the images read from the Compose file
-- D161: The warnings of the audit become errors in `MotorcycleRental/Directory.Build.props`, only with the property ...
+- D161: the warnings of the package audit become errors only with the property that the step "Restore" of the pipeline passes, so a vulnerable package brought by another stops a merge (the owner decided to replace that part of D108)
 - D162: A restore that could not read the advisories (`NU1900`, `NU1905`) fails in the pipeline
 - D163: The build of the image restores without the property
 - D164: Only the factory `ApiResponse.Failure` is removed
@@ -44,6 +47,8 @@ The last ones:
 
 Open points, each told below in this page:
 
+- PA-28: the two headers `Idempotency-Replayed` and `Retry-After` are not exposed by CORS (the expired keys are removed since #268)
+- PA-45: the address of the state of the outbox is public until #28, and its count grows with the line (the limit was settled by #209)
 - PA-3: A commit that reaches the server while the client sees a timeout
 - PA-4: The classifier of passing failures is a little wide
 - PA-5: A message changed when two changes of plate race

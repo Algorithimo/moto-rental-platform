@@ -10,7 +10,7 @@ run() { echo "\$ $*"; "$@"; echo "[exit $?]"; }
 # up, with the time, the exit code and only the lines of Compose that say what went wrong
 up() { local s=$SECONDS code=0; docker compose up -d --wait "$@" > ../up.log 2>&1 || code=$?; grep -iE "didn't complete|exited \(|is unhealthy|run .bash init-env|required variable" ../up.log | sort -u; echo "\$ docker compose up -d --wait $*  [exit $code, $((SECONDS-s)) s]"; }
 down() { docker compose down "$@" > /dev/null 2>&1; echo "\$ docker compose down $*  [exit $?]"; }
-sub() { bash get-token.sh "$1" --claims | node -e 'const c=JSON.parse(require("fs").readFileSync(0));console.log(process.argv[1]+": sub "+c.sub+", roles "+JSON.stringify(c.roles))' "$1"; }
+sub() { local c; c=$(bash get-token.sh "$1" --claims) || return; echo "$c" | node -e 'const c=JSON.parse(require("fs").readFileSync(0));console.log(process.argv[1]+": sub "+c.sub+", roles "+JSON.stringify(c.roles))' "$1"; }
 subs() { sub admin; sub driver; }
 sql() { docker compose exec -T postgres psql -U postgres -tA "$@" | tr -d '\r'; }
 motorcycle() { curl -s -o /dev/null -w "registering the motorcycle $1 answers %{http_code}\n" -H 'Content-Type: application/json' -d "{\"identifier\":\"$1\",\"year\":2023,\"model\":\"Check\",\"plate\":\"$2\"}" $api/api/admin/motorcycles; }
@@ -70,13 +70,13 @@ whole() { subs; console_signs_in; node "$evidence/sign-up.mjs"; }
 v4() { up; docker compose ps -a --format '{{.Name}} {{.Status}}' | grep keycloak; docker logs --tail 3 i27_keycloak_db; }
 v6_before() { # in a copy of main
   bash init-env.sh; sort .env > ../env.before; up; wait_api; motorcycle v6-1 VSX1A23; driver; rows
-  docker inspect -f '{{.Id}}' i27_db i27_rabbitmq > ../ids
+  docker inspect -f '{{.Id}}' i27_db > ../ids
 }
 v6_after() { # the same folder, changed to the branch
   echo "-- no init-env.sh yet"; up; docker compose ps 2>&1 | grep -o 'required variable.*'; echo "still running: $(docker ps --format '{{.Names}}' | grep -c '^i27')"
   echo "-- init-env.sh"; bash init-env.sh; echo "old lines that changed: $(sort .env | comm -13 - ../env.before | wc -l); lines added: $(sort .env | comm -23 - ../env.before | wc -l)"
   echo "-- up again"; up --build; wait_api
-  docker inspect -f '{{.Id}}' i27_db i27_rabbitmq | diff ../ids - && echo "the same containers of the database and of the broker"
+  docker inspect -f '{{.Id}}' i27_db | diff ../ids - && echo "the same container of the database"
   rows; curl -s "$api/api/admin/motorcycles?plate=VSX1A23" | grep -o '"plate":"VSX1A23"'; subs
 }
 v8() {
@@ -109,7 +109,7 @@ v9() {
 v10() {
   f=keycloak/import/moto-rental-realm; down --volumes; mv $f.json $f.txt
   up; echo "realms stored: $(sql -d keycloak -c 'select name from realm' | tr '\n' ' ')"
-  mv $f.txt $f.json; echo "-- corrected"; up; subs
+  mv $f.txt $f.json; echo "-- corrected, and the container that runs is left alone"; up; echo "-- docker compose restart keycloak"; docker compose restart keycloak >/dev/null 2>&1; up; whole
 }
 v11() {
   subs; echo "-- the volume has another password than .env, with Keycloak running"

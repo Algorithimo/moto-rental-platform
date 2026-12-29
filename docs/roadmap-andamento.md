@@ -763,6 +763,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T48 #268 | `Infrastructure/Messaging/SentEventsRemovalService.cs` | A worker stopped in the middle of a removal logs the cancellation as a failure (read in the code, not reproduced). |
 | T48 #268 | `docs/issues/268-expired-rows/evidence` | The reviewer checked the characterization, the transition of the migrations, the measure and the `EXPLAIN` by the evidence only. |
 | T49 #273 | `docs/roadmap-andamento.md` | Proposal 4 of the final review, the repeated pieces, still has no issue. |
+| T48 #268 | `docs/roadmap-andamento.md` | The count of tests of #268 (+8 unit, +23 integration) was not checked by the reviewer. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -780,7 +781,7 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 
 ## T49 - #273
 
-#274 to #282, created on 2026-12-29, and the decisions of the owner of that day other than those of D145 to D147 enter the roadmap pages and this one by the first pull request after #273, by his order.
+#274 to #282 were created on 2026-12-29. The owner asked for them, and for his decisions of that day other than D145 to D147, to be registered in the roadmap pages and in this one by the first pull request after #273; it was not a decision to postpone them. Pull requests of this task: #283 and #284.
 
 Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/issues/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
 Review: refused once (the list of issues, the reason of RK-30, requirements missing from the table of tests), approved at 5baec8c. Cause: issues created after the commit of the record, and two checks of the record that were incomplete.
@@ -806,3 +807,30 @@ Chosen: leave `docs/issues/004-dotnet10/run.sh`, which is outside this task; it 
 Other options: a second line for each port, on `::1`.
 Where: `docs/issues/004-dotnet10/run.sh`.
 If changed: two lines and one run of the script.
+
+## Decisions of the owner on 2026-12-29
+
+- D109, D137, D139, D142 and D143 confirmed. PA-66, PA-52 and PA-59 stay as they are; PA-56 is looked at again before #23; PA-65 goes away with #277 (D149).
+- #29: the resource of another driver answers 404. #39: a change of plate also invalidates the cache (D150).
+- No second pull request to record the check at the public URL: it is a comment on the issue (D151, `CLAUDE.md`).
+
+## Issues of 2026-12-29
+
+Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; then #281. All in Milestone 1. #282 is the first of Milestone 2, before #26.
+
+| Issue | What | State |
+|---|---|---|
+| #274 | Line endings normalized, so that a small edit shows as a small diff | done |
+| #275 | A plate in lower case is refused at registration and accepted at the change of plate | open |
+| #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | open |
+| #277 | Containers of its own for the characterization | open |
+| #278 | Members of interfaces that nobody calls removed | open |
+| #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | open |
+| #280 | Expected refusals of a use case answered and logged in one place | open |
+| #281 | Pages that no longer match the code brought up to date | open |
+| #282 | The threat model of the system in the repository (Milestone 2) | open |
+
+## T50 - #274
+
+Done: `.gitattributes` states LF for text, the evidence folders are not converted, 14 files were normalized in a commit of their own, listed in `.git-blame-ignore-revs`. Proofs in `docs/issues/274-line-endings/`.
+Changed in the general plan: nothing.

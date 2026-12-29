@@ -62,6 +62,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
 | T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
 | T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 to confirm) |
+| T55 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 to confirm) |
 
 ## T1 - #158
 
@@ -837,7 +838,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #277 | Containers of its own for the characterization | open |
 | #278 | Members of interfaces that nobody calls removed | done |
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
-| #280 | Expected refusals of a use case answered and logged in one place | open |
+| #280 | Expected refusals of a use case answered and logged in one place | done |
 | #281 | Pages that no longer match the code brought up to date | open |
 | #282 | The threat model of the system in the repository (Milestone 2) | open |
 
@@ -896,4 +897,11 @@ Done: the members of the interfaces that nothing called, the factory of a result
 Learned: none had gained a caller since the issue was written. The API and the worker start as Development, which checks every registration, so a removed registration that something asked for would have stopped the start.
 Entered: pull request #297 (merge d59f911). Session of #278: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #280.
 Noted and not changed: nobody creates the value `Failure` of `ErrorKind` any more, so the last branch of `ErrorAnswer.From<T>` has no test (D164, to confirm); `evidence/03-characterization.txt` of #278 keeps only the summary of the comparison.
+Changed in the general plan: nothing.
+
+## T55 - #280
+
+Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
+Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
+Entered: pull request of the branch `issue/280-expected-refusals`. Session of #280: +39 unit and +2 integration (598 and 540).
 Changed in the general plan: nothing.

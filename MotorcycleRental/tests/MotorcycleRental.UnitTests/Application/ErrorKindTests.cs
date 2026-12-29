@@ -9,7 +9,6 @@ using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
-using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Application;
@@ -132,7 +131,7 @@ public class ErrorKindTests
     [Fact]
     public async Task A_failure_of_the_database_leaves_every_service_as_the_exception_it_is()
     {
-        var database = new UnreachableDatabase();
+        var database = new FailingUnitOfWork(new DatabaseUnreachableException());
         var drivers = new DriverService(database, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
         var motorcycles = new MotorcycleService(database, new RunOnce(),
@@ -170,16 +169,4 @@ public class ErrorKindTests
     }
 
     private sealed class DatabaseUnreachableException : Exception;
-
-    private sealed class UnreachableDatabase : IUnitOfWork
-    {
-        public IMotorcycleRepository Motorcycles => throw new DatabaseUnreachableException();
-        public IDriverRepository Drivers => throw new DatabaseUnreachableException();
-        public IRentalRepository Rentals => throw new DatabaseUnreachableException();
-        public IMotorcycleEventRepository MotorcycleEvents => throw new DatabaseUnreachableException();
-        public IOutboxRepository Outbox => throw new DatabaseUnreachableException();
-        public Task<int> CommitAsync() => throw new DatabaseUnreachableException();
-        public void DiscardChanges() { }
-        public void Dispose() { }
-    }
 }

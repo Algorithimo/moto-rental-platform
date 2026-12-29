@@ -159,6 +159,19 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     public void Dispose() { }
 }
 
+/// <summary>A database that fails: the given exception leaves the first repository asked, and the commit.</summary>
+internal sealed class FailingUnitOfWork(Exception failure) : IUnitOfWork
+{
+    public IMotorcycleRepository Motorcycles => throw failure;
+    public IDriverRepository Drivers => throw failure;
+    public IRentalRepository Rentals => throw failure;
+    public IMotorcycleEventRepository MotorcycleEvents => throw failure;
+    public IOutboxRepository Outbox => throw failure;
+    public Task<int> CommitAsync() => throw failure;
+    public void DiscardChanges() { }
+    public void Dispose() { }
+}
+
 internal sealed class RunOnce : IRetryService
 {
     public Task ExecuteAsync(Func<Task> operation) => operation();

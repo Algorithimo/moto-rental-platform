@@ -1,0 +1,47 @@
+V1: the script of main (copy with other names, ports and password file) and the new one, same commit, same build
+
+$ diff <script of origin/main> <copy run>
+13,18c13,18
+< [ -f "$ROOT/MotorcycleRental/.env" ] || { echo "MotorcycleRental/.env is missing: run bash MotorcycleRental/init-env.sh and start the Compose dependencies"; exit 1; }
+< set -a; . "$ROOT/MotorcycleRental/.env"; set +a
+< export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
+< export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
+< docker exec motorcycle_rental_db pg_isready -U postgres >/dev/null 2>&1 || { echo "PostgreSQL is not accepting connections: start the Compose dependencies and wait"; exit 1; }
+< docker exec motorcycle_rental_rabbitmq rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1 || { echo "RabbitMQ is not accepting connections: start the Compose dependencies and wait"; exit 1; }
+---
+> [ -f "<tmp>/old-pw.txt" ] || { echo "MotorcycleRental/.env is missing: run bash MotorcycleRental/init-env.sh and start the Compose dependencies"; exit 1; }
+> set -a; . "<tmp>/old-pw.txt"; set +a
+> export ConnectionStrings__DefaultConnection="Host=localhost;Port=55432;Database=motorcycle_rental_dev;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
+> export RabbitMQ__Port=55672 Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
+> docker exec characterization-old-29396229-db pg_isready -U postgres >/dev/null 2>&1 || { echo "PostgreSQL is not accepting connections: start the Compose dependencies and wait"; exit 1; }
+> docker exec characterization-old-29396229-broker rabbitmq-diagnostics -q check_port_connectivity >/dev/null 2>&1 || { echo "RabbitMQ is not accepting connections: start the Compose dependencies and wait"; exit 1; }
+21c21
+<   [ "$(docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c "select to_regclass('\"OutboxMessages\"') is not null")" = "t" ] || return 0
+---
+>   [ "$(docker exec characterization-old-29396229-db psql -U postgres -d motorcycle_rental_dev -t -A -c "select to_regclass('\"OutboxMessages\"') is not null")" = "t" ] || return 0
+23c23
+<   docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select count("SentAt"), count(*) - count("SentAt") from "OutboxMessages"'
+---
+>   docker exec characterization-old-29396229-db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select count("SentAt"), count(*) - count("SentAt") from "OutboxMessages"'
+26c26
+< docker exec motorcycle_rental_db psql -U postgres -q -c "DROP DATABASE IF EXISTS motorcycle_rental_dev WITH (FORCE)" >/dev/null
+---
+> docker exec characterization-old-29396229-db psql -U postgres -q -c "DROP DATABASE IF EXISTS motorcycle_rental_dev WITH (FORCE)" >/dev/null
+38,39c38,39
+< { echo "events stored by the consumer (year, count):"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select "Year", count(*) from "MotorcycleEvents" group by 1 order by 1'; echo "rows: motorcycles, drivers, rentals:"; docker exec motorcycle_rental_db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select (select count(*) from "Motorcycles"), (select count(*) from "Drivers"), (select count(*) from "Rentals")'; outbox; } > "$OUT/$NAME-database.txt"
+< docker exec motorcycle_rental_db pg_dump -U postgres -s motorcycle_rental_dev | grep -v -E '^(--|\\(un)?restrict|$)' > "$OUT/$NAME-schema.sql"
+---
+> { echo "events stored by the consumer (year, count):"; docker exec characterization-old-29396229-db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select "Year", count(*) from "MotorcycleEvents" group by 1 order by 1'; echo "rows: motorcycles, drivers, rentals:"; docker exec characterization-old-29396229-db psql -U postgres -d motorcycle_rental_dev -t -A -c 'select (select count(*) from "Motorcycles"), (select count(*) from "Drivers"), (select count(*) from "Rentals")'; outbox; } > "$OUT/$NAME-database.txt"
+> docker exec characterization-old-29396229-db pg_dump -U postgres -s motorcycle_rental_dev | grep -v -E '^(--|\\(un)?restrict|$)' > "$OUT/$NAME-schema.sql"
+
+old run against the new run made right after it (script of 9cf95ed but for the two later edits):
+responses.json: 0 lines of difference, 809 lines
+database.txt: 0 lines of difference, 6 lines
+schema.sql: 0 lines of difference, 140 lines
+no-broker.txt: 0 lines of difference, 9 lines
+
+old run against a run of the final script (the four new-* files kept here):
+responses.json: 0 lines of difference, 809 lines
+database.txt: 0 lines of difference, 6 lines
+schema.sql: 0 lines of difference, 140 lines
+no-broker.txt: 0 lines of difference, 9 lines

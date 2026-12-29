@@ -59,6 +59,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
 | T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +44 Node | PA-70, PA-71 |
+| T53 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
 
 ## T1 - #158
 
@@ -807,7 +808,7 @@ When: on a machine with no development stack, or when the owner lets the stack b
 Where: `docs/issues/273-milestone-1-end/evidence/04-pa64-real-stack.txt`.
 
 ### PA-65 - The characterization of #4 connects by the name `localhost`
-State: OPEN
+State: CLOSED by #277: the script connects to `127.0.0.1`, on the port of a container of the run
 Chosen: leave `docs/issues/004-dotnet10/run.sh`, which is outside this task; it connects (run from a copy, `evidence/07-characterization.txt`). On Windows each new connection to the database and the broker would wait about 2 s. `perf/outbox-baseline.sh` had the same name and now gives `127.0.0.1`, so a new baseline stays comparable with the recorded one.
 Other options: a second line for each port, on `::1`.
 Where: `docs/issues/004-dotnet10/run.sh`.
@@ -828,7 +829,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #274 | Line endings normalized, so that a small edit shows as a small diff | done |
 | #275 | A plate in lower case is refused at registration and accepted at the change of plate | open |
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | done |
-| #277 | Containers of its own for the characterization | open |
+| #277 | Containers of its own for the characterization | done |
 | #278 | Members of interfaces that nobody calls removed | open |
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | open |
 | #280 | Expected refusals of a use case answered and logged in one place | open |
@@ -871,3 +872,15 @@ Other options: a rule of the first part of the checker for each.
 Where: `docs/roadmap.md`, `docs/roadmap.html`.
 If changed: two rules and their tests.
 
+## T53 - #277
+
+Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/issues/277-characterization-containers/`.
+Entered: pull request of the branch `issue/277-characterization-containers`. Review: not yet done.
+Changed in the general plan: nothing.
+
+### PA-74 - Two moments of the characterization were not seen live
+State: OPEN
+Chosen: not to stop the development stack, which holds data: that the script runs with it stopped is proved by a stand-in of `docker` that answers "No such container" to its containers and by the connections of the run. A Ctrl+C was given by a console event to a hidden console and by a signal, not by the key in a terminal window.
+Other options: stop the stack once and run the script; press Ctrl+C in a terminal during a run.
+Where: `docs/issues/277-characterization-containers/evidence/05-stack-not-seen.txt` and `12-interrupted.txt`.
+If changed: two runs, no change of code.

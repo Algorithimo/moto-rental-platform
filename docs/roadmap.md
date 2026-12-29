@@ -113,4 +113,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-29 | Issues #274 to #282 added, from the record of the end of Milestone 1: #274 to #281 in Milestone 1, in the order #274, then #275, #276 and #277, then #278 and #279, then #280, then #281; #282, the threat model, the first of Milestone 2, before #26. Backlog: 134 issues. |
 | 2026-12-29 | Issue #274 closed: text files are LF, and a small edit shows as a small diff. |
 | 2026-12-29 | Issue #276 closed: every pull request runs the checkers and their tests and compares what it changes in the roadmap with GitHub; the whole roadmap is compared each Monday. |
+| 2026-12-29 | Issue #277 closed: the characterization of the API runs on containers of its own and leaves the development database alone. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

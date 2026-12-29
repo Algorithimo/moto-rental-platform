@@ -1,0 +1,5 @@
+# Commits that git blame skips. GitHub reads this file by itself; a clone turns it on with
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Line endings normalized to LF, nothing else (#274)
+8a8ac422f17fe2f701b14bb0e02754cf9137c788

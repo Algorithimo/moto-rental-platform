@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.4, 2026-12-29 (1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.5, 2026-12-29 (1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, to be confirmed by the owner); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -18,13 +18,13 @@ A business use case says what an actor achieves, in the language of the business
 | UC-02 | Consult the fleet | Administrator | 1 | P1 | Exists |
 | UC-03 | Correct a plate | Administrator | 1 | P1 | Exists |
 | UC-04 | Remove a motorcycle | Administrator | 1 | P1 | Exists |
-| UC-05 | Consult notifications | Administrator | 2 | P1 | Planned |
+| UC-05 | Consult notifications | Administrator | 2 | P1 | Exists |
 | UC-06 | Sign up as a driver | Driver | 3 | P2 | Exists |
 | UC-07 | Send the licence photo | Driver | 3 | P2 | Partial |
-| UC-08 | See available motorcycles and plans | Driver | 4 | P3 | Planned |
+| UC-08 | See available motorcycles and plans | Driver | 4 | P3 | Exists |
 | UC-09 | Rent a motorcycle | Driver | 4 | P3 | Partial |
 | UC-10 | Simulate a return | Driver | 5 | P4 | Exists |
-| UC-11 | Return a motorcycle | Driver | 5 | P4 | Partial |
+| UC-11 | Return a motorcycle | Driver | 5 | P4 | Exists |
 | UC-12 | Pay the amount due | Driver | 5 | – | Planned |
 | UC-13 | Sign in | Administrator, Driver | 1 | – | Planned |
 | UC-14 | Follow a rental end to end | Operator | 6 | – | Planned |
@@ -97,7 +97,7 @@ A business use case says what an actor achieves, in the language of the business
 - **Exceptions:**
   - None stored: an empty list.
 - **Rules:** BR-04
-- **Today:** Partial. The API lists the stored notifications since #20; the screen is #34
+- **Today:** Exists. The API lists the stored notifications since #20; the screen is #34
 
 ### UC-15 Store a notification
 
@@ -154,7 +154,7 @@ A business use case says what an actor achieves, in the language of the business
 - **Exceptions:**
   - No motorcycle free: an empty list, plans still shown.
 - **Rules:** BR-14, BR-15
-- **Today:** Planned. #19, #36
+- **Today:** Exists. The API answers the plans and the motorcycles available since #19; the screen is #36
 
 ### UC-09 Rent a motorcycle
 
@@ -267,11 +267,11 @@ Processes to use cases:
 
 Counts by identifier: UC 15
 
-Counts: 15 use cases (8 exist, 2 partial, 5 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
+Counts: 15 use cases (10 exist, 2 partial, 3 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document
 
-- Use cases the code does not have yet are included (UC-05, UC-08, UC-12, UC-13, UC-14), because the goal needs them; they are marked "Planned" and trace to a step of the goal, not to an as-is process.
+- Use cases the code does not have yet are included (UC-12, UC-13, UC-14), because the goal needs them; they are marked "Planned" and trace to a step of the goal, not to an as-is process.
 - The storing of a notification is its own use case (UC-15) with the consumer as actor, because nobody asks for it: it happens as a consequence of UC-01.
 - Paying (UC-12) belongs to step 5 of the goal as the story added on 2026-12-20; the payment provider is simulated and the use case says so.
 - Cancelling a rental is not a use case: no rule or step of the goal asks for it.

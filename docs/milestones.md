@@ -79,6 +79,8 @@ The stop at the start of a GitHub milestone. The owner answered "go" with the re
 
 ## Review of Milestone 1 (2026-12-29)
 
+Note of 2026-12-29, added by #281: the section is as it was written. What followed: #274 to #281 were done, and the suite is at 598 unit and 540 integration tests.
+
 Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 to #281, created on 2026-12-29, are open in the milestone and do not wait for it. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
 
 | Subject | Outcome |
@@ -417,3 +419,6 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D167 | #280 | Each operation lists the refusals it expects, of four named kinds; the single place is a static method that receives the logger of the service | Every difference of before stays visible where the operation is, and no constructor and no log category changes |
 | D168 | #280 | A refusal returned without an exception stays outside the single place and unlogged; the handler of the worker stays as it was | Logging it would be a new entry, and the issue changes none |
 | D169 | #280 | No architecture test forbids a `catch` in a service; the rule is a pattern in `CLAUDE.md`, proved by a search | The compiler writes a `catch` in every `async` method, so the test would be fragile. A forgotten case may still get the right status (the middleware answers 409 for a rule or an invalid operation, 404 for a record not found, 500 for the rest), so status tests do not show it: the log gets an Error with its stack instead of the Warning, and the answer is not kept under the `Idempotency-Key`, against ADR 0009, so a repeated request runs again |
+| D170 | #281 | A dated section may be added at the end of an accepted record when the decision still stands; the accepted text is not edited, and a decision that is replaced gets a new record | Four records already had such sections; a new record for each small change costs more than it tells |
+| D171 | #281 | A use case with its endpoints and no screen counts as existing | The screens have their own issues, which the page names beside these use cases (#34, #36); UC-01 and UC-02 already count as existing with no screen, and the requirements served are met |
+| D172 | #281 | The guide of the API keeps paths that run, each request with its answer; lists of errors are left to the document of the API | A script sends every request of the guide; a list of errors written by hand goes stale |

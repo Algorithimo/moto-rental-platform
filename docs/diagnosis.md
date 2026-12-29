@@ -1,6 +1,6 @@
 # Diagnosis: the code against the happy path
 
-Written on 2026-12-22 for issue #1, from commit `ccf9cc6`.
+Written on 2026-12-22 for issue #1, from commit `ccf9cc6`. It is a record of the code of that day, with later notes; what the code does today is in [process.md](process.md).
 
 The product scenario (an administrator registering motorcycles, drivers renting them) is portfolio fiction. The code described here is real. This page states what the code does today against the six steps of the goal in [roadmap.md](roadmap.md); it fixes nothing.
 
@@ -11,9 +11,9 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | Step | Covered today | Main gap | Issues |
 |---|---|---|---|
 | 1. Administrator signs in and registers a motorcycle | Registration, validation, unique plate | No authentication at all | #28, #29 |
-| 2. Event and notification for the cutoff year | Publish, consume, store | Nothing open in the code (the event that could be lost after the commit was resolved by #56; no way to read notifications was resolved by #20, to be verified at the public URL; the year fixed in code and the rule mixed with RabbitMQ code were resolved by #21, the consumer inside the API process by #22) | #56, #21, #22, #20 |
+| 2. Event and notification for the cutoff year | Publish, consume, store | Nothing open in the code (the event that could be lost after the commit was resolved by #56; no way to read notifications was resolved by #20, to be verified at the public URL; #20 is closed; the year fixed in code and the rule mixed with RabbitMQ code were resolved by #21, the consumer inside the API process by #22) | #56, #21, #22, #20 |
 | 3. Driver signs up and sends the licence photo | Sign-up, validation, upload endpoint | Storage is a local folder with an invented URL; photo not required to rent | #24, #57 |
-| 4. Driver sees motorcycles and plans, starts a rental | Rental creation with its rules | No endpoint for available motorcycles or plans (resolved by #19, to be verified at the public URL); start date rule differed (resolved by #5); not safe under concurrent requests (resolved by #64) | #19, #5, #64 |
+| 4. Driver sees motorcycles and plans, starts a rental | Rental creation with its rules | No endpoint for available motorcycles or plans (resolved by #19, to be verified at the public URL; #19 is closed); start date rule differed (resolved by #5); not safe under concurrent requests (resolved by #64) | #19, #5, #64 |
 | 5. Return with penalty or extra days | The calculation | There was no test, a return before the start gave negative days and the end date was never recorded (all three resolved by #5) | #5 |
 | 6. Operator follows a rental end to end | Log lines and a request identifier | No traces, no metrics, nothing crosses the broker | #41, #42, #43 |
 
@@ -99,7 +99,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 **Covered**
 
 - Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:31`, line 32), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:47`).
-- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:70`, lines 104 and 105). Before #15 there was only the first.
+- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:70`, lines 104 and 105). Before #15 there was only the first. Note of 2026-12-29: there are three since #194; `/health/outbox` tells how late the outbox is (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:104`).
 
 **Missing or diverging**
 
@@ -131,4 +131,4 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 - Nothing was run except the build. Whether the API starts, and how it fails without the broker, was read and not observed; #4 observed the start with no broker, #11 observed the API in a container with a wrong broker and a wrong database ([evidence](issues/011-dockerfile/evidence/02-smoke-test-can-fail.txt)), and #15 changes it.
 - The race conditions were concluded by reading. #64 reproduced them with tests before the fix was chosen ([evidence](issues/064-concurrency/evidence/01-defect-reproduced.txt)).
-- The file name with parent-folder segments was not tried. #24 tests it.
+- The file name with parent-folder segments was not tried. #24 tests it. Note of 2026-12-29: fixed by #158, as told above.

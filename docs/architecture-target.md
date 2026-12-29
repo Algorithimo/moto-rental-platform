@@ -82,7 +82,7 @@ sequenceDiagram
   W->>PG: marca o evento como enviado
   SB->>W: entrega — issue 23
   W->>PG: se a moto é do ano de corte e o ID é novo, grava a notificação
-  Note over PG,W: se falhar várias vezes, a mensagem vai para a fila de mensagens mortas
+  Note over PG,W: se a falha não puder passar, depois de várias tentativas a mensagem vai para a fila de mensagens mortas; uma falha que passa deixa a mensagem na fila
   Adm->>API: consulta as notificações
   API-->>Adm: lista com a notificação
 ```
@@ -119,7 +119,7 @@ flowchart TB
   API -.->|"usa"| IdApp
   classDef novo fill:#d1e7dd,stroke:#0f5132
   classDef decidir fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
-  class IdMig,SB,Blob novo
+  class SB,Blob novo
   class IdP decidir
 ```
 

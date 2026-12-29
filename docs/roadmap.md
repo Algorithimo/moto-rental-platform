@@ -7,7 +7,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 ## Goal
 
-Today the happy path only runs on one machine with Docker Compose. The plan ends when anyone can walk it through a public link:
+Today the API is published, and the worker and the broker are not: the whole happy path runs only on one machine with Docker Compose. The plan ends when anyone can walk it through a public link:
 
 1. The administrator signs in and registers a motorcycle.
 2. The registration publishes an event; a consumer stores a notification for the cutoff year.
@@ -68,7 +68,7 @@ Critical path to the first public URL (thick border): #3, #4, #11, #15 and #2, #
 
 ## Timeline
 
-Dated entries of what was actually done, newest first. Add an entry when a milestone closes or a decision changes the plan.
+Dated entries of what was actually done, oldest first. Add an entry when a milestone closes or a decision changes the plan.
 
 | Date | Event |
 |---|---|
@@ -118,4 +118,5 @@ Dated entries of what was actually done, newest first. Add an entry when a miles
 | 2026-12-29 | Issue #278 closed: the members of the interfaces that nothing called are removed. |
 | 2026-12-29 | Issue #277 closed: the characterization of the API runs on containers of its own and leaves the development database alone. |
 | 2026-12-29 | Issue #280 closed: the three services answer and log their expected refusals in one place. |
+| 2026-12-29 | Issue #281 closed: the pages outside the folders of the issues say what the code does, the guide of the API runs request by request, and the handover to Milestone 2 is written. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

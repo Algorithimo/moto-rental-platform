@@ -59,7 +59,7 @@ flowchart TB
   class IdP,Web decidir
 ```
 
-O provedor de identidade local é o Keycloak ([ADR 0003](adr/0003-identity-provider.md)). A decidir: qual provedor de identidade no ambiente publicado (issue #30) e qual hospedagem estática para o front (issue #308). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) é opcional e não muda este desenho.
+O provedor de identidade local é o Keycloak ([ADR 0003](adr/0003-identity-provider.md)). A decidir: qual provedor de identidade no ambiente publicado (issue #30) e qual hospedagem estática para o front (issue #308). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) não muda este desenho, e a migração para o Azure depende dele. O Redis (#39) foi adiado: só entra se a meta de 100 ms falhar mesmo depois da #312 (D184).
 
 Cada ambiente usa um broker só: RabbitMQ no Docker Compose local, Azure Service Bus na nuvem. Os dois ficam atrás da mesma interface e a configuração `Messaging:Provider` escolhe qual usar. A API publicada (desligada desde 2026-12-29) está configurada com `Messaging:Provider=None`: não há fila na nuvem até a #23.
 

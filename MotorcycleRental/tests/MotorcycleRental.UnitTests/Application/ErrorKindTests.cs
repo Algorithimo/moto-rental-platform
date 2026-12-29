@@ -180,7 +180,6 @@ public class ErrorKindTests
         public IOutboxRepository Outbox => throw new DatabaseUnreachableException();
         public Task<int> CommitAsync() => throw new DatabaseUnreachableException();
         public void DiscardChanges() { }
-        public Task RollbackAsync() => Task.CompletedTask;
         public void Dispose() { }
     }
 }

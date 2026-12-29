@@ -1,0 +1,39 @@
+Characterization (scenario of #4), origin/main (647e804) against the branch, 2026-12-29.
+
+`bash docs/issues/004-dotnet10/run.sh net10.0 <name>` after a build of each side. The script drops the database it runs
+on, so it was run from a copy that names a PostgreSQL and a RabbitMQ container made for each run (ports 55432 and 55672,
+random passwords, removed after it) instead of the development containers, which hold data. The copy differs from the
+script in the names of the containers, the two ports and the two lines that read `.env`. The lock of the fixed ports was
+taken before each run and released after it.
+
+`diff` of main against branch:
+
+- responses.json: identical (809 lines)
+- database.txt: identical (6 lines)
+- schema.sql: identical (140 lines)
+- no-broker.txt: identical (9 lines)
+
+The API and the worker of the branch both started and served: the whole scenario was answered as on main, the event of
+the motorcycle of 2024 was sent by the worker and stored by its consumer. Both ran as Development, where the host checks
+at its start that every registered service can be built. The one error line of the log of the API (a connection to a
+database that does not exist yet, before the migrations) is in the run of main too.
+
+Database and start with no broker, of the branch:
+
+```
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0
+start with no broker reachable:
+health answered: 200
+registration of a motorcycle answered: 201
+process alive 90 seconds later: yes
+log, consumer reported a fatal error: 0
+log, host announced it is shutting down: 0
+log, exception types: 
+events in the outbox: sent, waiting:
+2|1
+```

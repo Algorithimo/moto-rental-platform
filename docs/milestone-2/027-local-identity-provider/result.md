@@ -32,7 +32,7 @@ All but V17 ran in a copy with its own names, ports and data ([local-copy.sh](ev
 | V14 | Passed | [14](evidence/14-loopback.txt) |
 | V15 | Passed: one issuer in the three places; the console signed in, in a browser | [15](evidence/15-issuer.txt), [console](evidence/15-console.jpg) |
 | V16 | Passed: no container, volume or network of others changed; no line in `.github/`, `infra/` or `src/` | [16](evidence/16-others.txt) |
-| V17 | In part: the checkers and their tests pass. The characterization was not run (the evidence says why); the script still finds one line for each image it reads. The six checks and the time of the smoke test are in the pull request | [17](evidence/17-checkers.txt) |
+| V17 | In part: the checkers and their tests pass. The characterization was not run (the evidence says why); the script still finds one line for each image it reads. The six checks of pull request 316 pass; "Container smoke test" took 1 min 51 s, against 1 min 15 s in the last run of `main` before it. There the images are pulled and the user of the image reads the mounted folder | [17](evidence/17-checkers.txt) |
 
 ## What differs from the plan
 

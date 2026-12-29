@@ -55,7 +55,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T45 | #264 seven statements that Milestone 1 left false, from the review of the milestone | done | none (documents only) | none |
 | T46 | #266 a return dated after the expected end is refused, unless that day is today | done | +7 unit, +9 integration | none |
 | T47 | #267 the local stack publishes its ports on the loopback address only | done | a check of the Compose file in the smoke test | PA-64, PA-65 |
-| T48 | #268 remove expired idempotency keys and sent outbox events | done | see its `result.md` | PA-66 |
+| T48 | #268 remove expired idempotency keys and sent outbox events | done | +8 unit, +23 integration | PA-66 |
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 
 ## T1 - #158
@@ -765,19 +765,21 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 
 ## Proposals of the final review of Milestone 1
 
-Waiting for a decision of the owner; each was checked against the branch of #273.
+Each was checked against the branch of #273. Where an issue of 2026-12-29 covers one, it is named; the others wait for a decision of the owner.
 
 | # | Proposal |
 |---|---|
-| 1 | The rule of the plate is in two places that disagree: the registration refuses small letters (`CreateMotorcycleRequestValidator`), and the change of plate accepts them (`Plate.HasValidFormat`). |
-| 2 | Code with no use in the product: `ApiResponse.Failure` (used by a test) and `IMotorcycleRepository.HasRentalsAsync`. |
+| 1 | The rule of the plate is in two places that disagree: the registration refuses small letters (`CreateMotorcycleRequestValidator`), and the change of plate accepts them (`Plate.HasValidFormat`). Covered by #275, whose choice (both accept) is to confirm. |
+| 2 | Code with no use in the product: `ApiResponse.Failure` (used by a test) and `IMotorcycleRepository.HasRentalsAsync`. Covered by #278. |
 | 3 | Rows never removed: resolved by #268. |
 | 4 | Repeated pieces: `AboveZero` (two settings), `new ConnectionFactory` (publisher, consumer, probe), the text `EVENT_ALREADY_HANDLED` (two), the refusal of the removal (service and `ForeignKeyViolations`), `az acr login` (twice in `deploy.yml`). |
-| 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. |
-| 6 | `docs/adr/README.md` says an accepted decision is never edited, and ADRs carry dated sections (PA-46); its table still names East US 2 for ADR 0002. |
-| 7 | Pages of Milestone 0 out of date: the two sentences of the requirements specification (DR-03) and of the test plan were corrected by #273; `MotorcycleRental/docs/Guia_API.md` still describes the API as it was (a notification published at once, the photo in `temp-storage`). |
+| 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. Covered by #276. |
+| 6 | `docs/adr/README.md` says an accepted decision is never edited, and ADRs carry dated sections (PA-46); its table still names East US 2 for ADR 0002. The rule about dated sections is covered by #281, to confirm; #281 does not name the region. |
+| 7 | Pages of Milestone 0 out of date: the two sentences of the requirements specification (DR-03) and of the test plan were corrected by #273; `MotorcycleRental/docs/Guia_API.md` still describes the API as it was (a notification published at once, the photo in `temp-storage`). The rest is covered by #281. |
 
 ## T49 - #273
+
+#274 to #282, created on 2026-12-29, and the decisions of the owner of that day other than those of D145 to D147 enter the roadmap pages and this one by the first pull request after #273, by his order.
 
 Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/issues/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
 Changed in the general plan: nothing.

@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.6, 2026-12-29 (1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.7, 2026-12-29 (1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## 1. Objective and what is out
 

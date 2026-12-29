@@ -79,11 +79,11 @@ The stop at the start of a GitHub milestone. The owner answered "go" with the re
 
 ## Review of Milestone 1 (2026-12-29)
 
-Not a gate of the method: the stop at the end of a GitHub milestone. The work that does not wait for the sign-in is done. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
+Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 to #281, created on 2026-12-29, are open in the milestone and do not wait for it. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
 
 | Subject | Outcome |
 |---|---|
-| Delivered | 54 issues closed, listed below; this record (#273) closes with its own pull request; 8 are left |
+| Delivered | 54 issues closed, listed below; this record (#273) closes with its own pull request; 16 are open |
 | Tests at the start | 107 unit and 36 integration, at the review of Milestone 0 |
 | Tests at the end | 548 unit and 524 integration, 0 failures, on the branch of #273 (2026-12-29) |
 | Risks | Rated again, with the reason of each ([risk analysis](risk-analysis.md), section 6, version 1.28); to be confirmed by the owner (D148) |
@@ -148,9 +148,9 @@ Not a gate of the method: the stop at the end of a GitHub milestone. The work th
 | #267 | Publish the ports of the local Compose stack on the machine itself only |
 | #268 | Remove expired idempotency keys and sent outbox events after a time |
 
-### Left for later
+### Still open
 
-| Issue | What | Until |
+| Issue | What | Waits for |
 |---|---|---|
 | #23 | Service Bus and the published worker | Until the sign-in of Milestone 2 |
 | #24 | Licence photo in Blob storage | Until the sign-in of Milestone 2 |
@@ -160,45 +160,66 @@ Not a gate of the method: the stop at the end of a GitHub milestone. The work th
 | #166 | Alerts when the API stops or a deploy fails | Until the sign-in of Milestone 2 |
 | #253 | RabbitMQ 4 and version 7 of its client | After Milestone 2 |
 | #254 | Major versions of the packages | After Milestone 2 |
+| #274 | Line endings normalized, so that a small edit shows as a small diff | #273 merged and no other pull request open |
+| #275 | A plate in lower case is refused at registration and accepted at the change of plate (to confirm: both paths accept it) | Nothing |
+| #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | #273 merged |
+| #277 | Containers of its own for the characterization | Nothing |
+| #278 | Members of interfaces that nobody calls removed | Nothing; easier after #277 |
+| #279 | The pipeline fails on a vulnerable package, also a transitive one (decided by the owner on 2026-12-29) | The issue of the checkers in the pipeline |
+| #280 | Expected refusals of a use case answered and logged in one place | #278 |
+| #281 | Pages that no longer match the code brought up to date | #273 and the others of this group that change pages or answers |
 
 ### Tests of each requirement delivered
 
-Classes of `MotorcycleRental/tests/`; every one of them ran and passed in the run of 2026-12-29 ([proof](issues/273-milestone-1-end/evidence/05-checks.txt)). A requirement with no test says so.
+#56 is open and its code is in `main`, so it is traced here too. Classes of `MotorcycleRental/tests/`; every one of them ran and passed in the run of 2026-12-29 ([proof](issues/273-milestone-1-end/evidence/05-checks.txt)). A requirement with no test says so.
 
 | Requirement | Issues | Tests | Result |
 |---|---|---|---|
+| FR-01 | #132, #212, #228 | CreateMotorcycleRequestValidatorTests, MotorcycleRegistrationTests, RequestMistakeTests, RequestBodyFormatterTests | Passed |
+| FR-02 | #181 | MotorcycleRegistrationTests, ConcurrencyTests | Passed |
 | FR-03, FR-27 | #207 | ListPagesTests, PageRequestValidatorTests | Passed |
 | FR-04 | #188 | PlateChangeRaceTests | Passed |
-| FR-06 | #56, #160, #211 | OutboxTests, OutboxDispatcherTests, EventQueueTests | Passed |
+| FR-05 | #188, #255 | ReadWithoutRentalsTests, PlateChangeRaceTests, RefusalSentenceTests | Passed |
+| FR-06 | #56, #160, #211, #268 | OutboxTests, OutboxDispatcherTests, EventQueueTests, SentEventsRemovalServiceTests | Passed |
 | FR-07 | #21 | MotorcycleCreatedHandlerTests, MotorcycleNotificationTests, WorkerTests | Passed |
-| FR-08 | #21, #56 | MotorcycleCreatedHandlerTests, NotificationConcurrencyTests | Passed |
-| FR-09 | #20 | NotificationServiceTests, NotificationListingTests, NotificationEndpointWithBrokerTests | Passed |
-| FR-10 | #185 | DriverBirthDateTests, BirthDateAgreementTests, BirthDateTests, DriverSignUpTests | Passed |
-| FR-11 | #208 | DriverDocumentTests, DriverSignUpTests | Passed |
-| FR-13 (partial) | #158 | LicencePhotoNameTests, LicencePhotoUploadTests | Passed |
-| FR-15, FR-16 | #19 | RentalPlanCatalogTests, AvailableAndPlansTests | Passed |
+| FR-08 | #21, #56, #211 | MotorcycleCreatedHandlerTests, NotificationConcurrencyTests, EventQueueTests | Passed |
+| FR-09 | #20, #207 | NotificationServiceTests, NotificationListingTests, NotificationEndpointWithBrokerTests | Passed |
+| FR-10 | #132, #180, #185, #208, #212 | DriverBirthDateTests, BirthDateAgreementTests, BirthDateTests, DriverSignUpTests, RequestMistakeTests | Passed |
+| FR-11 | #181, #208 | DriverDocumentTests, DriverSignUpTests, ConcurrencyTests | Passed |
+| FR-12 | #255 | DriverSignUpTests, ReadWithoutRentalsTests | Passed |
+| FR-13 (partial) | #158, #164 | LicencePhotoNameTests, LicencePhotoUploadTests, LicencePhotoFormatsTests, TempStorageServiceTests | Passed |
+| FR-14 (partial) | #158, #255 | none of the replacement: an upload is tested, not a second one in its place | No automated test |
+| FR-15, FR-16 | #19, #207 | RentalPlanCatalogTests, AvailableAndPlansTests, ListPagesTests | Passed |
+| FR-17, FR-19 | #164, #192 | RentalCreationTests, RentalFlowTests, RentalCreationTripsTests | Passed |
 | FR-18 | #180 | BusinessDayTests | Passed |
-| FR-22 | #73 | IdempotencyMiddlewareTests, IdempotencyStoreTests, IdempotencyTests | Passed |
-| FR-23 | #180, #257 | RentalPricingTests, ReturnMessageTests, RentalFlowTests | Passed |
+| FR-21 | #192 | ConcurrencyTests, PlateChangeRaceTests | Passed |
+| FR-22 | #73, #268 | IdempotencyMiddlewareTests, IdempotencyStoreTests, IdempotencyTests | Passed |
+| FR-23 | #180, #189, #257 | RentalPricingTests, ReturnMessageTests, RentalFlowTests, ReturnDateTests | Passed |
 | FR-24, FR-25 | #189, #206, #257, #266 | RentalPricingTests, ReturnDateTests, ReturnDateFloorTests | Passed |
-| NFR-02 | #13 | none: proven by the commands of `infra/`, run (`docs/issues/013-azure-bootstrap/`) | No automated test |
-| NFR-03 | #14, #15, #162, #204 | VersionedSettingsTests, DatabaseAuthenticationTests; the sign-in of the pipeline has no test, only its runs | Passed |
-| NFR-07 | #15, #18 | StartupTests, DatabaseTests; the image by `MotorcycleRental/smoke-test.sh` in the pipeline | Passed |
-| NFR-08 (partial) | #21, #22 | ArchitectureTests, WorkerTests | Passed |
 | NFR-01 | #16, #17 | none: proven by the smoke test after each deploy (`infra/smoke-test-api.sh`) | No automated test |
+| NFR-02 | #12, #13 | none: proven by the commands of `infra/`, run (`docs/issues/013-azure-bootstrap/`) | No automated test |
+| NFR-03 | #14, #15, #18, #162, #204 | VersionedSettingsTests, DatabaseAuthenticationTests; the sign-in of the pipeline has no test, only its runs | Passed |
+| NFR-05 (partial) | #231, #262 | FixedPortTests, RealWebServerTests; the end to end test is #38 | Passed |
+| NFR-06 | #204 | none: the gate and the code analysis, seen refusing on sample pull requests (`docs/issues/204-merge-security-gate/`) | No automated test |
+| NFR-07 | #15, #18, #22 | StartupTests, DatabaseTests; the image by `MotorcycleRental/smoke-test.sh` in the pipeline | Passed |
+| NFR-08 (partial) | #21, #22 | ArchitectureTests, WorkerTests | Passed |
+| NFR-10 | #165 | ArchitectureTests | Passed |
+| NFR-12 | #264 | none: public text, read against the code; the reference checker is run by hand | No automated test |
 | NFR-13 | #12 | none: a document (ADR 0002) | No automated test |
 | NFR-16 | #138, #192 | RentalCreationTripsTests, ServerTimingTests; the target itself is measured by `.github/workflows/response-time.yml` | Passed |
+
+Delivered issues that trace to no requirement: #133, #139, #159, #161, #163, #194, #195, #201, #203, #209, #210, #221, #232, #256, #267 (the document of the API, the log, CORS, the limits, the kind of an error, the outbox measures, the method and the local stack).
 
 ### Final review and security audit
 
 | Subject | Outcome |
 |---|---|
-| Final review | By a reviewer who took part in no task, at commit `e214c73`: refused for seven false statements in pages, corrected by #264, then approved at `edebdd6`. It also made seven proposals, not decided yet ([progress](roadmap-andamento.md), T48) |
+| Final review | By a reviewer who took part in no task, at commit `e214c73`: refused for seven false statements in pages, corrected by #264, then approved at `edebdd6`. It also made seven proposals ([progress](roadmap-andamento.md), with the issue that covers each, when one does) |
 | Security audit | At commit `edebdd6`, by reading the code only: 19 of 23 blocks (the other four had not changed since the audit before), a second check by another agent, a crossing between blocks, history, variants and supply chain. 18 findings confirmed, which are 9 defects; 4 weaknesses that alone give no attack; 7 candidates refuted; no chain. 137 packages in 7 projects, transitive included, none with a known vulnerability or deprecated |
 | What became an issue, done | The date of a return in the future (#266), the expired keys (#268), the ports of the local stack (#267) |
 | Still open, with what covers it | No sign-in (RK-01, #26 to #30); nothing shows that the document of a sign-up is of who sends it (RK-01, sign-in of Milestone 2); replaced photos stay on disk (#24); a rental with no photo (#57); the firewall of the database (RK-29); the daily cap of the log (RK-12) |
 | For the sign-in (#28, #29) | The check of the owner of a record covers also the reading of a driver and of a rental by id and the simulation, and who calls enters the scope of the idempotency key |
-| Proposed hardening | Turn the warnings NU1901 to NU1904 of the restore into errors in the pipeline (RK-21) |
+| Hardening | Turn the warnings NU1901 to NU1904 of the restore into errors in the pipeline (RK-21): decided by the owner on 2026-12-29, open in #279 |
 | Answered by documentation | The ingress of Container Apps adds the address it saw at the end of `X-Forwarded-For` ([Microsoft Learn](https://learn.microsoft.com/azure/container-apps/ingress-overview#http-headers)); the code reads the last one, so a forged header does not change the client of the limit |
 | Not checked by the audit | Nothing was run; the container images; the published environment; of 10 searches for variants 3 ran, because the others had the same causes |
 | Not checked by the review | Its limits were not written down |
@@ -230,6 +251,8 @@ None is applied here.
 | Actions: cache 6.1.0, checkout 7.0.1, dependency-review 5.0.1, setup-dotnet 6.1.0, upload-artifact 7.0.2, azure/login 3.1.1, codeql-action 4.39.7, setup-k6 1.3.0 | as listed | the same | none | `gh api repos/<owner>/<action>/releases/latest`; for codeql-action, its newest `v4` release |
 
 ## Decisions taken under the standing instruction
+
+D144 is not used: it was reserved for #268, which did not need it.
 
 D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later ones are to be confirmed at the next gate.
 

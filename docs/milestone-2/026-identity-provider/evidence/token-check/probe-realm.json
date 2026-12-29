@@ -1,0 +1,51 @@
+{
+  "realm": "probe",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "driver" },
+      { "name": "default-roles-probe", "composite": true, "composites": { "realm": [ "driver" ] } }
+    ]
+  },
+  "defaultRole": { "name": "default-roles-probe" },
+  "clients": [
+    {
+      "clientId": "probe-cli",
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String", "access.token.claim": "true" }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "no-roles@example.test",
+      "email": "no-roles@example.test",
+      "firstName": "No",
+      "lastName": "Roles",
+      "enabled": true,
+      "credentials": [ { "type": "password", "value": "${DRIVER_PASSWORD}", "temporary": false } ]
+    },
+    {
+      "username": "typo@example.test",
+      "email": "typo@example.test",
+      "firstName": "Typed",
+      "lastName": "Wrong",
+      "enabled": true,
+      "realmRoles": [ "drivr" ],
+      "credentials": [ { "type": "password", "value": "${DRIVER_PASSWORD}", "temporary": false } ]
+    },
+    {
+      "username": "no-names",
+      "enabled": true,
+      "realmRoles": [ "driver" ],
+      "credentials": [ { "type": "password", "value": "${DRIVER_PASSWORD}", "temporary": false } ]
+    }
+  ]
+}

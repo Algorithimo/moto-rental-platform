@@ -1,6 +1,6 @@
 # Research of #26, 34 questions
 
-Asked and answered on 2026-12-29 from the pages linked in each answer; the date of each answer is that day. "Inferred" means that no page says it: it comes from reading code or from reasoning, and nothing was run for the research. The answers were read through a tool that summarises, so the links that the record cites were opened again on the same day ([05-links-opened.txt](05-links-opened.txt)) and the sentences the record rests on were searched in the pages.
+Asked and answered on 2026-12-29 from the pages linked in each answer; the date of each answer is that day. "Inferred" means that no page says it: it comes from reading code or from reasoning, and nothing was run for the research. The answers were read through a tool that summarises, so the links that the record cites were opened again on the same day ([05-links-opened.txt](05-links-opened.txt)) and sentences of the pages were searched. The review then found a number cited from a page that does not have it (the 50,000 free users, cited from the pricing page, is in the questions page), so each figure of the record was searched again in the page its link points to.
 
 **After the research, the check** ([02-token-check.txt](02-token-check.txt)) proved answers 3, 4, 5, 7, 8 and 9 and showed that the default role must be written as in a file exported by Keycloak ([03-first-form-of-default-role.txt](03-first-form-of-default-role.txt)). One wrong name in the file stopped the start of Keycloak ([04-wrong-realm-file.txt](04-wrong-realm-file.txt)), which answer 10 left open.
 
@@ -173,3 +173,22 @@ https://www.rfc-editor.org/rfc/rfc9700.html ; https://datatracker.ietf.org/doc/d
 RFC 7519 4.1.2: `sub` locally unique in the issuer or globally unique. OIDC Core 2: locally unique, never reassigned within the issuer; 5.7: iss+sub the only stable identifier, e-mail must not be used.
 
 https://www.rfc-editor.org/rfc/rfc7519.html ; https://openid.net/specs/openid-connect-core-1_0.html
+
+# Added after the review
+
+## 35. Where is the number of free users of Entra External ID?
+
+In the questions page: free for the first 50,000 monthly active users. https://learn.microsoft.com/en-us/entra/external-id/customers/faq-customers . The pricing page states the need of an Azure subscription for billing and has no such number. https://learn.microsoft.com/en-us/entra/external-id/external-identities-pricing
+
+## 36. What does the import of a realm file give a person written in it?
+
+No default roles: the person is added with `addDefaultRoles` false (https://github.com/keycloak/keycloak/blob/26.8.4/model/storage-private/src/main/java/org/keycloak/storage/datastore/DefaultExportImportManager.java#L1037-L1066); a role of `realmRoles` that does not exist is created (https://github.com/keycloak/keycloak/blob/26.8.4/server-spi-private/src/main/java/org/keycloak/models/utils/RepresentationToModel.java#L934-L947). The default user profile requires e-mail, first name and last name of a user (https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/resources/org/keycloak/userprofile/config/keycloak-default-user-profile.json), and the password grant refuses an account with something left to do. All three seen in step K7 of [the check](02-token-check.txt).
+
+## 37. When does the import not create the scopes of Keycloak?
+
+When the file has a `clientScopes` list (https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/services/managers/RealmManager.java#L703-L705); the scope `basic`, which carries `sub`, is one of them (https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/protocol/oidc/OIDCLoginProtocolFactory.java#L625). Read in the source, not seen running.
+
+## 38. What is Microsoft Entra ID for employees, and how do requests wait for the keys?
+
+A workforce tenant configuration is for employees, https://learn.microsoft.com/en-us/entra/external-id/tenant-configurations . With no keys yet, requests wait on a lock one after the other (inferred from https://github.com/AzureAD/azure-activedirectory-identitymodel-extensions-for-dotnet/blob/8.19.2/src/Microsoft.IdentityModel.Protocols/Configuration/ConfigurationManager.cs).
+

@@ -748,9 +748,9 @@ Missing: on a machine with no development stack running, `bash MotorcycleRental/
 When: the next time the development containers of this machine are created again.
 Where: `docs/issues/267-loopback-ports/evidence/`.
 
-### PA-65 - The baseline of the outbox connects by the name `localhost`
+### PA-65 - The characterization of #4 connects by the name `localhost`
 State: OPEN
-Chosen: leave `perf/outbox-baseline.sh`, which still works. On Windows each new connection of its API and worker to the database and the broker would now wait about 2 s, which can show in the numbers of a new run.
-Other options: `127.0.0.1` in its two lines of variables, as the README does now; or a second line for each port, on `::1`.
-Where: `perf/outbox-baseline.sh`, `docs/issues/004-dotnet10/run.sh` (the same name).
+Chosen: leave `docs/issues/004-dotnet10/run.sh`, which is outside this task; it connects (run from a copy, `evidence/07-characterization.txt`). On Windows each new connection to the database and the broker would wait about 2 s. `perf/outbox-baseline.sh` had the same name and now gives `127.0.0.1`, so a new baseline stays comparable with the recorded one.
+Other options: a second line for each port, on `::1`.
+Where: `docs/issues/004-dotnet10/run.sh`.
 If changed: two lines and one run of the script.

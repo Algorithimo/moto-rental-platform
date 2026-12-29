@@ -5,6 +5,10 @@
 - The five published ports of `MotorcycleRental/docker-compose.yml` are on `127.0.0.1`. The numbers did not change. The issue says six; the file has five (database, AMQP, management page, pgAdmin, API).
 - `MotorcycleRental/check-ports.sh` reads the resolved configuration with every profile on and refuses a port whose host address is not a loopback one. The smoke test runs it before building.
 - README: the stack answers only on the machine, a running stack keeps its old ports, and the variables of the API run by `dotnet` use `127.0.0.1`.
+- `perf/outbox-baseline.sh`: `127.0.0.1` instead of `localhost`.
+- On Linux the loopback address keeps other machines out from Docker Engine 28.0.0 on; the README and RK-41 say so ([Docker documentation](https://docs.docker.com/engine/network/port-publishing/)).
+- The smoke test now needs Node on the machine; the README says so.
+- RK-41 points to NFR-03, which is about secrets: no requirement is closer to who can reach a local service, so it was left.
 - `perf/README.md`: k6 joins the network of the API container instead of asking the address of the host.
 - RK-41 in the register; D139 to D141; PA-64 and PA-65.
 
@@ -21,7 +25,7 @@
 | Local measurement of `perf/README.md` | met on Windows with Docker Desktop, with the container name of the copy; the page says Linux and macOS were not run | [08](evidence/08-k6-local.txt) |
 | Risk row and 0 problems | met | [10](evidence/10-suite-and-checkers.txt) |
 
-The characterization connects and gives the database and no-broker outputs already recorded ([07](evidence/07-characterization.txt)). `perf/outbox-baseline.sh` was not run: it reaches the database and the broker by `localhost`, which still connects, and its API is not a Compose port (PA-65).
+The characterization connects and gives the database and no-broker outputs already recorded ([07](evidence/07-characterization.txt)). `perf/outbox-baseline.sh` now gives `127.0.0.1` in its two lines of variables, so that a new measurement stays comparable with the recorded baseline, and ran with exit 0 from a copy against throwaway containers published on `127.0.0.1` ([11](evidence/11-outbox-baseline.txt)). That proves the connection; it is not a measurement. The characterization script still uses `localhost` (PA-65).
 
 ## Not checked at the public URL
 

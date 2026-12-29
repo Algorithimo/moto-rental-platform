@@ -1,0 +1,1 @@
+grep -nE of V7 over docs/architecture.md: no line printed. The page states no number with a unit; its numbers are identifiers, ports of the Compose file and the counts the script compares.

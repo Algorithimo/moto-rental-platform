@@ -25,7 +25,20 @@ public class WorkerTests
 
         var hosted = worker.Services.GetServices<IHostedService>().Select(s => s.GetType().Name);
 
-        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService"], hosted);
+        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService", "SentEventsRemovalService"], hosted);
+    }
+
+    [Fact]
+    public void A_time_of_removal_of_zero_stops_the_worker_and_names_the_setting()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => WorkerHost.CreateBuilder([], settings =>
+            settings.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Messaging:Provider"] = "RabbitMQ",
+                ["Outbox:RemoveSentAfterDays"] = "0"
+            })));
+
+        Assert.Contains("Outbox:RemoveSentAfterDays", error.Message);
     }
 
     [Fact]

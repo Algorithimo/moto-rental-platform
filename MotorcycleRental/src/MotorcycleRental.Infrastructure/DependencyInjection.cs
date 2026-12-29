@@ -112,6 +112,7 @@ namespace MotorcycleRental.Infrastructure
             services.AddSingleton(OutboxSetting.Read(configuration));
             services.AddScoped<OutboxDispatcher>();
             services.AddHostedService<OutboxDispatcherService>();
+            services.AddHostedService<SentEventsRemovalService>();
 
             return services;
         }

@@ -1,0 +1,44 @@
+Red seen before each implementation (stubs that did nothing).
+
+== settings
+Api.IdempotencyKeyTests.A_time_that_is_not_above_zero_stops_the_start_and_names_the_setting(key: "Idempotency:RemoveAfterHours", value: "-1") [FA
+Infrastructure.OutboxSettingTests.A_pace_that_would_never_send_or_never_rest_stops_the_start_and_names_the_setting(key: "Outbox:RemoveSentAfterDa
+Api.IdempotencyKeyTests.A_time_that_is_not_above_zero_stops_the_start_and_names_the_setting(key: "Idempotency:RemoveAfterHours", value: "0") [FAI
+Infrastructure.OutboxSettingTests.A_pace_that_would_never_send_or_never_rest_stops_the_start_and_names_the_setting(key: "Outbox:RemoveSentAfterDa
+Api.IdempotencyKeyTests.With_no_setting_an_answer_is_kept_24_hours_and_a_claim_60_seconds [FAIL]
+Infrastructure.OutboxSettingTests.The_pace_comes_from_the_settings [FAIL]
+Api.IdempotencyKeyTests.The_times_come_from_the_settings [FAIL]
+Application.VersionedSettingsTests.The_versioned_settings_state_the_limits [FAIL]
+Com falha! – Com falha:     8, Aprovado:    22, Ignorado:     0, Total:    30, Duração: 104 ms - dll (net10.0)
+
+== store
+IdempotencyStoreTests.Two_removals_at_once_take_different_rows_and_neither_waits [FAIL]
+IdempotencyStoreTests.One_round_removes_no_more_than_its_limit_the_oldest_first_and_repeated_rounds_finish [FAIL]
+IdempotencyStoreTests.A_request_that_meets_a_removal_waits_for_it_and_takes_the_key [FAIL]
+IdempotencyStoreTests.A_key_goes_when_the_extra_time_after_its_expiry_has_passed_and_the_others_stay [FAIL]
+IdempotencyStoreTests.An_answer_that_comes_after_its_claim_was_removed_is_not_kept_and_the_key_is_free [FAIL]
+Com falha! – Com falha:     5, Aprovado:    10, Ignorado:     0, Total:    15, Duração: 22 s - dll (net10.0)
+
+== request
+IdempotencyTests.An_operation_slower_than_its_claim_keeps_its_answer_when_a_removal_runs_in_between [FAIL]
+IdempotencyTests.When_the_removal_fails_the_answer_is_the_same_and_a_later_request_removes [FAIL]
+IdempotencyTests.A_removal_that_never_ends_holds_no_answer_and_gives_up_after_its_limit [FAIL]
+IdempotencyTests.With_no_worker_a_request_with_a_new_key_removes_the_expired_ones [FAIL]
+IdempotencyTests.After_a_removal_a_valid_key_repeats_the_first_answer_and_an_expired_one_runs_again [FAIL]
+Com falha! – Com falha:     5, Aprovado:    24, Ignorado:     0, Total:    29, Duração: 1 m 55 s - dll (net10.0)
+
+== service
+Infrastructure.SentEventsRemovalServiceTests.A_removal_that_fails_is_tried_again_an_hour_later_and_removes [FAIL]
+Infrastructure.SentEventsRemovalServiceTests.A_full_round_is_followed_at_once_by_another_and_the_last_by_an_hour [FAIL]
+Com falha! – Com falha:     2, Aprovado:     1, Ignorado:     0, Total:     3, Duração: 40 s - dll (net10.0)
+
+== outbox
+WorkerTests.The_worker_hosts_the_dispatcher_of_the_outbox_and_the_consumer [FAIL]
+OutboxStateEndpointTests.A_removal_of_sent_events_changes_no_number [FAIL]
+OutboxTests.A_removal_works_while_a_dispatcher_holds_its_transaction_and_the_line_is_the_same [FAIL]
+OutboxTests.An_event_goes_when_the_time_after_it_was_sent_has_passed_and_one_that_waits_never_does [FAIL]
+OutboxTests.With_removals_running_the_waiting_events_are_sent_in_the_order_they_were_stored [FAIL]
+OutboxTests.One_round_removes_no_more_events_than_its_limit_and_repeated_rounds_finish [FAIL]
+MotorcycleNotificationTests.An_event_delivered_again_after_its_row_was_removed_is_stored_as_one_notification [FAIL]
+MotorcycleNotificationTests.A_worker_that_starts_removes_the_events_sent_long_ago [FAIL]
+Com falha! – Com falha:     8, Aprovado:    26, Ignorado:     0, Total:    34, Duração: 53 s - dll (net10.0)

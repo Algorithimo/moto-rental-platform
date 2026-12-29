@@ -28,6 +28,10 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
             builder.HasIndex(r => new { r.Scope, r.Key })
                 .IsUnique()
                 .HasDatabaseName("UX_IdempotencyKeys_Scope_Key");
+
+            // The removal of the expired keys runs at each request that takes a key
+            builder.HasIndex(r => r.ExpiresAt)
+                .HasDatabaseName("IX_IdempotencyKeys_ExpiresAt");
         }
     }
 }

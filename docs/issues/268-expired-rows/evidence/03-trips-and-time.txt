@@ -1,0 +1,48 @@
+Trips and time of POST /api/rentals, 80 requests each, delay 14 ms, pause 200 ms, on a PostgreSQL container made for the run. Tool: docs/issues/192-rental-creation-time/measure.mjs, run from a copy that also
+prints what the proxy saw during the whole run, after the answers too (the original counts up to the answer). A first run of the same day, with the original, gave medians of 71.45 (main) and 77.61 ms (branch) with a key and
+38.33 and 41.58 ms without one, a path this change does not touch: it was repeated, and these are the figures of the second run.
+
+== main, with a key
+
+80 requests, 80 with the trips below, with an Idempotency-Key; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.79 |    16.95 |    0 |    60 | 1. DISCARD ALL ; INSERT IdempotencyKeys
+     1.27 |    16.77 |    1 |  1875 | 2. DISCARD ALL ; SELECT Drivers
+     1.12 |    16.62 |    1 |    77 | 3. INSERT Rentals
+     1.02 |    16.28 |    0 |    58 | 4. DISCARD ALL ; UPDATE IdempotencyKeys
+     0.80 |          |      |       | after the last trip, until the client has the answer
+in trips    67.82   outside them     6.18   server time: median    72.89, p95   100.18, max  1231.45
+removal statements seen by the proxy during the whole run: 0
+statements: INSERT IdempotencyKeys 80, SELECT Drivers 80, INSERT Rentals 80, UPDATE IdempotencyKeys 80
+== main, without a key
+
+80 requests, 80 with the trips below; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     2.65 |    16.72 |    1 |  1875 | 1. DISCARD ALL ; SELECT Drivers
+     1.02 |    16.74 |    1 |    77 | 2. INSERT Rentals
+     1.27 |          |      |       | after the last trip, until the client has the answer
+in trips    33.69   outside them     4.83   server time: median    38.17, p95    51.31, max   969.81
+removal statements seen by the proxy during the whole run: 0
+statements: SELECT Drivers 80, INSERT Rentals 80
+== branch, with a key
+
+80 requests, 77 with the trips below, with an Idempotency-Key; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     1.69 |    16.66 |    0 |    60 | 1. DISCARD ALL ; INSERT IdempotencyKeys
+     1.19 |    16.43 |    1 |  1875 | 2. DISCARD ALL ; SELECT Drivers
+     1.09 |    16.34 |    1 |    77 | 3. INSERT Rentals
+     0.99 |    16.04 |    0 |    58 | 4. DISCARD ALL ; UPDATE IdempotencyKeys
+     0.75 |          |      |       | after the last trip, until the client has the answer
+in trips    66.53   outside them     5.64   server time: median    72.25, p95   109.13, max  1055.85
+removal statements seen by the proxy during the whole run: 80
+statements: INSERT IdempotencyKeys 80, SELECT Drivers 80, INSERT Rentals 80, UPDATE IdempotencyKeys 80, LOCK IdempotencyKeys 80
+== branch, without a key
+
+80 requests, 80 with the trips below; delay to the database 14 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     3.10 |    17.20 |    1 |  1875 | 1. DISCARD ALL ; SELECT Drivers
+     1.15 |    17.19 |    1 |    77 | 2. INSERT Rentals
+     1.43 |          |      |       | after the last trip, until the client has the answer
+in trips    34.62   outside them     5.95   server time: median    39.19, p95    57.79, max  1029.36
+removal statements seen by the proxy during the whole run: 0
+statements: SELECT Drivers 80, INSERT Rentals 80

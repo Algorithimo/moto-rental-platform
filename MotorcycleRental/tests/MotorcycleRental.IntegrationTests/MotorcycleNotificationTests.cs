@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Events;
+using MotorcycleRental.Domain.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -126,6 +128,42 @@ public class MotorcycleNotificationTests(ApiWithBrokerFixture api) : IAsyncLifet
         var stored = await api.OnDatabaseAsync(db => db.MotorcycleEvents.AsNoTracking().ToListAsync());
         Assert.Equal([sentinel.Id], stored.Select(e => e.MotorcycleId));
         Assert.DoesNotContain(stored, e => e.MotorcycleId == other.Id);
+    }
+
+    [Fact]
+    public async Task A_worker_that_starts_removes_the_events_sent_long_ago()
+    {
+        var old = new OutboxMessage(Guid.NewGuid(), "Test", "{}", DateTime.UtcNow.AddDays(-31));
+        old.MarkAsSent(DateTime.UtcNow.AddDays(-30));
+        await api.OnDatabaseAsync(async db => { db.OutboxMessages.Add(old); await db.SaveChangesAsync(); });
+
+        await using var worker = await api.StartWorkerOfItsOwnAsync();
+
+        await Eventually.TrueAsync(
+            async () => !await api.OnDatabaseAsync(db => db.OutboxMessages.AnyAsync(m => m.Id == old.Id)),
+            "the event sent 30 days ago is removed");
+    }
+
+    [Fact]
+    public async Task An_event_delivered_again_after_its_row_was_removed_is_stored_as_one_notification()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", year: 2024);
+        await Eventually.TrueAsync(async () => await NotificationsOfAsync(motorcycle) == 1, "the notification of the first delivery");
+        await Eventually.TrueAsync(async () => (await EventOfAsync(motorcycle)).SentAt is not null, "the event marked as sent");
+        var sent = await EventOfAsync(motorcycle);
+        await using (var scope = api.OnHost(services => services.CreateAsyncScope()))
+        {
+            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().Outbox
+                .RemoveSentAsync(DateTime.UtcNow.AddDays(1), 500, TestContext.Current.CancellationToken);
+        }
+
+        Assert.False(await api.OnDatabaseAsync(db => db.OutboxMessages.AnyAsync(m => m.Id == sent.Id)));
+        await api.PublishAsync(System.Text.Json.JsonSerializer.Deserialize<MotorcycleRental.Domain.Events.MotorcycleCreatedEvent>(sent.Payload)!);
+        // Handled after the delivery above: when its notification is stored, that one was handled.
+        var sentinel = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D24", identifier: "MOTO-AFTER", year: 2024);
+        await Eventually.TrueAsync(async () => await NotificationsOfAsync(sentinel) == 1, "the notification of the motorcycle sent after");
+
+        Assert.Equal(1, await NotificationsOfAsync(motorcycle));
     }
 
     [Fact]

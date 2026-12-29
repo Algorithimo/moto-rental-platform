@@ -21,6 +21,11 @@ namespace MotorcycleRental.Api.Idempotency
         /// <summary>An operation takes milliseconds: a client that waits this long finds the answer.</summary>
         private const string SecondsToWait = "1";
 
+        // A request adds one key and removes up to this many, so what accumulated goes down with use
+        private const int RemovalRound = 100;
+
+        private static readonly TimeSpan RemovalLimit = TimeSpan.FromSeconds(5);
+
         public async Task InvokeAsync(HttpContext context, IIdempotencyStore store)
         {
             var marked = context.GetEndpoint()?.Metadata.GetMetadata<IdempotentAttribute>() is not null;
@@ -45,6 +50,9 @@ namespace MotorcycleRental.Api.Idempotency
             switch (await store.ClaimAsync(claim))
             {
                 case null:
+                    // After the answer was delivered, so that no client waits. The store is still alive there, because
+                    // the parameters of this method already read the services of the request.
+                    context.Response.OnCompleted(() => RemoveExpiredAsync(store, claim.ClaimedAt - settings.RemoveAfter));
                     await RunAsync(context, store, claim);
                     break;
                 case var holder when holder.RequestHash != requestHash:
@@ -62,6 +70,21 @@ namespace MotorcycleRental.Api.Idempotency
                         $"The first request with this {IdempotencyKey.Header} is still running. Try again in a moment")
                         .WriteAsync(context);
                     break;
+            }
+        }
+
+        /// <summary>Catches everything: the next request with a new key tries again.</summary>
+        private async Task RemoveExpiredAsync(IIdempotencyStore store, DateTime expiredUntil)
+        {
+            try
+            {
+                // not the token of the request: the answer is already with the client
+                using var limit = new CancellationTokenSource(RemovalLimit);
+                await store.RemoveExpiredAsync(expiredUntil, RemovalRound, limit.Token);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "The expired idempotency keys could not be removed; a later request tries again");
             }
         }
 
@@ -90,7 +113,7 @@ namespace MotorcycleRental.Api.Idempotency
         {
             if (!await store.CompleteAsync(claim.Id, answer, claim.ClaimedAt + settings.KeyLifetime))
             {
-                logger.LogWarning("The operation of claim {ClaimId} ended after the claim expired and another request took the key", claim.Id);
+                logger.LogWarning("The operation of claim {ClaimId} ended after the claim expired and another request took the key or it was removed", claim.Id);
             }
         }
 

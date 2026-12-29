@@ -9,6 +9,8 @@ namespace MotorcycleRental.Application.Outbox
         public const string BatchSizeKey = "Outbox:BatchSize";
         public const string MaxRetryDelayKey = "Outbox:MaxRetryDelaySeconds";
 
+        public const string RemoveSentAfterKey = "Outbox:RemoveSentAfterDays";
+
         /// <summary>How long to wait before looking for new events.</summary>
         public TimeSpan PollingInterval { get; init; } = TimeSpan.FromSeconds(1);
 
@@ -17,6 +19,9 @@ namespace MotorcycleRental.Application.Outbox
 
         /// <summary>The longest wait between two attempts while sending keeps failing.</summary>
         public TimeSpan MaxRetryDelay { get; init; } = TimeSpan.FromSeconds(60);
+
+        /// <summary>How long after it was sent an event is removed.</summary>
+        public TimeSpan RemoveSentAfter { get; init; } = TimeSpan.FromDays(7);
 
         /// <summary>The wait after this many failures in a row: the interval, doubled at each failure after the first.</summary>
         public TimeSpan WaitAfter(int failures) =>

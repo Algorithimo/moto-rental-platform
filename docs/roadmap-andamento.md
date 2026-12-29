@@ -266,7 +266,7 @@ Where: `OutboxRepository`, `OutboxDispatcher`.
 If changed: the repository and its tests.
 
 ### PA-22 - Sent rows are never removed
-State: OPEN
+State: CLOSED by #268: the worker removes an event 7 days after it was sent (`Outbox:RemoveSentAfterDays`, D143).
 Chosen: leave; one row for each motorcycle registered.
 Other options: remove rows sent more than some days ago (cost: a small job and a setting).
 Where: table `OutboxMessages`.
@@ -320,7 +320,7 @@ Where: `IdempotencyMiddleware`, ADR 0009.
 If changed: a task of its own, delicate.
 
 ### PA-28 - Expired keys are never removed, and two headers are not readable by a browser
-State: OPEN
+State: CLOSED by #268 for the expired keys (the API removes them 24 hours after the expiry, D142); OPEN for the two headers.
 Chosen: leave both. Expired rows stay (832 bytes measured for a rental, about 300 MB a year at 1,000 requests with a key a day). `Idempotency-Replayed` and `Retry-After` are not exposed by CORS.
 Other options: a small job that removes expired rows (it could be the one of PA-22); one line in the CORS policy when the screens need to read the headers.
 Where: table `IdempotencyKeys`; `Api/Cors`.
@@ -689,8 +689,20 @@ The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task
 
 ## T46 - #266
 
-Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. Open: the check at the public URL, after the merge, by another session.
+Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. The check at the public URL passed on 2026-12-29 (`evidence/07-public-url.txt` of its folder).
 Changed in the general plan: nothing.
+
+## T47 - #268
+
+Done: expired idempotency keys are removed by the API, after the answer of a request that took a key, and sent events by the worker, in a service apart from the dispatcher (D142, D143). Proofs in `docs/issues/268-expired-rows/`.
+Changed in the general plan: nothing.
+
+### PA-66 - With no request that takes a new key, the last expired keys stay
+State: OPEN
+Chosen: leave. The table does not grow meanwhile, but those answers are kept longer than 48 hours.
+Other options: the worker removes them too, when #23 publishes it (cost: one more call in its service).
+Where: `IdempotencyMiddleware`, ADR 0009.
+If changed: the service of the removal and its tests.
 
 ## Reviewer observations for the end of the milestone
 
@@ -704,9 +716,9 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T7 #132 | `Errors/ErrorAnswer.cs` | `WriteAsync` does not check `Response.HasStarted`. |
 | T7 #132 | `tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs` | The pattern that looks for internal messages misses one without its key words. |
 | T8 #164 | `Application/ExternalServices` | No test stops a storage adapter from deciding formats again; the rule is kept by the interface only. |
-| T11 #56 | `docs/issues/056-outbox` | Sent rows of the outbox are never removed, and `/health/ready` of the API still asks the broker (PA-22, PA-23). |
+| T11 #56 | `docs/issues/056-outbox` | Sent rows of the outbox are never removed (resolved by #268), and `/health/ready` of the API still asks the broker (PA-22, PA-23). |
 | T12 #165 | `appsettings.json` of the worker | The test of versioned settings does not guard it (PA-8). |
-| T15 #73 | `Api/Idempotency/IdempotencyMiddleware.cs` | Expired keys are never removed, and `Retry-After` is fixed at 1 s while a claim may last 60 s. |
+| T15 #73 | `Api/Idempotency/IdempotencyMiddleware.cs` | Expired keys are never removed (resolved by #268), and `Retry-After` is fixed at 1 s while a claim may last 60 s. |
 | T15 #73 | CORS settings of the API | `Idempotency-Replayed` and `Retry-After` are not exposed to the browser; it matters when the screens send the key. |
 | T19 #180 | `docs/adr` | The setting `Business:TimeZone` and the `BusinessClock` have no record of decision, only the plan. |
 | T19 #180 | `tests` (`HostAt`) | The helper depends on `TimeProvider` being registered as an instance, and would fail unreadably otherwise. |

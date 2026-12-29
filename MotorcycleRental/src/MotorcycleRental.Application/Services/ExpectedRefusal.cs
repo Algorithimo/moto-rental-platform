@@ -6,7 +6,7 @@ namespace MotorcycleRental.Application.Services
 {
     /// <summary>
     /// A refusal an operation expects, and the one place that turns it into an answer and logs it. What is not in the
-    /// list of an operation is not caught: it leaves the service and is answered 500.
+    /// list of an operation is not caught: it leaves the service, and the error middleware answers it by its type.
     /// </summary>
     public sealed class ExpectedRefusal
     {

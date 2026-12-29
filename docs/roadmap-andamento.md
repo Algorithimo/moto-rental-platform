@@ -59,6 +59,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
 | T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +44 Node | PA-70, PA-71 |
+| T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
 | T53 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
 
 ## T1 - #158
@@ -770,6 +771,10 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T50 #274 | `.git-blame-ignore-revs` | 305 blank lines are still attributed to 8a8ac42 by `git blame`, a limit of git. |
 | T50 #274 | `docs/milestones.md` | The review of Milestone 1 still gives #274 as open, in its introduction and in "Still open": it is a dated record. |
 | T50 #274 | `docs/issues/274-line-endings/evidence/08-characterization.txt` | It keeps the summary only, not the files compared. |
+| T52 #275 | `Infrastructure/Repositories/MotorcycleRepository.cs` | `GetByPlateAsync` puts the plate in capital letters without trimming it, and nothing calls it. |
+| T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
+| T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
+| T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -827,7 +832,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | Issue | What | State |
 |---|---|---|
 | #274 | Line endings normalized, so that a small edit shows as a small diff | done |
-| #275 | A plate in lower case is refused at registration and accepted at the change of plate | open |
+| #275 | A plate in lower case is refused at registration and accepted at the change of plate | done |
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | done |
 | #277 | Containers of its own for the characterization | done |
 | #278 | Members of interfaces that nobody calls removed | open |
@@ -839,7 +844,8 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 ## T50 - #274
 
 Done: `.gitattributes` states LF for text, the evidence folders are not converted, 14 files were normalized in a commit of their own, listed in `.git-blame-ignore-revs`. Proofs in `docs/issues/274-line-endings/`.
-Entered: pull request #285.
+Entered: pull request #285 (merge adb7ff9).
+Session of #274: no test added (548 and 524), refused once by the review. Its observation, a false sentence about published costs in `issues/274-line-endings/result.md`, was corrected by the pull request of #275.
 Review: refused once at c37b257, for the records only; the part of the line endings was approved.
 Changed in the general plan: nothing.
 
@@ -871,6 +877,12 @@ Chosen: not checked, because the issue does not ask for them: the row of issues 
 Other options: a rule of the first part of the checker for each.
 Where: `docs/roadmap.md`, `docs/roadmap.html`.
 If changed: two rules and their tests.
+
+## T52 - #275
+
+Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/issues/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
+Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
+Changed in the general plan: nothing.
 
 ## T53 - #277
 

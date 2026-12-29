@@ -845,7 +845,16 @@ Changed in the general plan: nothing.
 ## T51 - #276
 
 Done: the job "Build and test" runs every test file, the checker of the artifacts, the one of the code references over every page that may hold them and the new `docs/tools/check-roadmap.mjs`; `roadmap.yml` compares the whole roadmap with GitHub each Monday and by hand. Proofs in `docs/issues/276-checkers-in-pipeline/`.
-Entered: pull request of the branch `issue/276-checkers-in-pipeline`. Review: not yet done.
+Entered: pull request #286. Review: approved, with nothing sent back. Its session added no .NET test (548 unit and 524 integration) and took the Node tests from 50 to 94.
+Seen by the review and only recorded:
+
+- `check-roadmap.mjs` ignores an option written wrong and exits 0.
+- No test proves that the token reaches the reading of GitHub.
+- Taking `...base.closed` out of `touchedBy` fails no test.
+- A milestone not named "Milestone N" would be printed as "Milestone NaN".
+- A pull request that does not exist gives "not compared" and exit 0 (PA-70).
+- A pull request from a fork and the schedule of `roadmap.yml` were not proved.
+
 Changed in the general plan: nothing.
 
 ### PA-70 - A refusal of GitHub for good leaves the pull requests green

@@ -117,3 +117,7 @@ test('a false status saved by the pull request is a problem, and so is an entry 
   const removed = check({ base: [[entry(1), entry(2)], [1]], head: [[entry(1)], [1]], github: [gh(1, true), gh(2)] });
   assert.deepEqual(removed.problems, ['#2 is in Milestone 1 on GitHub and is not in the list']);
 });
+
+test('a pull request that corrects an old difference has no problem', () => {
+  assert.deepEqual(check({ base: [[entry(1)], []], head: [[entry(1)], [1]] }), { problems: [], warnings: [] });
+});

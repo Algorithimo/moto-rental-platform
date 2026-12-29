@@ -54,5 +54,10 @@ export function checkPages(roadmap, progress) {
 
 export function compare(roadmap, github) {
   const differences = [];
+  const tell = (issue, what) => differences.push({ issue, text: `#${issue} ${what}` });
+  const listed = new Map(roadmap.issues.map(i => [i.n, i]));
+  for (const i of github) {
+    if (i.m !== null && !listed.has(i.n)) tell(i.n, `is in Milestone ${i.m} on GitHub and is not in the list`);
+  }
   return differences;
 }

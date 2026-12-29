@@ -82,7 +82,9 @@ export function closedBy(body, repo) {
 // The numbers whose entry was added, removed or changed, or that entered or left the saved status.
 export function touchedBy(base, head) {
   const before = new Map(base.issues.map(i => [i.n, JSON.stringify(i)]));
-  return new Set(head.issues.filter(i => before.get(i.n) !== JSON.stringify(i)).map(i => i.n));
+  const after = new Map(head.issues.map(i => [i.n, JSON.stringify(i)]));
+  const numbers = [...before.keys(), ...after.keys(), ...base.closed, ...head.closed];
+  return new Set(numbers.filter(n => before.get(n) !== after.get(n) || base.closed.includes(n) !== head.closed.includes(n)));
 }
 export function report(differences, touched) {
   const texts = fails => differences.filter(d => touched.has(d.issue) === fails).map(d => d.text);

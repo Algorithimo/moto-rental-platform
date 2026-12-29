@@ -108,3 +108,12 @@ test('a wrong entry added by the pull request is a problem', () => {
   const r = check({ head: [[entry(1), entry(99)], [1]] });
   assert.deepEqual(r, { problems: ['#99 is in the list and is not an issue of GitHub'], warnings: [] });
 });
+
+test('a false status saved by the pull request is a problem, and so is an entry it removes', () => {
+  const saved = check({ base: [[entry(1)], []], head: [[entry(1)], [1]], github: [gh(1)] });
+  assert.deepEqual(saved.problems, ['#1 is saved as closed and is open on GitHub']);
+  const unsaved = check({ base: [[entry(1)], [1]], head: [[entry(1)], []] });
+  assert.deepEqual(unsaved.problems, ['#1 is closed on GitHub and is not saved as closed']);
+  const removed = check({ base: [[entry(1), entry(2)], [1]], head: [[entry(1)], [1]], github: [gh(1, true), gh(2)] });
+  assert.deepEqual(removed.problems, ['#2 is in Milestone 1 on GitHub and is not in the list']);
+});

@@ -1,0 +1,9 @@
+$ node docs/process/build.mjs
+built motorcycle-registration
+built driver-signup
+built rental-start
+built rental-return
+$ git status --short docs/process
+ M docs/process/build.mjs
+ M docs/process/driver-signup.bpmn
+ M docs/process/driver-signup.svg

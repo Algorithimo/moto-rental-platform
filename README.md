@@ -8,8 +8,8 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 
 ## Estado atual
 
-- Roda em uma máquina com um comando: o Docker Compose constrói a imagem da API e a inicia com o banco e o broker. Não está publicada.
-- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação nem imagem de contêiner da API. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Roda em uma máquina com um comando: o Docker Compose constrói a imagem da API e a inicia com o banco e o broker. A API está publicada no Azure; o worker e o broker não estão (veja [Nuvem (Azure)](#nuvem-azure)).
+- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -172,7 +172,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 - Recebe a foto da CNH em PNG ou BMP. O arquivo vai para uma pasta temporária do disco local (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`); não há armazenamento durável.
 
 **Locações** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs`
-- Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs`).
+- Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
 - A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
 - Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Uma devolução no próprio dia do início cobra uma diária, e a multa, quando o plano tem, incide sobre as restantes. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília: a moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início.
@@ -262,7 +262,7 @@ Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
 
 ### Tempo de resposta
 
-Toda resposta da API traz o cabeçalho `Server-Timing: app;dur=<milissegundos>`, o tempo que a requisição passou na aplicação até a resposta começar (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs`); o Swagger, servido antes, não o traz. O workflow `.github/workflows/response-time.yml`, disparado à mão, mede por esse cabeçalho o percentil 95 de cada endpoint do caminho principal da API publicada e falha acima de 100 ms; como rodar está em [perf/README.md](perf/README.md), e a decisão, no [ADR 0010](docs/adr/0010-response-time-measurement.md). Cada execução deixa motos, entregadores e locações marcados com `perf-` no banco.
+Toda resposta da API traz o cabeçalho `Server-Timing: app;dur=<milissegundos>`, o tempo que a requisição passou na aplicação até a resposta começar (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs`); o documento da API (`/swagger/v1/swagger.json`) e a sua página também o trazem. O workflow `.github/workflows/response-time.yml`, disparado à mão, mede por esse cabeçalho o percentil 95 de cada endpoint do caminho principal da API publicada e falha acima de 100 ms; como rodar está em [perf/README.md](perf/README.md), e a decisão, no [ADR 0010](docs/adr/0010-response-time-measurement.md). Cada execução deixa motos, entregadores e locações marcados com `perf-` no banco.
 
 ### Respostas e erros
 

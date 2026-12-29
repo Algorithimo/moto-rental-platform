@@ -97,7 +97,7 @@
     <bpmn:association id="Assoc_driver_signup_2" sourceRef="Note_driver_signup_2" targetRef="Task_ValidateDriver" />
     <bpmn:textAnnotation id="Note_driver_signup_3"><bpmn:text>A driver with licence type B can register but cannot rent.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_driver_signup_3" sourceRef="Note_driver_signup_3" targetRef="Task_SaveDriver" />
-    <bpmn:textAnnotation id="Note_driver_signup_4"><bpmn:text>Divergence: only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL (issue #24).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_driver_signup_4"><bpmn:text>Divergence: only the extension is checked, and the file goes to local disk with a placeholder URL (issue #24). The server makes the file name (#158).</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_driver_signup_4" sourceRef="Note_driver_signup_4" targetRef="Task_StoreFile" />
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram_driver_signup">

@@ -53,4 +53,15 @@ public class ExpectedRefusalTests
         Assert.Equal((ErrorKind.Refusal, "no"), (answer.Kind, Assert.Single(answer.Errors)));
         AssertEntry("Cannot delete", thrown);
     }
+
+    [Fact]
+    public async Task A_conflict_is_answered_with_the_sentence_of_the_operation_and_logged_with_the_exception()
+    {
+        var thrown = new ConcurrencyConflictException("kept");
+
+        var answer = await RunAsync(thrown, ExpectedRefusal.Conflict("Changed"));
+
+        Assert.Equal((ErrorKind.Refusal, "Changed"), (answer.Kind, Assert.Single(answer.Errors)));
+        AssertEntry("Conflict with another request", thrown);
+    }
 }

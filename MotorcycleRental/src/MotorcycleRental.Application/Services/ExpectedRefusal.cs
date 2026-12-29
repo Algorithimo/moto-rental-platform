@@ -13,9 +13,10 @@ namespace MotorcycleRental.Application.Services
         private readonly Type _type;
         private readonly string _entry;
         private readonly bool _keepsException;
+        private readonly string? _sentence;
 
-        private ExpectedRefusal(Type type, string entry, bool keepsException) =>
-            (_type, _entry, _keepsException) = (type, entry, keepsException);
+        private ExpectedRefusal(Type type, string entry, bool keepsException, string? sentence = null) =>
+            (_type, _entry, _keepsException, _sentence) = (type, entry, keepsException, sentence);
 
         /// <summary>A rule that refuses: its message is the answer, and the log does not keep the exception.</summary>
         public static ExpectedRefusal Rule<TException>(string entry = "Business rule violation: {Reason}") where TException : DomainException =>
@@ -23,6 +24,10 @@ namespace MotorcycleRental.Application.Services
 
         /// <summary>A rule that only the database found, where the check before should have: the log keeps the exception.</summary>
         public static ExpectedRefusal LastGuard(string entry) => new(typeof(BusinessRuleException), entry, keepsException: true);
+
+        /// <summary>Another request got there first: the answer is the sentence of the operation.</summary>
+        public static ExpectedRefusal Conflict(string sentence, string entry = "Conflict with another request") =>
+            new(typeof(ConcurrencyConflictException), entry, keepsException: true, sentence);
 
         /// <summary>Runs the use case and answers the refusals of the list, logged with the logger of the service.</summary>
         public static async Task<ApiResponse<T>> HandledAsync<T>(ILogger logger, ExpectedRefusal[] expected, Func<Task<ApiResponse<T>>> useCase)
@@ -42,7 +47,7 @@ namespace MotorcycleRental.Application.Services
                     logger.LogWarning(refusal._entry, ex.Message);
                 }
 
-                return ApiResponse<T>.Refusal(ex.Message);
+                return ApiResponse<T>.Refusal(refusal._sentence ?? ex.Message);
             }
         }
     }

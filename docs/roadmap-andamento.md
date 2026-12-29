@@ -774,6 +774,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
 | T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
 | T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
+| T52 #275 | `docs/risk-analysis.md` | The table of the end of the milestone still says "True today" for RK-30: it is a dated record, left as it is. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -872,4 +873,5 @@ If changed: two rules and their tests.
 
 Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/issues/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
 Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
+Entered: pull request #289 (merge e022f5d). Session of #275: +11 unit and +14 integration (559 and 538), never sent back.
 Changed in the general plan: nothing.

@@ -46,4 +46,18 @@ public class MotorcyclePlateTests(ApiFixture api) : IAsyncLifetime
 
     private async Task<Answer> ChangePlateAsync(Guid id, string? plate) => await Answer.FromAsync(
         await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{id}/plate", new { plate }, TestContext.Current.CancellationToken));
+
+    [Fact]
+    public async Task The_plate_is_described_in_the_same_way_in_both_requests()
+    {
+        var document = await PublishedDocument.ReadAsync(api);
+        string DescriptionIn(string schema) => PublishedDocument.TextOf(
+            document.Schemas.Single(s => s.Name == schema).Json.GetProperty("properties").GetProperty("plate"), "description");
+
+        var registration = DescriptionIn("CreateMotorcycleRequest");
+
+        Assert.Equal(registration, DescriptionIn("UpdateMotorcyclePlateRequest"));
+        foreach (var words in new[] { "ABC1234 or ABC1D23", "in any case", "spaces around it", "kept in capital letters" })
+            Assert.Contains(words, registration);
+    }
 }

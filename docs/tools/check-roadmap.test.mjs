@@ -34,3 +34,8 @@ test('a task section with no row for its issue is named: no row, or a row under 
   assert.deepEqual(pages({ sections: [['T3', 7], ['T1', 2]] }),
     ['section T3 has no row for #7', 'section T1 has no row for #2']);
 });
+
+test('a row of another table is not a task, and a task with no section is not a problem', () => {
+  const markdown = table([['T1', 1]]) + '## Reviews\n\n| Task | Result |\n|---|---|\n| T4 | #161 passed |\n| T1 | #161 passed |\n';
+  assert.deepEqual(road.checkPages(road.readRoadmap(html([entry(1)], [])), road.readProgress(markdown)), []);
+});

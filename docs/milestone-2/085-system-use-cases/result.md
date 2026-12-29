@@ -39,6 +39,7 @@ The plan had not read the texts of #27, #41 to #43, #57, #66 and #303, and was w
 - **#57 asks the owner to confirm the rule of the photo**, so SUC-12 E9 and section 9 say so.
 - **Signing out** (#32) is a flow of SUC-01, so that the screen items of V7 have a place.
 - **Refusals the facts of the plan did not list:** the invalid `Idempotency-Key` (400, SUC-12 E1 and SUC-15 E1), the form that cannot be read (400, SUC-10 E2), the rental not found (404, SUC-13 E1).
+- **Found by reading the threat model to its end:** SUC-13 did not say what the list of the rentals of another driver answers (D150; E2 and a row of section 9), SUC-01 E2 gave 401 to any request with no token although some endpoints stay public, and the row of section 9 about them now names the ones of its question 4.
 - The script also checks the sentences of the alternative flows, and the three tables of section 10 against the cards.
 - The evidence of V13 is three screenshots and not one.
 

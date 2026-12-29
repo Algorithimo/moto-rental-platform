@@ -33,7 +33,7 @@ No request to the public URL can show this change: it touches no product code.
 ## What changed from the plan
 
 - `check-references.mjs` has no exported function: its tests run the command in a folder made for them, which proves the same with less code.
-- Three tests were added: nothing of an answer of GitHub that is not JSON is printed (the message of a parse error quoted it); "not compared" is annotated on GitHub Actions; an annotation names both issues of a finding about two (seen in sample A, where only one of the two was named; `03-each-step-red.txt` holds the output from before this fix).
+- Two tests and one assertion were added: nothing of an answer of GitHub that is not JSON is printed (the message of a parse error quoted it); "not compared" is annotated on GitHub Actions; an annotation names both issues of a finding about two (seen in sample A, where only one of the two was named; `03-each-step-red.txt` holds the output from before this fix).
 - Besides 35, 36 and 40, the tests 7, 9, 20, 21 and 22 started green and were then broken on purpose. The tests 26 and 27 were written and made green together.
 - An empty saved status is refused, as the design says; the data of some tests was adjusted for it.
 - In sample A the check against GitHub also named #276, saved as closed and open, because a sample says no closing word.

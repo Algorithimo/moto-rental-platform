@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.7, 2026-12-29 (1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.8, 2026-12-29 (1.8 says that the simulation refuses a date too far ahead, shows the exposure of RK-06 and RK-07 when they entered, counts 19 high risks and says that the performance check is run by hand, #281; 1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## 1. Objective and what is out
 
@@ -43,15 +43,15 @@ Beside the pyramid:
 
 One row per risk that was rated high when it entered the register; the ratings of today are in the [register](risk-analysis.md). A risk is not considered mitigated until these tests exist and pass.
 
-| Risk | Exposure | What is tested | Level | Issue |
+| Risk | Exposure when it entered | What is tested | Level | Issue |
 |---|---|---|---|---|
 | RK-01 | 9 | Without a token, every protected route answers "not signed in"; a driver token is refused on administrator routes; a driver cannot read or change another driver | API (integration through HTTP); end to end for the sign-in | #28, #29, #38 |
 | RK-02 | 9 | Each plan: on time, one day early, one day late, first day of each of the five plans, charged as one day, last day; penalty rates; extra-day charge | Unit | #5, #257 |
 | RK-03 | 9 | A file whose content is not an image is refused whatever its name; a name with folder segments cannot leave the storage; a stored file is read back after a restart | Unit for the checks; integration against the storage emulator | #24 |
 | RK-04 | 9 | The image starts with the configuration of the cloud and answers the health endpoint; it starts with no broker configured | Smoke test of the container and after each deploy | #11, #15, #16, #17 |
 | RK-05 | 6 | With the broker down, a registration succeeds and its event is delivered when the broker returns; with the database out for the worker, an event stays in the queue and its notification is stored once when the database returns | Integration with a real broker and a real database | #8, #56, #211 |
-| RK-06 | 3 | Many requests for the same motorcycle at the same moment: exactly one rental; the same for one driver; the test is proven by removing the protection and seeing it fail | Integration with a real database | #7, #64 |
-| RK-07 | 3 | Two returns of one rental at the same moment: one accepted | Integration with a real database | #64 |
+| RK-06 | 6 | Many requests for the same motorcycle at the same moment: exactly one rental; the same for one driver; the test is proven by removing the protection and seeing it fail | Integration with a real database | #7, #64 |
+| RK-07 | 6 | Two returns of one rental at the same moment: one accepted | Integration with a real database | #64 |
 | RK-08 | 6 | A simulation and a return dated before the start are refused | Unit | #5 |
 | RK-09 | 6 | A rental created today starts tomorrow, whatever the client sends; the clock is injected | Unit | #5, #6 |
 | RK-10 | 6 | A driver with no photo is refused; with a photo, accepted | API (integration through HTTP) | #57 |
@@ -61,9 +61,9 @@ One row per risk that was rated high when it entered the register; the ratings o
 | RK-14 | 6 | A confirmation with a wrong signature or too old is refused; the same confirmation twice is recorded once | API (integration through HTTP) | #68 |
 | RK-15 | 6 | Every claim of the README maps to a file or a link that answers | Verification list of the issue | #3, #50 |
 | RK-16 | 6 | Not a test: followed by the order of work and reviewed at each gate | Review at the gate | – |
-| RK-27 | 6 | The server time of each endpoint of the happy path, 95th percentile, is within 100 ms with the instance running; the first request after a scale to zero is measured and reported apart | Performance check in the pipeline and against the published environment | #138 |
+| RK-27 | 6 | The server time of each endpoint of the happy path, 95th percentile, is within 100 ms with the instance running; the first request after a scale to zero is measured and reported apart | Performance check run by hand against the published API (`.github/workflows/response-time.yml`) | #138 |
 | RK-28 | 6 | A sign-up without a licence category is refused; a return with no date is refused; the parts of a simulated return add up to its final amount. An exploratory session of the client agent is repeated before a milestone closes, because these were found by a stranger and not by a scripted test | Integration with a real database; exploratory session | #129, #130, #131, #59 |
-| RK-32 | 6 | A return dated before the day it is registered, or after the last day accepted, is refused and nothing is recorded, with a date before and after the expected end; one instant in two time zones gets the answer of each; the simulation takes any date from the start on | Unit; integration with a real database | #206, #266 |
+| RK-32 | 6 | A return dated before the day it is registered, or after the last day accepted, is refused and nothing is recorded, with a date before and after the expected end; one instant in two time zones gets the answer of each; the simulation takes any date from the start on, except one so far ahead that the amount passes the largest a rental keeps | Unit; integration with a real database | #206, #266 |
 
 Medium and low risks are tested by the acceptance criteria of their issues; their cases are written with the functional test cases (#86).
 
@@ -130,7 +130,7 @@ For the owner at the LCO gate; nothing was created or changed.
 
 | From | To | Result |
 |---|---|---|
-| Risks rated high when they entered the register | Planned tests | 17 of 17 have a row in section 4; 16 are tests and 1 (RK-16) is a review at the gate |
+| Risks rated high when they entered the register | Planned tests | 19 of 19 have a row in section 4; 18 are tests or checks and 1 (RK-16) is a review at the gate |
 | Levels of the pyramid | Issues | 4 of 4 name the issue that introduces them |
 | Non-functional kinds | What is done | 4 of 4 say what is done and what is not |
 | Quality gate | A command or a check | 3 moments, each with its check |

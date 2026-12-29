@@ -173,6 +173,8 @@ Note of 2026-12-29, added by #282: the owner approved Milestone 1 on that day, c
 | #280 | Expected refusals of a use case answered and logged in one place | #278 |
 | #281 | Pages that no longer match the code brought up to date | #273 and the others of this group that change pages or answers |
 
+Added on 2026-12-29, after this review: #23, #25 and #166 were moved to Milestone 5 (D180).
+
 ### Tests of each requirement delivered
 
 #56 is open and its code is in `main`, so it is traced here too. Classes of `MotorcycleRental/tests/`; every one of them ran and passed in the run of 2026-12-29 ([proof](milestone-1/273-milestone-1-end/evidence/05-checks.txt)). A requirement with no test says so.
@@ -435,3 +437,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D175 | #282 | The progress of Milestone 2 is in `docs/milestone-2/roadmap-andamento.md`, with tasks numbered from T58 | A session needs one page to resume from, and the one of Milestone 1 is a record that closes; "T9" keeps one meaning |
 | D176 | #305 | Chosen by the owner on 2026-12-29: no approval is asked on a pull request, and what is left of the gate of `main` (RK-33) is accepted | A one-person project: there is no second reviewer. Not chosen: asking for an approval, or a further control over changes to the gate itself |
 | D177 | #305 | Chosen by the owner on 2026-12-29: a secret in a form that the scanner does not know (RK-11) is accepted | He took the recommendation put to him; the known forms stay refused. Not chosen: a further check for other forms |
+| D178 | #308 | Chosen by the owner on 2026-12-29: the Azure environment is turned off and nothing is deleted; the owner is warned one day before the database turns itself on again, 7 days after the stop | Nothing has to be created again, and the disk and the registry stay within the 12 free months. Not chosen: removing everything |
+| D179 | #308 | Chosen by the owner on 2026-12-29: until the migration, what was checked at the public URL after the deploy is checked on the local Compose stack, before the merge | Everything works locally first and the cloud comes at the end; nothing answers at a public URL meanwhile |
+| D180 | #308 | Chosen by the owner on 2026-12-29: a Milestone 5, Migration to Azure, after Milestone 2 is tested and #48 is done, with the resources in Terraform, and before Milestone 4. #23, #25, #30, #40, #166 and #304 are moved to it, and #308 and #309 are created in it | The cloud work of the issues stays in one place, so that none of it is lost. #24, #56 and #57 stay in Milestone 1 with their local part |

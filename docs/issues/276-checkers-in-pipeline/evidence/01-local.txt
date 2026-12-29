@@ -1,0 +1,34 @@
+V1: the commands of ci.yml run from the repository root, Git Bash, Node v24.12.0, at 395c325
+
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+✔ at the end the guard reports the problems of the plans, and nothing when they pass or there is none (1.4082ms)
+✔ after three times sent back the agent may finish, and is told the plan still has problems (525.5451ms)
+ℹ tests 94
+ℹ pass 94
+ℹ fail 0
+exit 0, 3.8 s
+
+$ node docs/tools/check-artifacts.mjs
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+0 problems
+exit 0, 0.2 s
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+docs/diagnosis.md: 100 references, 0 broken
+docs/process.md: 31 references, 0 broken
+docs/requirements-specification.md: 29 references, 0 broken
+160 references, 0 broken
+exit 0, 0.2 s
+
+$ node docs/tools/check-roadmap.mjs
+134 listed issues, 51 tasks: 0 problems, 0 warnings
+exit 0, 0.2 s
+
+Test files:
+.claude/hooks/planner-guard.test.mjs
+docs/issues/001-diagnosis/check-references.test.mjs
+docs/tools/check-artifacts.test.mjs
+docs/tools/check-plan.test.mjs
+docs/tools/check-roadmap.test.mjs
+perf/outbox-baseline.test.mjs
+perf/report.test.mjs

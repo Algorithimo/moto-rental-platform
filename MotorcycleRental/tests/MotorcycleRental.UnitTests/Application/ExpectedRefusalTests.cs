@@ -75,4 +75,26 @@ public class ExpectedRefusalTests
         Assert.Equal((ErrorKind.NotFound, "gone"), (answer.Kind, Assert.Single(answer.Errors)));
         AssertEntry("Deleted meanwhile", thrown);
     }
+
+    [Fact]
+    public async Task A_refusal_that_is_not_in_the_list_leaves_as_it_is_and_writes_nothing()
+    {
+        var thrown = new ConcurrencyConflictException("kept");
+
+        var left = await Assert.ThrowsAsync<ConcurrencyConflictException>(() => RunAsync(thrown, ExpectedRefusal.Rule<BusinessRuleException>()));
+
+        Assert.Same(thrown, left);
+        Assert.Empty(_log.Entries);
+    }
+
+    [Fact]
+    public async Task An_exception_that_is_no_refusal_leaves_as_it_is_and_writes_nothing()
+    {
+        var thrown = new IOException("injected");
+
+        var left = await Assert.ThrowsAsync<IOException>(() => RunAsync(thrown, ExpectedRefusal.Rule<BusinessRuleException>()));
+
+        Assert.Same(thrown, left);
+        Assert.Empty(_log.Entries);
+    }
 }

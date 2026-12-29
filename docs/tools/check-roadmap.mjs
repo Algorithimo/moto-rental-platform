@@ -147,14 +147,20 @@ async function main(args) {
   const option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
   const page = path => readFileSync(path, 'utf8');
   const roadmap = readRoadmap(page('docs/roadmap.html'));
+  if (!args.includes('--against-github')) {
+    const progress = readProgress(page('docs/roadmap-andamento.md'));
+    return tell(checkPages(roadmap, progress), [], `${roadmap.issues.length} listed issues, ${progress.rows.length} tasks`);
+  }
   const base = option('--base');
+  if (!base !== !option('--pull')) return tell([`${base ? '--pull' : '--base'} is missing: the two go together`], [], 'not compared');
+  // Read before GitHub: a base that cannot be read is never "nothing changed".
+  const before = base && readRoadmap(page(base));
   const github = await readGitHub({ fetch, api: option('--api') ?? 'https://api.github.com', repo: roadmap.repo, pull: option('--pull'), token: process.env.GITHUB_TOKEN });
   if (github.notCompared) {
     console.log(`${base ? 'WARNING' : 'PROBLEM'}: not compared: ${github.notCompared}`);
     return base ? 0 : 1;
   }
   const closing = closedBy(github.body, roadmap.repo);
-  const before = base && readRoadmap(page(base));
   const { problems, warnings } = report(compare(roadmap, github.issues, closing), before && touchedBy(before, roadmap));
   const hint = p => base ? p.replace(/^#(\d+) is saved as closed and is open.*/, '$& (if this pull request closes it, write Closes #$1 in its body and run the job again)') : p;
   return tell(problems.map(hint), warnings, `compared ${roadmap.issues.length} listed issues`);

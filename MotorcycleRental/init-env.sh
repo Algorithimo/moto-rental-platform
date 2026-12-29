@@ -1,22 +1,39 @@
 #!/usr/bin/env bash
-# Writes the file ".env" that the Compose file reads, with a random password for each local service.
-# It does nothing when the file exists, so the passwords of a database that already has data are kept.
+# Writes in the file ".env", which the Compose file reads, a random password for each local service and test person.
+# In a file that exists it adds only what is missing or empty, so the passwords of a database that already has data are kept.
 # Usage: bash MotorcycleRental/init-env.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [ -f .env ]; then
-  echo ".env already exists: kept as it is"
-  exit 0
-fi
-
 random() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 
+# The new file is made beside the old one and takes its place at the end: an interrupted run leaves the old one whole.
 umask 077
-{
-  echo "# Written by init-env.sh. Local values of this machine; never commit this file."
-  echo "POSTGRES_PASSWORD=$(random)"
-  echo "RABBITMQ_PASSWORD=$(random)"
-  echo "PGADMIN_PASSWORD=$(random)"
-} > .env
-echo ".env written with new random passwords"
+new=$(mktemp .env.XXXXXX)
+trap 'rm -f "$new"' EXIT
+if [ -f .env ]; then
+  cat .env > "$new"
+  [ -z "$(tail -c 1 "$new")" ] || echo >> "$new"
+else
+  echo "# Written by init-env.sh. Local values of this machine; never commit this file." > "$new"
+fi
+
+# Letters and digits only: Keycloak puts the ones of the test people inside the realm file as they are.
+added=
+for name in POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD \
+  KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD; do
+  # also in the other forms Compose reads: spaces around the name, "export", quotes
+  key="^[[:space:]]*(export[[:space:]]+)?$name[[:space:]]*="
+  if ! grep -Eq "$key[[:space:]]*[\"']?[^\"'[:space:]]" "$new"; then
+    sed -i -E "/$key/d" "$new"
+    echo "$name=$(random)" >> "$new"
+    added="$added $name"
+  fi
+done
+
+if [ -z "$added" ]; then
+  echo ".env already has every password, kept as it is"
+  exit 0
+fi
+mv "$new" .env
+echo ".env: random passwords written for$added"

@@ -42,8 +42,8 @@ case "${1:-}" in
     echo "$folder" ;;
   change) (unpack "$2" "${3:-HEAD}") ;;
   remove)
-    docker compose -p i27 down --volumes --remove-orphans
-    docker rmi i27-api i27-worker 2>/dev/null || true
+    docker compose -p i27 down --volumes --remove-orphans 2>/dev/null
+    docker rmi i27-api i27-worker >/dev/null 2>&1 || true
     [ -z "$(docker ps -a --format '{{.Names}}' | grep '^i27')$(docker volume ls -q | grep '^i27')$(docker network ls --format '{{.Name}}' | grep '^i27')$(docker images -q 'i27*')" ] || die "something of i27 is left"
     echo "nothing of i27 is left"
     others | diff "$2/before" - && echo "the containers, volumes, networks and images of others are the same"

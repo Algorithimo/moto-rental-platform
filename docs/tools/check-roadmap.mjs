@@ -71,3 +71,9 @@ export function compare(roadmap, github) {
   for (const n of listed.keys()) if (!known.has(n)) tell(n, 'is in the list and is not an issue of GitHub');
   return differences;
 }
+
+// The words of "Linking a pull request to an issue using a keyword" of the GitHub docs, with an optional colon.
+export function closedBy(body, repo) {
+  const found = (body || '').matchAll(/(?<![\w-])(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?):?\s+([\w.-]+\/[\w.-]+)?#(\d+)(?!\w)/gi);
+  return [...found].filter(m => !m[1] || m[1].toLowerCase() === repo.toLowerCase()).map(m => Number(m[2]));
+}

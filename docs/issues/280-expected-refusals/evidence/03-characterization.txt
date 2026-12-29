@@ -1,9 +1,7 @@
-Characterization (scenario of #4), `main` (d59f911) against the branch of #280, 2026-12-29.
+Characterization (scenario of #4), `main` (a523bca, with #277) against the branch of #280, 2026-12-29.
 
-`bash docs/issues/004-dotnet10/run.sh net10.0 <name>` after a build of each. The script drops the database it runs on, so
-it was run from a copy, on an export of each commit, that names a PostgreSQL and a RabbitMQ container made for this run
-(ports 55432 and 55672, random password, removed afterwards). Nothing else of the script changed. Run under the lock of
-the fixed ports. #277 was not in `main`.
+`bash docs/issues/004-dotnet10/run.sh net10.0 <name>`, the script of #277 (containers of its own), after a build of an
+export of each commit.
 
 `diff` of main against branch (empty for the four files):
 

@@ -1,0 +1,73 @@
+Checks of the record, 2026-12-29.
+
+GitHub milestone 2: 54 closed, 9 open (#273 among them). Page: 54 delivered, 8 left.
+closed equal: True | open without #273 equal: True
+
+Test class cited by the table of requirements: tests run / not passed
+ArchitectureTests (unit): 12 / 0
+AvailableAndPlansTests (int): 6 / 0
+BirthDateAgreementTests (unit): 60 / 0
+BirthDateTests (int): 15 / 0
+BusinessDayTests (unit): 18 / 0
+BusinessDayTests (int): 19 / 0
+DatabaseAuthenticationTests (int): 3 / 0
+DatabaseTests (int): 3 / 0
+DriverBirthDateTests (unit): 5 / 0
+DriverDocumentTests (unit): 23 / 0
+DriverSignUpTests (int): 22 / 0
+EventQueueTests (int): 9 / 0
+IdempotencyMiddlewareTests (unit): 8 / 0
+IdempotencyStoreTests (int): 15 / 0
+IdempotencyTests (int): 30 / 0
+LicencePhotoNameTests (unit): 11 / 0
+LicencePhotoUploadTests (int): 1 / 0
+ListPagesTests (int): 26 / 0
+MotorcycleCreatedHandlerTests (unit): 8 / 0
+MotorcycleNotificationTests (int): 10 / 0
+NotificationConcurrencyTests (int): 1 / 0
+NotificationEndpointWithBrokerTests (int): 1 / 0
+NotificationListingTests (int): 11 / 0
+NotificationServiceTests (unit): 6 / 0
+OutboxDispatcherTests (unit): 6 / 0
+OutboxTests (int): 13 / 0
+PageRequestValidatorTests (unit): 13 / 0
+PlateChangeRaceTests (int): 12 / 0
+RentalCreationTripsTests (int): 3 / 0
+RentalFlowTests (int): 21 / 0
+RentalPlanCatalogTests (unit): 13 / 0
+RentalPricingTests (unit): 42 / 0
+ReturnDateFloorTests (unit): 20 / 0
+ReturnDateFloorTests (int): 32 / 0
+ReturnDateTests (unit): 7 / 0
+ReturnDateTests (int): 19 / 0
+ReturnMessageTests (unit): 10 / 0
+ServerTimingTests (unit): 1 / 0
+ServerTimingTests (int): 6 / 0
+StartupTests (int): 9 / 0
+VersionedSettingsTests (unit): 5 / 0
+WorkerTests (int): 4 / 0
+problems: 0
+path MotorcycleRental/tests/ exists
+path docs/issues/013-azure-bootstrap/ exists
+path MotorcycleRental/smoke-test.sh exists
+path infra/smoke-test-api.sh exists
+path .github/workflows/response-time.yml exists
+
+$ node docs/tools/check-artifacts.mjs
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+0 problems
+
+$ node docs/tools/check-plan.mjs docs/issues/273-milestone-1-end/plan.md
+1 plans checked, 0 problems
+docs/diagnosis.md: 100 references, 0 broken
+docs/process.md: 31 references, 0 broken
+docs/milestones.md: 0 references, 0 broken
+docs/risk-analysis.md: 0 references, 0 broken
+docs/test-plan.md: 0 references, 0 broken
+docs/requirements-specification.md: 29 references, 0 broken
+docs/roadmap-andamento.md: 0 references, 0 broken
+docs/roadmap.md: 0 references, 0 broken
+CLAUDE.md: 0 references, 0 broken
+
+$ dotnet list ... package --vulnerable --include-transitive: no package listed

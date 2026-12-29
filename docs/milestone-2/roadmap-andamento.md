@@ -11,6 +11,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | Id | Issue | State | Tests | Open points |
 |---|---|---|---|---|
 | T58 | #282 put the threat model of the system in the repository | done | none (a document) | PA-84, PA-85 |
+| T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
 
 ## Open points
 
@@ -27,6 +28,20 @@ Chosen: left as it is; the list of issues and the saved status are still checked
 Other options: read the progress page of every milestone, with its tests.
 Where: `docs/tools/check-roadmap.mjs`.
 If changed: the path of the page and its tests.
+
+### PA-86 - The provider of the published environment is not named
+State: OPEN
+Chosen: #30 compares and decides ([ADR 0003](../adr/0003-identity-provider.md) gives its questions). The first criterion of #26 is met in part, by the choice of the owner.
+Other options: decide now.
+Where: `docs/adr/0003-identity-provider.md`, issue #30.
+If changed: a new record and the text of #30.
+
+### PA-87 - A role that was taken away still works until the token ends
+State: OPEN
+Chosen: accept the delay: five minutes locally, plus the tolerance of the clock. The default tolerance of .NET is five minutes more; recommended to #28: 30 seconds.
+Other options: ask the provider at each request, one more trip each time, against the target of 100 ms (NFR-16).
+Where: the validation of #28.
+If changed: the validation of #28.
 
 ## Reviewer observations for the end of the milestone
 

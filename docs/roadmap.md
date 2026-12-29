@@ -124,4 +124,5 @@ Dated entries of what was actually done, oldest first. Add an entry when a miles
 | 2026-12-29 | Issue #282 closed: the threat model of the system is in the repository ([threat-model.md](threat-model.md)). |
 | 2026-12-29 | The owner approved Milestone 1, confirmed the decisions taken under the standing instruction up to it and ordered Milestone 2 to start. |
 | 2026-12-29 | By decisions of the owner, the Azure environment is turned off and nothing is deleted (D178), a behaviour is checked on the local Compose stack until the migration (D179), and a Milestone 5, Migration to Azure, is added after Milestone 2 is tested and #48 is done, before Milestone 4 (D180). #23, #25, #166 and #304 moved to it from Milestone 1 and #30 and #40 from Milestone 2; issues #308 and #309 created in it. Backlog: 140 issues. |
+| 2026-12-29 | Issue #26 closed: ADR 0003 names Keycloak as the local identity provider and puts the role in the claim `roles` of the token; the published provider is left to #30 (D181). |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

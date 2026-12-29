@@ -1,12 +1,12 @@
 # Architecture decision records
 
-One file per decision, in MADR format (context, options considered with the good and bad of each, decision, consequences). Start from [0000-template.md](0000-template.md). A decision is never edited after it is accepted: a new record supersedes it.
+One file per decision, in MADR format (context, options considered with the good and bad of each, decision, consequences). Start from [0000-template.md](0000-template.md). The accepted text of a record is not edited. What changed later, with the decision still standing, goes in a section at the end of the record, with its date; a decision that is replaced gets a new record. Additions made inside the text before this rule stay as they are: principles 7 and 8 of 0005 (2026-12-24), row 4 of 0010 (#256) and line 112 of 0002 (#16). Rule of 2026-12-29 (#281), to be confirmed by the owner (D170 in [milestones.md](../milestones.md)).
 
 | # | Decision | Status | Date |
 |---|---|---|---|
 | [0001](0001-plan-scope.md) | Evolve the challenge API into a published full-stack product, along one happy path | Accepted | 2026-12-22 |
-| [0002](0002-azure-services-and-cost.md) | Azure: Container Apps, PostgreSQL flexible server, Service Bus Basic, Blob storage, Container Registry and Azure Monitor, in East US 2 | Accepted | 2026-12-22 |
-| [0005](0005-architecture-principles.md) | Four modules with dependencies pointing inward, enforced by tests | Accepted | 2026-12-22 |
+| [0002](0002-azure-services-and-cost.md) | Azure: Container Apps, PostgreSQL flexible server, Service Bus Basic, Blob storage, Container Registry and Azure Monitor, in North Central US, with the database in Central US | Accepted | 2026-12-22 |
+| [0005](0005-architecture-principles.md) | Four modules with dependencies pointing inward, enforced by tests | Accepted under the standing instruction | 2026-12-22 |
 | [0006](0006-concurrency.md) | Rules that must hold under concurrent requests are kept by the database | Accepted | 2026-12-22 |
 | [0007](0007-error-shape-and-status-codes.md) | Every refusal is problem details, with a status for each kind | Accepted under the standing instruction | 2026-12-24 |
 | [0008](0008-transactional-outbox.md) | An event is stored with the fact it tells, and the worker sends it | Accepted under the standing instruction | 2026-12-24 |

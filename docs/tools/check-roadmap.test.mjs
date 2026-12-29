@@ -121,3 +121,8 @@ test('a false status saved by the pull request is a problem, and so is an entry 
 test('a pull request that corrects an old difference has no problem', () => {
   assert.deepEqual(check({ base: [[entry(1)], []], head: [[entry(1)], [1]] }), { problems: [], warnings: [] });
 });
+
+test('a list only put in another order touches no issue', () => {
+  const before = roadmap([entry(1), entry(2)], [1, 2]), after = roadmap([entry(2), entry(1)], [2, 1]);
+  assert.deepEqual([...road.touchedBy(before, after)], []);
+});

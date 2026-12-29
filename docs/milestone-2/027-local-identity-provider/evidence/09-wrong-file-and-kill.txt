@@ -1,0 +1,31 @@
+-- a role that Keycloak creates by itself in the default role, from nothing
+$ docker compose down --volumes  [exit 0]
+container i27_keycloak exited (1)
+$ docker compose up -d --wait   [exit 1, 68 s]
+2026-12-29 23:18:11,034 ERROR [org.keycloak.quarkus.runtime.cli.ExecutionExceptionHandler] (main) ERROR: Unable to find composite realm role: uma_authorization
+the container ended with 1
+realms stored: 0
+-- corrected
+$ docker compose up -d --wait   [exit 0, 18 s]
+admin: sub 26ee3f7a-d7f2-48ae-a6cc-dfa46318bf9a, roles ["admin"]
+driver: sub 42a1be1b-165b-465a-b719-4a6ef8399f07, roles ["driver"]
+the administrator of the console signs in: 200
+a new person signed up, back at the address of Swagger: roles ["driver"], aud "moto-rental-api"; origin allowed to the front end: http://localhost:4200
+-- from nothing, killed at the line "Initializing database schema"
+$ docker compose down --volumes  [exit 0]
+that up: exit 1; container i27_keycloak exited (137)
+stored: 2 tables,  realms
+$ docker compose up -d --wait   [exit 0, 28 s]
+admin: sub e1974a88-c34f-4818-816e-e061b350bc8e, roles ["admin"]
+driver: sub e7efe031-5f7f-454c-a60e-728b73da9c63, roles ["driver"]
+the administrator of the console signs in: 200
+a new person signed up, back at the address of Swagger: roles ["driver"], aud "moto-rental-api"; origin allowed to the front end: http://localhost:4200
+-- from nothing, killed at the line "Full model import requested"
+$ docker compose down --volumes  [exit 0]
+that up: exit 1; container i27_keycloak exited (137)
+stored: 101 tables, 0 realms
+$ docker compose up -d --wait   [exit 0, 17 s]
+admin: sub 969a3a22-a332-43d0-8b36-2c967262033a, roles ["admin"]
+driver: sub 2df5e047-1b81-4c6a-a2c1-cbb480fe6d1d, roles ["driver"]
+the administrator of the console signs in: 200
+a new person signed up, back at the address of Swagger: roles ["driver"], aud "moto-rental-api"; origin allowed to the front end: http://localhost:4200

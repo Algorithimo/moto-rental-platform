@@ -1,0 +1,5 @@
+$ bash check-ports.sh
+ok: the 6 published ports have a loopback address
+[exit 0]
+Keycloak at 127.0.0.1: curl exit 0
+Keycloak at the network address of the machine: curl exit 7 (7: refused, 28: no answer)

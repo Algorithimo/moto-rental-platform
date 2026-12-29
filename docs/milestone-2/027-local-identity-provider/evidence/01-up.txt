@@ -1,0 +1,23 @@
+$ bash init-env.sh
+.env: random passwords written for POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD
+$ docker compose up -d --build --wait  [exit 0, 73 s]
+NAME              STATUS                          PORTS
+i27_api           Up 50 seconds                   127.0.0.1:28080->8080/tcp
+i27_db            Up About a minute (healthy)     127.0.0.1:25432->5432/tcp
+i27_keycloak      Up About a minute (healthy)     127.0.0.1:28180->8080/tcp
+i27_keycloak_db   Exited (0) About a minute ago   
+i27_pgadmin       Up About a minute               127.0.0.1:25050->80/tcp
+i27_rabbitmq      Up About a minute (healthy)     127.0.0.1:25672->5672/tcp, 127.0.0.1:35672->15672/tcp
+i27_worker        Up 50 seconds                   
+i27_worker 68.42MiB / 7.758GiB
+i27_keycloak 598.4MiB / 1GiB
+i27_pgadmin 246.9MiB / 7.758GiB
+i27_api 55.43MiB / 7.758GiB
+i27_rabbitmq 134MiB / 7.758GiB
+i27_db 78.59MiB / 7.758GiB
+$ docker compose up -d --wait   [exit 0, 4 s]
+i27_keycloak Up About a minute (healthy)
+i27_keycloak_db Exited (0) 2 seconds ago
+CREATE DATABASE
+SET
+ALTER ROLE

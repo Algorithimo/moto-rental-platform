@@ -1,0 +1,209 @@
+Run on 2026-12-29 from the root of the worktree, after main was fetched (no new commit). V15 and V16 are of the pull request.
+
+== V1
+1:# 0003. The local identity provider is Keycloak, and the role reaches the API in the claim `roles`
+87:**Local: Keycloak, version 26.8.4. Published environment: not chosen.** By decision of the owner on 2026-12-29 it is chosen in #30, with a record of its own; the questions it has to answer are at the end of this record. Keycloak is taken for local use because it is the only option here that is a finished provider and runs with no account (drivers 1 to 3).
+10
+== V2
+87:**Local: Keycloak, version 26.8.4. Published environment: not chosen.** By decision of the owner on 2026-12-29 it is chosen in #30, with a record of its own; the questions it has to answer are at the end of this recor
+90:- **D183.** Who creates an account gets the role `driver` by itself; nobody gets `admin` by signing up. The two people of the demonstration come from the realm file read at start, each with the role written there. Loc
+160:| 15. Which provider is published | The questions below | #30 |
+161:| 16. Its keys and secrets | – | #30 |
+162:| 17. Keeping test people and development settings out | – | #30 |
+163:| 18. Never open, even for a moment | – | #30 |
+207:**A change of keys** is accepted as it is for the local stack, where nothing in the plan changes them. Good tokens may be refused for up to about five minutes; #30 looks at it again for the published provider.
+216:## What the published provider has to answer (#30)
+== V3
+104:  "aud": "moto-rental-api",
+107:  "iat": 1798579974,
+108:  "exp": 1798580274,
+109:  "realm_access": { "roles": [ "admin" ] },
+110:  "roles": [ "admin" ]
+  "exp": 1798580274,
+  "iat": 1798579974,
+  "aud": "moto-rental-api",
+    "roles": [
+      "admin"
+    ]
+  },
+== V4
+PASS K1 roles is a list with admin and nothing else
+PASS K1 aud has moto-rental-api
+PASS K1 iss and sub are there
+PASS K1 exp less iat is 300
+PASS K2 roles is a list with driver and nothing else
+PASS K3 the change of the profile was saved
+PASS K3 no field roles was stored
+PASS K3 the next token has the same roles
+PASS K5a no roles at the top level
+PASS K5a the role is inside realm_access
+PASS K5b roles holds more than driver
+PASS K4 the renewed token has no admin
+PASS K4 the old token still says admin until exp
+PASS K6 no container and no network of the check is left
+PASS K6 the 7 containers and 7 networks of others that were there are still there
+0 failed, 62 s
+== V5
+lines with a date: 13
+links of the record not opened with 200:
+41
+41 opened, 0 broken []
+== V7 first line of each term (body, without the header and the titles)
+authentication first 14 defined there
+authorisation first 14 defined there
+identity provider first 24 defined there
+token first 23 defined there
+access token first 29 defined there
+ID token first 29 defined there
+refresh token first 29 defined there
+JWT first 23 defined there
+claim first 23 defined there
+signature first 23 defined there
+public key first 23 defined there
+OAuth 2.0 first 25 defined there
+OpenID Connect first 25 defined there
+issuer first 30 defined there
+subject first 30 defined there
+audience first 30 defined there
+role first 14 defined there
+realm first 31 defined there
+client first 31 defined there
+scope first 31 defined there
+protocol mapper first 31 defined there
+authorization code flow first 32 defined there
+PKCE first 32 defined there
+self-service sign-up first 33 defined there
+monthly active user first 33 defined there
+tenant first 33 defined there
+== V8 questions with a row
+1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 
+== V9 status codes of the failure table
+      1 201
+      5 401
+      2 403
+      4 409
+      1 500
+== V10
+rows: 56
+treated 23
+accepted 4
+open 29
+== V11
+docs/architecture-target.md:17:  IdP["Provedor de identidade OIDC<br/>login e papéis (local: Keycloak, ADR 0003; publicado: #30)"]
+docs/architecture-target.md:62:O provedor de identidade local é o Keycloak ([ADR 0003](adr/0003-identity-provider.md)). A decidir: qual provedor de identidade no ambiente publicado (issue #30) e qual
+docs/architecture-target.md:102:  IdP["Provedor de identidade OIDC<br/>(local: Keycloak; publicado: #30)"]
+docs/business-use-cases.md:224:  1. The person signs in at the identity provider.
+docs/milestones.md:443:| D181 | #26, #29, #30 | Chosen by the owner on 2026-12-29: Keycloak is the local identity provider now; the provider of the published environment is chosen in the migration (#3
+docs/milestones.md:444:| D182 | #26 | A role reaches the API in one claim at the top level of the access token, `roles`, a list with `admin` and `driver`; the API reads the name from a setting, and th
+docs/milestones.md:445:| D183 | #26 | Who creates an account gets the role `driver` by itself and nobody gets `admin` by signing up; the two people of the demonstration come from the realm file; local
+docs/process.md:20:Actors of the goal that no process drawn today has, because the code does not have them yet: the operator who follows a rental in the monitoring panel (#41 to #43), the identity pro
+docs/requirements-specification.md:49:| FR-30 | Sign people in through an identity provider and recognise the role, administrator or driver | UC-13 | BR-22 | Planned | #26, #27, #28, #30, #32 |
+docs/roadmap.md:127:| 2026-12-29 | Issue #26 closed: ADR 0003 names Keycloak as the local identity provider and puts the role in the claim `roles` of the token; the published provider is left to #30 (
+docs/test-plan.md:85:Test data is invented and fixed in the tests: plates, company and licence numbers that are valid by format and belong to nobody, and dates relative to an injected clock, never to 
+docs/threat-model.md:31:| Personal data of the drivers (name, birth date, company number, licence number) | PostgreSQL | The same; the identity of each driver also in the identity provider (#27, #29) 
+docs/threat-model.md:34:| Identities of the platform | Locally, random passwords in a file that is not versioned; published, three managed identities and no password | The same, plus the keys and secr
+docs/threat-model.md:47:| Identity provider | Does not exist | Say who a person is and which role they have |
+docs/threat-model.md:52:Default: the published environment, turned off since 2026-12-29. Blue: only in the local stack. Green: does not exist yet, with its issue. Dashed yellow: waits for a decision. 
+docs/threat-model.md:61:  subgraph TB7["TB-7 Identity provider"]
+docs/threat-model.md:62:    keycloak["Identity provider, local: Keycloak (#27)"]
+docs/threat-model.md:63:    idpcloud["Identity provider, published (#30)"]
+docs/threat-model.md:161:| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | It does not exist yet |
+docs/threat-model.md:252:### TB-7: identity provider (does not exist yet)
+docs/threat-model.md:257:| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #27, #28
+docs/threat-model.md:290:**What is known on 2026-12-29:** the local provider is Keycloak, and the role reaches the API in the claim `roles` ([ADR 0003](adr/0003-identity-provider.md), #26). The provid
+docs/use-case-points.md:35:| Identity provider | Simple | 1 | Another system reached through a defined interface (OIDC) |
+docs/use-case-points.md:77:| T12 | Direct access for third parties | 1 | 3 | The payment provider calls the platform; the identity provider is called |
+docs/adr/0005-architecture-principles.md:14:- A later issue must be cheap: a new broker, storage or identity provider is a new implementation, not a change in the rules of the business (the pattern "e
+docs/adr/README.md:9:| [0003](0003-identity-provider.md) | The local identity provider is Keycloak, and the role reaches the API in the claim `roles` | Accepted | 2026-12-29 |
+docs/Estudos/guia-de-estudo.md:36:| 13 | [Provedor de identidade, ADR 0003](../adr/0003-identity-provider.md) | Login do simples ao complexo: senha, token assinado, OpenID Connect, e como o papel cheg
+docs/milestone-2/README.md:13:- [#26](https://github.com/Algorithimo/moto-rental-platform/issues/26) ADR-0003: identity provider
+docs/milestone-2/README.md:14:- [#27](https://github.com/Algorithimo/moto-rental-platform/issues/27) Local identity provider in Compose with seeded admin and driver users
+docs/milestone-2/roadmap-andamento.md:14:| T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
+docs/milestone-2/roadmap-andamento.md:34:Chosen: #30 compares and decides ([ADR 0003](../adr/0003-identity-provider.md) gives its questions). The first criterion of #26 is met in part, by the choice o
+== V12
+18 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+0 problems
+140 listed issues, 57 tasks: 0 problems, 0 warnings
+
+
+160 references, 0 broken
+1 plans checked, 0 problems
+== V13
+signed tokens or paths above (none expected)
+42
+== V14
+valid docs/architecture-target.md
+valid docs/Estudos/guia-de-estudo.md
+valid docs/milestone-2/roadmap-andamento.md
+valid docs/milestones.md
+valid docs/roadmap.md
+valid docs/roadmap.html
+ docs/Estudos/guia-de-estudo.md                     |   1 +
+ docs/adr/0003-identity-provider.md                 | 263 +++++++++++++++++
+ docs/adr/README.md                                 |   3 +-
+ docs/architecture-target.md                        |   6 +-
+ .../026-identity-provider/evidence/01-research.md  | 175 ++++++++++++
+ .../evidence/02-token-check.txt                    | 186 ++++++++++++
+ .../evidence/03-first-form-of-default-role.txt     | 179 ++++++++++++
+ .../evidence/04-wrong-realm-file.txt               |  29 ++
+ .../evidence/05-links-opened.txt                   |  63 ++++
+ .../evidence/token-check/check.mjs                 | 179 ++++++++++++
+ .../evidence/token-check/moto-rental-realm.json    |  89 ++++++
+ docs/milestone-2/026-identity-provider/plan.md     | 317 +++++++++++++++++++++
+ docs/milestone-2/026-identity-provider/result.md   |  40 +++
+ docs/milestone-2/roadmap-andamento.md              |  15 +
+ docs/milestones.md                                 |   3 +
+ docs/roadmap.html                                  |   2 +-
+ docs/roadmap.md                                    |   1 +
+ docs/threat-model.md                               |  11 +-
+ 18 files changed, 1551 insertions(+), 11 deletions(-)
+
+== V6 (read by hand: each row of "Not confirmed" of the plan beside the record)
+roles content, sub and aud, sign-up with default role, renewed token: proven by K1, K2, K4 and K5
+wrong realm file: one mistake seen to stop the start; a missing variable: absent from the record
+two addresses of Keycloak: "not tried here"; token after signing out: "not seen running"
+401, waits and change of keys: "read in its source and not seen running"
+Entra price after 50,000: "not confirmed"; emulator: "No emulator found"; extension writing roles: "not known"
+Auth0 roles in the free plan: "not confirmed"; azuread and External ID: "not confirmed"
+
+== V15 (the pages of the branch opened on GitHub)
+the record: the sequence drawing renders
+threat-model.md: the drawing of the boundaries renders, TB-7 with its two labels whole
+architecture-target.md: the drawings of sections 1 and 3 render, the identity provider labels whole
+architecture-target.md, section 2: its sequence drawing does not render (parse error); it is not changed by this branch
+
+== After the review (2026-12-29, at 688a58a)
+PASS K1 roles is a list with admin and nothing else
+PASS K1 aud has moto-rental-api
+PASS K1 iss and sub are there
+PASS K1 exp less iat is 300
+PASS K2 roles is a list with driver and nothing else
+PASS K3 the change of the profile was saved
+PASS K3 no field roles was stored
+PASS K3 the next token has the same roles
+PASS K5a no roles at the top level
+PASS K5a the role is inside realm_access
+PASS K5b roles holds more than driver
+PASS K4 the renewed token has no admin
+PASS K4 the old token still says admin until exp
+PASS K7 a person with no realmRoles has no role, not even the default ones
+PASS K7 a role typed wrong is created and reaches the token
+PASS K7 the password grant refuses a person with no e-mail and no names
+PASS K6 no container and no network of the check is left
+PASS K6 the 7 containers and 7 networks of others that were there are still there
+0 failed, 69 s
+links of the record: 48, not 200: 0
+example token of the record beside the run:
+  "sub": "8b39aade-298d-4f75-841f-58c506aea545",
+  "iat": 1798581373,
+  "exp": 1798581673,
+  "exp": 1798581673,
+  "iat": 1798581373,
+  "sub": "8b39aade-298d-4f75-841f-58c506aea545",
+18 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+0 problems
+140 listed issues, 57 tasks: 0 problems, 0 warnings
+160 references, 0 broken
+1 plans checked, 0 problems

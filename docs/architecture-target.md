@@ -59,9 +59,9 @@ flowchart TB
   class IdP,Web decidir
 ```
 
-A decidir: qual provedor de identidade (ADR 0003, issue #26) e qual hospedagem estática para o front (issue #31). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) é opcional e não muda este desenho.
+A decidir: qual provedor de identidade (ADR 0003, issue #26) e qual hospedagem estática para o front (issue #308). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) é opcional e não muda este desenho.
 
-Cada ambiente usa um broker só: RabbitMQ no Docker Compose local, Azure Service Bus na nuvem. Os dois ficam atrás da mesma interface e a configuração `Messaging:Provider` escolhe qual usar. Hoje a API publicada roda com `Messaging:Provider=None`: não há fila na nuvem até a #23.
+Cada ambiente usa um broker só: RabbitMQ no Docker Compose local, Azure Service Bus na nuvem. Os dois ficam atrás da mesma interface e a configuração `Messaging:Provider` escolhe qual usar. A API publicada (desligada desde 2026-12-29) está configurada com `Messaging:Provider=None`: não há fila na nuvem até a #23.
 
 ## 2. A fila: do cadastro da moto até a notificação
 

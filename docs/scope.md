@@ -38,7 +38,7 @@ Here the client is the repository owner, one assistant plays every other role, a
 | Construction | 31–32 | Test evaluation and risk mitigation | Test | Evaluation by the test lead; risks re-rated | At the end of each GitHub milestone: results per requirement and the risk register re-rated; a defect updates the register in its pull request | Rule exists in [CLAUDE.md](../CLAUDE.md) | – |
 | Construction | 33 | Gate: start of Transition (IOC) | Gate | Go or no-go by the client; released only with every case green | Go or no-go by the owner at the end of Milestone 2, with the whole suite green | Pending | – |
 | Transition | 34–35 | CI/CD | Dev | Pipeline approved by the architect | Pipeline of tests and of deploy, built early because of deviation 2 | Planned | #9, #17 |
-| Transition | 36 | Beta release | Dev | Beta in the client's hands | The public URL with the whole happy path | Planned | #16, #38 |
+| Transition | 36 | Beta release | Dev | Beta in the client's hands | The public URL with the whole happy path | Planned | #16, #38, #308 |
 | Transition | 37 | Acceptance | Dev | Acceptance by the client | The owner walks the demo and accepts or sends back | Planned | #49 |
 | Transition | 38 | Release | Dev | Release | README rewritten around what is live | Planned | #50 |
 | Transition | 39 | Memorial | Dev | What was done and learned | `result.md` of each issue, plus one closing page | Folder rule exists; the closing page has no issue yet and is proposed at the IOC gate | – |
@@ -54,6 +54,7 @@ The backlog is organised in GitHub milestones that were defined before the metho
 | Milestone 1: Cloud | Construction of the back end and the CI/CD of Transition, brought forward | – |
 | Milestone 2: Full stack and differentiators | Elaboration (#84 to #88) at its start, then Construction | LCA, after #88; IOC at its end |
 | Milestone 3: Infrastructure as code (optional) | Transition | – |
+| Milestone 5: Migration to Azure (before Milestone 4) | Transition: the cloud part of what was built locally, for the beta release | – |
 | Milestone 4: Wrap-up | Transition: acceptance, release, memorial | – |
 
 ## What the reduced version keeps and what it gives up

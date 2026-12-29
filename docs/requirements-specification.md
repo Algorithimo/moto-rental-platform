@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 1.9, 2026-12-29 (1.9 dates the column State, adds #204 and #279 to NFR-06 and the list of a driver to FR-27 and dates the counts of the backlog, #281; 1.8 adds to FR-24 and FR-25 the last day a return accepts, #266; 1.7 says in FR-23 and FR-24 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64; 1.4 states the time zone of the day in FR-10, FR-18, FR-23 and FR-24 after #180; 1.5 names the issue that measures NFR-16 and its first result; 1.6 adds to FR-25 the return dated before the day it is registered, #206). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.10, 2026-12-29 (1.10 adds #308 to NFR-01; 1.9 dates the column State, adds #204 and #279 to NFR-06 and the list of a driver to FR-27 and dates the counts of the backlog, #281; 1.8 adds to FR-24 and FR-25 the last day a return accepts, #266; 1.7 says in FR-23 and FR-24 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64; 1.4 states the time zone of the day in FR-10, FR-18, FR-23 and FR-24 after #180; 1.5 names the issue that measures NFR-16 and its first result; 1.6 adds to FR-25 the return dated before the day it is registered, #206). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## 1. Purpose and reading
 
@@ -56,7 +56,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 
 | # | Requirement | Comes from | Delivered by |
 |---|---|---|---|
-| NFR-01 | The whole happy path runs for anyone through a public link | The goal | #16, #17, #38 |
+| NFR-01 | The whole happy path runs for anyone through a public link | The goal | #16, #17, #38, #308 |
 | NFR-02 | Cost is bounded: a budget alert, scale to zero where the service offers it, and one command that removes everything | Constraint of the owner | #12, #13, #40 |
 | NFR-03 | No secret is in the repository, and the pipeline reaches the cloud by federated identity, with no stored key | Constraint of the owner | #14, #15 |
 | NFR-04 | The runtime is a supported long-term version | Diagnosis: the one found was out of support. Met since #4: .NET 10, supported until 2028-11-14 | #4 |

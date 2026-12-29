@@ -1,0 +1,14 @@
+// Tests of the checker of the roadmap. Run from the repository root: node --test docs/tools/check-roadmap.test.mjs
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as road from './check-roadmap.mjs';
+
+const entry = (n, m = 1) => ({ n, m, t: 'docs', title: 'issue ' + n });
+const html = (issues, closed) => `<script>\nvar REPO = 'own/repo';\nvar ISSUES = ${JSON.stringify(issues)};\nvar SNAPSHOT = {date: '2026-01-01', closed: [${closed}]};\n</script>\n`;
+const table = (rows, sections = []) => `# Progress\n\n## Tasks\n\n| Id | Issue | State |\n|---|---|---|\n${rows.map(([t, n]) => `| ${t} | #${n} name | done |\n`).join('')}\n${sections.map(([t, n]) => `## ${t} - #${n}\n\nText.\n\n`).join('')}`;
+const pages = ({ issues = [entry(1), entry(2)], closed = [1], rows = [['T1', 1], ['T2', 2]], sections = [['T1', 1]] } = {}) =>
+  road.checkPages(road.readRoadmap(html(issues, closed)), road.readProgress(table(rows, sections)));
+
+test('a correct pair of pages has no problem', () => {
+  assert.deepEqual(pages(), []);
+});

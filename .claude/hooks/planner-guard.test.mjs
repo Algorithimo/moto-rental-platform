@@ -14,12 +14,17 @@ test('the guard allows the plan of an issue and nothing else', () => {
   for (const [paths, root] of roots) {
     const at = relative => root + paths.sep + relative.split('/').join(paths.sep);
     assert.equal(isPlanPath(root, at('docs/issues/201-x/plan.md'), paths), true);
+    assert.equal(isPlanPath(root, at('docs/milestone-2/026-x/plan.md'), paths), true);
     for (const refused of [
       'src/Program.cs',
       'docs/issues/201-x/result.md',
       'docs/issues/201-x/evidence/plan.md',
       'docs/issues/plan.md',
       'docs/plan.md',
+      'docs/milestone-2/plan.md',
+      'docs/milestone-2/026-x/evidence/plan.md',
+      'docs/milestone-x/026-x/plan.md',
+      'docs/other/026-x/plan.md',
       'docs/issues/201-x/../../../src/plan.md',
       'docs/issues/201-x/../../plan.md',
       '../docs/issues/201-x/plan.md',

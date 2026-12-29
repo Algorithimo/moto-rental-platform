@@ -1,0 +1,38 @@
+# Milestone 2: Full stack and differentiators
+
+When this milestone starts, the `NNN-short-name` folder of each of its issues, and the pages that belong to one of them, go here (see "Issue folder" of [CLAUDE.md](../../CLAUDE.md#issue-folder)). The pages of the whole project stay in [docs/](../).
+
+The state of each issue is in [the milestone on GitHub](https://github.com/Algorithimo/moto-rental-platform/milestone/3).
+
+## Issues
+
+- [#26](https://github.com/Algorithimo/moto-rental-platform/issues/26) ADR-0003: identity provider
+- [#27](https://github.com/Algorithimo/moto-rental-platform/issues/27) Local identity provider in Compose with seeded admin and driver users
+- [#28](https://github.com/Algorithimo/moto-rental-platform/issues/28) Protect the API with OIDC JWT validation and role policies
+- [#29](https://github.com/Algorithimo/moto-rental-platform/issues/29) Bind the driver identity to the token
+- [#30](https://github.com/Algorithimo/moto-rental-platform/issues/30) Authentication in the published environment
+- [#31](https://github.com/Algorithimo/moto-rental-platform/issues/31) Angular 21 skeleton: standalone, signals, CI build and published
+- [#32](https://github.com/Algorithimo/moto-rental-platform/issues/32) Angular login (OIDC) and role guards
+- [#33](https://github.com/Algorithimo/moto-rental-platform/issues/33) Admin screen: motorcycle list and registration
+- [#34](https://github.com/Algorithimo/moto-rental-platform/issues/34) Admin screen: notifications list
+- [#35](https://github.com/Algorithimo/moto-rental-platform/issues/35) Driver screen: sign-up with CNH upload
+- [#36](https://github.com/Algorithimo/moto-rental-platform/issues/36) Driver screen: available motorcycles, plan choice and start rental
+- [#37](https://github.com/Algorithimo/moto-rental-platform/issues/37) Driver screen: return with simulated and final amount
+- [#38](https://github.com/Algorithimo/moto-rental-platform/issues/38) End-to-end happy path test in the pipeline
+- [#39](https://github.com/Algorithimo/moto-rental-platform/issues/39) Redis cache for availability and plans with tested invalidation
+- [#40](https://github.com/Algorithimo/moto-rental-platform/issues/40) Redis in the published environment
+- [#41](https://github.com/Algorithimo/moto-rental-platform/issues/41) OpenTelemetry traces and metrics for HTTP and database
+- [#42](https://github.com/Algorithimo/moto-rental-platform/issues/42) Propagate the trace through broker publish and consume
+- [#43](https://github.com/Algorithimo/moto-rental-platform/issues/43) Monitoring view: follow one rental end to end
+- [#66](https://github.com/Algorithimo/moto-rental-platform/issues/66) ADR-0005: payment confirmation by webhook and live updates by WebSocket
+- [#67](https://github.com/Algorithimo/moto-rental-platform/issues/67) Payment provider simulator that sends signed webhooks
+- [#68](https://github.com/Algorithimo/moto-rental-platform/issues/68) Receive payment webhooks: signature check and idempotent processing
+- [#69](https://github.com/Algorithimo/moto-rental-platform/issues/69) Live updates over WebSocket: payment confirmed, availability, notifications
+- [#70](https://github.com/Algorithimo/moto-rental-platform/issues/70) Angular: live payment status, availability and notifications
+- [#84](https://github.com/Algorithimo/moto-rental-platform/issues/84) Architecture overview: components, data model, endpoints and decisions
+- [#85](https://github.com/Algorithimo/moto-rental-platform/issues/85) System use cases
+- [#86](https://github.com/Algorithimo/moto-rental-platform/issues/86) Functional test cases
+- [#87](https://github.com/Algorithimo/moto-rental-platform/issues/87) Executable prototype of the administrator and driver screens
+- [#88](https://github.com/Algorithimo/moto-rental-platform/issues/88) UI test cases
+- [#89](https://github.com/Algorithimo/moto-rental-platform/issues/89) Collaborations specification
+- [#282](https://github.com/Algorithimo/moto-rental-platform/issues/282) Put the threat model of the system in the repository

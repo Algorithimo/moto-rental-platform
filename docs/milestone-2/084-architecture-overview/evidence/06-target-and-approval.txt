@@ -7,6 +7,6 @@ docs/Estudos/guia-de-estudo.md:142:- **[Arquitetura alvo](../architecture-target
 docs/milestones.md:41:Decision: **pending**.
 docs/milestones.md:45:| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #
 docs/milestones.md:49:Decision: **pending**.
-docs/milestones.md:88:Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 
+docs/milestones.md:88:Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274
 docs/milestones.md:148:| #231 | An integration test of the notifications passes or fails depending on the folder of the checkout |
 docs/architecture.md:3:Version 1.0, 2026-12-29. Checked against the code at commit aa3d0ac. Written under the owner's standing instruction; **approval of the ow

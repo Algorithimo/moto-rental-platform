@@ -12,6 +12,7 @@ docs/milestone-2/084-architecture-overview/evidence/04-compose-services.txt
 docs/milestone-2/084-architecture-overview/evidence/05-proofs-of-section-8.txt
 docs/milestone-2/084-architecture-overview/evidence/06-target-and-approval.txt
 docs/milestone-2/084-architecture-overview/evidence/07-checkers.txt
+docs/milestone-2/084-architecture-overview/evidence/08-files-and-text.txt
 docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
 docs/milestone-2/084-architecture-overview/plan.md
 docs/milestone-2/roadmap-andamento.md
@@ -21,6 +22,4 @@ docs/roadmap.html
 docs/roadmap.md
 docs/test-plan.md
 == V15 (only problems are printed)
-docs/milestone-2/084-architecture-overview/evidence/06-target-and-approval.txt:10: trailing whitespace.
-+docs/milestones.md:88:Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 
 == end

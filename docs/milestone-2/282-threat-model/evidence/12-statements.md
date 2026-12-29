@@ -1,6 +1,6 @@
 # V12: statements about today and where each one is checked
 
-First read at commit 7351f2b by the security agent; read again against `main` at f01b212, which changed the deploy and the sign-in check workflows and four pages, and no code. The last two columns are of the two checkers.
+First read at commit 7351f2b by the security agent; read again against `main` at f01b212, which changed the deploy and the sign-in check workflows and three pages, and no code. The last two columns are of the two checkers.
 
 | Statement | Where | Second agent | Reviewer |
 |---|---|---|---|

@@ -113,8 +113,10 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     public async Task A_return_2_days_late_charges_310_and_completes_the_rental()
     {
         var rental = await RentForSevenDaysAsync();
+        await using var host = api.HostAt("2030-06-20T12:00:00Z");
+        using var client = host.CreateClient();
 
-        var returned = await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-20" });
+        var returned = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-20" });
 
         Assert.Equal(HttpStatusCode.OK, returned.Status);
         Assert.Equal(310m, returned.Amount("finalAmount"));

@@ -88,6 +88,11 @@ namespace MotorcycleRental.Domain.Entities
             if (returnDate.Date < today.Date)
                 throw new InvalidDomainOperationException("Return date cannot be before today. Send today's date or a later one");
 
+            // The last day accepted is the expected end or, once it has passed, today
+            var lastDay = today.Date > Period.ExpectedEndDate ? today.Date : Period.ExpectedEndDate;
+            if (returnDate.Date > lastDay)
+                throw new InvalidDomainOperationException("Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed");
+
             ReturnDate = result.ReturnDate;
             Period = Period.WithReturnDate(returnDate);
             PenaltyAmount = result.PenaltyAmount;

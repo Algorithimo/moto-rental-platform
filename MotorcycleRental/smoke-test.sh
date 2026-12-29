@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Smoke test of the image: is the stack usable after "docker compose up"?
 # Builds the images, starts the API and the worker with their database and broker, and fails when:
+#   - a port of the Compose file is published on the network and not on the loopback address (check-ports.sh);
 #   - GET /health/ready does not answer 200 (it asks the database and the broker);
 #   - the process of the API or of the worker runs as root;
 #   - a motorcycle cannot be registered (the API does not reach the database);
@@ -30,6 +31,7 @@ trap finish EXIT
 fail() { echo "FAIL: $1"; exit 1; }
 
 bash init-env.sh
+bash check-ports.sh
 compose up --detach --build --wait api worker
 
 status=000

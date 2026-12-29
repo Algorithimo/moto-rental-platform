@@ -38,3 +38,11 @@ Com falha! – Com falha:     1, Aprovado:     2, Ignorado:     0, Total:     3,
 == await before the answer instead of the callback
 IdempotencyTests.A_removal_that_never_ends_holds_no_answer_and_gives_up_after_its_limit [FAIL]
 Com falha! – Com falha:     1, Aprovado:    28, Ignorado:     0, Total:    29, Duração: 10 s - dll (net10.0)
+
+== cutoff of the sent events without the setting (now instead of now minus RemoveSentAfter)
+Infrastructure.SentEventsRemovalServiceTests.Only_the_events_sent_longer_ago_than_the_setting_are_removed [FAIL]
+Com falha! – Com falha:     1, Aprovado:     3, Ignorado:     0, Total:     4, Duração: 327 ms - dll (net10.0)
+
+== round of the keys without its limit (RemovalRound = int.MaxValue)
+IdempotencyTests.A_request_removes_no_more_than_100_expired_keys_the_oldest_first_and_the_next_one_the_rest [FAIL]
+Com falha! – Com falha:     1, Aprovado:    29, Ignorado:     0, Total:    30, Duração: 10 s - dll (net10.0)

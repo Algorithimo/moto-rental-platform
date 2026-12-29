@@ -543,6 +543,33 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_request_removes_no_more_than_100_expired_keys_the_oldest_first_and_the_next_one_the_rest()
+    {
+        var clock = new MovableClock();
+        await using var host = Host(clock);
+        using var client = host.CreateClient();
+        var now = clock.Now.UtcDateTime;
+        // all expired long ago; the lower the number, the older
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "IdempotencyKeys" ("Id", "Scope", "Key", "RequestHash", "ClaimedAt", "ExpiresAt")
+            SELECT gen_random_uuid(), 'old', 'old ' || lpad(i::text, 3, '0'), 'hash', {now.AddDays(-10)},
+                {now.AddDays(-5)} + i * interval '1 minute'
+            FROM generate_series(0, 149) i
+            """));
+        Task<List<string>> OldKeysAsync() => api.OnDatabaseAsync(db =>
+            db.IdempotencyKeys.Where(r => r.Scope == "old").Select(r => r.Key).Order().ToListAsync());
+
+        await StartARemovalAsync(client, "first");
+        // one statement: once any is gone, the whole round is
+        await Eventually.TrueAsync(async () => (await OldKeysAsync()).Count < 150, "the first removal ran");
+
+        Assert.Equal(Enumerable.Range(100, 50).Select(i => $"old {i:000}"), await OldKeysAsync());
+
+        await StartARemovalAsync(client, "second");
+        await Eventually.TrueAsync(async () => (await OldKeysAsync()).Count == 0, "the second removal removes the rest");
+    }
+
+    [Fact]
     public async Task After_a_removal_a_valid_key_repeats_the_first_answer_and_an_expired_one_runs_again()
     {
         var clock = new MovableClock();

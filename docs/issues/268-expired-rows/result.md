@@ -8,7 +8,7 @@
 
 ## Acceptance criteria
 
-The numbers of the tests are the ones of `plan.md`. Red before the code: `evidence/01-red.txt`; each rule broken on purpose: `evidence/02-seen-failing.txt`; whole suite, 547 unit and 522 integration, 0 failures: `evidence/07-suite.txt`.
+The numbers of the tests are the ones of `plan.md`. Red before the code: `evidence/01-red.txt`; each rule broken on purpose: `evidence/02-seen-failing.txt`; whole suite, 548 unit and 523 integration, 0 failures: `evidence/07-suite.txt`.
 
 | Criterion | State | Proof |
 |---|---|---|
@@ -16,11 +16,11 @@ The numbers of the tests are the ones of `plan.md`. Red before the code: `eviden
 | A valid key repeats the first answer after a removal, an expired one is used again | Met | 15 |
 | An operation slower than its claim has its answer kept | Met | 16 |
 | A key taken over during the removal is not lost | Met | 8, 9, 10, 11 |
-| Events: the old sent go, recent and waiting stay | Met | 22 |
+| Events: the old sent go, recent and waiting stay | Met | 22; that the time is the one of the setting, in the service: 32 |
 | With removals running the order and `/health/outbox` are the same | Met | 24, 25, 26 |
 | An event delivered again is one notification | Met | 31 |
 | A failing removal changes no answer, stops no event, and is tried again | Met | 17, 27, 28 |
-| One round is bounded and repeated rounds finish | Met | 7, 23, 27 |
+| One round is bounded and repeated rounds finish | Met | 7, 23, 27; the 100 keys of a round, through the API: 33 |
 | A time of zero or less stops the start, with the name of the setting | Met | 1 to 5 |
 | With no worker the API removes the keys, with no background service | Met | 14 and `StartupTests` |
 | Without a key the commands do not change; with one the change is stated and measured | Met | 20, 21; `evidence/03`: one statement more for each request with a key (80 in 80), none without; median of the server with a key 72.89 ms on `main` and 72.25 ms on the branch |
@@ -41,6 +41,7 @@ No request to it can show the change: every answer is the same, and nothing outs
 
 ## What differed from the plan
 
+- The plan had a gap, found by the reviewer: no test failed when the service of the worker ignored `Outbox:RemoveSentAfterDays`, or when a round of keys had no limit (the tests of the limit gave it themselves). Tests 32 and 33 were added and seen failing with those two breaks (`evidence/02`); the production code did not change.
 - The tests were written and seen red by section (settings, store, request, outbox, service), not one at a time, and the commits follow the sections.
 - Test 6 stays green when the extra time is left out: the store receives the instant, and the extra time is in the middleware, where 16 catches it.
 - Removing the `catch` of the callback changed no answer in memory, so test 17 did not fail as planned. It now also asks for the warning of the middleware in the log.

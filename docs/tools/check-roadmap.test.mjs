@@ -248,3 +248,10 @@ test('for a pull request with GitHub not answering, the command passes and says 
   assert.match(out, /WARNING: not compared: GitHub answered 500/);
   assert.doesNotMatch(out, /0 problems|0 differences/);
 });
+
+test('the full comparison with GitHub not answering fails with the reason', async () => {
+  const { code, out } = await command(['--against-github'], { status: 403 });
+  assert.equal(code, 1, out);
+  assert.match(out, /PROBLEM: not compared: GitHub answered 403/);
+  assert.doesNotMatch(out, /0 problems|0 differences/);
+});

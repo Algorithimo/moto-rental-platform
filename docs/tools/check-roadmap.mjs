@@ -143,8 +143,8 @@ async function main(args) {
   const base = option('--base');
   const github = await readGitHub({ fetch, api: option('--api') ?? 'https://api.github.com', repo: roadmap.repo, pull: option('--pull'), token: process.env.GITHUB_TOKEN });
   if (github.notCompared) {
-    console.log(`WARNING: not compared: ${github.notCompared}`);
-    return 0;
+    console.log(`${base ? 'WARNING' : 'PROBLEM'}: not compared: ${github.notCompared}`);
+    return base ? 0 : 1;
   }
   return 0;
 }

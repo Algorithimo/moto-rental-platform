@@ -1,0 +1,12 @@
+Characterization (scenario of #4), `main` at 5f374f7 against the branch, 2026-12-29 (V7).
+
+Each side from a fresh clone and its own `dotnet build`, with a copy of `docs/issues/004-dotnet10/run.sh` that names a
+PostgreSQL and a RabbitMQ container made for this run (ports 55432 and 55672, random password, removed afterwards)
+instead of the development containers, which hold data. Nothing else of the script changed.
+
+`diff` of main against the branch:
+
+- responses.json: identical (809 lines)
+- database.txt: identical (6 lines)
+- schema.sql: identical (140 lines)
+- no-broker.txt: identical (9 lines)

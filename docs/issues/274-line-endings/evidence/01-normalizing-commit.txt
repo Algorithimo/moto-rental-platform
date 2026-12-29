@@ -1,0 +1,18 @@
+V1: git diff --ignore-cr-at-eol 8a8ac422f17fe2f701b14bb0e02754cf9137c788^ 8a8ac422f17fe2f701b14bb0e02754cf9137c788 | wc -c
+0
+Without the option:  14 files changed, 1944 insertions(+), 1944 deletions(-)
+Files of the commit:
+MotorcycleRental/.gitignore
+MotorcycleRental/MotorcycleRental.sln
+MotorcycleRental/src/MotorcycleRental.Api/OpenApi/ApiDocument.cs
+MotorcycleRental/src/MotorcycleRental.Api/OpenApi/DocumentFacts.cs
+MotorcycleRental/src/MotorcycleRental.Api/OpenApi/Problem.cs
+MotorcycleRental/src/MotorcycleRental.Api/OpenApi/RefusalDocumentation.cs
+MotorcycleRental/src/MotorcycleRental.Api/OpenApi/RequestFields.cs
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs
+MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ApiDocumentTests.cs
+MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RefusalSentenceTests.cs
+MotorcycleRental/tests/MotorcycleRental.IntegrationTests/Support/PublishedDocument.cs
+MotorcycleRental/tests/MotorcycleRental.IntegrationTests/Support/WorkerOfItsOwn.cs
+docs/issues/268-expired-rows/result.md
+dotnet-tools.json

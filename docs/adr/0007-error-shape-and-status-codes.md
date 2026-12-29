@@ -1,6 +1,6 @@
 # 0007. Every refusal is problem details, with a status for each kind
 
-- Status: accepted under the owner's standing instruction; to be confirmed at the gate of the phase
+- Status: accepted under the owner's standing instruction; confirmed by the owner on 2026-12-29
 - Date: 2026-12-24
 - Decided by: the recommended option was taken without waiting for the owner; the other option and its cost are below
 - Issue: #132

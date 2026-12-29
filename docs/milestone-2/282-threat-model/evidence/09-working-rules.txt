@@ -1,0 +1,2 @@
+$ grep -n threat-model.md CLAUDE.md
+30:| plans any of #26 to #30 (read it before writing the plan), or changes who may do what, a component or a boundary of trust | [docs/threat-model.md](docs/threat-model.md) |

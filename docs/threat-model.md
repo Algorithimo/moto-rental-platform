@@ -1,0 +1,420 @@
+# Threat model
+
+What can go wrong with this system when somebody wants it to, where it is treated today, and what is still open. It is read before the plan of each issue of the sign-in (#26 to #30).
+
+## 1. How to read this page
+
+**Checked at:** 2026-12-29, commit f01b212, by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+
+**Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
+
+**Method:** at each boundary of trust, six questions are asked (STRIDE): can somebody pretend to be another (spoofing), change what is not theirs (tampering), deny what they did (repudiation), read what is not theirs (information disclosure), stop the service (denial of service), or do more than they may (elevation of privilege)?
+
+**Each threat has one of three states:**
+
+| State | Meaning |
+|---|---|
+| treated | Something in the repository stops it or bounds it, and the row names the issue and the file or test that keeps it |
+| accepted | The owner decided to live with it, and the row names the decision |
+| open | Neither. The row names the open issue that has to answer it |
+
+A threat treated in part is two rows.
+
+**The repository is public.** An open weakness is named here only as far as the risk analysis or another page already names it, with its issue, and never how to use it. A list of what was kept out may exist; the owner holds it.
+
+**The published environment is turned off.** On 2026-12-29 the owner turned the Azure environment off until the migration, and since then the deploy is started by hand only (`.github/workflows/deploy.yml`). This page still describes that environment as the templates have it at the commit above, and calls it published. No threat is called treated because the environment is off: it comes back with it.
+
+## 2. What is protected
+
+| Asset | Where it is today | Where it will be |
+|---|---|---|
+| Personal data of the drivers (name, birth date, company number, licence number) | PostgreSQL | The same; the identity of each driver also in the identity provider (#27, #29) |
+| Licence photos | A temporary folder in the container of the API | Blob Storage (#24) |
+| Rentals and amounts | PostgreSQL | The same, with the confirmation of the payment (#68) |
+| Identities of the platform | Locally, random passwords in a file that is not versioned; published, three managed identities and no password | The same, plus the keys and secrets of the identity provider (#27, #30) and of the payment provider (#67) |
+| Availability | One API, from zero to one replica, and one database | The same, plus the worker (#23) and Redis (#39, #40) |
+| Cost | A budget that warns and does not stop anything | The same, looked at again in the migration |
+
+## 3. Who acts
+
+| Actor | May do today | Should be able to do |
+|---|---|---|
+| Visitor | Everything the API offers, because it does not ask who calls | See what is public, and sign up |
+| Driver | The same as a visitor | Read and change only what is theirs: their record, their photo, their rentals |
+| Administrator | The same as a visitor | Register, change and remove motorcycles; read the notifications |
+| Owner | Change the repository, its rules and the cloud account | The same |
+| Pipeline (GitHub Actions) | When a deploy is started, by hand only since 2026-12-29: build the images, run the migration job, change the resources of its resource group | The same, and nothing outside that group |
+| Identity provider | Does not exist | Say who a person is and which role they have |
+| Payment provider | Does not exist | Tell that a payment was confirmed, in a way that can be checked |
+
+## 4. Boundaries of trust
+
+Default: the published environment, turned off since 2026-12-29. Blue: only in the local stack. Green: does not exist yet, with its issue. Dashed yellow: waits for a decision. Except for the identity provider, drawn twice, the components of Milestone 2 are built first in the local stack, and the drawing shows each where it sits when published.
+
+```mermaid
+flowchart TB
+  subgraph TB1["TB-1 Clients"]
+    client["Browser or other client"]
+    angular["Angular front end (#31)"]
+  end
+
+  subgraph TB7["TB-7 Identity provider"]
+    keycloak["Identity provider, local: Keycloak (#26, #27)"]
+    idpcloud["Identity provider, published (#30)"]
+  end
+
+  subgraph TB8["TB-8 Payment provider"]
+    payment["Payment provider simulator (#67)"]
+  end
+
+  subgraph TB5["TB-5 GitHub"]
+    actions["GitHub Actions"]
+  end
+
+  subgraph RG["Resource group in the cloud account"]
+    idpipe["Identity: pipeline"]
+    idmig["Identity: migrations"]
+    idapp["Identity: applications"]
+    registry["Container Registry"]
+    subgraph CAE["Container Apps environment"]
+      api["API"]
+      job["Migration job"]
+      webhook["Payment webhook (#68)"]
+      socket["WebSocket channel (#69)"]
+      pubworker["Published worker (#23)"]
+    end
+    subgraph TB2["TB-2 Data"]
+      db[("PostgreSQL")]
+      redis["Redis (#39, #40)"]
+    end
+    subgraph TB3P["TB-3 Broker, published"]
+      bus["Service Bus (#23)"]
+    end
+    subgraph TB4["TB-4 Files"]
+      files["File storage in the container of the API"]
+      blob["Blob Storage (#24)"]
+    end
+    subgraph TB9["TB-9 Logs and monitoring"]
+      logs["Log Analytics"]
+      traces["Traces and metrics (#41, #42)"]
+      view["Monitoring view (#43)"]
+    end
+  end
+
+  subgraph TB6["TB-6 Local stack"]
+    localcopy["Local API and PostgreSQL"]
+    worker["Worker"]
+    pgadmin["pgAdmin"]
+    agent["Client agent"]
+    proxy["Proxy of the client agent"]
+    subgraph TB3L["TB-3 Broker, local"]
+      rabbit["RabbitMQ"]
+    end
+  end
+
+  client -->|"requests, photos"| api
+  angular -->|"requests with a token"| api
+  angular -->|"sign-in"| keycloak
+  api -->|"keys that check a token"| idpcloud
+  angular -->|"sign-in"| idpcloud
+  localcopy -->|"keys that check a token"| keycloak
+  payment -->|"signed confirmation"| webhook
+  socket -->|"live events"| angular
+  api -->|"rows, events"| db
+  api -->|"cached answers"| redis
+  api -->|"photo"| files
+  api -->|"photo"| blob
+  api -->|"log entries"| logs
+  api -->|"spans"| traces
+  traces --> view
+  job -->|"schema changes"| db
+  pubworker -->|"events"| bus
+  pubworker -->|"rows"| db
+  idapp -.->|"used by"| api
+  idmig -.->|"used by"| job
+  registry -->|"images"| CAE
+  actions -->|"short-lived token"| idpipe
+  actions -->|"images"| registry
+  actions -->|"deploy"| CAE
+  worker -->|"events"| rabbit
+  worker -->|"rows"| localcopy
+  pgadmin -->|"queries"| localcopy
+  agent -->|"requests"| localcopy
+  agent -->|"one allowed host"| proxy
+
+  classDef local fill:#cfe2ff,stroke:#084298
+  classDef planned fill:#d1e7dd,stroke:#0f5132
+  classDef undecided fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
+  class localcopy,worker,pgadmin,agent,proxy,rabbit local
+  class angular,keycloak,payment,webhook,socket,pubworker,redis,bus,blob,traces,view planned
+  class idpcloud undecided
+```
+
+| Boundary | The two sides | What crosses it | What is asked at the crossing today |
+|---|---|---|---|
+| TB-1 | Anyone who reaches the API, and the API | Requests, personal data, licence photos | Not who calls. The rate of each address and the size of a request are limited (`MotorcycleRental/src/MotorcycleRental.Api/Limits/RateLimiting.cs`), other sites are not allowed by default (`MotorcycleRental/src/MotorcycleRental.Api/Cors/CorsSettings.cs`) and the content is validated |
+| TB-2 | The platform and its database | Rows, events, schema changes | Published: a token of one of two identities, never a password, and an address of Azure (`infra/database.json`). Locally: a random password (`MotorcycleRental/init-env.sh`) |
+| TB-3 | The platform and the broker | Events about motorcycles, with no personal data | Locally: a random password (`MotorcycleRental/docker-compose.yml`). Published: there is no broker (`infra/api.json`) |
+| TB-4 | The API and the place of the photos | Licence photos | The name is made by the server and must stay inside the folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`) |
+| TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with six checks green (`.github/rulesets/main.json`) |
+| TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
+| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | It does not exist yet |
+| TB-8 | The platform and the payment provider | Confirmations of payment, live events | It does not exist yet |
+| TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
+
+## 5. Threats
+
+### TB-1: client and API
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-01 | TB-1 | Spoofing | Somebody acts as a driver who is another person | open | RK-01 | #29. At the LCO gate the owner accepted the open API only until the sign-in exists |
+| TM-02 | TB-1 | Spoofing | Somebody signs up with the document of another person | open | RK-01 | #29 |
+| TM-03 | TB-1 | Information disclosure | The personal data and the rentals of a driver are read by somebody else | open | RK-01 | #29 |
+| TM-04 | TB-1 | Elevation of privilege | Somebody who is not the administrator does what only the administrator should | open | RK-01 | #28. Same acceptance until the sign-in as in TM-01 |
+| TM-05 | TB-1 | Repudiation | An operation is done and nothing tells who did it, because the API does not know | open | RK-01 | #28 |
+| TM-06 | TB-1 | Information disclosure | Two callers that choose the same idempotency key at the same address share one answer | open | none | #29. ADR 0009 says that the caller joins the scope of the key when the sign-in exists |
+| TM-07 | TB-1 | Information disclosure | The state of the outbox (three numbers, no data of anyone) is told to anyone | open | none | #28. D104 made it public before there was a sign-in |
+| TM-08 | TB-1 | Spoofing | Another site reads the answers of the API through the browser of a visitor | treated | RK-01 | #159: no origin is allowed by default. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsTests.cs` |
+| TM-09 | TB-1 | Denial of service | One client sends too many requests, or bodies that are too large | treated | RK-12 | #161, #209, #232, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLimitTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsLimitTests.cs` |
+| TM-10 | TB-1 | Denial of service | The cost of one request grows with the size of a table | treated | RK-34 | #207, #255. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ListPagesTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ReadWithoutRentalsTests.cs` |
+| TM-11 | TB-1 | Denial of service | One field sent many times makes one request cost much more than its size | treated | none | #212. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Api/RequestBodyFormatterTests.cs` |
+| TM-12 | TB-1 | Denial of service | The stored idempotency keys grow without end | treated | none | #268. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/IdempotencyStoreTests.cs` |
+| TM-13 | TB-1 | Tampering | The amount of a return is changed by a date of the past or of a far future | treated | RK-32 | #206, #266. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ReturnDateFloorTests.cs` |
+| TM-14 | TB-1 | Tampering | A return registered before its day closes the rental, and days late after that are not charged | open | RK-32 | #303 |
+| TM-15 | TB-1 | Spoofing | One document belongs to two drivers because its digits are written in another script | treated | RK-35 | #208. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/DriverDocumentTests.cs` |
+| TM-16 | TB-1 | Tampering | Requests that arrive together rent one motorcycle twice, or return one rental twice | treated | RK-06, RK-07 | #64, ADR 0006. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ConcurrencyTests.cs` |
+| TM-17 | TB-1 | Denial of service | Many addresses together make the platform work until the bill grows | accepted | RK-12 | ADR 0002: there is no ceiling on the bill, only the alert |
+| TM-18 | TB-1 | Information disclosure | An unexpected error shows the inside of the platform | treated | none | #132, ADR 0007. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ErrorStatusTests.cs` |
+
+All six categories have a row.
+
+### TB-2: platform and its data
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-19 | TB-2 | Spoofing | A stolen password opens the published database | treated | RK-29 | #18, D76: it has no password. `infra/database.json` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/DatabaseAuthenticationTests.cs` |
+| TM-20 | TB-2 | Elevation of privilege | The identity of the applications changes the tables or the history of the migrations | treated | RK-29 | #162. `MotorcycleRental/migrator/database-roles.sql` |
+| TM-21 | TB-2 | Information disclosure | The database server can be reached from any address of Azure, also of other customers, so the sign-in alone protects the data | accepted | RK-29 | D78, by the owner; looked at again before a beta version |
+| TM-22 | TB-2 | Information disclosure | The cache answers with something old, or with what belongs to another person | open | none | #39 |
+| TM-23 | TB-2 | Spoofing | Somebody who is not the platform reaches the published cache | open | none | #40 |
+
+Tampering with a command through the text of a request has no row: the commands the code writes itself send each value as a parameter. Repudiation is TM-05; denial of service is TM-09 and TM-10.
+
+### TB-3: platform and broker
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-24 | TB-3 | Tampering | An event is lost between the fact and its notification | treated | RK-05 | #56, #211, ADR 0008. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/OutboxTests.cs`, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRegistrationTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs` |
+| TM-25 | TB-3 | Tampering | An event delivered twice is stored twice | treated | RK-17 | #21, D54. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/NotificationConcurrencyTests.cs` |
+| TM-26 | TB-3 | Denial of service | A failure that does not pass sets good events aside, and nobody is told | open | RK-05 | #23, #166 |
+| TM-27 | TB-3 | Spoofing | Somebody who is not the platform sends or reads events in the published broker | open | none | #23 |
+
+Information disclosure is low here: an event holds data of a motorcycle and of no person. Repudiation and elevation of privilege have nothing of their own: only the worker sends and reads.
+
+### TB-4: API and photos
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-28 | TB-4 | Tampering | A photo is written outside its folder | treated | RK-03 | #158. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Infrastructure/TempStorageServiceTests.cs` |
+| TM-29 | TB-4 | Tampering | A file is accepted as a photo by its name alone, and the photos are lost when the container restarts | open | RK-03 | #24. At the LCO gate the owner accepted the temporary folder only until the file storage exists |
+| TM-30 | TB-4 | Information disclosure | A photo that was replaced stays stored | open | RK-03 | #24 |
+| TM-31 | TB-4 | Information disclosure | When photos can be read back, somebody other than the driver and the administrator reads one | open | RK-01 | #24, with the identity of #29. Today the API returns no photo |
+
+Spoofing, repudiation and elevation of privilege are the ones of TB-1: a photo arrives only through the API. Denial of service is TM-09.
+
+### TB-5: GitHub and the cloud account
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-32 | TB-5 | Spoofing | A stored key of the cloud is stolen from the pipeline | treated | none | #14: no key is stored. `infra/github-identity.sh` and `.github/workflows/deploy.yml` |
+| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | open | RK-29 | #305. The owner chose the role Contributor on the resource group (D63, D67): it trusts `main` only and has no role outside the group. The answer on the rest waits for the return to the cloud |
+| TM-34 | TB-5 | Tampering | A change reaches `main` without the checks | treated | RK-33 | #204. `.github/rulesets/main.json` |
+| TM-35 | TB-5 | Tampering | Whoever holds the sign-in of the owner changes the rules, or a pull request changes the checks that judge it | accepted | RK-33 | D176, by the owner: no approval is asked (#204), in a one-person project |
+| TM-36 | TB-5 | Information disclosure | A secret enters the public repository | treated | RK-11 | #15, #204. `.github/workflows/gate.yml` and `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs` |
+| TM-37 | TB-5 | Information disclosure | A secret in a form that the scanner does not know enters the repository | accepted | RK-11 | D177, by the owner |
+| TM-38 | TB-5 | Tampering | A package with a known vulnerability enters, directly or brought by another | treated | RK-21 | #204, #279. `.github/workflows/ci.yml` and `MotorcycleRental/Directory.Build.props` |
+| TM-39 | TB-5 | Tampering | A tool of the build or a base image has a known vulnerability, and no check looks at it | open | RK-21 | #302 |
+| TM-40 | TB-5 | Tampering | Somebody who is not the platform reads or replaces an image | treated | none | #16: no anonymous access and no shared user. `infra/platform.json` |
+| TM-41 | TB-5 | Denial of service | The API stops, or a deploy fails, and nobody is warned | open | none | #166 |
+
+Repudiation has no row: a change of the code and a deploy keep their author and commit in GitHub.
+
+### TB-6: local stack and the network
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-42 | TB-6 | Information disclosure | Another machine of the network uses the local services | treated | RK-41 | #267. `MotorcycleRental/check-ports.sh`, run by `MotorcycleRental/smoke-test.sh` |
+| TM-43 | TB-6 | Elevation of privilege | The client agent, which decides by itself what to do, reaches more than the API | treated | none | #59, D45. `MotorcycleRental/client-agent/proxy/allowed-hosts` |
+
+The other categories have no row: the local stack holds invented data and serves one person.
+
+### TB-7: identity provider (does not exist yet)
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-44 | TB-7 | Spoofing | The people made for tests, or a secret of the local provider, are versioned with a value that works somewhere else | open | none | #27 |
+| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #26, #28 |
+| TM-46 | TB-7 | Spoofing | A sign-in is taken from the browser of a person and used by another | open | none | #32 |
+| TM-47 | TB-7 | Spoofing | The people made for tests, or the settings made for development, reach the published environment | open | none | #30 |
+
+Tampering with a token is what #28 checks. Repudiation is TM-05. Information disclosure and denial of service depend on the published provider, which is not chosen, and are looked at before the plan of #30.
+
+### TB-8: payment provider and live channel (do not exist yet)
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-48 | TB-8 | Spoofing | A confirmation of payment is forged | open | RK-14 | #68 |
+| TM-49 | TB-8 | Tampering | The same confirmation is processed twice | open | RK-14 | #68 |
+| TM-50 | TB-8 | Elevation of privilege | What the simulator offers for tests can be used by a client | open | none | #67 |
+| TM-51 | TB-8 | Information disclosure | A driver receives in the live channel the events of another | open | none | #69 |
+
+Repudiation and denial of service are looked at when #66 decides how a payment is confirmed.
+
+### TB-9: logs, traces and monitoring
+
+| # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
+|---|---|---|---|---|---|---|
+| TM-52 | TB-9 | Tampering | A value of a request writes a false entry in the log | treated | none | #139. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/LogValueTests.cs` |
+| TM-53 | TB-9 | Denial of service | One client fills the log | treated | RK-12 | #210, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
+| TM-54 | TB-9 | Repudiation | Many addresses together reach the daily cap of the log, and what happens later that day is not recorded | open | RK-12 | #304 |
+| TM-55 | TB-9 | Information disclosure | Personal data goes into the traces | open | none | #41 |
+| TM-56 | TB-9 | Information disclosure | Somebody who should not opens the monitoring view | open | none | #43 |
+
+Spoofing and elevation of privilege have no row: today the log is read only with the access to the cloud account, or on the machine itself.
+
+## 6. What the sign-in has to guarantee
+
+Questions, not answers. The plan of the issue named answers each one, and says which threats it closes.
+
+**What is known on 2026-12-29:** the owner chose Keycloak as the local provider; its decision record is the work of #26. The provider of the published environment is not chosen.
+
+### Before anything is published again: the local sign-in
+
+| # | Question | Issue | Threats |
+|---|---|---|---|
+| 1 | Who says who the caller is, and what does the API check in a token before it believes it? | #26, #28 | TM-01, TM-04 |
+| 2 | How does a person become administrator, who can give that role, and how does it reach the token? | #26, #27, #28 | TM-04, TM-45 |
+| 3 | What happens to an endpoint that nobody marked: is it closed until somebody opens it? | #28 | TM-04 |
+| 4 | Which endpoints stay public, and why each: the health, the state of the outbox, the document of the API, the plans, the available motorcycles, the sign-up? | #28 | TM-07 |
+| 5 | How is a driver of the platform tied to one identity, once and with no way to change it to another person? | #29 | TM-01 |
+| 6 | What shows that the document of a sign-up belongs to who sends it, and if nothing can, what does the platform do about it? | #29 | TM-02 |
+| 7 | What may a driver read and change? The check of the owner covers the photo, the creation and the return of a rental, and also reading a driver, reading a rental and the simulation of a return. The resource of another driver answers 404 (D150) | #29 | TM-01, TM-03, TM-31 |
+| 8 | What may the administrator do with the data of a driver? | #28, #29 | TM-03, TM-04 |
+| 9 | How does the caller join the scope of the idempotency key, also for an answer stored before? | #29 | TM-06 |
+| 10 | How long does a sign-in last, how does it end, and what happens to a token already given when a person loses a role? | #26, #28 | TM-45, TM-46 |
+| 11 | What is recorded about who did what, without writing personal data or a token in the log? | #28 | TM-05 |
+| 12 | Where do the keys, the secrets and the test people of the local provider live, so that no credential is versioned and none of them is valid elsewhere? | #27 | TM-44 |
+| 13 | Does the local provider answer only to the machine itself, like the other local services? | #27 | TM-42 |
+| 14 | Which test fails when a new endpoint is added with no rule about who may call it? | #28 | TM-01, TM-04 |
+
+### Left for the return to the cloud
+
+| # | Question | Issue | Threats |
+|---|---|---|---|
+| 15 | Which provider serves the published environment, and which answers above change with it? | #30 | TM-45, TM-47 |
+| 16 | Where do its keys and secrets live, who can read them and how are they changed? | #30 | TM-47 |
+| 17 | What keeps the test people and the development settings out of it? | #30 | TM-47 |
+| 18 | What shows that the environment is not open to anyone, even for a moment, before the sign-in works there? | #30 | TM-01, TM-04 |
+
+## 7. What was left out
+
+**Subjects:** the security of GitHub, of Azure and of the computer of the owner; attacks on people; laws about personal data, because the scenario is fictional and the people are invented. The screens (#32 to #37, #70) are inside the Angular front end of the drawing. The issues #26, #38, #66, #84 to #89 and #282 add no component.
+
+**Threats whose risk is "none".** The register has no row for them, for one of these reasons:
+
+- they were treated by an issue before they had a row: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-52;
+- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-44, TM-46, TM-47, TM-50, TM-51, TM-55, TM-56;
+- they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009), TM-07 (D104), TM-41 (#166).
+
+**Risks of the register with no threat here:**
+
+| Risk | Why |
+|---|---|
+| RK-02 | A pricing rule changed by mistake: an error of who develops, with no attacker |
+| RK-04 | How the API starts in the cloud |
+| RK-08 | A return before the start is a rule of the return, already refused |
+| RK-09 | The start date of a rental is a rule of the business |
+| RK-10 | A rental without a photo is a rule of the business; #57 has it |
+| RK-13 | The version of the runtime; the vulnerable parts are in RK-21 |
+| RK-15 | What public text claims |
+| RK-16 | The size of the plan |
+| RK-18 | A client that repeats its own request; what callers share is TM-06 |
+| RK-19 | How the consumer wakes with scale to zero |
+| RK-20 | The end of a free allowance |
+| RK-22 | A wrong conclusion of who reads the code. It applies to this page too |
+| RK-23 | A checker of the pages that answers wrong |
+| RK-24 | A date that was not recorded |
+| RK-25 | A year that was fixed in the code |
+| RK-26 | Two registrations of one plate ended in an error, not in a wrong record |
+| RK-27 | The response time |
+| RK-28 | Input with a meaning nobody chose: a rule of the business, with no boundary crossed |
+| RK-30 | One rule written in two places refused a valid request |
+| RK-31 | A race between the administrator and a rental, with nobody gaining by it; the lock of ADR 0011 keeps the rule |
+| RK-36 | A mistake that a new request could bring, answered as an error |
+| RK-37 | A test that depends on another |
+| RK-39 | A simulation that told something false, already corrected |
+
+## 8. When this page is read again
+
+- Before the plan of each of #26, #27, #28, #29 and #30 is written.
+- When an issue adds a component or an actor, or moves a boundary. The same pull request changes the drawing and the table.
+- Before the published environment changes, is removed or comes back.
+- When an open threat is closed: its state changes in the pull request that closes it.
+- At the end of each milestone, together with the rating of the risks.
+
+## 9. Traceability
+
+There are 56 threats: 23 treated, 4 accepted and 29 open. 36 come from a risk of the register and 20 have none.
+
+**Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
+
+**Risks to threats.** 16 of the 39 risks have a threat; the other 23 are in section 7.
+
+| Risk | Category in the register | Threats |
+|---|---|---|
+| RK-01 | Security | TM-01, TM-02, TM-03, TM-04, TM-05, TM-08, TM-31, TM-45 |
+| RK-03 | Security | TM-28, TM-29, TM-30 |
+| RK-11 | Security | TM-36, TM-37 |
+| RK-14 | Security | TM-48, TM-49 |
+| RK-21 | Security | TM-38, TM-39 |
+| RK-29 | Security | TM-19, TM-20, TM-21, TM-33 |
+| RK-34 | Security | TM-10 |
+| RK-41 | Security | TM-42 |
+| RK-05 | Product | TM-24, TM-26 |
+| RK-06 | Product | TM-16 |
+| RK-07 | Product | TM-16 |
+| RK-12 | Cost | TM-09, TM-17, TM-53, TM-54 |
+| RK-17 | Product | TM-25 |
+| RK-32 | Product | TM-13, TM-14 |
+| RK-33 | Process | TM-34, TM-35 |
+| RK-35 | Product | TM-15 |
+
+The 8 security risks of the register each have at least one threat.
+
+**Open threats to issues:**
+
+| Issue | Threats |
+|---|---|
+| #23 | TM-26 (with #166), TM-27 |
+| #24 | TM-29, TM-30, TM-31 |
+| #26 | TM-45 (with #28) |
+| #27 | TM-44 |
+| #28 | TM-04, TM-05, TM-07 |
+| #29 | TM-01, TM-02, TM-03, TM-06 |
+| #30 | TM-47 |
+| #32 | TM-46 |
+| #39 | TM-22 |
+| #40 | TM-23 |
+| #41 | TM-55 |
+| #43 | TM-56 |
+| #67 | TM-50 |
+| #68 | TM-48, TM-49 |
+| #69 | TM-51 |
+| #166 | TM-41 |
+| #302 | TM-39 |
+| #303 | TM-14 |
+| #304 | TM-54 |
+| #305 | TM-33 |
+
+**Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.

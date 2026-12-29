@@ -14,6 +14,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
+| T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
 
 ## Open points
 
@@ -56,14 +57,14 @@ If changed: the state of those issues and the text of NFR-11.
 State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
-Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/milestones.md`.
+Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
 ### PA-91 - Nothing in the pipeline compares the architecture overview with the code
 State: OPEN
 Chosen: the script of #84 is run by command, and the testing guide says when.
 Other options: move it to `docs/tools/`, with its tests, and add a step to the pipeline.
-Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `.github/workflows/ci.yml`.
+Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `.github/workflows/ci.yml`.
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
@@ -80,6 +81,20 @@ Other options: recommended to #66: the platform asks for the charge when it regi
 Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67 and #70.
 If changed: those two use cases.
 
+### PA-95 - Some flows that exist have no test, or a test of a part of them
+State: OPEN
+Chosen: the [functional test cases](../functional-test-cases.md) list them in section 9, by group, and no test is written. Recommended: one issue for the group of the process that stops after saving (FT-070 and FT-104), where a rental or a return could be done twice; the others with the issue that changes each flow.
+Other options: one issue for all of them, before the screens; leave them as they are.
+Where: section 9 of `docs/functional-test-cases.md`.
+If changed: new issues, and the state of each case when its test exists.
+
+### PA-96 - Which cases enter which issues as acceptance criteria
+State: OPEN
+Chosen: the list is section 9 of the [functional test cases](../functional-test-cases.md), and no issue was edited. The cases of the API that a screen cannot meet are listed apart.
+Other options: each issue cites the whole use case and not the cases.
+Where: section 9 of `docs/functional-test-cases.md`; the 18 issues it lists.
+If changed: the text of those issues.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -89,6 +104,7 @@ If changed: those two use cases.
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
 | T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
 | T62 #85 | `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` | The script does not check the order of the refusals, and skips the lines with "planned" or "decided in". |
+| T63 #86 | `docs/system-use-cases.md` | SUC-10 E6 says that a driver changed by another request refuses the photo. Only a driver that was removed does: `Driver` has no version of the row, so of two photos sent together the last one stays. To be corrected with #24, which works on the photo. |
 
 ## Causes of refusal
 

@@ -44,6 +44,7 @@ Decision: **pending**.
 |---|---|---|
 | [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85 to #88 after the prototype |
 | [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84 and #86 to #88 after the prototype |
+| [Functional test cases](functional-test-cases.md) | 1.0 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85, #87 and #88 after the prototype |
 
 ## IOC: end of Construction
 
@@ -456,3 +457,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D190 | #85 | A system use case describes the platform as Milestone 2 leaves it: what the code does not have says "planned (#n)", an open choice says "decided in #n" and takes no side, each flow has a label, and an exception gives the status and the sentence the API answers today | The prototype and the test cases need the target; without the mark a reader would take it for what exists. Not chosen: only what the code does today |
 | D191 | #85 | 19 system use cases, 15 detailed and 4 in one line (correct a plate, remove a motorcycle, store a notification, follow a request) | The 15 are what the screens, the payment and the live updates of Milestone 2 need. Not chosen: every one detailed, and one for each endpoint |
 | D192 | #85 | The use case points stay as the estimate of 2026-12-22; the recount with the system use cases is told in a dated note, with the weights that would change | A transaction is a step or an exception (D10), a number that grows when a refusal is written in more detail, not when the product does. Not chosen: replacing the total |
+| D195 | #86 | One functional test case for each flow of the 15 detailed system use cases: the main flow, each alternative and each exception. The shared refusals get no case; one table points each to the test that proves it | The criterion says one case per flow, and the exceptions are what the screens have to show. Not chosen: main and alternative flows only; the shared refusals repeated in each use case |
+| D196 | #86 | A case is one row at the level of the platform, what is answered and what is stored, with a state: automated, partly automated, no test or planned (#n). What the screen shows is left to #88 | A test of a part of a flow is not proof of the flow; without "partly" the page would claim more than the tests do. Not chosen: automated or not |
+| D197 | #86 | The page lists the cases each open issue should receive and the missing tests of what is built, for the owner to approve. No issue is edited and no test is written | It is what the issue leaves out of its scope. Not chosen: edit the issues at once |

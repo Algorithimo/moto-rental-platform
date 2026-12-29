@@ -837,6 +837,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 ## T50 - #274
 
 Done: `.gitattributes` states LF for text, the evidence folders are not converted, 14 files were normalized in a commit of their own, listed in `.git-blame-ignore-revs`. Proofs in `docs/issues/274-line-endings/`.
-Entered: pull request #285.
+Entered: pull request #285 (merge adb7ff9).
+Session of #274: no test added (548 and 524), refused once by the review. Its observation, a false sentence about published costs in `issues/274-line-endings/result.md`, was corrected by the pull request of #275.
 Review: refused once at c37b257, for the records only; the part of the line endings was approved.
 Changed in the general plan: nothing.

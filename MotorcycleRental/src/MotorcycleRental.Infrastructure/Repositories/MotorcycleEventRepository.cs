@@ -11,22 +11,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
         }
 
-        public async Task<IEnumerable<MotorcycleEvent>> GetByYearAsync(int year)
-        {
-            return await DbSet
-                .Where(e => e.Year == year)
-                .OrderByDescending(e => e.CreatedAt)
-                .ToListAsync();
-        }
-
-        public async Task<IEnumerable<MotorcycleEvent>> GetUnprocessedEventsAsync()
-        {
-            return await DbSet
-                .Where(e => e.ProcessedAt == null)
-                .OrderBy(e => e.CreatedAt)
-                .ToListAsync();
-        }
-
         public async Task<bool> ExistsBySourceEventIdAsync(Guid sourceEventId)
         {
             return await DbSet.AnyAsync(e => e.SourceEventId == sourceEventId);

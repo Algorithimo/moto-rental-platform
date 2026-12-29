@@ -67,17 +67,5 @@ namespace MotorcycleRental.Infrastructure.Storage
 
             return fullPath;
         }
-
-        public Task<bool> DeleteFileAsync(string fileUrl)
-        {
-            _logger.LogInformation("File deleted (TEMP): {FileUrl}", fileUrl);
-            return Task.FromResult(true);
-        }
-
-        public Task<Stream?> DownloadFileAsync(string fileUrl)
-        {
-            var memoryStream = new MemoryStream();
-            return Task.FromResult<Stream?>(memoryStream);
-        }
     }
 }

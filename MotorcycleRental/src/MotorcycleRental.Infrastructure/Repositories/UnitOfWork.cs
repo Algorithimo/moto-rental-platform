@@ -73,13 +73,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
             _context.ChangeTracker.Clear();
         }
 
-        public async Task RollbackAsync()
-        {
-            await Task.CompletedTask;
-            // Com EF Core, simplesmente não chamar SaveChanges já é um rollback
-            // Para cenários mais complexos, usar transações explícitas
-        }
-
         public void Dispose()
         {
             _context.Dispose();

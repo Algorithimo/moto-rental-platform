@@ -40,12 +40,6 @@ namespace MotorcycleRental.Infrastructure
             // Unit of Work
             services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-            // Repositories
-            services.AddScoped<IMotorcycleRepository, MotorcycleRepository>();
-            services.AddScoped<IDriverRepository, DriverRepository>();
-            services.AddScoped<IRentalRepository, RentalRepository>();
-            services.AddScoped<IMotorcycleEventRepository, MotorcycleEventRepository>();
-
             // The keys of the requests that must not be applied twice
             services.AddScoped<IIdempotencyStore, IdempotencyStore>();
 

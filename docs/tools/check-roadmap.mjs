@@ -120,10 +120,14 @@ async function readAll(get, pull) {
   const all = [];
   for (let page = 1, data = []; page === 1 || data.length === 100; page++) {
     data = await get(`issues?state=all&sort=created&direction=asc&per_page=100&page=${page}`);
+    if (!Array.isArray(data) || !data.every(i => Number.isInteger(i?.number))) throw new NotRead('the answer is not a list of issues');
     all.push(...data);
   }
   const issues = all.filter(i => !i.pull_request).map(i => ({
     n: i.number, closed: i.state === 'closed', m: i.milestone ? Number(i.milestone.title.match(/^Milestone (\d+)/)?.[1]) : null,
   }));
-  return { issues, body: pull ? (await get(`pulls/${pull}`)).body : null };
+  if (!issues.length) throw new NotRead('GitHub answered no issue');
+  const answer = pull ? await get(`pulls/${pull}`) : { body: null };
+  if (typeof answer?.body !== 'string' && answer?.body !== null) throw new NotRead('the answer is not a pull request');
+  return { issues, body: answer.body };
 }

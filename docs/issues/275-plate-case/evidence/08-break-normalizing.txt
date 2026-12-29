@@ -1,0 +1,90 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Events\OutboxMessage.cs(28,19): warning CS8618: O propriedade não anulável 'Type' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Events\OutboxMessage.cs(28,19): warning CS8618: O propriedade não anulável 'Payload' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Rental.cs(31,17): warning CS8618: O propriedade não anulável 'Period' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Events\MotorcycleEvent.cs(17,19): warning CS8618: O propriedade não anulável 'EventData' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(18,19): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(18,19): warning CS8618: O propriedade não anulável 'Model' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(18,19): warning CS8618: O propriedade não anulável 'Plate' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(20,16): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Motorcycle.cs(20,16): warning CS8618: O propriedade não anulável 'Model' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'Name' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'CNPJ' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(22,19): warning CS8618: O propriedade não anulável 'CNH' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(24,16): warning CS8618: O propriedade não anulável 'Identifier' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+<repo>\MotorcycleRental\src\MotorcycleRental.Domain\Entities\Driver.cs(24,16): warning CS8618: O propriedade não anulável 'Name' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável. [<repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj]
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+  MotorcycleRental.IntegrationTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:09.43]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  ABC1D23  ") [FAIL]
+[xUnit.net 00:00:09.45]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "abc1d23") [FAIL]
+[xUnit.net 00:00:09.47]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  abc1d23  ") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  ABC1D23  ") [26 ms]
+  Mensagem de erro:
+   201 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-9a86887ddf2e6774781cd949189172e8-97eedd56bec87084-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 24
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "abc1d23") [24 ms]
+  Mensagem de erro:
+   201 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-19cafa6da16c6f75b6342806f01abbe5-ced0c61edd792cc7-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 24
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  abc1d23  ") [21 ms]
+  Mensagem de erro:
+   201 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-8fc57fb8cc479ff5bbbaacac75f19b31-1f6e56ac57671e32-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 24
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:09.98]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_of_another_motorcycle_with_spaces_is_refused_as_without_them_also_on_a_rented_one [FAIL]
+[xUnit.net 00:00:10.02]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_is_changed_in_any_case_and_with_spaces [FAIL]
+[xUnit.net 00:00:10.41]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_repeated_plate_is_refused_however_it_is_written(sent: "abc1d23") [FAIL]
+[xUnit.net 00:00:10.45]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_repeated_plate_is_refused_however_it_is_written(sent: "  abc1d23  ") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_of_another_motorcycle_with_spaces_is_refused_as_without_them_also_on_a_rented_one [508 ms]
+  Mensagem de erro:
+   409 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-1946834efcf1fe132816b21f0061cbf9-06c9a67553f4dd06-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertProblem(Answer answer, HttpStatusCode status, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 36
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertRefused(Answer answer, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 15
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_of_another_motorcycle_with_spaces_is_refused_as_without_them_also_on_a_rented_one() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 44
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_is_changed_in_any_case_and_with_spaces [36 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'data' was not present in the dictionary.
+  Rastreamento de pilha:
+     at System.Text.Json.JsonElement.GetProperty(String propertyName)
+   at MotorcycleRental.IntegrationTests.Support.Answer.get_Data() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Api.cs:line 18
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_is_changed_in_any_case_and_with_spaces() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 71
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_repeated_plate_is_refused_however_it_is_written(sent: "abc1d23") [31 ms]
+  Mensagem de erro:
+   409 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-6694ca3e568c1015e23c6081b95c0abf-0922291002093f80-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertProblem(Answer answer, HttpStatusCode status, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 36
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertRefused(Answer answer, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 15
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_repeated_plate_is_refused_however_it_is_written(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 83
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_repeated_plate_is_refused_however_it_is_written(sent: "  abc1d23  ") [37 ms]
+  Mensagem de erro:
+   409 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-c85616f95455182a6264a4378333e743-75f41362e84188f3-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertShape(Answer answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 44
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertProblem(Answer answer, HttpStatusCode status, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 36
+   at MotorcycleRental.IntegrationTests.Support.Refusals.AssertRefused(Answer answer, String message) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 15
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_repeated_plate_is_refused_however_it_is_written(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 83
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     7, Aprovado:     5, Ignorado:     0, Total:    12, Duração: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)

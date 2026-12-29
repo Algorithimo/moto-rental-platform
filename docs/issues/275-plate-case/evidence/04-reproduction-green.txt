@@ -1,0 +1,13 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\AvailableAndPlansTests.cs(80,9): warning CS8631: O tipo 'string?' não pode ser usado como parâmetro de tipo 'T' no tipo ou método genérico 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. A anulabilidade do argumento de tipo 'string?' não corresponde ao tipo de restrição 'System.IEquatable<string?>'. [<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj]
+  MotorcycleRental.IntegrationTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+
+Aprovado!  – Com falha:     0, Aprovado:     3, Ignorado:     0, Total:     3, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

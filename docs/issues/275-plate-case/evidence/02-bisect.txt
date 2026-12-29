@@ -1,0 +1,79 @@
+git bisect of #275, in a temporary clone removed afterwards. Good 3aef2b1 (first commit), bad HEAD adb7ff9.
+Probe: the two files below, run at each commit (exit 1 when the two paths judge abc1d23 differently, 125 when it does not build).
+
+--- probe/Program.cs
+// The form of the reproduction that runs on old commits: registration and change of plate judge "abc1d23".
+using System.Reflection;
+using FluentValidation;
+using MotorcycleRental.Domain.ValueObjects;
+
+var application = Assembly.Load("MotorcycleRental.Application");
+const string sent = "abc1d23";
+
+bool? Accepts(string validator, string request)
+{
+    var type = application.GetType($"MotorcycleRental.Application.Validators.{validator}");
+    if (type is null) return null;
+    var rules = (IValidator)(type.GetConstructor(Type.EmptyTypes) is null
+        ? Activator.CreateInstance(type, TimeProvider.System)! : Activator.CreateInstance(type)!);
+    var constructor = application.GetType($"MotorcycleRental.Application.DTOs.Motorcycle.{request}")!.GetConstructors()[0];
+    var body = constructor.Invoke(constructor.GetParameters().Select(p => p.Name!.ToLowerInvariant() switch
+        { "plate" => (object)sent, "year" => 2020, _ => "X" }).ToArray());
+    return rules.Validate(new ValidationContext<object>(body)).IsValid;
+}
+
+bool domain;
+try { _ = new Plate(sent); domain = true; } catch (Exception) { domain = false; }
+var registration = (Accepts("CreateMotorcycleRequestValidator", "CreateMotorcycleRequest") ?? true) && domain;
+var change = (Accepts("UpdateMotorcyclePlateRequestValidator", "UpdateMotorcyclePlateRequest") ?? true) && domain;
+Console.WriteLine($"registration accepts {sent}: {registration}; change of plate accepts {sent}: {change}");
+return registration == change ? 0 : 1;
+--- run.sh
+cd "$(dirname "$0")"
+git -C repo log -1 --format='-- %h %ad %s' --date=short
+[ -f repo/MotorcycleRental/src/MotorcycleRental.Application/MotorcycleRental.Application.csproj ] || { echo "no code of the API yet: no two paths"; exit 0; }
+rm -rf probe/bin probe/obj; find repo -type d \( -name bin -o -name obj \) -prune -exec rm -rf {} +
+dotnet build probe -nologo -v q >build.log 2>&1 || { echo "does not build"; grep -m3 error build.log; exit 125; }
+dotnet probe/bin/Debug/net10.0/Probe.dll
+--- git bisect run
+-- 35a0b38 2026-12-26 Result of #185, the register, one known hurdle and the public URL evidence of #181
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+-- 689d41f 2026-12-22 Compose without passwords, scripts and pages (#15)
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+-- 029a1e8 2026-12-22 Record the end date of the period when a rental is returned (#5)
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+-- 70ea4ba 2026-12-19 Merge pull request #63 from Algorithimo/docs/issue-59-container
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+-- 878cc89 2025-08-13 Removido version, warnin de obsoleto
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+-- 431890a 2024-08-09 adding swagger to use automated tests
+no code of the API yet: no two paths
+-- 1050c55 2024-11-13 Merge pull request #22 from ripperbl/ripperbl-patch-1
+no code of the API yet: no two paths
+-- 4f411aa 2025-08-13 Movido readme do projeto concluido para inicio e outro para docs
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+-- d5503d0 2025-08-13 Projeto Concluido
+registration accepts abc1d23: False; change of plate accepts abc1d23: True
+bisect found first 'bad' commit
+# bad: [adb7ff9f272e2ea58971440de2c9b03eaddacb97] Merge pull request #285 from Algorithimo/issue/274-line-endings
+# good: [3aef2b1f2fdf0049a854e3fe1aab746ff8cce717] Initial commit
+git bisect start 'HEAD' '3aef2b1'
+# bad: [35a0b38ca692d896394c65159bbc7b4250950d0f] Result of #185, the register, one known hurdle and the public URL evidence of #181
+git bisect bad 35a0b38ca692d896394c65159bbc7b4250950d0f
+# bad: [689d41faf2f4d425826306170017c2fe63309309] Compose without passwords, scripts and pages (#15)
+git bisect bad 689d41faf2f4d425826306170017c2fe63309309
+# bad: [029a1e84b9dd7dfb99a6a62e730881e98b794448] Record the end date of the period when a rental is returned (#5)
+git bisect bad 029a1e84b9dd7dfb99a6a62e730881e98b794448
+# bad: [70ea4baec75fb401201267a8e936a60a13926e5c] Merge pull request #63 from Algorithimo/docs/issue-59-container
+git bisect bad 70ea4baec75fb401201267a8e936a60a13926e5c
+# bad: [878cc89e6c0c623ddf3e64afb0314d8a88e3b47a] Removido version, warnin de obsoleto
+git bisect bad 878cc89e6c0c623ddf3e64afb0314d8a88e3b47a
+# good: [431890ad07796a226ead6f9f65fd1570efac0bed] adding swagger to use automated tests
+git bisect good 431890ad07796a226ead6f9f65fd1570efac0bed
+# good: [1050c5515fd7f0b5b7361730ae930058da47a28c] Merge pull request #22 from ripperbl/ripperbl-patch-1
+git bisect good 1050c5515fd7f0b5b7361730ae930058da47a28c
+# bad: [4f411aa5468b0a436f0a2d88d8c07f870c0f731a] Movido readme do projeto concluido para inicio e outro para docs
+git bisect bad 4f411aa5468b0a436f0a2d88d8c07f870c0f731a
+# bad: [d5503d059705c453efd22e0c9294f79cf26eeec0] Projeto Concluido
+git bisect bad d5503d059705c453efd22e0c9294f79cf26eeec0
+# first 'bad' commit: [d5503d059705c453efd22e0c9294f79cf26eeec0] Projeto Concluido

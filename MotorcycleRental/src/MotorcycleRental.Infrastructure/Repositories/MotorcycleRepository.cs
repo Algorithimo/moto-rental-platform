@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
+using MotorcycleRental.Domain.ValueObjects;
 using MotorcycleRental.Infrastructure.Data;
 using Npgsql;
 
@@ -32,8 +33,9 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         public async Task<bool> ExistsByPlateAsync(string plate)
         {
+            var kept = Plate.Normalized(plate);
             return await DbSet
-                .AnyAsync(m => m.Plate.Value == plate.ToUpper());
+                .AnyAsync(m => m.Plate.Value == kept);
         }
 
         public async Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageByPlateAsync(string? plateFilter, int page, int pageSize)

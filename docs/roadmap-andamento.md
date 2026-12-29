@@ -83,6 +83,7 @@ Open points, each told below in this page:
 - PA-71: Two numbers of the roadmap are still typed by hand
 - PA-76: The .NET tools and the base images are not audited
 - PA-74: Two moments of the characterization were not seen live
+- PA-82: The issue template still asks for the sections of the plan in the issue
 
 ## Tasks
 
@@ -144,6 +145,7 @@ Open points, each told below in this page:
 | T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 to confirm) |
 | T55 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
 | T56 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 to confirm) |
+| T57 | #281 bring the pages that no longer match the code up to date | done | none (text only; the guide is run by a script) | PA-82; PA-35, PA-41, PA-46 closed; D170 to D172 to confirm |
 
 ## T1 - #158
 
@@ -1015,3 +1017,15 @@ Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRef
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
 Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540). Merged as `e59b4b8`. The output of the suite, `04-suite.txt`, is of the commit `238d67c`: after it only texts and a comment changed, and the pipeline ran on the last commit.
 Changed in the general plan: nothing.
+
+## T57 - #281
+
+Done: the pages outside the folders of the issues say what the code does, or say of which day they are; the guide of the API was rewritten as 51 requests that a script sends and compares, with no difference; the handover to Milestone 2 is at the start of this page. Proofs in `docs/issues/281-pages-match-code/`.
+Changed in the general plan: nothing.
+
+### PA-82 - The issue template still asks for the sections of the plan in the issue
+State: OPEN
+Chosen: leave; `.github/` is outside #281.
+Other options: change the template to ask only for the approach label and section.
+Where: `.github/ISSUE_TEMPLATE/issue.md`, against [readme-claude-setup.md](readme-claude-setup.md).
+If changed: one file.

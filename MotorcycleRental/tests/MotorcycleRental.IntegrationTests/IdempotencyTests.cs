@@ -12,7 +12,9 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Application.ExternalServices;
+using MotorcycleRental.Application.Services;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Idempotency;
@@ -342,6 +344,25 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_repeated_return_gets_the_first_refusal_even_after_the_rental_was_returned()
+    {
+        var rental = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(), key: null)).Answer;
+        var path = $"{Rentals}/{rental.Id}/return";
+        var afterTheEnd = new { returnDate = "2030-06-20" };
+
+        var first = await SendAsync(api.Client, path, afterTheEnd);
+        var done = await SendAsync(api.Client, path, new { returnDate = "2030-06-18" }, key: "another");
+        var repeated = await SendAsync(api.Client, path, afterTheEnd);
+
+        first.Answer.AssertRefused("Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed");
+        Assert.Equal(HttpStatusCode.OK, done.Status);
+        // run again, it would say "Rental is not active"
+        AssertReplayOf(first, repeated);
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal((RentalStatus.Completed, done.Answer.Amount("finalAmount")), (stored.Status, stored.FinalAmount));
+    }
+
+    [Fact]
     public async Task A_key_is_forgotten_24_hours_after_the_first_request()
     {
         var clock = new MovableClock();
@@ -407,6 +428,27 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         again.Answer.AssertCreated();
         Assert.Null(again.Replayed);
         Assert.Equal(1, await RentalsAsync());
+    }
+
+    [Fact]
+    public async Task A_rental_that_fails_for_a_cause_nobody_expected_is_500_with_its_stack_in_the_log_and_the_key_is_free()
+    {
+        var log = new RecordedLog();
+        await using var host = Host(whenARentalIsStored: () => throw new IOException("injected"),
+            configure: b => b.ConfigureTestServices(services => services.AddSingleton<ILoggerFactory>(log)));
+        using var client = host.CreateClient();
+
+        var failure = await SendAsync(client, Rentals, await RentalRequestAsync());
+
+        failure.Answer.AssertShape(HttpStatusCode.InternalServerError);
+        Assert.DoesNotContain("injected", failure.ToString());
+        // the object mapper writes an error of its own for the command that failed
+        var error = Assert.Single(log.Entries, e => e.Category == typeof(ErrorHandlingMiddleware).FullName);
+        Assert.Equal(LogLevel.Error, error.Level);
+        Assert.NotNull(error.Exception?.StackTrace);
+        Assert.DoesNotContain(log.Entries, e => e.Category == typeof(RentalService).FullName);
+        Assert.Empty(await KeysAsync());
+        Assert.Equal(0, await RentalsAsync());
     }
 
     [Fact]

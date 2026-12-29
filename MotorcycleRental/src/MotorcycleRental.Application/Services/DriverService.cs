@@ -36,9 +36,12 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public async Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request)
+        public Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                ExpectedRefusal.Rule<BusinessRuleException>(),
+            ], async () =>
             {
                 // Validar request
                 var validationResult = await _createValidator.ValidateAsync(request);
@@ -81,12 +84,7 @@ namespace MotorcycleRental.Application.Services
                     driver.ToResponse(),
                     "Driver created successfully"
                 );
-            }
-            catch (BusinessRuleException ex)
-            {
-                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
-                return ApiResponse<DriverResponse>.Refusal(ex.Message);
-            }
+            });
         }
 
         public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id)
@@ -113,9 +111,14 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public async Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request)
+        public Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                ExpectedRefusal.Rule<BusinessRuleException>(),
+                // The driver is no longer the row that was read. Its rentals are not written here, so theirs do not conflict.
+                ExpectedRefusal.Conflict("The driver was changed or deleted by another request. Read it again and repeat the operation"),
+            ], async () =>
             {
                 var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
 
@@ -150,18 +153,7 @@ namespace MotorcycleRental.Application.Services
                     driver.ToResponse(),
                     "CNH image updated successfully"
                 );
-            }
-            catch (BusinessRuleException ex)
-            {
-                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
-                return ApiResponse<DriverResponse>.Refusal(ex.Message);
-            }
-            catch (ConcurrencyConflictException ex)
-            {
-                // The driver is no longer the row that was read. Its rentals are not written here, so theirs do not conflict.
-                _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<DriverResponse>.Refusal("The driver was changed or deleted by another request. Read it again and repeat the operation");
-            }
+            });
         }
     }
 }

@@ -43,9 +43,12 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public async Task<ApiResponse<MotorcycleResponse>> CreateAsync(CreateMotorcycleRequest request)
+        public Task<ApiResponse<MotorcycleResponse>> CreateAsync(CreateMotorcycleRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                ExpectedRefusal.Rule<BusinessRuleException>(),
+            ], async () =>
             {
                 // Validar request
                 var validationResult = await _createValidator.ValidateAsync(request);
@@ -96,12 +99,7 @@ namespace MotorcycleRental.Application.Services
                     motorcycle.ToResponse(),
                     "Motorcycle created successfully"
                 );
-            }
-            catch (BusinessRuleException ex)
-            {
-                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
-                return ApiResponse<MotorcycleResponse>.Refusal(ex.Message);
-            }
+            });
         }
 
         public async Task<ApiResponse<MotorcycleResponse>> GetByIdAsync(Guid id)
@@ -161,9 +159,15 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<PagedResult<MotorcycleResponse>>.SuccessResponse(response);
         }
 
-        public async Task<ApiResponse<MotorcycleResponse>> UpdatePlateAsync(Guid id, UpdateMotorcyclePlateRequest request)
+        public Task<ApiResponse<MotorcycleResponse>> UpdatePlateAsync(Guid id, UpdateMotorcyclePlateRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                ExpectedRefusal.Rule<InvalidDomainOperationException>("Cannot update motorcycle plate: {Reason}"),
+                ExpectedRefusal.Rule<BusinessRuleException>("Cannot update motorcycle plate: {Reason}"),
+                // Another request kept the motorcycle for longer than the limit of the wait.
+                ExpectedRefusal.Conflict("The motorcycle was changed or deleted by another request. Read it again and repeat the operation"),
+            ], async () =>
             {
                 var validationResult = await _plateValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
@@ -211,23 +215,18 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 return response;
-            }
-            catch (Exception ex) when (ex is InvalidDomainOperationException or BusinessRuleException)
-            {
-                _logger.LogWarning("Cannot update motorcycle plate: {Reason}", ex.Message);
-                return ApiResponse<MotorcycleResponse>.Refusal(ex.Message);
-            }
-            catch (ConcurrencyConflictException ex)
-            {
-                // Another request kept the motorcycle for longer than the limit of the wait.
-                _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<MotorcycleResponse>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
-            }
+            });
         }
 
-        public async Task<ApiResponse<bool>> DeleteAsync(Guid id)
+        public Task<ApiResponse<bool>> DeleteAsync(Guid id)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                // Not expected under the lock: the foreign key, the last guard, found a rental.
+                ExpectedRefusal.LastGuard("Cannot delete motorcycle"),
+                // Another request kept the motorcycle for longer than the limit of the wait.
+                ExpectedRefusal.Conflict("The motorcycle was changed or deleted by another request. Read it again and repeat the operation"),
+            ], async () =>
             {
                 // USAR RETRY PARA EXCLUSÃO
                 var response = await _retryService.ExecuteAsync(() =>
@@ -262,19 +261,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 return response;
-            }
-            catch (BusinessRuleException ex)
-            {
-                // Not expected under the lock: the foreign key, the last guard, found a rental.
-                _logger.LogWarning(ex, "Cannot delete motorcycle");
-                return ApiResponse<bool>.Refusal(ex.Message);
-            }
-            catch (ConcurrencyConflictException ex)
-            {
-                // Another request kept the motorcycle for longer than the limit of the wait.
-                _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<bool>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
-            }
+            });
         }
     }
 }

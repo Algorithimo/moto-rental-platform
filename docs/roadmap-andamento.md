@@ -63,6 +63,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
 | T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 to confirm) |
 | T55 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
+| T56 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 to confirm) |
 
 ## T1 - #158
 
@@ -779,6 +780,9 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T55 #277 | `ctrl-c.ps1`, `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | The console event is sometimes lost when sent just after a command starts (4 of 5 tries of the reviewer with the whole script, 6 of 10 with a short copy): `run.sh` goes on to the end and exits 0; nothing was left; a minimal script with a `trap` loses the event too; that the cause is in the bash of Git is a supposition; by the signal to the group, 14 of 14. |
 | T55 #277 | `docs/issues/277-characterization-containers/evidence/06-development-stack.txt` | The last snapshot of the stack is earlier than the last run, made after the merge of #275; a later check by the reviewer showed it the same. |
 | T55 #277 | `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | Three cases carry `seconds=x`, with no time measured. |
+| T56 #280 | `tests/MotorcycleRental.IntegrationTests` | No integration test shows that the 404 of a record deleted during a rental is still kept under the `Idempotency-Key`. |
+| T56 #280 | `tests/MotorcycleRental.UnitTests/Application/EachOperationRefusalTests.cs` | The double throws at the first repository asked, not at the commit. |
+| T56 #280 | `docs/issues/280-expected-refusals/evidence` | The output of the suite that step 7 of the plan asked for was not there. Resolved in the same pull request (`04-suite.txt`). |
 
 ## Proposals of the final review of Milestone 1
 
@@ -841,7 +845,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #277 | Containers of its own for the characterization | done |
 | #278 | Members of interfaces that nobody calls removed | done |
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
-| #280 | Expected refusals of a use case answered and logged in one place | open |
+| #280 | Expected refusals of a use case answered and logged in one place | done |
 | #281 | Pages that no longer match the code brought up to date | open |
 | #282 | The threat model of the system in the repository (Milestone 2) | open |
 
@@ -907,7 +911,8 @@ If changed: one step in the pipeline.
 
 Done: the members of the interfaces that nothing called, the factory of a result of kind failure and the four registrations of repositories are gone. Proofs in `docs/issues/278-unused-members/`.
 Learned: none had gained a caller since the issue was written. The API and the worker start as Development, which checks every registration, so a removed registration that something asked for would have stopped the start.
-Entered: pull request of the branch `issue/278-unused-members`. Review: not yet done.
+Entered: pull request #297 (merge d59f911). Session of #278: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #280.
+Noted and not changed: nobody creates the value `Failure` of `ErrorKind` any more, so the last branch of `ErrorAnswer.From<T>` has no test (D164, to confirm); `evidence/03-characterization.txt` of #278 keeps only the summary of the comparison.
 Changed in the general plan: nothing.
 
 ## T55 - #277
@@ -923,3 +928,10 @@ Other options: stop the stack once and run the script; press Ctrl+C in a termina
 Seen by the review: an exit of 0 from a run given Ctrl+C by `ctrl-c.ps1` can be a lost event; repeat it.
 Where: `docs/issues/277-characterization-containers/evidence/05-stack-not-seen.txt` and `12-interrupted.txt`.
 If changed: two runs, no change of code.
+
+## T56 - #280
+
+Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
+Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
+Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540).
+Changed in the general plan: nothing.

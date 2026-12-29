@@ -1,0 +1,42 @@
+V3: sample A, pull request #287 (closed, not merged), run 52478543588. "Build and test" failure; the five new steps failed, the steps of .NET passed, the job "Container smoke test" passed.
+
+[Tests of the checkers and of the reports] not ok 5 - the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through
+[Tests of the checkers and of the reports]   location: '<repo>/.claude/hooks/planner-guard.test.mjs:99:1'
+[Tests of the checkers and of the reports] not ok 17 - the command exits 1 when a reference is broken and 0 when none is
+[Tests of the checkers and of the reports]   location: '<repo>/docs/issues/001-diagnosis/check-references.test.mjs:73:1'
+[Tests of the checkers and of the reports] not ok 19 - an identifier defined in a heading and repeated in an overview row of the same page is one definition
+[Tests of the checkers and of the reports]   location: '<repo>/docs/tools/check-artifacts.test.mjs:15:1'
+[Tests of the checkers and of the reports] not ok 36 - the command exits 1 and prints "path: problem" for a bad plan, 0 for a good one, 0 with no path
+[Tests of the checkers and of the reports]   location: '<repo>/docs/tools/check-plan.test.mjs:68:1'
+[Tests of the checkers and of the reports] not ok 45 - every problem is told, not only the first
+[Tests of the checkers and of the reports]   location: '<repo>/docs/tools/check-roadmap.test.mjs:59:1'
+[Tests of the checkers and of the reports] not ok 75 - percentile of a known list is the value of the nearest rank
+[Tests of the checkers and of the reports]   location: '<repo>/perf/outbox-baseline.test.mjs:20:1'
+[Tests of the checkers and of the reports] not ok 84 - each endpoint has its samples, both percentiles, the target and the verdict
+[Tests of the checkers and of the reports]   location: '<repo>/perf/report.test.mjs:26:1'
+[Tests of the checkers and of the reports] # tests 94
+[Tests of the checkers and of the reports] # pass 87
+[Tests of the checkers and of the reports] # fail 7
+[Tests of the checkers and of the reports] ##[error]Process completed with exit code 123.
+[Identifiers and counts of the artifacts] definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+[Identifiers and counts of the artifacts] PROBLEM: docs/risk-analysis.md: states RK 40, found 39
+[Identifiers and counts of the artifacts] 1 problems
+[Identifiers and counts of the artifacts] ##[error]Process completed with exit code 1.
+[Code references of the pages] MISSING LINE  docs/diagnosis.md: MotorcycleRental/docker-compose.yml:99999
+[Code references of the pages] docs/diagnosis.md: 101 references, 1 broken
+[Code references of the pages] docs/process.md: 31 references, 0 broken
+[Code references of the pages] docs/requirements-specification.md: 29 references, 0 broken
+[Code references of the pages] 161 references, 1 broken
+[Code references of the pages] ##[error]Process completed with exit code 1.
+[The roadmap pages by themselves] PROBLEM: #282 is listed twice
+[The roadmap pages by themselves] PROBLEM: task T49 is used by #273 and #274
+[The roadmap pages by themselves] ##[error]Roadmap: #282, #273
+[The roadmap pages by themselves] 136 listed issues, 52 tasks: 2 problems, 0 warnings
+[The roadmap pages by themselves] ##[error]Process completed with exit code 1.
+[The roadmap against GitHub] PROBLEM: #276 is saved as closed and is open on GitHub (if this pull request closes it, write Closes #276 in its body and run the job again)
+[The roadmap against GitHub] PROBLEM: #277 is saved as closed and is open on GitHub (if this pull request closes it, write Closes #277 in its body and run the job again)
+[The roadmap against GitHub] PROBLEM: #99999 is in the list and is not an issue of GitHub
+[The roadmap against GitHub] ##[error]Roadmap: #276, #277, #99999
+[The roadmap against GitHub] compared 136 listed issues: 3 problems, 0 warnings
+[The roadmap against GitHub] ##[error]Process completed with exit code 1.
+[Form of the plans added by the pull request] 1 plans checked, 0 problems

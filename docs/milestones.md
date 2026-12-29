@@ -162,7 +162,7 @@ Not a gate of the method: the stop at the end of a GitHub milestone. Not all the
 | #254 | Major versions of the packages | After Milestone 2 |
 | #274 | Line endings normalized, so that a small edit shows as a small diff | #273 merged and no other pull request open |
 | #275 | A plate in lower case is refused at registration and accepted at the change of plate (to confirm: both paths accept it) | Nothing |
-| #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | #273 merged |
+| #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub (done on 2026-12-29) | #273 merged |
 | #277 | Containers of its own for the characterization | Nothing |
 | #278 | Members of interfaces that nobody calls removed | Nothing; easier after #277 |
 | #279 | The pipeline fails on a vulnerable package, also a transitive one (decided by the owner on 2026-12-29) | #276 |
@@ -405,4 +405,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D149 | Milestone 1 | By the owner, 2026-12-29: D109, D137, D139, D142 and D143 are confirmed. PA-66 stays as it is, and so do PA-52 and PA-59; PA-56 is looked at again before #23; PA-65 goes away with the containers of its own of the characterization (#277) | The points waiting for him |
 | D150 | #29, #39 | By the owner, 2026-12-29: the resource of another driver answers 404 (#29); a change of plate also invalidates the cache (#39) | Choices the two issues needed |
 | D151 | Method | By the owner, 2026-12-29: what is checked at the public URL after a deploy opens no second pull request; the proof is a comment on the issue, without the address, `result.md` and the records go in the first one, and a failed check reopens the issue | The rule is in "Working in a loop" of `CLAUDE.md` |
+| D152 | #276 | The new checks are steps at the end of the job "Build and test", not a job of their own | The job is already required: they stop a merge with no change of the ruleset and no renamed job |
+| D153 | #276 | The whole roadmap is compared with GitHub each Monday and by hand, in a workflow of its own that is not a required check | Every pull request already prints every difference; a daily run would repeat the same news |
+| D154 | #276 | The code references are checked in `README.md`, `CLAUDE.md`, `docs/*.md`, `docs/guide/*.md` and `docs/adr/*.md`, found at each run; the folders of the issues are left out | A fixed list goes stale in silence; the folders of the issues are records of a moment |
 | D155 | #275 | A plate in small letters or with spaces around it is accepted on both paths, at the registration as at the change of plate, and is kept in capital letters. The recommendation of the issue, taken with no approval step; to be confirmed by the owner | The documents state only the two formats. The registration and the change of plate to another plate refuse nothing they accepted before (one exception: a change to the own plate written with spaces answered 200 and is now 409, as without spaces), and going back is one rule. Refusing on both would break a client that changes a plate in small letters |

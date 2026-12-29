@@ -18,12 +18,20 @@ jobs:
     name: Build and test
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # issues and pull-requests: the comparison of the roadmap with GitHub reads them.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
     env:
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:
       # Actions are pinned to a commit; the comment says which version it is.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The parent of the merge commit of a pull request is its base.
+          fetch-depth: 2
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -71,9 +79,34 @@ jobs:
           retention-days: 14
 
       # The tooling of the method. Node comes with the runner.
-      - name: Tests of the plan checker and of the planner guard
+      # Every test file of the repository, so that a new one runs with nobody remembering it.
+      - name: Tests of the checkers and of the reports
         if: ${{ !cancelled() }}
-        run: node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs
+        shell: bash
+        run: git ls-files -z '*.test.mjs' | xargs -0 node --test
+
+      - name: Identifiers and counts of the artifacts
+        if: ${{ !cancelled() }}
+        run: node docs/tools/check-artifacts.mjs
+
+      - name: Code references of the pages
+        if: ${{ !cancelled() }}
+        run: node docs/issues/001-diagnosis/check-references.mjs
+
+      - name: The roadmap pages by themselves
+        if: ${{ !cancelled() }}
+        run: node docs/tools/check-roadmap.mjs
+
+      # Fails only for what the pull request changes; any other difference is a warning.
+      - name: The roadmap against GitHub
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          git show HEAD^1:docs/roadmap.html > "$RUNNER_TEMP/base.html"
+          node docs/tools/check-roadmap.mjs --against-github --base "$RUNNER_TEMP/base.html" --pull "$PULL"
 
       # Only the plans the pull request adds: the ones already in main are not asked for the form.
       - name: Form of the plans added by the pull request

@@ -1,0 +1,20 @@
+V4: sample B, pull request #288 (closed, not merged), commit e60f05c.
+Pull request: run 52478617412 (green). Full comparison of the same head, started by push: run 52478609451 (red).
+
+== pull request
+[The roadmap against GitHub] WARNING: #26 is saved as closed and is open on GitHub
+[The roadmap against GitHub] WARNING: #30 is listed in Milestone 1 and is in Milestone 2 on GitHub
+[The roadmap against GitHub] WARNING: #51 is in Milestone 4 on GitHub and is not in the list
+[The roadmap against GitHub] WARNING: #276 is saved as closed and is open on GitHub
+[The roadmap against GitHub] ##[warning]Roadmap: #26, #30, #51, #276
+[The roadmap against GitHub] compared 133 listed issues: 0 problems, 4 warnings
+[The roadmap pages by themselves] 133 listed issues, 51 tasks: 0 problems, 0 warnings
+
+== full comparison
+[Compare the roadmap with GitHub] PROBLEM: #26 is saved as closed and is open on GitHub
+[Compare the roadmap with GitHub] PROBLEM: #30 is listed in Milestone 1 and is in Milestone 2 on GitHub
+[Compare the roadmap with GitHub] PROBLEM: #51 is in Milestone 4 on GitHub and is not in the list
+[Compare the roadmap with GitHub] PROBLEM: #276 is saved as closed and is open on GitHub
+[Compare the roadmap with GitHub] ##[error]Roadmap: #26, #30, #51, #276
+[Compare the roadmap with GitHub] compared 133 listed issues: 4 problems, 0 warnings
+[Compare the roadmap with GitHub] ##[error]Process completed with exit code 1.

@@ -275,3 +275,21 @@ test('a pull request fails for what it changes, and passes when it closes what i
   const closing = await command(PR, { issues, base: [[entry(1)], [9]], body: 'Closes #1' });
   assert.equal(closing.code, 0, closing.out);
 });
+
+test('a base that cannot be read, or only one of --base and --pull, fails saying which', async () => {
+  const missing = await command(['--against-github', '--base', 'none.html', '--pull', '5']);
+  assert.equal(missing.code, 1, missing.out);
+  assert.match(missing.out, /none\.html/);
+  for (const [args, lacking] of [[['--base', 'base.html'], '--pull'], [['--pull', '5'], '--base']]) {
+    const { code, out } = await command(['--against-github', ...args], { base: [[entry(1)], [1]] });
+    assert.equal(code, 1, out);
+    assert.match(out, new RegExp(`PROBLEM: .*${lacking} is missing`));
+  }
+});
+
+test('the command with no option checks the pages by themselves', async () => {
+  assert.equal((await command([])).code, 0);
+  const { code, out } = await command([], { head: [[entry(1), entry(1)], [1]] });
+  assert.equal(code, 1, out);
+  assert.match(out, /PROBLEM: #1 is listed twice/);
+});

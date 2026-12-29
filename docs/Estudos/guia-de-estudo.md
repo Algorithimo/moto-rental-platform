@@ -23,6 +23,7 @@ O melhor exemplo está nas etapas 1 a 3 da tabela da seção 3: a correção de 
 |---|---|---|
 | 1 | [Processos do negócio](../process.md) | O que o sistema faz hoje, com quatro desenhos em raias e as regras |
 | 2 | [Revisão da arquitetura](../architecture-review.md) | As camadas do código, o que está publicado e quem acessa o quê |
+| 2b | [Visão geral da arquitetura](../architecture.md), em inglês | O conjunto: as partes, o ambiente local, as tabelas, os endpoints e por que cada parte existe |
 | 3 | [Princípios da arquitetura, ADR 0005](../adr/0005-architecture-principles.md) | Por que as regras de negócio não dependem de banco nem de fila. ADR é o registro de uma decisão, com as opções descartadas |
 | 4 | [Requisitos](../requirements-specification.md) | A diferença entre o que o sistema faz (34 requisitos funcionais) e com que qualidade (16 não funcionais) |
 | 5 | [Concorrência, ADR 0006](../adr/0006-concurrency.md) | O que acontece quando 12 pedidos chegam juntos |
@@ -31,7 +32,7 @@ O melhor exemplo está nas etapas 1 a 3 da tabela da seção 3: a correção de 
 | 8 | [Eventos sem perda, ADR 0008](../adr/0008-transactional-outbox.md) | Como gravar no banco e avisar outro processo sem perder o aviso |
 | 9 | [Medição dos eventos](../outbox-baseline.md) | Quanto custa essa solução, em milissegundos |
 | 10 | [Pedido repetido, ADR 0009](../adr/0009-idempotency-key.md) | Como responder duas vezes sem alugar duas vezes |
-| 11 | [Arquitetura alvo](../architecture-target.md) | Para onde o sistema vai. **Leia com a seção 6 ao lado** |
+| 11 | [Arquitetura alvo](../architecture-target.md) | Como o ambiente publicado deve ficar na Milestone 5. **Leia com a seção 6 ao lado** |
 | 12 | [Issues da Milestone 2](../milestone-2/README.md) e `docs/roadmap.html` | O que vem por aí. A ordem que vale é a das raias |
 | 13 | [Provedor de identidade, ADR 0003](../adr/0003-identity-provider.md) | Login do simples ao complexo: senha, token assinado, OpenID Connect, e como o papel chega à API |
 
@@ -138,6 +139,6 @@ Isso não é defeito. Pela sua própria regra, separar em microsserviços exigir
 
 Situação em 29/12/2026. As decisões desse dia (tudo local primeiro, Azure só no fim) ainda não entraram em todos eles:
 
-- **[Arquitetura alvo](../architecture-target.md)**: desenha a Milestone 2 terminando no Azure. Agora ela termina no seu computador: RabbitMQ no lugar do Service Bus, Azurite (imitação local do armazenamento do Azure) para as fotos e Keycloak em contêiner. O Redis do desenho foi adiado.
+- **[Arquitetura alvo](../architecture-target.md)**: desenha o ambiente publicado, que só vem na Milestone 5. A Milestone 2 termina no seu computador: RabbitMQ no lugar do Service Bus, uma imitação local do armazenamento de arquivos para as fotos e Keycloak em contêiner, como mostra a [visão geral](../architecture.md). O Redis do desenho foi adiado.
 - **[Revisão da arquitetura](../architecture-review.md)**: descreve a API e o banco no Azure. Eles existem, mas estão parados desde 29/12/2026.
 - **ADR 0008, 0009 e 0011**: o começo é a decisão original, e as mudanças estão no fim. Leia até o final.

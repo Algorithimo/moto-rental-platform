@@ -1,10 +1,10 @@
 # Arquitetura alvo: como a implantação, a fila e as identidades devem ficar
 
-Esta página mostra o destino, não o estado atual. O que existe hoje está em [architecture-review.md](architecture-review.md), conferido no código. O que está aqui vem do [ADR 0002](adr/0002-azure-services-and-cost.md) e das issues abertas: cada peça nova traz a issue que a cria, e o desenho muda quando a issue mudar.
+Esta página mostra o destino, não o estado atual. O que existe hoje está em [architecture-review.md](architecture-review.md), conferido no código. O destino desta página é o ambiente publicado, da Milestone 5; o ambiente local está em [architecture.md](architecture.md). O que está aqui vem do [ADR 0002](adr/0002-azure-services-and-cost.md) e das issues abertas: cada peça nova traz a issue que a cria, e o desenho muda quando a issue mudar.
 
-Legenda: na cor padrão do diagrama, o que já existe; em verde, o que ainda não existe (com a issue); em amarelo tracejado, o que ainda depende de uma decisão registrada em ADR.
+Legenda: na cor padrão do diagrama, o que já existe; em verde, o que ainda não existe (com a issue); em amarelo tracejado, o que ainda depende de uma decisão.
 
-## 1. Implantação ao fim do Milestone 2
+## 1. Implantação publicada, na Milestone 5 (migração para o Azure)
 
 ```mermaid
 flowchart TB
@@ -26,7 +26,7 @@ flowchart TB
     subgraph DADOS["Serviços gerenciados de dados e mensagens"]
       SB[["Service Bus Basic<br/>1 fila + mensagens mortas (#23)"]]
       Blob[("Blob Storage<br/>fotos da CNH, container privado (#24)")]
-      Redis[("Azure Managed Redis<br/>cache de disponibilidade e planos (#40)")]
+      Redis[("Azure Managed Redis<br/>cache de disponibilidade e planos (#40)<br/>adiado (D184)")]
       PG[("PostgreSQL<br/>+ tabela outbox (#56)")]
     end
     Mon["Azure Monitor<br/>Log Analytics + Application Insights:<br/>traces e métricas (#41, #42)"]
@@ -55,8 +55,8 @@ flowchart TB
   Mon --> Alert
   classDef novo fill:#d1e7dd,stroke:#0f5132
   classDef decidir fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
-  class Worker,SB,Blob,Redis,Alert novo
-  class IdP,Web decidir
+  class Worker,SB,Blob,Alert novo
+  class IdP,Web,Redis decidir
 ```
 
 O provedor de identidade local é o Keycloak ([ADR 0003](adr/0003-identity-provider.md)). A decidir: qual provedor de identidade no ambiente publicado (issue #30) e qual hospedagem estática para o front (issue #308). O Azure Monitor já tem o workspace de logs; o Application Insights entra na #41. O Milestone 3 (Terraform e Kubernetes local) não muda este desenho, e a migração para o Azure depende dele. O Redis (#39) foi adiado: só entra se a meta de 100 ms falhar mesmo depois da #312 (D184).

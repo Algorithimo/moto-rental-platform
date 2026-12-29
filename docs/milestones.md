@@ -19,7 +19,7 @@ Answers of the owner to the points raised at the gate:
 | The public API is open and keeps files in a temporary folder between the first public URL (#16) and the issues of authentication and file storage | Accepted for that interval; the README says so while it lasts |
 | Two registrations of one plate at the same moment | The owner agreed to add it to #64. On opening the issue, its acceptance criteria already cover it; the finding was a misreading by the assistant and #64 was not changed |
 | Plans of 30, 45 and 50 days have no early-return penalty | #5 fixes it as the rule, by test |
-| No separate contract test of the API | Kept; decided again in #84 |
+| No separate contract test of the API | Kept; decided again in #84. Answered on 2026-12-29: kept (D189) |
 | No response-time target | **Changed by the owner: the target is 100 ms.** Recorded as NFR-16 and RK-27 (versions 1.1) |
 | End to end in one browser engine | Decided in #88 |
 
@@ -38,7 +38,11 @@ What the phase established: 15 business use cases (5 exist in the code, 5 partly
 
 ## LCA: end of Elaboration
 
-Decision: **pending**. No artifact yet.
+Decision: **pending**.
+
+| Artifact | Version | State |
+|---|---|---|
+| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85 to #88 after the prototype |
 
 ## IOC: end of Construction
 
@@ -445,3 +449,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D183 | #26 | Who creates an account gets the role `driver` by itself and nobody gets `admin` by signing up; the two people of the demonstration come from the realm file; locally an access token lasts five minutes and one client uses the password grant (ADR 0003) | #27 needs a token with no browser; the grant is a deviation from RFC 9700, on a client of the machine only. Not chosen: the API giving roles through the administration of Keycloak, and no role for drivers |
 | D184 | #39, #312 | Chosen by the owner on 2026-12-29: the Redis cache (#39) is deferred, and #312 makes the list of the available motorcycles cheaper first, by an index and a simpler total. #39 comes back if the target of 100 ms is missed even after #312 | [Measured](milestone-2/039-redis-cache/measurement.md): with 300 motorcycles the list meets the target, and in the database alone the two changes were about 13 times faster at 100,000. When #39 comes back, its cache of the plans is looked at again: they read no database and answer in 0.1 to 0.2 ms. Not chosen: starting #39 now |
 | D185 | #44 to #48 | Chosen by the owner on 2026-12-29: Milestone 3 (Terraform and local Kubernetes) is no longer optional | Milestone 5, the migration to Azure, depends on it (D180) |
+| D187 | #84 | One home for each fact of the architecture: `docs/architecture.md` has the running parts, the local deployment, the tables, the endpoints and the qualities, and links the pages that have the rest. It is in English, cites files and never line numbers, and states no count by identifier | Three pages about architecture would repeat each other, and a line number moves with each change |
+| D188 | #84 | The architecture overview describes the local stack, as it is and as Milestone 2 leaves it; the cloud is only linked | Everything is local first and Azure is Milestone 5 (D179, D180, D181) |
+| D189 | #84 | No checked file with the document of the API and no separate contract test: the choice of the LCO gate is kept, and looked at again in the plan of #31 | `ApiDocumentTests` already fails on a new or removed operation or field, and no client exists yet. Not chosen: the generated document as a versioned file |

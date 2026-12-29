@@ -12,3 +12,8 @@ const pages = ({ issues = [entry(1), entry(2)], closed = [1], rows = [['T1', 1],
 test('a correct pair of pages has no problem', () => {
   assert.deepEqual(pages(), []);
 });
+
+test('an issue listed twice is named, and so is one saved as closed twice', () => {
+  assert.deepEqual(pages({ issues: [entry(1), entry(2), entry(2)], closed: [1, 1] }),
+    ['#2 is listed twice', '#1 is saved as closed twice']);
+});

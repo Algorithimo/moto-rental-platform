@@ -19,6 +19,10 @@ export function readProgress(markdown) {
 
 export function checkPages(roadmap, progress) {
   const problems = [];
+  const twice = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];
+  const listed = roadmap.issues.map(i => i.n);
+  for (const n of twice(listed)) problems.push(`#${n} is listed twice`);
+  for (const n of twice(roadmap.closed)) problems.push(`#${n} is saved as closed twice`);
   // next rule
   return problems;
 }

@@ -26,7 +26,9 @@ The container, the network and the image were removed at the end.
 
 ## Verification
 
-Outputs in [06-verification.txt](evidence/06-verification.txt). V15 (the drawings on GitHub) and V16 (the six checks) are of the pull request.
+Outputs in [06-verification.txt](evidence/06-verification.txt). V16 (the six checks) is of the pull request.
+
+Found by V15 and left as it is, outside this change: the sequence drawing of section 2 of [architecture-target.md](../../architecture-target.md) does not render on GitHub.
 
 ## Left open
 

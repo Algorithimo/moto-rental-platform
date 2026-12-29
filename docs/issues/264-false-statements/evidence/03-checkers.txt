@@ -1,0 +1,16 @@
+$ node docs/tools/check-artifacts.mjs
+15 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 38, UC 15
+0 problems
+exit 0
+$ node docs/tools/check-plan.mjs docs/issues/264-false-statements/plan.md
+1 plans checked, 0 problems
+exit 0
+$ node docs/issues/001-diagnosis/check-references.mjs README.md
+0 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/process.md
+30 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/risk-analysis.md
+0 references, 0 broken
+$ node docs/issues/001-diagnosis/check-references.mjs docs/diagnosis.md
+100 references, 0 broken

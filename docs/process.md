@@ -1,6 +1,6 @@
 # Business process model (as-is)
 
-Version 1.3, 2026-12-28 (1.3 adds to BR-19 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved; 1.2 follows #64: divergence 10 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.4, 2026-12-28 (1.4 says in divergence 9 and in the drawing of the sign-up that the server makes the name of the stored photo, #158 and #264; 1.3 adds to BR-19 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved; 1.2 follows #64: divergence 10 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 These diagrams describe what the code does **today**, read from the source, not what the product should do. Where the code diverges from the challenge rules or from the happy path, the diagram carries a note marked "Divergence" and the table at the end points to the issue that addresses it.
 
@@ -95,7 +95,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 | 6 | Returning | A cancelled status exists but no flow leads to it. | Not covered by an issue; cancellation was never a requirement |
 | 7 | All | There is no authentication; the administrator and driver roles are not enforced. | #28, #29 |
 | 8 | Notification | **Resolved by #21 (2026-12-22).** The cutoff year was hardcoded in the consumer; now it is a setting, and the rule left the consumer for the application. | #21 |
-| 9 | Licence photo | Only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL. | #24 |
+| 9 | Licence photo | Only the extension is checked, and the file goes to local disk with a placeholder URL. The server makes the name of the stored file (#158): of the name sent, only the extension is read. | #24 |
 | 10 | Starting a rental, returning, motorcycle registration | **Resolved by #64 (2026-12-22).** There was no protection against concurrent requests; now the database allows one active rental per motorcycle and per driver, a rental is returned once, and a repeated plate, company or licence number is refused with its own message ([ADR 0006](adr/0006-concurrency.md)). Before: one motorcycle can be rented twice, one driver can hold two active rentals, one rental can be returned twice, and two registrations of the same plate at the same moment end in an unhandled error of the unique index. Not drawn, because it is not a step of the flow. One rule was left out and is **resolved by #188 (2026-12-26)**: a plate could change while a rental of the motorcycle was being created (BR-05); now the two wait for each other ([ADR 0011](adr/0011-motorcycle-row-lock.md)). | #64, #188 |
 
 ## Gaps in the rules

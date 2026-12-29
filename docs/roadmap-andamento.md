@@ -52,6 +52,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T42 | #257 charge at least one day on a return made on the start date | done | +21 unit, +6 integration | none |
 | T43 | #256 close the gaps of the request limit and of the log | done | +14 unit, +16 integration | PA-18 closed; PA-58, PA-59 |
 | T44 | #262 the tests of the real web server listen on a port of their own | done | +2 integration | none |
+| T45 | #264 seven statements that Milestone 1 left false, from the review of the milestone | done | none (documents only) | none |
 
 ## T1 - #158
 
@@ -680,6 +681,10 @@ If changed: one `catch` and its test.
 Done: the tests of the real web server take a port from the system (`OnTheWebServer()`), a test refuses a fixed port, and the test of the client that leaves waits for the server to end the request. No file of the product changed. Proofs in `docs/issues/262-test-ports/`.
 Learned: `UseKestrel(int)` has no effect on a host of `WithWebHostBuilder` (Mvc.Testing 10.0.16).
 
+## T45 - #264
+
+The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/issues/264-false-statements/`.
+
 ## Reviewer observations for the end of the milestone
 
 A selection of the non-blocking observations of the reviewers of the tasks already done, one line each, as written when the task was reviewed. Left out: what belongs only to the pull request reviewed (its text, evidence files, checks still pending, clean-up of the machine), what was later seen to be resolved, style, and anything about security, identity or a path of a machine. Except where a line was seen resolved, they were not checked again against the current code. T1 (#158) and T2 (#159) were reviewed by the orchestrator and have no reviewer report.
@@ -724,3 +729,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T41 #255 | `tests/.../ReadWithoutRentalsTests.cs` | One more provider of EF for each observer: beyond 20 in the process, unrelated tests fail. |
 | T41 #255 | `IMotorcycleRepository.HasRentalsAsync` | No caller in the product, and it asks what the new reading asks. |
 | T43 #256 | `tests/.../RequestLogTests.cs` | Scenarios 6 (one entry for a 413) and 10 (page 200 and its files 429) have no complete test of their own. |
+| T44 #262 | `tests/.../FixedPortTests.cs` | A fixed port inside `Support/RealWebServer.cs` itself passes this test; `RealWebServerTests` is the one that catches it. The limit is written in the `result.md`. |
+| T44 #262 | `docs/roadmap.html` | The tooltip of #253 and #254 says only "Milestone 1", not that they were left for later; the table and the text say it. |
+| T44 #262 | `docs/roadmap.html` | #228 has a size in the file and no size label on GitHub. Older than this task. |
+| T44 #262 | `docs/risk-analysis.md` | The traceability says "38 of 38" risks in one row and "37 of 37" in the next. Resolved by #264. |

@@ -1,0 +1,100 @@
+== names of the table 'The drawing', each looked for in the mermaid block
+found    Browser or other client
+found    API
+found    Migration job
+found    PostgreSQL
+found    File storage in the container of the API
+found    Container Registry
+found    Log Analytics
+found    Container Apps environment
+found    Identity: pipeline
+found    Identity: migrations
+found    Identity: applications
+found    GitHub Actions
+found    Resource group in the cloud account
+found    Worker
+found    RabbitMQ
+found    pgAdmin
+found    Client agent
+found    Proxy of the client agent
+found    Identity provider
+found    Angular front end
+found    Redis
+found    Traces and metrics
+found    Monitoring view
+found    Payment provider simulator
+found    Payment webhook
+found    WebSocket channel
+found    Service Bus
+found    Published worker
+found    Blob Storage
+found    #23
+found    #24
+found    #26
+found    #27
+found    #30
+found    #31
+found    #39
+found    #40
+found    #41
+found    #42
+found    #43
+found    #67
+found    #68
+found    #69
+
+== resource types of infra/*.json -> node
+Microsoft.App/containerApps -> API
+Microsoft.App/jobs -> Migration job
+Microsoft.App/managedEnvironments -> Container Apps environment
+Microsoft.Authorization/roleAssignments -> no node: a grant of a role to an identity, not a component
+Microsoft.ContainerRegistry/registries -> Container Registry
+Microsoft.DBforPostgreSQL/flexibleServers -> PostgreSQL
+Microsoft.DBforPostgreSQL/flexibleServers/administrators -> PostgreSQL
+Microsoft.DBforPostgreSQL/flexibleServers/databases -> PostgreSQL
+Microsoft.DBforPostgreSQL/flexibleServers/firewallRules -> PostgreSQL
+Microsoft.ManagedIdentity/userAssignedIdentities -> the three identities
+Microsoft.OperationalInsights/workspaces -> Log Analytics
+
+== services of MotorcycleRental/docker-compose.yml -> node
+postgres -> Local API and PostgreSQL
+pgadmin -> pgAdmin
+rabbitmq -> RabbitMQ
+api -> Local API and PostgreSQL
+worker -> Worker
+client-agent -> Client agent
+egress-proxy -> Proxy of the client agent
+
+== issues of docs/milestone-2/README.md -> component
+#26 -> Identity provider, local
+#27 -> Identity provider, local
+#28 -> no component: a change of the API
+#29 -> no component: a change of the API
+#303 -> no component
+#30 -> Identity provider, published
+#302 -> no component
+#31 -> Angular front end
+#32 -> screens inside the Angular front end (section 7)
+#33 -> screens inside the Angular front end (section 7)
+#34 -> screens inside the Angular front end (section 7)
+#35 -> screens inside the Angular front end (section 7)
+#36 -> screens inside the Angular front end (section 7)
+#37 -> screens inside the Angular front end (section 7)
+#38 -> no component
+#39 -> Redis
+#40 -> Redis
+#41 -> Traces and metrics
+#42 -> Traces and metrics
+#43 -> Monitoring view
+#66 -> no component
+#67 -> Payment provider simulator
+#68 -> Payment webhook
+#69 -> WebSocket channel
+#70 -> screens inside the Angular front end (section 7)
+#84 -> no component
+#85 -> no component
+#86 -> no component
+#87 -> no component
+#88 -> no component
+#89 -> no component
+#282 -> no component

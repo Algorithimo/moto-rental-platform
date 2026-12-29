@@ -1,0 +1,10 @@
+== V1
+5:## 1. How to read this page
+27:## 2. What is protected
+38:## 3. Who acts
+50:## 4. Boundaries of trust
+164:## 5. Threats
+285:## 6. What the sign-in has to guarantee
+319:## 7. What was left out
+357:## 8. When this page is read again
+365:## 9. Traceability

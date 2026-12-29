@@ -1,0 +1,23 @@
+== V2: state of TM-01 changed
+== v2
+BAD TM-01 
+accepted 5
+open 27
+treated 23
+closed 1
+exit 1
+== V3: issue taken out of TM-14
+== v3
+BAD TM-14 
+exit 1
+== V4: RK-41 taken out
+== v4a
+RK-41
+exit 0
+== v4b
+RK-41
+exit 0
+== V8: a cited file renamed
+== v8
+missing infra/renamed.json
+exit 0

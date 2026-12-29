@@ -1,0 +1,18 @@
+== V13
+19 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+0 problems
+exit 0
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:9  |  private static readonly string[] Accepted = ["PNG", "BMP"];
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104  |  builder.HasIndex(r => r.MotorcycleId)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:42  |  using (var fileOutputStream = File.Create(filePath))
+
+docs/requirements-specification.md: 30 references, 0 broken
+
+
+160 references, 0 broken
+exit 0
+141 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+1 plans checked, 0 problems
+exit 0

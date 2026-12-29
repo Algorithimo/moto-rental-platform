@@ -1,29 +1,35 @@
 Checks of the record, 2026-12-29.
 
-GitHub milestone 2: 54 closed, 9 open (#273 among them). Page: 54 delivered, 8 left.
+GitHub milestone 2, read on 2026-12-29 06:39Z: 54 closed, 17 open (#273 among them). Page: 54 delivered, 16 still open.
 closed equal: True | open without #273 equal: True
+closed issues with no requirement row and not listed as having none: []
 
 Test class cited by the table of requirements: tests run / not passed
 ArchitectureTests (unit): 12 / 0
 AvailableAndPlansTests (int): 6 / 0
 BirthDateAgreementTests (unit): 60 / 0
 BirthDateTests (int): 15 / 0
-BusinessDayTests (unit): 18 / 0
 BusinessDayTests (int): 19 / 0
+BusinessDayTests (unit): 18 / 0
+ConcurrencyTests (int): 9 / 0
+CreateMotorcycleRequestValidatorTests (unit): 11 / 0
 DatabaseAuthenticationTests (int): 3 / 0
 DatabaseTests (int): 3 / 0
 DriverBirthDateTests (unit): 5 / 0
 DriverDocumentTests (unit): 23 / 0
 DriverSignUpTests (int): 22 / 0
 EventQueueTests (int): 9 / 0
+FixedPortTests (int): 1 / 0
 IdempotencyMiddlewareTests (unit): 8 / 0
 IdempotencyStoreTests (int): 15 / 0
 IdempotencyTests (int): 30 / 0
+LicencePhotoFormatsTests (unit): 14 / 0
 LicencePhotoNameTests (unit): 11 / 0
 LicencePhotoUploadTests (int): 1 / 0
 ListPagesTests (int): 26 / 0
 MotorcycleCreatedHandlerTests (unit): 8 / 0
 MotorcycleNotificationTests (int): 10 / 0
+MotorcycleRegistrationTests (int): 4 / 0
 NotificationConcurrencyTests (int): 1 / 0
 NotificationEndpointWithBrokerTests (int): 1 / 0
 NotificationListingTests (int): 11 / 0
@@ -32,25 +38,34 @@ OutboxDispatcherTests (unit): 6 / 0
 OutboxTests (int): 13 / 0
 PageRequestValidatorTests (unit): 13 / 0
 PlateChangeRaceTests (int): 12 / 0
+ReadWithoutRentalsTests (int): 14 / 0
+RealWebServerTests (int): 1 / 0
+RefusalSentenceTests (int): 7 / 0
+RentalCreationTests (unit): 7 / 0
 RentalCreationTripsTests (int): 3 / 0
 RentalFlowTests (int): 21 / 0
 RentalPlanCatalogTests (unit): 13 / 0
 RentalPricingTests (unit): 42 / 0
-ReturnDateFloorTests (unit): 20 / 0
+RequestBodyFormatterTests (unit): 13 / 0
+RequestMistakeTests (int): 51 / 0
 ReturnDateFloorTests (int): 32 / 0
-ReturnDateTests (unit): 7 / 0
+ReturnDateFloorTests (unit): 20 / 0
 ReturnDateTests (int): 19 / 0
+ReturnDateTests (unit): 7 / 0
 ReturnMessageTests (unit): 10 / 0
-ServerTimingTests (unit): 1 / 0
+SentEventsRemovalServiceTests (unit): 4 / 0
 ServerTimingTests (int): 6 / 0
+ServerTimingTests (unit): 1 / 0
 StartupTests (int): 9 / 0
+TempStorageServiceTests (unit): 5 / 0
 VersionedSettingsTests (unit): 5 / 0
 WorkerTests (int): 4 / 0
 problems: 0
 path MotorcycleRental/tests/ exists
-path docs/issues/013-azure-bootstrap/ exists
-path MotorcycleRental/smoke-test.sh exists
 path infra/smoke-test-api.sh exists
+path docs/issues/013-azure-bootstrap/ exists
+path docs/issues/204-merge-security-gate/ exists
+path MotorcycleRental/smoke-test.sh exists
 path .github/workflows/response-time.yml exists
 
 $ node docs/tools/check-artifacts.mjs
@@ -69,5 +84,6 @@ docs/requirements-specification.md: 29 references, 0 broken
 docs/roadmap-andamento.md: 0 references, 0 broken
 docs/roadmap.md: 0 references, 0 broken
 CLAUDE.md: 0 references, 0 broken
+docs/issues/273-milestone-1-end/result.md: 0 references, 0 broken
 
 $ dotnet list ... package --vulnerable --include-transitive: no package listed

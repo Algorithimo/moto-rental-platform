@@ -99,3 +99,34 @@ egress-proxy -> Proxy of the client agent
 #88 -> no component
 #89 -> no component
 #282 -> no component
+
+== arrows of the drawing, each against what it was read from
+client -->|"requests, photos"| api -> requests to the API (section 4, TB-1)
+angular -->|"requests with a token"| api -> screens of #31 and #32: requests, sign-in (section 6 keeps the local and the published sign-in apart)
+angular -->|"sign-in"| keycloak -> screens of #31 and #32: requests, sign-in (section 6 keeps the local and the published sign-in apart)
+api -->|"keys that check a token"| idpcloud -> the published API checks tokens with the published provider (#30)
+angular -->|"sign-in"| idpcloud -> screens of #31 and #32: requests, sign-in (section 6 keeps the local and the published sign-in apart)
+localcopy -->|"keys that check a token"| keycloak -> the local API checks tokens with the local provider (#27, #28)
+payment -->|"signed confirmation"| webhook -> #67, #68
+socket -->|"live events"| angular -> #69
+api -->|"rows, events"| db -> infra/api.json, docs/adr/0008
+api -->|"cached answers"| redis -> #39
+api -->|"photo"| files -> DriverService and TempStorageService
+api -->|"photo"| blob -> #24
+api -->|"log entries"| logs -> infra/platform.json
+api -->|"spans"| traces -> #41
+traces --> view -> #43
+job -->|"schema changes"| db -> infra/migration-job.json
+pubworker -->|"events"| bus -> #23, WorkerHost
+pubworker -->|"rows"| db -> #23, WorkerHost
+idapp -.->|"used by"| api -> infra/api.json
+idmig -.->|"used by"| job -> infra/migration-job.json
+registry -->|"images"| CAE -> infra/platform.json
+actions -->|"short-lived token"| idpipe -> .github/workflows/deploy.yml, infra/github-identity.sh
+actions -->|"images"| registry -> .github/workflows/deploy.yml, infra/github-identity.sh
+actions -->|"deploy"| CAE -> .github/workflows/deploy.yml, infra/github-identity.sh
+worker -->|"events"| rabbit -> MotorcycleRental/docker-compose.yml
+worker -->|"rows"| localcopy -> MotorcycleRental/docker-compose.yml
+pgadmin -->|"queries"| localcopy -> MotorcycleRental/docker-compose.yml
+agent -->|"requests"| localcopy -> MotorcycleRental/docker-compose.yml
+agent -->|"one allowed host"| proxy -> MotorcycleRental/docker-compose.yml

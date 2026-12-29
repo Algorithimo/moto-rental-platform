@@ -1,0 +1,48 @@
+(a) UC-04 taken from SUC-06
+  exit 1
+  DIFFERENCE business use cases: in the source and not in the page: UC-04
+  DIFFERENCE requirements: SUC-06 cites FR-05, of no business use case of it
+  DIFFERENCE rules: BR-06 of UC-04 is in none of 
+  DIFFERENCE section 10, business use cases: in the page and not in the source: UC-04 -> SUC-06
+  DIFFERENCE stated counts: business use cases: 15 stated, 14 counted
+  5 differences
+(b) FR-26 removed
+  exit 1
+  DIFFERENCE functional requirements: in the source and not in the page: FR-26
+  DIFFERENCE stated counts: by a detailed one: 29 stated, 28 counted
+  DIFFERENCE stated counts: not covered: 0 stated, 1 counted
+  3 differences
+(c) invented endpoint
+  exit 1
+  DIFFERENCE endpoints: in the page and not in the source: GET /api/invented
+  DIFFERENCE section 10, endpoints: in the source and not in the page: GET /api/invented -> SUC-04
+  DIFFERENCE endpoints: not in the code: GET /api/invented
+  3 differences
+(d) 409 of SUC-15 removed
+  exit 1
+  DIFFERENCE labels: SUC-15 Exceptions: E1, E2, E3, E9
+  DIFFERENCE statuses: SUC-15: the code declares 409 and no exception has it
+  2 differences
+(e) one word of a sentence
+  exit 1
+  DIFFERENCE sentences: section 3: not in the code: Plate already exist
+  1 differences
+(f) card with no precondition
+  exit 1
+  DIFFERENCE cards: SUC-10 has no Precondition
+  1 differences
+(g) stated count changed
+  exit 1
+  DIFFERENCE stated counts: requirements: 33 stated, 34 counted
+  1 differences
+(h) planned (#26), closed
+  exit 1
+  DIFFERENCE planned issues: #26 is closed
+  1 differences
+(i) BR-12 removed from SUC-12
+  exit 1
+  DIFFERENCE rules: BR-12 of UC-09 is in none of SUC-12, SUC-13
+  1 differences
+untouched page
+  exit 0
+  0 differences

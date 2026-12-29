@@ -5,6 +5,9 @@
 //   node docs/tools/check-roadmap.mjs --against-github                      every difference fails
 // --api <url> replaces the address of GitHub; GITHUB_TOKEN is optional. Exit code 1 on a problem.
 
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
 export function readRoadmap(html) {
   const line = name => {
     const value = html.match(new RegExp('^var ' + name + ' = (.*?);?\\r?$', 'm'))?.[1];
@@ -132,3 +135,18 @@ async function readAll(get, pull) {
   if (typeof answer?.body !== 'string' && answer?.body !== null) throw new NotRead('the answer is not a pull request');
   return { issues, body: answer.body };
 }
+
+async function main(args) {
+  const option = name => args.includes(name) ? args[args.indexOf(name) + 1] : undefined;
+  const page = path => readFileSync(path, 'utf8');
+  const roadmap = readRoadmap(page('docs/roadmap.html'));
+  const base = option('--base');
+  const github = await readGitHub({ fetch, api: option('--api') ?? 'https://api.github.com', repo: roadmap.repo, pull: option('--pull'), token: process.env.GITHUB_TOKEN });
+  if (github.notCompared) {
+    console.log(`WARNING: not compared: ${github.notCompared}`);
+    return 0;
+  }
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) process.exitCode = await main(process.argv.slice(2));

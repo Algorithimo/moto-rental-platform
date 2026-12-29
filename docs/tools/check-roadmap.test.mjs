@@ -1,6 +1,12 @@
 // Tests of the checker of the roadmap. Run from the repository root: node --test docs/tools/check-roadmap.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as road from './check-roadmap.mjs';
 
 const entry = (n, m = 1) => ({ n, m, t: 'docs', title: 'issue ' + n });
@@ -204,4 +210,41 @@ test('the token is sent when there is one, and is not told', async () => {
   const without = [];
   await read({ calls: without });
   assert.ok(without.every(c => !('authorization' in c.headers)));
+});
+
+// The command, run on pages written in a folder of its own, against a server on the loopback address.
+const SCRIPT = fileURLToPath(new URL('./check-roadmap.mjs', import.meta.url));
+
+async function command(args, { issues = [item(1, { state: 'closed' })], body = '', status = 200, head = [[entry(1)], [1]], base, actions = false } = {}) {
+  const server = createServer((request, response) => {
+    response.writeHead(status);
+    response.end(JSON.stringify(request.url.includes('/pulls/') ? { body } : issues));
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  const dir = mkdtempSync(join(tmpdir(), 'roadmap-'));
+  try {
+    mkdirSync(join(dir, 'docs'));
+    writeFileSync(join(dir, 'docs/roadmap.html'), html(...head));
+    writeFileSync(join(dir, 'docs/roadmap-andamento.md'), table([['T1', 1]]));
+    if (base) writeFileSync(join(dir, 'base.html'), html(...base));
+    const env = { ...process.env, GITHUB_ACTIONS: String(actions), GITHUB_TOKEN: '' };
+    const api = args.includes('--against-github') ? ['--api', `http://127.0.0.1:${server.address().port}`] : [];
+    const child = spawn(process.execPath, [SCRIPT, ...args, ...api], { cwd: dir, env });
+    let out = '';
+    child.stdout.on('data', d => out += d);
+    child.stderr.on('data', d => out += d);
+    const code = await new Promise(done => child.on('close', done));
+    return { code, out };
+  } finally {
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const PR = ['--against-github', '--base', 'base.html', '--pull', '5'];
+
+test('for a pull request with GitHub not answering, the command passes and says "not compared"', async () => {
+  const { code, out } = await command(PR, { status: 500, base: [[entry(1)], [1]] });
+  assert.equal(code, 0, out);
+  assert.match(out, /WARNING: not compared: GitHub answered 500/);
+  assert.doesNotMatch(out, /0 problems|0 differences/);
 });

@@ -1,5 +1,4 @@
 ﻿using MotorcycleRental.Domain.Entities;
-using MotorcycleRental.Domain.Enums;
 
 namespace MotorcycleRental.Domain.Interfaces
 {
@@ -7,11 +6,6 @@ namespace MotorcycleRental.Domain.Interfaces
     {
         /// <summary>A page of the rentals of a driver, newest first, and how many the driver has.</summary>
         Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize);
-        Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId);
-        Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId);
-        Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId);
-        Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status);
-        Task<bool> HasActiveRentalAsync(Guid motorcycleId);
 
         /// <summary>
         /// Reads the driver and the motorcycle of a new rental together, each with its active rental and none of the past

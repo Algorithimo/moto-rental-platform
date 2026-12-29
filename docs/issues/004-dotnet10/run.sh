@@ -2,7 +2,7 @@
 # Characterization run: empty database, API started from the build of one target framework, the scenario,
 # what the consumer stored, the schema that the API created, and a start with no broker reachable.
 # The database and the broker are containers of the run, on free ports of 127.0.0.1 with passwords made
-# up for it, and they are removed at the end. It needs Docker and a build; no .env and no Compose stack.
+# up for it, and they are removed at the end. It needs Docker and a build; no password file and no stack.
 # Usage (from the repository root; give two runs that go on together different names):
 #   bash docs/issues/004-dotnet10/run.sh net10.0 before
 set -euo pipefail

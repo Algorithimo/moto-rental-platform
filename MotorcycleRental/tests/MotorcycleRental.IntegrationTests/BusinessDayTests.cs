@@ -60,25 +60,25 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
 
     /// <summary>The last day of the plan is 1 January 2027 in Brasilia; at 22:00 there it is already the 2nd in UTC and in Tokyo.</summary>
     [Theory]
-    [InlineData(Brasilia, "2027-01-01", 0)]
-    [InlineData(Brasilia, "2027-01-01T22:00:00", 0)]
-    [InlineData(Brasilia, "2027-01-01T22:00:00-03:00", 0)]
-    [InlineData(Brasilia, "2027-01-02T10:00:00+09:00", 0)]
-    [InlineData(Brasilia, "2027-01-02T00:00:00-03:00", 50)]
-    [InlineData(Tokyo, "2027-01-02T10:00:00+09:00", 0)]
-    [InlineData(Tokyo, "2027-01-02T22:00:00-03:00", 50)]
+    [InlineData(Brasilia, "2027-01-01", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Brasilia, "2027-01-01T22:00:00", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Brasilia, "2027-01-01T22:00:00-03:00", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Brasilia, "2027-01-02T10:00:00+09:00", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Brasilia, "2027-01-02T00:00:00-03:00", 50, "2027-01-03T01:00:00Z")]
+    [InlineData(Tokyo, "2027-01-02T10:00:00+09:00", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Tokyo, "2027-01-02T22:00:00-03:00", 50, "2027-01-03T01:00:00Z")]
     // one that ends in Z is the day as written, and not the day that moment is in the zone of the business
-    [InlineData(Brasilia, "2027-01-01T00:00:00Z", 0)]
-    [InlineData(Brasilia, "2027-01-01T01:00:00Z", 0)]
-    [InlineData(Brasilia, "2027-01-02T01:00:00Z", 50)]
-    [InlineData(Tokyo, "2027-01-02T01:00:00Z", 0)]
-    [InlineData(Tokyo, "2027-01-02T22:00:00Z", 0)]
-    public async Task A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(string zone, string returnDate, decimal additional)
+    [InlineData(Brasilia, "2027-01-01T00:00:00Z", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Brasilia, "2027-01-01T01:00:00Z", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Brasilia, "2027-01-02T01:00:00Z", 50, "2027-01-03T01:00:00Z")]
+    [InlineData(Tokyo, "2027-01-02T01:00:00Z", 0, "2027-01-02T01:00:00Z")]
+    [InlineData(Tokyo, "2027-01-02T22:00:00Z", 0, "2027-01-02T01:00:00Z")]
+    public async Task A_return_on_the_last_day_of_the_plan_at_22_00_is_on_time(string zone, string returnDate, decimal additional, string returnedAt)
     {
         await using var before = api.HostAt("2026-12-25T00:30:00Z", zone);
         using var renting = before.CreateClient();
         var rental = await RentForSevenDaysAsync(renting);
-        await using var host = api.HostAt("2027-01-02T01:00:00Z", zone);
+        await using var host = api.HostAt(returnedAt, zone);
         using var client = host.CreateClient();
 
         var simulation = await client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate });

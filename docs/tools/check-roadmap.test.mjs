@@ -185,3 +185,13 @@ test('when the body of the pull request is not answered, nothing is compared', a
   const result = await read({ pull: () => json({ message: 'Not Found' }, 404) });
   assert.deepEqual(result, { notCompared: 'GitHub answered 404' });
 });
+
+test('a refusal, an error, a page of HTML or a list with no issue is "not compared" with the reason', async () => {
+  for (const status of [401, 403, 404, 500]) {
+    assert.deepEqual(await read({ issues: [() => json({}, status)] }), { notCompared: `GitHub answered ${status}` });
+  }
+  for (const page of [() => json('<html></html>'), () => json({ message: 'x' }), () => json([null]), [], [item(1, { pull: true })]]) {
+    assert.ok((await read({ issues: [page] })).notCompared, String(page));
+  }
+  assert.ok((await read({ pull: () => json([]) })).notCompared);
+});

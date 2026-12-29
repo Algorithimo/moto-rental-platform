@@ -44,7 +44,7 @@ Before any code, give a short note: the practice being used, one or two alternat
 
 ## Step 5: record and hand over
 
-- Once approved, or decided as said above, write `docs/issues/NNN-short-name/plan.md`: the line `Approach: bdd+tdd`, `Approach: tdd` or `Approach: verification`, then `## Practice`, `## Alternatives considered` (the learning note of step 4), `## Behaviour (BDD)` when step 2 ran, and `## Test plan (TDD)` when step 3 ran (`## Verification list` for `verification`).
+- Once approved, or decided as said above, write `docs/milestone-N/NNN-short-name/plan.md`: the line `Approach: bdd+tdd`, `Approach: tdd` or `Approach: verification`, then `## Practice`, `## Alternatives considered` (the learning note of step 4), `## Behaviour (BDD)` when step 2 ran, and `## Test plan (TDD)` when step 3 ran (`## Verification list` for `verification`).
 - Check the form with `node docs/tools/check-plan.mjs <plan.md>`; an agent with no shell leaves that to its guard.
 - The sections live in `plan.md` only. The issue body gets a link to it, right after Approach; an agent with no shell asks its caller to add it.
 - Implementation is not done by this skill. Invoke `superpowers:test-driven-development` and follow it, taking the test plan as the list of tests: one at a time, red, green, refactor.

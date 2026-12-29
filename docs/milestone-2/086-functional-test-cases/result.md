@@ -36,6 +36,7 @@
 - **SUC-10 A1 is partly automated**, and not with no test: the test of the examples of the document sends two photos to one driver.
 - **More cases are in part than the plan foresaw.** It listed the traps it had found. Reading each test against the whole row found others, mostly "nothing is stored" that no test reads. The table of V6 says each.
 - **Two breaks more** (o, p): the script also refuses a case that its screen does not receive and nobody lists, and a case in part that is not among the missing tests.
+- **Section 7 scrolls a little to the side** on a window of 1600 pixels, as section 8 does: the names of the tests are long and do not break. The tables of the cases fit.
 
 ## Found in a source
 

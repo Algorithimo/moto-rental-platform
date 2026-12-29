@@ -52,7 +52,7 @@ export function checkPages(roadmap, progress) {
   return problems;
 }
 
-export function compare(roadmap, github) {
+export function compare(roadmap, github, closing = []) {
   const differences = [];
   const tell = (issue, what) => differences.push({ issue, text: `#${issue} ${what}` });
   const listed = new Map(roadmap.issues.map(i => [i.n, i]));
@@ -64,8 +64,9 @@ export function compare(roadmap, github) {
     }
     if (!entry) continue;
     const saved = roadmap.closed.includes(i.n);
-    if (saved && !i.closed) tell(i.n, 'is saved as closed and is open on GitHub');
-    if (!saved && i.closed) tell(i.n, 'is closed on GitHub and is not saved as closed');
+    const closed = i.closed || closing.includes(i.n);
+    if (saved && !closed) tell(i.n, 'is saved as closed and is open on GitHub');
+    if (!saved && closed) tell(i.n, 'is closed on GitHub and is not saved as closed');
   }
   const known = new Set(github.map(i => i.n));
   for (const n of listed.keys()) if (!known.has(n)) tell(n, 'is in the list and is not an issue of GitHub');

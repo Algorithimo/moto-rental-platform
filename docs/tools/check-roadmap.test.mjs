@@ -86,3 +86,8 @@ test('the closing words of a pull request are the ones GitHub accepts, for this 
   assert.deepEqual(road.closedBy('#12, encloses #13, hotfix #14, closes other/repo#15, closes #16th', 'own/repo'), []);
   assert.deepEqual(road.closedBy(null, 'own/repo'), []);
 });
+
+test('an issue the pull request closes counts as closed', () => {
+  assert.deepEqual(compare([entry(1)], [1], [gh(1)], [1]), []);
+  assert.deepEqual(compare([entry(1)], [], [gh(1)], [1]), ['#1 is closed on GitHub and is not saved as closed']);
+});

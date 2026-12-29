@@ -1,0 +1,24 @@
+Local runs use a temporary copy of MotorcycleRental/ outside the repository, because the development containers
+hold the default names and ports and were not touched. Changed in the copy: container names (t267_*), image names (t267-*),
+host ports 5432->25432, 5672->25672, 15672->35672 (8080 and 5050 unchanged), Compose project t267 (smoke test: t267-smoke).
+The host address, 127.0.0.1, is the one of the final file. Windows 11, Docker Desktop, 2026-12-29.
+
+Characterization of #4: bash <copy of docs/issues/004-dotnet10/run.sh> net10.0 branch, after a build of the branch. The copy names
+the containers t267_db and t267_rabbitmq, ports 25432 and 25672 and the .env of the temporary copy; nothing else changed.
+The database and no-broker outputs are the same as recorded in docs/issues/212-one-conversion/evidence/06-characterization.txt.
+
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0
+start with no broker reachable:
+health answered: 200
+registration of a motorcycle answered: 201
+process alive 90 seconds later: yes
+log, consumer reported a fatal error: 0
+log, host announced it is shutting down: 0
+log, exception types: 
+events in the outbox: sent, waiting:
+2|1

@@ -1,0 +1,6 @@
+Sample pull request #269 (draft, not merged, closed after the run): commit 51da9d0, the final file with "5050:80" for pgAdmin.
+Run: https://github.com/Algorithimo/moto-rental-platform/actions/runs/52445548553 (job "Container smoke test": fail)
+
+2026-12-29T04:02:07.4431889Z .env written with new random passwords
+2026-12-29T04:02:07.6881999Z FAIL: the port 5050 of pgadmin is published on every address, not on the loopback one
+2026-12-29T04:02:07.8181115Z ##[error]Process completed with exit code 1.

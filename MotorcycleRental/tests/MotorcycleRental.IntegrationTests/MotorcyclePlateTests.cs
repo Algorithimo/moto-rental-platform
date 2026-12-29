@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Events;
@@ -29,4 +30,20 @@ public class MotorcyclePlateTests(ApiFixture api) : IAsyncLifetime
         var stored = await api.OnDatabaseAsync(db => db.OutboxMessages.AsNoTracking().SingleAsync());
         Assert.Equal("ABC1D23", JsonSerializer.Deserialize<MotorcycleCreatedEvent>(stored.Payload)!.Plate);
     }
+
+    [Fact]
+    public async Task A_plate_of_another_motorcycle_with_spaces_is_refused_as_without_them_also_on_a_rented_one()
+    {
+        await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
+        var rented = await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-002");
+        var driver = await api.Client.SignUpDriverAsync();
+        (await api.Client.RentAsync(driver.Id, rented.Id)).AssertCreated();
+
+        var answer = await ChangePlateAsync(rented.Id, "  abc1d23  ");
+
+        answer.AssertRefused("Plate already exists");
+    }
+
+    private async Task<Answer> ChangePlateAsync(Guid id, string? plate) => await Answer.FromAsync(
+        await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{id}/plate", new { plate }, TestContext.Current.CancellationToken));
 }

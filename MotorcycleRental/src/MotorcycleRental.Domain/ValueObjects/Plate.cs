@@ -22,7 +22,7 @@ namespace MotorcycleRental.Domain.ValueObjects
         public static bool HasValidFormat(string value) =>
             Regex.IsMatch(Normalized(value), @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$");
 
-        private static string Normalized(string value) => value.ToUpper().Trim();
+        public static string Normalized(string value) => value.ToUpper().Trim();
 
         public override string ToString() => Value;
     }

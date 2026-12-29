@@ -7,7 +7,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 ## Goal
 
-Today the happy path only runs on one machine with Docker Compose. The plan ends when anyone can walk it through a public link:
+Today the API is published, and the worker and the broker are not: the whole happy path runs only on one machine with Docker Compose. The plan ends when anyone can walk it through a public link:
 
 1. The administrator signs in and registers a motorcycle.
 2. The registration publishes an event; a consumer stores a notification for the cutoff year.
@@ -68,7 +68,7 @@ Critical path to the first public URL (thick border): #3, #4, #11, #15 and #2, #
 
 ## Timeline
 
-Dated entries of what was actually done, newest first. Add an entry when a milestone closes or a decision changes the plan.
+Dated entries of what was actually done, oldest first. Add an entry when a milestone closes or a decision changes the plan.
 
 | Date | Event |
 |---|---|

@@ -1,6 +1,6 @@
 # Reusing this Claude setup in another project
 
-This repository is run with an AI assistant (Claude Code) under a written working agreement. This page explains what the setup is made of and how to carry it to a new repository. It describes this project on 2026-12-21; copy the structure, not the content.
+This repository is run with an AI assistant (Claude Code) under a written working agreement. This page explains what the setup is made of and how to carry it to a new repository. It describes this project on 2026-12-29; copy the structure, not the content.
 
 ## What the setup is
 
@@ -22,8 +22,9 @@ CLAUDE.local.md               notes about one machine (tool paths, local hooks);
 .claude/hooks/                guard of that agent and its tests
 .claude/settings.json         permissions of the project: the connectors it does not use are denied
 .gitleaks.toml                what the gate refuses inside a file, and its exceptions
-.github/workflows/ci.yml      pipeline; two of its steps test the tooling above and check the plans added
+.github/workflows/ci.yml      pipeline; six of its steps run the tooling of the method: the tests and the checkers of the pages and of the plans added
 .github/workflows/gate.yml    refuses a secret, a file that .gitignore names, a vulnerable package
+.github/workflows/roadmap.yml the whole roadmap against GitHub, weekly and by hand
 .github/rulesets/main.json    what main asks for before a merge; applied by command
 docs/
   roadmap.md                  goal, phases, order of work, dated timeline
@@ -33,6 +34,8 @@ docs/
   process/build.mjs           generator of the BPMN files and their drawings
   process/*.bpmn, *.svg       generated; never edited by hand
   scope.md, milestones.md     the method: artifacts complete and reduced, and each go or no-go
+  adr/                        architecture decision records, with their index
+  tools/check-artifacts.mjs   checker of the identifiers and counts of the artifacts, with its tests
   tools/check-plan.mjs        checker of the form of a plan, with its tests
   tools/check-roadmap.mjs     checker of the roadmap pages, alone and against GitHub, with its tests
   <artifact>.md               one page per artifact of the method (see "The artifacts of the method")

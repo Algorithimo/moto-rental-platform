@@ -75,3 +75,7 @@ test('a saved status that is not the real one is named, in both directions', () 
   assert.deepEqual(compare([entry(1), entry(2)], [1], [gh(1), gh(2, true)]),
     ['#1 is saved as closed and is open on GitHub', '#2 is closed on GitHub and is not saved as closed']);
 });
+
+test('an entry whose number is not an issue of GitHub is named', () => {
+  assert.deepEqual(compare([entry(1), entry(99)], [], [gh(1)]), ['#99 is in the list and is not an issue of GitHub']);
+});

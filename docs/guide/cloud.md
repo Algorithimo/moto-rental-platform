@@ -32,6 +32,16 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 - The public URL belongs to the Container Apps environment and changes when the environment is created again; nothing versioned depends on it: the scripts and the workflow read it from the deployment.
 - A time of the server that leaves the API is stated by the answer itself (`Server-Timing`, ADR 0010), and a measurement is a script of `perf/` that reads it; a local number is never written as a result of NFR-16.
 
+## When an advisory stops the pipeline
+
+The step "Restore" of "Build and test" fails on a package with a known vulnerability, direct or brought by another, tests included (`MotorcycleRental/Directory.Build.props`, #279), with `NU1901` to `NU1904` and the package and the advisory named. It looks at the whole solution: **an advisory published overnight stops every pull request, and the push to `main`, until it is answered.** To see it on the machine: `dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true` (without the property it only warns).
+
+1. **Update the package.** For one brought by another, first the package that brings it (`dotnet nuget why <project> <package>`); if no version of it helps, declare the fixed version of the brought one.
+2. **No fixed version:** an exception for that one advisory, a `NuGetAuditSuppress` in `MotorcycleRental/Directory.Build.props` with its reason and the date to look again, after reading the advisory. It excepts the advisory wherever it appears. Nothing checks the date: it is read at the end of each milestone, with the new versions. A pull request that adds or changes that package is also refused by the gate, which has an exception list of its own (`allow-ghsas` in `gate.yml`).
+3. **`NU1900` or `NU1905`** (the advisories could not be read): the restore fails too. Run the job again; if it keeps failing, the source of the advisories is down or was changed.
+
+What this restore does not stop: publishing by hand an image already in the registry (`gh workflow run deploy.yml -f tag=<commit>`, the roll back) restores nothing. The build of an image, by the deploy, by hand with no tag or by the smoke test, restores without the property and only warns. A push to `main` that fails here deploys nothing by itself.
+
 ## Known hurdles
 
 | Hurdle | Solution |

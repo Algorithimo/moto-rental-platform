@@ -60,6 +60,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
 | T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +44 Node | PA-70, PA-71 |
 | T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
+| T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
 
 ## T1 - #158
 
@@ -875,3 +876,17 @@ Done: the registration asks the rule of the plate of the domain, the check of a 
 Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
 Entered: pull request #289 (merge e022f5d). Session of #275: +11 unit and +14 integration (559 and 538), never sent back.
 Changed in the general plan: nothing.
+
+## T53 - #279
+
+Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/issues/279-vulnerable-restore/`.
+Learned: SDK 10 already audited transitive packages; what was missing was only that the warning failed something.
+Entered: pull request of the branch `issue/279-vulnerable-restore`. Review: not yet done.
+Changed in the general plan: nothing.
+
+### PA-76 - The .NET tools and the base images are not audited
+State: OPEN
+Chosen: nothing. The audit covers the packages of the solution; `dotnet-reportgenerator-globaltool` (`dotnet-tools.json`) and `dotnet-ef` (stage `migrations` of the Dockerfile) are restored as tools, which the audit of a project does not see. The base images are out of the scope of the issue.
+Other options: a step that asks the advisories for the tools.
+Where: `dotnet-tools.json`, `MotorcycleRental/Dockerfile`.
+If changed: one step in the pipeline.

@@ -27,7 +27,7 @@ namespace MotorcycleRental.Api.OpenApi
             ## What every operation has in common
             - A success is JSON with the result in `data`.
             - A refusal is problem details (`application/problem+json`): `errors` has what is wrong in each field, `detail` has what is not about a field. An unexpected failure is answered 500 in the same shape.
-            - A date in a request is a day, as yyyy-MM-dd. One sent with an offset is read as the day it is in the time zone {{businessTimeZone}}, the one in which the days of the business are counted.
+            - A date in a request is a day, as yyyy-MM-dd. One sent with an offset is read as the day it is in the time zone {{businessTimeZone}}, the one in which the days of the business are counted. One that ends in "Z" is read as the day written.
             - An amount is in Brazilian reais (R$).
             - A JSON body has at most {{maxJsonSize}}.
             """;

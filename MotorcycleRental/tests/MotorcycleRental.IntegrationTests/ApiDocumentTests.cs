@@ -423,6 +423,14 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Assert.Contains("The photo of the driving licence is not required yet: a driver who has not sent one can rent.", document["POST /api/rentals"].Description);
     }
 
+    [Fact]
+    public async Task A_date_that_ends_in_Z_is_said_to_be_the_day_written()
+    {
+        var document = await PublishedDocument.ReadAsync(api);
+
+        Assert.Contains("One that ends in \"Z\" is read as the day written.", document.Overview);
+    }
+
     private static HashSet<string> Members(Answer refusal) => [.. refusal.Body.EnumerateObject().Select(m => m.Name)];
 
     private static string Reais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");

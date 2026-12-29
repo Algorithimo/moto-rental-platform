@@ -1,6 +1,8 @@
 # Use case points
 
-Version 1.1, 2026-12-29 (1.1 counts the third exception of UC-11, added by #206; 6 transactions are still average, so no total changes). 1.0 of 2026-12-22. Step 6 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+This is the estimate of 2026-12-22: the state of the code it tells is that of that day, and the state of today is in the [business use cases](business-use-cases.md).
+
+Version 1.2, 2026-12-29 (1.2 says so here, dates the column of the state, counts UC-15 as partial on that day and adds a note to T2, #281; 1.1 counts the third exception of UC-11, added by #206; 6 transactions are still average, so no total changes). 1.0 of 2026-12-22. Step 6 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## Result
 
@@ -38,7 +40,7 @@ The notification consumer is an actor of the business use cases and is not count
 
 ## 3. Use cases (UUCW)
 
-| Use case | Name | Steps | Exceptions | Transactions | Complexity | Weight | Today |
+| Use case | Name | Steps | Exceptions | Transactions | Complexity | Weight | On 2026-12-22 |
 |---|---|---|---|---|---|---|---|
 | UC-01 | Register a motorcycle | 3 | 2 | 5 | Average | 10 | Exists |
 | UC-02 | Consult the fleet | 2 | 1 | 3 | Simple | 5 | Exists |
@@ -54,7 +56,7 @@ The notification consumer is an actor of the business use cases and is not count
 | UC-12 | Pay the amount due | 3 | 2 | 5 | Average | 10 | Planned |
 | UC-13 | Sign in | 3 | 2 | 5 | Average | 10 | Planned |
 | UC-14 | Follow a rental end to end | 2 | 1 | 3 | Simple | 5 | Planned |
-| UC-15 | Store a notification | 3 | 2 | 5 | Average | 10 | Exists |
+| UC-15 | Store a notification | 3 | 2 | 5 | Average | 10 | Partial |
 | **Total** | | | | | | **130** | |
 
 ## 4. Technical complexity (TCF)
@@ -62,7 +64,7 @@ The notification consumer is an actor of the business use cases and is not count
 | Factor | What it asks | Weight | Rating | Reason |
 |---|---|---|---|---|
 | T1 | Distributed system | 2 | 4 | API, worker, broker, database, file storage and a front end, in the cloud |
-| T2 | Response time or throughput objectives | 1 | 2 | No target is stated; a cache is planned for the most read query |
+| T2 | Response time or throughput objectives | 1 | 2 | No target is stated; a cache is planned for the most read query (note of 2026-12-29: NFR-16 states a target since the LCO gate; the factor was not rated again) |
 | T3 | End-user efficiency | 1 | 2 | Few screens, short flows |
 | T4 | Complex internal processing | 1 | 2 | The pricing of a return is the only calculation |
 | T5 | Reusable code | 1 | 1 | Nothing is built to be reused elsewhere |
@@ -121,4 +123,4 @@ What the estimate is for in this project: it gives a size that does not depend o
 |---|---|---|
 | Use cases counted | [Business use cases](business-use-cases.md) | 15 of 15; steps and exceptions equal the ones in that page |
 | Actors counted | Actors of the business use cases and of the goal | 5: 3 people and 2 outside systems; the notification consumer left out with the reason |
-| Hours of the backlog | Issue sizes on GitHub | 189 hours, the sum shown in [roadmap.md](roadmap.md) |
+| Hours of the backlog | Issue sizes on GitHub | 189 hours, the sum that [roadmap.md](roadmap.md) showed on 2026-12-22 |

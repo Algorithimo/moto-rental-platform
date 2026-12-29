@@ -79,6 +79,8 @@ The stop at the start of a GitHub milestone. The owner answered "go" with the re
 
 ## Review of Milestone 1 (2026-12-29)
 
+Note of 2026-12-29, added by #281: the section is as it was written. What followed: #274 to #281 were done, and the suite is at 598 unit and 540 integration tests.
+
 Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 to #281, created on 2026-12-29, are open in the milestone and do not wait for it. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
 
 | Subject | Outcome |

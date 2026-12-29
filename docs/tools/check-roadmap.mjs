@@ -51,3 +51,8 @@ export function checkPages(roadmap, progress) {
   }
   return problems;
 }
+
+export function compare(roadmap, github) {
+  const differences = [];
+  return differences;
+}

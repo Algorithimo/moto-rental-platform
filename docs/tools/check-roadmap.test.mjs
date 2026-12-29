@@ -53,3 +53,11 @@ test('a page with no list, no saved status, an empty list or no task fails and s
 test('every problem is told, not only the first', () => {
   assert.equal(pages({ issues: [entry(1), entry(1)], closed: [9], rows: [['T2', 1]], sections: [['T2', 5]] }).length, 4);
 });
+
+const gh = (n, closed = false, m = 1) => ({ n, closed, m });
+const roadmap = (issues, closed) => ({ repo: 'own/repo', issues, closed });
+const compare = (issues, closed, github, closing = []) => road.compare(roadmap(issues, closed), github, closing).map(d => d.text);
+
+test('the same state on both sides has no difference', () => {
+  assert.deepEqual(compare([entry(1), entry(2, 2)], [1], [gh(1, true), gh(2, false, 2), gh(3, false, null), gh(4, true, null)]), []);
+});

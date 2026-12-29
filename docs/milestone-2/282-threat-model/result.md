@@ -25,7 +25,7 @@ State: the page and its records are written, with the corrections of the second 
 | V1 | passed | [01](evidence/01-sections.txt) |
 | V2, V3, V4, V8 | passed; each seen failing once on a copy outside the repository (V4 and V8 fail by what they print, with exit code 0) | [02](evidence/02-states-risks-files.txt), [03](evidence/03-open-and-accepted.txt), [04](evidence/04-seen-failing.txt) |
 | V5 | passed: no name missing, no resource, service or issue without an answer | [05](evidence/05-drawing.txt) |
-| V6 | the drawing is looked at on the branch in GitHub; the pull request of this issue is the proof | |
+| V6 | passed: GitHub renders the drawing on the branch, in the light theme, with no label cut and the boundaries told apart; it was not split | [06](evidence/06-drawing.png) |
 | V7 | passed | [07](evidence/07-checkers.txt) |
 | V9 | passed | [09](evidence/09-working-rules.txt) |
 | V10 | passed: each line left has its reason | [10](evidence/10-pending-lines.txt) |

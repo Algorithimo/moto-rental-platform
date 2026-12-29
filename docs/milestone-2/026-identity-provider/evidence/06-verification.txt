@@ -172,3 +172,38 @@ the record: the sequence drawing renders
 threat-model.md: the drawing of the boundaries renders, TB-7 with its two labels whole
 architecture-target.md: the drawings of sections 1 and 3 render, the identity provider labels whole
 architecture-target.md, section 2: its sequence drawing does not render (parse error); it is not changed by this branch
+
+== After the review (2026-12-29, at 688a58a)
+PASS K1 roles is a list with admin and nothing else
+PASS K1 aud has moto-rental-api
+PASS K1 iss and sub are there
+PASS K1 exp less iat is 300
+PASS K2 roles is a list with driver and nothing else
+PASS K3 the change of the profile was saved
+PASS K3 no field roles was stored
+PASS K3 the next token has the same roles
+PASS K5a no roles at the top level
+PASS K5a the role is inside realm_access
+PASS K5b roles holds more than driver
+PASS K4 the renewed token has no admin
+PASS K4 the old token still says admin until exp
+PASS K7 a person with no realmRoles has no role, not even the default ones
+PASS K7 a role typed wrong is created and reaches the token
+PASS K7 the password grant refuses a person with no e-mail and no names
+PASS K6 no container and no network of the check is left
+PASS K6 the 7 containers and 7 networks of others that were there are still there
+0 failed, 69 s
+links of the record: 48, not 200: 0
+example token of the record beside the run:
+  "sub": "8b39aade-298d-4f75-841f-58c506aea545",
+  "iat": 1798581373,
+  "exp": 1798581673,
+  "exp": 1798581673,
+  "iat": 1798581373,
+  "sub": "8b39aade-298d-4f75-841f-58c506aea545",
+18 pages read
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 39, UC 15
+0 problems
+140 listed issues, 57 tasks: 0 problems, 0 warnings
+160 references, 0 broken
+1 plans checked, 0 problems

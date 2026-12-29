@@ -28,7 +28,7 @@ The container, the network and the image were removed at the end.
 
 Outputs in [06-verification.txt](evidence/06-verification.txt). V16 (the six checks) is of the pull request.
 
-V15 found that the sequence drawing of section 2 of [architecture-target.md](../../architecture-target.md) did not render on GitHub. The cause was a `;` in a note, which the drawing language reads as the end of a statement; it is now a comma and "e" ([before and after](evidence/07-sequence-drawing.txt)). This is one line more than the plan had for that page.
+V15 found that the sequence drawing of section 2 of [architecture-target.md](../../architecture-target.md) did not render on GitHub. The cause was a `;` in a note, which the drawing language reads as the end of a statement; it is now a comma and "e", and the long note is broken in two lines because its end was cut ([before and after](evidence/07-sequence-drawing.txt)). This is one line more than the plan had for that page.
 
 ## The review
 

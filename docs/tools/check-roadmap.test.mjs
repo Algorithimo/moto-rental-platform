@@ -164,3 +164,13 @@ test('two pages are read to the end, and pull requests are left out', async () =
   await read({ issues: [hundred, []], calls: empty });
   assert.equal(empty.filter(c => c.url.includes('page=2')).length, 1);
 });
+
+test('when GitHub never answers, the time limit gives "not compared" with the reason', async () => {
+  const never = (url, { signal }) => new Promise((_, reject) => {
+    const alive = setInterval(() => {}, 1000);
+    const late = setTimeout(() => { clearInterval(alive); reject(new Error('no time limit was asked')); }, 2000);
+    signal?.addEventListener('abort', () => { clearInterval(alive); clearTimeout(late); reject(signal.reason); });
+  });
+  const result = await read({}, { fetch: never, timeout: 20 });
+  assert.match(result.notCompared, /timeout/i);
+});

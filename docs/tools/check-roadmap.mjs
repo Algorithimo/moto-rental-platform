@@ -92,8 +92,28 @@ export function report(differences, touched) {
 }
 
 // Every issue of the repository, and the body of the pull request when there is one.
-export async function readGitHub({ fetch, api, repo, pull, token }) {
-  const get = async path => (await fetch(`${api}/repos/${repo}/${path}`, { headers: {} })).json();
+export async function readGitHub({ fetch, api, repo, pull, token, timeout = 30000 }) {
+  // One time limit for all the requests together, and no retry.
+  const signal = AbortSignal.timeout(timeout);
+  // Only a failure to read is "not compared"; an error of the program goes on to the caller.
+  const get = async path => {
+    try {
+      return await (await fetch(`${api}/repos/${repo}/${path}`, { headers: {}, signal })).json();
+    } catch (error) {
+      throw new NotRead(error.cause?.code ?? error.message);
+    }
+  };
+  try {
+    return await readAll(get, pull);
+  } catch (error) {
+    if (!(error instanceof NotRead)) throw error;
+    return { notCompared: error.message };
+  }
+}
+
+class NotRead extends Error {}
+
+async function readAll(get, pull) {
   const all = [];
   for (let page = 1, data = []; page === 1 || data.length === 100; page++) {
     data = await get(`issues?state=all&sort=created&direction=asc&per_page=100&page=${page}`);

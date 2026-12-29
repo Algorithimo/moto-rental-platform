@@ -42,4 +42,15 @@ public class ExpectedRefusalTests
         Assert.Equal((ErrorKind.Refusal, "no"), (answer.Kind, Assert.Single(answer.Errors)));
         AssertEntry("Cannot: no", null);
     }
+
+    [Fact]
+    public async Task The_last_guard_of_the_database_is_answered_with_its_message_and_logged_with_the_exception()
+    {
+        var thrown = new BusinessRuleException("TEST", "no");
+
+        var answer = await RunAsync(thrown, ExpectedRefusal.LastGuard("Cannot delete"));
+
+        Assert.Equal((ErrorKind.Refusal, "no"), (answer.Kind, Assert.Single(answer.Errors)));
+        AssertEntry("Cannot delete", thrown);
+    }
 }

@@ -27,7 +27,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@motorcyclerental.com
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?run "bash init-env.sh" in this folder first}
     ports:
-      - "127.0.0.1:5050:80"
+      - "5050:80"
     depends_on:
       - postgres
     networks:

@@ -398,7 +398,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     [InlineData("256")]
     public async Task A_malformed_key_is_refused_and_nothing_runs(string key)
     {
-        await using var host = OnTheWebServer(Host());
+        await using var host = Host().OnTheWebServer();
         using var client = host.CreateClient();
 
         var refused = await SendAsync(client, Rentals, await RentalRequestAsync(), key == "256" ? new string('k', 256) : key);
@@ -413,8 +413,8 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     public async Task When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept()
     {
         var held = new Held();
-        await using var host = OnTheWebServer(Host(whenARentalIsStored: held.HoldAsync,
-            configure: b => b.ConfigureTestServices(services => services.AddSingleton<IStartupFilter>(new SeesTheClientLeave(held.ClientGone)))));
+        await using var host = Host(whenARentalIsStored: held.HoldAsync,
+            configure: b => b.ConfigureTestServices(services => services.AddSingleton<IStartupFilter>(new SeesTheClientLeave(held.ClientGone)))).OnTheWebServer();
         using var client = host.CreateClient();
         var request = await RentalRequestAsync();
         using var giveUp = new CancellationTokenSource();
@@ -431,12 +431,6 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         Assert.True(repeated!.Replayed == "true", $"a replay expected: {repeated}");
         repeated.Answer.AssertCreated();
         Assert.Equal(repeated.Answer.Id, (await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync())).Id);
-    }
-
-    private static WebApplicationFactory<Program> OnTheWebServer(WebApplicationFactory<Program> host)
-    {
-        host.UseKestrel(0);
-        return host;
     }
 
     [Fact]

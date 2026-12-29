@@ -18,4 +18,6 @@
 		<ProjectReference Include="..\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj" />
 	</ItemGroup>
 
+  <ItemGroup><PackageReference Include="Newtonsoft.Json" Version="12.0.3" /></ItemGroup>
+  <ItemGroup><PackageReference Include="log4net" Version="2.0.8" /></ItemGroup>
 </Project>

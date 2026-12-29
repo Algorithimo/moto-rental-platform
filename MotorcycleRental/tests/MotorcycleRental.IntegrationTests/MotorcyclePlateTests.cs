@@ -60,4 +60,52 @@ public class MotorcyclePlateTests(ApiFixture api) : IAsyncLifetime
         foreach (var words in new[] { "ABC1234 or ABC1D23", "in any case", "spaces around it", "kept in capital letters" })
             Assert.Contains(words, registration);
     }
+
+    [Fact]
+    public async Task A_plate_is_changed_in_any_case_and_with_spaces()
+    {
+        var created = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
+
+        var changed = await ChangePlateAsync(created.Id, "  xyz9k87  ");
+
+        Assert.Equal("XYZ9K87", changed.Data.GetProperty("plate").GetString());
+        Assert.Equal("XYZ9K87", (await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync())).Plate.Value);
+    }
+
+    [Theory]
+    [InlineData("abc1d23")]
+    [InlineData("  abc1d23  ")]
+    public async Task A_repeated_plate_is_refused_however_it_is_written(string sent)
+    {
+        await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
+        var other = await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-002");
+
+        (await api.Client.RegisterMotorcycleAsync(plate: sent, identifier: "MOTO-003")).AssertRefused("Plate already exists");
+        (await ChangePlateAsync(other.Id, sent)).AssertRefused("Plate already exists");
+
+        var plates = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().Select(m => m.Plate.Value).OrderBy(p => p).ToListAsync());
+        Assert.Equal(["ABC1D23", "XYZ9K87"], plates);
+        Assert.Equal(2, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync()));
+    }
+
+    [Theory]
+    [InlineData("ABC-1234", "Plate must be in format ABC1234 or ABC1D23")]
+    [InlineData("AB1234", "Plate must be in format ABC1234 or ABC1D23")]
+    [InlineData("", "Plate is required")]
+    [InlineData(null, "Plate is required")]
+    public async Task A_plate_out_of_the_formats_is_refused_on_both_paths(string? sent, string sentence)
+    {
+        var created = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
+
+        // Without the field when nothing is sent, and not with a null in it
+        object body = sent is null ? new { } : new { plate = sent };
+        object registration = sent is null
+            ? new { identifier = "MOTO-002", year = 2030, model = "Model A" }
+            : new { identifier = "MOTO-002", year = 2030, model = "Model A", plate = sent };
+
+        (await api.Client.PostAsync("/api/admin/motorcycles", registration)).AssertInvalid("plate", sentence);
+        var change = await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{created.Id}/plate", body, TestContext.Current.CancellationToken);
+        (await Answer.FromAsync(change)).AssertInvalid("plate", sentence);
+        Assert.Equal("ABC1D23", (await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync())).Plate.Value);
+    }
 }

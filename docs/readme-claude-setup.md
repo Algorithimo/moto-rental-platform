@@ -34,6 +34,7 @@ docs/
   process/*.bpmn, *.svg       generated; never edited by hand
   scope.md, milestones.md     the method: artifacts complete and reduced, and each go or no-go
   tools/check-plan.mjs        checker of the form of a plan, with its tests
+  tools/check-roadmap.mjs     checker of the roadmap pages, alone and against GitHub, with its tests
   <artifact>.md               one page per artifact of the method (see "The artifacts of the method")
   issues/NNN-short-name/      one folder per issue, created when work on it starts
     plan.md                   approach line, practice and alternatives; scenarios, test plan or verification list
@@ -126,7 +127,7 @@ When the rules block a merge:
 2. **Read the code before planning.** Record what exists and what is missing for each step, with file references. Do not plan from the README.
 3. **Draft the backlog as a table and get it approved** before creating anything on GitHub: title, reason, kind, size, dependencies. Put a walking skeleton first: the thinnest version that runs end to end.
 4. **Create labels, milestones and issues** with `gh`, in dependency order, so the numbers in "Depends on" are real.
-5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `.gitleaks.toml` (without the exceptions of this project), `.github/workflows/gate.yml`, `.github/rulesets/main.json` (with the names of your checks), `docs/tools/check-plan.mjs` and its test, the two steps of the pipeline, `docs/roadmap.md`, `docs/roadmap.html`, the empty `docs/guide/` pages you will use, and `docs/process/build.mjs` if you want process diagrams.
+5. **Copy the files:** `CLAUDE.md`, `.gitignore`, `.claude/skills/bdd-tdd/`, `.claude/agents/planejador.md`, `.claude/hooks/`, `.claude/settings.json` (with the names of your connectors), `.gitleaks.toml` (without the exceptions of this project), `.github/workflows/gate.yml`, `.github/rulesets/main.json` (with the names of your checks), `docs/tools/check-plan.mjs` and its test, `docs/tools/check-roadmap.mjs` and its test with `.github/workflows/roadmap.yml`, the steps of the pipeline that run the checkers, `docs/roadmap.md`, `docs/roadmap.html`, the empty `docs/guide/` pages you will use, and `docs/process/build.mjs` if you want process diagrams.
 6. **Adapt them** (next section).
 7. **Create your own `CLAUDE.local.md`** with what is specific to your machine.
 8. **Start the first milestone** with the stop described in "Working in a loop": review the practice of each issue, then let the loop run.

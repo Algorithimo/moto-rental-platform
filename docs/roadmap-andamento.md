@@ -58,6 +58,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T48 | #268 remove expired idempotency keys and sent outbox events | done | +8 unit, +23 integration | PA-66 |
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
+| T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +42 Node | PA-70, PA-71 |
 
 ## T1 - #158
 
@@ -779,7 +780,7 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 | 2 | Code with no use in the product: `ApiResponse.Failure` (used by a test) and `IMotorcycleRepository.HasRentalsAsync`. Covered by #278. |
 | 3 | Rows never removed: resolved by #268. |
 | 4 | Repeated pieces: `AboveZero` (two settings), `new ConnectionFactory` (publisher, consumer, probe), the text `EVENT_ALREADY_HANDLED` (two), the refusal of the removal (service and `ForeignKeyViolations`), `az acr login` (twice in `deploy.yml`). |
-| 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. Covered by #276. |
+| 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. Resolved by #276: every pull request runs every test file. |
 | 6 | `docs/adr/README.md` says an accepted decision is never edited, and ADRs carry dated sections (PA-46); its table still names East US 2 for ADR 0002. The rule about dated sections is covered by #281, to confirm; #281 does not name the region. |
 | 7 | Pages of Milestone 0 out of date: the two sentences of the requirements specification (DR-03) and of the test plan were corrected by #273; `MotorcycleRental/docs/Guia_API.md` still describes the API as it was (a notification published at once, the photo in `temp-storage`). The rest is covered by #281. |
 
@@ -826,7 +827,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 |---|---|---|
 | #274 | Line endings normalized, so that a small edit shows as a small diff | done |
 | #275 | A plate in lower case is refused at registration and accepted at the change of plate | open |
-| #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | open |
+| #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | done |
 | #277 | Containers of its own for the characterization | open |
 | #278 | Members of interfaces that nobody calls removed | open |
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | open |
@@ -840,3 +841,24 @@ Done: `.gitattributes` states LF for text, the evidence folders are not converte
 Entered: pull request #285.
 Review: refused once at c37b257, for the records only; the part of the line endings was approved.
 Changed in the general plan: nothing.
+
+## T51 - #276
+
+Done: the job "Build and test" runs every test file, the checker of the artifacts, the one of the code references over every page that may hold them and the new `docs/tools/check-roadmap.mjs`; `roadmap.yml` compares the whole roadmap with GitHub each Monday and by hand. Proofs in `docs/issues/276-checkers-in-pipeline/`.
+Entered: pull request of the branch `issue/276-checkers-in-pipeline`. Review: not yet done.
+Changed in the general plan: nothing.
+
+### PA-70 - A refusal of GitHub for good leaves the pull requests green
+State: OPEN
+Chosen: when the roadmap cannot be read from GitHub, a pull request passes with the warning "not compared", as the issue asks. A permission removed would repeat that warning in every pull request; the weekly run is what goes red, and it does not read the body of a pull request.
+Other options: fail the pull request on 401 and 403, which would also stop it on the limit of requests.
+Where: `docs/tools/check-roadmap.mjs`, `.github/workflows/roadmap.yml`.
+If changed: one condition and its test.
+
+### PA-71 - Two numbers of the roadmap are still typed by hand
+State: OPEN
+Chosen: not checked, because the issue does not ask for them: the row of issues of each phase in `roadmap.md` and the number of issues in the `aria-label` of `roadmap.html`.
+Other options: a rule of the first part of the checker for each.
+Where: `docs/roadmap.md`, `docs/roadmap.html`.
+If changed: two rules and their tests.
+

@@ -1,6 +1,6 @@
 # Use case points
 
-Version 1.0, 2026-12-22. Step 6 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.1, 2026-12-29 (1.1 counts the third exception of UC-11, added by #206; 6 transactions are still average, so no total changes). 1.0 of 2026-12-22. Step 6 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
 
 ## Result
 
@@ -50,7 +50,7 @@ The notification consumer is an actor of the business use cases and is not count
 | UC-08 | See available motorcycles and plans | 2 | 1 | 3 | Simple | 5 | Planned |
 | UC-09 | Rent a motorcycle | 3 | 4 | 7 | Average | 10 | Partial |
 | UC-10 | Simulate a return | 2 | 2 | 4 | Average | 10 | Partial |
-| UC-11 | Return a motorcycle | 3 | 2 | 5 | Average | 10 | Partial |
+| UC-11 | Return a motorcycle | 3 | 3 | 6 | Average | 10 | Partial |
 | UC-12 | Pay the amount due | 3 | 2 | 5 | Average | 10 | Planned |
 | UC-13 | Sign in | 3 | 2 | 5 | Average | 10 | Planned |
 | UC-14 | Follow a rental end to end | 2 | 1 | 3 | Simple | 5 | Planned |

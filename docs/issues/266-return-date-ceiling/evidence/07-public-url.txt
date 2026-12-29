@@ -1,0 +1,10 @@
+motorcycle -> 201 {}
+driver -> 201 {}
+rental, 7 days -> 201 {"status":"Active","returnDate":null,"final":null}
+expected end 2027-01-06
+simulate E+1 -> 200 {"returnDate":"2027-01-07T00:00:00","extra":50,"final":260}
+simulate 9999-12-31 -> 400 {"returnDate":["Return date is too far in the future"]}
+return E+1 -> 409 "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed"
+return 9999-12-31 -> 409 "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed"
+rental after the refusals -> 200 {"status":"Active","returnDate":null,"final":null}
+return E -> 200 {"status":"Completed","returnDate":"2027-01-06T00:00:00","extra":0,"final":210}

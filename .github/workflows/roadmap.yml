@@ -1,0 +1,24 @@
+name: Roadmap
+
+# The whole roadmap against GitHub, apart from the pull requests: not a required check, and no deploy waits for it.
+on:
+  schedule:
+    - cron: '17 11 * * 1' # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  compare:
+    name: Roadmap against GitHub
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare the roadmap with GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node docs/tools/check-roadmap.mjs --against-github

@@ -7,8 +7,8 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 | Purpose | Command | Checked |
 |---|---|---|
 | Rebuild process diagrams | `node docs/process/build.mjs` | 2026-12-19 |
-| Test the artifact checker | `node --test docs/tools/check-artifacts.test.mjs` (name the file: this Node takes a folder as a file) | 2026-12-22: 9 pass |
-| Test the plan checker and the guard of the planner | `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` (no Docker; the pipeline runs it) | 2026-12-27: 21 pass |
+| Run every test of the checkers and of the reports | `git ls-files -z '*.test.mjs' \| xargs -0 node --test` in bash (no Docker; the pipeline runs it). One file: name it, this Node takes a folder as a file | 2026-12-29: 7 files, exit 0 |
+| Check the roadmap pages | `node docs/tools/check-roadmap.mjs` (no network); `--against-github` compares every issue with GitHub (`GITHUB_TOKEN` optional; `--base <roadmap.html of main> --pull <n>` fails only for what the pull request changes). `PROBLEM` fails, `WARNING` does not; "not compared" means GitHub was not read, not that nothing differs | 2026-12-29: by themselves, 0 problems |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns

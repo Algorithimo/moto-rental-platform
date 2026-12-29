@@ -1,0 +1,91 @@
+Red and green of each test of the plan, in the order run (number of the plan; 28b and 34b were added). STARTS GREEN was then broken on purpose.
+1 red: not ok 1 - a correct pair of pages has no problem error: |- + actual - expected 
+1 green # pass 1
+2 red: not ok 2 - an issue listed twice is named, and so is one saved as closed twice error: |- + actual - expected 
+2 green # pass 2
+3 red: not ok 3 - a saved status for an issue that is not in the list is named error: |- + actual - expected 
+3 green # pass 3
+4 red: not ok 4 - a task id used by two rows is named with its two issues error: |- + actual - expected 
+4 green # pass 4
+5 red: not ok 5 - a task id missing from the sequence is named error: |- + actual - expected 
+5 green # pass 5
+6 red: not ok 6 - a task section with no row for its issue is named: no row, or a row under another id error: |- + actual - expected 
+6 green # pass 6
+7 STARTS GREEN
+7 green # pass 7
+8 red: not ok 8 - a page with no list, no saved status, an empty list or no task fails and says what could not be read error: |- 
+7(broken on purpose) red: not ok 7 - a row of another table is not a task, and a task with no section is not a problem error: |- + actual - expected 
+8 green # pass 8
+9 STARTS GREEN
+9(broken on purpose) red: not ok 2 - an issue listed twice is named, and so is one saved as closed twice error: |- + actual - expected 
+9 green # pass 9
+10 red: not ok 10 - the same state on both sides has no difference error: |- + actual - expected 
+10 green # pass 10
+11 red: not ok 11 - an issue of a milestone that is not in the list is named error: |- + actual - expected 
+11 green # pass 11
+12 red: not ok 12 - an issue in another milestone, or in none, is named error: |- + actual - expected 
+12 green # pass 12
+13 red: not ok 13 - a saved status that is not the real one is named, in both directions error: |- + actual - expected 
+13 green # pass 13
+14 red: not ok 14 - an entry whose number is not an issue of GitHub is named error: |- + actual - expected 
+14 green # pass 14
+15 red: not ok 15 - the closing words of a pull request are the ones GitHub accepts, for this repository error: 'road.closedBy is not a function' 
+15 green # pass 15
+16 red: not ok 16 - an issue the pull request closes counts as closed error: |- + actual - expected 
+16 green # pass 16
+17 red: not ok 17 - a difference the pull request does not touch is a warning that names it error: |- + actual - expected 
+17 green # pass 17
+18 red: not ok 18 - a wrong entry added by the pull request is a problem error: |- + actual - expected 
+18 green # pass 18
+19 red: not ok 19 - a false status saved by the pull request is a problem, and so is an entry it removes error: |- + actual - expected 
+19 green # pass 19
+20 STARTS GREEN
+20(broken on purpose) red: not ok 18 - a wrong entry added by the pull request is a problem error: |- + actual - expected 
+20 green # pass 20
+21 STARTS GREEN
+21(broken on purpose) red: not ok 21 - a list only put in another order touches no issue error: |- + actual - expected 
+21 green # pass 21
+22 STARTS GREEN
+22(broken on purpose) red: not ok 22 - a problem and a warning together are both told error: |- 
+22 green # pass 22
+23 red: not ok 23 - with no base, every difference is a problem error: "Cannot read properties of null (reading 'has')" 
+23 green # pass 23
+24 red: not ok 24 - two pages are read to the end, and pull requests are left out error: |- + actual - expected 
+24 green # pass 24
+25 red: not ok 25 - when GitHub never answers, the time limit gives "not compared" with the reason error: 'no time limit was asked' 
+25 green # pass 25
+26+27 red: not ok 27 - when the body of the pull request is not answered, nothing is compared error: |- + actual - expected 
+26+27 green # pass 27
+28 red: not ok 28 - a refusal, an error, a page of HTML or a list with no issue is "not compared" with the reason error: 'Spread syntax requires ...iterable[Symbol.iterator] to be a function' 
+28 green # pass 28
+29 red: not ok 29 - the token is sent when there is one, and is not told error: |- 
+29 green # pass 29
+30 red: not ok 30 - for a pull request with GitHub not answering, the command passes and says "not compared" error: |- 
+30 green # pass 30
+31 red: not ok 31 - the full comparison with GitHub not answering fails with the reason error: |- 
+31 green # pass 31
+32 red: not ok 32 - the full comparison names every difference, fails, and says the same when run again error: |- 
+32 green # pass 33
+33 red: not ok 34 - a base that cannot be read, or only one of --base and --pull, fails saying which error: |- 
+33 green # pass 35
+34 red: not ok 36 - on GitHub Actions there is one annotation of each kind with every number; outside it there is none error: |- + actual - expected 
+34 green # pass 36
+35 STARTS GREEN
+35(broken on purpose) red: not ok 1 - a reference to a line that exists passes, and "lines N and M" after it is read against the same file error: |- 
+35 green # pass 1
+36 STARTS GREEN
+36(broken on purpose) red: not ok 2 - a missing file and a line beyond the end are told error: |- 
+36 green # pass 2
+37 red: not ok 3 - the line after the final newline is broken error: |- 
+37 green # pass 3
+38 red: not ok 4 - with many pages each problem names its page, and no page takes the file of the one before error: |- 
+38 green # pass 4
+39 red: not ok 5 - with no page given, the pages of the set are read, the folders of the issues are not, and no reference fails error: |- 
+39 green # pass 5
+40 STARTS GREEN
+40(broken on purpose) red: not ok 3 - the line after the final newline is broken error: |- 
+40 green # pass 6
+28b red: not ok 37 - no text that comes from GitHub is told when its answer is not JSON error: |- + actual - expected 
+28b green # pass 37
+34b red: not ok 38 - on GitHub Actions "not compared" is annotated too error: |- 
+34b green # pass 38

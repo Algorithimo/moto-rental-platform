@@ -4,16 +4,17 @@ When this milestone starts, the `NNN-short-name` folder of each of its issues, a
 
 The state of each issue is in [the milestone on GitHub](https://github.com/Algorithimo/moto-rental-platform/milestone/3).
 
-The progress of the milestone, where a session resumes from, is in [roadmap-andamento.md](roadmap-andamento.md). Read the [threat model](../threat-model.md) before planning the sign-in (#26 to #30).
+The progress of the milestone, where a session resumes from, is in [roadmap-andamento.md](roadmap-andamento.md). Read the [threat model](../threat-model.md) before planning the sign-in (#26 to #29).
 
 ## Issues
+
+#30 and #40, the published environment, were moved on 2026-12-29 to [Milestone 5: Migration to Azure](https://github.com/Algorithimo/moto-rental-platform/milestone/6).
 
 - [#26](https://github.com/Algorithimo/moto-rental-platform/issues/26) ADR-0003: identity provider
 - [#27](https://github.com/Algorithimo/moto-rental-platform/issues/27) Local identity provider in Compose with seeded admin and driver users
 - [#28](https://github.com/Algorithimo/moto-rental-platform/issues/28) Protect the API with OIDC JWT validation and role policies
 - [#29](https://github.com/Algorithimo/moto-rental-platform/issues/29) Bind the driver identity to the token
 - [#303](https://github.com/Algorithimo/moto-rental-platform/issues/303) Decide who confirms a return, and what a return registered before its day charges
-- [#30](https://github.com/Algorithimo/moto-rental-platform/issues/30) Authentication in the published environment
 - [#302](https://github.com/Algorithimo/moto-rental-platform/issues/302) Audit the .NET tools and the base images for known vulnerabilities
 - [#305](https://github.com/Algorithimo/moto-rental-platform/issues/305) Accept or treat three security limits the register already names
 - [#31](https://github.com/Algorithimo/moto-rental-platform/issues/31) Angular 21 skeleton: standalone, signals, CI build and published
@@ -25,7 +26,6 @@ The progress of the milestone, where a session resumes from, is in [roadmap-anda
 - [#37](https://github.com/Algorithimo/moto-rental-platform/issues/37) Driver screen: return with simulated and final amount
 - [#38](https://github.com/Algorithimo/moto-rental-platform/issues/38) End-to-end happy path test in the pipeline
 - [#39](https://github.com/Algorithimo/moto-rental-platform/issues/39) Redis cache for availability and plans with tested invalidation
-- [#40](https://github.com/Algorithimo/moto-rental-platform/issues/40) Redis in the published environment
 - [#41](https://github.com/Algorithimo/moto-rental-platform/issues/41) OpenTelemetry traces and metrics for HTTP and database
 - [#42](https://github.com/Algorithimo/moto-rental-platform/issues/42) Propagate the trace through broker publish and consume
 - [#43](https://github.com/Algorithimo/moto-rental-platform/issues/43) Monitoring view: follow one rental end to end

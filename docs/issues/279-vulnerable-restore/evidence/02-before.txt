@@ -1,0 +1,2 @@
+# Before: the sample pull requests with the step "Restore" still without the property (commit be575ca of the branch, where ci.yml was not yet changed).
+# #290, direct package: "Build and test" green, warnings only. Run 52486702425.

@@ -1021,6 +1021,7 @@ Changed in the general plan: nothing.
 ## T57 - #281
 
 Done: the pages outside the folders of the issues say what the code does, or say of which day they are; the guide of the API was rewritten as 51 requests that a script sends and compares, with no difference; the handover to Milestone 2 is at the start of this page. Proofs in `docs/issues/281-pages-match-code/`.
+Entered: pull request #299.
 Changed in the general plan: nothing.
 
 ### PA-82 - The issue template still asks for the sections of the plan in the issue

@@ -1,0 +1,54 @@
+# each finding against the code at e214c73
+$ grep -n -A1 Messaging__Provider infra/api.json
+83:                  "name": "Messaging__Provider",
+84-                  "value": "None"
+
+$ ls MotorcycleRental/Dockerfile
+MotorcycleRental/Dockerfile
+
+$ grep -rnE AddAuthentication|\[Authorize MotorcycleRental/src
+
+(no line above: no authentication is registered)
+
+$ grep -nE UseMiddleware<RequestLoggingMiddleware>|UseSwagger MotorcycleRental/src/MotorcycleRental.Api/Program.cs
+80:app.UseMiddleware<RequestLoggingMiddleware>();
+99:    app.UseSwagger();
+100:    app.UseSwaggerUI();
+
+$ grep -n -A11 InlineData.*swagger.v1 MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ServerTimingTests.cs
+29:    [InlineData("/swagger/v1/swagger.json")]
+30:    [InlineData("/swagger/index.html")]
+31:    public async Task The_document_and_its_page_are_answered_with_the_time_too(string path)
+32:    {
+33:        await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true"));
+34:        using var client = host.CreateClient();
+35:
+36:        using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
+37:
+38:        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+39:        Assert.Matches(@"^app;dur=\d+\.\d+$", Assert.Single(response.Headers.GetValues("Server-Timing")));
+
+$ grep -n new(RentalPlan MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs
+15:            new(RentalPlan.Days7, DailyRate: 30m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
+16:            new(RentalPlan.Days15, DailyRate: 28m, EarlyReturnPenaltyRate: 0.40m, ExtraDayCharge),
+17:            new(RentalPlan.Days30, DailyRate: 22m, EarlyReturnPenaltyRate: 0m, ExtraDayCharge),
+18:            new(RentalPlan.Days45, DailyRate: 20m, EarlyReturnPenaltyRate: 0m, ExtraDayCharge),
+19:            new(RentalPlan.Days50, DailyRate: 18m, EarlyReturnPenaltyRate: 0m, ExtraDayCharge)
+
+$ grep -nE GetExtension|cnh/ MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs
+134:                var extension = Path.GetExtension(request.FileName).ToLowerInvariant();
+137:                    $"cnh/{driver.Id}/{Guid.NewGuid():N}{extension}",
+
+$ grep -rnE WithLocked(ForRemoval)?Async\(id|WithPartiesAsync\(request MotorcycleRental/src/MotorcycleRental.Application/Services
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:182:                    return _unitOfWork.Motorcycles.WithLockedAsync(id, async motorcycle =>
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:238:                    return _unitOfWork.Motorcycles.WithLockedForRemovalAsync(id, async (motorcycle, hasRentals) =>
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:64:                var response = await _unitOfWork.Rentals.WithPartiesAsync(request.DriverId!.Value, request.MotorcycleId!.Value, async (driver, motorcycle) =>
+
+$ grep -n FOR UPDATE MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs
+14:        /// FOR UPDATE, and not the weaker FOR NO KEY UPDATE: it also stops the lock that the foreign key takes when a
+20:            SELECT "Id" FROM "Motorcycles" WHERE "Id" = {0} FOR UPDATE
+
+# the same statements in other pages (dated records left out)
+$ grep -rnE Não está publicada|imagem de contêiner da API|servido antes, não o traz|client file name is used|37 of 37|5 low README.md docs/process.md docs/process docs/risk-analysis.md docs/requirements-specification.md docs/test-plan.md docs/roadmap.md docs/guide perf/README.md
+
+(no line above: none left)

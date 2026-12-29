@@ -217,7 +217,7 @@ const models = [{
     { target: 'Task_SendPhoto', x: 1140, y: 44, w: 360, divergence: true, text: 'Divergence: no authentication. Any caller can send a photo for any driver id (issues #28 and #29).' },
     { target: 'Task_ValidateDriver', x: 80, y: 284, w: 280, text: 'Rules: name with 3 or more characters, CNPJ with 14 digits, 18 years or older, licence with 11 digits, type A, B or AB.' },
     { target: 'Task_SaveDriver', x: 670, y: 284, w: 250, text: 'A driver with licence type B can register but cannot rent.' },
-    { target: 'Task_StoreFile', x: 1120, y: 284, w: 400, divergence: true, text: 'Divergence: only the extension is checked, the client file name is used in the path, and the file goes to local disk with a placeholder URL (issue #24).' }]
+    { target: 'Task_StoreFile', x: 1120, y: 284, w: 400, divergence: true, text: 'Divergence: only the extension is checked, and the file goes to local disk with a placeholder URL (issue #24). The server makes the file name (#158).' }]
 }, {
   key: 'rental_start',
   file: 'rental-start',

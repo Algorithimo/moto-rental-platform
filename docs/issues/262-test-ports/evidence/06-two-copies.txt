@@ -1,0 +1,32 @@
+# 06. Two copies of the repository, in two folders of one machine, run the integration project at the same time
+commit: 4ed997a; the second copy is a disposable worktree, both built before; dotnet test <integration project> --no-build, started together; every attempt is here (three made, none left out)
+attempt 1, copy wt-262
+start 20:41:06.088
+end   20:43:11.499 exit 0
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 2 m 1 s
+'address already in use': 0
+attempt 1, copy wt-262b
+start 20:41:06.089
+end   20:43:13.498 exit 0
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 2 m 2 s
+'address already in use': 0
+attempt 2, copy wt-262
+start 20:43:14.116
+end   20:45:20.329 exit 0
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 2 m 2 s
+'address already in use': 0
+attempt 2, copy wt-262b
+start 20:43:14.133
+end   20:45:19.323 exit 0
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 2 m 1 s
+'address already in use': 0
+attempt 3, copy wt-262
+start 20:45:20.942
+end   20:47:26.981 exit 0
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 2 m 2 s
+'address already in use': 0
+attempt 3, copy wt-262b
+start 20:45:20.956
+end   20:47:26.450 exit 0
+Aprovado!  – Com falha:     0, Aprovado:   491, Ignorado:     0, Total:   491, Duração: 2 m 1 s
+'address already in use': 0

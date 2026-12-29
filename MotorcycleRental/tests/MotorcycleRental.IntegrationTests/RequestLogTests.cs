@@ -107,7 +107,7 @@ public class RequestLogTests(ApiFixture api)
         var log = new RecordingLogger();
         await using var host = LoggedHost(log, permits: 1, b => b.ConfigureTestServices(services =>
             services.AddSingleton<IStartupFilter, DropsTheConnectionWhenAsked>()));
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         var served = await GetAsync(client, Plans, "203.0.113.1");
 
@@ -132,7 +132,7 @@ public class RequestLogTests(ApiFixture api)
         var log = new RecordingLogger();
         await using var host = LoggedHost(log, permits: 5, b => b.ConfigureTestServices(services =>
             services.Configure<MvcOptions>(options => options.Filters.Add(new DropsTheConnectionDuringTheAction()))));
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
 
         using var request = new HttpRequestMessage(HttpMethod.Get, Plans);
@@ -201,7 +201,7 @@ public class RequestLogTests(ApiFixture api)
     {
         var log = new RecordedLog();
         await using var host = RecordedHost(log);
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         using var socket = await SendRawAsync(client, "Content-Length: 40000000\r\n\r\n");
 
@@ -215,7 +215,7 @@ public class RequestLogTests(ApiFixture api)
     {
         var log = new RecordedLog();
         await using var host = RecordedHost(log);
-        host.UseKestrel(0);
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         using var socket = await SendRawAsync(client, "Transfer-Encoding: chunked\r\nConnection: close\r\n\r\nnot-a-number\r\n");
 
@@ -230,13 +230,18 @@ public class RequestLogTests(ApiFixture api)
     public async Task A_client_that_leaves_in_the_middle_of_a_body_to_health_writes_nothing()
     {
         var log = new RecordedLog();
-        await using var host = RecordedHost(log);
-        host.UseKestrel(0);
+        var health = new TellsWhenAPostToHealthRuns();
+        await using var host = RecordedHost(log, configure: b => b.ConfigureTestServices(services => services.AddSingleton<IStartupFilter>(health)));
+        host.OnTheWebServer();
         using var client = host.CreateClient();
         using (var socket = await SendRawAsync(client, "Transfer-Encoding: chunked\r\n\r\n5\r\nfirst\r\n"))
         {
+            await Eventually.TrueAsync(() => Task.FromResult(health.Began.IsCompleted), "the request reaches the server");
             // closes without the last chunk
         }
+
+        // only now what the server writes about it is all written
+        await Eventually.TrueAsync(() => Task.FromResult(health.Ended.IsCompleted), "the server ends the request");
 
         Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/health")).Status);
         await AssertOnlyRequestsAsync(log, (await GetAsync(client, Plans)).Id);
@@ -324,6 +329,34 @@ public class RequestLogTests(ApiFixture api)
             b.ConfigureTestServices(services => services.AddSingleton<ILoggerFactory>(log));
             configure?.Invoke(b);
         });
+
+    /// <summary>Outside the pipeline of the API: tells when a POST to /health began and when it ended.</summary>
+    private sealed class TellsWhenAPostToHealthRuns : IStartupFilter
+    {
+        private readonly TaskCompletionSource _began = new();
+        private readonly TaskCompletionSource _ended = new();
+
+        public Task Began => _began.Task;
+        public Task Ended => _ended.Task;
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (context, rest) =>
+            {
+                var watched = HttpMethods.IsPost(context.Request.Method) && context.Request.Path == "/health";
+                if (watched) _began.TrySetResult();
+                try
+                {
+                    await rest(context);
+                }
+                finally
+                {
+                    if (watched) _ended.TrySetResult();
+                }
+            });
+            next(app);
+        };
+    }
 
     /// <summary>Closes the connection before the pipeline of the API runs, as a client that leaves does.</summary>
     private sealed class DropsTheConnectionWhenAsked : IStartupFilter

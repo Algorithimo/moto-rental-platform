@@ -1,0 +1,26 @@
+Local runs use a temporary copy of MotorcycleRental/ outside the repository, because the development containers
+hold the default names and ports and were not touched. Changed in the copy: container names (t267_*), image names (t267-*),
+host ports 5432->25432, 5672->25672, 15672->35672 (8080 and 5050 unchanged), Compose project t267 (smoke test: t267-smoke).
+The host address, 127.0.0.1, is the one of the final file. Windows 11, Docker Desktop, 2026-12-29.
+
+$ docker run --rm --network container:t267_api -v "$(pwd -W):/work" -w /work -e BASE_URL=http://localhost:8080 grafana/k6:2.4.0 run --quiet perf/response-time.js   (MSYS_NO_PATHCONV=1, exit 0)
+$ node perf/report.mjs summary.json
+## Response time of the happy path (NFR-16)
+
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 21.5 | 26.7 | 100 | met |
+| Sign up a driver | 30 | 25.0 | 26.4 | 100 | met |
+| Create a rental | 30 | 21.7 | 22.8 | 100 | met |
+| Simulate the return | 30 | 5.7 | 8.9 | 100 | met |
+| Return | 30 | 19.7 | 24.4 | 100 | met |
+
+First request answered in 0.2 s; number of replicas not read; cold start not measured in this run.
+
+First iteration, not in the percentiles (server ms): Register a motorcycle 586.4; Sign up a driver 124.8; Create a rental 317.0; Simulate the return 58.2; Return 40.2.
+
+- Date: 2026-12-29T03:54:03.682Z
+- Image of the API (commit): not read
+- Load: one virtual user, 30 iterations, 3.75 s of pause after each, to stay under 100 requests per minute; before them, one warm-up iteration that is not sampled
+- Server time is the `Server-Timing` header of the API; client time adds the network and is for information. Where the machine that sends the requests is, relative to the API, is not known.
+

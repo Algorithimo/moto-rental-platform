@@ -73,7 +73,6 @@ namespace MotorcycleRental.Api.Idempotency
             }
         }
 
-        /// <summary>The first request: its answer is kept before it is sent, unless the system failed.</summary>
         /// <summary>Catches everything: the next request with a new key tries again.</summary>
         private async Task RemoveExpiredAsync(IIdempotencyStore store, DateTime expiredUntil)
         {
@@ -89,6 +88,7 @@ namespace MotorcycleRental.Api.Idempotency
             }
         }
 
+        /// <summary>The first request: its answer is kept before it is sent, unless the system failed.</summary>
         private async Task RunAsync(HttpContext context, IIdempotencyStore store, IdempotencyClaim claim)
         {
             StoredAnswer answer;

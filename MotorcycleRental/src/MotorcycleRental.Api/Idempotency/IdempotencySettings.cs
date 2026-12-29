@@ -6,10 +6,10 @@ namespace MotorcycleRental.Api.Idempotency
         public const string KeyLifetimeKey = "Idempotency:KeyLifetimeHours";
         public const string ClaimTimeKey = "Idempotency:ClaimSeconds";
 
-        /// <summary>Reads the settings; an absent one means the default, one that is not above zero stops the start.</summary>
         /// <summary>How long after it expired a key is removed.</summary>
         public const string RemoveAfterKey = "Idempotency:RemoveAfterHours";
 
+        /// <summary>Reads the settings; an absent one means the default, one that is not above zero stops the start.</summary>
         public static IdempotencySettings Read(IConfiguration configuration) => new(
             TimeSpan.FromHours(AboveZero(configuration, KeyLifetimeKey, 24)),
             TimeSpan.FromSeconds(AboveZero(configuration, ClaimTimeKey, 60)),

@@ -12,7 +12,7 @@ The review, the tests per requirement, the risks rated again and the new version
 | 409 with the new sentence, rental in progress and late; test seen failing before | Met | `evidence/01-red.txt`, `02-suite.txt` |
 | Each part of PA-64 met, or open with its reason | Met: ports at `localhost` and at the network addresses checked; three parts stay open | `evidence/04-pa64-real-stack.txt` |
 | Checkers at 0 problems and the whole suite green | Met: 548 unit, 524 integration | `evidence/05-checks.txt`, `06-final-suite.txt` |
-| The new sentence is seen at the public URL | **Pending** until the merge deploys it | – |
+| The new sentence is seen at the public URL | Met for a rental in progress (2026-12-29, merge c1c510b); no rental already late exists there, so that case is proved by the tests only | `evidence/07-public-url.txt` |
 
 ## Different from the plan and the issue
 
@@ -32,4 +32,4 @@ Comparing the lists of the page with GitHub and with the results of the run by s
 
 ## Verification at the public URL
 
-Pending.
+On 2026-12-29, after the deploy of the merge of pull request #283 (c1c510b): a return dated the day before, after the start, answered 409 "Return date cannot be before today. Send today's date" and left the rental as it was; the return of the day completed it. The published document holds the sentence about "Z" (`evidence/07-public-url.txt`).

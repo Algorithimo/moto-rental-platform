@@ -25,7 +25,7 @@
   2 differences
 (e) one word of a sentence
   exit 1
-  DIFFERENCE sentences: SUC-03: not in the code: Plate already exist
+  DIFFERENCE sentences: section 3: not in the code: Plate already exist
   1 differences
 (f) card with no precondition
   exit 1

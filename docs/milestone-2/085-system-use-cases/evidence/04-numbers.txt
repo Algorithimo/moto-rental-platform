@@ -1,9 +1,9 @@
 $ grep -nE (numbers with a unit) docs/system-use-cases.md
-168:18 years
-202:5 MB
-252:24 hours
-267:60 seconds
-332:24 hours
-345:60 seconds
+173:18 years
+207:5 MB
+257:24 hours
+272:60 seconds
+337:24 hours
+350:60 seconds
 
 Words with numbers: five minutes is the token life of ADR 0003; 5 MB, 24 hours and 60 seconds are settings; 18 years is the rule BR-07, inside a sentence of the code.

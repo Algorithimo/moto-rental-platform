@@ -11,7 +11,7 @@ State: the page and its records are written, with the corrections of the second 
 ## What changed from the plan
 
 - `main` was merged at f01b212: the deploy and the Azure sign-in check are started by hand only. Section 1 of the page says the environment is turned off until the migration, as the workflows say, and the actors and the legend of the drawing follow.
-- The plan expected `main` to name Keycloak and to leave the published provider as waiting for a decision. No page of `main` and no issue says it yet. The page names Keycloak from the plan, and the draft's "#26 records it" became "its decision record is the work of #26".
+- The plan expected `main` to name Keycloak and to leave the published provider as waiting for a decision. When the page was written no page of `main` and no issue said it; since #307 the study guide (`docs/Estudos/guia-de-estudo.md`) does. The page names Keycloak from the plan, and the draft's "#26 records it" became "its decision record is the work of #26".
 
 - The second reading found TM-33, TM-35 and TM-37 marked accepted with no acceptance of the owner for what they say: they were opened, with #305. The owner answered on 2026-12-29: TM-35 and TM-37 are accepted (D176, D177), and TM-33 stays open until the return to the cloud (a comment on #305). It also found the sentence of TB-9 wider than the code (now the method and the path of a request) and sources that did not prove TM-11, TM-24 or missed a record for the replaced photo.
 - The owner confirmed on 2026-12-29 that the local sign-in uses Keycloak and that the provider of the cloud waits for the migration.

@@ -27,3 +27,17 @@ Chosen: left as it is; the list of issues and the saved status are still checked
 Other options: read the progress page of every milestone, with its tests.
 Where: `docs/tools/check-roadmap.mjs`.
 If changed: the path of the page and its tests.
+
+## Reviewer observations for the end of the milestone
+
+| Task | File | Observation |
+|---|---|---|
+| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. |
+| T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
+| T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
+
+## Causes of refusal
+
+| Task | Refused for | Cause |
+|---|---|---|
+| T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |

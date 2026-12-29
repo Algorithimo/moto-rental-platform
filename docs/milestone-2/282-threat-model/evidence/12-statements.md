@@ -37,7 +37,7 @@ First read at commit 7351f2b by the security agent; read again against `main` at
 | Six checks, no bypass, no approval (TM-34, TM-35) | `.github/rulesets/main.json`, D108 and D176 in `docs/milestones.md` | true in the file; the acceptance first cited did not support TM-35; the owner accepted it on 2026-12-29 (D176) |
 | The deploy is started by hand only, and the Azure sign-in check too | `.github/workflows/deploy.yml`, `.github/workflows/azure-login.yml` | true |
 | The owner turned the Azure environment off until the migration (section 1) | `.github/workflows/deploy.yml`, `.github/workflows/azure-login.yml`, `README.md` | true, by the comments of the two workflows |
-| The owner chose Keycloak as the local provider (section 6) | told by the owner on 2026-12-29; also the plan of #282 | not verifiable in the repository |
+| The owner chose Keycloak as the local provider (section 6) | told by the owner on 2026-12-29; `docs/Estudos/guia-de-estudo.md` (#307) and the plan of #282 | true: not in `main` when first read, named by the study guide since |
 | Secrets are looked for (TM-36) | `.github/workflows/gate.yml`, `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs` | true |
 | A vulnerable package stops the restore (TM-38) | `.github/workflows/ci.yml`, `MotorcycleRental/Directory.Build.props` | true |
 | Tools and base images are not audited (TM-39) | `MotorcycleRental/Dockerfile`, `docs/risk-analysis.md` | true |

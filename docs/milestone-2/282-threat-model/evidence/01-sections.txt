@@ -3,8 +3,8 @@
 27:## 2. What is protected
 38:## 3. Who acts
 50:## 4. Boundaries of trust
-164:## 5. Threats
-285:## 6. What the sign-in has to guarantee
-319:## 7. What was left out
-357:## 8. When this page is read again
-365:## 9. Traceability
+165:## 5. Threats
+286:## 6. What the sign-in has to guarantee
+320:## 7. What was left out
+358:## 8. When this page is read again
+366:## 9. Traceability

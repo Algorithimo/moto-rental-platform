@@ -49,7 +49,7 @@ A threat treated in part is two rows.
 
 ## 4. Boundaries of trust
 
-Default: the published environment, turned off since 2026-12-29. Blue: only in the local stack. Green: does not exist yet, with its issue. Dashed yellow: waits for a decision.
+Default: the published environment, turned off since 2026-12-29. Blue: only in the local stack. Green: does not exist yet, with its issue. Dashed yellow: waits for a decision. Except for the identity provider, drawn twice, the components of Milestone 2 are built first in the local stack, and the drawing shows each where it sits when published.
 
 ```mermaid
 flowchart TB
@@ -115,8 +115,9 @@ flowchart TB
   client -->|"requests, photos"| api
   angular -->|"requests with a token"| api
   angular -->|"sign-in"| keycloak
-  api -->|"keys that check a token"| keycloak
   api -->|"keys that check a token"| idpcloud
+  angular -->|"sign-in"| idpcloud
+  localcopy -->|"keys that check a token"| keycloak
   payment -->|"signed confirmation"| webhook
   socket -->|"live events"| angular
   api -->|"rows, events"| db
@@ -298,7 +299,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | 4 | Which endpoints stay public, and why each: the health, the state of the outbox, the document of the API, the plans, the available motorcycles, the sign-up? | #28 | TM-07 |
 | 5 | How is a driver of the platform tied to one identity, once and with no way to change it to another person? | #29 | TM-01 |
 | 6 | What shows that the document of a sign-up belongs to who sends it, and if nothing can, what does the platform do about it? | #29 | TM-02 |
-| 7 | What may a driver read and change? The check of the owner covers the photo, the creation and the return of a rental, and also reading a driver, reading a rental and the simulation of a return. The resource of another driver answers 404 (D150) | #29 | TM-01, TM-03 |
+| 7 | What may a driver read and change? The check of the owner covers the photo, the creation and the return of a rental, and also reading a driver, reading a rental and the simulation of a return. The resource of another driver answers 404 (D150) | #29 | TM-01, TM-03, TM-31 |
 | 8 | What may the administrator do with the data of a driver? | #28, #29 | TM-03, TM-04 |
 | 9 | How does the caller join the scope of the idempotency key, also for an answer stored before? | #29 | TM-06 |
 | 10 | How long does a sign-in last, how does it end, and what happens to a token already given when a person loses a role? | #26, #28 | TM-45, TM-46 |

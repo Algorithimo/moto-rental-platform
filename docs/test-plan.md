@@ -1,6 +1,6 @@
 # Test plan
 
-Version 1.8, 2026-12-29 (1.8 says that the simulation refuses a date too far ahead, shows the exposure of RK-06 and RK-07 when they entered, counts 19 high risks and says that the performance check is run by hand, #281; 1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.9, 2026-12-29 (1.8 says that the simulation refuses a date too far ahead, shows the exposure of RK-06 and RK-07 when they entered, counts 19 high risks and says that the performance check is run by hand, #281; 1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204; 1.9 moves the end-to-end test to the local Compose stack while the published environment is off, until Milestone 5). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## 1. Objective and what is out
 
@@ -19,7 +19,7 @@ Many fast tests at the base, few slow ones at the top.
 | Unit | A rule gives the right result for each case: pricing, dates, value objects, validators | Nothing outside the process; the clock is injected | #5, #6 |
 | Integration | The parts work with the real thing: queries, unique indexes, concurrency, publishing and consuming an event | A real PostgreSQL and a real RabbitMQ in containers | #7, #8 |
 | API | A request through the real HTTP pipeline gets the right status and body, including roles and refusals | The API in memory with real dependencies | #7, then every issue that adds an endpoint |
-| End to end | The six steps of the happy path, in a browser | The published environment | #38 |
+| End to end | The six steps of the happy path, in a browser | The local Compose stack; the proof in the published environment is #308 | #38 |
 
 Beside the pyramid:
 
@@ -35,7 +35,7 @@ Beside the pyramid:
 | Kind | What is done | What is not done, and why |
 |---|---|---|
 | Security | Scanning of dependencies, code and secrets on every push (#10); a pull request that brings a secret, a file that `.gitignore` names or a package with a known vulnerability is refused before the merge (`.github/workflows/gate.yml`, #204); tests of roles and of data bound to the person (#28, #29); signature and age of a payment confirmation (#68); file content and name (#24) | No penetration test: outside the size of this project |
-| Performance | The smoke test has a time limit, so a start or an answer that hangs fails. Target of NFR-16: 100 ms of server time at the 95th percentile, instance running; measured by a performance check run on demand against the published API (`.github/workflows/response-time.yml`, #138, [ADR 0010](adr/0010-response-time-measurement.md)), which fails above the target | No load test for a volume of users: no requirement states a volume. No time is claimed before it is measured |
+| Performance | The smoke test has a time limit, so a start or an answer that hangs fails. Target of NFR-16: 100 ms of server time at the 95th percentile, instance running; measured by a performance check run on demand against the published API (`.github/workflows/response-time.yml`, #138, [ADR 0010](adr/0010-response-time-measurement.md)), which fails above the target. The published environment is off since 2026-12-29: no run until #308 | No load test for a volume of users: no requirement states a volume. No time is claimed before it is measured |
 | Compatibility | The end-to-end test runs in one browser engine | Other browsers and screen sizes are a declared gap, revisited with the UI test cases (#88) |
 | Usability | The prototype is approved running by the owner before the screens are coded (#87); a visitor walks the demo alone (#49) | No test with outside users |
 
@@ -80,7 +80,7 @@ Medium and low risks are tested by the acceptance criteria of their issues; thei
 |---|---|---|
 | Local | Unit tests alone; integration and API tests with containers started by the tests | #5, #7 |
 | Pipeline | The whole suite except end to end, on every pull request | #9 |
-| Published | Smoke test after each deploy; the end-to-end test | #17, #38 |
+| Published (off since 2026-12-29) | Smoke test after each deploy; the check at the public URL | #17, #308 |
 
 Test data is invented and fixed in the tests: plates, company and licence numbers that are valid by format and belong to nobody, and dates relative to an injected clock, never to the real day. Demo users are created by the local identity provider (#27) and reset by the demo walkthrough (#49). No real personal data is used anywhere.
 
@@ -97,9 +97,9 @@ An issue of code:
 |---|---|---|
 | Before the pipeline exists (until #9) | `dotnet test MotorcycleRental/MotorcycleRental.sln`, output saved in `evidence/` | Every test passes, none skipped without a reason written beside it |
 | From #9 | The required checks of the pull request, listed in the ruleset of `main` (`.github/rulesets/main.json`) | All green; a red check blocks the merge. Since 2026-12-28 (#204) the ruleset asks for the six checks of the file and a branch up to date with `main`, and refuses a direct push, with no exception for anybody |
-| From #17 | The smoke test after the deploy | The published environment answers |
+| From #17 | The smoke test after the deploy | The published environment answers. Suspended since 2026-12-29, while the environment is off, until Milestone 5 |
 
-A GitHub milestone closes when the gate is green on `main`, the results are reported per requirement and the risk register was rated again. The IOC gate of the method (end of Milestone 2) needs, in addition, the end-to-end test green against the published environment. A test that fails is never switched off to pass a gate; if it is wrong, it is corrected in its own pull request with the reason.
+A GitHub milestone closes when the gate is green on `main`, the results are reported per requirement and the risk register was rated again. The IOC gate of the method (end of Milestone 2) needs, in addition, the end-to-end test green against the local Compose stack; the proof in the published environment is #308. A test that fails is never switched off to pass a gate; if it is wrong, it is corrected in its own pull request with the reason.
 
 ## 8. Defects
 

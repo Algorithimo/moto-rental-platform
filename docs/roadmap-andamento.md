@@ -299,7 +299,7 @@ If changed: a small issue of its own, with a test first; the characterization sc
 
 - The resources of Azure of T9 (#24), T10 (#23) and T13 (#166) are not created now. The work goes on with what needs none (T15, T19, T20, T16, T17), then Milestone 2 from the sign-in (#26 to #30), which treats the largest risk of the published API (no authentication), and comes back to Azure after it. The question of what each resource creates and costs is asked again at that moment, with the choice PA-20 asks of #23.
 - #56 went into `main` with its last criterion not met and stays open: accepted as done; the reason (a branch of 80 files not left waiting) is in its result.
-- Milestone 1 is therefore not closed before Milestone 2 starts: its review happens when T9, T10, T13, T14 and T18 are done.
+- Milestone 1 is therefore not closed before Milestone 2 starts: its review happens when T9, T10, T13, T14 and T18 are done. Changed on 2026-12-29: the owner had the record of the work that does not wait for the sign-in made now (#273, T49); closing the milestone stays his decision.
 
 ## T15 - #73
 

@@ -37,5 +37,15 @@ test('a task section with no row for its issue is named: no row, or a row under 
 
 test('a row of another table is not a task, and a task with no section is not a problem', () => {
   const markdown = table([['T1', 1]]) + '## Reviews\n\n| Task | Result |\n|---|---|\n| T4 | #161 passed |\n| T1 | #161 passed |\n';
-  assert.deepEqual(road.checkPages(road.readRoadmap(html([entry(1)], [])), road.readProgress(markdown)), []);
+  assert.deepEqual(road.checkPages(road.readRoadmap(html([entry(1)], [1])), road.readProgress(markdown)), []);
+});
+
+test('a page with no list, no saved status, an empty list or no task fails and says what could not be read', () => {
+  const good = html([entry(1)], [1]);
+  assert.throws(() => road.readRoadmap(good.replace('var ISSUES', 'var OTHER')), /ISSUES/);
+  assert.throws(() => road.readRoadmap(good.replace('var SNAPSHOT', 'var OTHER')), /SNAPSHOT/);
+  assert.throws(() => road.readRoadmap(good.replace('var REPO', 'var OTHER')), /REPO/);
+  assert.throws(() => road.readRoadmap(html([], [1])), /ISSUES/);
+  assert.throws(() => road.readRoadmap(html([entry(1)], [])), /SNAPSHOT/);
+  assert.throws(() => road.readProgress('# Progress\n'), /row of tasks/);
 });

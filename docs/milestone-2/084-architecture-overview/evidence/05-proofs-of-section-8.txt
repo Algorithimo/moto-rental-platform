@@ -1,0 +1,19 @@
+V8. Row of section 8 of docs/architecture.md | file opened (under docs/) | sentence of the file that supports it | kind
+PostgreSQL and RabbitMQ | none | none | none
+Unique indexes and version of the row | issues/064-concurrency/evidence/01-defect-reproduced.txt | "12 active rentals for one motorcycle. Answers: 12x 200" | reproduced
+Lock of the row | milestone-1/188-plate-change-race/evidence/02-red.txt | "A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays [FAIL]" | reproduced
+Outbox | milestone-1/056-outbox/evidence/before-no-broker.txt | "registration of a motorcycle answered: 500" (the run before the outbox) | reproduced
+Outbox | milestone-1/022-worker/result.md | "With the broker unreachable, a registration still answers 500 after the motorcycle is saved (#56)." | reproduced
+Worker as its own process | requirements-specification.md, NFR-08 | "Scale to zero: the API wakes on HTTP, the consumer on messages" | reasoned
+Worker as its own process | adr/0008-transactional-outbox.md | "The API scales to zero, so it cannot be trusted with work in the background." | reasoned
+Idempotency key | milestone-1/073-idempotency-key/evidence/01-red.txt | "a replay expected: 409 ... Driver already has an active rental" (test A_repeated_rental_gets_the_first_answer_and_there_is_one_rental, middleware that did nothing) | reproduced
+Lists in pages | milestone-1/207-list-pages/evidence/01-red-more-than-a-page.txt | "A_list_with_more_rows_than_the_largest_page_answers_one_page [FAIL] Expected: 100 Actual: 101" | reproduced
+Limit of requests and of size | milestone-1/161-limits/plan.md | "No limit: 300 in a row were all answered 200" (no load that hurts) | reasoned
+Keycloak | adr/0003-identity-provider.md, "From the simple to the complex" | "Anyone is the administrator" and "The platform keeps passwords, recovery, lockout (...)" | reasoned
+Storage of the photos | risk-analysis.md, RK-03 | "Licence photos are lost when the container restarts" | reasoned
+Index and simpler total | milestone-2/039-redis-cache/measurement.md | "GET /api/motorcycles/available leaves the target as the motorcycles grow" | measured
+Redis | milestone-2/039-redis-cache/measurement.md | "With the amounts of today (about 300 motorcycles) both lists are far inside the 100 ms of NFR-16." | measured, against it
+Traces | milestone-1/192-rental-creation-time/measure.mjs | "Where the time of POST /api/rentals goes (issue #192), seen from outside: a proxy between the API and PostgreSQL" | reasoned
+Traces | milestone-1/192-rental-creation-time/result.md | "this one could name the cause because it counted before it timed" | reasoned
+Live channel | none (issue #69 says "a driver can try to rent a motorcycle that was taken a moment ago", with no measure) | none | none
+Front end and payment simulator | none | none | none

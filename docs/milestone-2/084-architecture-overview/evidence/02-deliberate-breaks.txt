@@ -1,0 +1,35 @@
+== (a) row of POST /api/rentals removed
+DIFFERENCE endpoints: in the code and not in the page: POST /api/rentals
+1 differences
+exit 1
+== (b) GET /api/invented added
+DIFFERENCE endpoints: in the page and not in the code: GET /api/invented
+1 differences
+exit 1
+== (c) column SentAt removed
+DIFFERENCE columns of OutboxMessages in the table: in the code and not in the page: SentAt
+1 differences
+exit 1
+== (d) row of NFR-09 removed
+DIFFERENCE qualities: in the code and not in the page: NFR-09
+DIFFERENCE stated counts: planned: 10 stated, 9 counted
+2 differences
+exit 1
+== (e) stated count changed
+DIFFERENCE stated counts: services: 9 stated, 7 counted
+1 differences
+exit 1
+== (f) planned issue replaced by a closed one
+DIFFERENCE planned issues: #26 is closed
+1 differences
+exit 1
+== (g) path misspelt
+DIFFERENCE paths: not found: MotorcycleRental/src/MotorcycleRental.Workr
+1 differences
+exit 1
+== (h) the missing part of a requirement not met removed from its row
+DIFFERENCE requirements: POST `/api/rentals` cites FR-20, Planned, and the row does not name #57 as planned
+1 differences
+exit 1
+== untouched page
+0 differences

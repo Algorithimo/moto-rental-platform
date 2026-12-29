@@ -12,6 +12,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 |---|---|---|---|---|
 | T58 | #282 put the threat model of the system in the repository | done | none (a document) | PA-84, PA-85 |
 | T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
+| T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 
 ## Open points
 
@@ -50,6 +51,20 @@ Other options: close #39 then, or do it as a study of Redis, said as such.
 Where: #39, #40 (which depends on it), NFR-11.
 If changed: the state of those issues and the text of NFR-11.
 
+### PA-90 - The approval of the architecture overview is pending
+State: OPEN
+Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
+Other options: keep #84 open until he approves.
+Where: `docs/architecture.md`, `docs/milestones.md`.
+If changed: the page, in its own pull request.
+
+### PA-91 - Nothing in the pipeline compares the architecture overview with the code
+State: OPEN
+Chosen: the script of #84 is run by command, and the testing guide says when.
+Other options: move it to `docs/tools/`, with its tests, and add a step to the pipeline.
+Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `.github/workflows/ci.yml`.
+If changed: the script, its tests and one step.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -65,3 +80,4 @@ If changed: the state of those issues and the text of NFR-11.
 |---|---|---|
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
 | T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |
+| T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |

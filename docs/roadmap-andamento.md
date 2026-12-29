@@ -54,6 +54,7 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T44 | #262 the tests of the real web server listen on a port of their own | done | +2 integration | none |
 | T45 | #264 seven statements that Milestone 1 left false, from the review of the milestone | done | none (documents only) | none |
 | T46 | #266 a return dated after the expected end is refused, unless that day is today | done | +7 unit, +9 integration | none |
+| T47 | #267 the local stack publishes its ports on the loopback address only | done | a check of the Compose file in the smoke test | PA-64, PA-65 |
 
 ## T1 - #158
 
@@ -739,3 +740,23 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T44 #262 | `docs/roadmap.html` | The tooltip of #253 and #254 says only "Milestone 1", not that they were left for later; the table and the text say it. |
 | T44 #262 | `docs/roadmap.html` | #228 has a size in the file and no size label on GitHub. Older than this task. |
 | T44 #262 | `docs/risk-analysis.md` | The traceability says "38 of 38" risks in one row and "37 of 37" in the next. Resolved by #264. |
+
+## T47 - #267
+
+Entered: pull request of the branch `issue/267-loopback-ports`. Review: not yet.
+Learned: on Windows, `localhost` is tried as `::1` first, and a port published on `127.0.0.1` alone costs about 2 s for each new connection of a client that does not try both at once. The issue counts six published ports; the file has five.
+Changed in the plan: nothing.
+
+### PA-64 - Criteria proven only in a copy of the stack
+State: OPEN
+Chosen: the development containers of the machine hold the default names and ports and have data, so the stack, the smoke test, the README steps, the characterization and k6 ran from a temporary copy with other names and ports and the same host address. The pipeline runs `smoke-test.sh` as it is.
+Missing: on a machine with no development stack running, `bash MotorcycleRental/smoke-test.sh`, then `docker compose up -d --build --wait` and a connection to 5432, 5672, 15672, 5050 and 8080 at `localhost` and at the network address.
+When: the next time the development containers of this machine are created again.
+Where: `docs/issues/267-loopback-ports/evidence/`.
+
+### PA-65 - The characterization of #4 connects by the name `localhost`
+State: OPEN
+Chosen: leave `docs/issues/004-dotnet10/run.sh`, which is outside this task; it connects (run from a copy, `evidence/07-characterization.txt`). On Windows each new connection to the database and the broker would wait about 2 s. `perf/outbox-baseline.sh` had the same name and now gives `127.0.0.1`, so a new baseline stays comparable with the recorded one.
+Other options: a second line for each port, on `::1`.
+Where: `docs/issues/004-dotnet10/run.sh`.
+If changed: two lines and one run of the script.

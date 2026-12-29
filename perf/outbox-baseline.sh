@@ -82,8 +82,8 @@ docker exec "$MQ" rabbitmqctl -q set_permissions -p "$VHOST" admin ".*" ".*" ".*
 # The passwords are read here and passed by environment; nothing prints them
 case "$ENV_FILE" in /*|[A-Za-z]:*) ;; *) ENV_FILE="./$ENV_FILE" ;; esac
 set -a; . "$ENV_FILE"; set +a
-export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=$DB;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
-export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD" RabbitMQ__VirtualHost="$VHOST"
+export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=5432;Database=$DB;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
+export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD" RabbitMQ__VirtualHost="$VHOST"
 
 start_worker() {
   cd "$ROOT/MotorcycleRental/src/MotorcycleRental.Worker/bin/Release/net10.0"

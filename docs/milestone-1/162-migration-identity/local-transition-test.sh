@@ -6,7 +6,7 @@
 # A role "azure_pg_admin" that owns the schema public stands in for the one of the service, and the two
 # administrators are its members, with CREATEROLE and CREATEDB and without superuser.
 #
-#   bash docs/issues/162-migration-identity/local-transition-test.sh
+#   bash docs/milestone-1/162-migration-identity/local-transition-test.sh
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 export MSYS_NO_PATHCONV=1
@@ -18,7 +18,7 @@ image="$name-migrator"
 database=motorcycle_rental
 random() { od -An -N16 -tx1 /dev/urandom | tr -d ' \n'; }
 super_password=$(random); old_password=$(random); new_password=$(random)
-work="docs/issues/162-migration-identity/.work-$$"
+work="docs/milestone-1/162-migration-identity/.work-$$"
 mkdir "$work"
 
 cleanup() {

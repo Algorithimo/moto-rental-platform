@@ -4,6 +4,8 @@ CLAUDE.local.md
 # Raw logs of local runs, kept out of the repository (machine paths)
 docs/issues/**/evidence/.api-*.log
 docs/issues/**/evidence/.worker-*.log
+docs/milestone-*/**/evidence/.api-*.log
+docs/milestone-*/**/evidence/.worker-*.log
 
 # Output of the test and coverage commands of the pipeline, when run locally
 TestResults/

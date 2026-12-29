@@ -2,7 +2,7 @@
 
 Para quem chama a API pela primeira vez: um caminho que funciona, do cadastro da moto à devolução, com o que a API responde a cada requisição. A lista de campos, limites e status de cada endpoint está no documento da API (Swagger, ligado por `Swagger:Enabled`), e as regras das recusas, no [README](../../README.md#respostas-e-erros).
 
-As requisições e respostas abaixo foram enviadas e comparadas em 2026-12-29, na ordem do guia, com o banco vazio (`docs/issues/281-pages-match-code/`). Com o Docker Compose a API responde em `http://127.0.0.1:8080`.
+As requisições e respostas abaixo foram enviadas e comparadas em 2026-12-29, na ordem do guia, com o banco vazio (`docs/milestone-1/281-pages-match-code/`). Com o Docker Compose a API responde em `http://127.0.0.1:8080`.
 
 | Marca | Significa |
 |---|---|

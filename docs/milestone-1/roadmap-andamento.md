@@ -1,8 +1,8 @@
 # Progress: close the open issues of Milestone 1 in the order set by the architecture review
 
-Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 242 unit and 107 integration tests after #163 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/issues/NNN-*/evidence/`, and the behaviour verified at the public URL (where a request to it can show the change: `CLAUDE.md`, "Working in a loop").
+Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 242 unit and 107 integration tests after #163 &nbsp; Proof of the goal: every issue below closed by a merged pull request with CI green, its criteria proven in `docs/milestone-1/NNN-*/evidence/`, and the behaviour verified at the public URL (where a request to it can show the change: `CLAUDE.md`, "Working in a loop").
 
-The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 2026-12-24); each issue is its own specification, with `plan.md` and `result.md` in its folder. This page is where a session resumes from. Roles: the orchestrator plans, integrates and records; a coding agent builds one issue in its own worktree with the test first; a reviewing agent approves or rejects with proof.
+The plan is the order of work in [roadmap.md](../roadmap.md) (timeline entry of 2026-12-24); each issue is its own specification, with `plan.md` and `result.md` in its folder. This page is where a session resumes from. Roles: the orchestrator plans, integrates and records; a coding agent builds one issue in its own worktree with the test first; a reviewing agent approves or rejects with proof.
 
 ## Handover to Milestone 2
 
@@ -10,18 +10,18 @@ For the session that starts Milestone 2. Only what no other page says; the rest 
 
 1. **State.** The issues of Milestone 1 that do not wait for the sign-in are done, #274 to #281 last. The approval of Milestone 1 and the start of Milestone 2 are pending and are the owner's: no issue of Milestone 2 starts before that.
 2. **Baseline.** 598 unit and 540 integration tests. Start from the merge of the pull request of #281: `git log --merges --grep=issue/281`.
-3. **Order.** #282 (threat model) before #26; then #26 to #30, the sign-in, which treat RK-01 ([risk analysis](risk-analysis.md)).
-4. **Left open in Milestone 1.** #23, #24, #25, #56, #57 and #166 until the sign-in (all open on GitHub on 2026-12-29, #56 too, although the outbox it asked for works, [`CLAUDE.md`](../CLAUDE.md)); #253 and #254 after Milestone 2. PA-56 is read again before #23.
+3. **Order.** #282 (threat model) before #26; then #26 to #30, the sign-in, which treat RK-01 ([risk analysis](../risk-analysis.md)).
+4. **Left open in Milestone 1.** #23, #24, #25, #56, #57 and #166 until the sign-in (all open on GitHub on 2026-12-29, #56 too, although the outbox it asked for works, [`CLAUDE.md`](../../CLAUDE.md)); #253 and #254 after Milestone 2. PA-56 is read again before #23.
 5. **For #28 and #29.** A resource of another driver is answered 404 (D150). The check of the owner covers also the reading of a driver and of a rental by id, and the simulation. The caller enters the scope of the idempotency key. The sign-up with the document of someone else is treated there.
 6. **For #39.** A change of plate also invalidates the cache (D150).
 7. **For the prototype, #87.** It is a stop. Doubts of the design with no answer: the photo of the licence is not served; a rental gives only `motorcycleId`; "no motorcycle registered" and "all rented" look the same; a refusal has no stable code to translate; a JPEG or HEIC photo is refused; the search of a driver by identifier gives personal data with no sign-in.
-8. **Stops.** Those of [`CLAUDE.md`](../CLAUDE.md). The permission of 2026-12-29 to change `.github/` was for #276 and #279 only.
-9. **Audit.** The last whole security audit was at `edebdd6` ([milestones](milestones.md)); what came after, from #266 on, was reviewed task by task only.
-10. **What changed in the way of working.** Line endings are LF ([known hurdles](../CLAUDE.md#known-hurdles)). The pipeline fails on the checkers and on a vulnerable package ([pages](guide/pages.md), [cloud](guide/cloud.md)). The characterization has containers of its own (`issues/004-dotnet10/run.sh`). Refusals are in one place ([patterns](../CLAUDE.md#patterns)). The proof at the public URL is a comment on the issue ([loop](../CLAUDE.md#working-in-a-loop)).
+8. **Stops.** Those of [`CLAUDE.md`](../../CLAUDE.md). The permission of 2026-12-29 to change `.github/` was for #276 and #279 only.
+9. **Audit.** The last whole security audit was at `edebdd6` ([milestones](../milestones.md)); what came after, from #266 on, was reviewed task by task only.
+10. **What changed in the way of working.** Line endings are LF ([known hurdles](../../CLAUDE.md#known-hurdles)). The pipeline fails on the checkers and on a vulnerable package ([pages](../guide/pages.md), [cloud](../guide/cloud.md)). The characterization has containers of its own (`issues/004-dotnet10/run.sh`). Refusals are in one place ([patterns](../../CLAUDE.md#patterns)). The proof at the public URL is a comment on the issue ([loop](../../CLAUDE.md#working-in-a-loop)).
 
 ### Not confirmed by the owner
 
-Decisions taken under the standing instruction, each with its line in [milestones.md](milestones.md): D20 to D40, D42 to D45, D48 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
+Decisions taken under the standing instruction, each with its line in [milestones.md](../milestones.md): D20 to D40, D42 to D45, D48 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
 
 The last ones, and the parts still to confirm of decisions that the owner took or that were replaced in part:
 
@@ -154,21 +154,21 @@ Open points, each told below in this page:
 
 ## T1 - #158
 
-Entered: pull request #168 (merge d68143a). Review: by the orchestrator (whole suite, a deliberate break that failed 8 tests, characterization with the one intended difference); verified at the public URL (`issues/158-photo-name/evidence/04-public-url.txt`).
+Entered: pull request #168 (merge d68143a). Review: by the orchestrator (whole suite, a deliberate break that failed 8 tests, characterization with the one intended difference); verified at the public URL (`milestone-1/158-photo-name/evidence/04-public-url.txt`).
 Learned: the scenario of the characterization uploads a photo, so a change in the upload shows there. After the machine shut down, `bin/` and a git index were corrupt (recorded in the known hurdles).
 Changed in the plan: nothing.
 Open points: none.
 
 ## T2 - #159
 
-Entered: pull request #169 (merge 61412bf). Review: by the orchestrator (whole suite, characterization identical); verified at the public URL (`issues/159-cors/evidence/04-public-url.txt`).
+Entered: pull request #169 (merge 61412bf). Review: by the orchestrator (whole suite, characterization identical); verified at the public URL (`milestone-1/159-cors/evidence/04-public-url.txt`).
 Learned: nothing that changes the next tasks.
 Changed in the plan: nothing.
 Open points: none.
 
 ## T3 - #160
 
-Entered: pull request #171 (merge 5745e5e). Review: REJECTED once, for a half-written evidence file left when the coding agent was stopped (no code); the orchestrator wrote it at the integration. Four fixes reverted on purpose by the reviewer, each caught. Verified at the public URL (`issues/160-retry/evidence/07-public-url.txt`).
+Entered: pull request #171 (merge 5745e5e). Review: REJECTED once, for a half-written evidence file left when the coding agent was stopped (no code); the orchestrator wrote it at the integration. Four fixes reverted on purpose by the reviewer, each caught. Verified at the public URL (`milestone-1/160-retry/evidence/07-public-url.txt`).
 Learned: a commit message that starts with `#` breaks a rebase; a random value in an answer must be masked in the scenario of the characterization (both in the known hurdles).
 Changed in the plan: nothing.
 
@@ -195,7 +195,7 @@ If changed: one line; T7 (#132) reviews every message anyway.
 
 ## T4 - #161
 
-Entered: pull request of #161. Review: APPROVED, no return. Verified at the public URL (`issues/161-limits/evidence/06-public-url.txt`).
+Entered: pull request of #161. Review: APPROVED, no return. Verified at the public URL (`milestone-1/161-limits/evidence/06-public-url.txt`).
 Learned: the in-memory server of the tests has no limit of size of its own; a limit must be proven on the real server too.
 Changed in the plan: a setting more, `RateLimit:WindowSeconds`; `Retry-After` is the whole window.
 
@@ -203,7 +203,7 @@ Changed in the plan: a setting more, `RateLimit:WindowSeconds`; `Retry-After` is
 State: OPEN
 Chosen: 100 requests a minute for each client address, 64 KB for a JSON body, 5 MB for a photo, because the issue asks the owner for the numbers and the instruction was to follow the recommended option; all three are settings.
 Other options: lower numbers (a photo of 2 MB refuses pictures taken by a phone); higher numbers (cost of the database disk).
-Where: `appsettings.json` (`RateLimit`, `RequestLimits`), `docs/issues/161-limits/plan.md`.
+Where: `appsettings.json` (`RateLimit`, `RequestLimits`), `docs/milestone-1/161-limits/plan.md`.
 If changed: one setting each; no task depends on the values.
 
 ### PA-2 - How the address of the client is read
@@ -224,7 +224,7 @@ If changed: one test; nothing depends on it.
 
 Entered: pull request of #165. Review: APPROVED, no return.
 Learned: a second host referenced by a test project overwrites the settings file of the first; a deliberate violation must survive the compiler (both in the known hurdles).
-Changed in the plan: three changes in the project file of the unit tests (see `issues/165-worker-architecture/result.md`).
+Changed in the plan: three changes in the project file of the unit tests (see `milestone-1/165-worker-architecture/result.md`).
 
 ### PA-7 - How strict the test "the worker holds no rule" is
 State: OPEN
@@ -250,7 +250,7 @@ Changed in the plan: the foreign key between a motorcycle and its rentals is tra
 State: RESOLVED in T7 (#132), without a decision of the owner: validators refuse them with the name of the field
 Chosen: leave 500 (a NUL character, a date that overflows a column) until #132 adds the validations, because a new validation is a new rule, out of the scope of #163.
 Other options: validate now (cost: rules and messages that #132 decides).
-Where: `issues/163-error-kind/evidence/03-values-the-database-refuses.txt`, RK-28.
+Where: `milestone-1/163-error-kind/evidence/03-values-the-database-refuses.txt`, RK-28.
 If changed: validators and their tests; T7 (#132) is where it belongs.
 
 ### PA-10 - The request log writes status 200 for an answer 500
@@ -275,7 +275,7 @@ If changed: a new issue; T9, T10 and T13 create resources and would need the rol
 
 ### PA-12 - The migrator is built and run only by a deploy
 State: OPEN
-Chosen: leave; the local script `issues/162-migration-identity/local-transition-test.sh` is run by hand.
+Chosen: leave; the local script `milestone-1/162-migration-identity/local-transition-test.sh` is run by hand.
 Other options: build the target `migrator` and run that script in the pipeline (cost: about a minute more in each run).
 Where: `.github/workflows/ci.yml`.
 If changed: one step in the workflow.
@@ -311,7 +311,7 @@ If changed: a small task; nothing depends on it.
 State: OPEN
 Chosen: a return before the start is 409 in `detail` (not 400 on `returnDate`); an id of a route that is not an id is 400 with `errors.id` (not 404); `title` is the name of the status and there is no `type`; `/health` and `/health/ready` answer plain text; amounts are `R$ 18.00` with a point; a number sent as text (`"year": "2024"`) is accepted as before; a birth date of more than 100 years ago, an invalid new plate and a CNPJ of one repeated digit are 400 by field (they were refusals of the domain).
 Other options: each has its alternative in the plan of the issue, all small.
-Where: `docs/issues/132-error-shape/plan.md`, ADR 0007.
+Where: `docs/milestone-1/132-error-shape/plan.md`, ADR 0007.
 If changed: one rule or one line each, with its test.
 
 ## T8 - #164
@@ -527,7 +527,7 @@ If changed: an issue of its own.
 State: CHANGE, decided by the owner on 2026-12-26: issue #192 (T24)
 Chosen: record the measurement and change no code: the issue puts tuning out of its scope. Three runs on `main` on 2026-12-26: the creation of a rental answered 100.5 ms and 114.4 ms at the 95th percentile against 100 ms; after a start from zero, registration (101.8) and sign-up (100.7) too; a run made two minutes later answered 85.3 ms at most. The cold start took 23.8 s.
 Other options: an issue to find where the time of the creation of a rental goes and reduce it, with the test of time first (cost: small to medium, unknown until measured inside the request); read the target with a longer warm-up or more samples (cost: a change of D20 by the owner, no code); keep one replica running (cost: put outside by the owner, on purpose).
-Where: `docs/issues/138-response-time/result.md`, `evidence/09` to `11`.
+Where: `docs/milestone-1/138-response-time/result.md`, `evidence/09` to `11`.
 If changed: one issue, asked of the owner on 2026-12-26.
 
 ## T23 - #189
@@ -573,7 +573,7 @@ Changed in the plan: nothing. One outcome under a race changed and is declared: 
 State: OPEN
 Chosen: change no more code in T24. After a start, the first minutes answer slower on a quarter of a CPU (sign-up was above 100 ms in the first run of every version in the local simulation); the change of plate, the delete and the dispatcher of the outbox still spend two trips each on savepoints that nothing uses; the limit of the wait of a rental depends on nobody opening the connection before the read and on no pooler in transaction mode.
 Other options: API and database in one region (cost: a change of infrastructure in Azure, about 14 ms less for each trip of every endpoint; asked again when the work returns to Azure); a longer warm-up or more samples in the reading of D20 (cost: none in code, a decision of the owner); turn the automatic savepoints off (cost: one setting, with the tests of concurrency run again).
-Where: `docs/issues/192-rental-creation-time/`, ADR 0011.
+Where: `docs/milestone-1/192-rental-creation-time/`, ADR 0011.
 If changed: small each.
 
 ## T25 - #194
@@ -627,7 +627,7 @@ Changed in the plan: nothing in the order of work.
 State: CONFIRMED, answered by #203 (T28) on 2026-12-27: blind runs on closed issues, marked against a key. On #188, of 12: 9.5 and 8.5 for Opus alone, about the same with a researcher before or after it, 10 to 10.5 for Fable at three to five times the cost; 10 to 11 with the final text. On #185, 9.5 to 10 of 10. The owner chose Opus.
 Chosen: the checker reads the form only, as the issue asked. A replay of closed issues at the commit before each one, against a key taken from the pull request that solved it, is being tried outside #201.
 Other options: count in each `result.md` what the implementation needed and the plan did not have (cost: two lines an issue, one number an issue); a judge that compares two plans (cost: one run a pair; it tends to prefer the longer plan).
-Where: `.claude/agents/planejador.md`, `docs/issues/201-planner-agent/result.md`.
+Where: `.claude/agents/planejador.md`, `docs/milestone-1/201-planner-agent/result.md`.
 If changed: the text of the agent, or a step of research before it; an issue of its own.
 
 ## T28 - #203
@@ -645,7 +645,7 @@ If changed: one sentence.
 
 ## T17 - #133
 
-Entered: pull request #213 (merge ab6c2d3). Review: rejected once (a sentence said that numbers were filled in from the code, and they were not), then approved. Verified at the public URL (`issues/133-openapi-document/evidence/17-public-url.txt`).
+Entered: pull request #213 (merge ab6c2d3). Review: rejected once (a sentence said that numbers were filled in from the code, and they were not), then approved. Verified at the public URL (`milestone-1/133-openapi-document/evidence/17-public-url.txt`).
 Learned: the test that looks for a rule in the document knows only the rules listed in it; a session of the client agent found statements the API does not keep, which the tests did not. One of its findings became #206.
 Changed in the plan: the seven issues of the security audit enter before #25.
 
@@ -658,38 +658,38 @@ If changed: the comments that state them; nothing depends on it.
 
 ## T34 - #208
 
-Entered: pull request #218 (merge b26b17a). Review: approved with no return. Verified at the public URL (`issues/208-ascii-digits/evidence/08-public-url.txt`).
+Entered: pull request #218 (merge b26b17a). Review: approved with no return. Verified at the public URL (`milestone-1/208-ascii-digits/evidence/08-public-url.txt`).
 Learned: EF Core runs the public constructor of a value object when it reads a row, so a stricter rule there also decides which stored rows can be read.
 Changed in the plan: #208 went before #207, because the two share no code.
 
 ## T30 - #206
 
-Entered: pull request #216 (merge bddf49d). Verified at the public URL (`issues/206-return-date-floor/evidence/07-public-url.txt`), with a rental of an older check that had started the day before.
+Entered: pull request #216 (merge bddf49d). Verified at the public URL (`milestone-1/206-return-date-floor/evidence/07-public-url.txt`), with a rental of an older check that had started the day before.
 Learned: the order of two refusals inside the entity is not observable through the API when the service asks the simulation first.
 Changed in the plan: the check at the public URL waited for the calendar, and #206 and #207 close together, the last two issues of the audit.
 
 ## T31 - #209
 
-Entered: pull request #215 (merge 9c9d861). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`issues/209-health-limit/evidence/05-public-url.txt`).
+Entered: pull request #215 (merge 9c9d861). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`milestone-1/209-health-limit/evidence/05-public-url.txt`).
 Learned: a sentence with "only" is a claim about everything else, and it is checked against everything else.
 Changed in the plan: nothing.
 
 ## T32 - #210
 
-Entered: pull request #220 (merge 5ab700a). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`issues/210-log-bound/evidence/05-public-url.txt`).
+Entered: pull request #220 (merge 5ab700a). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`milestone-1/210-log-bound/evidence/05-public-url.txt`).
 Learned: the case the plan had missed, a client that leaves before the limit answers, came from the research of its doubts, not from its tests. This task ran as a chain of agents in one script (research, code, review), with the orchestrator only at its end.
 Changed in the plan: nothing. A CORS preflight is answered before the limit; it asks for an issue of its own, created on 2026-12-28 as #232.
 
 ## T36 - #212
 
-Entered: pull request #223 (merge 6403bf7). Review: approved with no return. Verified at the public URL (`issues/212-one-conversion/evidence/07-public-url.txt`). Skills and tools: the coder used `superpowers:test-driven-development` and `simplify`; the reviewer used no skill, and Microsoft Learn.
+Entered: pull request #223 (merge 6403bf7). Review: approved with no return. Verified at the public URL (`milestone-1/212-one-conversion/evidence/07-public-url.txt`). Skills and tools: the coder used `superpowers:test-driven-development` and `simplify`; the reviewer used no skill, and Microsoft Learn.
 Learned: the cost of a repeated field was in the values that cannot be read; with readable values it did not pass the rule written before measuring.
 Changed in the plan: #212 went before #207 and #211.
 
 ### PA-52 - A field name that is not text still costs an exception each time it is sent
 State: CONFIRMED by the owner on 2026-12-29: stays as it is (D149)
 Chosen: only measured, as the plan said: a body of 65,536 bytes of such names takes about 15 ms more than the control, which exceeds the 10 ms of the rule.
-Other options: create the issue written in `issues/212-one-conversion/result.md` ("Proposed issue, not created").
+Other options: create the issue written in `milestone-1/212-one-conversion/result.md` ("Proposed issue, not created").
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Requests/RequestBodyFormatter.cs` (`NameOf`).
 If changed: create the issue with that text; nothing depends on it.
 
@@ -702,13 +702,13 @@ If changed: that line and one test; nothing depends on it.
 
 ## T29 - #204
 
-Entered: pull request #234 (merge 0b6ce0d) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: a first one, before #234 was opened, found ways through the gate, which were corrected (`issues/204-merge-security-gate/evidence/01-local.txt`, "Found by the review and corrected"); #234 was then approved. Verified by the sample pull requests and by the attempts against a temporary branch (`issues/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
-Learned: in `issues/204-merge-security-gate/result.md`, "What was learned about the practice".
+Entered: pull request #234 (merge 0b6ce0d) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: a first one, before #234 was opened, found ways through the gate, which were corrected (`milestone-1/204-merge-security-gate/evidence/01-local.txt`, "Found by the review and corrected"); #234 was then approved. Verified by the sample pull requests and by the attempts against a temporary branch (`milestone-1/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
+Learned: in `milestone-1/204-merge-security-gate/result.md`, "What was learned about the practice".
 Changed in the plan: in the same file.
 
 ## T33 - #207
 
-Entered: pull request #226 (merge 7e39e71). Review: returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds), then merged with that answered. Verified at the public URL (`issues/207-list-pages/evidence/08-public-url.txt`). Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
+Entered: pull request #226 (merge 7e39e71). Review: returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds), then merged with that answered. Verified at the public URL (`milestone-1/207-list-pages/evidence/08-public-url.txt`). Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
 Learned: the characterization changes only in the form of the three answers, and a test on the texts of the statements is what shows that none reads rows without a limit.
 Changed in the plan: one test more, for the newest rentals first.
 
@@ -722,12 +722,12 @@ Changed in the plan: nothing in the order of work.
 State: OPEN, to be looked at again by the owner before #23 (D149)
 Chosen: a refused password, a missing table or an error of the program has three attempts and then the dead-letter queue, as before. While such a mistake lasts, good events are set aside, and nothing reads that queue.
 Other options: only an event that cannot be read is set aside, and everything else waits (cost: one line in the decision and its tests; one event that meets an error of the program then stops all the others until somebody acts).
-Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`, `docs/issues/211-queue-wait/plan.md` ("Decisions for the owner").
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`, `docs/milestone-1/211-queue-wait/plan.md` ("Decisions for the owner").
 If changed: before #23, where the worker signs in to the database with a token, and a token that cannot be obtained may not count as a failure that can pass.
 
 ## T38 - #228
 
-Entered: pull request #229 (merge 550abe3). Review: #229 approved with no return; the pull request of the records was returned once, for a sentence of the evidence that said the address had changed since the earlier checks, which had not been compared with the logs of the deploys. Verified at the public URL (`issues/228-read-only-property/evidence/05-public-url.txt`). Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and Microsoft Learn; the reviewer used no skill.
+Entered: pull request #229 (merge 550abe3). Review: #229 approved with no return; the pull request of the records was returned once, for a sentence of the evidence that said the address had changed since the earlier checks, which had not been compared with the logs of the deploys. Verified at the public URL (`milestone-1/228-read-only-property/evidence/05-public-url.txt`). Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and Microsoft Learn; the reviewer used no skill.
 Learned: a setter that is null says more than "read-only": a property filled only by the constructor, or with a `private set`, is ignored by the same line. The public address of today is read in the log of the last deploy, not in an old evidence.
 Changed in the plan: nothing.
 
@@ -745,19 +745,19 @@ Changed in the plan: nothing.
 
 ## T41 - #255
 
-Done: the readings of a driver and of a motorcycle by id or identifier bring no rental; the change of plate reads the active rental and the removal asks whether one exists (`WithLockedForRemovalAsync`), both after the lock; `Motorcycle.CanBeDeleted` removed. Proofs in `docs/issues/255-read-without-rentals/`.
+Done: the readings of a driver and of a motorcycle by id or identifier bring no rental; the change of plate reads the active rental and the removal asks whether one exists (`WithLockedForRemovalAsync`), both after the lock; `Motorcycle.CanBeDeleted` removed. Proofs in `docs/milestone-1/255-read-without-rentals/`.
 Learned: a refusal that the foreign key also gives does not show which guard refused; the test asserts that no `DELETE` was sent.
 Changed in the plan: the two overrides of `GetByIdAsync` were removed instead of losing their `Include` (the base class reads the record alone), and the characterization was run, from a copy that names containers of its own.
 
 ## T42 - #257
 
-Done: the one calculation of the simulation and of the return counts at least one day used, so a return on the start date is charged the daily rate and the penalty, when the plan has one, on the days left; an early return with no penalty is told as early (D133, D134, RK-39). Proofs in `docs/issues/257-first-day-charge/`.
+Done: the one calculation of the simulation and of the return counts at least one day used, so a return on the start date is charged the daily rate and the penalty, when the plan has one, on the days left; an early return with no penalty is told as early (D133, D134, RK-39). Proofs in `docs/milestone-1/257-first-day-charge/`.
 Learned: the sentence of the simulation was chosen by the amounts alone, so an early return with no penalty was told as on the expected date on every early day, not only on the first.
-Changed in the plan: one test more than planned, `A_first_day_return_on_the_7_day_plan_is_told_with_its_penalty` (`docs/issues/257-first-day-charge/result.md`).
+Changed in the plan: one test more than planned, `A_first_day_return_on_the_7_day_plan_is_told_with_its_penalty` (`docs/milestone-1/257-first-day-charge/result.md`).
 
 ## T43 - #256
 
-Done: `/health` is answered without looking at the body; the document and its page pass the log and the limit; seven expected refusals are logged by their message. Proofs in `docs/issues/256-limit-and-log-gaps/`.
+Done: `/health` is answered without looking at the body; the document and its page pass the log and the limit; seven expected refusals are logged by their message. Proofs in `docs/milestone-1/256-limit-and-log-gaps/`.
 Learned: the middleware of the HTTPS redirection warns once in each test host, which a test that asks for an empty log has to leave out.
 
 ### PA-58 - A refusal by a unique index is written as an expected refusal, without the stack
@@ -776,21 +776,21 @@ If changed: one `catch` and its test.
 
 ## T44 - #262
 
-Done: the tests of the real web server take a port from the system (`OnTheWebServer()`), a test refuses a fixed port, and the test of the client that leaves waits for the server to end the request. No file of the product changed. Proofs in `docs/issues/262-test-ports/`.
+Done: the tests of the real web server take a port from the system (`OnTheWebServer()`), a test refuses a fixed port, and the test of the client that leaves waits for the server to end the request. No file of the product changed. Proofs in `docs/milestone-1/262-test-ports/`.
 Learned: `UseKestrel(int)` has no effect on a host of `WithWebHostBuilder` (Mvc.Testing 10.0.16).
 
 ## T45 - #264
 
-The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/issues/264-false-statements/`.
+The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/milestone-1/264-false-statements/`.
 
 ## T46 - #266
 
-Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. The check at the public URL passed on 2026-12-29 (`evidence/07-public-url.txt` of its folder).
+Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/milestone-1/266-return-date-ceiling/`. The check at the public URL passed on 2026-12-29 (`evidence/07-public-url.txt` of its folder).
 Changed in the general plan: nothing.
 
 ## T48 - #268
 
-Done: expired idempotency keys are removed by the API, after the answer of a request that took a key, and sent events by the worker, in a service apart from the dispatcher (D142, D143). Proofs in `docs/issues/268-expired-rows/`.
+Done: expired idempotency keys are removed by the API, after the answer of a request that took a key, and sent events by the worker, in a service apart from the dispatcher (D142, D143). Proofs in `docs/milestone-1/268-expired-rows/`.
 Changed in the general plan: nothing.
 
 ### PA-66 - With no request that takes a new key, the last expired keys stay
@@ -812,7 +812,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T7 #132 | `Errors/ErrorAnswer.cs` | `WriteAsync` does not check `Response.HasStarted`. |
 | T7 #132 | `tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs` | The pattern that looks for internal messages misses one without its key words. |
 | T8 #164 | `Application/ExternalServices` | No test stops a storage adapter from deciding formats again; the rule is kept by the interface only. |
-| T11 #56 | `docs/issues/056-outbox` | Sent rows of the outbox are never removed (resolved by #268), and `/health/ready` of the API still asks the broker (PA-22, PA-23). |
+| T11 #56 | `docs/milestone-1/056-outbox` | Sent rows of the outbox are never removed (resolved by #268), and `/health/ready` of the API still asks the broker (PA-22, PA-23). |
 | T12 #165 | `appsettings.json` of the worker | The test of versioned settings does not guard it (PA-8). |
 | T15 #73 | `Api/Idempotency/IdempotencyMiddleware.cs` | Expired keys are never removed (resolved by #268), and `Retry-After` is fixed at 1 s while a claim may last 60 s. |
 | T15 #73 | CORS settings of the API | `Idempotency-Replayed` and `Retry-After` are not exposed to the browser; it matters when the screens send the key. |
@@ -835,10 +835,10 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T28 #203 | `.github/ISSUE_TEMPLATE/issue.md` | It still asks for the BDD and TDD sections, against the format of the issue of the planner. |
 | T34 #208 | `tests/MotorcycleRental.IntegrationTests/DriverSignUpTests.cs` | No test sends the licence photo of a driver stored with other digits; it was assumed to work, and not run. |
 | T30 #206 | `README.md`, `docs` (D113) | They say the simulation takes any date from the start, but `9999-12-31` answers 400. |
-| T32 #210 | `docs/issues/210-log-bound` | A request that never ends leaves no entry in the log, and the warning of the limit does not say the address (D121). |
+| T32 #210 | `docs/milestone-1/210-log-bound` | A request that never ends leaves no entry in the log, and the warning of the limit does not say the address (D121). |
 | T37 #221 | `CLAUDE.md` | It was 488 bytes below its size limit, and nothing in the pipeline warns when it passes. |
 | T33 #207 | `docs/requirements-specification.md` (FR-27) | It cites only the line that reads one rental, not the list of the driver. |
-| T35 #211 | `docs/issues/211-queue-wait` | The acknowledgement after a new connection is proven by its effect only; the source of the broker client was not read. |
+| T35 #211 | `docs/milestone-1/211-queue-wait` | The acknowledgement after a new connection is proven by its effect only; the source of the broker client was not read. |
 | T38 #228 | `Api/Requests/RequestBodyFormatter.cs` | A property filled by the constructor alone, or with a `private set`, is ignored without a notice. |
 | T29 #204 | `.github/rulesets/main.json` | GitHub answers fields the file does not have, so the comparison "equal to the file" needs an adjustment. |
 | T41 #255 | `tests/.../ReadWithoutRentalsTests.cs` | One more provider of EF for each observer: beyond 20 in the process, unrelated tests fail. |
@@ -854,22 +854,22 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T47 #267 | `MotorcycleRental/check-ports.sh` | With no `.env`, the useful message is followed by an error stack of Node; the exit code is right. |
 | T48 #268 | `tests/MotorcycleRental.UnitTests/Infrastructure/SentEventsRemovalServiceTests.cs` | `While_every_removal_fails_the_events_are_sent` stays green without the `catch` of the service; another test proves the rule (seen by the reviewer). |
 | T48 #268 | `Infrastructure/Messaging/SentEventsRemovalService.cs` | A worker stopped in the middle of a removal logs the cancellation as a failure (read in the code, not reproduced). |
-| T48 #268 | `docs/issues/268-expired-rows/evidence` | The reviewer checked the characterization, the transition of the migrations, the measure and the `EXPLAIN` by the evidence only. |
-| T49 #273 | `docs/roadmap-andamento.md` | Proposal 4 of the final review, the repeated pieces, still has no issue. |
-| T48 #268 | `docs/roadmap-andamento.md` | The count of tests of #268 (+8 unit, +23 integration) was not checked by the reviewer. |
+| T48 #268 | `docs/milestone-1/268-expired-rows/evidence` | The reviewer checked the characterization, the transition of the migrations, the measure and the `EXPLAIN` by the evidence only. |
+| T49 #273 | `docs/milestone-1/roadmap-andamento.md` | Proposal 4 of the final review, the repeated pieces, still has no issue. |
+| T48 #268 | `docs/milestone-1/roadmap-andamento.md` | The count of tests of #268 (+8 unit, +23 integration) was not checked by the reviewer. |
 | T50 #274 | `.git-blame-ignore-revs` | 305 blank lines are still attributed to 8a8ac42 by `git blame`, a limit of git. |
 | T50 #274 | `docs/milestones.md` | The review of Milestone 1 still gives #274 as open, in its introduction and in "Still open": it is a dated record. |
-| T50 #274 | `docs/issues/274-line-endings/evidence/08-characterization.txt` | It keeps the summary only, not the files compared. |
+| T50 #274 | `docs/milestone-1/274-line-endings/evidence/08-characterization.txt` | It keeps the summary only, not the files compared. |
 | T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
 | T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
 | T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
 | T52 #275 | `docs/risk-analysis.md` | The table of the end of the milestone still says "True today" for RK-30: it is a dated record, left as it is. |
-| T55 #277 | `ctrl-c.ps1`, `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | The console event is sometimes lost when sent just after a command starts (4 of 5 tries of the reviewer with the whole script, 6 of 10 with a short copy): `run.sh` goes on to the end and exits 0; nothing was left; a minimal script with a `trap` loses the event too; that the cause is in the bash of Git is a supposition; by the signal to the group, 14 of 14. |
-| T55 #277 | `docs/issues/277-characterization-containers/evidence/06-development-stack.txt` | The last snapshot of the stack is earlier than the last run, made after the merge of #275; a later check by the reviewer showed it the same. |
-| T55 #277 | `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | Three cases carry `seconds=x`, with no time measured. |
+| T55 #277 | `ctrl-c.ps1`, `docs/milestone-1/277-characterization-containers/evidence/12-interrupted.txt` | The console event is sometimes lost when sent just after a command starts (4 of 5 tries of the reviewer with the whole script, 6 of 10 with a short copy): `run.sh` goes on to the end and exits 0; nothing was left; a minimal script with a `trap` loses the event too; that the cause is in the bash of Git is a supposition; by the signal to the group, 14 of 14. |
+| T55 #277 | `docs/milestone-1/277-characterization-containers/evidence/06-development-stack.txt` | The last snapshot of the stack is earlier than the last run, made after the merge of #275; a later check by the reviewer showed it the same. |
+| T55 #277 | `docs/milestone-1/277-characterization-containers/evidence/12-interrupted.txt` | Three cases carry `seconds=x`, with no time measured. |
 | T56 #280 | `tests/MotorcycleRental.IntegrationTests` | No integration test shows that the 404 of a record deleted during a rental is still kept under the `Idempotency-Key`. |
 | T56 #280 | `tests/MotorcycleRental.UnitTests/Application/EachOperationRefusalTests.cs` | The double throws at the first repository asked, not at the commit. |
-| T56 #280 | `docs/issues/280-expected-refusals/evidence` | The output of the suite that step 7 of the plan asked for was not there. Resolved in the same pull request (`04-suite.txt`). |
+| T56 #280 | `docs/milestone-1/280-expected-refusals/evidence` | The output of the suite that step 7 of the plan asked for was not there. Resolved in the same pull request (`04-suite.txt`). |
 
 ## Proposals of the final review of Milestone 1
 
@@ -889,7 +889,7 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 
 #274 to #282 were created on 2026-12-29. The owner asked for them, and for his decisions of that day other than D145 to D147, to be registered in the roadmap pages and in this one by the first pull request after #273; it was not a decision to postpone them. Session of #273: pull requests #283 and #284, no unit test and one integration test added (548 and 524), refused once by the review, 73 minutes.
 
-Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/issues/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
+Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/milestone-1/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
 Review: refused once (the list of issues, the reason of RK-30, requirements missing from the table of tests), approved at 5baec8c. Cause: issues created after the commit of the record, and two checks of the record that were incomplete.
 Public URL: the new sentence was answered with 409 on 2026-12-29, after the deploy of c1c510b (`evidence/07-public-url.txt`); a rental already late does not exist there yet, so that case is proved by the tests only.
 Changed in the general plan: nothing.
@@ -905,7 +905,7 @@ State: OPEN
 Chosen: tried again on 2026-12-29 (#273), with the database and the broker of the development stack created again with the file of #267 and not stopped. Met: 5432, 5672, 15672, 5050 (pgAdmin added for the check) and 8080 (API added, migrations at start off) accept at `localhost` and refuse at every network address of the machine.
 Missing, with the reason: `smoke-test.sh` locally (it uses the names and ports of the stack, which would have to be stopped); the whole `up` with the worker (it would send the event waiting in the development database, a change of data); the steps of the README with the API outside the containers (they need the passwords of `.env`, which is not read).
 When: on a machine with no development stack, or when the owner lets the stack be stopped and its data changed.
-Where: `docs/issues/273-milestone-1-end/evidence/04-pa64-real-stack.txt`.
+Where: `docs/milestone-1/273-milestone-1-end/evidence/04-pa64-real-stack.txt`.
 
 ### PA-65 - The characterization of #4 connects by the name `localhost`
 State: CLOSED by #277: the script connects to `127.0.0.1`, on the port of a container of the run
@@ -938,15 +938,15 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 
 ## T50 - #274
 
-Done: `.gitattributes` states LF for text, the evidence folders are not converted, 14 files were normalized in a commit of their own, listed in `.git-blame-ignore-revs`. Proofs in `docs/issues/274-line-endings/`.
+Done: `.gitattributes` states LF for text, the evidence folders are not converted, 14 files were normalized in a commit of their own, listed in `.git-blame-ignore-revs`. Proofs in `docs/milestone-1/274-line-endings/`.
 Entered: pull request #285 (merge adb7ff9).
-Session of #274: no test added (548 and 524), refused once by the review. Its observation, a false sentence about published costs in `issues/274-line-endings/result.md`, was corrected by the pull request of #275.
+Session of #274: no test added (548 and 524), refused once by the review. Its observation, a false sentence about published costs in `milestone-1/274-line-endings/result.md`, was corrected by the pull request of #275.
 Review: refused once at c37b257, for the records only; the part of the line endings was approved.
 Changed in the general plan: nothing.
 
 ## T51 - #276
 
-Done: the job "Build and test" runs every test file, the checker of the artifacts, the one of the code references over every page that may hold them and the new `docs/tools/check-roadmap.mjs`; `roadmap.yml` compares the whole roadmap with GitHub each Monday and by hand. Proofs in `docs/issues/276-checkers-in-pipeline/`.
+Done: the job "Build and test" runs every test file, the checker of the artifacts, the one of the code references over every page that may hold them and the new `docs/tools/check-roadmap.mjs`; `roadmap.yml` compares the whole roadmap with GitHub each Monday and by hand. Proofs in `docs/milestone-1/276-checkers-in-pipeline/`.
 Entered: pull request #286. Review: approved, with nothing sent back. Its session added no .NET test (548 unit and 524 integration) and took the Node tests from 50 to 94.
 Seen by the review and only recorded:
 
@@ -975,14 +975,14 @@ If changed: two rules and their tests.
 
 ## T52 - #275
 
-Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/issues/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
+Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/milestone-1/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
 Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
 Entered: pull request #289 (merge e022f5d). Session of #275: +11 unit and +14 integration (559 and 538), never sent back.
 Changed in the general plan: nothing.
 
 ## T53 - #279
 
-Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/issues/279-vulnerable-restore/`.
+Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/milestone-1/279-vulnerable-restore/`.
 Learned: SDK 10 already audited transitive packages; what was missing was only that the warning failed something.
 Entered: pull request #295 (merge 647e804). Session of #279: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #278.
 Changed in the general plan: nothing.
@@ -996,7 +996,7 @@ If changed: one step in the pipeline.
 
 ## T54 - #278
 
-Done: the members of the interfaces that nothing called, the factory of a result of kind failure and the four registrations of repositories are gone. Proofs in `docs/issues/278-unused-members/`.
+Done: the members of the interfaces that nothing called, the factory of a result of kind failure and the four registrations of repositories are gone. Proofs in `docs/milestone-1/278-unused-members/`.
 Learned: none had gained a caller since the issue was written. The API and the worker start as Development, which checks every registration, so a removed registration that something asked for would have stopped the start.
 Entered: pull request #297 (merge d59f911). Session of #278: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #280.
 Noted and not changed: nobody creates the value `Failure` of `ErrorKind` any more, so the last branch of `ErrorAnswer.From<T>` has no test (D164, to confirm); `evidence/03-characterization.txt` of #278 keeps only the summary of the comparison.
@@ -1004,7 +1004,7 @@ Changed in the general plan: nothing.
 
 ## T55 - #277
 
-Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/issues/277-characterization-containers/`.
+Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/milestone-1/277-characterization-containers/`.
 Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch. Merged as `a523bca`. No .NET test was added. The recorded `new-*` run of the characterization is earlier than #278; #280 ran the script over `main` with it.
 Changed in the general plan: nothing.
 
@@ -1013,19 +1013,19 @@ State: OPEN
 Chosen: not to stop the development stack, which holds data: that the script runs with it stopped is proved by a stand-in of `docker` that answers "No such container" to its containers and by the connections of the run. A Ctrl+C was given by a console event to a hidden console and by a signal, not by the key in a terminal window.
 Other options: stop the stack once and run the script; press Ctrl+C in a terminal during a run.
 Seen by the review: an exit of 0 from a run given Ctrl+C by `ctrl-c.ps1` can be a lost event; repeat it.
-Where: `docs/issues/277-characterization-containers/evidence/05-stack-not-seen.txt` and `12-interrupted.txt`.
+Where: `docs/milestone-1/277-characterization-containers/evidence/05-stack-not-seen.txt` and `12-interrupted.txt`.
 If changed: two runs, no change of code.
 
 ## T56 - #280
 
-Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
+Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/milestone-1/280-expected-refusals/`.
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
 Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540). Merged as `e59b4b8`. The output of the suite, `04-suite.txt`, is of the commit `238d67c`: after it only texts and a comment changed, and the pipeline ran on the last commit.
 Changed in the general plan: nothing.
 
 ## T57 - #281
 
-Done: the pages outside the folders of the issues say what the code does, or say of which day they are; the guide of the API was rewritten as 51 requests that a script sends and compares, with no difference; the handover to Milestone 2 is at the start of this page. Proofs in `docs/issues/281-pages-match-code/`.
+Done: the pages outside the folders of the issues say what the code does, or say of which day they are; the guide of the API was rewritten as 51 requests that a script sends and compares, with no difference; the handover to Milestone 2 is at the start of this page. Proofs in `docs/milestone-1/281-pages-match-code/`.
 Entered: pull request #299.
 Changed in the general plan: nothing.
 
@@ -1033,5 +1033,5 @@ Changed in the general plan: nothing.
 State: OPEN
 Chosen: leave; `.github/` is outside #281.
 Other options: change the template to ask only for the approach label and section.
-Where: `.github/ISSUE_TEMPLATE/issue.md`, against [readme-claude-setup.md](readme-claude-setup.md).
+Where: `.github/ISSUE_TEMPLATE/issue.md`, against [readme-claude-setup.md](../readme-claude-setup.md).
 If changed: one file.

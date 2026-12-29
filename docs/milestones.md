@@ -173,7 +173,7 @@ Not a gate of the method: the stop at the end of a GitHub milestone. Not all the
 
 ### Tests of each requirement delivered
 
-#56 is open and its code is in `main`, so it is traced here too. Classes of `MotorcycleRental/tests/`; every one of them ran and passed in the run of 2026-12-29 ([proof](issues/273-milestone-1-end/evidence/05-checks.txt)). A requirement with no test says so.
+#56 is open and its code is in `main`, so it is traced here too. Classes of `MotorcycleRental/tests/`; every one of them ran and passed in the run of 2026-12-29 ([proof](milestone-1/273-milestone-1-end/evidence/05-checks.txt)). A requirement with no test says so.
 
 | Requirement | Issues | Tests | Result |
 |---|---|---|---|
@@ -199,10 +199,10 @@ Not a gate of the method: the stop at the end of a GitHub milestone. Not all the
 | FR-23 | #180, #189, #257 | RentalPricingTests, ReturnMessageTests, RentalFlowTests, ReturnDateTests | Passed |
 | FR-24, FR-25 | #189, #206, #257, #266 | RentalPricingTests, ReturnDateTests, ReturnDateFloorTests | Passed |
 | NFR-01 | #16, #17 | none: proven by the smoke test after each deploy (`infra/smoke-test-api.sh`) | No automated test |
-| NFR-02 | #12, #13 | none: proven by the commands of `infra/`, run (`docs/issues/013-azure-bootstrap/`) | No automated test |
+| NFR-02 | #12, #13 | none: proven by the commands of `infra/`, run (`docs/milestone-1/013-azure-bootstrap/`) | No automated test |
 | NFR-03 | #14, #15, #18, #162, #204 | VersionedSettingsTests, DatabaseAuthenticationTests; the sign-in of the pipeline has no test, only its runs | Passed |
 | NFR-05 (partial) | #231, #262 | FixedPortTests, RealWebServerTests; the end to end test is #38 | Passed |
-| NFR-06 | #204 | none: the gate and the code analysis, seen refusing on sample pull requests (`docs/issues/204-merge-security-gate/`) | No automated test |
+| NFR-06 | #204 | none: the gate and the code analysis, seen refusing on sample pull requests (`docs/milestone-1/204-merge-security-gate/`) | No automated test |
 | NFR-07 | #15, #18, #22 | StartupTests, DatabaseTests; the image by `MotorcycleRental/smoke-test.sh` in the pipeline | Passed |
 | NFR-08 (partial) | #21, #22 | ArchitectureTests, WorkerTests | Passed |
 | NFR-10 | #165 | ArchitectureTests | Passed |
@@ -216,7 +216,7 @@ Delivered issues that trace to no requirement: #133, #139, #159, #161, #163, #19
 
 | Subject | Outcome |
 |---|---|
-| Final review | By a reviewer who took part in no task, at commit `e214c73`: refused for seven false statements in pages, corrected by #264, then approved at `edebdd6`. It also made seven proposals ([progress](roadmap-andamento.md), with the issue that covers each, when one does) |
+| Final review | By a reviewer who took part in no task, at commit `e214c73`: refused for seven false statements in pages, corrected by #264, then approved at `edebdd6`. It also made seven proposals ([progress](milestone-1/roadmap-andamento.md), with the issue that covers each, when one does) |
 | Security audit | At commit `edebdd6`, by reading the code only: 19 of 23 blocks (the other four had not changed since the audit before), a second check by another agent, a crossing between blocks, history, variants and supply chain. 18 findings confirmed, which are 9 defects; 4 weaknesses that alone give no attack; 7 candidates refuted; no chain. 137 packages in 7 projects, transitive included, none with a known vulnerability or deprecated |
 | What became an issue, done | The date of a return in the future (#266), the expired keys (#268), the ports of the local stack (#267) |
 | Still open, with what covers it | No sign-in (RK-01, #26 to #30); nothing shows that the document of a sign-up is of who sends it (RK-01, sign-in of Milestone 2); replaced photos stay on disk (#24); a rental with no photo (#57); the firewall of the database (RK-29); the daily cap of the log (RK-12) |
@@ -381,7 +381,7 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D122 | #207 | The three lists answer the form of the page of the notifications, `items`, `page`, `pageSize`, `total`; the names `motorcycles` and `totalCount` are not kept beside them | No screen reads them yet, and one form for the four lists is cheaper to change now than later |
 | D123 | #207 | The count and the page are two statements with no transaction: one more trip for the motorcycles and for the rentals of a driver (about 14 ms at the published API), and a total that may be of a moment before the page | A page past the end has no row to carry a total; it is the way the notifications already work |
 | D124 | #207 | The available motorcycles are ordered by model and then by plate; the rentals of a driver by the time of creation, newest first, and then by id | An order with no ties, so that no row is repeated or skipped between pages; the plate is unique and means something to who reads the list |
-| D125 | #211 | The consumer handles one event at a time; a failure that can pass gives the event back to the queue after a wait of 1 s, doubled up to 60 s, with no limit of attempts, and the others wait behind it; any other failure keeps three attempts and the dead-letter queue. The numbers are constants, not settings | The database fails for every event at once, the outbox makes the same choice, and nobody asked for another pace. A failure that is neither of the event nor passing is treated as today: PA-56 of [the progress page](roadmap-andamento.md) |
+| D125 | #211 | The consumer handles one event at a time; a failure that can pass gives the event back to the queue after a wait of 1 s, doubled up to 60 s, with no limit of attempts, and the others wait behind it; any other failure keeps three attempts and the dead-letter queue. The numbers are constants, not settings | The database fails for every event at once, the outbox makes the same choice, and nobody asked for another pace. A failure that is neither of the event nor passing is treated as today: PA-56 of [the progress page](milestone-1/roadmap-andamento.md) |
 | D126 | #228 | Chosen by the owner on 2026-12-28, not under the standing instruction: a change that no request to the public URL can show is not checked there; its `result.md` says why, the tests are the proof, and everything goes in one pull request (the rule is in `CLAUDE.md`, "Working in a loop") | In #228 the second pull request, with that check and the records, cost 42% of the money and 52% of the time, and no request to the public URL showed the change |
 | D127 | #232 | A CORS preflight counts in the limit every request of its address spends, at every address, `/health` included, with the same 429; the limiter runs a second time, before the CORS middleware, for a preflight only | One number bounds what one address makes the API do, and an ordinary request keeps its order, so its 429 keeps the CORS header; a limit of its own would be a second counter and setting |
 | D128 | #232 | A browser may keep the answer of a preflight of an allowed origin for 10 minutes; the value is a constant beside the policy | A call that needs a preflight spends two requests of the limit; an origin taken off the list may go on sending for at most that time, without reading the answers |

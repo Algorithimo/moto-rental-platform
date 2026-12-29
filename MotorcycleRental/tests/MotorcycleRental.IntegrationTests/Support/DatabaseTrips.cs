@@ -7,7 +7,7 @@ namespace MotorcycleRental.IntegrationTests.Support;
 /// <summary>
 /// The round trips to the database, in order, seen from the object mapper: each command, commit and savepoint is one.
 /// The start of a transaction is not: the driver keeps it and sends it together with the next command. That the count is
-/// the one of the network was checked with a proxy (docs/issues/192-rental-creation-time/evidence).
+/// the one of the network was checked with a proxy (docs/milestone-1/192-rental-creation-time/evidence).
 /// </summary>
 public sealed partial class DatabaseTrips
 {

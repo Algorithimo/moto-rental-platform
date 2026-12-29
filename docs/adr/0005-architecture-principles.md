@@ -41,7 +41,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests/Architecture
 ### Consequences
 
 - Good: a change that breaks a principle fails the unit tests, with the two types involved named in the message.
-- Good: each principle was seen failing against a deliberate violation ([evidence](../issues/058-architecture-tests/evidence/02-deliberate-violations.txt); principle 7: [evidence](../issues/165-worker-architecture/evidence/); principle 8: [evidence](../issues/164-rules-in-domain/evidence/04-violation.txt)).
+- Good: each principle was seen failing against a deliberate violation ([evidence](../issues/058-architecture-tests/evidence/02-deliberate-violations.txt); principle 7: [evidence](../milestone-1/165-worker-architecture/evidence/); principle 8: [evidence](../milestone-1/164-rules-in-domain/evidence/04-violation.txt)).
 - Good: the first run found a real cycle (`Infrastructure.Data` and `Infrastructure.Repositories`), fixed by moving one class.
 - Bad: the unit test project now references the infrastructure, the API and the worker, so that the tests can load them. A unit test of a rule could start using them by mistake; no test prevents that.
 - Bad: principle 2 is a list of forbidden names. A technology that is not on the list passes until someone adds it.

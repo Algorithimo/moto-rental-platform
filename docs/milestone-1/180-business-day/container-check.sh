@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs an image of the API as a container whose machine is in a given time zone, against a PostgreSQL of its own, and
 # prints the day of the machine, the day a new rental starts, and the late fee of a return at 22:00 of the last day.
-# Usage: bash docs/issues/180-business-day/container-check.sh <image> <time zone of the machine> [Business:TimeZone]
+# Usage: bash docs/milestone-1/180-business-day/container-check.sh <image> <time zone of the machine> [Business:TimeZone]
 set -eu
 export MSYS_NO_PATHCONV=1
 IMAGE="$1"; ZONE="$2"; NET=wt180-check; PASSWORD=$(node -p 'crypto.randomUUID()'); URL=http://127.0.0.1:18080

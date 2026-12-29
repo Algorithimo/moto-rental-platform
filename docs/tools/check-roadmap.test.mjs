@@ -223,9 +223,9 @@ async function command(args, { issues = [item(1, { state: 'closed' })], body = '
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   const dir = mkdtempSync(join(tmpdir(), 'roadmap-'));
   try {
-    mkdirSync(join(dir, 'docs'));
+    mkdirSync(join(dir, 'docs/milestone-1'), { recursive: true });
     writeFileSync(join(dir, 'docs/roadmap.html'), html(...head));
-    writeFileSync(join(dir, 'docs/roadmap-andamento.md'), table(rows));
+    writeFileSync(join(dir, 'docs/milestone-1/roadmap-andamento.md'), table(rows));
     if (base) writeFileSync(join(dir, 'base.html'), html(...base));
     const env = { ...process.env, GITHUB_ACTIONS: String(actions), GITHUB_TOKEN: '' };
     const api = args.includes('--against-github') ? ['--api', `http://127.0.0.1:${server.address().port}`] : [];

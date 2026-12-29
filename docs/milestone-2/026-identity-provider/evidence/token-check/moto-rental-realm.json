@@ -1,0 +1,89 @@
+{
+  "realm": "moto-rental",
+  "enabled": true,
+  "registrationAllowed": true,
+  "verifyEmail": false,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "admin" },
+      { "name": "driver" },
+      {
+        "name": "default-roles-moto-rental",
+        "composite": true,
+        "composites": { "realm": [ "driver" ] }
+      }
+    ]
+  },
+  "defaultRole": { "name": "default-roles-moto-rental" },
+  "clients": [
+    {
+      "clientId": "moto-rental-web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [ "http://127.0.0.1:18026/callback" ],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String", "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false", "introspection.token.claim": "true" }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "moto-rental-api", "access.token.claim": "true", "id.token.claim": "false" }
+        }
+      ]
+    },
+    {
+      "clientId": "moto-rental-cli",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": { "claim.name": "roles", "multivalued": "true", "jsonType.label": "String", "access.token.claim": "true", "id.token.claim": "false", "userinfo.token.claim": "false", "introspection.token.claim": "true" }
+        },
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "moto-rental-api", "access.token.claim": "true", "id.token.claim": "false" }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [
+    { "client": "moto-rental-web", "roles": [ "admin", "driver" ] },
+    { "client": "moto-rental-cli", "roles": [ "admin", "driver" ] }
+  ],
+  "users": [
+    {
+      "username": "admin@example.test",
+      "email": "admin@example.test",
+      "firstName": "Demo",
+      "lastName": "Administrator",
+      "enabled": true,
+      "realmRoles": [ "admin" ],
+      "credentials": [ { "type": "password", "value": "${ADMIN_PASSWORD}", "temporary": false } ]
+    },
+    {
+      "username": "driver@example.test",
+      "email": "driver@example.test",
+      "firstName": "Demo",
+      "lastName": "Driver",
+      "enabled": true,
+      "realmRoles": [ "driver" ],
+      "credentials": [ { "type": "password", "value": "${DRIVER_PASSWORD}", "temporary": false } ]
+    }
+  ]
+}

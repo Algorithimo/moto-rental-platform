@@ -1,0 +1,24 @@
+// Checks the roadmap pages by themselves (no option) and against GitHub (--against-github).
+// Usage, from the repository root:
+//   node docs/tools/check-roadmap.mjs                                       the pages by themselves, no network
+//   node docs/tools/check-roadmap.mjs --against-github --base <html> --pull <n>   fails for what the pull request changes
+//   node docs/tools/check-roadmap.mjs --against-github                      every difference fails
+// --api <url> replaces the address of GitHub; GITHUB_TOKEN is optional. Exit code 1 on a problem.
+
+export function readRoadmap(html) {
+  const line = name => html.match(new RegExp('^var ' + name + ' = (.*?);?\\r?$', 'm'))?.[1];
+  const issues = JSON.parse(line('ISSUES'));
+  const closed = JSON.parse(line('SNAPSHOT').match(/closed: (\[.*?\])/)[1]);
+  return { repo: line('REPO').slice(1, -1), issues, closed };
+}
+
+export function readProgress(markdown) {
+  const rows = [], sections = [];
+  return { rows, sections };
+}
+
+export function checkPages(roadmap, progress) {
+  const problems = [];
+  // next rule
+  return problems;
+}

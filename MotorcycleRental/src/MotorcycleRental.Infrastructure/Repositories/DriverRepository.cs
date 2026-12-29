@@ -12,24 +12,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
         }
 
-        public async Task<Driver?> GetByCNPJAsync(string cnpj)
-        {
-            // Remove formatação
-            var cleanCnpj = DocumentDigits.Of(cnpj);
-
-            return await DbSet
-                .FirstOrDefaultAsync(d => d.CNPJ.Value == cleanCnpj);
-        }
-
-        public async Task<Driver?> GetByCNHAsync(string cnhNumber)
-        {
-            // Remove formatação
-            var cleanCnh = DocumentDigits.Of(cnhNumber);
-
-            return await DbSet
-                .FirstOrDefaultAsync(d => d.CNH.Number == cleanCnh);
-        }
-
         public async Task<bool> ExistsByCNPJAsync(string cnpj)
         {
             var cleanCnpj = DocumentDigits.Of(cnpj);

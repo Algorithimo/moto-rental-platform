@@ -25,12 +25,12 @@ Approach: verification. Plan in [plan.md](plan.md).
 ## What the samples showed besides
 
 - "Container smoke test" stayed green in all five: the build of the image restores without the property and only warns (D163).
-- The gate and the restore do not see the same things: #291 passed the gate and failed the restore; #292 passed the restore and was refused by the gate, which keeps an exception list of its own.
+- The gate and the restore do not see the same things: #291 passed the gate and failed the restore; #292 passed the restore and was refused by the gate, which does not read the exceptions of the restore. An exception of the gate is the input `allow-ghsas` of its action, which `gate.yml` does not have: it would have to be added.
 
 ## What differs from the plan
 
 - The first push did not change `ci.yml`: the edit of the step did not land, and the local proofs, which pass the property by hand, could not tell. The samples did: "Build and test" was green with only the warning. That run is kept as the "before" ([02](evidence/02-before.txt)), the step was fixed and the five samples run again.
-- V3 was first tried in the unit tests, where another package brings a newer `Newtonsoft.Json`, so nothing was reported; it was run again in the worker.
+- V3 was first tried in the unit tests, where another package brings a newer `Newtonsoft.Json`, so nothing was reported; it was run again in the worker. That first try was not saved in `evidence/`.
 
 ## What changes for who calls the public URL
 

@@ -5,11 +5,9 @@ namespace MotorcycleRental.Domain.Interfaces
     /// <remarks>A motorcycle read by id comes with none of its rentals (#255).</remarks>
     public interface IMotorcycleRepository : IBaseRepository<Motorcycle>
     {
-        Task<Motorcycle?> GetByPlateAsync(string plate);
         Task<bool> ExistsByPlateAsync(string plate);
         /// <summary>A page of the motorcycles whose plate has the filter (all without one), by plate, and how many they are.</summary>
         Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageByPlateAsync(string? plateFilter, int page, int pageSize);
-        Task<bool> HasRentalsAsync(Guid motorcycleId);
         /// <summary>A page of the motorcycles with no active rental, by model and then plate, and how many they are.</summary>
         Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize);
 

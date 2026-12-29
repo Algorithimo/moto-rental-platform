@@ -42,8 +42,6 @@ namespace MotorcycleRental.Application.DTOs.Common
 
         public static ApiResponse<T> Refusal(string error) => Error(ErrorKind.Refusal, [error]);
 
-        public static ApiResponse<T> Failure(string error) => Error(ErrorKind.Failure, [error]);
-
         private static ApiResponse<T> Error(ErrorKind kind, List<string> errors)
         {
             return new ApiResponse<T>

@@ -98,8 +98,11 @@ export async function readGitHub({ fetch, api, repo, pull, token, timeout = 3000
   // Only a failure to read is "not compared"; an error of the program goes on to the caller.
   const get = async path => {
     try {
-      return await (await fetch(`${api}/repos/${repo}/${path}`, { headers: {}, signal })).json();
+      const response = await fetch(`${api}/repos/${repo}/${path}`, { headers: {}, signal });
+      if (response.status !== 200) throw new NotRead(`GitHub answered ${response.status}`);
+      return await response.json();
     } catch (error) {
+      if (error instanceof NotRead) throw error;
       throw new NotRead(error.cause?.code ?? error.message);
     }
   };

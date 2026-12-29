@@ -79,3 +79,10 @@ test('a saved status that is not the real one is named, in both directions', () 
 test('an entry whose number is not an issue of GitHub is named', () => {
   assert.deepEqual(compare([entry(1), entry(99)], [], [gh(1)]), ['#99 is in the list and is not an issue of GitHub']);
 });
+
+test('the closing words of a pull request are the ones GitHub accepts, for this repository', () => {
+  const body = 'close #1 Closes #2 CLOSED: #3 fix #4, fixes: #5 Fixed #6 resolve #7 RESOLVES #8 resolved own/repo#9 closes Own/Repo#10';
+  assert.deepEqual(road.closedBy(body, 'own/repo'), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  assert.deepEqual(road.closedBy('#12, encloses #13, hotfix #14, closes other/repo#15, closes #16th', 'own/repo'), []);
+  assert.deepEqual(road.closedBy(null, 'own/repo'), []);
+});

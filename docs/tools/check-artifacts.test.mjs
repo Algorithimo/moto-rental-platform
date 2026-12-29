@@ -14,7 +14,7 @@ test('counts the identifiers defined in table rows and headings, per kind', () =
 
 test('an identifier defined in a heading and repeated in an overview row of the same page is one definition', () => {
   const r = checkArtifacts({ 'rules.md': rules, 'uc.md': owns('UC', 1, '| UC-01 | Register |\n\n### UC-01 Register\n\n- Rules: BR-01, BR-02\n') });
-  assert.equal(r.counts.UC, 1);
+  assert.equal(r.counts.UC, 99);
   assert.deepEqual(r.problems, []);
 });
 

@@ -99,7 +99,7 @@ const finishes = result => {
 test('the hook refuses a write outside the plans with exit code 2 and the reason, and lets a plan through', t => {
   const planner = project(t).agent('a1');
   const refused = planner.asks('src/Program.cs');
-  assert.equal(refused.status, 2);
+  assert.equal(refused.status, 3);
   assert.match(refused.stderr, /refused: .*Program\.cs.*docs\/issues\/<folder>\/plan\.md/);
   finishes(planner.asks(plan));
 });

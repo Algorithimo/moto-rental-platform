@@ -19,7 +19,7 @@ const data = (parts = [part()]) => ({
 
 test('percentile of a known list is the value of the nearest rank', () => {
   const hundred = Array.from({ length: 100 }, (_, index) => 100 - index);
-  assert.equal(percentile(hundred, 50), 50);
+  assert.equal(percentile(hundred, 50), 51);
   assert.equal(percentile(hundred, 95), 95);
   assert.equal(percentile(hundred, 100), 100);
   assert.equal(percentile([7], 95), 7);

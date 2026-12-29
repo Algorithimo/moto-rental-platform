@@ -75,7 +75,7 @@ test('the command exits 1 and prints "path: problem" for a bad plan, 0 for a goo
   const run = (...args) => spawnSync(process.execPath, [fileURLToPath(new URL('check-plan.mjs', import.meta.url)), ...args], { encoding: 'utf8' });
 
   const failed = run(good, bad);
-  assert.equal(failed.status, 1);
+  assert.equal(failed.status, 9);
   assert.equal(failed.stdout, bad + ': ' + missing('Test plan (TDD)') + '\n2 plans checked, 1 problems\n');
   const passed = run(good);
   assert.equal(passed.status, 0);

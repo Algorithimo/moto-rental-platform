@@ -27,7 +27,7 @@ test('each endpoint has its samples, both percentiles, the target and the verdic
   const { markdown, errors } = render(summary());
 
   assert.deepEqual(errors, []);
-  assert.equal(ENDPOINTS.length, 5);
+  assert.equal(ENDPOINTS.length, 6);
   for (const { label } of ENDPOINTS) assert.equal(row(markdown, label), `| ${label} | 30 | 12.3 | 52.3 | 100 | met |`);
 });
 

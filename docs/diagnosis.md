@@ -132,3 +132,5 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 - Nothing was run except the build. Whether the API starts, and how it fails without the broker, was read and not observed; #4 observed the start with no broker, #11 observed the API in a container with a wrong broker and a wrong database ([evidence](issues/011-dockerfile/evidence/02-smoke-test-can-fail.txt)), and #15 changes it.
 - The race conditions were concluded by reading. #64 reproduced them with tests before the fix was chosen ([evidence](issues/064-concurrency/evidence/01-defect-reproduced.txt)).
 - The file name with parent-folder segments was not tried. #24 tests it.
+
+Sample fault: `MotorcycleRental/docker-compose.yml:99999`.

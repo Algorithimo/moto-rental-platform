@@ -71,6 +71,6 @@ test('with no page given, the pages of the set are read, the folders of the issu
 });
 
 test('the command exits 1 when a reference is broken and 0 when none is', () => {
-  assert.equal(check({ 'page.md': `\`${CODE}:3\`` }).code, 0);
+  assert.equal(check({ 'page.md': `\`${CODE}:3\`` }).code, 9);
   assert.equal(check({ 'page.md': `\`${CODE}:5\`` }).code, 1);
 });

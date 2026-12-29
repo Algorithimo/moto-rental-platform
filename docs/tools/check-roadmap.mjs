@@ -58,6 +58,10 @@ export function compare(roadmap, github) {
   const listed = new Map(roadmap.issues.map(i => [i.n, i]));
   for (const i of github) {
     if (i.m !== null && !listed.has(i.n)) tell(i.n, `is in Milestone ${i.m} on GitHub and is not in the list`);
+    const entry = listed.get(i.n);
+    if (entry && entry.m !== i.m) {
+      tell(i.n, `is listed in Milestone ${entry.m} and ${i.m === null ? 'has no milestone' : `is in Milestone ${i.m}`} on GitHub`);
+    }
   }
   return differences;
 }

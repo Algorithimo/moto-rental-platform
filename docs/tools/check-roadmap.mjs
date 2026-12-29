@@ -14,6 +14,9 @@ export function readRoadmap(html) {
 
 export function readProgress(markdown) {
   const rows = [], sections = [];
+  const tasks = markdown.match(/^## Tasks$([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? "";
+  for (const m of tasks.matchAll(/^\| (T\d+) \| #(\d+)/gm)) rows.push({ task: m[1], issue: Number(m[2]) });
+  for (const m of markdown.matchAll(/^## (T\d+) - #(\d+)/gm)) sections.push({ task: m[1], issue: Number(m[2]) });
   return { rows, sections };
 }
 
@@ -24,6 +27,10 @@ export function checkPages(roadmap, progress) {
   for (const n of twice(listed)) problems.push(`#${n} is listed twice`);
   for (const n of twice(roadmap.closed)) problems.push(`#${n} is saved as closed twice`);
   for (const n of new Set(roadmap.closed)) if (!listed.includes(n)) problems.push(`#${n} has a saved status and is not in the list`);
+  const ids = progress.rows.map(r => r.task);
+  for (const task of twice(ids)) {
+    problems.push(`task ${task} is used by ${progress.rows.filter(r => r.task === task).map(r => '#' + r.issue).join(' and ')}`);
+  }
   // next rule
   return problems;
 }

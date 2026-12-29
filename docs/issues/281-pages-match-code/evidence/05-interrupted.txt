@@ -1,0 +1,4 @@
+A signal (INT) to the group of the script, with 49 requests sent
+exit code: 130
+containers of the run left: 0
+evidence before and after the same: yes

@@ -1,0 +1,10 @@
+The guide with one status (409 to 400) and one amount (12 to 13) changed on purpose, in a copy
+exit code: 1
+line 61: POST /api/admin/motorcycles -> 409
+    status: guide 400, API 409
+line 555: POST /api/rentals/4955454b-850f-4761-bc74-64ee8de7a68c/simulate-return -> 200
+    body.data.penaltyAmount: guide 13, API 12
+stop-database
+log: 2 lines with "failed for a passing reason" (the guide: 2)
+start-database
+requests in the guide: 51; sent: 51; differences: 2

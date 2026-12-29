@@ -1,0 +1,10 @@
+rows counted by grep against the numbers written
+business-use-cases.md, UC Exists: 10
+business-use-cases.md, UC Partial: 2
+business-use-cases.md, UC Planned: 3
+requirements-specification.md, FR Met: 24
+requirements-specification.md, FR Partial: 2
+requirements-specification.md, FR Planned: 8
+test-plan.md, rows of high risks: 19, of them reviews of a gate: 1
+use-case-points.md, on 2026-12-22: Exists 5, Partial 5, Planned 5
+check-roadmap: 134 listed issues, 57 tasks: 0 problems, 0 warnings

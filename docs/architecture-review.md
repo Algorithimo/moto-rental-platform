@@ -1,6 +1,6 @@
 # Revisão da arquitetura: camadas, implantação e identidades
 
-Três diagramas tirados do código em `main` no commit b4480dc (2026-12-24), na revisão que criou as issues #158 a #166. Descrevem o que existe, não o que está planejado; quando uma issue muda o que está desenhado, ela atualiza o diagrama no mesmo pull request.
+Três diagramas tirados do código em `main` no commit b4480dc (2026-12-24; os workflows do segundo foram atualizados em 2026-12-29, #281), na revisão que criou as issues #158 a #166. Descrevem o que existe, não o que está planejado; quando uma issue muda o que está desenhado, ela atualiza o diagrama no mesmo pull request.
 
 ## 1. Camadas: os cinco projetos e de quem cada um depende
 
@@ -43,8 +43,11 @@ flowchart LR
   Cliente(["Qualquer pessoa na internet<br/>(sem login)"])
   subgraph GH["GitHub (repositório público)"]
     Main["branch main"]
-    CI["ci.yml<br/>build, testes, smoke test do container<br/>(em todo PR e push na main)"]
+    CI["ci.yml<br/>build, testes, verificadores do método,<br/>smoke test do container<br/>(em todo PR e push na main)"]
     CodeQL["codeql.yml<br/>(PR, push na main e semanal)"]
+    Gate["gate.yml<br/>(todo PR)<br/>segredo, arquivo ignorado, pacote vulnerável"]
+    Resp["response-time.yml<br/>(manual)"]
+    Road["roadmap.yml<br/>(semanal e manual)<br/>roadmap contra o GitHub"]
     Dep["Dependabot<br/>(só correções de segurança)"]
     Login["azure-login.yml<br/>(manual, ou push na main que muda infra/)<br/>só entra no Azure e lista o grupo"]
     Deploy["deploy.yml<br/>(depois do CI verde na main, ou manual)<br/>build e push das 2 imagens,<br/>inicia o job, implanta, smoke test"]

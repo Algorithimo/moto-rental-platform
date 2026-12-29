@@ -1,0 +1,7 @@
+development containers before the first run and after the last:
+motorcycle_rental_rabbitmq f05c05b34b3de48b9ddadc11b44c72391ec6b81f0517313da14dbaf322f72786
+motorcycle_rental_db a60c72e8da9471781226c6b2c325bead4369af02d80ef366be11c14b0fcb44de
+f05c05b34b3de48b9ddadc11b44c72391ec6b81f0517313da14dbaf322f72786 2026-12-29T05:53:12.590389011Z 0
+a60c72e8da9471781226c6b2c325bead4369af02d80ef366be11c14b0fcb44de 2026-12-29T05:52:54.887489397Z 0
+after: the same lines
+containers with the label guide-run left: 0

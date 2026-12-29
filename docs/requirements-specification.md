@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 1.8, 2026-12-29 (1.8 adds to FR-24 and FR-25 the last day a return accepts, #266; 1.7 says in FR-23 and FR-24 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64; 1.4 states the time zone of the day in FR-10, FR-18, FR-23 and FR-24 after #180; 1.5 names the issue that measures NFR-16 and its first result; 1.6 adds to FR-25 the return dated before the day it is registered, #206). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.9, 2026-12-29 (1.9 dates the column State, adds #204 and #279 to NFR-06 and the list of a driver to FR-27 and dates the counts of the backlog, #281; 1.8 adds to FR-24 and FR-25 the last day a return accepts, #266; 1.7 says in FR-23 and FR-24 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64; 1.4 states the time zone of the day in FR-10, FR-18, FR-23 and FR-24 after #180; 1.5 names the issue that measures NFR-16 and its first result; 1.6 adds to FR-25 the return dated before the day it is registered, #206). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## 1. Purpose and reading
 
@@ -9,7 +9,7 @@ This page is the one numbered list of what the product must do. A test, a risk a
 - **FR-** functional requirement: something the product does for an actor. Each comes from a business use case.
 - **NFR-** non-functional requirement: a quality or a constraint. Each says where it comes from.
 - **DR-** data requirement: what must be kept.
-- **State** compares the requirement with the code on 2026-12-22, from [diagnosis.md](diagnosis.md): *Met* (with the place in the code), *Partial* (what exists and the issue that completes it) or *Planned* (the issues that deliver it).
+- **State** compares the requirement with the code on 2026-12-29 (first read on 2026-12-22 from [diagnosis.md](diagnosis.md) and updated by the issues since): *Met* (with the place in the code), *Partial* (what exists and the issue that completes it) or *Planned* (the issues that deliver it).
 
 The product scenario is fiction; no requirement here carries a volume or a number of users, because none was measured or asked for. The one response-time target (NFR-16) was given by the owner; it is a target; the times measured so far are in the [result of #138](issues/138-response-time/result.md).
 
@@ -43,7 +43,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-24 | Return a motorcycle: calculate the final amount, close the rental and record the end date; the date is from the day the return is registered up to the expected end or, when that has passed, that day only (FR-25); at least one day is charged, also on a return on the start date | UC-11 | BR-19, BR-20, BR-21 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:165`; the end date is recorded since #5; a date sent with an offset is read as in FR-23 (#180) |
 | FR-25 | Refuse a simulation or a return with no date, or dated before the start of the rental; refuse a return dated before the day it is registered, or after the expected end when that day is not today | UC-10, UC-11 | BR-19 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:109` (#5); the return dated before today, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:88` (#206); the return dated after the last day accepted, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:93` (#266); the missing date by the validators of the two requests (#130) |
 | FR-26 | When two returns of one rental arrive at the same moment, accept one | UC-11 | BR-21 | Met | The version of the rental row refuses the second writer (#64) |
-| FR-27 | Show a rental, and the rentals of a driver in pages (#207) | UC-11 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:47` |
+| FR-27 | Show a rental, and the rentals of a driver in pages (#207) | UC-11 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:47`, `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:63` |
 | FR-28 | Receive the confirmation of a payment from the payment provider, accept it only with a valid signature and record it once | UC-12 | – | Planned | #66, #67, #68 |
 | FR-29 | Show on screen, without refreshing, a confirmed payment, a motorcycle that stopped being available and a new notification | UC-12, UC-08, UC-05 | – | Planned | #66, #69, #70 |
 | FR-30 | Sign people in through an identity provider and recognise the role, administrator or driver | UC-13 | BR-22 | Planned | #26, #27, #28, #30, #32 |
@@ -61,7 +61,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | NFR-03 | No secret is in the repository, and the pipeline reaches the cloud by federated identity, with no stored key | Constraint of the owner | #14, #15 |
 | NFR-04 | The runtime is a supported long-term version | Diagnosis: the one found was out of support. Met since #4: .NET 10, supported until 2028-11-14 | #4 |
 | NFR-05 | Rules are covered by automated tests at each level of the pyramid, run on every pull request; the happy path is tested end to end and explored by a client agent | Constraint of the owner | #5, #6, #7, #8, #9, #38, #59 |
-| NFR-06 | Dependencies and code are scanned for known vulnerabilities and for secrets | Public repository | #10 |
+| NFR-06 | Dependencies and code are scanned for known vulnerabilities and for secrets | Public repository | #10, #204, #279 |
 | NFR-07 | The same image runs locally and in the cloud; configuration comes from the environment; the schema changes only by migrations applied by the pipeline | Diagnosis: startup depends on the Development environment | #11, #15, #18 |
 | NFR-08 | Messaging does not depend on one broker: RabbitMQ locally, a managed broker in the cloud, and the consumer in its own process | Scale to zero: the API wakes on HTTP, the consumer on messages | #21 and #22 done (the rule has no type of a broker; the consumer is the worker process); #23 |
 | NFR-09 | File storage does not depend on one provider: an emulator locally, managed storage in the cloud | Scale to zero: local files disappear | #24 |
@@ -86,6 +86,8 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 ## 5. Findings
 
 Shown to the owner at the LCO gate; nothing was created or changed because of them.
+
+The counts of issues below are of 2026-12-22, when the backlog had 76; they were not counted again.
 
 **Requirements with no issue.** None that needs one: the 11 requirements with no issue are the ones the code already meets.
 

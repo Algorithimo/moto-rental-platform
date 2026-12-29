@@ -63,7 +63,7 @@ smoke test of the container was not run locally; the pipeline runs it.
 ## What is still open
 
 - Nothing of this issue. The ages, the lengths of texts and the digits stated in the document are written by hand (PA-51 of
-  [the progress record](../../roadmap-andamento.md)).
+  [the progress record](../roadmap-andamento.md)).
 
 ## What was learned about the practice
 

@@ -65,13 +65,13 @@ Registering a motorcycle saved it and then published an event, in two steps. Whe
 
 ## Sources
 
-- The behaviour was observed, not read: [red first](../issues/056-outbox/evidence/01-red.txt), [deliberate breaks](../issues/056-outbox/evidence/02-deliberate-breaks.txt), and the tests named in the [plan](../issues/056-outbox/plan.md).
+- The behaviour was observed, not read: [red first](../milestone-1/056-outbox/evidence/01-red.txt), [deliberate breaks](../milestone-1/056-outbox/evidence/02-deliberate-breaks.txt), and the tests named in the [plan](../milestone-1/056-outbox/plan.md).
 
 ## Addition of 2026-12-27: the delay of the outbox can be seen, and the events are still found by polling
 
 Made in #194. The text above is left as it was accepted and still holds: nothing of the decision is replaced, one measure is added to it and the signs that would reopen the question are written down. Added here as [0002](0002-azure-services-and-cost.md) did.
 
-**Polling stays.** The dispatcher asks the table at each interval. The delay it adds is one interval (one second by default) while the worker is healthy, the query is served by a partial index that holds the waiting rows only ([plan of the query](../issues/194-outbox-age/evidence/01-query-plan.txt)), and nothing else has to be operated. Nothing measured says that this is not enough; no measurement under load exists yet.
+**Polling stays.** The dispatcher asks the table at each interval. The delay it adds is one interval (one second by default) while the worker is healthy, the query is served by a partial index that holds the waiting rows only ([plan of the query](../milestone-1/194-outbox-age/evidence/01-query-plan.txt)), and nothing else has to be operated. Nothing measured says that this is not enough; no measurement under load exists yet.
 
 **The measure.** `GET /health/outbox` answers how many events wait, how many seconds the first of the line has waited and how many times it was tried. The API answers it, so it goes on answering while the worker is stopped, which is when it matters. It is not part of `/health/ready`: the API serves while nothing sends. The worker also writes the age and the attempts at each round in which an event waits. No alert and no threshold: they wait for a worker in the published environment (#23) and for measured values (#166).
 

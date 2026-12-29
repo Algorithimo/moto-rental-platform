@@ -1,0 +1,20 @@
+Each number with a unit in the page: a rule, a setting or data of a case.
+$ grep -nEo .{0,60}[0-9]+([.,][0-9]+)? ?(ms|s|seconds|hours|MB|%|users|requests|years)\b.{0,30} docs/functional-test-cases.md
+79:4 | SUC-03 E2 | FR-02 | M1 registered; or no motorcycle and 12 requests at the same moment | another 
+99:eld, all together: for the second, "Driver must be at least 18 years old", "CNPJ is not valid" and
+100:T-033 | SUC-08 E2 | FR-11 | D1 registered; or no driver and 12 requests at the same moment | another 
+101:T-034 | SUC-08 E3 | FR-11 | D1 registered; or no driver and 12 requests at the same moment | another 
+102:T-035 | SUC-08 E4 | FR-10 | D1 registered; or no driver and 12 requests at the same moment | another 
+118:caped.png` is sent; a BMP file; a file of the largest size, 5 MB | the driver, with where the 
+145:quest with the same key; with a new key; with the first key 24 hours later | the first refusal, wi
+145:d: true`, and nothing is stored; with a new key, 201; after 24 hours the request runs again | part
+145:ly automated: the end of the 24 hours is asked of a key that create
+152: E5 | FR-17, FR-21 | D1 with an active rental; or free, and 12 requests at the same moment | D1 rents
+159:e its answer was kept | the same request with the same key, 59 seconds later; 60 seconds later; then
+196: then the first request is repeated with its key, and again 24 hours later | the first refusal, wi
+196:th `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | part
+196:ly automated: the end of the 24 hours is asked only of a rental |
+208:e its answer was kept | the same request with the same key, 59 seconds later; 60 seconds later; then
+398:| The end of the 24 hours of a key that was refused | F
+exit 0
+

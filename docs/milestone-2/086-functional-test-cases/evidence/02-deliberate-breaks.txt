@@ -1,0 +1,108 @@
+$ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
+(a) the row of SUC-12 E3 removed
+  exit 1, named
+  DIFFERENCE flows: in the source and not in the page: SUC-12 E3
+  DIFFERENCE tests: ErrorStatusTests.A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404 serves FT-061, which does not exist
+  DIFFERENCE tests: RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle serves FT-061, which does not exist
+  DIFFERENCE section 7: FT-061 does not exist
+  DIFFERENCE section 10, use cases: in the page and not in the source: SUC-12 -> FT-061
+  DIFFERENCE section 10, requirements: in the page and not in the source: FR-17 -> FT-061
+  DIFFERENCE stated counts: cases: 118 stated, 117 counted
+  DIFFERENCE stated counts: exceptions: 58 stated, 57 counted
+  DIFFERENCE stated counts: automated: 51 stated, 50 counted
+  DIFFERENCE stated counts: Counts by identifier
+  10 differences
+(b) a case that points to SUC-12 E99
+  exit 1, named
+  DIFFERENCE flows: in the source and not in the page: SUC-12 E3
+  DIFFERENCE flows: in the page and not in the source: SUC-12 E99
+  2 differences
+(c) FR-17 replaced by FR-01 in a case of SUC-12
+  exit 1, named
+  DIFFERENCE requirements: FT-061 cites FR-01, which is not of SUC-12
+  DIFFERENCE section 10, requirements: in the source and not in the page: FR-01 -> FT-061
+  DIFFERENCE section 10, requirements: in the page and not in the source: FR-17 -> FT-061
+  3 differences
+(d) an identifier repeated
+  exit 1, named
+  DIFFERENCE identifiers: FT-060 twice
+  DIFFERENCE flows: in the source and not in the page: SUC-12 E2
+  DIFFERENCE tests: ErrorStatusTests.A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404 serves FT-061, which does not exist
+  DIFFERENCE tests: RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle serves FT-061, which does not exist
+  DIFFERENCE tests: FT-060: no test of it has the sentence: Driver not found
+  DIFFERENCE section 7: FT-061 does not exist
+  DIFFERENCE section 9, missing tests: in the page and not in the source: FT-060
+  DIFFERENCE section 10, use cases: in the page and not in the source: SUC-12 -> FT-061
+  DIFFERENCE section 10, requirements: in the source and not in the page: FR-17 -> FT-060
+  DIFFERENCE section 10, requirements: in the page and not in the source: FR-17 -> FT-061
+  DIFFERENCE section 10, requirements: in the page and not in the source: FR-19 -> FT-060
+  DIFFERENCE stated counts: cases: 118 stated, 117 counted
+  DIFFERENCE stated counts: exceptions: 58 stated, 57 counted
+  DIFFERENCE stated counts: partly automated: 35 stated, 34 counted
+  DIFFERENCE stated counts: Counts by identifier
+  15 differences
+(e) a letter of a test name changed
+  exit 1, named
+  DIFFERENCE tests: not found in the integration tests: RentalFlowTests.A_driver_with_category_C_cannot_rent
+  DIFFERENCE tests: FT-062: no test of it has the sentence: Driver cannot rent. Only drivers with CNH type A or AB are allowed
+  2 differences
+(f) a test moved to the other project
+  exit 1, named
+  DIFFERENCE tests: not found in the unit tests: RentalFlowTests.A_driver_with_category_B_cannot_rent
+  DIFFERENCE tests: FT-062: no test of it has the sentence: Driver cannot rent. Only drivers with CNH type A or AB are allowed
+  2 differences
+(g) the test of SUC-12 E6 replaced by one about something else
+  exit 1, named
+  DIFFERENCE tests: FT-064: no test of it has the sentence: Motorcycle not found
+  1 differences
+(h) "planned (#29)" of SUC-08 E5 replaced by "automated"
+  exit 1, named
+  DIFFERENCE open issues: FT-036 does not name #29 of SUC-08 E5
+  DIFFERENCE states: FT-036 is automated and SUC-08 E5 is open in #29
+  DIFFERENCE tests: FT-036 is "automated" and has no test
+  DIFFERENCE section 9: #29 receives FT-036, which does not name it, and it is not its screen
+  DIFFERENCE stated counts: automated: 51 stated, 52 counted
+  DIFFERENCE stated counts: planned: 30 stated, 29 counted
+  6 differences
+(i) a status 401 written in SUC-17 E1
+  exit 1, named
+  DIFFERENCE statuses: FT-112: 401 is not in SUC-17 E1
+  1 differences
+(j) "planned (#26)", which is closed
+  exit 1, named
+  DIFFERENCE open issues: FT-036 does not name #29 of SUC-08 E5
+  DIFFERENCE open issues: FT-036 names #26, which SUC-08 E5 does not
+  DIFFERENCE open issues: #26 is closed
+  DIFFERENCE section 9: #29 receives FT-036, which does not name it, and it is not its screen
+  DIFFERENCE section 9: #26 does not receive FT-036, which names it
+  5 differences
+(k) one word of a sentence changed
+  exit 1, named
+  DIFFERENCE sentences: FT-024: not in the flow or in the code: Plate already exist
+  DIFFERENCE tests: FT-024: no test of it has the sentence: Plate already exist
+  2 differences
+(l) a stated count changed
+  exit 1, named
+  DIFFERENCE stated counts: no test: 99 stated, 2 counted
+  1 differences
+(m) an empty "then"
+  exit 1, named
+  DIFFERENCE fields: FT-061 has no then
+  1 differences
+(n) a case taken from an issue in section 9
+  exit 1, named
+  DIFFERENCE section 9: #24 does not receive FT-042, which names it
+  1 differences
+(o) a case taken from its screen in section 9
+  exit 1, named
+  DIFFERENCE section 9: FT-025 is neither received by its screen nor listed as not
+  1 differences
+(p) a case taken from the missing tests
+  exit 1, named
+  DIFFERENCE section 9, missing tests: in the source and not in the page: FT-104
+  1 differences
+the untouched page, after them
+  exit 0, 0 differences
+16 breaks, 0 not as expected
+exit 0
+

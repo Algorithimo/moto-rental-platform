@@ -46,9 +46,16 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public async Task<ApiResponse<RentalResponse>> CreateAsync(CreateRentalRequest request)
+        public Task<ApiResponse<RentalResponse>> CreateAsync(CreateRentalRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                // Another request deleted the motorcycle or the driver between our read and our save.
+                ExpectedRefusal.DeletedMeanwhile("Rental of a record deleted at the same moment"),
+                // Another request kept the motorcycle or the driver for longer than the limit of the wait.
+                ExpectedRefusal.Conflict("The motorcycle was changed or deleted by another request. Read it again and repeat the operation"),
+                ExpectedRefusal.Rule<BusinessRuleException>(),
+            ], async () =>
             {
                 // Validar request
                 var validationResult = await _createValidator.ValidateAsync(request);
@@ -100,24 +107,7 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 return response;
-            }
-            catch (EntityNotFoundException ex)
-            {
-                // Another request deleted the motorcycle or the driver between our read and our save.
-                _logger.LogWarning(ex, "Rental of a record deleted at the same moment");
-                return ApiResponse<RentalResponse>.NotFound(ex.Message);
-            }
-            catch (ConcurrencyConflictException ex)
-            {
-                // Another request kept the motorcycle or the driver for longer than the limit of the wait.
-                _logger.LogWarning(ex, "Conflict with another request");
-                return ApiResponse<RentalResponse>.Refusal("The motorcycle was changed or deleted by another request. Read it again and repeat the operation");
-            }
-            catch (BusinessRuleException ex)
-            {
-                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
-                return ApiResponse<RentalResponse>.Refusal(ex.Message);
-            }
+            });
         }
 
         public async Task<ApiResponse<RentalResponse>> GetByIdAsync(Guid id)
@@ -132,11 +122,14 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
         }
 
-        public async Task<ApiResponse<RentalReturnSimulationResponse>> SimulateReturnAsync(
+        public Task<ApiResponse<RentalReturnSimulationResponse>> SimulateReturnAsync(
             Guid id,
             SimulateReturnRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                ExpectedRefusal.Rule<InvalidDomainOperationException>("Cannot simulate return: {Reason}"),
+            ], async () =>
             {
                 var validationResult = await _simulateReturnValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
@@ -187,22 +180,22 @@ namespace MotorcycleRental.Application.Services
                 var response = result.ToSimulationResponse(rental.DailyRate, message);
 
                 return ApiResponse<RentalReturnSimulationResponse>.SuccessResponse(response);
-            }
-            catch (InvalidDomainOperationException ex)
-            {
-                _logger.LogWarning("Cannot simulate return: {Reason}", ex.Message);
-                return ApiResponse<RentalReturnSimulationResponse>.Refusal(ex.Message);
-            }
+            });
         }
 
         // The currency is the one of the business, not the one of the machine
         private static string InReais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");
 
-        public async Task<ApiResponse<RentalResponse>> ProcessReturnAsync(
+        public Task<ApiResponse<RentalResponse>> ProcessReturnAsync(
             Guid id,
             ProcessReturnRequest request)
         {
-            try
+            return ExpectedRefusal.HandledAsync(_logger,
+            [
+                ExpectedRefusal.Rule<InvalidDomainOperationException>("Cannot process return: {Reason}"),
+                // Another request returned this rental between our read and our save.
+                ExpectedRefusal.Conflict("Rental is not active", "Rental returned by another request at the same moment"),
+            ], async () =>
             {
                 var validationResult = await _returnValidator.ValidateAsync(request);
                 if (!validationResult.IsValid)
@@ -231,18 +224,7 @@ namespace MotorcycleRental.Application.Services
                     rental.ToResponse(),
                     "Rental returned successfully"
                 );
-            }
-            catch (InvalidDomainOperationException ex)
-            {
-                _logger.LogWarning("Cannot process return: {Reason}", ex.Message);
-                return ApiResponse<RentalResponse>.Refusal(ex.Message);
-            }
-            catch (ConcurrencyConflictException ex)
-            {
-                // Another request returned this rental between our read and our save.
-                _logger.LogWarning(ex, "Rental returned by another request at the same moment");
-                return ApiResponse<RentalResponse>.Refusal("Rental is not active");
-            }
+            });
         }
 
         public Task<ApiResponse<IEnumerable<RentalPlanResponse>>> GetPlansAsync()

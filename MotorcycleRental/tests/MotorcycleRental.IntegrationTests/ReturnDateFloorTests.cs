@@ -67,6 +67,9 @@ public class ReturnDateFloorTests(ApiFixture api) : IAsyncLifetime
     [InlineData("2030-06-10", "2030-06-18", 210, null)]
     [InlineData("2030-06-10", "2030-06-19", null, AfterTheLastDay)]
     [InlineData("2030-06-10", "2030-06-20", null, AfterTheLastDay)]
+    // The first date whose amount no column holds, and the last of the calendar: the answer is the one of the day after the end
+    [InlineData("2030-06-10", "7506-04-08", null, AfterTheLastDay)]
+    [InlineData("2030-06-10", "9999-12-31", null, AfterTheLastDay)]
     [InlineData("2030-06-15", "2030-06-18", 210, null)]
     [InlineData("2030-06-15", "2030-06-19", null, AfterTheLastDay)]
     [InlineData("2030-06-18", "2030-06-18", 210, null)]
@@ -117,6 +120,30 @@ public class ReturnDateFloorTests(ApiFixture api) : IAsyncLifetime
         else
         {
             returned.AssertRefused(BeforeToday);
+            await AssertStillActiveAsync();
+        }
+    }
+
+    /// <summary>The same instant: the 22nd is tomorrow for the late rental in Brasilia and today in Tokyo.</summary>
+    [Theory]
+    [InlineData("America/Sao_Paulo", false)]
+    [InlineData("Asia/Tokyo", true)]
+    public async Task For_one_instant_tomorrow_in_Brasilia_is_today_in_Tokyo(string zone, bool accepted)
+    {
+        var rental = await RentForSevenDaysAsync();
+        await using var host = api.HostAt("2030-06-22T01:00:00Z", zone);
+        using var client = host.CreateClient();
+
+        var returned = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-22" });
+
+        if (accepted)
+        {
+            Assert.Equal(HttpStatusCode.OK, returned.Status);
+            Assert.Equal(410m, returned.Amount("finalAmount"));
+        }
+        else
+        {
+            returned.AssertRefused(AfterTheLastDay);
             await AssertStillActiveAsync();
         }
     }

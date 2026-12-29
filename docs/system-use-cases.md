@@ -78,7 +78,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#28, #32).
 - **Exceptions:**
   - E1. The provider does not accept what the person typed: the provider says so and no token is given, planned (#27).
-  - E2. A request with no valid token: 401, nothing is stored, planned (#28).
+  - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored, planned (#28).
   - E3. A token whose role may not do the action: 403, nothing is stored, planned (#28).
   - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403, planned (#28). The tolerance of the clock at that end is decided in #28.
   - E5. The provider is down: nobody can sign in or renew, planned (#27). The status of a request when the API cannot read the keys of the provider is decided in #28.
@@ -285,6 +285,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - A3. Another page or page size is asked for.
 - **Exceptions:**
   - E1. No rental has the id: 404, "Rental not found".
+  - E2. The list of the rentals of another driver is asked for: 404, as for any record of another driver (D150), planned (#29). Today it is answered to anyone, and how this meets the empty list of A2 is decided in #29.
 - **Rules:** none, no numbered rule applies to reading a rental.
 
 ### SUC-14 Simulate a return
@@ -419,13 +420,14 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
-| Which endpoints stay public: among others the plans and the available motorcycles | SUC-11 | decided in #28 |
+| Which endpoints stay public: the health, the state of the outbox, the document of the API, the plans and the available motorcycles | SUC-01, SUC-11 | decided in #28 |
 | The tolerance of the clock at the end of a token, which is how long a role that was taken away still works (PA-87) | SUC-01 | decided in #28 |
 | The status of a request when the keys of the provider cannot be read | SUC-01 | decided in #28 |
 | Where the browser keeps the tokens | SUC-01 | decided in #32 |
 | What the administrator may do with the data of a driver | SUC-09, SUC-13 | decided in #28 and #29 |
 | How the screen finds the registration of who signed in | SUC-09, SUC-13 | decided in #29 |
 | What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
+| What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |
 | How the caller joins the scope of the idempotency key | SUC-12, SUC-15 | decided in #29 |
 | Whether the identifier of the sign-up is typed, made by the screen or dropped (PA-92); the page follows the code, the driver types it | SUC-08 | decided in #29 and #35 |
 | Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |

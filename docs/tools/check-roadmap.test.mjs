@@ -215,7 +215,7 @@ test('the token is sent when there is one, and is not told', async () => {
 // The command, run on pages written in a folder of its own, against a server on the loopback address.
 const SCRIPT = fileURLToPath(new URL('./check-roadmap.mjs', import.meta.url));
 
-async function command(args, { issues = [item(1, { state: 'closed' })], body = '', status = 200, head = [[entry(1)], [1]], base, actions = false } = {}) {
+async function command(args, { issues = [item(1, { state: 'closed' })], body = '', status = 200, head = [[entry(1)], [1]], base, actions = false, rows = [['T1', 1]] } = {}) {
   const server = createServer((request, response) => {
     response.writeHead(status);
     response.end(JSON.stringify(request.url.includes('/pulls/') ? { body } : issues));
@@ -225,7 +225,7 @@ async function command(args, { issues = [item(1, { state: 'closed' })], body = '
   try {
     mkdirSync(join(dir, 'docs'));
     writeFileSync(join(dir, 'docs/roadmap.html'), html(...head));
-    writeFileSync(join(dir, 'docs/roadmap-andamento.md'), table([['T1', 1]]));
+    writeFileSync(join(dir, 'docs/roadmap-andamento.md'), table(rows));
     if (base) writeFileSync(join(dir, 'base.html'), html(...base));
     const env = { ...process.env, GITHUB_ACTIONS: String(actions), GITHUB_TOKEN: '' };
     const api = args.includes('--against-github') ? ['--api', `http://127.0.0.1:${server.address().port}`] : [];
@@ -299,6 +299,9 @@ test('on GitHub Actions there is one annotation of each kind with every number; 
   const { out } = await run(true);
   assert.deepEqual(out.split(/\r?\n/).filter(l => l.startsWith('::')), ['::error::Roadmap: #1', '::warning::Roadmap: #2, #3']);
   assert.doesNotMatch((await run(false)).out, /^::/m);
+  // A finding about two issues names both: a task id used by #1 and #2.
+  const twice = await command([], { rows: [['T1', 1], ['T1', 2]], actions: true });
+  assert.match(twice.out, /^::error::Roadmap: #1, #2\r?$/m);
 });
 
 test('no text that comes from GitHub is told when its answer is not JSON', async () => {

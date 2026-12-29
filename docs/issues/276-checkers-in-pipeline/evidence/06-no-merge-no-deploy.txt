@@ -1,0 +1,29 @@
+V6: required checks of main (gh api repos/<owner>/<repo>/rules/branches/main)
+Build and test
+Container smoke test
+Analyze (csharp)
+Analyze (actions)
+CodeQL
+Secrets, files and packages
+
+Last runs of deploy.yml, read after the samples (the samples started at about 08:05Z):
+52475914650	2026-12-29T07:48:34Z	main	workflow_run	success
+52470299500	2026-12-29T07:09:19Z	main	workflow_run	success
+52468423315	2026-12-29T06:55:58Z	main	workflow_run	success
+52460207302	2026-12-29T05:55:38Z	main	workflow_run	success
+
+V7: git diff origin/main --stat -- .github
+ .github/workflows/ci.yml      | 37 +++++++++++++++++++++++++++++++++++--
+ .github/workflows/roadmap.yml | 24 ++++++++++++++++++++++++
+ 2 files changed, 59 insertions(+), 2 deletions(-)
+Changed lines with 'name:'
+-      - name: Tests of the plan checker and of the planner guard
++      - name: Tests of the checkers and of the reports
++      - name: Identifiers and counts of the artifacts
++      - name: Code references of the pages
++      - name: The roadmap pages by themselves
++      - name: The roadmap against GitHub
++name: Roadmap
++    name: Roadmap against GitHub
++      - name: Compare the roadmap with GitHub
+.github/rulesets/main.json: not in the diff. The job names of ci.yml are unchanged.

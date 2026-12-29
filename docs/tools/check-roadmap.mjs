@@ -147,7 +147,7 @@ function tell(problems, warnings, what) {
   if (process.env.GITHUB_ACTIONS === 'true') {
     // One annotation of each kind: GitHub shows only ten of each for a step.
     for (const [level, texts] of [['error', problems], ['warning', warnings]]) {
-      const numbers = texts.map(t => t.match(/#\d+/)?.[0] ?? t);
+      const numbers = texts.flatMap(t => t.match(/#\d+/g) ?? [t]);
       if (texts.length) console.log(`::${level}::Roadmap: ${[...new Set(numbers)].join(', ')}`);
     }
   }

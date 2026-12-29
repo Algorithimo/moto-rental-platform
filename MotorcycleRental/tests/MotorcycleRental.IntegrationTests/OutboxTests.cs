@@ -192,6 +192,88 @@ public class OutboxTests(ApiFixture api) : IAsyncLifetime
         return ids;
     }
 
+    private async Task<int> RemoveSentAsync(DateTime sentUntil, int max = 500)
+    {
+        await using var scope = api.OnHost(services => services.CreateAsyncScope());
+        return await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().Outbox
+            .RemoveSentAsync(sentUntil, max, TestContext.Current.CancellationToken);
+    }
+
+    private Task<List<string>> TypesAsync() =>
+        api.OnDatabaseAsync(db => db.OutboxMessages.Select(m => m.Type).Order().ToListAsync());
+
+    /// <summary>An event whose type names it, sent at the instant given or still waiting.</summary>
+    private Task StoreNamedAsync(string name, DateTime? sentAt, int attempts = 0) => api.OnDatabaseAsync(async db =>
+    {
+        var message = new OutboxMessage(Guid.NewGuid(), name, "{}", Noon.AddYears(-5));
+        for (var i = 0; i < attempts; i++) message.MarkAsFailed("Something: went wrong");
+        if (sentAt is { } instant) message.MarkAsSent(instant);
+        db.OutboxMessages.Add(message);
+        await db.SaveChangesAsync();
+    });
+
+    [Fact]
+    public async Task An_event_goes_when_the_time_after_it_was_sent_has_passed_and_one_that_waits_never_does()
+    {
+        await StoreNamedAsync("sent before", Noon.AddSeconds(-1));
+        await StoreNamedAsync("sent at the limit", Noon);
+        await StoreNamedAsync("sent after", Noon.AddSeconds(1));
+        await StoreNamedAsync("waiting", sentAt: null);
+        await StoreNamedAsync("waiting after failures", sentAt: null, attempts: 50);
+
+        Assert.Equal(2, await RemoveSentAsync(Noon));
+
+        Assert.Equal(["sent after", "waiting", "waiting after failures"], await TypesAsync());
+    }
+
+    [Fact]
+    public async Task One_round_removes_no_more_events_than_its_limit_and_repeated_rounds_finish()
+    {
+        foreach (var age in new[] { 3, 5, 1, 4, 2 }) await StoreNamedAsync($"{age}", Noon.AddHours(-age));
+
+        Assert.Equal(2, await RemoveSentAsync(Noon, 2));
+        Assert.Equal(["1", "2", "3"], await TypesAsync());
+        Assert.Equal(2, await RemoveSentAsync(Noon, 2));
+        Assert.Equal(1, await RemoveSentAsync(Noon, 2));
+        Assert.Equal(0, await RemoveSentAsync(Noon, 2));
+    }
+
+    [Fact]
+    public async Task With_removals_running_the_waiting_events_are_sent_in_the_order_they_were_stored()
+    {
+        var motorcycles = await RegisterAsync(12);
+        var publisher = new RecordingPublisher();
+        var removed = 0;
+        using var sent = new CancellationTokenSource();
+        var removals = Task.Run(async () =>
+        {
+            // a limit in the future: each event goes as soon as it is marked as sent
+            while (!sent.IsCancellationRequested) removed += await RemoveSentAsync(DateTime.UtcNow.AddDays(1));
+        }, TestContext.Current.CancellationToken);
+
+        while (await WaitingAsync() > 0) await DispatchAsync(publisher, batchSize: 1);
+        await sent.CancelAsync();
+        await removals;
+        removed += await RemoveSentAsync(DateTime.UtcNow.AddDays(1));
+
+        Assert.Equal(motorcycles, MotorcyclesOf(publisher));
+        Assert.Equal(12, removed);
+    }
+
+    [Fact]
+    public async Task A_removal_works_while_a_dispatcher_holds_its_transaction_and_the_line_is_the_same()
+    {
+        await StoreNamedAsync("sent long ago", Noon.AddDays(-30));
+        await StoreAsync(Noon, attempts: 2);
+        var before = await ReadLineAsync();
+
+        Assert.True(await WithPendingAsync(1, async _ => Assert.Equal(1,
+            await RemoveSentAsync(Noon).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken))));
+
+        Assert.Equal(before, await ReadLineAsync());
+        Assert.Equal(["Test"], await TypesAsync());
+    }
+
     private static IEnumerable<Guid> MotorcyclesOf(RecordingPublisher publisher) =>
         publisher.Published.Cast<MotorcycleCreatedEvent>().Select(e => e.MotorcycleId);
 

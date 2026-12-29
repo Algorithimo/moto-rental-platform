@@ -109,6 +109,26 @@ internal sealed class FakeOutbox : FakeRepository<OutboxMessage>, IOutboxReposit
             : OutboxLine.Empty);
     }
 
+    /// <summary>Set to make the next removals fail.</summary>
+    public Queue<Exception> NextRemovalsFailWith { get; } = new();
+
+    /// <summary>Called at each removal, after it, with how many went.</summary>
+    public Action<int> OnRemoval { get; set; } = _ => { };
+
+    public Task<int> RemoveSentAsync(DateTime sentUntil, int max, CancellationToken cancellationToken = default)
+    {
+        if (NextRemovalsFailWith.TryDequeue(out var failure))
+        {
+            OnRemoval(0);
+            return Task.FromException<int>(failure);
+        }
+
+        var gone = Items.Where(m => m.SentAt <= sentUntil).OrderBy(m => m.SentAt).Take(max).ToList();
+        foreach (var message in gone) Items.Remove(message);
+        OnRemoval(gone.Count);
+        return Task.FromResult(gone.Count);
+    }
+
     public async Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work)
     {
         if (NextReadsFailWith.TryDequeue(out var failure)) throw failure;

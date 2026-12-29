@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MotorcycleRental.Domain.Events;
+using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -69,6 +71,35 @@ public class OutboxStateEndpointTests(ApiFixture api) : IAsyncLifetime
     {
         using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
         return (response.StatusCode, await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_removal_of_sent_events_changes_no_number()
+    {
+        var occurredAt = new DateTime(2030, 6, 10, 12, 0, 0, DateTimeKind.Utc);
+        await api.OnDatabaseAsync(async db =>
+        {
+            var sent = new OutboxMessage(Guid.NewGuid(), "Test", "{}", occurredAt.AddDays(-40));
+            sent.MarkAsSent(occurredAt.AddDays(-30));
+            var waiting = new OutboxMessage(Guid.NewGuid(), "Test", "{}", occurredAt);
+            waiting.MarkAsFailed("Something: went wrong");
+            db.OutboxMessages.AddRange(sent, waiting);
+            await db.SaveChangesAsync();
+        });
+        await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(new MovableClock(occurredAt.AddSeconds(5)));
+        }));
+        using var client = host.CreateClient();
+        var before = await ReadAsync(client);
+
+        await using var scope = api.OnHost(services => services.CreateAsyncScope());
+        Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().Outbox
+            .RemoveSentAsync(occurredAt, 500, TestContext.Current.CancellationToken));
+
+        Assert.Equal((1, 5L, 1), before);
+        Assert.Equal(before, await ReadAsync(client));
     }
 
     [Fact]

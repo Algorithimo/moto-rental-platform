@@ -25,7 +25,7 @@ public class WorkerTests
 
         var hosted = worker.Services.GetServices<IHostedService>().Select(s => s.GetType().Name);
 
-        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService"], hosted);
+        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService", "SentEventsRemovalService"], hosted);
     }
 
     [Fact]

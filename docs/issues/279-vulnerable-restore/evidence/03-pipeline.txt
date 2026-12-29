@@ -1,0 +1,95 @@
+# The sample pull requests with the branch's restore step. None was merged.
+
+## #290 vulnerable direct package: Newtonsoft.Json 12.0.3 in the worker
+Checks:
+Build and test	fail
+Secrets, files and packages	fail
+Container smoke test	pass
+Restore of "Build and test" (run 52487394553):
+Restore	2026-12-29T09:04:46.0360234Z ##[group]Run dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
+Restore	2026-12-29T09:04:49.2622596Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+Restore	2026-12-29T09:04:49.3733219Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+Restore	2026-12-29T09:04:49.6140379Z ##[error]Process completed with exit code 1.
+
+## #291 package with no advisory that brings one: Newtonsoft.Json.Bson 1.0.2 in the worker
+Checks:
+Build and test	fail
+Container smoke test	pass
+Secrets, files and packages	pass
+Restore of "Build and test" (run 52487413711):
+Restore	2026-12-29T09:05:00.8686303Z ##[group]Run dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
+Restore	2026-12-29T09:05:02.9974531Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+Restore	2026-12-29T09:05:03.0778262Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.1 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+Restore	2026-12-29T09:05:03.1806498Z ##[error]Process completed with exit code 1.
+
+## #292 exception for GHSA-5crp-9r3c-p9vr, with the package that has it
+Checks:
+Secrets, files and packages	fail
+Build and test	pass
+Container smoke test	pass
+Restore of "Build and test" (run 52487427771):
+Restore	2026-12-29T09:05:03.4526579Z ##[group]Run dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
+
+## #293 the same exception, plus log4net 2.0.8
+Checks:
+Build and test	fail
+Secrets, files and packages	fail
+Container smoke test	pass
+Restore of "Build and test" (run 52487446920):
+Restore	2026-12-29T09:05:11.3882462Z ##[group]Run dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
+Restore	2026-12-29T09:05:14.1956843Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1904: Warning As Error: Package 'log4net' 2.0.8 has a known critical severity vulnerability, https://github.com/advisories/GHSA-2cwj-8chv-9pp9
+Restore	2026-12-29T09:05:14.1964582Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-4f7c-pmjv-c25w
+Restore	2026-12-29T09:05:14.1991786Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-834f-w75c-wxm6
+Restore	2026-12-29T09:05:14.2011202Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-g956-ph29-3vq5
+Restore	2026-12-29T09:05:14.2051697Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-j8mm-w573-8v6c
+Restore	2026-12-29T09:05:14.2055401Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-jqh7-qm7m-vcgg
+Restore	2026-12-29T09:05:14.2081477Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qwr2-h49j-j5m8
+Restore	2026-12-29T09:05:14.2111782Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-r5vq-477m-wcfc
+Restore	2026-12-29T09:05:14.2121933Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-r886-mf8r-26c7
+Restore	2026-12-29T09:05:14.2151452Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wf3f-44xg-jxj3
+Restore	2026-12-29T09:05:14.2181488Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1904: Warning As Error: Package 'log4net' 2.0.8 has a known critical severity vulnerability, https://github.com/advisories/GHSA-2cwj-8chv-9pp9
+Restore	2026-12-29T09:05:14.2185180Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-4f7c-pmjv-c25w
+Restore	2026-12-29T09:05:14.2211485Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-834f-w75c-wxm6
+Restore	2026-12-29T09:05:14.2241552Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-g956-ph29-3vq5
+Restore	2026-12-29T09:05:14.2271642Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-j8mm-w573-8v6c
+Restore	2026-12-29T09:05:14.2288133Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-jqh7-qm7m-vcgg
+Restore	2026-12-29T09:05:14.2331596Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qwr2-h49j-j5m8
+Restore	2026-12-29T09:05:14.2335212Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-r5vq-477m-wcfc
+Restore	2026-12-29T09:05:14.2339242Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-r886-mf8r-26c7
+Restore	2026-12-29T09:05:14.2371636Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wf3f-44xg-jxj3
+Restore	2026-12-29T09:05:14.4067849Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1904: Warning As Error: Package 'log4net' 2.0.8 has a known critical severity vulnerability, https://github.com/advisories/GHSA-2cwj-8chv-9pp9
+Restore	2026-12-29T09:05:14.4141800Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-4f7c-pmjv-c25w
+Restore	2026-12-29T09:05:14.4171292Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-834f-w75c-wxm6
+Restore	2026-12-29T09:05:14.4221846Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-g956-ph29-3vq5
+Restore	2026-12-29T09:05:14.4291555Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-j8mm-w573-8v6c
+Restore	2026-12-29T09:05:14.4351415Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-jqh7-qm7m-vcgg
+Restore	2026-12-29T09:05:14.4380903Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-qwr2-h49j-j5m8
+Restore	2026-12-29T09:05:14.4409984Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-r5vq-477m-wcfc
+Restore	2026-12-29T09:05:14.4461488Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-r886-mf8r-26c7
+Restore	2026-12-29T09:05:14.4531387Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1902: Warning As Error: Package 'log4net' 2.0.8 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-wf3f-44xg-jxj3
+Restore	2026-12-29T09:05:14.5382331Z ##[error]Process completed with exit code 1.
+
+## #294 an audit source that does not answer
+Checks:
+Build and test	fail
+Container smoke test	pass
+Secrets, files and packages	pass
+Restore of "Build and test" (run 52487467899):
+Restore	2026-12-29T09:05:19.3912034Z ##[group]Run dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
+Restore	2026-12-29T09:05:27.1027387Z <repo>/MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj : error NU1905: Warning As Error: Audit source 'unreachable' did not provide any vulnerability data.
+Restore	2026-12-29T09:05:27.1032686Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1905: Warning As Error: Audit source 'unreachable' did not provide any vulnerability data.
+Restore	2026-12-29T09:05:27.1037603Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1905: Warning As Error: Audit source 'unreachable' did not provide any vulnerability data.
+Restore	2026-12-29T09:05:27.1042484Z <repo>/MotorcycleRental/src/MotorcycleRental.Application/MotorcycleRental.Application.csproj : error NU1905: Warning As Error: Audit source 'unreachable' did not provide any vulnerability data.
+Restore	2026-12-29T09:05:27.1047668Z <repo>/MotorcycleRental/src/MotorcycleRental.Application/MotorcycleRental.Application.csproj : error NU1900: Warning As Error: Error occurred while getting package vulnerability data: Unable to load the service index for source https://127.0.0.1:1/v3/index.json.
+Restore	2026-12-29T09:05:27.1053265Z <repo>/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRental.IntegrationTests.csproj : error NU1900: Warning As Error: Error occurred while getting package vulnerability data: Unable to load the service index for source https://127.0.0.1:1/v3/index.json.
+Restore	2026-12-29T09:05:27.1056506Z <repo>/MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj : error NU1900: Warning As Error: Error occurred while getting package vulnerability data: Unable to load the service index for source https://127.0.0.1:1/v3/index.json.
+Restore	2026-12-29T09:05:27.1060293Z <repo>/MotorcycleRental/tests/MotorcycleRental.UnitTests/MotorcycleRental.UnitTests.csproj : error NU1900: Warning As Error: Error occurred while getting package vulnerability data: Unable to load the service index for source https://127.0.0.1:1/v3/index.json.
+Restore	2026-12-29T09:05:27.2617103Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1905: Warning As Error: Audit source 'unreachable' did not provide any vulnerability data.
+Restore	2026-12-29T09:05:27.2622443Z <repo>/MotorcycleRental/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : error NU1900: Warning As Error: Error occurred while getting package vulnerability data: Unable to load the service index for source https://127.0.0.1:1/v3/index.json.
+Restore	2026-12-29T09:05:27.2627498Z <repo>/MotorcycleRental/src/MotorcycleRental.Infrastructure/MotorcycleRental.Infrastructure.csproj : error NU1905: Warning As Error: Audit source 'unreachable' did not provide any vulnerability data.
+Restore	2026-12-29T09:05:27.2644231Z <repo>/MotorcycleRental/src/MotorcycleRental.Infrastructure/MotorcycleRental.Infrastructure.csproj : error NU1900: Warning As Error: Error occurred while getting package vulnerability data: Unable to load the service index for source https://127.0.0.1:1/v3/index.json.
+Restore	2026-12-29T09:05:27.3371278Z ##[error]Process completed with exit code 1.
+
+## Container smoke test of #290 (green): the build of the image restores without the property and only warns (run 52487394553)
+#19 6.047 /src/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : warning NU1903: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+#21 9.569 /src/src/MotorcycleRental.Worker/MotorcycleRental.Worker.csproj : warning NU1903: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr

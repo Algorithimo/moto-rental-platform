@@ -1,6 +1,13 @@
-// Checks every reference "path:line" of the pages given (default docs/diagnosis.md): the file exists and has that line.
+// Checks every reference "path:line" of the pages given (default: the set below): the file exists and has that line.
 // Prints each reference with the line it points to. Exit code 1 if any reference is broken.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+
+// The pages read when none is given. docs/issues is left out: its pages are records of a moment.
+const set = () => [
+  ...['README.md', 'CLAUDE.md'].filter(p => existsSync(p)),
+  ...['docs', 'docs/guide', 'docs/adr'].filter(d => existsSync(d))
+    .flatMap(d => readdirSync(d).filter(f => f.endsWith('.md')).sort().map(f => d + '/' + f)),
+];
 
 let total = 0, bad = 0;
 function checkPage(page) {
@@ -23,7 +30,9 @@ function checkPage(page) {
   if (refs.size) console.log('\n' + page + ': ' + refs.size + ' references, ' + (bad - before) + ' broken\n');
 }
 
-const pages = process.argv.length > 2 ? process.argv.slice(2) : ['docs/diagnosis.md'];
-pages.forEach(checkPage);
+const given = process.argv.slice(2);
+(given.length ? given : set()).forEach(checkPage);
+// Nothing read in the whole set means the form of the references changed.
+if (!given.length && !total) { console.log('PROBLEM: no reference was read in any page'); bad++; }
 console.log('\n' + total + ' references, ' + bad + ' broken');
 process.exit(bad ? 1 : 0);

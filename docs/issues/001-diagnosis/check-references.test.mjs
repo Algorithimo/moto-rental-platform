@@ -57,3 +57,15 @@ test('with many pages each problem names its page, and no page takes the file of
   assert.match(out, /b\.md: 1 references, 1 broken/);
   assert.match(out, /\n2 references, 1 broken/);
 });
+
+test('with no page given, the pages of the set are read, the folders of the issues are not, and no reference fails', () => {
+  const ref = `\`${CODE}:1\``;
+  const set = ['README.md', 'CLAUDE.md', 'docs/a.md', 'docs/guide/b.md', 'docs/adr/c.md'];
+  const files = Object.fromEntries(set.map(p => [p, ref]));
+  const { code, out } = check({ ...files, 'docs/issues/001/plan.md': `\`${CODE}:99\``, 'docs/roadmap.html': `\`${CODE}:99\`` }, []);
+  assert.equal(code, 0, out);
+  for (const page of set) assert.ok(out.includes(`${page}: 1 references, 0 broken`), page);
+  const none = check({ 'docs/a.md': 'No reference.' }, []);
+  assert.equal(none.code, 1, none.out);
+  assert.match(none.out, /no reference was read/);
+});

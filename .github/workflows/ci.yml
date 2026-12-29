@@ -106,7 +106,7 @@ jobs:
           PULL: ${{ github.event.pull_request.number }}
         run: |
           git show HEAD^1:docs/roadmap.html > "$RUNNER_TEMP/base.html"
-          node docs/tools/check-roadmap.mjs --against-github --base "$RUNNER_TEMP/base.html" --pull "$PULL"
+          node docs/tools/check-roadmap.mjs --against-github --api http://127.0.0.1:9 --base "$RUNNER_TEMP/base.html" --pull "$PULL"
 
       # Only the plans the pull request adds: the ones already in main are not asked for the form.
       - name: Form of the plans added by the pull request

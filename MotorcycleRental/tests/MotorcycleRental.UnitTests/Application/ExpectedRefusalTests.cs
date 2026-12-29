@@ -31,4 +31,15 @@ public class ExpectedRefusalTests
 
         Assert.Empty(_log.Entries);
     }
+
+    [Fact]
+    public async Task A_rule_that_refuses_is_answered_with_its_message_and_logged_without_the_exception()
+    {
+        var thrown = new InvalidDomainOperationException("no");
+
+        var answer = await RunAsync(thrown, ExpectedRefusal.Rule<InvalidDomainOperationException>("Cannot: {Reason}"));
+
+        Assert.Equal((ErrorKind.Refusal, "no"), (answer.Kind, Assert.Single(answer.Errors)));
+        AssertEntry("Cannot: no", null);
+    }
 }

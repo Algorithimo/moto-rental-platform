@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
+using MotorcycleRental.Domain.ValueObjects;
 
 namespace MotorcycleRental.Application.Validators
 {
@@ -30,7 +31,7 @@ namespace MotorcycleRental.Application.Validators
 
             RuleFor(x => x.Plate)
                 .NotEmpty().WithMessage("Plate is required")
-                .Matches(@"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$")
+                .Must(Plate.HasValidFormat)
                 .WithMessage("Plate must be in format ABC1234 or ABC1D23");
         }
     }

@@ -1,0 +1,37 @@
+  Determinando os projetos a serem restaurados...
+  Todos os projetos estão atualizados para restauração.
+  MotorcycleRental.Domain -> <repo>\MotorcycleRental\src\MotorcycleRental.Domain\bin\Debug\net10.0\MotorcycleRental.Domain.dll
+  MotorcycleRental.Application -> <repo>\MotorcycleRental\src\MotorcycleRental.Application\bin\Debug\net10.0\MotorcycleRental.Application.dll
+  MotorcycleRental.Infrastructure -> <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\bin\Debug\net10.0\MotorcycleRental.Infrastructure.dll
+  MotorcycleRental.Worker -> <repo>\MotorcycleRental\src\MotorcycleRental.Worker\bin\Debug\net10.0\MotorcycleRental.Worker.dll
+  MotorcycleRental.Api -> <repo>\MotorcycleRental\src\MotorcycleRental.Api\bin\Debug\net10.0\MotorcycleRental.Api.dll
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\AvailableAndPlansTests.cs(80,9): warning CS8631: O tipo 'string?' não pode ser usado como parâmetro de tipo 'T' no tipo ou método genérico 'Assert.Equal<T>(ReadOnlySpan<T>, T[])'. A anulabilidade do argumento de tipo 'string?' não corresponde ao tipo de restrição 'System.IEquatable<string?>'. [<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj]
+  MotorcycleRental.IntegrationTests -> <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:09.84]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  ABC1D23  ") [FAIL]
+[xUnit.net 00:00:09.95]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "abc1d23") [FAIL]
+[xUnit.net 00:00:09.98]     MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  abc1d23  ") [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  ABC1D23  ") [355 ms]
+  Mensagem de erro:
+   201 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-91d7b3cf3cb919e2baca7f4bae1db307-681d810f8c9f713b-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 23
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "abc1d23") [105 ms]
+  Mensagem de erro:
+   201 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-e38759035b01583b9cbb36d54717348d-7cde77babeaefe37-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 23
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(sent: "  abc1d23  ") [28 ms]
+  Mensagem de erro:
+   201 expected: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"plate":["Plate must be in format ABC1234 or ABC1D23"]},"traceId":"00-0d0153a6624c9dba128277d9e208b972-8f0e8da2ead0b213-02"}
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.Support.Refusals.AssertCreated(Answer answer) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\Support\Refusals.cs:line 58
+   at MotorcycleRental.IntegrationTests.MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals(String sent) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcyclePlateTests.cs:line 23
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 530 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

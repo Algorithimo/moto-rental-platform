@@ -49,3 +49,7 @@ test('a page with no list, no saved status, an empty list or no task fails and s
   assert.throws(() => road.readRoadmap(html([entry(1)], [])), /SNAPSHOT/);
   assert.throws(() => road.readProgress('# Progress\n'), /row of tasks/);
 });
+
+test('every problem is told, not only the first', () => {
+  assert.equal(pages({ issues: [entry(1), entry(1)], closed: [9], rows: [['T2', 1]], sections: [['T2', 5]] }).length, 4);
+});

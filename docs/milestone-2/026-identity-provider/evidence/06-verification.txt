@@ -166,3 +166,9 @@ two addresses of Keycloak: "not tried here"; token after signing out: "not seen 
 401, waits and change of keys: "read in its source and not seen running"
 Entra price after 50,000: "not confirmed"; emulator: "No emulator found"; extension writing roles: "not known"
 Auth0 roles in the free plan: "not confirmed"; azuread and External ID: "not confirmed"
+
+== V15 (the pages of the branch opened on GitHub)
+the record: the sequence drawing renders
+threat-model.md: the drawing of the boundaries renders, TB-7 with its two labels whole
+architecture-target.md: the drawings of sections 1 and 3 render, the identity provider labels whole
+architecture-target.md, section 2: its sequence drawing does not render (parse error); it is not changed by this branch

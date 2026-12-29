@@ -1,0 +1,14 @@
+The sequence drawing of section 2 of docs/architecture-target.md, seen on GitHub on 2026-12-29.
+
+Before (commit af4b91e, the same lines as main), the text GitHub showed in place of the drawing:
+
+  Unable to render rich display
+  Parse error on line 17:
+  ...a a mensagem na fila Adm->>API: consul
+  -----------------------^
+  Expecting '()', 'SOLID_OPEN_ARROW', 'DOTTED_OPEN_ARROW', 'SOLID_ARROW', [...]
+
+Line 17 of the drawing is the line after the note that holds a ";": "... mensagens mortas; uma falha que passa ...".
+
+After the ";" alone was replaced by ", e" (commit 35a68ec): the drawing renders, ten numbered messages, so the ";" was the cause.
+The long note was then cut at the right edge; a <br/> breaks it in two lines (commit 688a58a) and the whole note shows.

@@ -688,7 +688,7 @@ The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task
 
 ## T46 - #266
 
-Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. Open: the check at the public URL, after the merge, by another session.
+Done: the last day a return accepts is the later of today and the expected end (D136 to D138). Proofs in `docs/issues/266-return-date-ceiling/`. The check at the public URL passed on 2026-12-29 (`evidence/07-public-url.txt` of its folder).
 Changed in the general plan: nothing.
 
 ## Reviewer observations for the end of the milestone

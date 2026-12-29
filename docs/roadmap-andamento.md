@@ -4,6 +4,86 @@ Mode: recommended (asked by the owner on 2026-12-24) &nbsp; Baseline: 242 unit a
 
 The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 2026-12-24); each issue is its own specification, with `plan.md` and `result.md` in its folder. This page is where a session resumes from. Roles: the orchestrator plans, integrates and records; a coding agent builds one issue in its own worktree with the test first; a reviewing agent approves or rejects with proof.
 
+## Handover to Milestone 2
+
+For the session that starts Milestone 2. Only what no other page says; the rest is a link.
+
+1. **State.** The issues of Milestone 1 that do not wait for the sign-in are done, #274 to #281 last. The approval of Milestone 1 and the start of Milestone 2 are pending and are the owner's: no issue of Milestone 2 starts before that.
+2. **Baseline.** 598 unit and 540 integration tests. Start from the merge of the pull request of #281: `git log --merges --grep=issue/281`.
+3. **Order.** #282 (threat model) before #26; then #26 to #30, the sign-in, which treat RK-01 ([risk analysis](risk-analysis.md)).
+4. **Left open in Milestone 1.** #23, #24, #25, #56, #57 and #166 until the sign-in (all open on GitHub on 2026-12-29, #56 too, although the outbox it asked for works, [`CLAUDE.md`](../CLAUDE.md)); #253 and #254 after Milestone 2. PA-56 is read again before #23.
+5. **For #28 and #29.** A resource of another driver is answered 404 (D150). The check of the owner covers also the reading of a driver and of a rental by id, and the simulation. The caller enters the scope of the idempotency key. The sign-up with the document of someone else is treated there.
+6. **For #39.** A change of plate also invalidates the cache (D150).
+7. **For the prototype, #87.** It is a stop. Doubts of the design with no answer: the photo of the licence is not served; a rental gives only `motorcycleId`; "no motorcycle registered" and "all rented" look the same; a refusal has no stable code to translate; a JPEG or HEIC photo is refused; the search of a driver by identifier gives personal data with no sign-in.
+8. **Stops.** Those of [`CLAUDE.md`](../CLAUDE.md). The permission of 2026-12-29 to change `.github/` was for #276 and #279 only.
+9. **Audit.** The last whole security audit was at `edebdd6` ([milestones](milestones.md)); what came after, from #266 on, was reviewed task by task only.
+10. **What changed in the way of working.** Line endings are LF ([known hurdles](../CLAUDE.md#known-hurdles)). The pipeline fails on the checkers and on a vulnerable package ([pages](guide/pages.md), [cloud](guide/cloud.md)). The characterization has containers of its own (`issues/004-dotnet10/run.sh`). Refusals are in one place ([patterns](../CLAUDE.md#patterns)). The proof at the public URL is a comment on the issue ([loop](../CLAUDE.md#working-in-a-loop)).
+
+### Not confirmed by the owner
+
+Decisions taken under the standing instruction, each with its line in [milestones.md](milestones.md): D20 to D40, D42 to D45, D47 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
+
+The last ones:
+
+- D148: The open risks are rated again at the end of Milestone 1
+- D152: The new checks are steps at the end of the job "Build and test", not a job of their own
+- D153: The whole roadmap is compared with GitHub each Monday and by hand, in a workflow of its own that is not a ...
+- D154: The code references are checked in `README.md`, `CLAUDE.md`, `docs/*.md`, `docs/guide/*.md` and ...
+- D155: A plate in small letters or with spaces around it is accepted on both paths, at the registration as at the ...
+- D158: The characterization of the API brings its own database and broker, with the images read from the Compose file
+- D161: The warnings of the audit become errors in `MotorcycleRental/Directory.Build.props`, only with the property ...
+- D162: A restore that could not read the advisories (`NU1900`, `NU1905`) fails in the pipeline
+- D163: The build of the image restores without the property
+- D164: Only the factory `ApiResponse.Failure` is removed
+- D167: Each operation lists the refusals it expects, of four named kinds
+- D168: A refusal returned without an exception stays outside the single place and unlogged
+- D169: No architecture test forbids a `catch` in a service
+- D170: a dated section may be added to an accepted ADR
+- D171: a use case with its endpoints and no screen counts as existing
+- D172: the guide of the API keeps paths that run; lists of errors are in the document of the API
+
+Open points, each told below in this page:
+
+- PA-3: A commit that reaches the server while the client sees a timeout
+- PA-4: The classifier of passing failures is a little wide
+- PA-5: A message changed when two changes of plate race
+- PA-1: The numbers of the limits
+- PA-2: How the address of the client is read
+- PA-6: No test proves that a photo of twice the limit is refused before it is read whole
+- PA-7: How strict the test "the worker holds no rule" is
+- PA-8: The settings file of the worker is not guarded by the test of versioned settings
+- PA-11: The pipeline, as Contributor, can still reach the database through the Resource Manager
+- PA-12: The migrator is built and run only by a deploy
+- PA-13: Problem details or the envelope for a refusal
+- PA-14: 409 for a refusal of a business rule, 201 for a creation
+- PA-16: Smaller choices of the shape
+- PA-17: A factory of the domain builds the rental
+- PA-19: A driver or a motorcycle read without its rentals looks free to the factory
+- PA-20: The worker hosts the dispatcher
+- PA-21: One dispatcher at a time, and a failing event holds the ones after it
+- PA-23: `/health/ready` of the API still asks the broker
+- PA-24: The transaction of the dispatcher stays open during the publish
+- PA-26: The choices of ADR 0009
+- PA-27: A process that dies between saving and storing the answer
+- PA-29: The zone of the business is a setting, and a date ending in Z is the day as written
+- PA-33: The defect of the birth date is a new risk, RK-30, and not one more case of RK-22
+- PA-36: The tool is k6 and the server time is a header of the answer
+- PA-37: Every answer tells how long the application took
+- PA-38: One iteration of warm-up is outside the percentiles, and the sample is 30 iterations
+- PA-39: Each run leaves rows in the published database
+- PA-42: The creation of a rental takes the lock of the motorcycle although BR-05 holds without it
+- PA-43: What a wait that ends tells the client, and how many can wait
+- PA-44: What still stands between the endpoints and the target
+- PA-48: The burst is not a stable measure, and the capacity of the dispatcher was not measured
+- PA-50: An issue created inside the loop makes the running milestone larger
+- PA-51: Some rules of the document are text written by hand
+- PA-56: A failure that is neither of the event nor passing sets good events aside
+- PA-64: Criteria proven only in a copy of the stack
+- PA-70: A refusal of GitHub for good leaves the pull requests green
+- PA-71: Two numbers of the roadmap are still typed by hand
+- PA-76: The .NET tools and the base images are not audited
+- PA-74: Two moments of the characterization were not seen live
+
 ## Tasks
 
 | Id | Issue | State | Tests | Open points |
@@ -396,7 +476,7 @@ Where: `Domain/Entities/Rental.cs`, `ProcessReturn`.
 If changed: one small issue, asked of the owner on 2026-12-26.
 
 ### PA-35 - The test plan counts 17 high risks and the register has 16
-State: OPEN
+State: CLOSED by #281 on 2026-12-29: the test plan counts 19 high risks, one row each
 Chosen: leave; older than T21 and outside its files. To be read against the register (a risk was re-rated at the review of Milestone 0) and corrected in the next pull request that touches the test plan.
 Other options: correct now (cost: a change outside the scope of the issue).
 Where: `docs/test-plan.md`, traceability, row "High risks".
@@ -450,7 +530,7 @@ Learned: a column that stores a day hid the defect from every later read; only t
 Changed in the plan: issue #192 created by decision of the owner (T24). The criteria of #188 were corrected with the owner before T22 started: "never both succeed" was wrong, because changing the plate and then renting is a valid order; the guard is a lock of the row of the motorcycle.
 
 ### PA-41 - The examples of answers in the guide of the API are not what the API answers
-State: OPEN
+State: CLOSED by #281 on 2026-12-29: every request of the guide was run and its answer written
 Chosen: leave; outside T23. The examples of the return show `"returnDate": "2024-08-22"`, with no `T00:00:00` and without the envelope `success`/`data`.
 Other options: correct the guide by running each example (cost: small; #133 describes the same answers in the OpenAPI document and can carry it).
 Where: `MotorcycleRental/docs/Guia_API.md`.
@@ -503,7 +583,7 @@ Where: `Api/Health/OutboxStateEndpoint.cs`, `Infrastructure/Repositories/OutboxR
 If changed: small; to read again before a beta, and when #23 publishes the worker.
 
 ### PA-46 - Three accepted ADRs carry a dated section, and the README of the ADRs says a decision is never edited
-State: OPEN
+State: CLOSED by #281 on 2026-12-29: a dated section at the end is allowed (D170, to be confirmed by the owner), and the index names the region of today
 Chosen: a dated section at the end, the accepted text untouched (ADR 0002, 0011, 0008), when the decision is kept and one part of it changes or is explained.
 Other options: a new ADR that supersedes the part, each time (cost: more records for small changes); change the sentence of the README to allow a dated section (cost: one line).
 Where: `docs/adr/README.md`.
@@ -795,8 +875,8 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 | 3 | Rows never removed: resolved by #268. |
 | 4 | Repeated pieces: `AboveZero` (two settings), `new ConnectionFactory` (publisher, consumer, probe), the text `EVENT_ALREADY_HANDLED` (two), the refusal of the removal (service and `ForeignKeyViolations`), `az acr login` (twice in `deploy.yml`). |
 | 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. Resolved by #276: every pull request runs every test file. |
-| 6 | `docs/adr/README.md` says an accepted decision is never edited, and ADRs carry dated sections (PA-46); its table still names East US 2 for ADR 0002. The rule about dated sections is covered by #281, to confirm; #281 does not name the region. |
-| 7 | Pages of Milestone 0 out of date: the two sentences of the requirements specification (DR-03) and of the test plan were corrected by #273; `MotorcycleRental/docs/Guia_API.md` still describes the API as it was (a notification published at once, the photo in `temp-storage`). The rest is covered by #281. |
+| 6 | `docs/adr/README.md` says an accepted decision is never edited, and ADRs carry dated sections (PA-46); its table still names East US 2 for ADR 0002. The rule about dated sections is covered by #281, to confirm; #281 does not name the region. Done by #281 (2026-12-29). |
+| 7 | Pages of Milestone 0 out of date: the two sentences of the requirements specification (DR-03) and of the test plan were corrected by #273; `MotorcycleRental/docs/Guia_API.md` still describes the API as it was (a notification published at once, the photo in `temp-storage`). The rest is covered by #281. Done by #281 (2026-12-29). |
 
 ## T49 - #273
 
@@ -846,7 +926,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #278 | Members of interfaces that nobody calls removed | done |
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
 | #280 | Expected refusals of a use case answered and logged in one place | done |
-| #281 | Pages that no longer match the code brought up to date | open |
+| #281 | Pages that no longer match the code brought up to date | done |
 | #282 | The threat model of the system in the repository (Milestone 2) | open |
 
 ## T50 - #274

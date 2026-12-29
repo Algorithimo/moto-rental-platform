@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/Algorithimo/moto-rental-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Algorithimo/moto-rental-platform/actions/workflows/ci.yml)
 
-> Plano, método e decisões do projeto: [roadmap](docs/roadmap.md), [escopo do método](docs/scope.md), [registros de decisão de arquitetura](docs/adr/README.md). O que o código faz hoje, passo a passo e com arquivo e linha, está em [docs/diagnosis.md](docs/diagnosis.md).
+> Plano, método e decisões do projeto: [roadmap](docs/roadmap.md), [escopo do método](docs/scope.md), [registros de decisão de arquitetura](docs/adr/README.md). O que o código faz hoje, passo a passo e com arquivo e linha, está em [docs/process.md](docs/process.md); o [diagnóstico](docs/diagnosis.md) é o registro do código em 2026-12-22.
 
 API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e RabbitMQ. Nasceu como solução de um desafio de back-end ([enunciado de origem](MotorcycleRental/docs/README.md)) e está sendo evoluída para um produto publicado.
 
 ## Estado atual
 
-- Roda em uma máquina com um comando: o Docker Compose constrói a imagem da API e a inicia com o banco e o broker. A API está publicada no Azure; o worker e o broker não estão (veja [Nuvem (Azure)](#nuvem-azure)).
+- Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API e do worker e os inicia com o banco e o broker. A API está publicada no Azure; o worker e o broker não estão (veja [Nuvem (Azure)](#nuvem-azure)).
 - Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
@@ -23,7 +23,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Docker | Imagens da API e do worker, do mesmo Dockerfile, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
-| Docker Compose | A API, o PostgreSQL, o pgAdmin e o RabbitMQ locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
+| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin e o RabbitMQ locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
 ## Estrutura
 
@@ -36,10 +36,15 @@ MotorcycleRental/
 │   ├── MotorcycleRental.Api/             controllers, middleware, inicialização
 │   └── MotorcycleRental.Worker/          processo sem HTTP que envia e consome os eventos
 ├── docs/                                 enunciado de origem, guia de cenários, diagrama do banco
+├── tests/                                testes unitários e de integração
 ├── Dockerfile
 ├── docker-compose.yml
+├── init-env.sh                           grava as senhas locais em .env
+├── check-ports.sh                        confere se o Compose publica as portas só na própria máquina
 └── smoke-test.sh
 ```
+
+A árvore não é completa.
 
 `Api` e `Infrastructure` dependem de `Application` e `Domain`; `Domain` não depende de nenhum outro projeto.
 
@@ -64,7 +69,7 @@ O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada servi
 
 A pilha responde só na própria máquina: cada porta é publicada em `127.0.0.1` (`MotorcycleRental/docker-compose.yml`), e nenhuma outra máquina da rede a alcança. No Linux isso pede Docker Engine 28.0.0 ou mais novo: antes dele, máquinas do mesmo segmento de rede alcançavam portas publicadas no loopback ([documentação do Docker](https://docs.docker.com/engine/network/port-publishing/)). Uma pilha que já está de pé mantém as portas antigas até os contêineres serem recriados (`docker compose up -d`, com os mesmos serviços).
 
-A API do Compose roda como rodará na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`.
+A API do Compose roda como na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`.
 
 Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`), constrói as imagens, sobe a API e o worker com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que os dois processos não rodam como root, cadastra uma moto do ano de corte, espera o worker gravar a notificação e remove tudo. Além do Docker, o script precisa do Node na máquina (a conferência das portas). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
 
@@ -169,7 +174,7 @@ Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabl
 As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.md](docs/process.md). Resumo:
 
 **Motos (administrador)** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs`
-- Cadastra moto com identificador, ano, modelo e placa. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
+- Cadastra moto com identificador, ano, modelo e placa. A placa pode ser enviada em minúsculas ou com espaços em volta e é guardada em maiúsculas. A placa é única (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs`); o identificador não é.
 - Lista as motos, em páginas, com filtro por placa; altera a placa; remove a moto que não tem locações.
 - O cadastro grava a moto e o evento dela na mesma transação (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`). Um processo próprio (o worker, `MotorcycleRental/src/MotorcycleRental.Worker`) envia o evento ao RabbitMQ, lê da fila e o entrega à regra da aplicação (`MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs`), que grava na tabela `MotorcycleEvents` os eventos de motos do ano de corte: 2024, ou o valor da configuração `Notifications:CutoffYear`. O mesmo evento entregue duas vezes é gravado uma vez.
 
@@ -181,7 +186,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
 - A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
-- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Uma devolução no próprio dia do início cobra uma diária, e a multa, quando o plano tem, incide sobre as restantes. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília, e uma data posterior ao fim previsto, a não ser que seja o próprio dia do registro: a locação já atrasada só aceita a data de hoje. A moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início.
+- Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Uma devolução no próprio dia do início cobra uma diária, e a multa, quando o plano tem, incide sobre as restantes. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília, e uma data posterior ao fim previsto, a não ser que seja o próprio dia do registro: a locação já atrasada só aceita a data de hoje. A moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início, menos uma tão distante que o valor passe do maior que uma locação guarda, recusada com 400.
 
 ### O que diverge do enunciado
 
@@ -323,7 +328,7 @@ POST /api/admin/motorcycles
 }
 ```
 
-A placa segue o formato `ABC1234` ou `ABC1D23` (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs`).
+A placa segue o formato `ABC1234` ou `ABC1D23`, aceito também em minúsculas ou com espaços em volta, e é guardada em maiúsculas (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs`).
 
 ```json
 POST /api/drivers

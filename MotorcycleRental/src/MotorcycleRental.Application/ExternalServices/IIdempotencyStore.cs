@@ -26,5 +26,11 @@ namespace MotorcycleRental.Application.ExternalServices
 
         /// <summary>Gives the key back, as if it had never been used.</summary>
         Task ReleaseAsync(Guid claimId);
+
+        /// <summary>
+        /// Removes at most <paramref name="max"/> keys that expired at <paramref name="expiredUntil"/> or before,
+        /// the oldest first, and answers how many. A key that another request holds at that moment is left.
+        /// </summary>
+        Task<int> RemoveExpiredAsync(DateTime expiredUntil, int max, CancellationToken cancellationToken);
     }
 }

@@ -23,6 +23,8 @@ public class IdempotencyMiddlewareTests
         public int Released { get; private set; }
         public bool Fails { get; init; }
 
+        public Task<int> RemoveExpiredAsync(DateTime expiredUntil, int max, CancellationToken cancellationToken) => Task.FromResult(0);
+
         public Task<KeyHolder?> ClaimAsync(IdempotencyClaim claim)
         {
             Claims.Add(claim);

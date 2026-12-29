@@ -313,6 +313,9 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("IX_IdempotencyKeys_ExpiresAt");
+
                     b.HasIndex("Scope", "Key")
                         .IsUnique()
                         .HasDatabaseName("UX_IdempotencyKeys_Scope_Key");

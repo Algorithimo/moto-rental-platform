@@ -47,6 +47,14 @@ Three threats are already public in the register and have neither an open issue 
 
 For each, the other option is that the owner accepts it, and the acceptance gets a `D`. An acceptance is never written on his behalf. The issues are created under the standing authorization of `CLAUDE.md`, before V3 runs, and the owner is told.
 
+Three more threats of the register were taken as accepted, and the second security agent found no acceptance of the owner in the repository. One decision issue (Milestone 2) asks him to accept or treat each. Until he answers, the three are **open** in the page, with that issue; each answer is recorded as a `D` and changes the state.
+
+| Risk | What the register and the decisions say | What the owner is asked |
+|---|---|---|
+| RK-33 (D108) | Whoever holds the sign-in of the owner can change the ruleset, and a pull request can change the checks that judge it. He decided zero approvals (#204) | Whether he accepts what is left |
+| RK-11 (D108) | The scanner recognises known forms of a secret only | The same |
+| RK-29 (PA-11, D63, D67) | The pipeline, as Contributor, can change the job or the administrators of the database. He chose the role on the group, not this consequence in words | The same; the answer can wait for the return to the cloud |
+
 ## The page
 
 | Section | Content |
@@ -89,12 +97,12 @@ Before drawing, the writer compares this list with `infra/*.json`, `MotorcycleRe
 | File | Change |
 |---|---|
 | `docs/threat-model.md` | New: the page |
-| `docs/risk-analysis.md` | Allowed: version 1.34 with its note; in section 6, one sentence saying that a security risk added or changed is also looked at in the threat model; the numbers of the new issues in the mitigation of RK-12, RK-21 and RK-32, with the date; **[conditional]** the rating of 2026-12-29 is confirmed by the owner (D148). Not allowed: a new rating, or any other new text for a row. A false statement found in a row is corrected with its date and told in `result.md` |
+| `docs/risk-analysis.md` | Allowed: version 1.34 with its note; in section 6, one sentence saying that a security risk added or changed is also looked at in the threat model; the numbers of the new issues in the mitigation of RK-11, RK-12, RK-21, RK-29, RK-32 and RK-33, with the date; **[conditional]** the rating of 2026-12-29 is confirmed by the owner (D148). Not allowed: a new rating, or any other new text for a row. A false statement found in a row is corrected with its date and told in `result.md` |
 | `docs/risk-analysis.md`, RK-51 | **Not used by default.** Added only when the weakness is already stated in a page of `main` (cited in the row) and no row covers it. Then these change too: distribution, category count, "Counts by identifier", the traceability, section 6, and the count in the "Commands" of `CLAUDE.md`. If it is not public, it goes to the owner in the conversation |
 | `CLAUDE.md` | One row in "Read before you start": "plans any of #26 to #30 (read it before writing the plan), or changes who may do what, a component or a boundary of trust" → `docs/threat-model.md`. There because every session reads that table and the planner is told to open what it names. Nothing is repeated elsewhere in the file |
 | `docs/readme-claude-setup.md` | One line for the page in "Files and folders" |
-| `docs/roadmap.html` | 282 enters `SNAPSHOT.closed`, with the date. The three new issues enter `ISSUES` at their place in the order of work, with the milestone they have on GitHub, and the number in the `aria-label` grows by three |
-| `docs/roadmap.md` | In the timeline: #282 closed, and the three new issues with the new size of the backlog; **[conditional]** the approval of Milestone 1 with the start of Milestone 2. The row that says "pending" is a dated record and stays. The new issues enter the row of their phase, and its estimate grows by their sizes |
+| `docs/roadmap.html` | 282 enters `SNAPSHOT.closed`, with the date. The four new issues enter `ISSUES` at their place in the order of work, with the milestone they have on GitHub, and the number in the `aria-label` grows by four |
+| `docs/roadmap.md` | In the timeline: #282 closed, and the four new issues with the new size of the backlog; **[conditional]** the approval of Milestone 1 with the start of Milestone 2. The row that says "pending" is a dated record and stays. The new issues enter the row of their phase, and its estimate grows by their sizes |
 | `docs/milestones.md` | D173 to D175. **[conditional]** A dated note in the review of Milestone 1: approved by the owner. A short section "Start of Milestone 2" with only what he confirmed. Above the table of decisions, one sentence: the decisions of the list of the Milestone 1 page were confirmed on that date; "to confirm" in their rows is of before |
 | `docs/milestone-1/roadmap-andamento.md` | #282 done in the table of issues; PA-76 names its new issue. **[conditional]** Item 1 of the handover; the title and first sentence of "Not confirmed by the owner" become confirmed, with the date and the list kept; the "to confirm" of the table of tasks; one line under T49. The open points keep their state: that confirmation is not about them |
 | Pages that say one of those decisions waits | **[conditional]** `docs/requirements-specification.md` (D20), `docs/business-use-cases.md` (D171), `docs/adr/README.md` (D170 and the status column), and the status line of ADRs 0005 and 0007 to 0011. Only the status changes, not the accepted text (D170) |

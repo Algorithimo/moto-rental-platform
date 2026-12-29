@@ -1,0 +1,53 @@
+V11, answers of the second security agent to "does this teach how to do it?". No text had to be removed.
+TM-33, TM-35 and TM-37 were read while their rows still said accepted; they are open since, and the changed cells are to be read again.
+
+TM-01: no
+TM-02: no
+TM-03: no
+TM-04: no
+TM-05: no
+TM-06: no
+TM-07: no
+TM-14: no
+TM-22: no
+TM-23: no
+TM-26: no
+TM-27: no
+TM-29: no
+TM-30: no
+TM-31: no
+TM-33: no
+TM-35: no
+TM-37: no
+TM-39: no
+TM-41: no
+TM-44: no
+TM-45: no
+TM-46: no
+TM-47: no
+TM-48: no
+TM-49: no
+TM-50: no
+TM-51: no
+TM-54: no
+TM-55: no
+TM-56: no
+
+question 1: no
+question 2: no
+question 3: no
+question 4: no
+question 5: no
+question 6: no
+question 7: no
+question 8: no
+question 9: no
+question 10: no
+question 11: no
+question 12: no
+question 13: no
+question 14: no
+question 15: no
+question 16: no
+question 17: no
+question 18: no

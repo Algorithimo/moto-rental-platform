@@ -15,6 +15,7 @@ The progress of the milestone, where a session resumes from, is in [roadmap-anda
 - [#303](https://github.com/Algorithimo/moto-rental-platform/issues/303) Decide who confirms a return, and what a return registered before its day charges
 - [#30](https://github.com/Algorithimo/moto-rental-platform/issues/30) Authentication in the published environment
 - [#302](https://github.com/Algorithimo/moto-rental-platform/issues/302) Audit the .NET tools and the base images for known vulnerabilities
+- [#305](https://github.com/Algorithimo/moto-rental-platform/issues/305) Accept or treat three security limits the register already names
 - [#31](https://github.com/Algorithimo/moto-rental-platform/issues/31) Angular 21 skeleton: standalone, signals, CI build and published
 - [#32](https://github.com/Algorithimo/moto-rental-platform/issues/32) Angular login (OIDC) and role guards
 - [#33](https://github.com/Algorithimo/moto-rental-platform/issues/33) Admin screen: motorcycle list and registration

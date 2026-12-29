@@ -159,7 +159,7 @@ flowchart TB
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
 | TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | It does not exist yet |
 | TB-8 | The platform and the payment provider | Confirmations of payment, live events | It does not exist yet |
-| TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; each value of a request is cleaned before it is written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
+| TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
 
 ## 5. Threats
 
@@ -177,7 +177,7 @@ flowchart TB
 | TM-08 | TB-1 | Spoofing | Another site reads the answers of the API through the browser of a visitor | treated | RK-01 | #159: no origin is allowed by default. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsTests.cs` |
 | TM-09 | TB-1 | Denial of service | One client sends too many requests, or bodies that are too large | treated | RK-12 | #161, #209, #232, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLimitTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsLimitTests.cs` |
 | TM-10 | TB-1 | Denial of service | The cost of one request grows with the size of a table | treated | RK-34 | #207, #255. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ListPagesTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ReadWithoutRentalsTests.cs` |
-| TM-11 | TB-1 | Denial of service | One field sent many times makes one request cost much more than its size | treated | none | #212. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestMistakeTests.cs` |
+| TM-11 | TB-1 | Denial of service | One field sent many times makes one request cost much more than its size | treated | none | #212. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Api/RequestBodyFormatterTests.cs` |
 | TM-12 | TB-1 | Denial of service | The stored idempotency keys grow without end | treated | none | #268. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/IdempotencyStoreTests.cs` |
 | TM-13 | TB-1 | Tampering | The amount of a return is changed by a date of the past or of a far future | treated | RK-32 | #206, #266. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ReturnDateFloorTests.cs` |
 | TM-14 | TB-1 | Tampering | A return registered before its day closes the rental, and days late after that are not charged | open | RK-32 | #303 |
@@ -204,7 +204,7 @@ Tampering with a command through the text of a request has no row: the commands 
 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
-| TM-24 | TB-3 | Tampering | An event is lost between the fact and its notification | treated | RK-05 | #56, #211, ADR 0008. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/OutboxTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs` |
+| TM-24 | TB-3 | Tampering | An event is lost between the fact and its notification | treated | RK-05 | #56, #211, ADR 0008. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/OutboxTests.cs`, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/MotorcycleRegistrationTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs` |
 | TM-25 | TB-3 | Tampering | An event delivered twice is stored twice | treated | RK-17 | #21, D54. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/NotificationConcurrencyTests.cs` |
 | TM-26 | TB-3 | Denial of service | A failure that does not pass sets good events aside, and nobody is told | open | RK-05 | #23, #166 |
 | TM-27 | TB-3 | Spoofing | Somebody who is not the platform sends or reads events in the published broker | open | none | #23 |
@@ -227,11 +227,11 @@ Spoofing, repudiation and elevation of privilege are the ones of TB-1: a photo a
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-32 | TB-5 | Spoofing | A stored key of the cloud is stolen from the pipeline | treated | none | #14: no key is stored. `infra/github-identity.sh` and `.github/workflows/deploy.yml` |
-| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | accepted | RK-29 | D63 and D67, by the owner: it trusts `main` only and has no role outside the group |
+| TM-33 | TB-5 | Elevation of privilege | The pipeline changes any resource of its group, also what guards the database | open | RK-29 | #305. The owner chose the role Contributor on the resource group (D63, D67): it trusts `main` only and has no role outside the group |
 | TM-34 | TB-5 | Tampering | A change reaches `main` without the checks | treated | RK-33 | #204. `.github/rulesets/main.json` |
-| TM-35 | TB-5 | Tampering | Whoever holds the sign-in of the owner changes the rules, or a pull request changes the checks that judge it | accepted | RK-33 | D108: no approval is asked, because there is no second reviewer |
+| TM-35 | TB-5 | Tampering | Whoever holds the sign-in of the owner changes the rules, or a pull request changes the checks that judge it | open | RK-33 | #305. The owner decided that no approval is asked (#204) |
 | TM-36 | TB-5 | Information disclosure | A secret enters the public repository | treated | RK-11 | #15, #204. `.github/workflows/gate.yml` and `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/VersionedSettingsTests.cs` |
-| TM-37 | TB-5 | Information disclosure | A secret in a form that the scanner does not know enters the repository | accepted | RK-11 | D108 |
+| TM-37 | TB-5 | Information disclosure | A secret in a form that the scanner does not know enters the repository | open | RK-11 | #305 |
 | TM-38 | TB-5 | Tampering | A package with a known vulnerability enters, directly or brought by another | treated | RK-21 | #204, #279. `.github/workflows/ci.yml` and `MotorcycleRental/Directory.Build.props` |
 | TM-39 | TB-5 | Tampering | A tool of the build or a base image has a known vulnerability, and no check looks at it | open | RK-21 | #302 |
 | TM-40 | TB-5 | Tampering | Somebody who is not the platform reads or replaces an image | treated | none | #16: no anonymous access and no shared user. `infra/platform.json` |
@@ -364,7 +364,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 23 treated, 5 accepted and 28 open. 36 come from a risk of the register and 20 have none.
+There are 56 threats: 23 treated, 2 accepted and 31 open. 36 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
@@ -414,5 +414,6 @@ The 8 security risks of the register each have at least one threat.
 | #302 | TM-39 |
 | #303 | TM-14 |
 | #304 | TM-54 |
+| #305 | TM-33, TM-35, TM-37 |
 
-**Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78; TM-33 to D63 and D67; TM-35 and TM-37 to D108.
+**Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78.

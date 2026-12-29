@@ -1,8 +1,8 @@
 == V2: state of TM-01 changed
 == v2
 BAD TM-01 
-accepted 5
-open 27
+accepted 2
+open 30
 treated 23
 closed 1
 exit 1

@@ -126,3 +126,9 @@ test('a list only put in another order touches no issue', () => {
   const before = roadmap([entry(1), entry(2)], [1, 2]), after = roadmap([entry(2), entry(1)], [2, 1]);
   assert.deepEqual([...road.touchedBy(before, after)], []);
 });
+
+test('a problem and a warning together are both told', () => {
+  const r = check({ head: [[entry(1), entry(99)], [1]], github: [gh(1)] });
+  assert.equal(r.problems.length, 1);
+  assert.equal(r.warnings.length, 1);
+});

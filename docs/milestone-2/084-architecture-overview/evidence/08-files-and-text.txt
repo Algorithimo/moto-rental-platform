@@ -13,8 +13,12 @@ docs/milestone-2/084-architecture-overview/evidence/05-proofs-of-section-8.txt
 docs/milestone-2/084-architecture-overview/evidence/06-target-and-approval.txt
 docs/milestone-2/084-architecture-overview/evidence/07-checkers.txt
 docs/milestone-2/084-architecture-overview/evidence/08-files-and-text.txt
+docs/milestone-2/084-architecture-overview/evidence/09-drawing-parts.png
+docs/milestone-2/084-architecture-overview/evidence/10-drawing-data.png
+docs/milestone-2/084-architecture-overview/evidence/11-drawing-target.png
 docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
 docs/milestone-2/084-architecture-overview/plan.md
+docs/milestone-2/084-architecture-overview/result.md
 docs/milestone-2/roadmap-andamento.md
 docs/milestones.md
 docs/readme-claude-setup.md

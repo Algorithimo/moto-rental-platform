@@ -34,3 +34,10 @@ test('a reference to a line that exists passes, and "lines N and M" after it is 
   assert.match(out, /a\.cs:2 {2}\| {2}two/);
   assert.match(out, /3 references, 0 broken/);
 });
+
+test('a missing file and a line beyond the end are told', () => {
+  const { out } = check({ 'page.md': `\`MotorcycleRental/none.cs:1\` and \`${CODE}:9\`` });
+  assert.match(out, /MISSING FILE .*none\.cs:1/);
+  assert.match(out, /MISSING LINE .*a\.cs:9/);
+  assert.match(out, /2 references, 2 broken/);
+});

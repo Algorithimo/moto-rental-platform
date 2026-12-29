@@ -14,7 +14,7 @@ namespace MotorcycleRental.UnitTests.Api;
 public class IdempotencyMiddlewareTests
 {
     private static readonly FixedClock Clock = FixedClock.On(2030, 6, 10);
-    private static readonly IdempotencySettings Settings = new(TimeSpan.FromHours(24), TimeSpan.FromSeconds(60));
+    private static readonly IdempotencySettings Settings = new(TimeSpan.FromHours(24), TimeSpan.FromSeconds(60), TimeSpan.FromHours(24));
 
     private sealed class Store : IIdempotencyStore
     {

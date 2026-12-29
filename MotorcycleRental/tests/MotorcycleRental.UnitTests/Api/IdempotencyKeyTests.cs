@@ -47,19 +47,21 @@ public class IdempotencyKeyTests
     [Fact]
     public void With_no_setting_an_answer_is_kept_24_hours_and_a_claim_60_seconds()
     {
-        Assert.Equal(new IdempotencySettings(TimeSpan.FromHours(24), TimeSpan.FromSeconds(60)), Read());
+        Assert.Equal(new IdempotencySettings(TimeSpan.FromHours(24), TimeSpan.FromSeconds(60), TimeSpan.FromHours(24)), Read());
     }
 
     [Fact]
     public void The_times_come_from_the_settings()
     {
-        Assert.Equal(new IdempotencySettings(TimeSpan.FromHours(2), TimeSpan.FromSeconds(5)),
-            Read(("Idempotency:KeyLifetimeHours", "2"), ("Idempotency:ClaimSeconds", "5")));
+        Assert.Equal(new IdempotencySettings(TimeSpan.FromHours(2), TimeSpan.FromSeconds(5), TimeSpan.FromHours(3)),
+            Read(("Idempotency:KeyLifetimeHours", "2"), ("Idempotency:ClaimSeconds", "5"), ("Idempotency:RemoveAfterHours", "3")));
     }
 
     [Theory]
     [InlineData("Idempotency:KeyLifetimeHours", "0")]
     [InlineData("Idempotency:ClaimSeconds", "-1")]
+    [InlineData("Idempotency:RemoveAfterHours", "0")]
+    [InlineData("Idempotency:RemoveAfterHours", "-1")]
     public void A_time_that_is_not_above_zero_stops_the_start_and_names_the_setting(string key, string value)
     {
         var error = Assert.Throws<InvalidOperationException>(() => Read((key, value)));

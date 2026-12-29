@@ -1,0 +1,43 @@
+Search: grep -rnE "catch|LogWarning" MotorcycleRental/src/MotorcycleRental.Application/Services
+
+Before (d59f911): 14 catch blocks
+DriverService.cs:85:            catch (BusinessRuleException ex)
+DriverService.cs:87:                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
+DriverService.cs:154:            catch (BusinessRuleException ex)
+DriverService.cs:156:                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
+DriverService.cs:159:            catch (ConcurrencyConflictException ex)
+DriverService.cs:162:                _logger.LogWarning(ex, "Conflict with another request");
+MotorcycleService.cs:100:            catch (BusinessRuleException ex)
+MotorcycleService.cs:102:                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
+MotorcycleService.cs:215:            catch (Exception ex) when (ex is InvalidDomainOperationException or BusinessRuleException)
+MotorcycleService.cs:217:                _logger.LogWarning("Cannot update motorcycle plate: {Reason}", ex.Message);
+MotorcycleService.cs:220:            catch (ConcurrencyConflictException ex)
+MotorcycleService.cs:223:                _logger.LogWarning(ex, "Conflict with another request");
+MotorcycleService.cs:266:            catch (BusinessRuleException ex)
+MotorcycleService.cs:269:                _logger.LogWarning(ex, "Cannot delete motorcycle");
+MotorcycleService.cs:272:            catch (ConcurrencyConflictException ex)
+MotorcycleService.cs:275:                _logger.LogWarning(ex, "Conflict with another request");
+RentalService.cs:104:            catch (EntityNotFoundException ex)
+RentalService.cs:107:                _logger.LogWarning(ex, "Rental of a record deleted at the same moment");
+RentalService.cs:110:            catch (ConcurrencyConflictException ex)
+RentalService.cs:113:                _logger.LogWarning(ex, "Conflict with another request");
+RentalService.cs:116:            catch (BusinessRuleException ex)
+RentalService.cs:118:                _logger.LogWarning("Business rule violation: {Reason}", ex.Message);
+RentalService.cs:191:            catch (InvalidDomainOperationException ex)
+RentalService.cs:193:                _logger.LogWarning("Cannot simulate return: {Reason}", ex.Message);
+RentalService.cs:235:            catch (InvalidDomainOperationException ex)
+RentalService.cs:237:                _logger.LogWarning("Cannot process return: {Reason}", ex.Message);
+RentalService.cs:240:            catch (ConcurrencyConflictException ex)
+RentalService.cs:243:                _logger.LogWarning(ex, "Rental returned by another request at the same moment");
+
+After
+ExpectedRefusal.cs:44:            catch (DomainException ex) when (Array.Find(expected, e => e._type.IsInstanceOfType(ex)) is { } refusal)
+ExpectedRefusal.cs:48:                    logger.LogWarning(ex, refusal._entry);
+ExpectedRefusal.cs:52:                    logger.LogWarning(refusal._entry, ex.Message);
+
+T1 and T2 on the code before the refactor, with the level of row 1 changed and a catch added to the sign-up (then restored):
+An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "sign-up", thrown: "BusinessRule", kind: Refusal, sentence: null, template: "Business rule violat
+An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(operation: "sign-up", thrown: "BusinessRule", kind: Refusal, sentence: null, template: "Business rule violat
+An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "sign-up", thrown: "Conflict") [FAIL]
+An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(operation: "sign-up", thrown: "Conflict") [1 ms]
+Com falha! – Com falha:     2, Aprovado:    30, Ignorado:     0, Total:    32, Duração: 263 ms - MotorcycleRental.UnitTests.dll (net10.0)

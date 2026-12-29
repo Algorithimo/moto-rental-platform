@@ -89,6 +89,7 @@ export function touchedBy(base, head) {
   const numbers = [...before.keys(), ...after.keys(), ...base.closed, ...head.closed];
   return new Set(numbers.filter(n => before.get(n) !== after.get(n) || base.closed.includes(n) !== head.closed.includes(n)));
 }
+
 export function report(differences, touched) {
   const texts = fails => differences.filter(d => (!touched || touched.has(d.issue)) === fails).map(d => d.text);
   return { problems: texts(true), warnings: texts(false) };
@@ -168,6 +169,7 @@ async function main(args) {
   const github = await readGitHub({ fetch, api: option('--api') ?? 'https://api.github.com', repo: roadmap.repo, pull: option('--pull'), token: process.env.GITHUB_TOKEN });
   if (github.notCompared) {
     console.log(`${base ? 'WARNING' : 'PROBLEM'}: not compared: ${github.notCompared}`);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::${base ? 'warning' : 'error'}::Roadmap: not compared: ${github.notCompared}`);
     return base ? 0 : 1;
   }
   const closing = closedBy(github.body, roadmap.repo);

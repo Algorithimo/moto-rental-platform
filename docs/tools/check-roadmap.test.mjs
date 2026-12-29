@@ -305,3 +305,8 @@ test('no text that comes from GitHub is told when its answer is not JSON', async
   const result = await read({ issues: [() => json('<title>from GitHub</title>')] });
   assert.deepEqual(result, { notCompared: 'the answer is not JSON' });
 });
+
+test('on GitHub Actions "not compared" is annotated too', async () => {
+  const { out } = await command(PR, { status: 500, base: [[entry(1)], [1]], actions: true });
+  assert.match(out, /^::warning::Roadmap: not compared: GitHub answered 500/m);
+});

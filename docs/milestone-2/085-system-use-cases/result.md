@@ -20,7 +20,7 @@
 
 | Check | Result |
 |---|---|
-| V1 to V4 | 0 differences: business use cases 15 of 15, requirements 34 of 34 (29, 5, 0), system use cases 19 (15, 4), endpoints 17 of 17 and 3 health addresses, 51 sentences ([01](evidence/01-check.txt)) |
+| V1 to V4 | 0 differences: business use cases 15 of 15, requirements 34 of 34 (29, 5, 0), system use cases 19 (15, 4), endpoints 17 of 17 and 3 health addresses, 59 sentences ([01](evidence/01-check.txt)) |
 | V5 | Nine deliberate breaks, nine exits with 1, each naming what was changed; the untouched page exits 0 ([02](evidence/02-deliberate-breaks.txt)) |
 | V6 | Table of the writer ([03](evidence/03-cards-against-code.md)); to be checked by the reviewer |
 | V7, V8 | For the reviewer; the open choices named in the page are listed in [05](evidence/05-open-choices.txt) |
@@ -40,6 +40,7 @@ The plan had not read the texts of #27, #41 to #43, #57, #66 and #303, and was w
 - **Signing out** (#32) is a flow of SUC-01, so that the screen items of V7 have a place.
 - **Refusals the facts of the plan did not list:** the invalid `Idempotency-Key` (400, SUC-12 E1 and SUC-15 E1), the form that cannot be read (400, SUC-10 E2), the rental not found (404, SUC-13 E1).
 - **Found by reading the threat model to its end:** SUC-13 did not say what the list of the rentals of another driver answers (D150; E2 and a row of section 9), SUC-01 E2 gave 401 to any request with no token although some endpoints stay public, and the row of section 9 about them now names the ones of its question 4.
+- **From the review of #315:** section 3 says what repeating a registration or a photo does, which answers store nothing, and the refusals of an unknown address, method and unreadable body; SUC-08 says its duplicates hold for two requests together and for a lost answer; SUC-01 has the provider down and the change of keys (A4, E6).
 - The script also checks the sentences of the alternative flows, and the three tables of section 10 against the cards.
 - The evidence of V13 is three screenshots and not one.
 

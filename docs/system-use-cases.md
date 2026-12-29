@@ -42,18 +42,21 @@ A use case here says how the platform, **as Milestone 2 leaves it**, answers eac
 
 ## 3. What any request can receive
 
-A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](adr/0007-error-shape-and-status-codes.md)). A refusal by these answers stores nothing.
+A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](adr/0007-error-shape-and-status-codes.md)). The answers from 400 to 429 in this table store nothing. After a 500, or with no answer, the operation may have been done.
 
 | Status | Sentence | When |
 |---|---|---|
 | 400 | by field, in `errors`, all together | A field missing or in the wrong format, an id that is not an id, a page or a page size out of range (20 in a page by default, 100 at most) |
 | 401 and 403 | none yet | No sign-in, wrong role: planned (#28). Which endpoints stay public is decided in #28 |
+| 400 | "The request has no body: send a JSON object with the fields", "The body is not valid JSON: send a JSON object with the fields", "The body must be a JSON object, with the fields between { and }" or "The request could not be read", in `detail` | A body that cannot be read at all; for a form, SUC-10 E2 |
+| 404 | "There is nothing at this address" | No endpoint has the address |
+| 405 | "This address does not accept this method" | The address exists and not for this method |
 | 404 | the sentence of the use case | The record does not exist. The same answer for the record of another driver, planned (#29) |
 | 413 | "The request body is too large" | Body over the limit of size |
 | 415 | "This type of content is not accepted: …" | Another type of content |
 | 429 | "Too many requests. Try again in … seconds" | Over the limit of requests |
 | 500 | "An error occurred while processing your request" | Nobody expected it |
-| no answer | none | The connection was lost. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15) |
+| no answer | none | The connection was lost, and the operation may have been done. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15). Repeating the registration of a motorcycle that was stored is refused with "Plate already exists" (SUC-03 E2), and repeating a sign-up that was stored with "CNPJ already exists" (SUC-08 E2). A photo sent again is accepted and takes the place of the one before (SUC-10 A1) |
 
 **With the sign-in.** Only a signed-in person registers as a driver, once and for themself (D181). Who creates an account gets the role driver by itself, and nobody becomes administrator by signing up (D183). Today the request says who the driver is (`driverId` in the body or in the address); with the sign-in it comes from the token, planned (#29).
 
@@ -76,12 +79,14 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - A1. The person has no account: they create one at the identity provider and get the role driver, planned (#27).
   - A2. The person signs out, and nothing of their role is shown any more, planned (#32). A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
   - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#28, #32).
+  - A4. The provider is down and the API already has its keys: requests with a token still valid are answered as usual, planned (#28).
 - **Exceptions:**
   - E1. The provider does not accept what the person typed: the provider says so and no token is given, planned (#27).
   - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored, planned (#28).
   - E3. A token whose role may not do the action: 403, nothing is stored, planned (#28).
   - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403, planned (#28). The tolerance of the clock at that end is decided in #28.
   - E5. The provider is down: nobody can sign in or renew, planned (#27). The status of a request when the API cannot read the keys of the provider is decided in #28.
+  - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored, planned (#28).
 - **Rules:** BR-22, not applied today: planned (#28, #29).
 
 ## 5. Fleet
@@ -166,10 +171,10 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - A2. The company number or the licence number is sent with punctuation: only its digits count.
 - **Exceptions:**
   - E1. Fields missing or not valid: 400, all told together, among them "Driver must be at least 18 years old", "CNPJ is not valid" and "CNH must have 11 digits". Nothing is stored.
-  - E2. The company number belongs to a driver: 409, "CNPJ already exists". Nothing is stored.
-  - E3. The licence number belongs to a driver: 409, "CNH already exists". Nothing is stored.
-  - E4. The identifier belongs to a driver: 409, "Identifier already exists". Nothing is stored.
-  - E5. The person is already a driver, also when two requests arrive together: 409, one driver is stored, planned (#29).
+  - E2. The company number belongs to a driver: 409, "CNPJ already exists", also when two requests arrive together. Nothing is stored for the refused one.
+  - E3. The licence number belongs to a driver: 409, "CNH already exists", also when two requests arrive together. Nothing is stored for the refused one.
+  - E4. The identifier belongs to a driver: 409, "Identifier already exists", also when two requests arrive together. Nothing is stored for the refused one.
+  - E5. The person is already a driver, also when two requests arrive together or when the answer of a first sign-up was lost and it is repeated: 409, one driver is stored, planned (#29).
 - **Rules:** BR-07, BR-08, BR-09, BR-10.
 
 ### SUC-09 See one's own registration

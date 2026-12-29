@@ -88,6 +88,7 @@ If changed: those two use cases.
 | T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
 | T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
+| T62 #85 | `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` | The script does not check the order of the refusals, and skips the lines with "planned" or "decided in". |
 
 ## Causes of refusal
 

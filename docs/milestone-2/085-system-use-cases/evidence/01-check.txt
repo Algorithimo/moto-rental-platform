@@ -4,7 +4,7 @@ system use cases: 19 (15 detailed, 4 not)
 business use cases: 15 of 15
 requirements: 34 of 34 (29 detailed, 5 only not detailed, 0 not covered)
 endpoints: 17 of 17, 3 with no use case
-sentences checked: 51; planned or decided issues mentioned: 154
+sentences checked: 59; planned or decided issues mentioned: 156
 recount for the use case points (main flow steps + alternative flows + exceptions of its system use cases):
   UC-01 (SUC-03): 3 + 3 + 2 = 8, weight 15
   UC-02 (SUC-02): 2 + 4 + 2 = 8, weight 15
@@ -16,5 +16,5 @@ recount for the use case points (main flow steps + alternative flows + exception
   UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
   UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
   UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
-  UC-13 (SUC-01): 4 + 3 + 5 = 12, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
 0 differences

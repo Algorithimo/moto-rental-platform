@@ -7,7 +7,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 ## Goal
 
-Today the API is published, and the worker and the broker are not: the whole happy path runs only on one machine with Docker Compose. The plan ends when anyone can walk it through a public link:
+Today the whole happy path runs only on one machine with Docker Compose: the Azure environment, where the API was published without the worker and the broker, is turned off since 2026-12-29 until Milestone 5. The plan ends when anyone can walk it through a public link:
 
 1. The administrator signs in and registers a motorcycle.
 2. The registration publishes an event; a consumer stores a notification for the cutoff year.
@@ -23,9 +23,10 @@ Estimates are upper bounds from issue sizes (S up to 1h, M up to 2h, L up to 4h)
 | Phase | Milestone | Outcome | Issues | Estimate |
 |---|---|---|---|---|
 | 0 | [Reliable base](https://github.com/Algorithimo/moto-rental-platform/milestone/1) | Supported runtime, tests, CI, container image | #1 to #11, #58, #59, #64, #76 to #83, #129 to #131 | up to 49h |
-| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API, database, Service Bus and file storage live on Azure, deployed by GitHub Actions | #12 to #25, #56, #57, #73, #132, #133, #138, #139, #158 to #166, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232, #253 to #257, #262, #264, #266, #267, #268 (#253 and #254 left for after Milestone 2), #273 to #281, #304 | up to 135h |
-| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #43, #66, #67, #68, #69, #70, #84 to #89, #282, #302, #303, #305 | up to 87h |
+| 1 | [Cloud](https://github.com/Algorithimo/moto-rental-platform/milestone/2) | API and database published on Azure by GitHub Actions; the outbox and the licence photo built and checked locally | #12 to #22, #24, #56, #57, #73, #132, #133, #138, #139, #158 to #165, #180, #181, #185, #188, #189, #192, #194, #195, #201, #203, #204, #206 to #212, #221, #228, #231, #232, #253 to #257, #262, #264, #266, #267, #268 (#253 and #254 left for after Milestone 2), #273 to #281 | up to 128h |
+| 2 | [Full stack and differentiators](https://github.com/Algorithimo/moto-rental-platform/milestone/3) | OIDC login, Angular front end, Redis cache, OpenTelemetry | #26 to #29, #31 to #39, #41 to #43, #66, #67, #68, #69, #70, #84 to #89, #282, #302, #303, #305 | up to 83h |
 | 3 | [Infrastructure as code (optional)](https://github.com/Algorithimo/moto-rental-platform/milestone/4) | Terraform and local Kubernetes | #44 to #48 | up to 15h |
+| 5 (before 4) | [Migration to Azure](https://github.com/Algorithimo/moto-rental-platform/milestone/6) | What was built locally published with Terraform and checked at the public URL | #23, #25, #30, #40, #166, #304, #308, #309 | up to 18h |
 | 4 | [Wrap-up](https://github.com/Algorithimo/moto-rental-platform/milestone/5) | Demo walkthrough, README, résumé lines | #49 to #51 | up to 5h |
 
 ## Method
@@ -34,7 +35,7 @@ The project follows a reduced OpenUP roadmap. The artifacts of Conception (proce
 
 ## Order of work
 
-The first cloud delivery puts the API online with the minimum (walking skeleton); every later issue ships to that environment.
+The first cloud delivery put the API online with the minimum (walking skeleton), and every later issue shipped to that environment until 2026-12-29, when it was turned off. Since then an issue is checked on the local Compose stack, and the cloud part comes in phase 5, after phase 2 is tested and #48 is done, before the wrap-up.
 
 ```mermaid
 flowchart LR
@@ -50,16 +51,16 @@ flowchart LR
     I15 --> I16
     I16 --> I17["#17 Continuous deploy"] --> I18["#18 PostgreSQL"]
     I9 --> I17
-    I17 --> SB["#21 to #23 Service Bus"]
+    I17 --> SB["#21 and #22 Messaging and worker"]
     I17 --> I24["#24 Blob storage"]
   end
   subgraph P2[Phase 2: full stack]
-    I17 --> AUTH["#26 to #30 OIDC"]
+    I17 --> AUTH["#26 to #29 OIDC"]
     I17 --> WEB["#31 to #38 Angular"]
-    I18 --> I39["#39 to #40 Redis"]
+    I18 --> I39["#39 Redis"]
     I17 --> OTEL["#41 to #43 OpenTelemetry"]
   end
-  P2 --> P3[Phase 3: IaC, optional] --> P4[Phase 4: wrap-up]
+  P2 --> P3[Phase 3: IaC, optional] --> P5[Phase 5: migration to Azure] --> P4[Phase 4: wrap-up]
   classDef critical stroke-width:3px;
   class I2,I3,I4,I11,I12,I13,I14,I15,I16 critical;
 ```
@@ -122,4 +123,5 @@ Dated entries of what was actually done, oldest first. Add an entry when a miles
 | 2026-12-29 | Issues #302 to #305 added, from the threat model (#282). #302, #303 and #304 are for three open weaknesses of the risk register that no open issue had: the tools and base images not audited (#302) and the return registered before its day (#303) in Milestone 2, and the daily cap of the log (#304) in Milestone 1, after #166. #305, in Milestone 2, asks the owner to accept or treat three limits that the register names and that had no acceptance of his. Backlog: 138 issues. |
 | 2026-12-29 | Issue #282 closed: the threat model of the system is in the repository ([threat-model.md](threat-model.md)). |
 | 2026-12-29 | The owner approved Milestone 1, confirmed the decisions taken under the standing instruction up to it and ordered Milestone 2 to start. |
+| 2026-12-29 | By decisions of the owner, the Azure environment is turned off and nothing is deleted (D178), a behaviour is checked on the local Compose stack until the migration (D179), and a Milestone 5, Migration to Azure, is added after Milestone 2 is tested and #48 is done, before Milestone 4 (D180). #23, #25, #166 and #304 moved to it from Milestone 1 and #30 and #40 from Milestone 2; issues #308 and #309 created in it. Backlog: 140 issues. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

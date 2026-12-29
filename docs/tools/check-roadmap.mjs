@@ -6,10 +6,22 @@
 // --api <url> replaces the address of GitHub; GITHUB_TOKEN is optional. Exit code 1 on a problem.
 
 export function readRoadmap(html) {
-  const line = name => html.match(new RegExp('^var ' + name + ' = (.*?);?\\r?$', 'm'))?.[1];
-  const issues = JSON.parse(line('ISSUES'));
-  const closed = JSON.parse(line('SNAPSHOT').match(/closed: (\[.*?\])/)[1]);
-  return { repo: line('REPO').slice(1, -1), issues, closed };
+  const line = name => {
+    const value = html.match(new RegExp('^var ' + name + ' = (.*?);?\\r?$', 'm'))?.[1];
+    if (!value) throw new Error(`the roadmap has no line "var ${name}"`);
+    return value;
+  };
+  const list = (name, text) => {
+    let value;
+    try { value = JSON.parse(text); } catch { /* told below */ }
+    if (!Array.isArray(value) || !value.length) throw new Error(`the ${name} of the roadmap is not a list with something in it`);
+    return value;
+  };
+  return {
+    repo: line("REPO").slice(1, -1),
+    issues: list("ISSUES", line("ISSUES")),
+    closed: list("SNAPSHOT", line("SNAPSHOT").match(/closed: (\[.*?\])/)?.[1]),
+  };
 }
 
 export function readProgress(markdown) {
@@ -17,6 +29,7 @@ export function readProgress(markdown) {
   const tasks = markdown.match(/^## Tasks$([\s\S]*?)(?=^## |(?![\s\S]))/m)?.[1] ?? "";
   for (const m of tasks.matchAll(/^\| (T\d+) \| #(\d+)/gm)) rows.push({ task: m[1], issue: Number(m[2]) });
   for (const m of markdown.matchAll(/^## (T\d+) - #(\d+)/gm)) sections.push({ task: m[1], issue: Number(m[2]) });
+  if (!rows.length) throw new Error('the progress page has no row of tasks under "## Tasks"');
   return { rows, sections };
 }
 
@@ -36,6 +49,5 @@ export function checkPages(roadmap, progress) {
   for (const s of progress.sections) {
     if (!progress.rows.some(r => r.task === s.task && r.issue === s.issue)) problems.push(`section ${s.task} has no row for #${s.issue}`);
   }
-  // next rule
   return problems;
 }

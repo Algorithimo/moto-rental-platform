@@ -37,6 +37,15 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         private sealed record FirstOfTheLine(int Waiting, DateTime OccurredAt, int Attempts);
 
+        // One statement with no transaction around it, and without the lock of the dispatcher. An event that waits has no
+        // SentAt, so it never meets the condition.
+        public Task<int> RemoveSentAsync(DateTime sentUntil, int max, CancellationToken cancellationToken = default) =>
+            Context.Database.ExecuteSqlAsync($"""
+                DELETE FROM "OutboxMessages" WHERE "Id" = ANY(ARRAY(
+                    SELECT "Id" FROM "OutboxMessages" WHERE "SentAt" <= {sentUntil}
+                    ORDER BY "SentAt" LIMIT {max} FOR UPDATE SKIP LOCKED))
+                """, cancellationToken);
+
         public async Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work)
         {
             await using var transaction = await Context.Database.BeginTransactionAsync();

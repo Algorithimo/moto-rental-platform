@@ -49,6 +49,15 @@ namespace MotorcycleRental.Infrastructure.Idempotency
 
         public Task ReleaseAsync(Guid claimId) => context.IdempotencyKeys.Where(r => r.Id == claimId).ExecuteDeleteAsync();
 
+        // One statement. FOR UPDATE reads the condition again on a row that changed meanwhile, so a key taken over or
+        // completed is left; SKIP LOCKED waits for no request; the array is computed once, so the limit holds.
+        public Task<int> RemoveExpiredAsync(DateTime expiredUntil, int max, CancellationToken cancellationToken) =>
+            context.Database.ExecuteSqlAsync($"""
+                DELETE FROM "IdempotencyKeys" WHERE "Id" = ANY(ARRAY(
+                    SELECT "Id" FROM "IdempotencyKeys" WHERE "ExpiresAt" <= {expiredUntil}
+                    ORDER BY "ExpiresAt" LIMIT {max} FOR UPDATE SKIP LOCKED))
+                """, cancellationToken);
+
         private static KeyHolder HolderOf(IdempotencyRecord row) =>
             new(row.RequestHash, row.Status is { } status ? new StoredAnswer(status, row.ContentType, row.Location, row.Body!) : null);
     }

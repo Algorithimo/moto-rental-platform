@@ -148,6 +148,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Outbox:PollingIntervalSeconds` | Só no worker: segundos entre duas buscas por eventos à espera; aceita fração | `1` | `1` |
 | `Outbox:BatchSize` | Só no worker: quantos eventos são enviados em cada transação | `20` | `20` |
 | `Outbox:MaxRetryDelaySeconds` | Só no worker: maior espera entre tentativas quando o envio falha. A espera começa no intervalo de busca e dobra a cada falha | `60` | `60` |
+| `Outbox:RemoveSentAfterDays` | Só no worker: depois de quantos dias do envio um evento é apagado da tabela; maior que zero | `7` | `7` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin`. O navegador pode guardar por 10 minutos a resposta do preflight de uma origem permitida (`Access-Control-Max-Age`, em `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`) | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31) |
 | `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. Dos endereços de saúde, só `/health` não conta; `/health/ready` e `/health/outbox` contam como os demais endereços. O documento da API (`/swagger/v1/swagger.json`) e cada arquivo da sua página contam como os demais endereços. O preflight de CORS (`OPTIONS` com `Origin` e `Access-Control-Request-Method`) conta no mesmo limite, em qualquer endereço, `/health` incluído. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
@@ -155,10 +156,11 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
 | `Idempotency:KeyLifetimeHours` | Por quantas horas, a partir da primeira requisição, a resposta de uma `Idempotency-Key` é guardada; maior que zero | `24` | `24` |
 | `Idempotency:ClaimSeconds` | Por quantos segundos uma requisição que ainda não respondeu segura a chave; depois disso a próxima com a mesma chave é executada. Maior que zero | `60` | `60` |
+| `Idempotency:RemoveAfterHours` | Quantas horas depois de vencida uma chave é apagada; maior que zero, e maior que a operação mais lenta, para que a resposta dela ainda seja guardada | `24` | `24` |
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
 | `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
 
-As três chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`). As duas `Idempotency` também, ou a API não sobe (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencySettings.cs`).
+As quatro chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`). As três `Idempotency` também, ou a API não sobe (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencySettings.cs`).
 
 Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 
@@ -205,7 +207,7 @@ Exchange `motorcycle.events`, fila `motorcycle.created.2024`, chave `motorcycle.
 - O consumidor trata um evento de cada vez; os outros esperam na fila (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs`).
 - Se o tratamento falha por algo que pode passar, como o banco fora do ar, o evento volta para a fila e é tentado de novo sem limite de vezes, com uma espera que dobra de 1 a 60 segundos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs`). Um evento que não pode ser tratado vai para a fila `motorcycle.failed.dlq` depois de três tentativas; nada lê essa fila.
 - Com mais de um worker, um envia de cada vez (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs`).
-- Os eventos já enviados continuam na tabela; nada os apaga.
+- Um evento enviado é apagado 7 dias depois (`Outbox:RemoveSentAfterDays`) pelo worker, ao subir e depois a cada hora (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/SentEventsRemovalService.cs`); um evento à espera nunca é apagado. No ambiente publicado ainda não há worker (#23): nenhum evento é enviado, e nenhum há para apagar.
 
 ### Quanto o outbox está atrasado
 
@@ -305,7 +307,7 @@ Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/test
 - Uma recusa (4xx) também é repetida: depois de corrigir a causa, use uma chave nova. Uma resposta 5xx não é guardada, e a mesma chave executa de novo.
 - Mesma chave com outro corpo: 422. Mesma chave enquanto a primeira ainda está em andamento: 409 com `Retry-After`. Chave malformada: 400.
 - A chave vale para o método e o endereço. Como ainda não há autenticação, ela não distingue quem chama.
-- A resposta fica 24 horas na tabela `IdempotencyKeys`; as linhas vencidas não valem mais, e nada as apaga ainda. Quem decide qual requisição é a primeira é um índice único do banco (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs`), porque a API pode ter mais de uma réplica.
+- A resposta fica 24 horas na tabela `IdempotencyKeys`; as linhas vencidas não valem mais e são apagadas 24 horas depois de vencidas (`Idempotency:RemoveAfterHours`) pela própria API, localmente e no ambiente publicado, depois de responder a uma requisição que usou uma chave nova; sem requisições com chave nova, as últimas vencidas ficam (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs`). Quem decide qual requisição é a primeira é um índice único do banco (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs`), porque a API pode ter mais de uma réplica.
 
 Sem o cabeçalho nada muda. Outro endpoint passa a aceitar a chave com o atributo `[Idempotent]` na action. As opções e os custos estão no [ADR 0009](docs/adr/0009-idempotency-key.md).
 

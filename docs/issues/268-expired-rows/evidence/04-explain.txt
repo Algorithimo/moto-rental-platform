@@ -1,0 +1,25 @@
+EXPLAIN of the removal of keys over 100,000 valid keys, PostgreSQL 16, database of the branch after its migrations.
+                                                                                        QUERY PLAN                                                                                         
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Delete on "IdempotencyKeys"  (cost=48.58..85.99 rows=0 width=0) (actual time=0.018..0.019 rows=0 loops=1)
+   Buffers: shared hit=2
+   InitPlan 1 (returns $1)
+     ->  Limit  (cost=0.30..4.33 rows=1 width=30) (actual time=0.012..0.012 rows=0 loops=1)
+           Buffers: shared hit=2
+           ->  LockRows  (cost=0.30..4.33 rows=1 width=30) (actual time=0.011..0.012 rows=0 loops=1)
+                 Buffers: shared hit=2
+                 ->  Index Scan using "IX_IdempotencyKeys_ExpiresAt" on "IdempotencyKeys" "IdempotencyKeys_1"  (cost=0.30..4.32 rows=1 width=30) (actual time=0.011..0.011 rows=0 loops=1)
+                       Index Cond: ("ExpiresAt" <= (now() - '24:00:00'::interval))
+                       Buffers: shared hit=2
+   ->  Bitmap Heap Scan on "IdempotencyKeys"  (cost=44.25..81.66 rows=10 width=6) (actual time=0.017..0.017 rows=0 loops=1)
+         Recheck Cond: ("Id" = ANY ($1))
+         Buffers: shared hit=2
+         ->  Bitmap Index Scan on "PK_IdempotencyKeys"  (cost=0.00..44.25 rows=10 width=0) (actual time=0.016..0.016 rows=0 loops=1)
+               Index Cond: ("Id" = ANY ($1))
+               Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=59
+ Planning Time: 0.455 ms
+ Execution Time: 0.189 ms
+(20 rows)
+

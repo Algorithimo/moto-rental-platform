@@ -42,6 +42,7 @@ public class VersionedSettingsTests
         Assert.Equal("5242880", settings["RequestLimits:MaxPhotoBytes"]);
         Assert.Equal("24", settings["Idempotency:KeyLifetimeHours"]);
         Assert.Equal("60", settings["Idempotency:ClaimSeconds"]);
+        Assert.Equal("24", settings["Idempotency:RemoveAfterHours"]);
     }
 
     [Fact]

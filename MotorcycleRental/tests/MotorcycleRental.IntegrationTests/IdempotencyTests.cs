@@ -11,8 +11,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.Infrastructure.Idempotency;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -106,6 +109,35 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
             return result;
         }
     }
+
+    /// <summary>Does something when the removal of the expired keys runs: waits, or fails.</summary>
+    private sealed class WhenKeysAreRemoved(Func<CancellationToken, Task> act) : DbCommandInterceptor
+    {
+        public override async ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
+        {
+            if (command.CommandText.Contains("DELETE FROM \"IdempotencyKeys\" WHERE \"Id\" = ANY")) await act(cancellationToken);
+            return result;
+        }
+    }
+
+    private static Action<IWebHostBuilder> OnRemoval(Func<CancellationToken, Task> act) => b => b.ConfigureTestServices(services =>
+        services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new WhenKeysAreRemoved(act))));
+
+    /// <summary>A key that expired long enough ago to be removed.</summary>
+    private Task SeedExpiredKeyAsync(MovableClock clock) => api.OnDatabaseAsync(db =>
+    {
+        var at = clock.Now.UtcDateTime.AddHours(-25);
+        return new IdempotencyStore(db).ClaimAsync(new IdempotencyClaim(Guid.NewGuid(), "old", "old", "hash", at, at.AddSeconds(60)));
+    });
+
+    private Task<bool> HasKeyAsync(string key) => api.OnDatabaseAsync(db => db.IdempotencyKeys.AnyAsync(r => r.Key == key));
+
+    private Task UntilRemovedAsync(string key) => Eventually.TrueAsync(async () => !await HasKeyAsync(key), $"the key {key} is removed");
+
+    /// <summary>A request that takes a key and creates nothing: it starts a removal.</summary>
+    private static async Task StartARemovalAsync(HttpClient client, string key) =>
+        Assert.Equal(HttpStatusCode.BadRequest, (await SendAsync(client, Rentals, "{}", key)).Status);
 
     /// <summary>A request held in the middle of its operation until the test lets it go.</summary>
     private sealed class Held
@@ -493,5 +525,158 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
             Assert.Contains("Retry-After", operation.Value.GetProperty("responses").GetProperty("409").GetProperty("description").GetString());
             Assert.Contains("another request", operation.Value.GetProperty("responses").GetProperty("422").GetProperty("description").GetString());
         });
+    }
+
+    [Fact]
+    public async Task With_no_worker_a_request_with_a_new_key_removes_the_expired_ones()
+    {
+        var clock = new MovableClock();
+        await using var host = Host(clock);
+        using var client = host.CreateClient();
+        await SeedExpiredKeyAsync(clock);
+
+        var answer = await SendAsync(client, Rentals, await RentalRequestAsync());
+
+        Assert.Equal(HttpStatusCode.Created, answer.Status);
+        await UntilRemovedAsync("old");
+        Assert.True(await HasKeyAsync(Key));
+    }
+
+    [Fact]
+    public async Task A_request_removes_no_more_than_100_expired_keys_the_oldest_first_and_the_next_one_the_rest()
+    {
+        var clock = new MovableClock();
+        await using var host = Host(clock);
+        using var client = host.CreateClient();
+        var now = clock.Now.UtcDateTime;
+        // all expired long ago; the lower the number, the older
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "IdempotencyKeys" ("Id", "Scope", "Key", "RequestHash", "ClaimedAt", "ExpiresAt")
+            SELECT gen_random_uuid(), 'old', 'old ' || lpad(i::text, 3, '0'), 'hash', {now.AddDays(-10)},
+                {now.AddDays(-5)} + i * interval '1 minute'
+            FROM generate_series(0, 149) i
+            """));
+        Task<List<string>> OldKeysAsync() => api.OnDatabaseAsync(db =>
+            db.IdempotencyKeys.Where(r => r.Scope == "old").Select(r => r.Key).Order().ToListAsync());
+
+        await StartARemovalAsync(client, "first");
+        // one statement: once any is gone, the whole round is
+        await Eventually.TrueAsync(async () => (await OldKeysAsync()).Count < 150, "the first removal ran");
+
+        Assert.Equal(Enumerable.Range(100, 50).Select(i => $"old {i:000}"), await OldKeysAsync());
+
+        await StartARemovalAsync(client, "second");
+        await Eventually.TrueAsync(async () => (await OldKeysAsync()).Count == 0, "the second removal removes the rest");
+    }
+
+    [Fact]
+    public async Task After_a_removal_a_valid_key_repeats_the_first_answer_and_an_expired_one_runs_again()
+    {
+        var clock = new MovableClock();
+        await using var host = Host(clock);
+        using var client = host.CreateClient();
+        var rental = await RentalRequestAsync();
+        var first = await SendAsync(client, Rentals, rental);
+
+        await SeedExpiredKeyAsync(clock);
+        await StartARemovalAsync(client, "another");
+        await UntilRemovedAsync("old");
+        AssertReplayOf(first, await SendAsync(client, Rentals, rental));
+
+        clock.Now = clock.Now.AddHours(49);
+        await StartARemovalAsync(client, "one more");
+        await UntilRemovedAsync(Key);
+        var again = await SendAsync(client, Rentals, rental);
+
+        again.Answer.AssertRefused("Driver already has an active rental");
+        Assert.Null(again.Replayed);
+        Assert.Equal(1, await RentalsAsync());
+    }
+
+    [Fact]
+    public async Task An_operation_slower_than_its_claim_keeps_its_answer_when_a_removal_runs_in_between()
+    {
+        var clock = new MovableClock();
+        var held = new Held();
+        await using var host = Host(clock, held.HoldAsync);
+        using var client = host.CreateClient();
+        var rental = await RentalRequestAsync();
+        var slow = SendAsync(client, Rentals, rental);
+        await held.Reached;
+
+        clock.Now = clock.Now.AddSeconds(61);
+        await SeedExpiredKeyAsync(clock);
+        await StartARemovalAsync(client, "another");
+        await UntilRemovedAsync("old");
+        held.Release();
+        var first = await slow;
+
+        Assert.Equal(HttpStatusCode.Created, first.Status);
+        AssertReplayOf(first, await SendAsync(client, Rentals, rental));
+    }
+
+    [Fact]
+    public async Task When_the_removal_fails_the_answer_is_the_same_and_a_later_request_removes()
+    {
+        var clock = new MovableClock();
+        var fails = true;
+        var attempts = 0;
+        var log = new RecordedLog();
+        var failing = OnRemoval(_ =>
+        {
+            Interlocked.Increment(ref attempts);
+            return fails ? throw new IOException("the removal") : Task.CompletedTask;
+        });
+        await using var host = Host(clock, configure: b =>
+        {
+            failing(b);
+            b.ConfigureTestServices(services => services.AddSingleton<ILoggerFactory>(log));
+        });
+        using var client = host.CreateClient();
+        var rental = await RentalRequestAsync();
+        await SeedExpiredKeyAsync(clock);
+
+        var first = await SendAsync(client, Rentals, rental);
+
+        Assert.Equal(HttpStatusCode.Created, first.Status);
+        AssertReplayOf(first, await SendAsync(client, Rentals, rental));
+        await Eventually.TrueAsync(() => Task.FromResult(Volatile.Read(ref attempts) == 1), "one removal tried");
+        Assert.True(await HasKeyAsync("old"));
+        await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Any(entry =>
+                entry.Level == LogLevel.Warning && entry.Exception is IOException && entry.Category.EndsWith("IdempotencyMiddleware"))),
+            "the failure is a warning of the middleware");
+
+        fails = false;
+        await StartARemovalAsync(client, "another");
+        await UntilRemovedAsync("old");
+    }
+
+    [Fact]
+    public async Task A_removal_that_never_ends_holds_no_answer_and_gives_up_after_its_limit()
+    {
+        var clock = new MovableClock();
+        var gaveUp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await using var host = Host(clock, configure: OnRemoval(async cancellationToken =>
+        {
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(60), cancellationToken);
+            }
+            finally
+            {
+                gaveUp.TrySetResult();
+            }
+        })).OnTheWebServer();
+        using var client = host.CreateClient();
+        var rental = await RentalRequestAsync();
+        await SeedExpiredKeyAsync(clock);
+
+        var first = await SendAsync(client, Rentals, rental);
+
+        Assert.Equal(HttpStatusCode.Created, first.Status);
+        Assert.False(gaveUp.Task.IsCompleted, "the answer waited for the removal");
+        AssertReplayOf(first, await SendAsync(client, Rentals, rental));
+        await gaveUp.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        Assert.True(await HasKeyAsync("old"));
     }
 }

@@ -87,6 +87,6 @@ export function touchedBy(base, head) {
   return new Set(numbers.filter(n => before.get(n) !== after.get(n) || base.closed.includes(n) !== head.closed.includes(n)));
 }
 export function report(differences, touched) {
-  const texts = fails => differences.filter(d => touched.has(d.issue) === fails).map(d => d.text);
+  const texts = fails => differences.filter(d => (!touched || touched.has(d.issue)) === fails).map(d => d.text);
   return { problems: texts(true), warnings: texts(false) };
 }

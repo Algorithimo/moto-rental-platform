@@ -132,3 +132,9 @@ test('a problem and a warning together are both told', () => {
   assert.equal(r.problems.length, 1);
   assert.equal(r.warnings.length, 1);
 });
+
+test('with no base, every difference is a problem', () => {
+  const r = check({ base: null, head: [[entry(1)], []], github: [gh(1, true), gh(2)] });
+  assert.equal(r.problems.length, 2);
+  assert.deepEqual(r.warnings, []);
+});

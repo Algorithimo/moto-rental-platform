@@ -30,4 +30,4 @@ The sentence of the refusal is the only code: its test is changed first and seen
 | V9 | Characterization before and after the sentence, against containers made for the run and removed | No difference |
 | V10 | `node docs/tools/check-artifacts.mjs` and the reference checker on each page that cites a changed file or was edited | 0 problems |
 | V11 | `dotnet test MotorcycleRental/MotorcycleRental.sln` | 548 unit and 523 integration or more, 0 failures |
-| V12 | The new sentence at the public URL | Pending until the merge deploys it |
+| V12 | The new sentence at the public URL | Pending until the merge deploys it; seen on 2026-12-29 (`result.md`) |

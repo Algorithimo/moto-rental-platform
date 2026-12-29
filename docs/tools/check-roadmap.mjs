@@ -31,6 +31,8 @@ export function checkPages(roadmap, progress) {
   for (const task of twice(ids)) {
     problems.push(`task ${task} is used by ${progress.rows.filter(r => r.task === task).map(r => '#' + r.issue).join(' and ')}`);
   }
+  const last = Math.max(0, ...ids.map(id => Number(id.slice(1))));
+  for (let k = 1; k <= last; k++) if (!ids.includes('T' + k)) problems.push(`task T${k} is missing from the table`);
   // next rule
   return problems;
 }

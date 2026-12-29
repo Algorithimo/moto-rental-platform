@@ -191,9 +191,10 @@ After green, each break alone, with its red output in `evidence/`: the extra tim
 
 ## Not confirmed
 
-None of these was read in the code of the library; the test beside each shows it.
+Answered before the code, from the source of aspnetcore release/10.0 and the documentation and source of PostgreSQL 16:
 
-1. `Response.OnCompleted` runs after the client has the whole answer, on Kestrel and on the server in memory (18, 14).
-2. The services of the request, and so its `AppDbContext`, are still alive in that callback, because callbacks run last registered first (14). If not, the callback opens a scope of its own.
-3. On HTTP/1.1 Kestrel reads the next request of a connection only after the callback ended (18 bounds the effect).
-4. PostgreSQL 16: `FOR UPDATE SKIP LOCKED` reads the condition again on a row that changed after the statement started; `= ANY(ARRAY(...))` computes the list once; `INSERT ... ON CONFLICT` that waited for a row then removed inserts it (8 to 12).
+1. Kestrel and the server in memory run `OnCompleted` after the answer was delivered; in memory the client gets it before the callback ended, so a test waits for the effect (`Eventually`).
+2. Callbacks run last registered first. The scope of the request is disposed by an `OnCompleted` registered at the first read of `RequestServices`, so a scoped service lives in a callback only if that read came before. `IdempotencyMiddleware` takes `IIdempotencyStore` as a parameter of `InvokeAsync`, which reads it: no scope of its own is needed.
+3. The next request of the same HTTP/1.1 connection waits for the callback. In memory an exception of the callback aborts the answer: all are caught inside it.
+4. `RequestAborted` is not used for the removal: whether it can already be cancelled there was not confirmed.
+5. `FOR UPDATE SKIP LOCKED` reads the condition again on the new version; an uncorrelated `ARRAY(subquery)` is evaluated once; `INSERT ... ON CONFLICT` that waited for a removed row inserts.

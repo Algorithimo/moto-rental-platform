@@ -12,7 +12,8 @@ let bad = 0;
 for (const ref of [...refs].sort()) {
   const i = ref.lastIndexOf(':'), path = ref.slice(0, i), line = Number(ref.slice(i + 1));
   if (!existsSync(path)) { console.log('MISSING FILE  ' + ref); bad++; continue; }
-  const lines = readFileSync(path, 'utf8').split('\n');
+  // The newline that ends a file starts no line.
+  const lines = readFileSync(path, 'utf8').replace(/\n$/, '').split('\n');
   if (line < 1 || line > lines.length) { console.log('MISSING LINE  ' + ref); bad++; continue; }
   console.log(ref + '  |  ' + lines[line - 1].trim().slice(0, 110));
 }

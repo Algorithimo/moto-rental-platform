@@ -41,3 +41,9 @@ test('a missing file and a line beyond the end are told', () => {
   assert.match(out, /MISSING LINE .*a\.cs:9/);
   assert.match(out, /2 references, 2 broken/);
 });
+
+test('the line after the final newline is broken', () => {
+  const { code, out } = check({ 'page.md': `\`${CODE}:4\`` });
+  assert.equal(code, 1, out);
+  assert.match(out, /MISSING LINE .*a\.cs:4/);
+});

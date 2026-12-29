@@ -18,7 +18,7 @@ No request to the public URL can show this change: it alters no behaviour, so th
 
 ## Also in this pull request
 
-The decisions of the owner of 2026-12-29 (D149 to D151), the issues #274 to #282 in the roadmap pages and in the progress page, the rule of one pull request in `CLAUDE.md`, and the observations of the review of #273 that still held.
+The decisions of the owner of 2026-12-29 (D149 to D151), the issues #274 to #282 in the roadmap pages and in the progress page, the rule of one pull request in `CLAUDE.md`, and the observations of the review of #273 that still held. The session report of #273 also holds its cost, which is not published: the repository is public and no page states such an amount.
 
 ## Different from the plan and the issue
 

@@ -62,9 +62,11 @@ O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada servi
 - Painel do RabbitMQ: http://localhost:15672
 - pgAdmin: http://localhost:5050
 
+A pilha responde só na própria máquina: cada porta é publicada em `127.0.0.1` (`MotorcycleRental/docker-compose.yml`), e nenhuma outra máquina da rede a alcança. Uma pilha que já está de pé mantém as portas antigas até os contêineres serem recriados (`docker compose up -d`, com os mesmos serviços).
+
 A API do Compose roda como rodará na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) constrói as imagens, sobe a API e o worker com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que os dois processos não rodam como root, cadastra uma moto do ano de corte, espera o worker gravar a notificação e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`), constrói as imagens, sobe a API e o worker com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que os dois processos não rodam como root, cadastra uma moto do ano de corte, espera o worker gravar a notificação e remove tudo. O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
 
 ### API pelo SDK, dependências no Compose
 
@@ -80,8 +82,10 @@ docker compose up -d --wait postgres pgadmin rabbitmq
 
 # As credenciais não estão nos arquivos de configuração: entram por variáveis de ambiente
 set -a; . ./.env; set +a
-export ConnectionStrings__DefaultConnection="Host=localhost;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=$POSTGRES_PASSWORD"
-export Messaging__Provider=RabbitMQ RabbitMQ__HostName=localhost RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
+export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=$POSTGRES_PASSWORD"
+export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD"
+
+# 127.0.0.1 e não localhost: no Windows, localhost tenta antes o ::1, onde nada responde, e cada conexão nova espera 2 s
 
 # No ambiente Development a API aplica as migrations ao subir
 cd src/MotorcycleRental.Api

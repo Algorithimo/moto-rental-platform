@@ -1,0 +1,21 @@
+Local runs use a temporary copy of MotorcycleRental/ outside the repository, because the development containers
+hold the default names and ports and were not touched. Changed in the copy: container names (t267_*), image names (t267-*),
+host ports 5432->25432, 5672->25672, 15672->35672 (8080 and 5050 unchanged), Compose project t267 (smoke test: t267-smoke).
+The host address, 127.0.0.1, is the one of the final file. Windows 11, Docker Desktop, 2026-12-29.
+
+README, API by the SDK: dotnet run of the API and of the worker (from the branch) against postgres and rabbitmq of the copy,
+with Host=localhost and RabbitMQ__HostName=localhost, ports 25432 and 25672:
+GET http://localhost:5067/health/ready 200
+GET http://localhost:5067/swagger/index.html 200
+register a motorcycle 201
+notifications stored for readme-1: 1
+
+Cost of the name localhost: Windows tries ::1 first, where nothing listens now (TcpClient: ::1 refused after 2050 ms,
+127.0.0.1 connected in 0 ms). API (Debug dll, port 18967) with each name as the database host:
+database Host=localhost: first /health/ready 200 in 2.90 s, second 200 in 0.026 s
+database Host=127.0.0.1: first /health/ready 200 in 0.83 s, second 200 in 0.024 s
+
+As the README says now, with Host=127.0.0.1 and RabbitMQ__HostName=127.0.0.1:
+GET http://localhost:5067/health/ready 200
+register a motorcycle 201
+notifications stored: 1

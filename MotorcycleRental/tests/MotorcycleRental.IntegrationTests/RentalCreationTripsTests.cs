@@ -25,11 +25,16 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
 
     [Fact]
     public async Task The_creation_of_a_rental_makes_exactly_these_trips_to_the_database() =>
-        AssertTrips(Creation, await TripsOfACreationAsync(key: null));
+        AssertTrips(Creation, await TripsOfACreationAsync(key: null, atLeast: 0));
 
     [Fact]
-    public async Task With_an_idempotency_key_it_makes_two_more_to_claim_the_key_and_to_keep_the_answer() =>
-        AssertTrips(["INSERT IdempotencyKeys", .. Creation, "UPDATE IdempotencyKeys"], await TripsOfACreationAsync(key: "counted"));
+    public async Task With_an_idempotency_key_it_makes_two_more_and_a_last_one_that_removes_expired_keys()
+    {
+        // the last one is the removal (LOCK, because of its FOR UPDATE): it comes after the answer, so no client waits
+        string[] expected = ["INSERT IdempotencyKeys", .. Creation, "UPDATE IdempotencyKeys", "LOCK IdempotencyKeys"];
+
+        AssertTrips(expected, await TripsOfACreationAsync(key: "counted", atLeast: expected.Length));
+    }
 
     [Fact]
     public async Task Of_the_rentals_of_the_driver_and_of_the_motorcycle_only_the_active_ones_are_read()
@@ -49,7 +54,7 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
                 Task.FromResult((d!.Rentals.SingleOrDefault()?.Id, m!.Rentals.SingleOrDefault()?.Id))));
     }
 
-    private async Task<IReadOnlyList<string>> TripsOfACreationAsync(string? key)
+    private async Task<IReadOnlyList<string>> TripsOfACreationAsync(string? key, int atLeast)
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
@@ -61,7 +66,13 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
 
         (await client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
 
-        return trips.Take();
+        var made = new List<string>();
+        await Eventually.TrueAsync(() =>
+        {
+            made.AddRange(trips.Take());
+            return Task.FromResult(made.Count >= atLeast);
+        }, $"{atLeast} trips to the database");
+        return made;
     }
 
     private static void AssertTrips(IReadOnlyList<string> expected, IReadOnlyList<string> made) => Assert.True(expected.SequenceEqual(made),

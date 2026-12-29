@@ -90,3 +90,17 @@ export function report(differences, touched) {
   const texts = fails => differences.filter(d => (!touched || touched.has(d.issue)) === fails).map(d => d.text);
   return { problems: texts(true), warnings: texts(false) };
 }
+
+// Every issue of the repository, and the body of the pull request when there is one.
+export async function readGitHub({ fetch, api, repo, pull, token }) {
+  const get = async path => (await fetch(`${api}/repos/${repo}/${path}`, { headers: {} })).json();
+  const all = [];
+  for (let page = 1, data = []; page === 1 || data.length === 100; page++) {
+    data = await get(`issues?state=all&sort=created&direction=asc&per_page=100&page=${page}`);
+    all.push(...data);
+  }
+  const issues = all.filter(i => !i.pull_request).map(i => ({
+    n: i.number, closed: i.state === 'closed', m: i.milestone ? Number(i.milestone.title.match(/^Milestone (\d+)/)?.[1]) : null,
+  }));
+  return { issues, body: pull ? (await get(`pulls/${pull}`)).body : null };
+}

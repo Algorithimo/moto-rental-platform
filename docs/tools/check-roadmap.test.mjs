@@ -138,3 +138,29 @@ test('with no base, every difference is a problem', () => {
   assert.equal(r.problems.length, 2);
   assert.deepEqual(r.warnings, []);
 });
+
+// GitHub made for the test: an issue as the list answers it, and a fetch that answers from memory.
+const item = (number, { state = 'open', milestone = 1, pull = false } = {}) => ({
+  number, state,
+  milestone: milestone === null ? null : { number: milestone + 1, title: `Milestone ${milestone}: name` },
+  ...(pull ? { pull_request: {} } : {}),
+});
+const json = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
+const fetchOf = ({ issues = [[item(1)]], pull = () => json({ body: 'Closes #1' }), calls = [] } = {}) => async (url, options) => {
+  calls.push({ url, headers: options.headers });
+  if (url.includes('/pulls/')) return pull();
+  const page = issues[Number(new URL(url).searchParams.get('page')) - 1];
+  return typeof page === 'function' ? page() : json(page);
+};
+const read = (options = {}, more = {}) => road.readGitHub({ fetch: fetchOf(options), api: 'http://gh', repo: 'own/repo', pull: 5, ...more });
+
+test('two pages are read to the end, and pull requests are left out', async () => {
+  const hundred = Array.from({ length: 100 }, (_, k) => item(k + 1, { pull: k > 0 }));
+  const calls = [];
+  const result = await read({ issues: [hundred, [item(101, { state: 'closed', milestone: null })]], calls });
+  assert.deepEqual(result, { issues: [gh(1), gh(101, true, null)], body: 'Closes #1' });
+  assert.match(calls[0].url, /^http:\/\/gh\/repos\/own\/repo\/issues\?state=all&sort=created&direction=asc&per_page=100&page=1$/);
+  const empty = [];
+  await read({ issues: [hundred, []], calls: empty });
+  assert.equal(empty.filter(c => c.url.includes('page=2')).length, 1);
+});

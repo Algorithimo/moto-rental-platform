@@ -31,6 +31,13 @@ status, log level, template or category changed.
 - The methods that moved are no longer `async`: each returns the task of `HandledAsync`, and had nothing outside its
   `try`.
 
+- The plan said that an exception not in the list is answered 500, and that a forgotten case costs a visible 500. False:
+  `ErrorAnswer.From` answers 409 for `BusinessRuleException` and `InvalidDomainOperationException`, 404 for
+  `EntityNotFoundException` and 500 for the rest. A forgotten case may keep the right status and still write an Error
+  with its stack and keep nothing under the `Idempotency-Key`. Found by the review; the plan, the comment of
+  `ExpectedRefusal`, `CLAUDE.md` and D169 are corrected.
+- The summary of the suite that step 7 of the plan asked for was added after the review (`evidence/04-suite.txt`).
+
 ## Public URL
 
 No request can show the change: every answer is the same, byte for byte. The tests and the characterization are the

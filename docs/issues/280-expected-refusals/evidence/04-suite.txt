@@ -1,0 +1,8 @@
+Whole suite, on commit 238d67c3617269b22f657835d8e53289568c07de, 2026-12-29. Summary lines of the output.
+
+dotnet test MotorcycleRental/MotorcycleRental.sln
+
+Aprovado!  – Com falha:     0, Aprovado:   598, Ignorado:     0, Total:   598, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   540, Ignorado:     0, Total:   540, Duração: 2 m 15 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+Totals: 598 unit and 540 integration passed, 0 failed. Before the issue: 559 and 538.

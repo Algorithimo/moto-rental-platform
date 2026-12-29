@@ -52,7 +52,7 @@ the exception. Lines are the ones of `main` d59f911.
 Fourteen blocks, fifteen pairs of operation and exception, because the block of the plate takes two types.
 
 **What each operation does not treat.** It leaves the service, writes nothing in the category of the service and is
-answered 500. Seventeen pairs:
+answered by the error middleware according to its type (`ErrorAnswer.From`: 409, 404 or 500). Seventeen pairs:
 
 | Operation | Leaves today |
 |---|---|
@@ -246,7 +246,7 @@ Also: `dotnet build --no-incremental` gives the 16 warnings of today.
 - **Not touched:** `.github/`, the ADRs (none of their decisions changes), the risk register (no defect found).
 
 The pattern for `CLAUDE.md`: a use case that can be refused by an exception runs inside `ExpectedRefusal.HandledAsync` and
-lists what it expects; what is not in the list is answered 500; a service has no `catch`.
+lists what it expects; what is not in the list is answered by the error middleware according to its type; a service has no `catch`.
 
 ## Order of the commits
 
@@ -269,7 +269,7 @@ The commit about the records of #278 is separate from all of these.
 |---|---|---|
 | D167 | Each operation lists the refusals it expects, of four named kinds; the place is a static method that receives the logger of the service | Keeps every difference of today visible where the operation is, and changes no constructor and no log category |
 | D168 | A refusal returned without an exception stays outside the place and unlogged; the handler of the worker stays as it is | Logging it would be a new entry, and the issue changes none |
-| D169 | No architecture test forbids a `catch` in a service; the rule is a pattern in `CLAUDE.md`, proved by a search | See "Alternatives considered". What a forgotten case costs is a visible 500, not a wrong answer |
+| D169 | No architecture test forbids a `catch` in a service; the rule is a pattern in `CLAUDE.md`, proved by a search | See "Alternatives considered". What a forgotten case costs: see `docs/milestones.md` |
 
 No open point and no risk is needed: PA-80, PA-81 and RK-49 stay free.
 

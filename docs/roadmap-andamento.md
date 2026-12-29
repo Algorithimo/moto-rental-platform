@@ -780,6 +780,9 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T55 #277 | `ctrl-c.ps1`, `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | The console event is sometimes lost when sent just after a command starts (4 of 5 tries of the reviewer with the whole script, 6 of 10 with a short copy): `run.sh` goes on to the end and exits 0; nothing was left; a minimal script with a `trap` loses the event too; that the cause is in the bash of Git is a supposition; by the signal to the group, 14 of 14. |
 | T55 #277 | `docs/issues/277-characterization-containers/evidence/06-development-stack.txt` | The last snapshot of the stack is earlier than the last run, made after the merge of #275; a later check by the reviewer showed it the same. |
 | T55 #277 | `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | Three cases carry `seconds=x`, with no time measured. |
+| T56 #280 | `tests/MotorcycleRental.IntegrationTests` | No integration test shows that the 404 of a record deleted during a rental is still kept under the `Idempotency-Key`. |
+| T56 #280 | `tests/MotorcycleRental.UnitTests/Application/EachOperationRefusalTests.cs` | The double throws at the first repository asked, not at the commit. |
+| T56 #280 | `docs/issues/280-expected-refusals/evidence` | The output of the suite that step 7 of the plan asked for was not there. Resolved in the same pull request (`04-suite.txt`). |
 
 ## Proposals of the final review of Milestone 1
 
@@ -930,5 +933,5 @@ If changed: two runs, no change of code.
 
 Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/issues/280-expected-refusals/`.
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
-Entered: pull request #298. Session of #280: +39 unit and +2 integration (598 and 540).
+Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540).
 Changed in the general plan: nothing.

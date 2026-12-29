@@ -23,6 +23,7 @@ export function checkPages(roadmap, progress) {
   const listed = roadmap.issues.map(i => i.n);
   for (const n of twice(listed)) problems.push(`#${n} is listed twice`);
   for (const n of twice(roadmap.closed)) problems.push(`#${n} is saved as closed twice`);
+  for (const n of new Set(roadmap.closed)) if (!listed.includes(n)) problems.push(`#${n} has a saved status and is not in the list`);
   // next rule
   return problems;
 }

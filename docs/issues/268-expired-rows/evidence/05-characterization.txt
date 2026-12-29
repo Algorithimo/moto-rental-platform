@@ -1,0 +1,14 @@
+Characterization (scenario of #4), origin/main (13fe45c) against the branch, 2026-12-29, on PostgreSQL and RabbitMQ containers made for the run and removed after it.
+- responses.json: identical (809 lines)
+- database.txt: identical (6 lines)
+- schema.sql: differs
+122a123
+> CREATE INDEX "IX_IdempotencyKeys_ExpiresAt" ON public."IdempotencyKeys" USING btree ("ExpiresAt");
+- no-broker.txt: identical (9 lines)
+
+events stored by the consumer (year, count):
+2024|1
+rows: motorcycles, drivers, rentals:
+1|2|2
+events in the outbox: sent, waiting:
+2|0

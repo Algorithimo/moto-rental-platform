@@ -33,7 +33,7 @@ None of these is confirmed: they were asked and not answered. The recommended op
 | 3 | PA-87: a lost role lasts until the token ends, about five minutes | As written | One number of the realm file (`accessTokenLifespan`); asking the provider at each request is #28 |
 | 4 | D183: the password grant, for a client that exists only on the machine | As written | The client `moto-rental-cli` and `get-token.sh` go, and the second criterion then needs a browser |
 
-`result.md` says of the third criterion: "**Met in part.** The test people live only in the versioned file and are marked as test values. Their passwords are not in it: they are random, in a file of the machine that git ignores. This is the option ADR 0003 recommends, taken in the work; the owner has not answered (PA-90)."
+`result.md` says of the third criterion: "**Met in part.** The test people live only in the versioned file and are marked as test values. Their passwords are not in it: they are random, in a file of the machine that git ignores. This is the option ADR 0003 recommends, taken in the work; the owner has not answered (PA-92)."
 
 ## What is built
 
@@ -165,12 +165,12 @@ Each row is seen in the verification list. "Client" is who runs the command or a
 
 ## Records in the same pull request
 
-First bring `main` into the branch (#313 changes several of these pages) and **check that the numbers are free**: D186 to D188, PA-89, PA-90, RK-53, and the next T of the progress page.
+First bring `main` into the branch (#313 changes several of these pages) and **check that the numbers are free**: D186, D190, D191, PA-89, PA-92, RK-53, and the next T of the progress page.
 
 | Page | Change |
 |---|---|
-| `docs/milestones.md` | **D186**: the versioned file names the test people, `init-env.sh` makes the passwords; taken in the work by the recommended option, not answered by the owner. **D187**: the accounts live in a database of their own in the PostgreSQL of the stack, created at each start if missing. **D188**: the issuer is `http://localhost:8180/realms/moto-rental` for everybody, and who is inside reads the keys at `http://keycloak:8080` |
-| `docs/milestone-2/roadmap-andamento.md` | The T row; **PA-89**: a change of the realm file does not reach a stack that exists; chosen: say it, and the way is `down --volumes`, which also erases the drivers; other option: apply the file at each start, which would undo what was changed by hand; **PA-90**: the third criterion is met in part; chosen in the work, by the recommended option: random passwords outside the repository; other option: the passwords in the realm file; the owner has not answered. The observation of T58 about #27 gets where it was settled |
+| `docs/milestones.md` | **D186**: the versioned file names the test people, `init-env.sh` makes the passwords; taken in the work by the recommended option, not answered by the owner. **D190**: the accounts live in a database of their own in the PostgreSQL of the stack, created at each start if missing. **D191**: the issuer is `http://localhost:8180/realms/moto-rental` for everybody, and who is inside reads the keys at `http://keycloak:8080` |
+| `docs/milestone-2/roadmap-andamento.md` | The T row; **PA-89**: a change of the realm file does not reach a stack that exists; chosen: say it, and the way is `down --volumes`, which also erases the drivers; other option: apply the file at each start, which would undo what was changed by hand; **PA-92**: the third criterion is met in part; chosen in the work, by the recommended option: random passwords outside the repository; other option: the passwords in the realm file; the owner has not answered. The observation of T58 about #27 gets where it was settled |
 | `README.md`, in Portuguese | Table of technologies; the tree; what `init-env.sh` does when `.env` exists; address, console and users; the command for the token, with Git Bash; what `down --volumes` erases; memory and time; what the smoke test checks; Keycloak as optional in the part of the SDK. "Não tem autenticação" stays: the API still asks nobody |
 | `.env.example`, `.dockerignore` | The four names with no value; `keycloak/` and the new scripts |
 | `docs/threat-model.md` | TB-6 and TB-7: Keycloak exists locally (section 3, table and colour of the drawing in section 4, title of TB-7). TM-42 also covers it. **TM-44 treated**, with `check-realm.sh`. **TM-45 stays open**, now #28 alone, naming what #27 did. Section 6, "What is known": the answers to questions 2, 12 and 13. Section 7: TM-44 changes list. Section 9: 24 treated, 4 accepted, 28 open; the row of #27 goes |

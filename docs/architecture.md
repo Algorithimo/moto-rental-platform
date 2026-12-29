@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.0, 2026-12-29. Checked against the code at commit aa3d0ac. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.1, 2026-12-29 (1.1 adds the local identity provider, #27). Checked against the code at commit aa3d0ac, with the changes of #27. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -32,9 +32,9 @@ flowchart TB
   pgadmin["pgAdmin"]
   agent["Client agent"]
   proxy["Egress proxy"]
+  idp["Keycloak"]
 
   front["Angular front end<br/>planned (#31)"]
-  idp["Keycloak<br/>planned (#27)"]
   storage["Storage of the photos<br/>planned (#24)"]
   payment["Payment simulator<br/>planned (#67)<br/>who asks it for a charge is not decided"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
@@ -48,6 +48,7 @@ flowchart TB
   pgadmin -->|"queries"| db
   agent -->|"requests"| api
   agent -->|"calls its model provider"| proxy
+  idp -->|"accounts, roles, keys"| db
 
   front -.->|"requests with a token"| api
   front -.->|"sign-in"| idp
@@ -59,19 +60,19 @@ flowchart TB
   worker -.->|"spans and metrics"| telemetry
 
   classDef planned fill:#d1e7dd,stroke:#0f5132,stroke-dasharray:5 4
-  class front,idp,storage,payment,telemetry planned
+  class front,storage,payment,telemetry planned
 ```
 
 | Part | What it does | Talks to, and for what | Where in the code | State |
 |---|---|---|---|---|
 | API | Answers the HTTP requests; stores each event with the fact it tells and sends none | PostgreSQL: rows, events, idempotency keys. Photo folder: writes. RabbitMQ: only opens a connection when `/health/ready` is asked | `MotorcycleRental/src/MotorcycleRental.Api` | exists |
 | Worker | Sends the events of the outbox and consumes them; removes the sent ones after a time. No HTTP endpoint | PostgreSQL: outbox and notifications. RabbitMQ: publishes and consumes | `MotorcycleRental/src/MotorcycleRental.Worker` | exists |
-| PostgreSQL | Keeps the data, and keeps the rules that must hold under concurrent requests | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data` | exists |
+| PostgreSQL | Keeps the data and, in a database apart, the accounts of Keycloak; keeps the rules that must hold under concurrent requests | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data` | exists |
 | RabbitMQ | Carries the events of the motorcycles | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | exists |
 | Folder of the licence photos | Keeps the photos; they go with the container | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` | exists, replaced by planned (#24) |
 | pgAdmin | Page to look at the local database | PostgreSQL | `MotorcycleRental/docker-compose.yml` | exists |
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
-| Keycloak | Signs people in and says their role | Front end; API checks its tokens | – | planned (#27), checked by the API: planned (#28) |
+| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end: planned (#31) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API: planned (#28) |
 | Angular front end | Screens of the administrator and the driver | API and Keycloak | – | planned (#31) |
 | Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. Who sends that request is not decided | API: the signed events | – | planned (#67), received by the API: planned (#68) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
@@ -91,6 +92,8 @@ Today it runs on one computer, from `MotorcycleRental/docker-compose.yml`. Every
 | `rabbitmq` | `rabbitmq:3-management-alpine` | 5672, 15672 | – | always |
 | `api` | `MotorcycleRental/Dockerfile`, default stage | 8080 | `postgres` and `rabbitmq` healthy | always |
 | `worker` | `MotorcycleRental/Dockerfile`, target `worker` | none | `postgres` and `rabbitmq` healthy, `api` started | always |
+| `keycloak-db` | `postgres:16-alpine` | none | `postgres` healthy | always; it creates the database of Keycloak when it is missing, and ends |
+| `keycloak` | `quay.io/keycloak/keycloak:26.8.4` | 8180 | `keycloak-db` ended with success | always |
 | `client-agent` | `MotorcycleRental/client-agent` | none | `api` and `egress-proxy` started | on demand |
 | `egress-proxy` | `MotorcycleRental/client-agent/proxy` | none | – | on demand |
 
@@ -98,7 +101,6 @@ What Milestone 2 adds to the local stack. The name of each new service is chosen
 
 | Added | State |
 |---|---|
-| Keycloak with its two test users | planned (#27) |
 | Emulator of the file storage | planned (#24) |
 | Container of the front end | planned (#31) |
 | Payment provider simulator | planned (#67) |
@@ -108,7 +110,7 @@ The cloud: the environment as the templates have it is in [architecture-review.m
 
 ## 4. Data model
 
-One database. The history of the migrations is one more table, which belongs to EF Core and is not listed.
+One database of the platform. The history of the migrations is one more table, which belongs to EF Core and is not listed. Keycloak keeps its own tables in another database of the same server, which the platform does not read.
 
 ```mermaid
 erDiagram
@@ -290,7 +292,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 | Idempotency key | An answer that was lost could not be asked for again: the repeated request was refused | [the failing tests](milestone-1/073-idempotency-key/evidence/01-red.txt) | reproduced |
 | Lists in pages | A list brought everything. The gain in time was not measured | [the failing tests](milestone-1/207-list-pages/evidence/01-red-more-than-a-page.txt) | reproduced |
 | Limit of requests and of size | One client could send without bound. No load that hurts was measured | [how it was before](milestone-1/161-limits/plan.md) | reasoned |
-| Keycloak, planned (#27) | Without a sign-in anyone is the administrator, and passwords of our own are a burden | [ADR 0003](adr/0003-identity-provider.md), "From the simple to the complex" | reasoned |
+| Keycloak | Without a sign-in anyone is the administrator, and passwords of our own are a burden | [ADR 0003](adr/0003-identity-provider.md), "From the simple to the complex" | reasoned |
 | Storage of the photos, planned (#24) | The photos are lost when the container restarts | [RK-03](risk-analysis.md) | reasoned |
 | Index and simpler total, planned (#312) | The list of the available motorcycles leaves the target as the motorcycles grow | [the measurement](milestone-2/039-redis-cache/measurement.md) | measured |
 | Redis, deferred (#39) | The measurement did not show the need for it | [the same measurement](milestone-2/039-redis-cache/measurement.md), D184 | measured, against it |
@@ -300,7 +302,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 
 ## 9. Limits and known threats
 
-- There is no sign-in: it is the largest open threat (RK-01).
+- The API asks nobody for a sign-in, although the provider already runs: it is the largest open threat (RK-01), planned (#28).
 - The licence photo is accepted by its name alone and lost with the container (RK-03).
 - Without a worker, events wait in the outbox and no notification appears.
 - Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.
@@ -313,7 +315,7 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 | Section | Derived from | Counted |
 |---|---|---|
 | 2. Parts | `MotorcycleRental/src`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
-| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 7 |
+| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 9 |
 | 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 8, foreign keys: 2 |
 | 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 20, endpoints of controllers: 17 |
 | 6. Decisions | `docs/adr` | decision records: 10 |

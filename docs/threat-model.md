@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit f01b212, by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit f01b212 (the rows of the local identity provider, with #27), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -31,7 +31,7 @@ A threat treated in part is two rows.
 | Personal data of the drivers (name, birth date, company number, licence number) | PostgreSQL | The same; the identity of each driver also in the identity provider (#27, #29) |
 | Licence photos | A temporary folder in the container of the API | Blob Storage (#24) |
 | Rentals and amounts | PostgreSQL | The same, with the confirmation of the payment (#68) |
-| Identities of the platform | Locally, random passwords in a file that is not versioned; published, three managed identities and no password | The same, plus the keys and secrets of the identity provider (#27, #30) and of the payment provider (#67) |
+| Identities of the platform | Locally, random passwords in a file that is not versioned, those of the identity provider and of its test people among them; published, three managed identities and no password | The same, plus the keys and secrets of the published identity provider (#30) and of the payment provider (#67) |
 | Availability | One API, from zero to one replica, and one database | The same, plus the worker (#23) and Redis (#39, #40) |
 | Cost | A budget that warns and does not stop anything | The same, looked at again in the migration |
 
@@ -44,7 +44,7 @@ A threat treated in part is two rows.
 | Administrator | The same as a visitor | Register, change and remove motorcycles; read the notifications |
 | Owner | Change the repository, its rules and the cloud account | The same |
 | Pipeline (GitHub Actions) | When a deploy is started, by hand only since 2026-12-29: build the images, run the migration job, change the resources of its resource group | The same, and nothing outside that group |
-| Identity provider | Does not exist | Say who a person is and which role they have |
+| Identity provider | Locally (Keycloak): say who a person is and which role they have. The API does not ask it yet (#28). Published: does not exist | Say who a person is and which role they have |
 | Payment provider | Does not exist | Tell that a payment was confirmed, in a way that can be checked |
 
 ## 4. Boundaries of trust
@@ -145,8 +145,8 @@ flowchart TB
   classDef local fill:#cfe2ff,stroke:#084298
   classDef planned fill:#d1e7dd,stroke:#0f5132
   classDef undecided fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
-  class localcopy,worker,pgadmin,agent,proxy,rabbit local
-  class angular,keycloak,payment,webhook,socket,pubworker,redis,bus,blob,traces,view planned
+  class localcopy,worker,pgadmin,agent,proxy,rabbit,keycloak local
+  class angular,payment,webhook,socket,pubworker,redis,bus,blob,traces,view planned
   class idpcloud undecided
 ```
 
@@ -158,7 +158,7 @@ flowchart TB
 | TB-4 | The API and the place of the photos | Licence photos | The name is made by the server and must stay inside the folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`) |
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with six checks green (`.github/rulesets/main.json`) |
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
-| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | It does not exist yet |
+| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API does not read a token yet (#28). Published: it does not exist yet |
 | TB-8 | The platform and the payment provider | Confirmations of payment, live events | It does not exist yet |
 | TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
 
@@ -244,17 +244,17 @@ Repudiation has no row: a change of the code and a deploy keep their author and 
 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
-| TM-42 | TB-6 | Information disclosure | Another machine of the network uses the local services | treated | RK-41 | #267. `MotorcycleRental/check-ports.sh`, run by `MotorcycleRental/smoke-test.sh` |
+| TM-42 | TB-6 | Information disclosure | Another machine of the network uses the local services, the identity provider among them | treated | RK-41 | #267, #27. `MotorcycleRental/check-ports.sh`, run by `MotorcycleRental/smoke-test.sh` |
 | TM-43 | TB-6 | Elevation of privilege | The client agent, which decides by itself what to do, reaches more than the API | treated | none | #59, D45. `MotorcycleRental/client-agent/proxy/allowed-hosts` |
 
 The other categories have no row: the local stack holds invented data and serves one person.
 
-### TB-7: identity provider (does not exist yet)
+### TB-7: identity provider (local only; the published one does not exist yet)
 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
-| TM-44 | TB-7 | Spoofing | The people made for tests, or a secret of the local provider, are versioned with a value that works somewhere else | open | none | #27 |
-| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #27, #28. [ADR 0003](adr/0003-identity-provider.md) says who gives the role; nothing enforces it yet |
+| TM-44 | TB-7 | Spoofing | The people made for tests, or a secret of the local provider, are versioned with a value that works somewhere else | treated | none | #27, D186: the versioned file has no password and no secret, and the ones of the machine are random. `MotorcycleRental/check-realm.sh`, run by `MotorcycleRental/smoke-test.sh` |
+| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #28. In the local provider who signs up gets `driver` alone and no client sees another role (#27, `MotorcycleRental/check-realm.sh`); the API does not read the role yet, so nothing enforces it |
 | TM-46 | TB-7 | Spoofing | A sign-in is taken from the browser of a person and used by another | open | none | #32 |
 | TM-47 | TB-7 | Spoofing | The people made for tests, or the settings made for development, reach the published environment | open | none | #30 |
 
@@ -288,6 +288,12 @@ Spoofing and elevation of privilege have no row: today the log is read only with
 Questions, not answers. The plan of the issue named answers each one, and says which threats it closes.
 
 **What is known on 2026-12-29:** the local provider is Keycloak, and the role reaches the API in the claim `roles` ([ADR 0003](adr/0003-identity-provider.md), #26). The provider of the published environment is not chosen; it is chosen in #30. By decision of the owner, registering as a driver asks for a sign-in.
+
+**Answered by #27, for the local provider** ([result](milestone-2/027-local-identity-provider/result.md)):
+
+- Question 2, its part of #27: `admin` is given in the realm file, or by hand in the console by who has its password. Who signs up gets `driver` alone. The role reaches the token in `roles`.
+- Question 12: the test people and their roles are in the versioned realm file; the passwords, the one of the console and the one of the database of Keycloak are random, in the `.env` of the machine. The clients are public and have no secret, and Keycloak makes its signing keys in its database. That the file of the people has no password was taken in the work and not answered by the owner (D186).
+- Question 13: yes. The port is published on `127.0.0.1` (`MotorcycleRental/check-ports.sh`).
 
 ### Before anything is published again: the local sign-in
 
@@ -323,8 +329,8 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 **Threats whose risk is "none".** The register has no row for them, for one of these reasons:
 
-- they were treated by an issue before they had a row: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-52;
-- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-44, TM-46, TM-47, TM-50, TM-51, TM-55, TM-56;
+- they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-52;
+- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-46, TM-47, TM-50, TM-51, TM-55, TM-56;
 - they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009), TM-07 (D104), TM-41 (#166).
 
 **Risks of the register with no threat here:**
@@ -354,6 +360,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | RK-36 | A mistake that a new request could bring, answered as an error |
 | RK-37 | A test that depends on another |
 | RK-39 | A simulation that told something false, already corrected |
+| RK-53 | How the worker of the local stack starts, with no attacker |
 
 ## 8. When this page is read again
 
@@ -365,11 +372,11 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 23 treated, 4 accepted and 29 open. 36 come from a risk of the register and 20 have none.
+There are 56 threats: 24 treated, 4 accepted and 28 open. 36 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 16 of the 39 risks have a threat; the other 23 are in section 7.
+**Risks to threats.** 16 of the 40 risks have a threat; the other 24 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|
@@ -398,8 +405,7 @@ The 8 security risks of the register each have at least one threat.
 |---|---|
 | #23 | TM-26 (with #166), TM-27 |
 | #24 | TM-29, TM-30, TM-31 |
-| #27 | TM-44, TM-45 (with #28) |
-| #28 | TM-04, TM-05, TM-07 |
+| #28 | TM-04, TM-05, TM-07, TM-45 |
 | #29 | TM-01, TM-02, TM-03, TM-06 |
 | #30 | TM-47 |
 | #32 | TM-46 |

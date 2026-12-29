@@ -121,4 +121,5 @@ Dated entries of what was actually done, oldest first. Add an entry when a miles
 | 2026-12-29 | Issue #281 closed: the pages outside the folders of the issues say what the code does, the guide of the API runs request by request, and the handover to Milestone 2 is written. |
 | 2026-12-29 | Issues #302 to #305 added, from the threat model (#282). #302, #303 and #304 are for three open weaknesses of the risk register that no open issue had: the tools and base images not audited (#302) and the return registered before its day (#303) in Milestone 2, and the daily cap of the log (#304) in Milestone 1, after #166. #305, in Milestone 2, asks the owner to accept or treat three limits that the register names and that had no acceptance of his. Backlog: 138 issues. |
 | 2026-12-29 | Issue #282 closed: the threat model of the system is in the repository ([threat-model.md](threat-model.md)). |
+| 2026-12-29 | The owner approved Milestone 1, confirmed the decisions taken under the standing instruction up to it and ordered Milestone 2 to start. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

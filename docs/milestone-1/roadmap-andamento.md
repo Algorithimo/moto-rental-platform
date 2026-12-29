@@ -8,7 +8,7 @@ The plan is the order of work in [roadmap.md](../roadmap.md) (timeline entry of 
 
 For the session that starts Milestone 2. Only what no other page says; the rest is a link.
 
-1. **State.** The issues of Milestone 1 that do not wait for the sign-in are done, #274 to #281 last. The approval of Milestone 1 and the start of Milestone 2 are pending and are the owner's: no issue of Milestone 2 starts before that.
+1. **State.** The issues of Milestone 1 that do not wait for the sign-in are done, #274 to #281 last. The owner approved Milestone 1 and ordered Milestone 2 to start on 2026-12-29.
 2. **Baseline.** 598 unit and 540 integration tests. Start from the merge of the pull request of #281: `git log --merges --grep=issue/281`.
 3. **Order.** #282 (threat model) before #26; then #26 to #30, the sign-in, which treat RK-01 ([risk analysis](../risk-analysis.md)).
 4. **Left open in Milestone 1.** #23, #24, #25, #56, #57 and #166 until the sign-in (all open on GitHub on 2026-12-29, #56 too, although the outbox it asked for works, [`CLAUDE.md`](../../CLAUDE.md)); #253 and #254 after Milestone 2. PA-56 is read again before #23.
@@ -19,11 +19,11 @@ For the session that starts Milestone 2. Only what no other page says; the rest 
 9. **Audit.** The last whole security audit was at `edebdd6` ([milestones](../milestones.md)); what came after, from #266 on, was reviewed task by task only.
 10. **What changed in the way of working.** Line endings are LF ([known hurdles](../../CLAUDE.md#known-hurdles)). The pipeline fails on the checkers and on a vulnerable package ([pages](../guide/pages.md), [cloud](../guide/cloud.md)). The characterization has containers of its own (`issues/004-dotnet10/run.sh`). Refusals are in one place ([patterns](../../CLAUDE.md#patterns)). The proof at the public URL is a comment on the issue ([loop](../../CLAUDE.md#working-in-a-loop)).
 
-### Not confirmed by the owner
+### Confirmed by the owner on 2026-12-29
 
-Decisions taken under the standing instruction, each with its line in [milestones.md](../milestones.md): D20 to D40, D42 to D45, D48 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
+Decisions taken under the standing instruction and confirmed by the owner on 2026-12-29 (the open points below were not), each with its line in [milestones.md](../milestones.md): D20 to D40, D42 to D45, D48 to D59, D62, D65 to D66, D68 to D74, D79 to D81, D83 to D84, D86 to D91, D93 to D96, D98, D100, D103 to D105, D110 to D114, D118 to D120, D122 to D125, D127 to D131, D134, D138, D140 to D141.
 
-The last ones, and the parts still to confirm of decisions that the owner took or that were replaced in part:
+The last ones, and the parts that were still to confirm of decisions that the owner took or that were replaced in part:
 
 - D106: the guard of the planner lets the agent finish after three refusals and the checker does not read the content of a plan (taken under the standing instruction); nothing measured the quality of a plan yet, to confirm (PA-49, answered since by #203)
 - D108: the choices of the gate of `main` were taken under the standing instruction, except NuGet Audit, replaced by D161
@@ -145,12 +145,12 @@ Open points, each told below in this page:
 | T49 | #273 record the end of Milestone 1 | done | +1 integration | PA-64 updated |
 | T50 | #274 normalize the line endings so that a small edit shows as a small diff | done | none (a setting and a mechanical commit) | none |
 | T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +44 Node | PA-70, PA-71 |
-| T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
+| T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 confirmed) |
 | T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
-| T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 to confirm) |
+| T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 confirmed) |
 | T55 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
-| T56 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 to confirm) |
-| T57 | #281 bring the pages that no longer match the code up to date | done | none (text only; the guide is run by a script) | PA-82; PA-35, PA-41, PA-46 closed; D170 to D172 to confirm |
+| T56 | #280 answer and log the expected refusals of a use case in one place | done | +39 unit, +2 integration | none (D167 to D169 confirmed) |
+| T57 | #281 bring the pages that no longer match the code up to date | done | none (text only; the guide is run by a script) | PA-82; PA-35, PA-41, PA-46 closed; D170 to D172 confirmed |
 
 ## T1 - #158
 
@@ -892,6 +892,7 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/milestone-1/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
 Review: refused once (the list of issues, the reason of RK-30, requirements missing from the table of tests), approved at 5baec8c. Cause: issues created after the commit of the record, and two checks of the record that were incomplete.
 Public URL: the new sentence was answered with 409 on 2026-12-29, after the deploy of c1c510b (`evidence/07-public-url.txt`); a rental already late does not exist there yet, so that case is proved by the tests only.
+After: the owner approved Milestone 1 and ordered Milestone 2 to start on 2026-12-29.
 Changed in the general plan: nothing.
 
 ## T47 - #267

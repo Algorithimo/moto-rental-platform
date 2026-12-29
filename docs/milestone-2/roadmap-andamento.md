@@ -2,6 +2,8 @@
 
 Mode: recommended &nbsp; Baseline: 598 unit and 540 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
+The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
+
 This page is where a session of Milestone 2 resumes from. The handover and the open points of Milestone 1 are in [its progress page](../milestone-1/roadmap-andamento.md) and are not copied here.
 
 ## Tasks

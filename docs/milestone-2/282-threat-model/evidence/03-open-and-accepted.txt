@@ -15,7 +15,6 @@
 68	OPEN
 69	OPEN
 166	OPEN
-204	CLOSED
 302	OPEN
 303	OPEN
 304	OPEN
@@ -23,7 +22,11 @@
 == acceptances cited
  TM-17 | ADR 0002: there is no ceiling on the bill, only the alert 
  TM-21 | D78, by the owner; looked at again before a beta version 
+ TM-35 | D176, by the owner: no approval is asked (#204), in a one-person project 
+ TM-37 | D177, by the owner 
 | D78 | #18 | Chosen by the owner on 2026-12-23: public endpoint with the firewall open to Azure services only | A private network brings the fixed charge of the environment; the rule admits other customers of Azure, so the sign-in is what protects the data |
+| D176 | #305 | Chosen by the owner on 2026-12-29: no approval is asked on a pull request, and what is left of the gate of `main` (RK-33) is accepted | A one-person project: there is no second reviewer. Not chosen: asking for an approval, or a further control over changes to the gate itself |
+| D177 | #305 | Chosen by the owner on 2026-12-29: a secret in a form that the scanner does not know (RK-11) is accepted | He took the recommendation put to him; the known forms stay refused. Not chosen: a further check for other forms |
 5:- Decided by: the repository owner (the options were shown with prices and what was not confirmed; the recommended combination was chosen on 2026-12-22)
 99:What scales to zero: the API and the worker. What charges by the hour whatever the use: the database (after the free months), the registry (after them) and Redis. What happens when the free period ends: nothing stops; the database and the registry start to be charged, about 21 dollars a month, unless the teardown command of #13 was run. In the first 30 days the 200 dollars of credit cover any mistake; after the move to pay-as-you-go there is no ceiling, only the alert.
 120:Decided by the repository owner on 2026-12-23, in #18. The free trial subscription cannot create a PostgreSQL flexible server in East US 2: the service answers "Subscriptions are restricted from provisioning in this region" ([evidence](../milestone-1/018-managed-postgres/evidence/01-region.txt)). The options shown were to move everything to a region that is not restricted, to put only the database elsewhere, or to ask support for an exception. The owner chose to move everything to North Central US: the price list has the same prices there for the database (0.017 an hour), Container Apps, the registry, Service Bus Basic and Managed Redis B0; blob storage is 0.0208 instead of 0.0184 per GB a month. The estimate above stands. Brazil South was offered again and declined for its price after the free months (about 38 dollars a month instead of 21). Wherever this record says East US 2, read North Central US.

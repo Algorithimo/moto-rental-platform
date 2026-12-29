@@ -83,6 +83,8 @@ Note of 2026-12-29, added by #281: the section is as it was written. What follow
 
 Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 to #281, created on 2026-12-29, are open in the milestone and do not wait for it. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
 
+Note of 2026-12-29, added by #282: the owner approved Milestone 1 on that day, confirmed the decisions listed under "Confirmed by the owner" in the [progress page](milestone-1/roadmap-andamento.md), D148 among them, and ordered Milestone 2 to start. The open points (PA) were not confirmed.
+
 | Subject | Outcome |
 |---|---|
 | Delivered | 54 issues closed, listed below; this record (#273) closes with its own pull request; 16 are open |
@@ -252,11 +254,17 @@ None is applied here.
 | k6 | 2.4.0 | 2.4.0 | none | `gh api repos/grafana/k6/releases/latest` |
 | Actions: cache 6.1.0, checkout 7.0.1, dependency-review 5.0.1, setup-dotnet 6.1.0, upload-artifact 7.0.2, azure/login 3.1.1, codeql-action 4.39.7, setup-k6 1.3.0 | as listed | the same | none | `gh api repos/<owner>/<action>/releases/latest`; for codeql-action, its newest `v4` release |
 
+## Start of Milestone 2 (2026-12-29)
+
+The owner approved Milestone 1 and ordered Milestone 2 to start. The first issue is #282, the threat model, before the sign-in.
+
 ## Decisions taken under the standing instruction
 
 D144 is not used: it was reserved for #268, which did not need it.
 
 D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later ones are to be confirmed at the next gate.
+
+The decisions listed under "Confirmed by the owner" in the [progress page of Milestone 1](milestone-1/roadmap-andamento.md) were confirmed on 2026-12-29: "to confirm" or "to be confirmed" in their rows is of before that day.
 
 | # | Artifact | Decision | Why |
 |---|---|---|---|
@@ -425,3 +433,5 @@ D1 to D19 were confirmed by the owner with the go of LCO on 2026-12-22. Later on
 | D173 | #282 | The threat model is `docs/threat-model.md`, in English, with threats `TM-nn` and boundaries `TB-n`; it states no count by identifier for the checker of the artifacts and cites files, never line numbers | It is a page of the whole project; `TM` is not a kind the checker knows, and a line number moves with each change of the file |
 | D174 | #282 | A threat has one of three states: treated (closed issue or record, and the file or test that keeps it), accepted (where the owner accepted it) or open (an open issue); a threat treated in part is two rows | One state for each row can be checked by command; an open point is not an acceptance |
 | D175 | #282 | The progress of Milestone 2 is in `docs/milestone-2/roadmap-andamento.md`, with tasks numbered from T58 | A session needs one page to resume from, and the one of Milestone 1 is a record that closes; "T9" keeps one meaning |
+| D176 | #305 | Chosen by the owner on 2026-12-29: no approval is asked on a pull request, and what is left of the gate of `main` (RK-33) is accepted | A one-person project: there is no second reviewer. Not chosen: asking for an approval, or a further control over changes to the gate itself |
+| D177 | #305 | Chosen by the owner on 2026-12-29: a secret in a form that the scanner does not know (RK-11) is accepted | He took the recommendation put to him; the known forms stay refused. Not chosen: a further check for other forms |

@@ -1,6 +1,6 @@
 # 0005. Four modules with dependencies pointing inward, enforced by tests
 
-- Status: accepted (under the owner's standing instruction of 2026-12-22; to be confirmed at the next gate)
+- Status: accepted (under the owner's standing instruction of 2026-12-22; confirmed by the owner on 2026-12-29)
 - Date: 2026-12-22
 - Decided by: the repository owner
 - Issue: #58; principle 7 added by #165 and principle 8 by #164 (both 2026-12-24)

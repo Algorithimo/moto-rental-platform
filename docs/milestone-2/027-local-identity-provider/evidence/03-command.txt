@@ -1,0 +1,5 @@
+two runs give two different tokens
+standard output: 1 line, with the password in it: 0; error output: 0 bytes
+while it waits: 1 command lines of curl seen, 0 of all 612 with the password
+a Keycloak that accepts and never answers: exit 1, 10 s; output 0 bytes; error: Keycloak does not answer at http://127.0.0.1:28180. Start it in this folder with: docker compose up -d --wait keycloak
+no new file

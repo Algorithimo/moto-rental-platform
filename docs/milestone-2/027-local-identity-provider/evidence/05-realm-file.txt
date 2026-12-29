@@ -1,0 +1,43 @@
+$ bash check-realm.sh
+ok: the realm file has 2 test people, no password and only declared roles
+[exit 0]
+the four values of .env that concern Keycloak, searched in the realm file: 0 0 0 0 
+-- a password written
+FAIL: the password of admin@example.test is not exactly ${NAME}: a value or a default would be versioned
+[exit 1]
+-- a password with a default
+FAIL: the password of admin@example.test is not exactly ${NAME}: a value or a default would be versioned
+FAIL: the service keycloak does not receive "TEST_ADMIN_PASSWORD:<abc>": Keycloak could keep the text ${TEST_ADMIN_PASSWORD:<abc>} as the value
+[exit 1]
+-- two names
+FAIL: the password of admin@example.test is not exactly ${NAME}: a value or a default would be versioned
+FAIL: the service keycloak does not receive "TEST_ADMIN_PASSWORD,B": Keycloak could keep the text ${TEST_ADMIN_PASSWORD,B} as the value
+[exit 1]
+-- a client with a secret
+FAIL: the client moto-rental-web has a secret in the file
+[exit 1]
+-- a variable the container does not receive
+FAIL: the service keycloak does not receive "TEST_DRIVR_PASSWORD": Keycloak could keep the text ${TEST_DRIVR_PASSWORD} as the value
+[exit 1]
+-- a role typed wrong
+FAIL: the role "drivr" of driver@example.test is not declared: Keycloak would create it
+[exit 1]
+-- admin for who signs up
+FAIL: the default role does not hold exactly the role driver: it is what a person who signs up gets
+[exit 1]
+-- the composites inside defaultRole
+FAIL: the default role does not hold exactly the role driver: it is what a person who signs up gets
+[exit 1]
+-- fullScopeAllowed left out
+FAIL: the client moto-rental-web does not have fullScopeAllowed off: its tokens would hold every role
+[exit 1]
+-- the password grant in the client of the browser
+FAIL: the client moto-rental-web does not have the password grant off (directAccessGrantsEnabled)
+[exit 1]
+-- frontendUrl
+FAIL: the realm has frontendUrl: it would replace KC_HOSTNAME and change the issuer
+[exit 1]
+$ bash check-realm.sh
+ok: the realm file has 2 test people, no password and only declared roles
+[exit 0]
+("<" and ">" were added after a name that ends in PASSWORD: the scanner of the pipeline takes what follows it for a password.)

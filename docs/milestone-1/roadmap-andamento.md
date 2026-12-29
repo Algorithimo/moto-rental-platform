@@ -934,7 +934,7 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
 | #280 | Expected refusals of a use case answered and logged in one place | done |
 | #281 | Pages that no longer match the code brought up to date | done |
-| #282 | The threat model of the system in the repository (Milestone 2) | open |
+| #282 | The threat model of the system in the repository (Milestone 2) | done |
 
 ## T50 - #274
 
@@ -993,6 +993,7 @@ Chosen: nothing. The audit covers the packages of the solution; `dotnet-reportge
 Other options: a step that asks the advisories for the tools.
 Where: `dotnet-tools.json`, `MotorcycleRental/Dockerfile`.
 If changed: one step in the pipeline.
+Issue: #302, created on 2026-12-29 (#282).
 
 ## T54 - #278
 

@@ -27,6 +27,7 @@ The commands, patterns and hurdles of each area are in its guide. Open the one o
 | touches Azure or a deploy, or is checked at the public URL; adds a migration; adds or updates a package; measures the response time or may change it | [docs/guide/cloud.md](docs/guide/cloud.md) |
 | writes an integration or an architecture test; changes the domain or what the API answers; runs the API, the worker or the containers; adds a project or a package; checks code written by an agent; closes a milestone | [docs/guide/testing.md](docs/guide/testing.md) |
 | changes the pipeline | both of the above |
+| plans any of #26 to #30 (read it before writing the plan), or changes who may do what, a component or a boundary of trust | [docs/threat-model.md](docs/threat-model.md) |
 | changes a page, a diagram, the roadmap, a checker of `docs/tools/`, the planner or its guard | [docs/guide/pages.md](docs/guide/pages.md) |
 
 ## Commands

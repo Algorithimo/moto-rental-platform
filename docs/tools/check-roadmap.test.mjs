@@ -21,3 +21,7 @@ test('an issue listed twice is named, and so is one saved as closed twice', () =
 test('a saved status for an issue that is not in the list is named', () => {
   assert.deepEqual(pages({ closed: [1, 9] }), ['#9 has a saved status and is not in the list']);
 });
+
+test('a task id used by two rows is named with its two issues', () => {
+  assert.deepEqual(pages({ rows: [['T1', 1], ['T2', 2], ['T2', 3]] }), ['task T2 is used by #2 and #3']);
+});

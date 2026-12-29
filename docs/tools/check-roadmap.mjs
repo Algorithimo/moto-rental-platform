@@ -95,10 +95,11 @@ export function report(differences, touched) {
 export async function readGitHub({ fetch, api, repo, pull, token, timeout = 30000 }) {
   // One time limit for all the requests together, and no retry.
   const signal = AbortSignal.timeout(timeout);
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'check-roadmap', ...(token && { authorization: `Bearer ${token}` }) };
   // Only a failure to read is "not compared"; an error of the program goes on to the caller.
   const get = async path => {
     try {
-      const response = await fetch(`${api}/repos/${repo}/${path}`, { headers: {}, signal });
+      const response = await fetch(`${api}/repos/${repo}/${path}`, { headers, signal });
       if (response.status !== 200) throw new NotRead(`GitHub answered ${response.status}`);
       return await response.json();
     } catch (error) {

@@ -195,3 +195,13 @@ test('a refusal, an error, a page of HTML or a list with no issue is "not compar
   }
   assert.ok((await read({ pull: () => json([]) })).notCompared);
 });
+
+test('the token is sent when there is one, and is not told', async () => {
+  const calls = [];
+  const result = await read({ calls, pull: () => { throw new Error('refused'); } }, { token: 'made-up-value' });
+  assert.ok(calls.every(c => c.headers.authorization === 'Bearer made-up-value'));
+  assert.doesNotMatch(JSON.stringify(result), /made-up-value/);
+  const without = [];
+  await read({ calls: without });
+  assert.ok(without.every(c => !('authorization' in c.headers)));
+});

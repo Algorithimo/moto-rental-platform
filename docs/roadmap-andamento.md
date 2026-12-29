@@ -61,7 +61,8 @@ The plan is the order of work in [roadmap.md](roadmap.md) (timeline entry of 202
 | T51 | #276 run the checkers in the pipeline and check the roadmap against GitHub | done | +44 Node | PA-70, PA-71 |
 | T52 | #275 a plate is judged by one rule on both paths | done | +11 unit, +14 integration | none (D155 to confirm) |
 | T53 | #279 fail the pipeline on a package with a known vulnerability, also a transitive one | done | none (a setting of the pipeline) | PA-76 |
-| T54 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
+| T54 | #278 remove from the interfaces the members nobody calls | done | none (removal) | none (D164 to confirm) |
+| T55 | #277 the characterization of the API brings containers of its own | done | none (a script; its proofs are runs) | PA-74 |
 
 ## T1 - #158
 
@@ -753,7 +754,6 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T38 #228 | `Api/Requests/RequestBodyFormatter.cs` | A property filled by the constructor alone, or with a `private set`, is ignored without a notice. |
 | T29 #204 | `.github/rulesets/main.json` | GitHub answers fields the file does not have, so the comparison "equal to the file" needs an adjustment. |
 | T41 #255 | `tests/.../ReadWithoutRentalsTests.cs` | One more provider of EF for each observer: beyond 20 in the process, unrelated tests fail. |
-| T41 #255 | `IMotorcycleRepository.HasRentalsAsync` | No caller in the product, and it asks what the new reading asks. |
 | T43 #256 | `tests/.../RequestLogTests.cs` | Scenarios 6 (one entry for a 413) and 10 (page 200 and its files 429) have no complete test of their own. |
 | T44 #262 | `tests/.../FixedPortTests.cs` | A fixed port inside `Support/RealWebServer.cs` itself passes this test; `RealWebServerTests` is the one that catches it. The limit is written in the `result.md`. |
 | T44 #262 | `docs/roadmap.html` | The tooltip of #253 and #254 says only "Milestone 1", not that they were left for later; the table and the text say it. |
@@ -772,11 +772,13 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T50 #274 | `.git-blame-ignore-revs` | 305 blank lines are still attributed to 8a8ac42 by `git blame`, a limit of git. |
 | T50 #274 | `docs/milestones.md` | The review of Milestone 1 still gives #274 as open, in its introduction and in "Still open": it is a dated record. |
 | T50 #274 | `docs/issues/274-line-endings/evidence/08-characterization.txt` | It keeps the summary only, not the files compared. |
-| T52 #275 | `Infrastructure/Repositories/MotorcycleRepository.cs` | `GetByPlateAsync` puts the plate in capital letters without trimming it, and nothing calls it. |
 | T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
 | T52 #275 | `Domain/ValueObjects/Plate.cs` | `ToUpper()` depends on the culture of the process (an assumption, not tested). |
 | T52 #275 | `README.md`, `docs/process.md` (BR-02) | Both state only the two formats; to complete if D155 is confirmed. |
 | T52 #275 | `docs/risk-analysis.md` | The table of the end of the milestone still says "True today" for RK-30: it is a dated record, left as it is. |
+| T55 #277 | `ctrl-c.ps1`, `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | The console event is sometimes lost when sent just after a command starts (4 of 5 tries of the reviewer with the whole script, 6 of 10 with a short copy): `run.sh` goes on to the end and exits 0; nothing was left; a minimal script with a `trap` loses the event too; that the cause is in the bash of Git is a supposition; by the signal to the group, 14 of 14. |
+| T55 #277 | `docs/issues/277-characterization-containers/evidence/06-development-stack.txt` | The last snapshot of the stack is earlier than the last run, made after the merge of #275; a later check by the reviewer showed it the same. |
+| T55 #277 | `docs/issues/277-characterization-containers/evidence/12-interrupted.txt` | Three cases carry `seconds=x`, with no time measured. |
 
 ## Proposals of the final review of Milestone 1
 
@@ -785,7 +787,7 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 | # | Proposal |
 |---|---|
 | 1 | The rule of the plate is in two places that disagree: the registration refuses small letters (`CreateMotorcycleRequestValidator`), and the change of plate accepts them (`Plate.HasValidFormat`). Covered by #275, whose choice (both accept) is to confirm. |
-| 2 | Code with no use in the product: `ApiResponse.Failure` (used by a test) and `IMotorcycleRepository.HasRentalsAsync`. Covered by #278. |
+| 2 | Code with no use in the product: `ApiResponse.Failure` (used by a test) and `IMotorcycleRepository.HasRentalsAsync`. Resolved by #278. |
 | 3 | Rows never removed: resolved by #268. |
 | 4 | Repeated pieces: `AboveZero` (two settings), `new ConnectionFactory` (publisher, consumer, probe), the text `EVENT_ALREADY_HANDLED` (two), the refusal of the removal (service and `ForeignKeyViolations`), `az acr login` (twice in `deploy.yml`). |
 | 5 | `docs/tools/check-artifacts.test.mjs` and `perf/outbox-baseline.test.mjs` run in no workflow. Resolved by #276: every pull request runs every test file. |
@@ -837,8 +839,8 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 | #275 | A plate in lower case is refused at registration and accepted at the change of plate | done |
 | #276 | The checkers run in the pipeline, and the roadmap is checked against GitHub | done |
 | #277 | Containers of its own for the characterization | done |
-| #278 | Members of interfaces that nobody calls removed | open |
-| #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | open |
+| #278 | Members of interfaces that nobody calls removed | done |
+| #279 | The pipeline fails on a package with a known vulnerability, also a transitive one | done |
 | #280 | Expected refusals of a use case answered and logged in one place | open |
 | #281 | Pages that no longer match the code brought up to date | open |
 | #282 | The threat model of the system in the repository (Milestone 2) | open |
@@ -891,7 +893,7 @@ Changed in the general plan: nothing.
 
 Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/issues/279-vulnerable-restore/`.
 Learned: SDK 10 already audited transitive packages; what was missing was only that the warning failed something.
-Entered: pull request of the branch `issue/279-vulnerable-restore`. Review: not yet done.
+Entered: pull request #295 (merge 647e804). Session of #279: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #278.
 Changed in the general plan: nothing.
 
 ### PA-76 - The .NET tools and the base images are not audited
@@ -901,15 +903,23 @@ Other options: a step that asks the advisories for the tools.
 Where: `dotnet-tools.json`, `MotorcycleRental/Dockerfile`.
 If changed: one step in the pipeline.
 
-## T54 - #277
+## T54 - #278
+
+Done: the members of the interfaces that nothing called, the factory of a result of kind failure and the four registrations of repositories are gone. Proofs in `docs/issues/278-unused-members/`.
+Learned: none had gained a caller since the issue was written. The API and the worker start as Development, which checks every registration, so a removed registration that something asked for would have stopped the start.
+Entered: pull request of the branch `issue/278-unused-members`. Review: not yet done.
+Changed in the general plan: nothing.
+
+## T55 - #277
 
 Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/issues/277-characterization-containers/`.
-Entered: pull request of the branch `issue/277-characterization-containers`. Review: not yet done.
+Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch.
 Changed in the general plan: nothing.
 
 ### PA-74 - Two moments of the characterization were not seen live
 State: OPEN
 Chosen: not to stop the development stack, which holds data: that the script runs with it stopped is proved by a stand-in of `docker` that answers "No such container" to its containers and by the connections of the run. A Ctrl+C was given by a console event to a hidden console and by a signal, not by the key in a terminal window.
 Other options: stop the stack once and run the script; press Ctrl+C in a terminal during a run.
+Seen by the review: an exit of 0 from a run given Ctrl+C by `ctrl-c.ps1` can be a lost event; repeat it.
 Where: `docs/issues/277-characterization-containers/evidence/05-stack-not-seen.txt` and `12-interrupted.txt`.
 If changed: two runs, no change of code.

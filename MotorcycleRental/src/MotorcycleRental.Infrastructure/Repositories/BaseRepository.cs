@@ -21,11 +21,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
             return await DbSet.FindAsync(id);
         }
 
-        public virtual async Task<IEnumerable<T>> GetAllAsync()
-        {
-            return await DbSet.ToListAsync();
-        }
-
         public virtual async Task<T> AddAsync(T entity)
         {
             await DbSet.AddAsync(entity);
@@ -42,11 +37,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
             DbSet.Remove(entity);
             return Task.CompletedTask;
-        }
-
-        public virtual async Task<bool> ExistsAsync(Guid id)
-        {
-            return await DbSet.AnyAsync(e => e.Id == id);
         }
     }
 }

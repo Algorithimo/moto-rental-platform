@@ -30,45 +30,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .ToPageAsync(page, pageSize);
         }
 
-        public async Task<IEnumerable<Rental>> GetByMotorcycleIdAsync(Guid motorcycleId)
-        {
-            return await DbSet
-                .Include(r => r.Driver)
-                .Where(r => r.MotorcycleId == motorcycleId)
-                .OrderByDescending(r => r.CreatedAt)
-                .ToListAsync();
-        }
-
-        public async Task<Rental?> GetActiveRentalByDriverIdAsync(Guid driverId)
-        {
-            return await DbSet
-                .Include(r => r.Motorcycle)
-                .FirstOrDefaultAsync(r => r.DriverId == driverId && r.Status == RentalStatus.Active);
-        }
-
-        public async Task<Rental?> GetActiveRentalByMotorcycleIdAsync(Guid motorcycleId)
-        {
-            return await DbSet
-                .Include(r => r.Driver)
-                .FirstOrDefaultAsync(r => r.MotorcycleId == motorcycleId && r.Status == RentalStatus.Active);
-        }
-
-        public async Task<IEnumerable<Rental>> GetByStatusAsync(RentalStatus status)
-        {
-            return await DbSet
-                .Include(r => r.Motorcycle)
-                .Include(r => r.Driver)
-                .Where(r => r.Status == status)
-                .OrderByDescending(r => r.CreatedAt)
-                .ToListAsync();
-        }
-
-        public async Task<bool> HasActiveRentalAsync(Guid motorcycleId)
-        {
-            return await DbSet
-                .AnyAsync(r => r.MotorcycleId == motorcycleId && r.Status == RentalStatus.Active);
-        }
-
         public async Task<T> WithPartiesAsync<T>(Guid driverId, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work)
         {
             // One connection from the read to the save, or the limit would stay in another one

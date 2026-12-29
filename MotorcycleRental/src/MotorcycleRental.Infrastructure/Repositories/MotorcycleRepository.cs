@@ -25,12 +25,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
         }
 
-        public async Task<Motorcycle?> GetByPlateAsync(string plate)
-        {
-            return await DbSet
-                .FirstOrDefaultAsync(m => m.Plate.Value == plate.ToUpper());
-        }
-
         public async Task<bool> ExistsByPlateAsync(string plate)
         {
             var kept = Plate.Normalized(plate);
@@ -49,12 +43,6 @@ namespace MotorcycleRental.Infrastructure.Repositories
             }
 
             return await query.OrderBy(m => m.Plate.Value).ToPageAsync(page, pageSize);
-        }
-
-        public async Task<bool> HasRentalsAsync(Guid motorcycleId)
-        {
-            return await Context.Rentals
-                .AnyAsync(r => r.MotorcycleId == motorcycleId);
         }
 
         public async Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize)

@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Infrastructure.Idempotency;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.ExternalServices;
-using MotorcycleRental.Infrastructure.Idempotency;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;

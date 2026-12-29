@@ -47,3 +47,13 @@ test('the line after the final newline is broken', () => {
   assert.equal(code, 1, out);
   assert.match(out, /MISSING LINE .*a\.cs:4/);
 });
+
+test('with many pages each problem names its page, and no page takes the file of the one before', () => {
+  const { code, out } = check({ 'a.md': `\`${CODE}:1\``, 'b.md': `Read line 99. \`${CODE}:8\`` }, ['a.md', 'b.md']);
+  assert.equal(code, 1, out);
+  assert.match(out, /MISSING LINE {2}b\.md: MotorcycleRental\/a\.cs:8/);
+  assert.doesNotMatch(out, /a\.cs:99/);
+  assert.match(out, /a\.md: 1 references, 0 broken/);
+  assert.match(out, /b\.md: 1 references, 1 broken/);
+  assert.match(out, /\n2 references, 1 broken/);
+});

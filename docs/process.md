@@ -1,6 +1,6 @@
 # Business process model (as-is)
 
-Version 1.5, 2026-12-29 (1.5 says in BR-20 and in the drawing of the return that a date after the expected end is refused unless that day is today, #266; 1.4 says in divergence 9 and in the drawing of the sign-up that the server makes the name of the stored photo, #158 and #264; 1.3 adds to BR-19 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved; 1.2 follows #64: divergence 10 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; to be confirmed at the LCO gate.
+Version 1.6, 2026-12-29 (1.6 says that the client does not choose the start date, answers the question of the identifier of a motorcycle, removes the mark of the resolved divergence 10 from BR-13, BR-14 and BR-21 and says which forms of a plate BR-02 accepts, #281; 1.5 says in BR-20 and in the drawing of the return that a date after the expected end is refused unless that day is today, #266; 1.4 says in divergence 9 and in the drawing of the sign-up that the server makes the name of the stored photo, #158 and #264; 1.3 adds to BR-19 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 follows #5: divergences 2, 3 and 5 resolved; 1.2 follows #64: divergence 10 resolved). Steps 2 and 3 of the method ([scope.md](scope.md)). Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 These diagrams describe what the code does **today**, read from the source, not what the product should do. Where the code diverges from the challenge rules or from the happy path, the diagram carries a note marked "Divergence" and the table at the end points to the issue that addresses it.
 
@@ -25,7 +25,7 @@ Actors of the goal that no process drawn today has, because the code does not ha
 |---|---|---|
 | P1 | Motorcycle registration and notification | The administrator sends the data of a motorcycle. The platform validates it, refuses a plate that already exists, and saves the motorcycle together with its event. The event dispatcher sends the waiting events to the broker, in order, and tries again when it fails. The consumer receives one event at a time and stores a notification when the year is the cutoff year; while a failure can pass, as with the database out, the event stays in the queue and is tried again without limit, and an event that cannot be handled goes to a dead-letter queue after three attempts. |
 | P2 | Driver sign-up and licence photo | The driver sends personal, company and licence data. The platform validates it and refuses a company or licence number that already exists. Then the driver sends the photo of the licence, which the platform stores. |
-| P3 | Starting a rental | The driver chooses a motorcycle, a plan and a start date. The platform checks the licence category, that the driver has no active rental and that the motorcycle is free, then creates the rental with its daily rate, expected end and total. |
+| P3 | Starting a rental | The driver chooses a motorcycle and a plan; the rental starts on the day after (BR-16). The platform checks the licence category, that the driver has no active rental and that the motorcycle is free, then creates the rental with its daily rate, expected end and total. |
 | P4 | Returning a motorcycle | The driver informs the return date, first as a simulation if wanted. The platform calculates the amount with the penalty for an early return or the charge for extra days, and closes the rental. |
 
 ## Business rules
@@ -35,7 +35,7 @@ Each rule points to the place where the code applies it, or says that it does no
 | # | Rule | Process | Where the code applies it |
 |---|---|---|---|
 | BR-01 | A plate belongs to one motorcycle only | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:63`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38` |
-| BR-02 | A plate has the format ABC1234 or ABC1D23 | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:23` |
+| BR-02 | A plate has the format ABC1234 or ABC1D23; small letters and spaces around it are accepted, and it is kept in capitals | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:23` |
 | BR-03 | The year of a motorcycle is between 1900 and next year, in the time zone of the business | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:70` |
 | BR-04 | Every registered motorcycle produces an event; when its year is the cutoff year, a notification is stored for later consultation, once for each event | P1 | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:91`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25` |
 | BR-05 | The plate of a motorcycle cannot change while it has an active rental | P1 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30` |
@@ -46,15 +46,15 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-10 | A licence category is A, B or AB | P2 | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:45` |
 | BR-11 | The licence photo is a PNG or BMP file | P2 | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:9`. Divergence 9 |
 | BR-12 | Only a driver with category A or AB rents | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:51` |
-| BR-13 | A driver has at most one active rental | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:69`. Divergence 10 |
-| BR-14 | A motorcycle with an active rental cannot be rented | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:46`. Divergence 10 |
+| BR-13 | A driver has at most one active rental | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:69` |
+| BR-14 | A motorcycle with an active rental cannot be rented | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:46` |
 | BR-15 | The plans are 7, 15, 30, 45 and 50 days, each with its daily rate | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15` |
 | BR-16 | A rental starts on the day after it is created, both counted in the time zone of the business (Brasilia, the setting `Business:TimeZone`), wherever the machine runs | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:45`, with the day from `MotorcycleRental/src/MotorcycleRental.Application/Common/ClockExtensions.cs:10` (#180) |
 | BR-17 | The expected end is the start plus the days of the plan, and the total is the daily rate times those days | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:47`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:50` |
 | BR-18 | A driver rents only after sending the licence photo | P3 | Not applied. Divergence 4 |
 | BR-19 | Early return: the days used are charged, plus a penalty over the unused days, of 20% on the 7-day plan and 40% on the 15-day plan. At least one day is charged: a return on the start date counts as one day used, on every plan (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:112`) | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15` |
 | BR-20 | Late return: the total of the plan plus a fixed amount for each extra day. A return is dated from the day it is registered up to the expected end or, when that has passed, on that day only, in the time zone of the business, so the extra days run up to that day | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:135`; the day of the registration, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:88` (#206); the last day accepted, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:93` (#266) |
-| BR-21 | Only an active rental can be simulated or returned, and it is returned once | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81`. Divergence 10 |
+| BR-21 | Only an active rental can be simulated or returned, and it is returned once | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` |
 | BR-22 | Only the administrator manages motorcycles, and a driver acts only on their own data | All | Not applied. Divergence 7 |
 
 ## Diagrams
@@ -102,7 +102,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 
 Found while listing the rules; none is fixed here.
 
-- The identifier of a motorcycle is sent by the client and is not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:56`), while the identifier of a driver is (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:78`). Whether it should be is a question for the requirements specification (#80).
+- The identifier of a motorcycle is sent by the client and is not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:56`), while the identifier of a driver is (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:78`). The requirements specification decided that it is not required to be unique (D12 in [requirements-specification.md](requirements-specification.md)).
 - Plans of 30, 45 and 50 days have no penalty for early return (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:17`). The original statement defines penalties only for 7 and 15 days. Confirmed as the rule by the owner at the LCO gate and fixed by a test in #5.
 - The cancelled status has no rule (divergence 6).
 
@@ -116,4 +116,4 @@ Counts by identifier: BR 22
 | Lanes and pools of the diagrams | Actors | Administrator, Driver, API and Event dispatcher inside "Motorcycle rental platform", Notification consumer: all listed |
 | Business rules | Code or divergence | 22 rules: 20 point to code, 2 are not applied and name their divergence (BR-18, BR-22) |
 | Divergences | Issues | 10 divergences: 6 resolved (1, 2, 3, 5, 8, 10), 3 with an open issue (4, 7, 9), 1 recorded as never a requirement (6) |
-| Source | [diagnosis.md](diagnosis.md) | Every reference was checked against the code on 2026-12-22 |
+| Source | [diagnosis.md](diagnosis.md) | Each pull request checks that every referenced line exists (`.github/workflows/ci.yml`); the text was read against the code on 2026-12-22 and in the changes since |

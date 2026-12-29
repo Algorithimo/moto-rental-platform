@@ -1,0 +1,21 @@
+Red run, 2026-12-29: tests changed, code of main (e6e818e).
+
+dotnet test (unit, ReturnDateFloorTests):
+Com falha! – Com falha:     5, Aprovado:    15, Ignorado:     0, Total:    20, Duração: 114 ms
+Expected: ···" be before today. Send today's date"
+Actual:   ···" be before today. Send today's date or a later one"
+
+dotnet test (integration, ReturnDateFloorTests and A_date_that_ends_in_Z...):
+Com falha! – Com falha:     8, Aprovado:    25, Ignorado:     0, Total:    33, Duração: 5 s
+ApiDocumentTests.A_date_that_ends_in_Z_is_said_to_be_the_day_written [FAIL]
+ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-18", final: null, sentence: "Return date cannot be before today. Send today's d"···) [FAIL]
+ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-11", final: null, sentence: "Return date cannot be before today. Send today's d"···) [FAIL]
+ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-17", final: null, sentence: "Return date cannot be before today. Send today's d"···) [FAIL]
+ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-15", declared: "2030-06-14", final: null, sentence: "Return date cannot be before today. Send today's d"···) [FAIL]
+ReturnDateFloorTests.A_return_is_refused_or_charged_by_its_date_and_the_day_of_the_business(today: "2030-06-21", declared: "2030-06-20", final: null, sentence: "Return date cannot be before today. Send today's d"···) [FAIL]
+ReturnDateFloorTests.A_late_rental_returned_with_a_date_before_today_is_refused_and_stays_active [FAIL]
+ReturnDateFloorTests.For_one_instant_a_date_is_today_in_Brasilia_and_yesterday_in_Tokyo(zone: "Asia/Tokyo", accepted: False) [FAIL]
+Not found: "One that ends in "Z" is read as the day written."
+Expected: ···" be before today. Send today's date"
+Actual:   ···" be before today. Send today's date or a later one"
+Expected: ···" be before today. Send today's date"

@@ -13,7 +13,7 @@ namespace MotorcycleRental.IntegrationTests;
 [Collection(ApiCollection.Name)]
 public class ReturnDateFloorTests(ApiFixture api) : IAsyncLifetime
 {
-    private const string BeforeToday = "Return date cannot be before today. Send today's date or a later one";
+    private const string BeforeToday = "Return date cannot be before today. Send today's date";
     private const string BeforeStart = "Return date cannot be before the rental start date";
     private const string AfterTheLastDay = "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed";
 

@@ -1,0 +1,20 @@
+total today: 60000  total by the difference: 60000
+variant	clients	per second	median ms	p95 ms
+today	1	12	85.0	105.8
+today	10	12	772.8	1343.7
+today	50	22	3088.2	4100.1
+index	1	29	34.3	43.8
+index	10	32	306.3	418.1
+index	50	38	1359.9	1882.8
+index and difference	1	176	5.4	7.4
+index and difference	10	338	28.5	43.1
+index and difference	50	293	156.9	280.4
+today	1	13	75.2	96.8
+today	10	15	727.1	901.9
+today	50	22	2891.8	4006.2
+index	1	26	37.5	46.8
+index	10	29	348.6	478.3
+index	50	38	1484.4	1796.7
+index and difference	1	171	5.5	7.9
+index and difference	10	334	29.2	45.4
+index and difference	50	311	149.4	232.6

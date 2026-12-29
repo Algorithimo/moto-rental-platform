@@ -1,0 +1,9 @@
+motorcycles	path	two trips	delay	before	count	between	page	after	total	server	page bytes	answer bytes
+300	/api/motorcycles/available	60/60	0	2.04	0.89	0.65	0.92	1.39	5.98	4.58	2029	4068
+300	/api/admin/motorcycles	60/60	0	1.18	0.28	0.36	0.33	0.92	3.16	2.27	2062	4101
+10000	/api/motorcycles/available	60/60	0	2.10	3.67	0.78	6.38	1.64	15.36	13.98	2045	4085
+10000	/api/admin/motorcycles	60/60	0	1.83	0.88	0.61	0.45	1.38	5.25	4.00	2091	4132
+100000	/api/motorcycles/available	60/60	0	1.98	37.88	0.90	67.21	1.75	110.91	109.39	2067	4108
+100000	/api/admin/motorcycles	60/60	0	1.84	4.14	0.71	0.47	1.43	9.03	7.70	2113	4155
+100000i	/api/motorcycles/available	60/60	0	2.76	63.53	1.39	1.39	2.09	74.15	72.05	2071	4112
+100000i	/api/admin/motorcycles	60/60	0	2.06	4.80	0.76	0.53	1.56	9.85	8.43	2113	4155

@@ -1,0 +1,29 @@
+Run of 2026-12-29 with the composites of the default role also naming offline_access and uma_authorization, two roles that Keycloak creates by itself.
+
+FAIL Keycloak did not become ready:
+Updating the configuration and installing your custom providers, if any. Please wait.
+2026-12-29 21:31:03,972 WARN  [org.keycloak.common.Profile] (build-6) Deprecated features identity-brokering-api:v1, twitter-broker:v1 enabled by default. Check the upgrading guide for steps to use later versions if available.
+2026-12-29 21:31:19,347 INFO  [io.quarkus.deployment.QuarkusAugmentor] (main) Quarkus augmentation completed in 23126ms
+Running the server in development mode. DO NOT use this configuration in production.
+2026-12-29 21:31:23,380 WARN  [org.keycloak.models.sessions.infinispan.InfinispanStickySessionEncoderProviderFactory] (main) The option `shouldAttachRoute` is deprecated and will be removed in a future release. Disable it by setting `spi-sticky-session-encoder--infinispan--should-attach-route` to `false`
+2026-12-29 21:31:26,705 INFO  [org.infinispan.CONTAINER] (main) ISPN000974: Virtual threads support: disabled
+2026-12-29 21:31:28,889 INFO  [org.hibernate.orm.jdbc.batch] (JPA Startup Thread) HHH100501: Automatic JDBC statement batching enabled (maximum batch size 32)
+2026-12-29 21:31:28,995 WARN  [org.keycloak.common.Profile] (main) Deprecated features identity-brokering-api:v1, twitter-broker:v1 enabled by default. Check the upgrading guide for steps to use later versions if available.
+2026-12-29 21:31:31,077 INFO  [org.keycloak.quarkus.runtime.storage.database.liquibase.QuarkusJpaUpdaterProvider] (main) Initializing database schema. Using changelog META-INF/jpa-changelog-master.xml
+2026-12-29 21:31:39,806 INFO  [org.infinispan.CONTAINER] (main) ISPN000556: Starting user marshaller 'org.infinispan.commons.marshall.ImmutableProtoStreamMarshaller'
+2026-12-29 21:31:40,501 INFO  [org.keycloak.connections.infinispan.DefaultInfinispanConnectionProviderFactory] (main) Node name: node_832729, Site name: null, Cluster name: ISPN
+2026-12-29 21:31:41,078 INFO  [org.keycloak.models.workflow.WorkflowsEventListenerFactory] (main) Workflow runner task scheduled: next execution at 09:31:41, then every PT12H
+2026-12-29 21:31:41,370 INFO  [org.keycloak.exportimport.dir.DirImportProvider] (main) Importing from directory /opt/keycloak/bin/../data/import
+2026-12-29 21:31:41,380 INFO  [org.keycloak.services] (main) KC-SERVICES0050: Initializing master realm
+2026-12-29 21:31:45,513 INFO  [org.keycloak.services] (main) KC-SERVICES0030: Full model import requested. Strategy: IGNORE_EXISTING
+2026-12-29 21:31:47,400 INFO  [com.arjuna.ats.jbossatx] (main) ARJUNA032014: Stopping transaction recovery manager
+2026-12-29 21:31:47,521 ERROR [org.keycloak.quarkus.runtime.cli.ExecutionExceptionHandler] (main) ERROR: Failed to start server in (development) mode
+2026-12-29 21:31:47,521 ERROR [org.keycloak.quarkus.runtime.cli.ExecutionExceptionHandler] (main) ERROR: Unable to find composite realm role: uma_authorization
+2026-12-29 21:31:47,521 ERROR [org.keycloak.quarkus.runtime.cli.ExecutionExceptionHandler] (main) For more details run the same command passing the '--verbose' option. Also you can use '--help' to see the details about the usage of the particular command.
+
+
+== K6: clean up
+PASS K6 no container and no network of the check is left
+PASS K6 the 7 containers and 7 networks of others that were there are still there
+
+1 failed, 59 s

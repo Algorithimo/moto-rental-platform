@@ -1,0 +1,186 @@
+Keycloak 26.8.4 ready after 56 s
+
+== K1: token of the administrator, a person of the file
+access token:
+{
+  "exp": 1798580274,
+  "iat": 1798579974,
+  "jti": "onrtro:6136d47b-4652-df0c-7822-01c9729a99da",
+  "iss": "http://127.0.0.1:18026/realms/moto-rental",
+  "aud": "moto-rental-api",
+  "sub": "0792fa6c-1007-4089-830c-bd8f7d6290d7",
+  "typ": "Bearer",
+  "azp": "moto-rental-cli",
+  "sid": "3z960dRqAmiulsbuAKJ6nOfi",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "admin"
+    ]
+  },
+  "scope": "profile email",
+  "email_verified": false,
+  "roles": [
+    "admin"
+  ],
+  "name": "Demo Administrator",
+  "preferred_username": "admin@example.test",
+  "given_name": "Demo",
+  "family_name": "Administrator",
+  "email": "admin@example.test"
+}
+PASS K1 roles is a list with admin and nothing else
+PASS K1 aud has moto-rental-api
+     account in aud: no
+PASS K1 iss and sub are there
+PASS K1 exp less iat is 300
+
+== K2: a person creates an account in the registration form
+access token:
+{
+  "exp": 1798580276,
+  "iat": 1798579976,
+  "auth_time": 1798579976,
+  "jti": "onrtac:e568624a-b2fe-2efa-ae08-1abe8a852a8d",
+  "iss": "http://127.0.0.1:18026/realms/moto-rental",
+  "aud": "moto-rental-api",
+  "sub": "bf175ce3-c350-453a-bab4-0f374658acc0",
+  "typ": "Bearer",
+  "azp": "moto-rental-web",
+  "sid": "Ps-gFKfrvAL9sQilIhvuG3Ld",
+  "acr": "1",
+  "allowed-origins": [
+    "http://127.0.0.1:18026"
+  ],
+  "realm_access": {
+    "roles": [
+      "driver"
+    ]
+  },
+  "scope": "openid profile email",
+  "email_verified": false,
+  "roles": [
+    "driver"
+  ],
+  "name": "New Person",
+  "preferred_username": "new.person@example.test",
+  "given_name": "New",
+  "family_name": "Person",
+  "email": "new.person@example.test"
+}
+PASS K2 roles is a list with driver and nothing else
+
+== K3: that person changes their profile and adds a field named roles
+     answer of the form: success; stored: {"firstName":"Changed","attributes":null}
+PASS K3 the change of the profile was saved
+PASS K3 no field roles was stored
+PASS K3 the next token has the same roles
+
+== K5a: no role mapper, looked at with the driver of the file
+access token:
+{
+  "exp": 1798580277,
+  "iat": 1798579977,
+  "jti": "onrtro:4f0327ba-b488-4251-a972-6350095cc0e4",
+  "iss": "http://127.0.0.1:18026/realms/moto-rental",
+  "aud": "moto-rental-api",
+  "sub": "920c3855-21e0-4fbe-8e17-ba4280f4e04a",
+  "typ": "Bearer",
+  "azp": "moto-rental-cli",
+  "sid": "DNnNZSopFhM5ettUXXZnmqjI",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "driver"
+    ]
+  },
+  "scope": "profile email",
+  "email_verified": false,
+  "name": "Demo Driver",
+  "preferred_username": "driver@example.test",
+  "given_name": "Demo",
+  "family_name": "Driver",
+  "email": "driver@example.test"
+}
+PASS K5a no roles at the top level
+PASS K5a the role is inside realm_access
+
+== K5b: with the mapper and fullScopeAllowed on, the person of K2
+access token:
+{
+  "exp": 1798580278,
+  "iat": 1798579978,
+  "jti": "onrtro:6b9371ac-e79d-dd56-208b-1aad347e09e9",
+  "iss": "http://127.0.0.1:18026/realms/moto-rental",
+  "aud": [
+    "moto-rental-api",
+    "account"
+  ],
+  "sub": "bf175ce3-c350-453a-bab4-0f374658acc0",
+  "typ": "Bearer",
+  "azp": "moto-rental-cli",
+  "sid": "ZhEkXLvYx1xB0aPE3mSOAJVo",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "driver",
+      "default-roles-moto-rental",
+      "offline_access",
+      "uma_authorization"
+    ]
+  },
+  "resource_access": {
+    "account": {
+      "roles": [
+        "manage-account",
+        "manage-account-links",
+        "view-profile"
+      ]
+    }
+  },
+  "scope": "profile email",
+  "email_verified": false,
+  "roles": [
+    "driver",
+    "default-roles-moto-rental",
+    "offline_access",
+    "uma_authorization"
+  ],
+  "name": "Changed Person",
+  "preferred_username": "new.person@example.test",
+  "given_name": "Changed",
+  "family_name": "Person",
+  "email": "new.person@example.test"
+}
+PASS K5b roles holds more than driver
+
+== K4: the role is taken from a person and the token is renewed
+renewed access token:
+{
+  "exp": 1798580278,
+  "iat": 1798579978,
+  "jti": "onrtrt:c2938291-c4a9-1cf3-7501-6d6d12ade5ee",
+  "iss": "http://127.0.0.1:18026/realms/moto-rental",
+  "aud": "moto-rental-api",
+  "sub": "0792fa6c-1007-4089-830c-bd8f7d6290d7",
+  "typ": "Bearer",
+  "azp": "moto-rental-cli",
+  "sid": "8GjQHxN5H34kTEXwQXNLbRa2",
+  "acr": "1",
+  "scope": "profile email",
+  "email_verified": false,
+  "name": "Demo Administrator",
+  "preferred_username": "admin@example.test",
+  "given_name": "Demo",
+  "family_name": "Administrator",
+  "email": "admin@example.test"
+}
+     old token: roles ["admin"], 300 s left until exp
+PASS K4 the renewed token has no admin
+PASS K4 the old token still says admin until exp
+
+== K6: clean up
+PASS K6 no container and no network of the check is left
+PASS K6 the 7 containers and 7 networks of others that were there are still there
+
+0 failed, 62 s

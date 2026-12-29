@@ -29,13 +29,13 @@ The report is in the summary of the run and, with the summary of k6, in the arti
 
 ## Locally
 
-With an API running (here on port 8080, as the Compose stack publishes it), from the repository root, with k6 from its image:
+With the Compose stack up, from the repository root, with k6 from its image. k6 joins the network of the API container, because the stack publishes its ports on the loopback address only, which `host.docker.internal` does not reach on Linux:
 
 ```bash
-docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" -e BASE_URL=http://host.docker.internal:8080 grafana/k6:2.4.0 run perf/response-time.js
+docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" --network container:motorcycle_rental_api -e BASE_URL=http://localhost:8080 grafana/k6:2.4.0 run perf/response-time.js
 node perf/report.mjs summary.json
 ```
 
-On Linux add `--add-host=host.docker.internal:host-gateway`. In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, use `$(pwd -W)` and leave out `--user`. A local number says nothing about NFR-16, which is about the published API.
+Run on Windows with Docker Desktop (2026-12-29, [evidence](../docs/issues/267-loopback-ports/evidence/08-k6-local.txt)); not run on Linux or macOS. For an API that is not a container, leave out `--network` and give in `BASE_URL` an address that reaches it from the k6 container, where `localhost` is the container itself: with Docker Desktop, `http://host.docker.internal:<port>`; on Linux, add also `--add-host=host.docker.internal:host-gateway`, and the API has to listen on an address that the container reaches, not on the loopback one only (not run on Linux). In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, use `$(pwd -W)` and leave out `--user`. A local number says nothing about NFR-16, which is about the published API.
 
 Settings, by environment variable of k6 (`-e`): `BASE_URL` (required), `TARGET_MS` (100), `ITERATIONS` (30), `PERMITS_PER_MINUTE` (100, the limit of the API; the pause between iterations is computed from it), `SUMMARY_PATH` (`summary.json`), `REPLICAS_BEFORE` and `IMAGE_COMMIT` (stated in the report). The `/health/ready` request of the setup also counts against the limit of the address (#209), and fits in the margin of 20% that the pause leaves.

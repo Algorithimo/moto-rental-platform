@@ -1,0 +1,9 @@
+== pgadmin with no address (copy of the final file)
+FAIL: the port 5050 of pgadmin is published on every address, not on the loopback one
+exit 1
+== postgres on 0.0.0.0
+FAIL: the port 5432 of postgres is published on 0.0.0.0, not on the loopback one
+exit 1
+== a port in egress-proxy, a service behind a profile
+FAIL: the port 8888 of egress-proxy is published on every address, not on the loopback one
+exit 1

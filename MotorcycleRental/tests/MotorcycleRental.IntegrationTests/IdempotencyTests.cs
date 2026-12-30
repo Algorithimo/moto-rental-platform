@@ -80,9 +80,10 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(TimeSpan.FromSeconds(1), answer.RetryAfter);
     }
 
+    /// <summary>The request of person number <paramref name="number"/>, who signs up for it.</summary>
     private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A") => new
     {
-        driverId = (await api.Client.SignUpDriverAsync(cnhType, $"DRV-{number:000}", $"{10000000000000 + number}", $"{10000000000 + number}")).Id,
+        driverId = (await api.Person(number).SignUpDriverAsync(cnhType, $"DRV-{number:000}", $"{10000000000000 + number}", $"{10000000000 + number}")).Id,
         motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
         plan = "Days7"
     };
@@ -484,10 +485,10 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     public async Task The_same_key_on_two_addresses_is_two_keys()
     {
         var one = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(1), key: null)).Answer.Id;
-        var two = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(2), key: null)).Answer.Id;
+        var two = (await SendAsync(api.Person(2), Rentals, await RentalRequestAsync(2), key: null)).Answer.Id;
 
         var first = await SendAsync(api.Client, $"{Rentals}/{one}/return", new { returnDate = "2030-06-18" });
-        var second = await SendAsync(api.Client, $"{Rentals}/{two}/return", new { returnDate = "2030-06-18" });
+        var second = await SendAsync(api.Person(2), $"{Rentals}/{two}/return", new { returnDate = "2030-06-18" });
 
         Assert.Equal((HttpStatusCode.OK, one, null), (first.Status, first.Answer.Id, first.Replayed));
         Assert.Equal((HttpStatusCode.OK, two, null), (second.Status, second.Answer.Id, second.Replayed));

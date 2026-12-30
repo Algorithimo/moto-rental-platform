@@ -91,7 +91,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     {
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
+        var second = await api.Person(2).SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
 
         second.AssertRefused("Identifier already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));

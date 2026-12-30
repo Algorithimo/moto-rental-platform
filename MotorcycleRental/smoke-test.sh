@@ -18,7 +18,7 @@
 #   - the front end does not serve its page at its root and at the address of a screen, or serves it for a file that is
 #     not there; does not send its headers, or its policy lets the page call another address than itself, the API and the
 #     identity provider; does not give the addresses of its settings in /config.json, or its image holds the config.json of "ng serve";
-#   - the identity provider does not let the page read its document, does not take the address the page asks it to send
+#   - the identity provider does not let the page exchange its code for tokens, does not take the address the page asks it to send
 #     the person back to, or takes the same address at 127.0.0.1;
 #   - the API accepts another origin than the one of the page, or does not accept that one;
 #   - the identity provider tells another issuer, or an address of the keys that is not internal, inside the network;
@@ -146,9 +146,11 @@ done
 echo "ok: the API accepts the origin of the page and no other"
 
 # What a browser asks of the provider when somebody presses "Sign in" (#32)
-given=$(curl --silent --dump-header - --output /dev/null --header "Origin: $page" "$provider/.well-known/openid-configuration" \
+# The document of the provider is given to any origin, so it is the exchange of the code that tells whether the page is known
+given=$(curl --silent --dump-header - --output /dev/null --header "Origin: $page" "$provider/protocol/openid-connect/token" \
+  --data client_id=moto-rental-web --data grant_type=authorization_code --data code=none --data-urlencode "redirect_uri=$page/signin/callback" \
   | tr -d '\r' | sed -n 's/^Access-Control-Allow-Origin: //Ip')
-[ "$given" = "$page" ] || fail "the identity provider does not let the page read its document (answered '$given')"
+[ "$given" = "$page" ] || fail "the identity provider does not let the page exchange its code for tokens (answered '$given')"
 sign_in_from() { # <origin of the page>
   curl --silent --output /dev/null --write-out '%{http_code}' --get "$provider/protocol/openid-connect/auth" \
     --data client_id=moto-rental-web --data response_type=code --data scope=openid --data code_challenge_method=S256 \
@@ -158,7 +160,7 @@ status=$(sign_in_from "$page")
 [ "$status" = "200" ] || fail "the identity provider answered $status to a sign-in that comes back to $page, and not 200"
 status=$(sign_in_from http://127.0.0.1:4200)
 [ "$status" = "400" ] || fail "the identity provider answered $status to a sign-in that comes back to 127.0.0.1, and not 400"
-echo "ok: the identity provider lets the page read its document, and sends a person back to $page and not to 127.0.0.1"
+echo "ok: the identity provider lets the page exchange its code, and sends a person back to $page and not to 127.0.0.1"
 
 # The secret goes to curl by the standard input: it is in no command line. Its container is started, not healthy: it may still not listen.
 charge_secret=$(sed -n 's/^PAYMENT_CHARGE_SECRET=//p' .env)

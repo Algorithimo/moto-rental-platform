@@ -14,7 +14,7 @@ public class SecurityHeadersTests(ApiFixture api)
     private const string Available = "/api/motorcycles/available";
 
     private const string Policy =
-        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; " +
+        "default-src 'none'; script-src 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w='; img-src 'self' data:; connect-src 'self'; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;

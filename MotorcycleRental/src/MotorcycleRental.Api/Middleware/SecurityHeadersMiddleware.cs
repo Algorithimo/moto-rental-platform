@@ -23,11 +23,14 @@ namespace MotorcycleRental.Api.Middleware
             return next(context);
         }
 
+        // The one style written inside the page: the colours of the logo of Swagger UI. A new version of it may change the text.
+        private const string LogoStyle = "'sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w='";
+
         /// <summary>The files of the page and nothing else; the sign-in of the page asks the provider, at another origin, for the token.</summary>
         private static string PolicyOfThePage(string? tokenUrl)
         {
             var provider = Uri.TryCreate(tokenUrl, UriKind.Absolute, out var address) ? " " + address.GetLeftPart(UriPartial.Authority) : "";
-            return "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
+            return $"default-src 'none'; script-src 'self'; style-src 'self' {LogoStyle}; img-src 'self' data:; " +
                    $"connect-src 'self'{provider}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
         }
     }

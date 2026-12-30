@@ -1,0 +1,11 @@
+# The checkers of the pages, before they knew /health/charges and after the pages said it
+
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+DIFFERENCE endpoints: a call of Program.cs that this script does not know: MapGet(ChargeStateEndpoint.Path)
+DIFFERENCE endpoints: in the page and not in the code: GET /health/charges
+DIFFERENCE stated counts: endpoints: 23 stated, 22 counted
+3 differences
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+DIFFERENCE endpoints: not in the code: GET /health/charges
+DIFFERENCE stated counts: health addresses with no use case: 4 stated, 3 counted
+2 differences

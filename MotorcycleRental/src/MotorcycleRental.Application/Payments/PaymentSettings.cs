@@ -24,6 +24,7 @@ namespace MotorcycleRental.Application.Payments
 
         /// <summary>How long to wait before looking for charges that are due.</summary>
         public TimeSpan PollingInterval { get; init; } = TimeSpan.FromSeconds(1);
+
         /// <summary>How long one request may take.</summary>
         public TimeSpan AttemptTimeout { get; init; } = TimeSpan.FromSeconds(10);
 

@@ -29,6 +29,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T74 | #32 Angular login (OIDC) and role guards | done | 144 of `web/`, 764 integration, 754 unit | PA-118, PA-119 |
 | T75 | #303 decide who confirms a return | done | none (a decision) | none |
 | T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
+| T77 | #320 ask the payment provider for the charge of a return | done | 820 integration, 794 unit | PA-128 |
 
 ## Open points
 
@@ -253,6 +254,13 @@ Other options: only what is drawn, in both.
 Where: `web/src/app/signin/sign-in.ts`; the prototype has no such state.
 If changed: that sentence and its test; for the second part, a button on UT-005, the prototype, the UI test case and a test.
 
+### PA-128 - What the worker does when nobody chose a payment provider
+State: OPEN
+Chosen: with `Payments:Provider` absent, the worker starts, writes a Warning and the charges wait; `/health/charges` shows them with 0 attempts. Recommended, because the scripts that start the worker alone keep working. The price: a published environment that forgets the setting charges nobody, and only the warning and that address say so (#308).
+Other options: refuse to start with no choice, as the API does with no `Authentication:Issuer`; four scripts and test hosts then have to say `None`. It is the same question as PA-108, and one answer can serve both.
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/PaymentSetting.cs`, D252.
+If changed: that class, its tests and those scripts.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -281,6 +289,10 @@ If changed: that sentence and its test; for the second part, a button on UT-005,
 | T67 #29 | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyDocumentation.cs` | The document of the API does not say that an `Idempotency-Key` is worth only for the person who sent it. Left out of #323, which changes no code. |
 | T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | A connection that fails outside the steps that expect it ends the case with "fetch failed" and no name of the step. |
 | T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | In `role-taken` the restoration is armed before the role is taken away, so a Ctrl+C before that gives the role to who still has it. Nobody ran an interruption. |
+| T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | The note about Ctrl+C in `role-taken` tells only the harmless case. A hypothesis, not proved: the case goes on during the restoration and takes the role away after it. It affects only the disposable copy. |
+| T14 #57 | `MotorcycleRental/tests` | The sentence of the refusal for a missing photo is repeated in six tests; a constant in `Support/` would do. |
+| T14 #57 | `docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs`, and the ones of #87, #88 and #89 | Some breaks no longer give the expected result on `main`, from before #57. Seen in the review: 6 of #86, 1 of #88 and 2 of #89. Run again in #320 on commit fca9ada: 0 of #86, 1 of #87, 1 of #88 and 2 of #89. |
+| T60 #27 | `docs/milestone-2/027-local-identity-provider/evidence/local-copy.sh` | It was said, from reading only, not to rewrite `Authentication__Issuer`, which would stay at port 8180. Read again in #320 on commit fca9ada: it has a line that rewrites it to 28180. Not run. |
 
 ## Causes of refusal
 

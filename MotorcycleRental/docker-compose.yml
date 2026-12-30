@@ -227,7 +227,7 @@ services:
     image: motorcycle-rental-payment-simulator
     container_name: motorcycle_rental_payment_simulator
     environment:
-      # The worker asks for the charges (#320). Nothing answers at this address until #68: each event is sent 8 times and given up.
+      # The worker asks for the charges (#320). The API has nothing at this address until #68: each event is refused, sent 8 times and given up.
       Webhook__Url: http://api:8080/api/webhooks/payments
       Webhook__Secret: ${PAYMENT_WEBHOOK_SECRET:?run "bash init-env.sh" in this folder first}
       Charges__Secret: ${PAYMENT_CHARGE_SECRET:?run "bash init-env.sh" in this folder first}

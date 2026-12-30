@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.5, 2026-12-30 (1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32 and #57. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.6, 2026-12-30 (1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57 and #320. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -40,7 +40,8 @@ The four modules are `Domain`, `Application`, `Infrastructure` and `Api`; who de
 | `IRentalRepository` | Domain | calls outside | `RentalRepository` | API | COL-04, COL-05 |
 | `IMotorcycleEventRepository` | Domain | calls outside | `MotorcycleEventRepository` | API, Worker | COL-02 |
 | `IOutboxRepository` | Domain | calls outside | `OutboxRepository` | API, Worker | COL-02 |
-| The payment provider, with no name yet | Application | calls outside | planned (#320) | Worker | COL-05 |
+| `IPaymentRepository` | Domain | calls outside | `PaymentRepository` | API, Worker | COL-05 |
+| `IPaymentProvider` | Application | calls outside | `HttpPaymentProvider`, by the setting `Payments:Provider` | Worker | COL-05 |
 
 ## 3. The collaborations
 
@@ -275,11 +276,11 @@ sequenceDiagram
 |---|---|---|
 | 1 to 2 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 | 3 to 4 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs` |
-| 5 | planned (#320) | the payment waits from the commit of the return |
+| 5 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Payment.cs` |
 | 6 | planned (#69) | the table of changes |
 | 7 to 8 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
-| 9 to 11 | planned (#320) | the simulator already answers step 11, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`. How the charge is stored is a recommendation of [ADR 0012](adr/0012-payment-events-and-live-updates.md) and is decided in #320 |
-| 12 | planned (#320, #69) | the answer is recorded by #320; the row of a refusal goes to the table of changes, which #69 builds |
+| 9 to 11 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/PaymentRepository.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/HttpPaymentProvider.cs`, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs` |
+| 12 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs` records the answer; the row of a refusal, in the table of changes, is planned (#69) |
 
 **If it stops here**
 
@@ -420,7 +421,7 @@ stateDiagram-v2
 
 ### Payment
 
-All planned (#320, #68). It is a state of the payment and not of the rental: the rental is completed and the motorcycle free whatever happens to the payment. A rental with no return has none. The reasons are in [ADR 0012](adr/0012-payment-events-and-live-updates.md), D209.
+`Waiting` and `Refused` exist (`MotorcycleRental/src/MotorcycleRental.Domain/Enums/PaymentStatus.cs`, #320); `Paid` and what leads to it are planned (#68). It is a state of the payment and not of the rental: the rental is completed and the motorcycle free whatever happens to the payment. A rental with no return has none. The reasons are in [ADR 0012](adr/0012-payment-events-and-live-updates.md), D209.
 
 ```mermaid
 stateDiagram-v2
@@ -457,7 +458,7 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 
 **The payment simulator**, with what the platform answers an event (planned (#68)): a 2xx ends the delivery. Anything else, a 400, a 413, a 429, a 500 or no answer, is sent again, up to 8 attempts, later when `Retry-After` says so.
 
-**The worker**, with what the simulator answers a charge (planned (#320)):
+**The worker**, with what the simulator answers a charge (`MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`, #320):
 
 | Answer | What it does |
 |---|---|
@@ -470,14 +471,13 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 | Open choice | Collaborations | Where it is decided |
 |---|---|---|
 | The address that receives the event, and where the state of a payment is read | COL-06, COL-07 | decided in #68 |
-| How the charge is stored | COL-05 | decided in #320 |
 | How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
 
 ## 7. Traceability
 
 Counts by identifier: COL 7
 
-Counts: collaborations: 7; system use cases: 19; in a collaboration: 10; left out: 9; ports: 16; states of a rental: 3; states of a payment: 3; failures of ADR 0012 cited: 29.
+Counts: collaborations: 7; system use cases: 19; in a collaboration: 10; left out: 9; ports: 18; states of a rental: 3; states of a payment: 3; failures of ADR 0012 cited: 29.
 
 | Collaboration | System use cases | Records |
 |---|---|---|

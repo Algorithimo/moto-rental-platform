@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.8, 2026-12-30 (1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.9, 2026-12-30 (1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -195,7 +195,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the platform asks the payment provider for the charge of 210.00 | partly automated: all but the charge, which is planned (#320) |
+| FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the platform asks the payment provider for the charge of 210.00 | automated |
 | FT-090 | SUC-15 A1 | FR-24 | R1 active | a return on 15 June, on that day; on 18 June; on 20 June, on that day; on 11 June, on that day; on 11 June, on 10 June | 138.00; 210.00; 310.00; 66.00; 66.00, as in the simulation, and stored. A return registered before its day, as the ones on 18 June and on 10 June, charges the amount of the declared day | automated |
 | FT-091 | SUC-15 A2 | FR-22 | R1 returned with a key, its answer lost | the same request with the same key | the first answer, to the byte, with `Idempotency-Replayed: true`. The rental is returned once | automated |
 | FT-092 | SUC-15 A3 | FR-22 | a return of R1 on 20 June 2030 refused with a key, today being 10 June | R1 is returned on 18 June with a new key; then the first request is repeated with its key, and again 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | automated |
@@ -216,9 +216,10 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#320, #68, #69, #70) |
+| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#68, #69, #70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
-| FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | planned (#68, #320) |
+| FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | planned (#68) |
+| FT-120 | SUC-16 E2 | FR-28 | R1 active, and a provider that refuses the charges | D1 returns M1; the provider accepts charges again; D1 rents M1 again and returns it | the payment of R1 is refused after one request, nobody asks for it again, R1 stays completed, and the new rental is created and charged | automated |
 
 ### SUC-17 Receive the confirmation of a payment
 
@@ -275,6 +276,8 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `AvailableAndPlansTests.With_no_motorcycle_registered_the_available_list_is_empty` | integration | FT-050 |
 | `BirthDateTests.The_day_before_the_18th_birthday_a_birth_date_sent_in_each_form_is_refused_on_its_field` | integration | FT-032 |
 | `BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset` | integration | FT-073 |
+| `ChargeRequestTests.A_charge_refused_for_good_is_not_asked_again_and_the_driver_can_rent` | integration | FT-120 |
+| `ChargeRequestTests.A_return_is_charged_with_nobody_calling_anything` | integration | FT-089 |
 | `ConcurrencyTests.A_rental_asked_while_the_first_photo_is_being_saved_is_refused_and_accepted_afterwards` | integration | FT-067 |
 | `ConcurrencyTests.A_rental_does_not_wait_for_a_photo_being_replaced` | integration | FT-054 |
 | `ConcurrencyTests.Requests_together_with_no_photo_are_all_refused` | integration | FT-067 |
@@ -447,12 +450,11 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 | #36 | FT-049 to FT-058, FT-060, FT-062 to FT-068, FT-070 to FT-073 | The screen of the available motorcycles and of the rental |
 | #37 | FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
-| #320 | FT-089, FT-105, FT-107 | Asks for the charge when a return is registered |
 | #68 | FT-105, FT-107 to FT-110, FT-112 to FT-114 | Receives the confirmation of the payment |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
 
-Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118, FT-119
+Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118, FT-119, FT-120
 
 The first eight are of the identity provider and of the API. The others need a request that a screen does not send (an id that does not exist, a key that is not valid or used twice, a token of somebody else) or a page the screens do not have (one motorcycle by its id, the history of the rentals, the photo shown back). They stay proved, or to be proved, at the level of the API.
 
@@ -460,13 +462,13 @@ The first eight are of the identity provider and of the API. The others need a r
 
 None. #323 wrote the tests that this list had (PA-95, decided by the owner on 2026-12-30), and with them the ones of the sentences of 405 and 415 (section 7).
 
-Proved in part only because the rest is planned: FT-028, FT-052, FT-072, FT-089
+Proved in part only because the rest is planned: FT-028, FT-052, FT-072
 
 ## 10. Traceability
 
-Counts by identifier: FT 119
+Counts by identifier: FT 120
 
-Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 97; automated and checked by a script: 2; partly automated: 4; no test: 0; planned: 14; checked by a script: 2; partly checked by a script: 0; tests: 168; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 120; main flows: 15; alternative flows: 46; exceptions: 59; automated: 99; automated and checked by a script: 2; partly automated: 3; no test: 0; planned: 14; checked by a script: 2; partly checked by a script: 0; tests: 170; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -484,7 +486,7 @@ Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; autom
 | SUC-13 | FT-072 to FT-077 |
 | SUC-14 | FT-078 to FT-088 |
 | SUC-15 | FT-089 to FT-104 |
-| SUC-16 | FT-105 to FT-107 |
+| SUC-16 | FT-105 to FT-107, FT-120 |
 | SUC-17 | FT-108 to FT-114 |
 | SUC-18 | FT-115 to FT-118 |
 
@@ -519,7 +521,7 @@ Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; autom
 | FR-25 | FT-084, FT-087, FT-096, FT-099 to FT-101 |
 | FR-26 | FT-094, FT-098 |
 | FR-27 | FT-072 to FT-077 |
-| FR-28 | FT-105, FT-107 to FT-114 |
+| FR-28 | FT-105, FT-107 to FT-114, FT-120 |
 | FR-29 | FT-105, FT-106, FT-115 to FT-118 |
 | FR-30 | FT-001 to FT-006, FT-010, FT-011 |
 | FR-31 | FT-001, FT-007 to FT-009 |
@@ -549,3 +551,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-60 | FT-097: to everybody the rental of a driver with no person is one of somebody else. That nobody reaches or claims such a driver is proved by `DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody` (integration) |
 | RK-63 | FT-119 |
 | RK-68 | FT-003. That no token is in a storage of the browser is proved by `oidc-provider.spec.ts: keeps no token in localStorage or sessionStorage, at any step` (web) |
+| RK-73 | FT-120. That the administrator sees the charges that wait is proved by `ChargeStateEndpointTests` (integration) |

@@ -19,7 +19,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
-        return await api.Client.RentAsync(driver.Id, motorcycle.Id, plan);
+        return await api.Client.RentAsync(motorcycle.Id, plan);
     }
 
     [Fact]
@@ -45,7 +45,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
 
         foreach (var created in new[] { motorcycle, driver, rental })
         {
@@ -61,7 +61,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync(cnhType: "B");
 
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
 
         rental.AssertRefused("Driver cannot rent. Only drivers with CNH type A or AB are allowed");
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
@@ -72,19 +72,22 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     {
         var rented = await api.Client.RegisterMotorcycleAsync();
         var renting = await api.Client.SignUpDriverAsync();
-        (await api.Client.RentAsync(renting.Id, rented.Id)).AssertCreated();
-        var categoryB = await api.Client.SignUpDriverAsync("B", "DRV-002", "98765432000110", "10987654321");
-        var free = await api.Client.SignUpDriverAsync("A", "DRV-003", "11222333000181", "11122233344");
+        (await api.Client.RentAsync(rented.Id)).AssertCreated();
+        using var personOfCategoryB = api.Person(2);
+        using var personWhoIsFree = api.Person(3);
+        var categoryB = await personOfCategoryB.SignUpDriverAsync("B", "98765432000110", "10987654321");
+        var free = await personWhoIsFree.SignUpDriverAsync("A", "11222333000181", "11122233344");
         var unknown = Guid.NewGuid();
 
-        (await api.Client.RentAsync(unknown, unknown)).AssertNotFound("Driver not found");
+        using var personWhoIsNotADriver = api.Person(4);
+        (await personWhoIsNotADriver.RentAsync(unknown)).AssertRefused("Register as a driver before renting");
         foreach (var motorcycle in new[] { unknown, rented.Id })
         {
-            (await api.Client.RentAsync(categoryB.Id, motorcycle)).AssertRefused("Driver cannot rent. Only drivers with CNH type A or AB are allowed");
-            (await api.Client.RentAsync(renting.Id, motorcycle)).AssertRefused("Driver already has an active rental");
+            (await personOfCategoryB.RentAsync(motorcycle)).AssertRefused("Driver cannot rent. Only drivers with CNH type A or AB are allowed");
+            (await api.Client.RentAsync(motorcycle)).AssertRefused("Driver already has an active rental");
         }
-        (await api.Client.RentAsync(free.Id, unknown)).AssertNotFound("Motorcycle not found");
-        (await api.Client.RentAsync(free.Id, rented.Id)).AssertRefused("Motorcycle is not available");
+        (await personWhoIsFree.RentAsync(unknown)).AssertNotFound("Motorcycle not found");
+        (await personWhoIsFree.RentAsync(rented.Id)).AssertRefused("Motorcycle is not available");
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }

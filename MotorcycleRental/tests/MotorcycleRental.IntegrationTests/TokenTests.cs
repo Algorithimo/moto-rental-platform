@@ -73,7 +73,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = await _client.RegisterMotorcycleAsync();
         var driver = await _client.SignUpDriverAsync();
 
-        (await _client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await _client.RentAsync(motorcycle.Id)).AssertCreated();
     }
 
     private const string NotAllowed = "Your account is not allowed to do this. Use an account with the right role.";
@@ -96,6 +96,41 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
     [MemberData(nameof(EachDefect))]
     public async Task A_token_that_is_not_good_is_refused(string defect) =>
         await AssertRefusedAsync(api.Issuer.Token(["admin"], Defects[defect]), HttpStatusCode.Unauthorized, SignInFirst);
+
+    /// <summary>
+    /// A search by nobody would find the driver stored before there was a sign-in, who has no person, and rent in their name.
+    /// The other addresses are refused too, also the ones that ask for no driver.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("256 characters")]
+    public async Task A_token_that_does_not_say_who_is_refused(string? subject)
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        (await api.Client.SignUpDriverAsync()).AssertCreated();
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "Subject" = NULL"""));
+        _client.SignIn(api.Issuer.Token(["driver"], t =>
+        {
+            if (subject is null) t.Claims.Remove("sub");
+            else t.Claims["sub"] = subject == "256 characters" ? new string('s', 256) : subject;
+        }));
+
+        (await _client.RentAsync(motorcycle.Id)).AssertProblem(HttpStatusCode.Unauthorized, SignInFirst);
+        (await _client.ReadAsync("/api/drivers/me")).AssertProblem(HttpStatusCode.Unauthorized, SignInFirst);
+        (await _client.ReadAsync("/api/motorcycles/available")).AssertProblem(HttpStatusCode.Unauthorized, SignInFirst);
+
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+    }
+
+    [Fact]
+    public async Task A_person_with_the_longest_id_a_provider_may_give_signs_up()
+    {
+        _client.SignIn(api.Issuer.Token(["driver"], subject: new string('s', 255)));
+
+        (await _client.SignUpDriverAsync()).AssertCreated();
+    }
 
     [Fact]
     public async Task A_text_that_is_not_a_token_is_refused() =>
@@ -159,7 +194,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
             // shorter than the three seconds a request waits for a lock
             var ends = DateTime.UtcNow.AddSeconds(2);
             client.SignIn(api.Issuer.Token(["driver"], t => t.Expires = ends));
-            renting = client.RentAsync(driver.Id, motorcycle.Id);
+            renting = client.RentAsync(motorcycle.Id);
             await api.UntilWaitingForALockAsync();
             await Eventually.TrueAsync(() => Task.FromResult(DateTime.UtcNow > ends), "the token ends");
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.ReadAsync("/api/motorcycles/available")).Status);

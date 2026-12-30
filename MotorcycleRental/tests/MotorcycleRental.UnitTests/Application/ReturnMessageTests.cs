@@ -67,6 +67,6 @@ public class ReturnMessageTests
 
         // a day past the end of June goes on into July
         return async day => (await service.SimulateReturnAsync(
-            rental.Id, new SimulateReturnRequest(new DateTime(2030, 6, 1).AddDays(day - 1)))).Data!.Message;
+            rental.Id, new SimulateReturnRequest(new DateTime(2030, 6, 1).AddDays(day - 1)), Renting.Person)).Data!.Message;
     }
 }

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -46,9 +47,9 @@ public class IdempotencyMiddlewareTests
         }
     }
 
-    private static async Task<(int Status, string Body)> SendAsync(Store store, RequestDelegate endpoint, string path = "/api/rentals", string method = "POST")
+    private static async Task<(int Status, string Body)> SendAsync(Store store, RequestDelegate endpoint, string path = "/api/rentals", string method = "POST", string subject = "ana")
     {
-        var context = new DefaultHttpContext();
+        var context = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", subject)], "test")) };
         context.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new IdempotentAttribute()), "marked"));
         context.Request.Method = method;
         context.Request.Path = path;
@@ -129,5 +130,19 @@ public class IdempotencyMiddlewareTests
         Assert.Equal(scopes[0], scopes[1]);
         Assert.Equal(3, scopes.Distinct().Count());
         Assert.All(scopes, scope => Assert.Equal(64, scope.Length));
+    }
+
+    [Fact]
+    public async Task One_key_of_two_people_is_two_keys()
+    {
+        var store = new Store();
+
+        await SendAsync(store, Answering(200), subject: "ana");
+        await SendAsync(store, Answering(200), subject: "bruno");
+        await SendAsync(store, Answering(200), subject: "ana");
+
+        var scopes = store.Claims.Select(c => c.Scope).ToList();
+        Assert.NotEqual(scopes[0], scopes[1]);
+        Assert.Equal(scopes[0], scopes[2]);
     }
 }

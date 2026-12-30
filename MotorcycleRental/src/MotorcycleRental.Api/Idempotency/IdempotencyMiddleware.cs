@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using MotorcycleRental.Api.Errors;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.ExternalServices;
 
 namespace MotorcycleRental.Api.Idempotency
@@ -45,7 +46,7 @@ namespace MotorcycleRental.Api.Idempotency
 
             var requestHash = await HashOfTheBodyAsync(context.Request);
             var now = clock.GetUtcNow().UtcDateTime;
-            var claim = new IdempotencyClaim(Guid.NewGuid(), ScopeOf(context.Request), key.ToString(), requestHash, now, now + settings.ClaimTime);
+            var claim = new IdempotencyClaim(Guid.NewGuid(), ScopeOf(context), key.ToString(), requestHash, now, now + settings.ClaimTime);
 
             switch (await store.ClaimAsync(claim))
             {
@@ -172,12 +173,12 @@ namespace MotorcycleRental.Api.Idempotency
         }
 
         /// <summary>
-        /// Where a key counts: the method and the address. As a hash it has one size whatever the address, and the
-        /// caller can join it when there is a sign-in with no change in the table.
+        /// Where a key counts: the person, the method and the address. As a hash it has one size whatever the address. The
+        /// person comes first, because the address is written by the client.
         /// </summary>
-        private static string ScopeOf(HttpRequest request) =>
+        private static string ScopeOf(HttpContext context) =>
             Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
-                $"{request.Method} {request.Path.ToString().TrimEnd('/').ToLowerInvariant()}")));
+                $"{context.User.Subject()}\n{context.Request.Method} {context.Request.Path.ToString().TrimEnd('/').ToLowerInvariant()}")));
 
         private static async Task<string> HashOfTheBodyAsync(HttpRequest request)
         {

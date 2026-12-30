@@ -2,6 +2,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.RateLimiting;
 using MotorcycleRental.Api.Limits;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Api.Middleware
@@ -88,7 +89,7 @@ namespace MotorcycleRental.Api.Middleware
                         status,
                         stopwatch.ElapsedMilliseconds,
                         // the id of the person in the provider, and nothing else of the token: no name and no e-mail
-                        LogValue.CleanAndCut(context.User.FindFirst("sub")?.Value ?? "anonymous"),
+                        LogValue.CleanAndCut(context.User.Subject() ?? "anonymous"),
                         requestId
                     );
                 }

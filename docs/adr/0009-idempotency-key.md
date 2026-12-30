@@ -92,3 +92,7 @@ Made in #268 (D142). The text above is left as it was accepted: its cost "nothin
 - **What it costs:** one more trip to the database after the answer of a request with a new key, none without a key. It holds one connection a little longer, and on HTTP/1.1 the next request of the same connection waits for it.
 - **What stays:** when no request with a new key arrives, the last expired keys stay until one does (PA-66).
 - **Left:** before the answer (one trip more that the client waits for); in the statement of the claim (a removal that fails would fail the claim); one request in N; the migration job (removes only at a deploy, and works as the owner of the tables); the worker (none published until #23); a background service in the API (refused by D91).
+
+## Addition of 2026-12-30: the caller is in the scope
+
+Made in #29 (D211), as question 5 of the table above asked for when a sign-in exists. The scope is now the hash of the `sub` of the token, a line break, the method and the address (`IdempotencyMiddleware.ScopeOf`), so a key counts for one person: two people that choose the same key at the same address have two keys, and neither sees the answer of the other. The table did not change. An answer stored before has a scope that no request reaches any more: it is given to nobody, the rules of the database refuse a second effect, and the row is removed when it expires.

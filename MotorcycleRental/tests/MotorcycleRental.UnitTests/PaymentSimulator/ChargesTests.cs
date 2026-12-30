@@ -31,6 +31,26 @@ public class ChargesTests
     }
 
     [Fact]
+    public void A_refused_charge_stays_refused_after_the_mode_changed()
+    {
+        Assert.Equal(ChargeOutcome.Refused, _charges.Ask(_rental, 21000, refuse: true, out var toSend));
+        Assert.Null(toSend);
+
+        Assert.Equal(ChargeOutcome.Refused, _charges.Ask(_rental, 21000, refuse: false, out toSend));
+        Assert.Null(toSend);
+        Assert.Equal(ChargeOutcome.Refused, Ask(21001));
+    }
+
+    [Fact]
+    public void A_charge_already_accepted_is_not_refused_by_the_mode()
+    {
+        Ask(21000);
+
+        Assert.Equal(ChargeOutcome.Repeated, Ask(21000, refuse: true));
+        Assert.Equal(ChargeOutcome.AnotherAmount, Ask(21001, refuse: true));
+    }
+
+    [Fact]
     public async Task One_charge_asked_many_times_at_the_same_moment_is_created_once()
     {
         for (var round = 0; round < 200; round++)

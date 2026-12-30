@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.0, 2026-12-29, checked against the code at commit `4e197fc` (#86). Written under the standing instruction; approval of the owner pending. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.1, 2026-12-29 (1.1 has the cases of the sign-in that #28 built), checked against the code at commit `4e197fc` (#86) and, for the sign-in, with #28. Written under the standing instruction; approval of the owner pending. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -18,7 +18,7 @@ There is one case for each flow of the 15 detailed system use cases: the main fl
 - An answer that nobody chose yet says "decided in #n" and takes no side.
 - A case keeps its number. A new flow takes the next free one, and a flow that goes away takes its case with it.
 
-**The sign-in is said once, here.** When #28 and #29 are done, every "given" of sections 4 to 6 adds a person signed in with the role of the precondition of the use case. Today those requests need no sign-in.
+**The sign-in is said once, here.** Every "given" of sections 4 to 6 adds a person signed in with the role of the precondition of the use case. That the driver of the case is the one who signed in waits for #29. The tests of section 8 use one person with both roles; which role each endpoint takes is proved by `AuthorizationMatrixTests.Each_row`.
 
 ## 2. Data the cases share
 
@@ -42,17 +42,17 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-001 | SUC-01 main | FR-30, FR-31 | an account of an administrator | they sign in and open the application | they see what the role `admin` may use and nothing of the driver; the token carries the role, and the API checks it at each request | partly checked by `MotorcycleRental/smoke-test.sh`: only that a test administrator gets a token with the role `admin` alone, and a test driver with `driver` alone; the application and the check of the API are planned (#28, #32) |
+| FT-001 | SUC-01 main | FR-30, FR-31 | an account of an administrator | they sign in and open the application | they see what the role `admin` may use and nothing of the driver; the token carries the role, and the API checks it at each request | partly checked by `MotorcycleRental/smoke-test.sh`: a test administrator gets a token with the role `admin` alone and registers a motorcycle, which is refused to the test driver; the application is planned (#32) |
 | FT-002 | SUC-01 A1 | FR-30 | a person with no account | they create one in the page of the identity provider, which signs them in | the token carries the role `driver`, and never `admin` | checked by `docs/milestone-2/027-local-identity-provider/evidence/sign-up.mjs`, by hand |
 | FT-003 | SUC-01 A2 | FR-30 | an administrator signed in | they sign out | nothing of the role is shown any more; a token already given is not expected to end | planned (#32) |
-| FT-004 | SUC-01 A3 | FR-30 | a driver signed in, whose token of five minutes has ended | the application sends a request with it | 401; the application renews the token, repeats the request and it is answered | planned (#28, #32) |
-| FT-005 | SUC-01 A4 | FR-30 | the provider stopped, the API with its keys already read, a token still valid | a request with the token | answered as usual | planned (#28) |
+| FT-004 | SUC-01 A3 | FR-30 | a driver signed in, whose token of five minutes has ended | the application sends a request with it | 401; the application renews the token, repeats the request and it is answered | partly automated: the 401 of a token that ended; the renewal by the application is planned (#32) |
+| FT-005 | SUC-01 A4 | FR-30 | the provider stopped, the API with its keys already read, a token still valid | a request with the token | answered as usual | automated |
 | FT-006 | SUC-01 E1 | FR-30 | an account at the provider | the person types a wrong password | the provider says so and gives no token | partly checked by `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, by hand: the wrong password is sent by the script that asks for a token, and not typed in the page of the provider |
-| FT-007 | SUC-01 E2 | FR-31 | no token; a token that is not valid | a motorcycle is registered: M1 | 401, and no motorcycle is stored | planned (#28) |
-| FT-008 | SUC-01 E3 | FR-31 | a driver signed in | they register M1 | 403, and no motorcycle is stored | planned (#28) |
-| FT-009 | SUC-01 E4 | FR-31 | an administrator with a valid token, whose role was taken away at the provider | they register M1 before the token ends, and M2 after | M1 is stored; for M2, 403 and nothing is stored. The tolerance of the clock is decided in #28 | planned (#28) |
-| FT-010 | SUC-01 E5 | FR-30 | the provider stopped | a person signs in; another renews a token; the API, which has no key yet, receives a token | nobody signs in or renews. The status of that request is decided in #28 | partly checked by `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, by hand: with the provider stopped a person gets no token; a renewal is not asked for, and the request to the API waits for #28 |
-| FT-011 | SUC-01 E6 | FR-30 | the provider changed its keys | a request with a token signed by the new key, repeated until the API has read it | 401 and nothing is stored, and then it is answered. It can take five minutes | planned (#28) |
+| FT-007 | SUC-01 E2 | FR-31 | no token; a token that is not valid | a motorcycle is registered: M1 | 401, "Sign in to do this. If you had signed in, sign in again: your session may have ended.", and no motorcycle is stored | automated |
+| FT-008 | SUC-01 E3 | FR-31 | a driver signed in | they register M1 | 403, "Your account is not allowed to do this. Use an account with the right role.", and no motorcycle is stored | automated |
+| FT-009 | SUC-01 E4 | FR-31 | an administrator with a valid token, whose role was taken away at the provider | they register M1 before the token ends, and M2 after | M1 is stored; for M2, 403 and nothing is stored. The token is accepted until 30 seconds after its end | partly automated: with a token that has the role and the next one that does not; that the provider takes the role away is not asked |
+| FT-010 | SUC-01 E5 | FR-30 | the provider stopped | a person signs in; another renews a token; the API, which has no key yet, receives a token | nobody signs in or renews. The request to the API is answered 500 and nothing is stored | partly automated: the request to the API; that a person gets no token is seen by hand, with `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, and a renewal is not asked for |
+| FT-011 | SUC-01 E6 | FR-30 | the provider changed its keys | a request with a token signed by the new key, repeated until the API has read it | 401 and nothing is stored, and then it is answered. It can take five minutes | automated |
 
 ## 4. Fleet
 
@@ -244,7 +244,8 @@ What any request can receive is in section 3 of the [system use cases](system-us
 | Status | Sentence | Proved by |
 |---|---|---|
 | 400 | by field, … | `EveryEndpointTests.A_body_that_is_not_the_one_of_the_endpoint_is_answered_in_the_shape_with_every_field_that_is_wrong` (integration), `EveryEndpointTests.An_address_in_a_wrong_format_is_answered_400_and_never_500` (integration), `ListPagesTests.A_page_or_a_size_out_of_range_is_refused_with_the_sentences_of_the_notifications` (integration) |
-| 401 and 403 | none yet | FT-007 and FT-008 |
+| 401 | "Sign in to do this. If you had signed in, sign in again: your session may have ended." | FT-007, and for every endpoint `AuthorizationMatrixTests.Each_row` (integration) |
+| 403 | "Your account is not allowed to do this. Use an account with the right role." | FT-008, and for every endpoint `AuthorizationMatrixTests.Each_row` (integration) |
 | 400 | "The request has no body: … | `RequestMistakeTests.A_body_that_is_not_an_object_is_told_what_to_send` (integration), `ErrorAnswerTests.A_request_that_the_server_could_not_read_keeps_the_status_of_the_server_and_not_its_words` (unit) |
 | 404 | "There is nothing at this address" | `EveryEndpointTests.An_address_that_does_not_exist_is_answered_404_in_the_shape` (integration), `StartupTests.Swagger_is_served_outside_Development_only_when_its_flag_is_on` (integration), which has the sentence |
 | 405 | "This address does not accept this method" | `EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape` (integration). No test asks for the sentence |
@@ -252,7 +253,7 @@ What any request can receive is in section 3 of the [system use cases](system-us
 | 413 | "The request body is too large" | `EveryEndpointTests.A_body_over_the_limit_is_answered_413_by_every_endpoint_that_takes_one` (integration), `RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored` (integration) |
 | 415 | "This type of content is not accepted: …" | `RequestMistakeTests.A_body_of_another_type_is_answered_415` (integration). No test asks for the sentence |
 | 429 | "Too many requests. Try again in … seconds" | `EveryEndpointTests.A_client_over_the_limit_is_answered_429_by_every_endpoint` (integration), `RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window` (integration) |
-| 500 | "An error occurred while processing your request" | `ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail` (integration), `ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail` (integration) |
+| 500 | "An error occurred while processing your request" | `ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail` (integration), `ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail` (integration); with the keys of the provider unread, FT-010 |
 | no answer | none | `IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept` (integration), and FT-024, FT-033, FT-042, FT-055, FT-058, FT-091 and FT-094 for the request repeated |
 
 ## 8. Tests that prove the cases
@@ -325,6 +326,9 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `NotificationListingTests.The_newest_notification_comes_first_with_the_motorcycle_data_kept_in_the_event` | integration | FT-025 |
 | `NotificationListingTests.With_nothing_stored_the_list_is_empty_with_the_default_paging` | integration | FT-026 |
 | `PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps` | integration | FT-066 |
+| `ProviderFailureTests.A_new_key_is_refused_once_and_then_read_and_a_second_change_waits_for_the_interval` | integration | FT-011 |
+| `ProviderFailureTests.With_no_key_the_answer_is_500_until_the_provider_is_back_with_no_restart` | integration | FT-010 |
+| `ProviderFailureTests.With_the_keys_in_memory_the_API_serves_while_the_provider_is_down` | integration | FT-005 |
 | `RefusalSentenceTests.A_photo_of_a_driver_removed_while_it_is_saved_is_told_that_the_driver_changed` | integration | FT-048 |
 | `RentalFlowTests.A_driver_with_category_B_cannot_rent` | integration | FT-030, FT-062 |
 | `RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active` | integration | FT-054 |
@@ -356,6 +360,10 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ReturnDateTests.The_return_and_the_later_read_answer_the_same_return_date` | integration | FT-073 |
 | `ReturnMessageTests.An_amount_in_a_message_is_in_reais_whatever_the_language_of_the_machine` | unit | FT-078 |
 | `ReturnMessageTests.An_early_return_with_no_penalty_is_told_as_early` | unit | FT-080 |
+| `TokenTests.A_role_taken_away_is_worth_until_the_next_token` | integration | FT-009 |
+| `TokenTests.A_token_that_is_not_good_is_refused` | integration | FT-004, FT-007 |
+| `TokenTests.With_another_role_the_answer_is_403` | integration | FT-008 |
+| `TokenTests.With_no_token_the_answer_is_401` | integration | FT-007 |
 | `ValuesTheDatabaseRefusesTests.A_null_character_in_the_filter_by_plate_is_told_by_the_name_of_the_filter` | integration | FT-018 |
 | `ValuesTheDatabaseRefusesTests.The_simulation_of_a_return_so_late_that_its_amount_does_not_fit_is_told_by_its_date_and_the_day_before_is_accepted` | integration | FT-088 |
 
@@ -366,7 +374,6 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | Issue | Cases | Why |
 |---|---|---|
 | #24 | FT-041, FT-042 | Checks the content of the photo and removes the replaced one |
-| #28 | FT-001, FT-004, FT-005, FT-007 to FT-011 | Checks the token and the role |
 | #29 | FT-036, FT-037, FT-071, FT-077 | Ties the driver to who signed in |
 | #32 | FT-001, FT-003, FT-004 | Signs in and out on the screen |
 | #33 | FT-012 to FT-015, FT-018 to FT-024 | The screen of the fleet |
@@ -400,9 +407,9 @@ For the owner to decide (PA-95). Recommended: one new issue that writes all of t
 | A field or a row that the answer has and no test reads | FT-012, FT-016, FT-019, FT-029, FT-037 to FT-039, FT-041, FT-042, FT-049, FT-054, FT-058, FT-072, FT-073 |
 | A case of the flow that no test sends | FT-014, FT-021, FT-048, FT-074 |
 | That a refusal stores nothing | FT-043, FT-044, FT-046, FT-060, FT-061, FT-097 |
-| The sign-in, asked by hand and in part | FT-006, FT-010 |
+| The sign-in, asked in part | FT-006, FT-009, FT-010 |
 
-Proved in part only because the rest is planned: FT-001, FT-028, FT-052, FT-089, FT-090
+Proved in part only because the rest is planned: FT-001, FT-004, FT-028, FT-052, FT-089, FT-090
 
 The sentences of 405 and 415 have no test either (section 7).
 
@@ -410,7 +417,7 @@ The sentences of 405 and 415 have no test either (section 7).
 
 Counts by identifier: FT 118
 
-Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; automated: 46; partly automated: 40; no test: 2; planned: 26; checked by a script: 1; partly checked by a script: 3; tests: 97; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; automated: 50; partly automated: 43; no test: 2; planned: 20; checked by a script: 1; partly checked by a script: 2; tests: 104; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -489,3 +496,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-35 | FT-032 |
 | RK-39 | FT-080 |
 | RK-53 | FT-022. That the worker runs after the start of the stack is checked by `MotorcycleRental/smoke-test.sh` |
+| RK-57 | FT-005, FT-010 |

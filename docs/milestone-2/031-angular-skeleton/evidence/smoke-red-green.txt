@@ -1,0 +1,107 @@
+# Checks 19 to 23 of the smoke test, each seen failing before the part it asks for, then green (disposable copy, project i28).
+
+## the Compose file has no service web
+no such service: web
+ok: the 9 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+
+## the service web runs as root
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+FAIL: the front end runs as root
+
+## nginx with its default configuration
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+FAIL: the address of a screen does not answer the page
+
+## nginx serves the address of a screen, with no header
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+FAIL: the policy of / is not the expected one: none
+
+## headers, and no /config.json of its own
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself and http://localhost:5067 only
+FAIL: /config.json has the address http://localhost:5067, and not the one of the setting
+
+## /config.json from API_URL, and no origin allowed in the API
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself and http://localhost:8080 only
+ok: /config.json has the address of the API of the setting
+FAIL: the API does not accept the origin of the page  (answered '')
+
+## the image still holds public/config.json
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself and http://localhost:8080 only
+FAIL: the image holds the config.json of ng serve
+
+## the whole change
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself and http://localhost:8080 only
+ok: /config.json has the address of the API of the setting
+ok: the API accepts the origin of the page and no other
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED

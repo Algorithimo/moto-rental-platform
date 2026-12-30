@@ -29,7 +29,6 @@ export class Home {
   protected readonly status = signal<ApiStatus | 'checking'>('checking');
 
   private readonly api = inject(ApiClient);
-
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {

@@ -1,0 +1,32 @@
+# C5: the commands of the job "Front end", run locally in web/, one fault at a time; each fault removed after its run.
+
+## a lint error: an unused variable in src/app/app.ts
+> ng lint
+Linting "web"...
+<repo>\web\src\app\app.ts
+  10:7  error  'unused' is assigned a value but never used  @typescript-eslint/no-unused-vars
+✖ 1 problem (1 error, 0 warnings)
+Lint errors found in the listed files.
+npm run lint: exit 1
+
+## a red test: the sentence of the available API changed
+     × says that the API is available 15ms
+     × asks again and shows the new state 7ms
+ Test Files  1 failed | 5 passed (6)
+      Tests  2 failed | 23 passed (25)
+npm test: exit 1
+
+## a type error: a number given where the address is a text
+X [ERROR] TS2322: Type 'number' is not assignable to type 'string'. [plugin angular-compiler]
+    src/app/app.ts:10:13:
+      10 │ export const wrong: string = 1;
+         ╵              ~~~~~
+npm run build: exit 1
+
+## no test file at all (what the run ends with)
+- Included: **/*.spec.ts, **/*.test.ts
+Please check the 'test' target configuration in your project's 'angular.json' file.
+    at getVitestBuildOptions (<repo>\web\node_modules\@angular\build\src\builders\unit-test\runners\vitest\build-options.js:78:15)
+    at async execute (<repo>\web\node_modules\@angular\build\src\builders\unit-test\builder.js:306:13)
+    at async handleAsyncIterator (<repo>\web\node_modules\@angular-devkit\architect\src\api.js:38:28)
+npm test: exit 1

@@ -39,14 +39,14 @@ Os testes de arquitetura também carregam o Worker: ele não depende da Api e n�
 
 ## 2. Implantação: o que existe hoje no GitHub e no Azure
 
-O ambiente no Azure está desligado desde 2026-12-29, até a Milestone 5; o desenho mostra como ele é quando ligado. Fonte: `infra/*.json`, `infra/*.sh` e `.github/workflows/`. Não existem hoje no Azure: o Worker (por isso os eventos esperam na tabela `OutboxMessages`), um broker de mensagens (#23), armazenamento de arquivos (#24) e o front-end (#31).
+O ambiente no Azure está desligado desde 2026-12-29, até a Milestone 5; o desenho mostra como ele é quando ligado. Fonte: `infra/*.json`, `infra/*.sh` e `.github/workflows/`. Não existem hoje no Azure: o Worker (por isso os eventos esperam na tabela `OutboxMessages`), um broker de mensagens (#23), armazenamento de arquivos (#24) e o front-end (só existe na pilha local, #31; a hospedagem é da #308).
 
 ```mermaid
 flowchart LR
   Cliente(["Qualquer pessoa na internet<br/>(sem login)"])
   subgraph GH["GitHub (repositório público)"]
     Main["branch main"]
-    CI["ci.yml<br/>build, testes, verificadores do método,<br/>smoke test do container<br/>(em todo PR e push na main)"]
+    CI["ci.yml<br/>build, testes, verificadores do método,<br/>smoke test do container,<br/>lint, testes e build do front-end<br/>(em todo PR e push na main)"]
     CodeQL["codeql.yml<br/>(PR, push na main e semanal)"]
     Gate["gate.yml<br/>(todo PR)<br/>segredo, arquivo ignorado, pacote vulnerável"]
     Resp["response-time.yml<br/>(manual)"]

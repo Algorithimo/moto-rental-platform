@@ -1,0 +1,48 @@
+## no API_URL
+$ docker compose up -d --wait web
+ Network i28_web  Creating
+ Network i28_web  Created
+ Container i28_web  Creating
+ Container i28_web  Created
+ Container i28_web  Starting
+ Container i28_web  Started
+ Container i28_web  Waiting
+container i28_web exited (1)
+exit 1
+state exited, health unhealthy, exit code 1
+--- log
+2026/12/30 18:07:28 [emerg] 1#1: unknown "api_url" variable
+nginx: [emerg] unknown "api_url" variable
+--- GET /config.json
+(000)
+
+## API_URL defined and empty
+$ docker compose up -d --wait web
+ Container i28_web  Recreate
+ Container i28_web  Recreated
+ Container i28_web  Starting
+ Container i28_web  Started
+ Container i28_web  Waiting
+container i28_web is unhealthy
+exit 1
+state running, health unhealthy, exit code 0
+--- log
+--- GET /config.json
+{"apiUrl":""} (200)
+
+## /etc/nginx/conf.d not writable (the container runs as user and group 1000; the folder belongs to 101 and group 0)
+$ docker compose up -d --wait web
+ Container i28_web  Recreate
+ Container i28_web  Recreated
+ Container i28_web  Starting
+ Container i28_web  Started
+ Container i28_web  Waiting
+container i28_web is unhealthy
+exit 1
+state running, health unhealthy, exit code 0
+--- log
+20-envsubst-on-templates.sh: ERROR: /etc/nginx/templates exists, but /etc/nginx/conf.d is not writable
+--- GET /config.json
+<title>404 Not Found
+(404)
+

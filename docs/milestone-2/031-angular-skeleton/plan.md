@@ -212,6 +212,10 @@ Not changed: `docs/requirements-specification.md` (FR-32 and FR-33 stay planned:
 
 ## Decisions for the owner
 
+**Decided by the owner on 2026-12-30: PA-116, Angular 21.**
+
+**Decided by the owner on 2026-12-30: PA-117, yes, "Front end" is a required check of `main`.**
+
 **PA-116. Which version of Angular.** The plan is written for 21, as the title says; the question was asked on 2026-12-30.
 
 | | 21 | 22 (recommended) |

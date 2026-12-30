@@ -145,7 +145,7 @@ jobs:
 
       - run: npm run lint
 
-      # A run that finds no test may end with 0: read the number of tests in the log, not only the colour.
+      # A run that finds no test file ends with 1 (docs/milestone-2/031-angular-skeleton/evidence/c5-front-end-red.txt).
       - run: npm test
 
       - run: npm run build

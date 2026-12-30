@@ -1,0 +1,28 @@
+$ npm ci
+added 556 packages, and audited 557 packages in 36s
+found 0 vulnerabilities
+exit 0
+
+$ npm audit --omit=dev
+found 0 vulnerabilities
+exit 0
+
+$ npm audit
+found 0 vulnerabilities
+exit 0
+
+$ npm run lint
+exit 0
+
+$ npm test
+                                 | Initial total                 |  24.27 kB
+Application bundle generation complete. [2.658 seconds] - 2026-12-30T18:13:18.913Z
+ Test Files  6 passed (6)
+      Tests  25 passed (25)
+exit 0
+
+$ npm run build
+                    | Initial total | 227.38 kB |                61.85 kB
+Application bundle generation complete. [2.739 seconds] - 2026-12-30T18:13:33.007Z
+exit 0
+

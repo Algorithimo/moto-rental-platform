@@ -12,10 +12,10 @@ flowchart TB
   Driver(["Entregador"])
   subgraph GH["GitHub — repositório público"]
     direction LR
-    Main["branch main"] --> CI["ci.yml<br/>+ lint, testes e build do front (#31)<br/>+ teste ponta a ponta (#38)"] --> Deploy["deploy.yml<br/>API, Worker, migrations e front"]
+    Main["branch main"] --> CI["ci.yml<br/>lint, testes e build do front (já existem, #31)<br/>+ teste ponta a ponta (#38)"] --> Deploy["deploy.yml<br/>API, Worker, migrations e front"]
   end
   IdP["Provedor de identidade OIDC<br/>login e papéis (local: Keycloak, ADR 0003; publicado: #30)"]
-  Web["Front-end Angular<br/>hospedagem estática (#31)"]
+  Web["Front-end Angular<br/>hospedagem estática (#308)<br/>local: contêiner nginx (#31)"]
   subgraph AZ["Azure — grupo de recursos rg-moto-rental"]
     ACR["Container Registry"]
     subgraph CAE["Ambiente Container Apps"]

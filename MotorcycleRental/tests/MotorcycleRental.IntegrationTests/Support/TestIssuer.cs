@@ -20,6 +20,9 @@ public sealed class TestIssuer : HttpMessageHandler
     public const string Issuer = "https://issuer.test/realms/suite";
     public const string Audience = "moto-rental-api";
 
+    /// <summary>The person of every token.</summary>
+    public const string Subject = "1f0a7c52-0000-4000-8000-000000000028";
+
     private RsaSecurityKey _key = NewKey();
 
     /// <summary>The addresses the API asked for, in order.</summary>
@@ -57,7 +60,7 @@ public sealed class TestIssuer : HttpMessageHandler
             IssuedAt = now,
             NotBefore = null,
             Expires = now.AddHours(1),
-            Claims = new Dictionary<string, object> { ["sub"] = "1f0a7c52-0000-4000-8000-000000000028" },
+            Claims = new Dictionary<string, object> { ["sub"] = Subject },
             SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.RsaSha256)
         };
         if (roles is not null) token.Claims["roles"] = roles;

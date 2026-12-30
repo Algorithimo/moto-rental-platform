@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.IntegrationTests.Support;
 
@@ -292,6 +293,34 @@ public class RequestLogTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.InternalServerError, status);
         Assert.Contains(log.Entries, e => e.Category == typeof(ErrorHandlingMiddleware).FullName && e.Exception?.StackTrace is not null);
+    }
+
+    /// <summary>At the levels of the versioned settings, where the library writes nothing of its own about a refused token.</summary>
+    [Fact]
+    public async Task Each_request_writes_one_entry_that_says_who_called_and_nothing_else_of_the_token()
+    {
+        var log = new RecordedLog();
+        await using var host = RecordedHost(log);
+        using var client = host.CreateClient();
+        void Person(SecurityTokenDescriptor token)
+        {
+            token.Claims["name"] = "Ana Lima";
+            token.Claims["email"] = "ana@example.test";
+        }
+        var good = api.Issuer.Token(["driver"], Person);
+        var ended = api.Issuer.Token(["driver"], t => { Person(t); t.Expires = DateTime.UtcNow.AddHours(-1); });
+
+        var signedIn = await GetAsync(client.SignIn(good), "/api/motorcycles/available");
+        var notAllowed = await GetAsync(client, "/api/admin/motorcycles");
+        var refused = await GetAsync(client.SignIn(ended), "/api/motorcycles/available");
+
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.Forbidden, HttpStatusCode.Unauthorized), (signedIn.Status, notAllowed.Status, refused.Status));
+        await AssertOnlyRequestsAsync(log, signedIn.Id, notAllowed.Id, refused.Id);
+        foreach (var (id, caller) in new[] { (signedIn.Id, TestIssuer.Subject), (notAllowed.Id, TestIssuer.Subject), (refused.Id, "anonymous") })
+        {
+            Assert.Contains($" - Caller: {caller} - ", Assert.Single(log.Entries, e => e.Text.Contains(id)).Text);
+        }
+        Assert.All(log.Entries, e => Assert.DoesNotMatch("Ana|example\\.test|eyJ", e.Text));
     }
 
     private sealed class FailingHealth : HealthCheckService

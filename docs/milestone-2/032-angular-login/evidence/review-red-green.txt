@@ -1,0 +1,24 @@
+# The corrections of the review of #32, each test seen red before its code (npm test, the lines of the result)
+
+## 1 and 3. /signin/forbidden: red, with the guard that kept its address
+FAIL   web  src/app/auth/guards.spec.ts > guards > with nobody signed in, the refusal leads to the sign-in, and the person then sees the first screen of their role
+AssertionError: expected '/signin/forbidden' to be '/motorcycles' // Object.is equality
+Expected: "/motorcycles"
+Received: "/signin/forbidden"
+FAIL   web  src/app/auth/guards.spec.ts > guards > after a reload, the refusal resumes the session, and the person comes back to the first screen of their role
+AssertionError: expected '/signin/forbidden' to be '/motorcycles' // Object.is equality
+Expected: "/motorcycles"
+Received: "/signin/forbidden"
+Tests  2 failed | 134 passed (136)
+
+## Red again with no guard at all on the route
+FAIL   web  src/app/auth/guards.spec.ts > guards > with nobody signed in, the refusal leads to the sign-in, and the person then sees the first screen of their role
+AssertionError: expected '/signin/forbidden' to be '/' // Object.is equality
+Expected: "/"
+Received: "/signin/forbidden"
+FAIL   web  src/app/auth/guards.spec.ts > guards > after a reload, the refusal resumes the session, and the person comes back to the first screen of their role
+AssertionError: expected [] to deeply equal [ 'resume' ]
+Tests  2 failed | 134 passed (136)
+
+## Green
+Tests  136 passed (136)

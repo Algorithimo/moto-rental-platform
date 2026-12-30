@@ -26,6 +26,9 @@ export const start: CanActivateFn = () => {
   return session.wasSignedIn() ? resume(session, router) : true;
 };
 
+/** The refusal is told to who is signed in. Its address is never one to come back to: the start decides. */
+export const refused: CanActivateFn = () => inject(Session).person() !== null || inject(Router).parseUrl('/');
+
 export const has =
   (role: Role): CanActivateFn =>
   () =>

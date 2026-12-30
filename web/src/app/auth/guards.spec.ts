@@ -88,6 +88,22 @@ describe('guards', () => {
     expect(await opened()).toEqual(AREAS.map(() => '/signin/forbidden'));
   });
 
+  it('with nobody signed in, the refusal leads to the sign-in, and the person then sees the first screen of their role', async () => {
+    expect(await visit('/signin/forbidden')).toBe('/');
+    await signedInAs(ADMIN);
+    expect(session.takeAddress()).toBe('/motorcycles');
+  });
+
+  it('after a reload, the refusal resumes the session, and the person comes back to the first screen of their role', async () => {
+    sessionStorage.setItem('signed-in', 'yes');
+
+    await visit('/signin/forbidden');
+
+    expect(provider.asked).toEqual(['resume']);
+    await signedInAs(ADMIN);
+    expect(session.takeAddress()).toBe('/motorcycles');
+  });
+
   it('the start leads who is signed in to the first screen of their role', async () => {
     await signedInAs(ADMIN);
     expect(await visit('/')).toBe('/motorcycles');

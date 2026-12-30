@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 import { Area } from './area/area';
 import { AREAS } from './area/areas';
-import { has, signedIn, start } from './auth/guards';
+import { has, refused, signedIn, start } from './auth/guards';
 import { Home } from './home/home';
 import { NotFound } from './not-found/not-found';
 import { Shell } from './shell/shell';
@@ -14,7 +14,7 @@ export const routes: Routes = [
   { path: 'signin/callback', component: Callback },
   { path: 'signin/unavailable', component: SignIn, data: { state: 'unavailable' } },
   { path: 'signin/ended', component: SignIn, data: { state: 'ended' } },
-  { path: 'signin/forbidden', component: SignIn, canActivate: [signedIn], data: { state: 'forbidden' } },
+  { path: 'signin/forbidden', component: SignIn, canActivate: [refused], data: { state: 'forbidden' } },
   { path: 'signed-out', component: SignIn, data: { state: 'signed-out' } },
   { path: 'status', component: Home },
   {

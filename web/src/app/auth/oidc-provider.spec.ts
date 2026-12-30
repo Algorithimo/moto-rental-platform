@@ -263,6 +263,15 @@ describe('OidcProvider', () => {
     expect(sent).toEqual([]);
   });
 
+  it('forgets the refresh token when told that the session is over: a renewal sends nothing', async () => {
+    await signIn();
+
+    provider.forget();
+
+    expect(await provider.renew()).toBe('refused');
+    expect(sent).toEqual([]);
+  });
+
   it('signs out at the provider with the ID token as the hint and the address to come back to', async () => {
     await signIn();
 

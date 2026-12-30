@@ -49,3 +49,13 @@ Tests  2 failed | 140 passed (142)
 
 ## Green
 Tests  142 passed (142)
+
+## The refresh token after a second 401 (Session.end): red
+FAIL  |web| src/app/auth/oidc-provider.spec.ts > OidcProvider > forgets the refresh token when told that the session is over: a renewal sends nothing
+AssertionError: expected { …(2) } to be 'refused' // Object.is equality
+FAIL  |web| src/app/auth/session.spec.ts > Session > the end of the session drops the refresh token too, and a sign-out leaves that to the provider, which needs its hint
+AssertionError: expected [ 'complete' ] to deeply equal [ 'complete', 'forget' ]
+Tests  2 failed | 142 passed (144)
+
+## Green (the test of the second 401 in auth.interceptor.spec.ts asks for it too)
+Tests  144 passed (144)

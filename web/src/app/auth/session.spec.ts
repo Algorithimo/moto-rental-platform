@@ -66,6 +66,17 @@ describe('Session', () => {
     expect(stored()).toBe('[{},{}]');
   });
 
+  it('the end of the session drops the refresh token too, and a sign-out leaves that to the provider, which needs its hint', async () => {
+    await signedIn();
+    session.end();
+    expect(provider.asked).toEqual(['complete', 'forget']);
+
+    provider.asked = [];
+    await signedIn();
+    await session.signOut();
+    expect(provider.asked).toEqual(['complete', 'sign-out']);
+  });
+
   it('a renewal with no answer keeps the session, so a later one may work', async () => {
     await signedIn();
     provider.renewal = 'no-answer';

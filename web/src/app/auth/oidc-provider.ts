@@ -61,6 +61,10 @@ export class OidcProvider implements IdentityProvider {
     return this.exchange(manager, () => manager.signinSilent());
   }
 
+  forget(): void {
+    this.user = null;
+  }
+
   async signOut(): Promise<boolean> {
     const user = this.user;
     this.user = null;

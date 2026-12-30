@@ -17,6 +17,8 @@ export interface IdentityProvider {
   /** Exchanges the code of the address that the person came back to. "not-asked": this tab did not ask for it. */
   complete(url: string): Promise<Tokens | Failure | 'not-asked'>;
   renew(): Promise<Tokens | Failure>;
+  /** Drops what is kept to renew. The provider is not told. */
+  forget(): void;
   /** Ends the session at the provider. False: it does not answer, so the session there may still be open. */
   signOut(): Promise<boolean>;
 }

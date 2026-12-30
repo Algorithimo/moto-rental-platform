@@ -140,7 +140,7 @@ describe('authInterceptor', () => {
     expect(answers).toEqual([401]);
     expect(session.person()).toBeNull();
     expect(address()).toBe('/signin/ended');
-    expect(provider.asked).toEqual(['renew']);
+    expect(provider.asked).toEqual(['renew', 'forget']);
   });
 
   it('a refused renewal shows that the session ended, and gives the 401 to who asked', async () => {

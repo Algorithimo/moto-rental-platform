@@ -82,13 +82,18 @@ export class Session {
     if (!this.tokens) {
       return;
     }
-    this.end();
+    this.clear();
     this.atProvider.set('asking');
     this.atProvider.set((await this.provider.signOut()) ? 'closed' : 'maybe-open');
   }
 
   /** Forgets the person in this page. The provider is not told. */
   end(): void {
+    this.clear();
+    this.provider.forget();
+  }
+
+  private clear(): void {
     this.tokens = null;
     this.person.set(null);
     sessionStorage.removeItem(MARK);

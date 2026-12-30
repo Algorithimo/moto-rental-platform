@@ -102,7 +102,7 @@ export class MotorcycleList {
   }
 
   protected search(typed: string): void {
-    this.filter.set(typed);
+    this.filter.set(typed.trim());
     this.read(1);
   }
 

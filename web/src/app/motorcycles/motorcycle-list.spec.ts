@@ -2,6 +2,14 @@ import { API, FLEET, openedAt, pageOf } from './testing';
 
 const FAILED = { detail: 'An error occurred while processing your request' };
 
+/** The screen with the first page of the fleet already read. */
+async function fleetRead() {
+  const screen = await openedAt('/motorcycles');
+  screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+  screen.harness.detectChanges();
+  return screen;
+}
+
 describe('the fleet', () => {
   it('UT-009 says that the motorcycles are being loaded', async () => {
     const screen = await openedAt('/motorcycles');
@@ -32,9 +40,7 @@ describe('the fleet', () => {
   });
 
   it('UT-011 shows the second page and goes back', async () => {
-    const screen = await openedAt('/motorcycles');
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
-    screen.harness.detectChanges();
+    const screen = await fleetRead();
 
     await screen.press('Next');
     screen.http.expectOne(`${API}?page=2`).flush(pageOf(FLEET.slice(5), 2, 7));
@@ -51,9 +57,7 @@ describe('the fleet', () => {
   });
 
   it('UT-012 shows only what the search finds, and clears it', async () => {
-    const screen = await openedAt('/motorcycles');
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
-    screen.harness.detectChanges();
+    const screen = await fleetRead();
 
     screen.input('Part of the plate').value = 'abc';
     await screen.press('Search');
@@ -84,9 +88,7 @@ describe('the fleet', () => {
   });
 
   it('UT-014 says that no plate has what was searched, and brings the whole list back', async () => {
-    const screen = await openedAt('/motorcycles');
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
-    screen.harness.detectChanges();
+    const screen = await fleetRead();
     screen.input('Part of the plate').value = 'zzz';
     await screen.press('Search');
     screen.http.expectOne(`${API}?page=1&plate=zzz`).flush(pageOf([]));
@@ -115,5 +117,17 @@ describe('the fleet', () => {
     screen.harness.detectChanges();
     expect(screen.said('[role="alert"]')).toEqual([]);
     expect(screen.said('tbody .plate')).toHaveLength(5);
+  });
+
+  it('the search ignores the spaces around it, and a blank one brings the whole list', async () => {
+    const screen = await fleetRead();
+
+    screen.input('Part of the plate').value = ' abc ';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1&plate=abc`);
+
+    screen.input('Part of the plate').value = '   ';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1`);
   });
 });

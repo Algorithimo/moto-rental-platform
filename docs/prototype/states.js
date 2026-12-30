@@ -365,7 +365,7 @@ const SWITCHES = [
     point: 'PA-92', chosen: 'B', question: 'Does the driver type an identifier?',
     options: [
       ['signup-form', 'A. The driver types it', 'As the API asks today. One more field, and one more refusal: an identifier that exists already.'],
-      ['signup-form-b', 'B. The driver does not see it', 'The API asks for one today. How it stops is decided in #29.'],
+      ['signup-form-b', 'B. The driver does not see it', 'The platform makes the code itself (planned, #29). Today the API asks for it.'],
     ],
   },
   {

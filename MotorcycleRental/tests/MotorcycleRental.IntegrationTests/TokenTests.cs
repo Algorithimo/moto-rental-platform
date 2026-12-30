@@ -36,27 +36,62 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
 
     [Fact]
     public async Task With_another_role_the_answer_is_403() =>
-        await AssertRefusedAsync(api.Issuer.Token(["driver"]), HttpStatusCode.Forbidden, "Your account is not allowed to do this. Use an account with the right role.");
+        await AssertRefusedAsync(api.Issuer.Token(["driver"]), HttpStatusCode.Forbidden, NotAllowed);
 
-    public static TheoryData<string, Action<SecurityTokenDescriptor>> Defects => new()
+    [Fact]
+    public async Task With_no_role_the_answer_is_403() =>
+        await AssertRefusedAsync(api.Issuer.Token(roles: null), HttpStatusCode.Forbidden, NotAllowed);
+
+    /// <summary>The claim where Keycloak puts the roles by default; the realm of the project writes them in "roles".</summary>
+    [Fact]
+    public async Task A_role_in_another_claim_is_not_a_role() => await AssertRefusedAsync(
+        api.Issuer.Token(roles: null, t => t.Claims["realm_access"] = new Dictionary<string, object> { ["roles"] = new[] { "admin" } }),
+        HttpStatusCode.Forbidden, NotAllowed);
+
+    [Fact]
+    public async Task A_role_taken_away_is_worth_until_the_next_token()
     {
-        { "signed by another key", t => t.SigningCredentials = new(TestIssuer.NewKey(), SecurityAlgorithms.RsaSha256) },
-        { "signed by another key with the name of the good one", t => t.SigningCredentials = new(
-            new RsaSecurityKey(TestIssuer.NewKey().Rsa) { KeyId = t.SigningCredentials.Key.KeyId }, SecurityAlgorithms.RsaSha256) },
-        { "not signed", t => t.SigningCredentials = null },
-        { "of another issuer", t => t.Issuer = "https://issuer.test/realms/another" },
-        { "for another audience, as an identity token of the front end", t => t.Audience = "moto-rental-web" },
-        { "with no expiry", t => t.Expires = null },
-        { "that expired 31 seconds ago", t => t.Expires = DateTime.UtcNow.AddSeconds(-31) },
+        var before = api.Issuer.Token(["admin"]);
+        (await _client.SignIn(before).RegisterMotorcycleAsync()).AssertCreated();
+        (await _client.SignIn(before).RegisterMotorcycleAsync(plate: "XYZ9K87")).AssertCreated();
+
+        var refused = await _client.SignIn(api.Issuer.Token(["driver"])).RegisterMotorcycleAsync(plate: "QWE1R23");
+
+        refused.AssertProblem(HttpStatusCode.Forbidden, NotAllowed);
+        Assert.Equal(2, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
+    }
+
+    /// <summary>The client of the suite is this person.</summary>
+    [Fact]
+    public async Task A_person_with_both_roles_does_what_each_role_may()
+    {
+        _client.SignIn(api.Issuer.Token(["admin", "driver"]));
+        var motorcycle = await _client.RegisterMotorcycleAsync();
+        var driver = await _client.SignUpDriverAsync();
+
+        (await _client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+    }
+
+    private const string NotAllowed = "Your account is not allowed to do this. Use an account with the right role.";
+
+    private static readonly Dictionary<string, Action<SecurityTokenDescriptor>> Defects = new()
+    {
+        ["signed by another key"] = t => t.SigningCredentials = new(TestIssuer.NewKey(), SecurityAlgorithms.RsaSha256),
+        ["signed by another key with the name of the good one"] = t => t.SigningCredentials = new(
+            new RsaSecurityKey(TestIssuer.NewKey().Rsa) { KeyId = t.SigningCredentials.Key.KeyId }, SecurityAlgorithms.RsaSha256),
+        ["not signed"] = t => t.SigningCredentials = null,
+        ["of another issuer"] = t => t.Issuer = "https://issuer.test/realms/another",
+        ["for another audience, as an identity token of the front end"] = t => t.Audience = "moto-rental-web",
+        ["with no expiry"] = t => t.Expires = null,
+        ["that expired 31 seconds ago"] = t => t.Expires = DateTime.UtcNow.AddSeconds(-31),
     };
 
+    public static TheoryData<string> EachDefect => [.. Defects.Keys];
+
     [Theory]
-    [MemberData(nameof(Defects))]
-    public async Task A_token_that_is_not_good_is_refused(string defect, Action<SecurityTokenDescriptor> change)
-    {
-        Assert.NotEmpty(defect);
-        await AssertRefusedAsync(api.Issuer.Token(["admin"], change), HttpStatusCode.Unauthorized, SignInFirst);
-    }
+    [MemberData(nameof(EachDefect))]
+    public async Task A_token_that_is_not_good_is_refused(string defect) =>
+        await AssertRefusedAsync(api.Issuer.Token(["admin"], Defects[defect]), HttpStatusCode.Unauthorized, SignInFirst);
 
     [Fact]
     public async Task A_text_that_is_not_a_token_is_refused() =>

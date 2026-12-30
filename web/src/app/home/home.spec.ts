@@ -1,0 +1,43 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+
+import { APP_CONFIG } from '../config/app-config';
+import { Home } from './home';
+
+describe('Home', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify({ ignoreCancelled: true }));
+
+  const open = () => {
+    const fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    return {
+      fixture,
+      said: () => page.querySelector('[role="status"]')?.textContent?.trim(),
+      button: () => page.querySelector('button'),
+      request: () => http.expectOne('http://api.test/health'),
+    };
+  };
+
+  it('says that it is checking until the answer arrives', () => {
+    const home = open();
+
+    expect(home.said()).toBe('Checking the API');
+    expect(home.button()).toBeNull();
+    home.request();
+  });
+});

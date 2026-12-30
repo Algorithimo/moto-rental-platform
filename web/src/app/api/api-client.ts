@@ -6,12 +6,15 @@ import { APP_CONFIG } from '../config/app-config';
 
 export type ApiStatus = 'available' | 'unavailable';
 
-export interface Motorcycle {
-  id: string;
+export interface NewMotorcycle {
   identifier: string;
   year: number;
   model: string;
   plate: string;
+}
+
+export interface Motorcycle extends NewMotorcycle {
+  id: string;
 }
 
 /** A page of a list: "total" counts the whole list, and "pageSize" is how many a page holds. */
@@ -45,6 +48,10 @@ export class ApiClient {
     return this.http.get<Page<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, {
       params: plate ? { page, plate } : { page },
     });
+  }
+
+  registerMotorcycle(motorcycle: NewMotorcycle): Observable<Motorcycle> {
+    return this.http.post<Motorcycle>(`${this.config.apiUrl}/api/admin/motorcycles`, motorcycle);
   }
 
   /** The status of a read, 0 with no answer. For the areas that are not built yet: #33 to #36 remove it. */

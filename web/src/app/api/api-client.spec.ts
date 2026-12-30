@@ -116,4 +116,15 @@ describe('ApiClient, the motorcycles', () => {
     http.expectOne(`${url}?page=1&plate=a%26b`).flush(answer);
     expect(answers).toEqual([answer]);
   });
+
+  it('registers a motorcycle with what was typed', () => {
+    const typed = { identifier: 'MOTO-2024', year: 2024, model: 'Model A', plate: ' pqr2s34 ' };
+
+    api.registerMotorcycle(typed).subscribe();
+
+    const request = http.expectOne(url);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(typed);
+    request.flush({ ...typed, id: '1', plate: 'PQR2S34' }, { status: 201, statusText: 'Created' });
+  });
 });

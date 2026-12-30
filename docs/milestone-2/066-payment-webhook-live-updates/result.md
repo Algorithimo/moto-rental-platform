@@ -14,6 +14,8 @@
 
 PA-104 (a rental never paid) and PA-105 (more is built than anything measured asks for) stay open; the record follows the recommended option of each. They change no criterion.
 
+Decided later, by the owner on 2026-12-30: PA-104 and PA-105 (the screens first ask from time to time, then are told by the channel and keep asking as a reserve); the record says it in its last section.
+
 ## Verification
 
 | Lines | Result | Evidence |

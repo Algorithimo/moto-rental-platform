@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.5, 2026-12-30 (1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.6, 2026-12-30 (1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -195,7 +195,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
 | FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the platform asks the payment provider for the charge of 210.00 | partly automated: all but the charge, which is planned (#320) |
-| FT-090 | SUC-15 A1 | FR-24 | R1 active | a return on 15 June, on that day; on 18 June; on 20 June, on that day; on 11 June, on that day | 138.00; 210.00; 310.00; 66.00, as in the simulation, and stored. What a return registered before its day charges is decided in #303 | partly automated: the amounts of today; the charge of a return before its day waits for the decision |
+| FT-090 | SUC-15 A1 | FR-24 | R1 active | a return on 15 June, on that day; on 18 June; on 20 June, on that day; on 11 June, on that day; on 11 June, on 10 June | 138.00; 210.00; 310.00; 66.00; 66.00, as in the simulation, and stored. A return registered before its day, as the ones on 18 June and on 10 June, charges the amount of the declared day | automated |
 | FT-091 | SUC-15 A2 | FR-22 | R1 returned with a key, its answer lost | the same request with the same key | the first answer, to the byte, with `Idempotency-Replayed: true`. The rental is returned once | automated |
 | FT-092 | SUC-15 A3 | FR-22 | a return of R1 on 20 June 2030 refused with a key, today being 10 June | R1 is returned on 18 June with a new key; then the first request is repeated with its key, and again 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | partly automated: the end of the 24 hours is asked only of a rental |
 | FT-093 | SUC-15 A4 | FR-22 | the first return with a key failed with 500 | the same request with the same key | R1 is completed, once, with no `Idempotency-Replayed` | partly automated: not sent through a return, only through a rental |
@@ -423,7 +423,6 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 | #68 | FT-105, FT-107 to FT-110, FT-112 to FT-114 | Receives the confirmation of the payment |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
-| #303 | FT-090 | It waits for its decision |
 
 Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118, FT-119
 
@@ -444,7 +443,7 @@ Issue #323 writes them, starting with the first group (PA-95, decided by the own
 | That a refusal stores nothing | FT-043, FT-044, FT-046, FT-060 |
 | The sign-in, asked in part | FT-006, FT-009, FT-010 |
 
-Proved in part only because the rest is planned: FT-001, FT-004, FT-028, FT-052, FT-089, FT-090
+Proved in part only because the rest is planned: FT-001, FT-004, FT-028, FT-052, FT-089
 
 The sentences of 405 and 415 have no test either (section 7); they are of #323 too.
 
@@ -452,7 +451,7 @@ The sentences of 405 and 415 have no test either (section 7); they are of #323 t
 
 Counts by identifier: FT 119
 
-Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 63; partly automated: 37; no test: 1; planned: 15; checked by a script: 1; partly checked by a script: 2; tests: 140; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 64; partly automated: 36; no test: 1; planned: 15; checked by a script: 1; partly checked by a script: 2; tests: 140; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 

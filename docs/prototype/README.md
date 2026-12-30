@@ -210,8 +210,6 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 
 A date and "See the amount" (screen), with nothing stored; then the amount and the button that returns; then a confirmation. In the prototype the date is fixed by the state, and the list "Try another day" (screen) has the four days of R1. Only `return-early` has the button that returns, because the confirmation is of 14 June. Where the date is, a line says "You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate" (screen). A late return that was registered looks as `return-done`, with the extra days in the amount, and is not drawn.
 
-Not decided on every state: #303.
-
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `return-form` | start | SUC-14 main | R1, the date 14 June, "See the amount" (screen) |

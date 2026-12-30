@@ -91,7 +91,7 @@ const SCREENS = {
   confirm: { title: 'Rent, step 2', role: 'driver' },
   rentals: { title: 'My rentals', role: 'driver' },
   rental: { title: 'One rental', role: 'driver', day: '14 June 2030' },
-  return: { title: 'Return', role: 'driver', day: '14 June 2030', open: [['#303', 'Who confirms a return, and what one registered before its day charges. Here the driver confirms.']] },
+  return: { title: 'Return', role: 'driver', day: '14 June 2030' },
   payment: { title: 'Payment', role: 'driver', day: '14 June 2030' },
 };
 

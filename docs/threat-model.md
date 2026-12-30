@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67, and of the photos, with #24, these three on 2026-12-30; and the front end, with #31, on the same day; and the reason of RK-10, with #57, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67, and of the photos, with #24, these three on 2026-12-30; and the front end, with #31, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -186,7 +186,7 @@ flowchart TB
 | TM-11 | TB-1 | Denial of service | One field sent many times makes one request cost much more than its size | treated | none | #212. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Api/RequestBodyFormatterTests.cs` |
 | TM-12 | TB-1 | Denial of service | The stored idempotency keys grow without end | treated | none | #268. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/IdempotencyStoreTests.cs` |
 | TM-13 | TB-1 | Tampering | The amount of a return is changed by a date of the past or of a far future | treated | RK-32 | #206, #266. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ReturnDateFloorTests.cs` |
-| TM-14 | TB-1 | Tampering | A return registered before its day closes the rental, and days late after that are not charged | open | RK-32 | #303 |
+| TM-14 | TB-1 | Tampering | A return registered while the motorcycle is still out, with a later date or with the one of today, closes the rental, and days late after that are not charged | accepted | RK-32 | D245, by the owner on 2026-12-30 (#303): the driver confirms their own return and nothing checks that the motorcycle came back; it is looked at again before real people use the platform |
 | TM-15 | TB-1 | Spoofing | One document belongs to two drivers because its digits are written in another script | treated | RK-35 | #208. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/DriverDocumentTests.cs` |
 | TM-16 | TB-1 | Tampering | Requests that arrive together rent one motorcycle twice, or return one rental twice | treated | RK-06, RK-07 | #64, ADR 0006. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ConcurrencyTests.cs` |
 | TM-17 | TB-1 | Denial of service | Many addresses together make the platform work until the bill grows | accepted | RK-12 | ADR 0002: there is no ceiling on the bill, only the alert |
@@ -402,7 +402,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 58 threats: 36 treated, 5 accepted and 17 open. 37 come from a risk of the register and 21 have none.
+There are 58 threats: 36 treated, 6 accepted and 16 open. 37 come from a risk of the register and 21 have none.
 
 **Threats by boundary:** TB-1 has 19, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
@@ -445,8 +445,7 @@ The 8 security risks of the register each have at least one threat.
 | #69 | TM-51 |
 | #166 | TM-41 |
 | #302 | TM-39 |
-| #303 | TM-14 |
 | #304 | TM-54 |
 | #309 | TM-33 |
 
-**Accepted threats to decisions:** TM-02 to PA-106; TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.
+**Accepted threats to decisions:** TM-02 to PA-106; TM-14 to D245; TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.

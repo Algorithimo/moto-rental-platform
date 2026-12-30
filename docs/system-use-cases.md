@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.5, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.6, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -322,7 +322,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 
 ### SUC-15 Return a motorcycle
 
-- **Actor:** Driver. Who confirms a return is decided in #303.
+- **Actor:** Driver. The driver confirms their own return (D245).
 - **Business use case:** UC-11.
 - **Requirements:** FR-22, FR-24, FR-25, FR-26, FR-33.
 - **Screen:** planned (#37).
@@ -334,7 +334,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   3. The platform charges as the simulation of the same day does, records the end date, completes the rental and answers it. The motorcycle is free again. It cannot be undone.
   4. The platform asks the payment provider for the charge when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#320), and the screen only follows it (SUC-16).
 - **Alternative flows:**
-  - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. What a return registered before its day charges is decided in #303.
+  - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. A return registered before its day charges the amount of the declared day, as the simulation does, and nothing checks that the motorcycle came back (D245, RK-32).
   - A2. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. The rental is returned once ([ADR 0009](adr/0009-idempotency-key.md)).
   - A3. The first request with the key was refused and its cause corrected: the same refusal comes back until the key expires (24 hours, a setting), so a new attempt takes a new key. Nothing is stored.
   - A4. The first request with the key was answered 500: the repeated one runs again. At most one return is stored.
@@ -429,7 +429,6 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 |---|---|---|
 | Where the browser keeps the tokens | SUC-01 | decided in #32 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
-| Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
 | Where the payment state is read | SUC-16 | decided in #68 |
 | The monitoring panel | SUC-19 | decided in #41 and #43 |
 

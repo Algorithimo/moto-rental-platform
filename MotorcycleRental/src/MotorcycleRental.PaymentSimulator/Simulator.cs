@@ -46,6 +46,14 @@ namespace MotorcycleRental.PaymentSimulator
         /// <summary>Where the controls are, once it started.</summary>
         public Uri ControlsAddress => new(_controlsServer.Urls.Single());
 
+        /// <summary>Runs until the process is told to stop. When one server cannot start, the other stops too.</summary>
+        public static async Task RunAsync(IConfiguration configuration)
+        {
+            await using var simulator = new Simulator(configuration);
+            await simulator.StartAsync();
+            await Task.WhenAll(simulator._chargesServer.WaitForShutdownAsync(), simulator._controlsServer.WaitForShutdownAsync());
+        }
+
         public async Task StartAsync()
         {
             await _chargesServer.StartAsync();
@@ -54,6 +62,8 @@ namespace MotorcycleRental.PaymentSimulator
 
         public async ValueTask DisposeAsync()
         {
+            // To dispose is not to be told to stop, and an event would go on
+            await Task.WhenAll(_chargesServer.StopAsync(), _controlsServer.StopAsync());
             await _chargesServer.DisposeAsync();
             await _controlsServer.DisposeAsync();
         }

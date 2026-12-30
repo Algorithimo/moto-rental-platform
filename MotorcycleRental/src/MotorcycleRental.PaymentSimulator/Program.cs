@@ -4,8 +4,7 @@ namespace MotorcycleRental.PaymentSimulator
     // for the tests that start the API.
     public static class Program
     {
-        public static void Main()
-        {
-        }
+        public static Task Main(string[] args) =>
+            Simulator.RunAsync(new ConfigurationBuilder().AddEnvironmentVariables().AddCommandLine(args).Build());
     }
 }

@@ -367,3 +367,12 @@ Expected: Tuple (200, "refuse")
 Actual:   Tuple (200, "normal")
 Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+== red: test 22, the stop and a port taken
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.Stopping_does_not_wait_for_the_next_attempt [10 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.With_a_port_taken_nothing_stays_running [38 ms]
+  Error Message:
+   System.IO.IOException : Failed to bind to address http://127.0.0.1:41799: address already in use.
+Failed!  - Failed:     2, Passed:     2, Skipped:     0, Total:     4, Duration: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

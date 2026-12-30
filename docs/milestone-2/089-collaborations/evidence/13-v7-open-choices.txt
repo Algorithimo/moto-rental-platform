@@ -14,28 +14,28 @@ $ grep -noE "decided in #[0-9]+|planned \(#[0-9, #]+\)" docs/collaborations.md
 268:planned (#320)
 268:decided in #320
 269:planned (#320, #69)
-310:planned (#68)
 311:planned (#68)
-312:planned (#69)
-313:planned (#68)
-356:planned (#69, #70)
-357:planned (#68, #70)
-357:planned (#68)
-358:planned (#69)
-359:planned (#68, #70)
-361:planned (#70)
-410:planned (#320, #68)
-430:planned (#31)
-445:planned (#68)
-447:planned (#320)
-459:decided in #68
-460:decided in #320
-461:decided in #69
-462:decided in #32
-463:decided in #57
-464:decided in #303
-465:decided in #24
-518:planned (#41, #43)
+312:planned (#68)
+313:planned (#69)
+314:planned (#68)
+357:planned (#69, #70)
+358:planned (#68, #70)
+358:planned (#68)
+359:planned (#69)
+360:planned (#68, #70)
+362:planned (#70)
+411:planned (#320, #68)
+431:planned (#31)
+446:planned (#68)
+448:planned (#320)
+460:decided in #68
+461:decided in #320
+462:decided in #69
+463:decided in #32
+464:decided in #57
+465:decided in #303
+466:decided in #24
+519:planned (#41, #43)
 exit 0
 
 Read against the issues #24, #320, #68, #69, #70 and #303: each open choice is in section 6 with its issue; no address is given to #68 or #69; how the charge is stored is said to be a recommendation.

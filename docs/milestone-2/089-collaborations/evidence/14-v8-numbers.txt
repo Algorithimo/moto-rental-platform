@@ -3,7 +3,7 @@ $ grep -noE '[^|]{0,60}[0-9]+([.,][0-9]+)? ?(ms|s|seconds|minutes|hours|MB|%|use
 142: already answered. RabbitMQ has 10 s for each confirmation, and the round ke
 144: a failure that can pass: it stays there, with a wait from 1 s to 60 s and no limit of times. Any othe
 284:the secret; or it never answers, and the worker gives up at 10 s 
-324:e row is held by another transaction: the event waits; past 10 s the simulator leaves and sends again 
-453:s 401 (the secret) or 409 (another amount), or no answer in 10 s 
+326:e row is held by another transaction: the event waits; past 10 s the simulator leaves and sends again 
+454:s 401 (the secret) or 409 (another amount), or no answer in 10 s 
 exit 0
 

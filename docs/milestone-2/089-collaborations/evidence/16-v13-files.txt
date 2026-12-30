@@ -19,6 +19,7 @@ docs/milestone-2/089-collaborations/evidence/13-v7-open-choices.txt
 docs/milestone-2/089-collaborations/evidence/14-v8-numbers.txt
 docs/milestone-2/089-collaborations/evidence/15-v6-order-against-code.md
 docs/milestone-2/089-collaborations/evidence/16-v13-files.txt
+docs/milestone-2/089-collaborations/evidence/17-v12-approval.md
 docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
 docs/milestone-2/089-collaborations/evidence/deliberate-breaks.mjs
 docs/milestone-2/089-collaborations/plan.md
@@ -38,7 +39,7 @@ $ paths of the machine in the evidence: drive letters and user folders
 none
 
 $ git log --format='%ae %ce' origin/main..HEAD | sort | uniq -c
-      7 86740920+Algorithimo@users.noreply.github.com 86740920+Algorithimo@users.noreply.github.com
+      9 86740920+Algorithimo@users.noreply.github.com 86740920+Algorithimo@users.noreply.github.com
 exit 0
 
 $ git config user.email

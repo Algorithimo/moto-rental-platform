@@ -15,4 +15,14 @@ describe('loadConfig', () => {
       apiUrl: 'http://localhost:8080',
     });
   });
+
+  it.each([
+    ['no address', {}],
+    ['an empty address', { apiUrl: '' }],
+    ['a path', { apiUrl: '/api' }],
+    ['another protocol', { apiUrl: 'ftp://x' }],
+    ['a page and not JSON', '<!doctype html><title>A page</title>'],
+  ])('refuses a configuration with no usable address: %s', async (_, body) => {
+    await expect(loadConfig(answer(body), 1000)).rejects.toThrow();
+  });
 });

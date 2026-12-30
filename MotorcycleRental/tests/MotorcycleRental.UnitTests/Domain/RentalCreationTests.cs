@@ -75,6 +75,21 @@ public class RentalCreationTests
     }
 
     [Fact]
+    public void A_driver_with_no_photo_cannot_rent_until_it_is_sent()
+    {
+        var driver = Renting.Driver(withPhoto: false);
+        var motorcycle = Renting.Motorcycle();
+
+        AssertRefused("DRIVER_HAS_NO_PHOTO", "The photo of your driving licence was not received. Send it before renting", () => Rent(driver, motorcycle));
+
+        Assert.Empty(driver.Rentals);
+        Assert.True(motorcycle.IsAvailable());
+
+        driver.UpdateCNHImage("cnh/photo.png");
+        Assert.Equal(RentalStatus.Active, Rent(driver, motorcycle).Status);
+    }
+
+    [Fact]
     public void With_several_rules_broken_the_refusal_is_about_the_driver()
     {
         var motorcycle = Renting.Motorcycle();

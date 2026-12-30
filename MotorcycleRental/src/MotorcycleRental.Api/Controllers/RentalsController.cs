@@ -85,7 +85,7 @@ namespace MotorcycleRental.Api.Controllers
         /// - Only a driver with category A or AB rents.
         /// - A driver has at most one active rental.
         /// - A motorcycle with an active rental cannot be rented.
-        /// - The photo of the driving licence is not required yet: a driver who has not sent one can rent.
+        /// - The photo of the driving licence is required: a driver who has not sent one is refused until it is sent.
         ///
         /// Dates and price:
         /// - A rental starts on the day after it is created, counted in the time zone {{businessTimeZone}}. The request does not choose it.
@@ -99,7 +99,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="201">The rental was created. The header Location has its address.</response>
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
         /// <response code="404">There is no motorcycle with this id.</response>
-        /// <response code="409">Who signed in is not registered as a driver, has no category A or already has an active rental, or the motorcycle is already rented.</response>
+        /// <response code="409">Who signed in is not registered as a driver, has no category A, already has an active rental or has sent no photo of the driving licence, or the motorcycle is already rented.</response>
         [HttpPost]
         [Authorize(Policies.Driver)]
         [Idempotent]

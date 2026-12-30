@@ -76,7 +76,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         ///
         /// The driver is the person who signed in, once and for good: nobody signs up for somebody else.
         ///
-        /// Any category of licence signs up, but only a driver with category A or AB can rent.
+        /// Any category of licence signs up, but only a driver with category A or AB can rent, after sending the photo of the licence.
         /// </remarks>
         /// <param name="request" example='{"name":"Ana Lima","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}'>The data of the driver.</param>
         /// <response code="201">The driver was signed up. The header Location has its address.</response>
@@ -97,6 +97,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <remarks>
         /// Send a form (multipart/form-data) with the photo in the field "file": a {{photoFormats}} file of at most {{maxPhotoSize}}.
         /// A photo sent again takes the place of the one before. Only the driver sends it, whatever other role the caller has.
+        /// A rental asks for it.
         /// </remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
         /// <param name="file">The photo: a {{photoFormats}} file, told by the extension of its name and by its content, of at most {{maxPhotoSize}}.</param>

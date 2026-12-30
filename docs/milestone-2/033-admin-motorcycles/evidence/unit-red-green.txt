@@ -525,3 +525,21 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 failed (1)
       Tests  2 failed | 28 passed (30)
 
+=== one main at each address, the menu outside it (red) (exit 1): **/app.spec.ts
+     × has one main region at each address with nobody signed in 93ms
+     × has one main region at each address of who is signed in, with the menu outside it 39ms
+ FAIL  |web| src/app/app.spec.ts > App > has one main region at each address with nobody signed in
+AssertionError: expected [ [ '/', 1, +0 ], …(6) ] to deeply equal [ [ '/', 1, +0 ], …(6) ]
+- Expected
++ Received
+ FAIL  |web| src/app/app.spec.ts > App > has one main region at each address of who is signed in, with the menu outside it
+AssertionError: expected [ [ '/motorcycles', 1, 2 ], …(8) ] to deeply equal [ [ '/motorcycles', 1, +0 ], …(8) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+
+=== one main at each address, the menu outside it (green) (exit 0): **/app.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+

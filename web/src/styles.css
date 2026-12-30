@@ -13,13 +13,14 @@ a { color: var(--plate); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--plate); outline-offset: 3px; border-radius: 4px; }
 .hint { color: var(--soft); font-size: .875rem; }
 
-/* The screen: narrow, and wide with the menu of who is signed in */
-main { display: block; background: #fff; max-width: 30rem; margin: 0 auto; min-width: 0; }
-/* each page is the element that its outlet adds */
-router-outlet + :not(app-shell), .screen > router-outlet + * { display: grid; gap: 1.25rem; padding: 1.5rem 1rem 2rem; min-width: 0; }
-.screen > router-outlet + * > * { min-width: 0; }
-main:has(> app-shell) { max-width: 68rem; }
-app-shell { display: block; }
+/* The screen is the white box: narrow, and wide with the menu of who is signed in */
+main { display: grid; align-content: start; gap: 1.25rem; min-width: 0; padding: 1.5rem 1rem 2rem; background: #fff; max-width: 30rem; margin: 0 auto; }
+app-shell { display: block; background: #fff; max-width: 68rem; margin: 0 auto; }
+app-shell > main { max-width: none; }
+/* each page of the shell is the element that the outlet adds */
+app-shell router-outlet + * { display: grid; gap: 1.25rem; min-width: 0; }
+main > *, app-shell router-outlet + * > * { min-width: 0; }
+
 .menu { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: .25rem 1rem 0; border-bottom: 1px solid var(--line); }
 .menu .who { font-weight: 600; }
 .menu nav { flex-basis: 100%; }
@@ -29,8 +30,8 @@ app-shell { display: block; }
 .menu nav a[aria-current] { font-weight: 700; color: var(--plate); border-color: var(--plate); }
 
 @media (min-width: 48rem) {
-  main { margin-top: 1.5rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .screen > router-outlet + * { padding: 2rem; }
+  app-shell, :not(app-shell) > main { margin-top: 1.5rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  app-shell > main { padding: 2rem; }
   .menu { padding-inline: 2rem; }
 }
 

@@ -22,9 +22,9 @@ import { Session } from '../auth/session';
         </ul>
       </nav>
     </header>
-    <div class="screen">
+    <main>
       <router-outlet />
-    </div>
+    </main>
   `,
 })
 export class Shell {

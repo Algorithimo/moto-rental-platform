@@ -16,37 +16,39 @@ const BUTTONS = {
   selector: 'app-sign-in',
   host: { '(window:pageshow)': 'shown()' },
   template: `
-    <h1>Rent a motorcycle by the day</h1>
-    @if (leaving()) {
-      <p role="status">Signing you in</p>
-    } @else {
-      @switch (state) {
-        @case ('start') {
-          <p>Sign in to choose a motorcycle, follow your rentals or manage the fleet.</p>
-        }
-        @case ('unavailable') {
-          <p role="alert">Sign-in is unavailable now. Try again later</p>
-        }
-        @case ('ended') {
-          <p role="alert">Your session ended. Sign in again</p>
-        }
-        @case ('forbidden') {
-          <p role="alert">Your account may not open this page</p>
-          <p>Sign in with an account that may open it.</p>
-        }
-        @case ('signed-out') {
-          <p role="status">You signed out</p>
-          @if (session.atProvider() === 'maybe-open') {
-            <p role="alert">
-              The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser
-            </p>
+    <main>
+      <h1>Rent a motorcycle by the day</h1>
+      @if (leaving()) {
+        <p role="status">Signing you in</p>
+      } @else {
+        @switch (state) {
+          @case ('start') {
+            <p>Sign in to choose a motorcycle, follow your rentals or manage the fleet.</p>
+          }
+          @case ('unavailable') {
+            <p role="alert">Sign-in is unavailable now. Try again later</p>
+          }
+          @case ('ended') {
+            <p role="alert">Your session ended. Sign in again</p>
+          }
+          @case ('forbidden') {
+            <p role="alert">Your account may not open this page</p>
+            <p>Sign in with an account that may open it.</p>
+          }
+          @case ('signed-out') {
+            <p role="status">You signed out</p>
+            @if (session.atProvider() === 'maybe-open') {
+              <p role="alert">
+                The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser
+              </p>
+            }
           }
         }
       }
-    }
-    <button type="button" class="main" [disabled]="leaving() || session.atProvider() === 'asking'" (click)="press()">
-      {{ button }}
-    </button>
+      <button type="button" class="main" [disabled]="leaving() || session.atProvider() === 'asking'" (click)="press()">
+        {{ button }}
+      </button>
+    </main>
   `,
 })
 export class SignIn {

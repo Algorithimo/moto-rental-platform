@@ -2,7 +2,8 @@
 #   The API (the last stage, so it is the default):   docker build -t motorcycle-rental-api .
 #   The worker that reads the events:                 docker build --target worker -t motorcycle-rental-worker .
 #   What applies the migrations when published:      docker build --target migrator -t motorcycle-rental-migrator .
-# The SDK compiles and publishes both; each final image has only its runtime and its published files.
+#   The payment simulator, no part of the platform:   docker build --target payment-simulator -t motorcycle-rental-payment-simulator .
+# The SDK compiles and publishes them; each final image has only its runtime and its published files.
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
@@ -47,6 +48,20 @@ COPY --from=migrations /migrations/migrations.sql .
 COPY migrator/ .
 USER 65532:65532
 ENTRYPOINT ["bash", "/migrator/run.sh"]
+
+# The payment simulator (issue #67) in a stage of its own, so a build of the API or of the worker does not
+# compile it. It has no package, so there is nothing to restore first.
+FROM build AS payment-simulator-build
+RUN dotnet publish src/MotorcycleRental.PaymentSimulator/MotorcycleRental.PaymentSimulator.csproj \
+    --configuration Release --output /app/payment-simulator /p:UseAppHost=false
+
+# Two ports: 8080 takes the charges and 8081 the controls of a test (SimulatorSettings.cs).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS payment-simulator
+WORKDIR /app
+COPY --from=payment-simulator-build /app/payment-simulator .
+USER $APP_UID
+EXPOSE 8080 8081
+ENTRYPOINT ["dotnet", "MotorcycleRental.PaymentSimulator.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

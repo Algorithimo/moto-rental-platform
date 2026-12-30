@@ -66,16 +66,17 @@ bash init-env.sh
 docker compose up -d --build --wait
 ```
 
-O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local e para cada pessoa de teste, e os três segredos do simulador de pagamento. O arquivo não é versionado. Se ele já existir, o script só acrescenta as senhas que faltam e deixa as outras linhas como estão: quem já tinha a pilha roda o script de novo antes do próximo `docker compose`, que sem isso para com a mensagem `run "bash init-env.sh" in this folder first`.
+O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local e para cada pessoa de teste, os três segredos do simulador de pagamento e a chave do armazenamento das fotos. O arquivo não é versionado. Se ele já existir, o script só acrescenta as senhas que faltam e deixa as outras linhas como estão: quem já tinha a pilha roda o script de novo antes do próximo `docker compose`, que sem isso para com a mensagem `run "bash init-env.sh" in this folder first`.
 
 - API: http://localhost:8080/health/ready e http://localhost:8080/swagger
 - Painel do RabbitMQ: http://localhost:15672
 - pgAdmin: http://localhost:5050
+- Fotos da CNH: um emulador do Azure Blob Storage (Azurite) na porta 10000, que só responde a quem tem a chave do `.env`
 - Console do Keycloak: http://localhost:8180/admin, usuário `admin`, senha `KEYCLOAK_ADMIN_PASSWORD` do `.env`
 
 A pilha responde só na própria máquina: cada porta é publicada em `127.0.0.1` (`MotorcycleRental/docker-compose.yml`), e nenhuma outra máquina da rede a alcança. No Linux isso pede Docker Engine 28.0.0 ou mais novo: antes dele, máquinas do mesmo segmento de rede alcançavam portas publicadas no loopback ([documentação do Docker](https://docs.docker.com/engine/network/port-publishing/)). Uma pilha que já está de pé mantém as portas antigas até os contêineres serem recriados (`docker compose up -d`, com os mesmos serviços).
 
-A API do Compose roda como na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`, que apaga juntos os entregadores e as contas do Keycloak, porque os dois ficam no mesmo PostgreSQL.
+A API do Compose roda como na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`, que apaga juntos os entregadores e as contas do Keycloak, porque os dois ficam no mesmo PostgreSQL, e as fotos.
 
 #### Token de uma pessoa de teste
 
@@ -98,7 +99,7 @@ As contas são criadas na primeira partida, e daí em diante ficam no banco: apa
 
 O Keycloak pede perto de 600 MB de memória (o limite do contêiner é 1 GB), uma imagem de 751 MB e cerca de um minuto na primeira partida.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak e o simulador de pagamento com banco e broker em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os três processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 ([a saída](docs/milestone-2/067-payment-simulator/evidence/06-smoke.txt)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak e o simulador de pagamento com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os três processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30, antes de a foto entrar nele ([a saída](docs/milestone-2/067-payment-simulator/evidence/06-smoke.txt)).
 
 #### Simulador de pagamento
 
@@ -221,6 +222,8 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `ConnectionStrings:DefaultConnection` | Conexão do PostgreSQL | Vazio | Vazio |
 | `Messaging:Provider` | `None`, `RabbitMQ`; outro valor impede a partida | `None` | `None` |
 | `RabbitMQ:HostName`, `UserName`, `Password` | Usados quando o provedor é `RabbitMQ` | Vazios | Vazios |
+| `Storage:Provider` | Só na API: onde ficam as fotos da CNH. `Folder`, uma pasta ao lado da API, que se perde com o contêiner; `AzureBlob`, o Azure Blob Storage ou um emulador dele; outro valor impede a partida. O Compose usa `AzureBlob` | `Folder` | `Folder` |
+| `Storage:ConnectionString` | A conexão do armazenamento, obrigatória com `AzureBlob`: sem ela a API não sobe | Vazia | Vazia |
 | `Notifications:CutoffYear` | Ano das motos que geram notificação | `2024` | `2024` |
 | `Business:TimeZone` | Só na API: fuso horário do negócio, em nome IANA. É dele o dia de "hoje" (início da locação, idade do entregador, ano aceito para uma moto) e o dia de uma data enviada com deslocamento (`2026-12-31T22:00:00-03:00`), qualquer que seja o fuso da máquina. Uma data terminada em `Z` não é convertida: vale o dia escrito (`2027-01-01T01:00:00Z` é 1º de janeiro, embora em Brasília ainda seja 31 de dezembro). O formato documentado é `yyyy-MM-dd`, sem essa dúvida. Um nome desconhecido impede a partida | `America/Sao_Paulo` | `America/Sao_Paulo` |
 | `Outbox:PollingIntervalSeconds` | Só no worker: segundos entre duas buscas por eventos à espera; aceita fração | `1` | `1` |
@@ -258,7 +261,8 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 
 **Entregadores** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`
 - Cadastra com identificador, nome, CNPJ, data de nascimento, número e tipo da CNH (A, B ou AB). Identificador, CNPJ e número da CNH são únicos (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`). Idade mínima de 18 anos.
-- Recebe a foto da CNH em PNG ou BMP. O arquivo vai para uma pasta temporária do disco local (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`); não há armazenamento durável.
+- Recebe a foto da CNH em PNG, BMP ou JPEG, de até 5 MB, e confere o conteúdo além do nome (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs`). Na pilha do Compose ela fica num emulador do Azure Blob Storage, sem acesso público (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs`). Uma foto nova remove a anterior; de duas enviadas no mesmo instante, uma é gravada e a outra recebe 409 (`MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`).
+- Devolve a foto ao próprio entregador e ao administrador, no endereço que vem no cadastro (`cnhImageUrl`).
 
 **Locações** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs`
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs`).
@@ -335,6 +339,7 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | GET | `/api/drivers/me` | O cadastro de quem entrou; 404 se a pessoa ainda não se cadastrou |
 | POST | `/api/drivers` | Cadastra quem entrou como entregador, uma vez; o identificador é criado pela plataforma |
 | POST | `/api/drivers/{id}/cnh-image` | Envia a foto da CNH |
+| GET | `/api/drivers/{id}/cnh-image` | A foto da CNH, a própria imagem; 404 se não houver |
 | GET | `/api/motorcycles/available` | Motos sem locação ativa, em páginas |
 | GET | `/api/rentals/plans` | Planos: dias, diária, total, multa da devolução antecipada e valor do dia extra |
 | GET | `/api/rentals/{id}` | Busca locação |

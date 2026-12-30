@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, and of the payment simulator, with #67, both on 2026-12-30), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67, and of the photos, with #24, these three on 2026-12-30), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -29,7 +29,7 @@ A threat treated in part is two rows.
 | Asset | Where it is today | Where it will be |
 |---|---|---|
 | Personal data of the drivers (name, birth date, company number, licence number) | PostgreSQL | The same; the identity of each driver also in the identity provider (#27), and its id with the driver (#29) |
-| Licence photos | A temporary folder in the container of the API | Blob Storage (#24) |
+| Licence photos | Locally, an emulator of Blob Storage in a container of its own (#24); published, a temporary folder in the container of the API | Blob Storage (#308) |
 | Rentals and amounts | PostgreSQL | The same, with the confirmation of the payment (#68) |
 | Identities of the platform | Locally, random passwords in a file that is not versioned, those of the identity provider, of its test people and of the payment simulator among them; published, three managed identities and no password | The same, plus the keys and secrets of the published identity provider (#30) |
 | Availability | One API, from zero to one replica, and one database | The same, plus the worker (#23) and Redis (#39, #40) |
@@ -90,9 +90,9 @@ flowchart TB
     subgraph TB3P["TB-3 Broker, published"]
       bus["Service Bus (#23)"]
     end
-    subgraph TB4["TB-4 Files"]
+    subgraph TB4["TB-4 Files, published"]
       files["File storage in the container of the API"]
-      blob["Blob Storage (#24)"]
+      blob["Blob Storage (#308)"]
     end
     subgraph TB9["TB-9 Logs and monitoring"]
       logs["Log Analytics"]
@@ -107,6 +107,9 @@ flowchart TB
     pgadmin["pgAdmin"]
     agent["Client agent"]
     proxy["Proxy of the client agent"]
+    subgraph TB4L["TB-4 Files, local"]
+      emulator["Emulator of Blob Storage (#24)"]
+    end
     subgraph TB3L["TB-3 Broker, local"]
       rabbit["RabbitMQ"]
     end
@@ -136,6 +139,7 @@ flowchart TB
   actions -->|"short-lived token"| idpipe
   actions -->|"images"| registry
   actions -->|"deploy"| CAE
+  localcopy -->|"photos"| emulator
   worker -->|"events"| rabbit
   worker -->|"rows"| localcopy
   pgadmin -->|"queries"| localcopy
@@ -146,7 +150,7 @@ flowchart TB
   classDef local fill:#cfe2ff,stroke:#084298
   classDef planned fill:#d1e7dd,stroke:#0f5132
   classDef undecided fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
-  class localcopy,worker,pgadmin,agent,proxy,rabbit,keycloak,payment local
+  class localcopy,worker,pgadmin,agent,proxy,rabbit,emulator,keycloak,payment local
   class angular,webhook,socket,pubworker,redis,bus,blob,traces,view planned
   class idpcloud undecided
 ```
@@ -156,7 +160,7 @@ flowchart TB
 | TB-1 | Anyone who reaches the API, and the API | Requests, personal data, licence photos | A token of the identity provider and, for each endpoint, a role (`MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs`); for what belongs to a driver, whether it is of who asks (`MotorcycleRental/src/MotorcycleRental.Application/Common/Caller.cs`). The rate of each address and the size of a request are limited (`MotorcycleRental/src/MotorcycleRental.Api/Limits/RateLimiting.cs`), other sites are not allowed by default (`MotorcycleRental/src/MotorcycleRental.Api/Cors/CorsSettings.cs`) and the content is validated |
 | TB-2 | The platform and its database | Rows, events, schema changes | Published: a token of one of two identities, never a password, and an address of Azure (`infra/database.json`). Locally: a random password (`MotorcycleRental/init-env.sh`) |
 | TB-3 | The platform and the broker | Events about motorcycles, with no personal data | Locally: a random password (`MotorcycleRental/docker-compose.yml`). Published: there is no broker (`infra/api.json`) |
-| TB-4 | The API and the place of the photos | Licence photos | The name is made by the server and must stay inside the folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`) |
+| TB-4 | The API and the place of the photos | Licence photos | The name is made by the server and the content has to be of an accepted format (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs`). Locally the container of the photos has no public access, and the storage asks for a key of its own, random (`MotorcycleRental/init-env.sh`). Published: the photos are in the folder of the API, and the name must stay inside it (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`) |
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with six checks green (`.github/rulesets/main.json`) |
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
 | TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. Published: it does not exist yet |
@@ -217,10 +221,11 @@ Information disclosure is low here: an event holds data of a motorcycle and of n
 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
-| TM-28 | TB-4 | Tampering | A photo is written outside its folder | treated | RK-03 | #158. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Infrastructure/TempStorageServiceTests.cs` |
-| TM-29 | TB-4 | Tampering | A file is accepted as a photo by its name alone, and the photos are lost when the container restarts | open | RK-03 | #24. At the LCO gate the owner accepted the temporary folder only until the file storage exists |
-| TM-30 | TB-4 | Information disclosure | A photo that was replaced stays stored | open | RK-03 | #24 |
-| TM-31 | TB-4 | Information disclosure | When photos can be read back, somebody other than the driver and the administrator reads one | open | RK-01 | #24, with the check of #29 (`Caller.MayRead`). Today the API returns no photo |
+| TM-28 | TB-4 | Tampering | A photo is written outside its folder | treated | RK-03 | #158. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Infrastructure/TempStorageServiceTests.cs`, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LicencePhotoUploadTests.cs` |
+| TM-29 | TB-4 | Tampering | A file is accepted as a photo by its name alone | treated | RK-03 | #24, D223: the first bytes have to be of the format of the name, and the photo is answered with that type and `nosniff`. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/LicencePhotoFormatsTests.cs`, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LicencePhotoReadingTests.cs` |
+| TM-30 | TB-4 | Information disclosure | A photo that was replaced stays stored | treated | RK-03 | #24, D222: it is removed after the new one is saved, and what a removal that failed left goes with the next photo. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LicencePhotoUploadTests.cs` |
+| TM-31 | TB-4 | Information disclosure | When photos can be read back, somebody other than the driver and the administrator reads one | treated | RK-01 | #24: the API reads the photo and asks the check of #29 (`Caller.MayRead`) each time; no address of the storage is given to a client. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LicencePhotoReadingTests.cs`, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs` |
+| TM-57 | TB-4 | Tampering | The photos are lost when the published container restarts, because its templates do not choose the storage and the folder is the default | open | RK-03 | #308 (PA-108). At the LCO gate the owner accepted the temporary folder only until the file storage exists |
 
 Spoofing, repudiation and elevation of privilege are the ones of TB-1: a photo arrives only through the API. Denial of service is TM-09.
 
@@ -383,6 +388,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | RK-53 | How the worker of the local stack starts, with no attacker |
 | RK-57 | The API depends on the identity provider to know its callers: a failure, with no attacker |
 | RK-60 | A driver left with no person: nobody gains by it |
+| RK-63 | A photo and its reference that do not agree: a failure, with no attacker |
 
 ## 8. When this page is read again
 
@@ -394,16 +400,16 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 32 treated, 5 accepted and 19 open. 36 come from a risk of the register and 20 have none.
+There are 57 threats: 35 treated, 5 accepted and 17 open. 37 come from a risk of the register and 20 have none.
 
-**Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
+**Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 16 of the 42 risks have a threat; the other 26 are in section 7.
+**Risks to threats.** 16 of the 43 risks have a threat; the other 27 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|
 | RK-01 | Security | TM-01, TM-02, TM-03, TM-04, TM-05, TM-08, TM-31, TM-45 |
-| RK-03 | Security | TM-28, TM-29, TM-30 |
+| RK-03 | Security | TM-28, TM-29, TM-30, TM-57 |
 | RK-11 | Security | TM-36, TM-37 |
 | RK-14 | Security | TM-48, TM-49 |
 | RK-21 | Security | TM-38, TM-39 |
@@ -426,7 +432,6 @@ The 8 security risks of the register each have at least one threat.
 | Issue | Threats |
 |---|---|
 | #23 | TM-26 (with #166), TM-27 |
-| #24 | TM-29, TM-30, TM-31 |
 | #30 | TM-47 |
 | #32 | TM-46 |
 | #39 | TM-22 |
@@ -434,6 +439,7 @@ The 8 security risks of the register each have at least one threat.
 | #41 | TM-55 |
 | #43 | TM-56 |
 | #68 | TM-48, TM-49 |
+| #308 | TM-57 |
 | #69 | TM-51 |
 | #166 | TM-41 |
 | #302 | TM-39 |

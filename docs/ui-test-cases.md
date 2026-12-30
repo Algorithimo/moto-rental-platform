@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.1, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
+Version 1.2, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
 
 ## 1. How to read this page
 
@@ -96,7 +96,7 @@ Decided: PA-92, option B. The driver neither types nor sees an identifier; the p
 
 ### `photo`: licence photo, driver
 
-The photo may also be a JPEG once #24 accepts it (PA-99): where the drawing says PNG and BMP, the screen says PNG, BMP and JPEG. Not decided on every state: #24.
+The photo is a PNG, a BMP or a JPEG (PA-99, #24).
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
@@ -104,10 +104,10 @@ The photo may also be a JPEG once #24 accepts it (PA-99): where the drawing says
 | UT-038 | `photo-chosen` | SUC-10 main | a PNG of 1.2 MB | from `photo-form`, press "Choose the photo" and pick the file | its name and size, "Send" and "Choose another" | component (#35); end to end (#38) |
 | UT-039 | `photo-loading` | SUC-10 main | slow | from `photo-chosen`, press "Send" | "Sending the photo", with its progress (#35 asks it, the drawing has none); the button is closed | component (#35) |
 | UT-040 | `photo-done` | SUC-10 main | FT-041 | from `photo-loading`, wait for the answer | "Photo received", "Choose a motorcycle" and "See my registration" | component (#35); end to end (#38) |
-| UT-041 | `photo-replace` | SUC-10 A1 | FT-042 | from `registration-view`, press "Send another photo" | "We have a photo. A new one takes its place" and "Choose the photo"; no photo is shown back (decided in #24) | component (#35) |
+| UT-041 | `photo-replace` | SUC-10 A1 | FT-042 | from `registration-view`, press "Send another photo" | "We have a photo. A new one takes its place" and "Choose the photo"; no photo is shown back | component (#35) |
 | UT-042 | `photo-no-file` | SUC-10 E1 | the answer of FT-043 | from `photo-chosen`, press "Send" with the API answering as in FT-043 | "File is required". The screen does not allow a send with no file, because "Send" is there only with a file chosen, as in `photo-chosen`: the case proves only that the refusal of the API is shown if it comes | component (#35) |
-| UT-043 | `photo-format` | SUC-10 E5 | FT-047; planned: #24 | choose a file that is not PNG, BMP or JPEG | a refusal that names the accepted formats, before anything is sent (#35); the drawing has "Invalid image format. Only PNG and BMP are allowed", and the sentence with JPEG is decided in #24 | component (#35) |
-| UT-044 | `photo-too-large` | SUC-10 E3 | FT-045 | choose a photo of more than 5 MB and send it | "The photo is larger than 5242880 bytes" and "Choose another" | component (#35) |
+| UT-043 | `photo-format` | SUC-10 E5 | FT-047 | choose a file that is not PNG, BMP or JPEG | "Invalid image format. Only PNG, BMP and JPEG are allowed", before anything is sent (#35), and "Choose another" | component (#35) |
+| UT-044 | `photo-too-large` | SUC-10 E3 | FT-045 | choose a photo of more than 5 MB and send it | "The photo is larger than 5 MB" and "Choose another" | component (#35) |
 | UT-045 | `photo-error` | section 3, SUC-10 | no answer | press "Send" and receive nothing | "No answer arrived. Send the photo again: it takes the place of the one before" and "Send again", with the same file | component (#35) |
 
 ### `registration`: my registration, driver
@@ -250,7 +250,7 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | A reading that gets no answer | The states of a list or of one record that could not be read are of the 500 |
 | A late return that was registered, and the return button on a day other than 14 June | Not drawn: the README of the prototype says that a late one looks as `return-done`, with the extra days |
 | The pages of the notifications (SUC-04 A2) and of the rentals (SUC-13 A3) | The person sees them, and no state draws them: the README of the prototype says that the pager is the one of `fleet-page-2`. #34 asks paging |
-| SUC-10 E6, the photo refused because the driver changed meanwhile | The person would see it. It is not drawn: the flow is known to be wrong and is corrected with #24 |
+| SUC-10 E6, the photo refused because the driver changed meanwhile | The person would see it, with the sentence of the API, when two photos of one driver are saved at the same moment (#24). It is not drawn |
 | The second refusal of SUC-10 E3, "The request body is too large" | Only the sentence of the photo is drawn (UT-044) |
 | The wrong password in the page of the identity provider | The page is not of the application, and FT-006 sends the password from a script (UT-003) |
 | SUC-03 A1, A2 and SUC-08 A1 | They look as the main flow, and have no case of their own |

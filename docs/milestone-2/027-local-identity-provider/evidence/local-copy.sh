@@ -21,12 +21,12 @@ unpack() { # <folder> <commit>
   cd "$1/MotorcycleRental"
   sed -i -E -e '1i name: i27' -e 's/container_name: motorcycle_rental_/container_name: i27_/' \
     -e 's/image: motorcycle-rental-/image: i27-/' \
-    -e 's/"127\.0\.0\.1:(5432|5050|5672|8080|8180|8090|8091):/"127.0.0.1:2\1:/; s/"127\.0\.0\.1:15672:/"127.0.0.1:35672:/' \
+    -e 's/"127\.0\.0\.1:(5432|5050|5672|8080|8180|8090|8091):/"127.0.0.1:2\1:/; s/"127\.0\.0\.1:15672:/"127.0.0.1:35672:/; s/"127\.0\.0\.1:10000:/"127.0.0.1:30000:/' \
     -e 's#KC_HOSTNAME: http://localhost:8180#KC_HOSTNAME: http://localhost:28180#' docker-compose.yml
   sed -i -E 's/-p motorcycle-rental-smoke/-p i27/; s/localhost:(8080|8180|8090)/localhost:2\1/' smoke-test.sh
   [ ! -f get-token.sh ] || sed -i 's/127\.0\.0\.1:8180/127.0.0.1:28180/' get-token.sh
   # every published port and every fixed name of the copy has to be the one of the copy
-  ! grep -nE '"127\.0\.0\.1:(5432|5050|5672|15672|8080|8180|8090|8091):|container_name: motorcycle|image: motorcycle' docker-compose.yml || die "the copy still has a name or a port of the real stack"
+  ! grep -nE '"127\.0\.0\.1:(5432|5050|5672|15672|10000|8080|8180|8090|8091):|container_name: motorcycle|image: motorcycle' docker-compose.yml || die "the copy still has a name or a port of the real stack"
 }
 
 case "${1:-}" in
@@ -34,7 +34,7 @@ case "${1:-}" in
     [ -z "$(mine)" ] || die "there are containers of i27 already"
     [ -z "$(docker ps -a --format '{{.Names}}' | grep '^i27')" ] || die "a container named i27 exists"
     [ -z "$(docker volume ls -q | grep '^i27_')" ] || die "a volume of i27 exists"
-    for port in 25432 25050 25672 35672 28080 28180 28090 28091; do
+    for port in 25432 25050 25672 35672 30000 28080 28180 28090 28091; do
       ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null || die "the port $port is taken"
     done
     folder=$(mktemp -d); others > "$folder/before"

@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.4, 2026-12-30 (1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29 and #67. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.5, 2026-12-30 (1.5 has the storage of the photos and the endpoint that reads one, #24; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67 and #24. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -28,7 +28,7 @@ flowchart TB
   worker["Worker"]
   db[("PostgreSQL")]
   broker[["RabbitMQ"]]
-  photos["Folder of the licence photos<br/>inside the container of the API"]
+  photos[("Storage of the photos<br/>emulator of Blob Storage")]
   pgadmin["pgAdmin"]
   agent["Client agent"]
   proxy["Egress proxy"]
@@ -36,12 +36,11 @@ flowchart TB
   payment["Payment simulator<br/>nobody asks it for a charge until #320"]
 
   front["Angular front end<br/>planned (#31)"]
-  storage["Storage of the photos<br/>planned (#24)"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
 
   client -->|"requests"| api
   api -->|"rows, events, idempotency keys"| db
-  api -->|"photo"| photos
+  api -->|"licence photos"| photos
   api -->|"connection check of /health/ready only"| broker
   worker -->|"reads the outbox, stores notifications"| db
   worker -->|"sends and consumes events"| broker
@@ -53,23 +52,22 @@ flowchart TB
   front -.->|"requests with a token"| api
   front -.->|"sign-in"| idp
   api -.->|"keys that check a token"| idp
-  api -.->|"photo"| storage
   payment -.->|"signed confirmation (#68)"| api
   api -.->|"live events (#69)"| front
   api -.->|"spans and metrics"| telemetry
   worker -.->|"spans and metrics"| telemetry
 
   classDef planned fill:#d1e7dd,stroke:#0f5132,stroke-dasharray:5 4
-  class front,storage,telemetry planned
+  class front,telemetry planned
 ```
 
 | Part | What it does | Talks to, and for what | Where in the code | State |
 |---|---|---|---|---|
-| API | Answers the HTTP requests; stores each event with the fact it tells and sends none | PostgreSQL: rows, events, idempotency keys. Photo folder: writes. RabbitMQ: only opens a connection when `/health/ready` is asked | `MotorcycleRental/src/MotorcycleRental.Api` | exists |
+| API | Answers the HTTP requests; stores each event with the fact it tells and sends none | PostgreSQL: rows, events, idempotency keys. Storage of the photos: writes, lists, reads and removes. RabbitMQ: only opens a connection when `/health/ready` is asked | `MotorcycleRental/src/MotorcycleRental.Api` | exists |
 | Worker | Sends the events of the outbox and consumes them; removes the sent ones after a time. No HTTP endpoint | PostgreSQL: outbox and notifications. RabbitMQ: publishes and consumes | `MotorcycleRental/src/MotorcycleRental.Worker` | exists |
 | PostgreSQL | Keeps the data and, in a database apart, the accounts of Keycloak; keeps the rules that must hold under concurrent requests | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data` | exists |
 | RabbitMQ | Carries the events of the motorcycles | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | exists |
-| Folder of the licence photos | Keeps the photos; they go with the container | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` | exists, replaced by planned (#24) |
+| Storage of the photos | Keeps the licence photos in a container of blobs with no public access; only the API has the key. With `Storage:Provider` absent, a folder beside the API takes its place | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` | exists, an emulator on the local stack; the managed one is planned (#308) |
 | pgAdmin | Page to look at the local database | PostgreSQL | `MotorcycleRental/docker-compose.yml` | exists |
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
 | Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end: planned (#31) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
@@ -92,7 +90,8 @@ Today it runs on one computer, from `MotorcycleRental/docker-compose.yml`. Every
 | `postgres` | `postgres:16-alpine` | 5432 | – | always |
 | `pgadmin` | `dpage/pgadmin4:latest` | 5050 | `postgres` started | always |
 | `rabbitmq` | `rabbitmq:3-management-alpine` | 5672, 15672 | – | always |
-| `api` | `MotorcycleRental/Dockerfile`, default stage | 8080 | `postgres` and `rabbitmq` healthy | always |
+| `storage` | `mcr.microsoft.com/azure-storage/azurite:3.38.0` | 10000 | – | always |
+| `api` | `MotorcycleRental/Dockerfile`, default stage | 8080 | `postgres`, `rabbitmq` and `storage` healthy | always |
 | `worker` | `MotorcycleRental/Dockerfile`, target `worker` | none | `postgres` and `rabbitmq` healthy, `api` started | always |
 | `keycloak-db` | `postgres:16-alpine` | none | `postgres` healthy | always; it creates the database of Keycloak when it is missing, and ends |
 | `keycloak` | `quay.io/keycloak/keycloak:26.8.4` | 8180 | `keycloak-db` ended with success | always |
@@ -104,7 +103,6 @@ What Milestone 2 adds to the local stack. The name of each new service is chosen
 
 | Added | State |
 |---|---|
-| Emulator of the file storage | planned (#24) |
 | Container of the front end | planned (#31) |
 | Dashboard of traces and metrics | planned (#41) |
 
@@ -138,6 +136,7 @@ erDiagram
     string CNHType
     string CNHImageUrl
     string Subject UK
+    xid xmin
     timestamptz CreatedAt
     timestamptz UpdatedAt
   }
@@ -197,12 +196,12 @@ erDiagram
   }
 ```
 
-`MotorcycleEvents` holds the id of a motorcycle with no foreign key. `xmin` is a column of PostgreSQL itself, used as the version of a rental. The two indexes of `Rentals` are unique among the active rentals only; `IdempotencyKeys` has one unique index over `Scope` and `Key` together.
+`MotorcycleEvents` holds the id of a motorcycle with no foreign key. `xmin` is a column of PostgreSQL itself, used as the version of a rental and of a driver. `CNHImageUrl` has the name of the photo in the storage; the address the API answers is made from the id of the driver. The two indexes of `Rentals` are unique among the active rentals only; `IdempotencyKeys` has one unique index over `Scope` and `Key` together.
 
 | Table | What it keeps | Columns | Unique indexes | Requirement |
 |---|---|---|---|---|
 | `Motorcycles` | The fleet | `Id`, `Identifier`, `Year`, `Model`, `Plate`, `CreatedAt`, `UpdatedAt` | `IX_Motorcycles_Plate` | DR-01 |
-| `Drivers` | The drivers and the reference to the licence photo | `Id`, `Identifier`, `Name`, `CNPJ`, `BirthDate`, `CNHNumber`, `CNHType`, `CNHImageUrl`, `Subject`, `CreatedAt`, `UpdatedAt` | `IX_Drivers_Identifier`, `IX_Drivers_CNPJ`, `IX_Drivers_CNH`, `IX_Drivers_Subject` | DR-02 |
+| `Drivers` | The drivers and the reference to the licence photo | `Id`, `Identifier`, `Name`, `CNPJ`, `BirthDate`, `CNHNumber`, `CNHType`, `CNHImageUrl`, `Subject`, `xmin`, `CreatedAt`, `UpdatedAt` | `IX_Drivers_Identifier`, `IX_Drivers_CNPJ`, `IX_Drivers_CNH`, `IX_Drivers_Subject` | DR-02 |
 | `Rentals` | Each rental and its amounts | `Id`, `MotorcycleId`, `DriverId`, `Plan`, `DailyRate`, `StartDate`, `ExpectedEndDate`, `EndDate`, `ReturnDate`, `TotalAmount`, `PenaltyAmount`, `AdditionalAmount`, `FinalAmount`, `Status`, `xmin`, `CreatedAt`, `UpdatedAt` | `UX_Rentals_ActiveMotorcycle`, `UX_Rentals_ActiveDriver` | DR-03 |
 | `MotorcycleEvents` | The notifications | `Id`, `MotorcycleId`, `EventType`, `EventData`, `Year`, `SourceEventId`, `ProcessedAt`, `CreatedAt`, `UpdatedAt` | `UX_MotorcycleEvents_SourceEventId` | DR-04 |
 | `OutboxMessages` | Events waiting to be sent, and the sent ones for a time | `Id`, `Position`, `Type`, `Payload`, `OccurredAt`, `SentAt`, `Attempts`, `LastError`, `CreatedAt`, `UpdatedAt` | – | FR-06 |
@@ -227,7 +226,8 @@ The API believes a token signed by the identity provider and reads the role in i
 | GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | the driver themself, and the administrator | the driver themself, and the administrator | FR-12 |
 | GET | `/api/drivers/me` | Shows the driver who signed in | the driver themself | the driver themself | FR-12 |
 | POST | `/api/drivers` | Signs up a driver | a person with the role driver, once and for themself | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
-| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | the driver | the driver | FR-13, FR-14; what is missing of them is planned (#24) |
+| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | the driver | the driver | FR-13, FR-14 |
+| GET | `/api/drivers/{id}/cnh-image` | Answers the licence photo, the image itself | the driver themself, and the administrator | the driver themself, and the administrator | FR-12 |
 | GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | anyone | FR-16 |
 | GET | `/api/rentals/{id}` | Shows a rental | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
 | GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
@@ -244,7 +244,6 @@ With `Swagger:Enabled` on, the API also serves its document and the page of it, 
 |---|---|---|---|
 | – | none decided | Receives the confirmation of a payment, planned (#68) | FR-28 |
 | – | none decided | Live channel over WebSocket, planned (#69) | FR-29 |
-| – | none decided | Reads the licence photo back, for who is authorised, planned (#24) | – |
 
 ## 6. Decisions
 
@@ -274,7 +273,7 @@ Each non-functional requirement ([specification](requirements-specification.md),
 | NFR-06 | Scans of `.github/workflows/gate.yml` and `.github/workflows/codeql.yml`; tools and base images are not audited | planned (#302) |
 | NFR-07 | One image from `MotorcycleRental/Dockerfile`, settings from the environment, schema by migrations; the cloud half is off | planned (#308) |
 | NFR-08 | The worker is its own process and events leave by the outbox ([ADR 0008](adr/0008-transactional-outbox.md)); the managed broker is missing | planned (#23) |
-| NFR-09 | The storage sits behind `IStorageService`; only the temporary folder exists | planned (#24) |
+| NFR-09 | The storage sits behind `IStorageService`, chosen by `Storage:Provider`: an emulator of Blob Storage on the local stack, or a folder; the managed storage is missing | planned (#308) |
 | NFR-10 | [ADR 0005](adr/0005-architecture-principles.md), enforced by `MotorcycleRental/tests/MotorcycleRental.UnitTests/Architecture/ArchitectureTests.cs` | addressed |
 | NFR-11 | A cache for the most read queries: deferred by the owner until the target of NFR-16 is missed even after #312 (D184) | open: deferred |
 | NFR-12 | No part and no record keeps it: public text is kept true by review | open: kept by review |
@@ -298,7 +297,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 | Lists in pages | A list brought everything. The gain in time was not measured | [the failing tests](milestone-1/207-list-pages/evidence/01-red-more-than-a-page.txt) | reproduced |
 | Limit of requests and of size | One client could send without bound. No load that hurts was measured | [how it was before](milestone-1/161-limits/plan.md) | reasoned |
 | Keycloak | Without a sign-in anyone is the administrator, and passwords of our own are a burden | [ADR 0003](adr/0003-identity-provider.md), "From the simple to the complex" | reasoned |
-| Storage of the photos, planned (#24) | The photos are lost when the container restarts | [RK-03](risk-analysis.md) | reasoned |
+| Storage of the photos | The photos were lost when the container was made again | [RK-03](risk-analysis.md); [the photo after it](milestone-1/024-licence-photo-storage/evidence/08-stack.txt) | reasoned |
 | Index and simpler total, planned (#312) | The list of the available motorcycles leaves the target as the motorcycles grow | [the measurement](milestone-2/039-redis-cache/measurement.md) | measured |
 | Redis, deferred (#39) | The measurement did not show the need for it | [the same measurement](milestone-2/039-redis-cache/measurement.md), D184 | measured, against it |
 | Traces, planned (#41 to #43) | To see where the time of a rental went, a program had to be written | [the program](milestone-1/192-rental-creation-time/measure.mjs), [the result](milestone-1/192-rental-creation-time/result.md) | reasoned |
@@ -310,7 +309,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 - Nothing shows that the document of a sign-up belongs to who sends it (RK-01, TM-02 of the [threat model](threat-model.md)).
 - A driver with no person, stored before the sign-in or whose account was erased, cannot act, and nobody can return their rental through the API (RK-60).
 - With the identity provider down, nobody signs in; an API that already read its keys goes on serving, and one that has just started answers 500 to a request with a token (RK-57).
-- The licence photo is accepted by its name alone and lost with the container (RK-03).
+- The photo and its reference are in two places, and one can be lost without the other: the reading answers 404, and the driver sends the photo again (RK-63).
 - Without a worker, events wait in the outbox and no notification appears.
 - Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.
 - Nothing runs in the cloud today, so nothing here says how the published environment behaves now.
@@ -322,9 +321,9 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 | Section | Derived from | Counted |
 |---|---|---|
 | 2. Parts | `MotorcycleRental/src`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
-| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 10 |
+| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 11 |
 | 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 9, foreign keys: 2 |
-| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 21, endpoints of controllers: 18 |
+| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 22, endpoints of controllers: 19 |
 | 6. Decisions | `docs/adr` | decision records: 11 |
 | 7. Qualities | non-functional requirements | qualities: 16, addressed: 4, planned: 10, open: 2 |
 | 8. Why each part is here | the evidence and the records each row links | – |

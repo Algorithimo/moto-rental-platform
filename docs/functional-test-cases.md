@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.3, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.4, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -107,23 +107,24 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-037 | SUC-09 main | FR-12, FR-33 | D1 registered, with a photo sent | D1 asks for their registration, with the sign-in alone and by the id of the sign-up | the same data of D1 in both, with where the photo is stored | partly automated: the name and where the photo is stored are not read in these answers |
+| FT-037 | SUC-09 main | FR-12, FR-33 | D1 registered, with a photo sent | D1 asks for their registration, with the sign-in alone and by the id of the sign-up | the same data of D1 in both, with the address where the photo is read | partly automated: the name is not read, and the address of the photo only in the answer to the sign-in alone |
 | FT-038 | SUC-09 A1 | FR-12 | D1 registered | the registration is asked for by the identifier of the answer of the sign-up | the driver, with the company number and the licence number that are stored | partly automated: of the driver only the two numbers are read by this address |
 | FT-039 | SUC-09 A2 | FR-12 | D1 registered, with no photo | the registration is asked for | the data of D1, with no address of a photo, and a field that says it was not received | no test: an answer with no photo is not read; the field is planned (#57) |
 | FT-040 | SUC-09 E1 | FR-12 | no driver has the unknown id or the identifier `nobody`; D1 registered; D3 not registered | the registration is asked for by each; D2 asks for the one of D1; D3 asks for their own | 404, "Driver not found" | automated |
+| FT-119 | SUC-09 A3 | FR-12 | D1 with a photo of each format in turn; D1 with no photo; D1 with a photo that is not in the storage; D2 registered; an administrator | D1 asks for the photo at the address that is in their registration; the administrator asks for it; D2 asks for it; D1 asks for it with no photo, and with one that is not in the storage | the bytes that were sent, with the type of the format, to D1 and to the administrator; 404, "Driver not found", to D2; 404, "No photo of this driver is stored", with no photo and with one that is not in the storage | automated |
 
 ### SUC-10 Send the licence photo
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-041 | SUC-10 main | FR-13, FR-33 | D1 registered | a PNG file named `../../../../escaped.png` is sent; a BMP file; a file of the largest size, 5 MB | the driver, with where the photo is stored: a name the platform made, in the folder of D1. The file is there and the driver has the link | partly automated: of the driver in the answer only the link is read; any bytes with the right extension are accepted, and checking the content is planned (#24), as accepting a JPEG file is |
-| FT-042 | SUC-10 A1 | FR-14 | D1 with a PNG photo | a BMP photo is sent | it is accepted, the driver has the link to the second, and the file of the first is removed | partly automated: the second photo is accepted, and which one the driver has is not read; removing the first is planned (#24) |
+| FT-041 | SUC-10 main | FR-13, FR-33 | D1 registered | a PNG file named `../../../../escaped.png` is sent; a BMP file; a JPEG file, as `.jpg` and as `.jpeg`; a file of the largest size, 5 MB | the driver, with the address where the photo is read. The storage has the file under a name the platform made, in the folder of D1, and the driver keeps that name | partly automated: of the driver in the answer only the address of the photo is read |
+| FT-042 | SUC-10 A1 | FR-14 | D1 with a PNG photo, and another driver with one | D1 sends a BMP photo, and the same again as who got no answer | it is accepted, the driver has the last one, and the ones before are removed. The photo of the other driver stays | automated |
 | FT-043 | SUC-10 E1 | FR-13 | D1 registered | a form with no file is sent | 400, and in the field `file`, "File is required". Nothing is stored | partly automated: the test sends it for an id that no driver has, and that nothing is stored is not read |
 | FT-044 | SUC-10 E2 | FR-13 | D1 registered | a body that says it is a form and is not one is sent | 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored | partly automated: the test sends it for an id that no driver has, and that nothing is stored is not read |
-| FT-045 | SUC-10 E3 | FR-13 | D1 registered | a photo of one byte over the limit is sent; one of twice the limit | 413, "The photo is larger than 5242880 bytes"; "The request body is too large". No file is written and the driver has no link | automated |
+| FT-045 | SUC-10 E3 | FR-13 | D1 registered; D1 with a photo | a photo of one byte over the limit is sent; one of twice the limit | 413, "The photo is larger than 5 MB"; "The request body is too large". Nothing is stored, and the photo of before stays | automated |
 | FT-046 | SUC-10 E4 | FR-13 | no driver has the unknown id; D1 registered | D3 sends a PNG photo for each | 404, "Driver not found". No file is written | partly automated: that no file is written is read only for D1 |
-| FT-047 | SUC-10 E5 | FR-13 | D1 registered | `cnh.gif` is sent; `cnh`, with no extension | 400, and in the field `file`, "Invalid image format. Only …", with PNG and BMP. No file is written and the driver has no link | partly automated: the sentence and what is stored are asked only of the service; through HTTP, only the field |
-| FT-048 | SUC-10 E6 | FR-13 | D1 registered, and its record changed or removed by another request while the photo is being saved | a PNG photo is sent | 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The link is not stored | partly automated: only a driver that was removed, and not one that was changed |
+| FT-047 | SUC-10 E5 | FR-13 | D1 with a photo | `cnh.gif` is sent; `cnh`, with no extension; a text named `cnh.png`; a JPEG file named `cnh.png` | 400, and in the field `file`, "Invalid image format. Only …", with PNG, BMP and JPEG. Nothing is stored, and the photo of before stays | automated |
+| FT-048 | SUC-10 E6 | FR-13 | D1 registered, and its record changed or removed by another request while the photo is being saved | a PNG photo is sent | 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The photo is not kept, and the driver has the one that the other request left | automated |
 
 ## 6. Rental and payment
 
@@ -249,7 +250,7 @@ What any request can receive is in section 3 of the [system use cases](system-us
 | 400 | "The request has no body: … | `RequestMistakeTests.A_body_that_is_not_an_object_is_told_what_to_send` (integration), `ErrorAnswerTests.A_request_that_the_server_could_not_read_keeps_the_status_of_the_server_and_not_its_words` (unit) |
 | 404 | "There is nothing at this address" | `EveryEndpointTests.An_address_that_does_not_exist_is_answered_404_in_the_shape` (integration), `StartupTests.Swagger_is_served_outside_Development_only_when_its_flag_is_on` (integration), which has the sentence |
 | 405 | "This address does not accept this method" | `EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape` (integration). No test asks for the sentence |
-| 404 | the sentence of the use case | FT-017, FT-064; also for the record of another driver, FT-040, FT-046, FT-076, FT-077, FT-085 and FT-097, compared whole by `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist` (integration) |
+| 404 | the sentence of the use case | FT-017, FT-064; also for the record of another driver, FT-040, FT-046, FT-076, FT-077, FT-085, FT-097 and FT-119, compared whole by `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist` (integration) |
 | 413 | "The request body is too large" | `EveryEndpointTests.A_body_over_the_limit_is_answered_413_by_every_endpoint_that_takes_one` (integration), `RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored` (integration) |
 | 415 | "This type of content is not accepted: …" | `RequestMistakeTests.A_body_of_another_type_is_answered_415` (integration). No test asks for the sentence |
 | 429 | "Too many requests. Try again in … seconds" | `EveryEndpointTests.A_client_over_the_limit_is_answered_429_by_every_endpoint` (integration), `RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window` (integration) |
@@ -282,7 +283,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `CreateMotorcycleRequestValidatorTests.A_year_before_1900_or_after_next_year_is_refused` | unit | FT-023 |
 | `CrossDriverTests.A_driver_reaches_everything_that_is_theirs` | integration | FT-037, FT-074 |
 | `CrossDriverTests.An_attempt_on_another_driver_changes_nothing` | integration | FT-046, FT-097 |
-| `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist` | integration | FT-040, FT-046, FT-076, FT-077, FT-085, FT-097 |
+| `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist` | integration | FT-040, FT-046, FT-076, FT-077, FT-085, FT-097, FT-119 |
 | `DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone` | integration | FT-037 |
 | `DriverIdentityTests.A_driver_id_that_is_sent_is_ignored` | integration | FT-061 |
 | `DriverIdentityTests.A_person_who_is_a_driver_is_told_so_at_a_second_sign_up` | integration | FT-036 |
@@ -319,7 +320,16 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `IdempotencyTests.Without_a_key_nothing_is_stored_and_a_repeated_rental_is_refused_as_today` | integration | FT-058 |
 | `LicencePhotoNameTests.A_photo_is_stored_under_a_name_the_server_made_with_the_extension_sent` | unit | FT-041 |
 | `LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored` | unit | FT-047 |
-| `LicencePhotoUploadTests.A_photo_named_with_parent_folders_is_stored_inside_the_folder_of_its_driver` | integration | FT-041 |
+| `LicencePhotoReadingTests.A_driver_with_no_photo_or_whose_photo_is_not_in_the_container_is_told_so` | integration | FT-119 |
+| `LicencePhotoReadingTests.The_driver_and_the_administrator_read_the_bytes_that_were_sent_at_the_address_of_the_answer` | integration | FT-037, FT-119 |
+| `LicencePhotoReadingTests.Who_may_not_read_the_photo_is_not_told_whether_there_is_one` | integration | FT-119 |
+| `LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays` | integration | FT-047 |
+| `LicencePhotoUploadTests.A_name_with_path_segments_stays_in_the_folder_of_the_driver` | integration | FT-041 |
+| `LicencePhotoUploadTests.A_photo_of_a_driver_removed_meanwhile_is_refused_and_removes_itself` | integration | FT-048 |
+| `LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name` | integration | FT-041 |
+| `LicencePhotoUploadTests.A_photo_over_the_limit_does_not_touch_the_previous_one` | integration | FT-045 |
+| `LicencePhotoUploadTests.A_photo_saved_after_another_of_the_same_driver_is_refused_and_removes_only_itself` | integration | FT-048 |
+| `LicencePhotoUploadTests.A_photo_sent_again_removes_the_previous_one_and_none_of_another_driver` | integration | FT-042 |
 | `ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total` | integration | FT-014 |
 | `ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together` | integration | FT-018 |
 | `ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones` | integration | FT-049 |
@@ -346,6 +356,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ProviderFailureTests.With_no_key_the_answer_is_500_until_the_provider_is_back_with_no_restart` | integration | FT-010 |
 | `ProviderFailureTests.With_the_keys_in_memory_the_API_serves_while_the_provider_is_down` | integration | FT-005 |
 | `RefusalSentenceTests.A_photo_of_a_driver_removed_while_it_is_saved_is_told_that_the_driver_changed` | integration | FT-048 |
+| `RefusalSentenceTests.A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed` | integration | FT-048 |
 | `RentalFlowTests.A_driver_with_category_B_cannot_rent` | integration | FT-030, FT-062 |
 | `RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active` | integration | FT-054 |
 | `RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental` | integration | FT-073, FT-090 |
@@ -390,7 +401,6 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 
 | Issue | Cases | Why |
 |---|---|---|
-| #24 | FT-041, FT-042 | Checks the content of the photo, accepts JPEG and removes the replaced one |
 | #32 | FT-001, FT-003, FT-004 | Signs in and out on the screen |
 | #33 | FT-012 to FT-015, FT-018 to FT-024 | The screen of the fleet |
 | #34 | FT-025 to FT-028 | The screen of the notifications |
@@ -405,23 +415,22 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
 | #303 | FT-090 | It waits for its decision |
 
-Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118
+Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118, FT-119
 
-The first eight are of the identity provider and of the API. The others need a request that a screen does not send (an id that does not exist, a key that is not valid or used twice, a token of somebody else) or a page the screens do not have (one motorcycle by its id, the history of the rentals). They stay proved, or to be proved, at the level of the API.
+The first eight are of the identity provider and of the API. The others need a request that a screen does not send (an id that does not exist, a key that is not valid or used twice, a token of somebody else) or a page the screens do not have (one motorcycle by its id, the history of the rentals, the photo shown back). They stay proved, or to be proved, at the level of the API.
 
 ### Missing tests of what exists
 
-Issue #323 writes them, starting with the first group (PA-95, decided by the owner on 2026-12-30), but the one of #24. What is missing is in the state of each case. #323 names also FT-061, FT-074 and FT-097, which #29 proved after it was written.
+Issue #323 writes them, starting with the first group (PA-95, decided by the owner on 2026-12-30). What is missing is in the state of each case. #323 names also FT-061, FT-074 and FT-097, which #29 proved after it was written, and FT-042, FT-047 and FT-048, which #24 proved.
 
 | Group | Cases |
 |---|---|
 | First: the process that stops after saving, where an effect could be done twice | FT-070, FT-104 |
 | The idempotency key in a return, asked today only of a rental | FT-092, FT-093, FT-095, FT-102, FT-103 |
 | The end of the 24 hours of a key that was refused | FT-056 |
-| A refusal asked only of the domain, of a validator or of the service, or not together with the others | FT-023, FT-032, FT-047, FT-086, FT-094, FT-098 |
-| A field or a row that the answer has and no test reads | FT-012, FT-016, FT-019, FT-029, FT-037 to FT-039, FT-041, FT-042, FT-049, FT-054, FT-058, FT-072, FT-073 |
+| A refusal asked only of the domain, of a validator or of the service, or not together with the others | FT-023, FT-032, FT-086, FT-094, FT-098 |
+| A field or a row that the answer has and no test reads | FT-012, FT-016, FT-019, FT-029, FT-037 to FT-039, FT-041, FT-049, FT-054, FT-058, FT-072, FT-073 |
 | A case of the flow that no test sends | FT-014, FT-021 |
-| Of #24, which corrects the flow: a driver changed by another request while the photo is saved | FT-048 |
 | That a refusal stores nothing | FT-043, FT-044, FT-046, FT-060 |
 | The sign-in, asked in part | FT-006, FT-009, FT-010 |
 
@@ -431,9 +440,9 @@ The sentences of 405 and 415 have no test either (section 7); they are of #323 t
 
 ## 10. Traceability
 
-Counts by identifier: FT 118
+Counts by identifier: FT 119
 
-Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; automated: 57; partly automated: 40; no test: 2; planned: 16; checked by a script: 1; partly checked by a script: 2; tests: 121; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 61; partly automated: 37; no test: 2; planned: 16; checked by a script: 1; partly checked by a script: 2; tests: 131; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -444,7 +453,7 @@ Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; autom
 | SUC-03 | FT-019 to FT-024 |
 | SUC-04 | FT-025 to FT-028 |
 | SUC-08 | FT-029 to FT-036 |
-| SUC-09 | FT-037 to FT-040 |
+| SUC-09 | FT-037 to FT-040, FT-119 |
 | SUC-10 | FT-041 to FT-048 |
 | SUC-11 | FT-049 to FT-053 |
 | SUC-12 | FT-054 to FT-071 |
@@ -470,7 +479,7 @@ Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; autom
 | FR-09 | FT-025 to FT-028 |
 | FR-10 | FT-029, FT-030, FT-032, FT-035, FT-036 |
 | FR-11 | FT-031 to FT-034 |
-| FR-12 | FT-037 to FT-040 |
+| FR-12 | FT-037 to FT-040, FT-119 |
 | FR-13 | FT-041, FT-043 to FT-048 |
 | FR-14 | FT-042 |
 | FR-15 | FT-049 to FT-052 |
@@ -514,3 +523,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-53 | FT-022. That the worker runs after the start of the stack is checked by `MotorcycleRental/smoke-test.sh` |
 | RK-57 | FT-005, FT-010 |
 | RK-60 | FT-097: to everybody the rental of a driver with no person is one of somebody else. That nobody reaches or claims such a driver is proved by `DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody` (integration) |
+| RK-63 | FT-119 |

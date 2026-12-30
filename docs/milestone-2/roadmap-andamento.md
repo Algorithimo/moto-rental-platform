@@ -1,6 +1,6 @@
 # Progress: Milestone 2, full stack and differentiators
 
-Mode: recommended &nbsp; Baseline: 679 unit and 690 integration tests &nbsp; Issues: [the list of the milestone](README.md)
+Mode: recommended &nbsp; Baseline: 748 unit and 754 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
 The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
 
@@ -23,6 +23,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
 | T69 | #67 payment provider simulator | done | 680 integration, 679 unit | PA-107 decided |
 | T70 | #327 standard security response headers | done | 690 integration, 679 unit | none |
+| T71 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 754 integration, 748 unit | PA-108, PA-109; the second item of PA-99 built |
 
 ## Open points
 
@@ -107,7 +108,7 @@ Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRen
 If changed: small, in those files and in the Compose file, but it reaches only a stack whose data was erased (PA-89).
 
 ### PA-95 - Some flows that exist have no test, or a test of a part of them
-State: DECIDED by the owner on 2026-12-30: one new issue that writes all the missing tests, #323. FT-048 is of #24
+State: DECIDED by the owner on 2026-12-30: one new issue that writes all the missing tests, #323. FT-048 was of #24, which wrote it with FT-042 and FT-047
 Chosen: the [functional test cases](../functional-test-cases.md) list them in section 9, by group, and no test is written. Recommended: one new issue that writes all the missing tests, starting with FT-070 and FT-104 (the process that stops after saving), because they are about an effect done twice.
 Other options: each screen issue writes the ones of its flows; one issue for FT-070 and FT-104 alone, and the others with the issue that changes each flow; leave them.
 Where: section 9 of `docs/functional-test-cases.md`.
@@ -135,11 +136,11 @@ Where: #31 to #37, #70, and the refusals of the API.
 If changed: a new issue for the codes, and the words of the screens.
 
 ### PA-99 - Three things the screens need and the API does not give
-State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype) for the first two items: the answer of a rental gains model and plate, in #36, and #24 also accepts JPEG. OPEN for the third, the days used, which was not asked
-Chosen: the prototype shows the model and the plate of a rental, marked as planned (#36), and the refusal of today for a photo in JPEG, marked as planned (#24). Recommended: the answer of a rental gains model and plate, in #36, because it has only the id of the motorcycle and a driver has no address that reads one; and #24 also accepts JPEG, because the camera of a phone usually saves JPEG or HEIC (general knowledge, not read in a source). Third and small: the screen of a registered return shows the days used, which only the simulation brings; recommended, the screen keeps the ones of the simulation.
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype) for the first two items: the answer of a rental gains model and plate, in #36, and #24 also accepts JPEG (built on 2026-12-30). OPEN for the third, the days used, which was not asked
+Chosen: the prototype shows the model and the plate of a rental, marked as planned (#36), and the photo in JPEG as accepted (#24; until then, as planned). Recommended: the answer of a rental gains model and plate, in #36, because it has only the id of the motorcycle and a driver has no address that reads one; and #24 also accepts JPEG, because the camera of a phone usually saves JPEG or HEIC (general knowledge, not read in a source). Third and small: the screen of a registered return shows the days used, which only the simulation brings; recommended, the screen keeps the ones of the simulation.
 Other options: the screens of a rental show no motorcycle; the photo stays PNG or BMP only; the answer of a return gains the days used.
-Where: `RentalResponse`, #24, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `photo-format`, `return-done` and `return-done-b`.
-If changed: the text of #24, #36 and #37, and those six states.
+Where: `RentalResponse`, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `return-done` and `return-done-b`.
+If changed: the text of #36 and #37, and those five states.
 
 ### PA-100 - The measurement workflow has no token and the cloud template has no issuer
 State: OPEN
@@ -197,6 +198,20 @@ Other options: a file for each charge in a volume; a database of its own.
 Where: D218; `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Charges.cs`.
 If changed: that class, a volume and the reading of it at the start.
 
+### PA-108 - Where the photos go when nobody chooses the storage
+State: OPEN
+Chosen: with `Storage:Provider` absent, the photos go to a folder beside the API, as before. The Compose file chooses the emulator of Blob Storage. Recommended, because the scripts that start the API alone keep working with no container more. The price: when the published environment comes back, `infra/api.json` has to choose the storage, or the photos go to the disk of the container again (TM-57, #308).
+Other options: refuse to start with no choice, as the API does with no `Authentication:Issuer`; those scripts and the templates change then.
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/StorageProvider.cs`, D221.
+If changed: that class, its tests, the scripts that start the API and `infra/api.json`.
+
+### PA-109 - Two photos of one driver sent at the same moment
+State: OPEN
+Chosen: one is stored and the other is refused with 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". Until #24 both were answered 200 and the last one stayed, so a client can see the difference. Recommended: no request waits and no answer is new.
+Other options: a lock of the row of the driver, with which both are answered 200 and the second takes the place of the first; it holds a transaction open while the photo travels to the storage.
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, D222, [ADR 0006](../adr/0006-concurrency.md).
+If changed: the service, a method of the repository and the tests of the photo sent at the same moment.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -206,7 +221,7 @@ If changed: that class, a volume and the reading of it at the start.
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
 | T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
 | T62 #85 | `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` | The script does not check the order of the refusals, and skips the lines with "planned" or "decided in". |
-| T63 #86 | `docs/system-use-cases.md` | SUC-10 E6 says that a driver changed by another request refuses the photo. Only a driver that was removed does: `Driver` has no version of the row, so of two photos sent together the last one stays. To be corrected with #24, which works on the photo. |
+| T63 #86 | `docs/system-use-cases.md` | SUC-10 E6 says that a driver changed by another request refuses the photo. Only a driver that was removed does: `Driver` has no version of the row, so of two photos sent together the last one stays. Corrected by #24 on 2026-12-30: the driver has a version, one photo is stored and the other is refused, and the text did not change. |
 | T60 #27 | `MotorcycleRental/docker-compose.yml` | The worker stopped once with the files of `main`, with no output kept; the reviewer reproduced it 3 of 3 with RabbitMQ at 0.5 CPU. It is not of the sign-in. |
 | T60 #27 | `docs/milestone-2/027-local-identity-provider/evidence/15-console.jpg` | It shows the users of the realm `master` and not the test people. |
 | T63 #86 | `docs/milestone-2/086-functional-test-cases/evidence/03-cases-against-tests.md` | The part of `checks.sh` of #27 that serves FT-006 and FT-010 only prints its result and does not judge it; the page says "by hand", and not that the output must be read. |

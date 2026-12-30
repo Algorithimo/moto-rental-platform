@@ -7,12 +7,20 @@ namespace MotorcycleRental.Api.Security
     {
         public const string Administrator = nameof(Administrator);
 
+        public const string Driver = nameof(Driver);
+        public const string DriverOrAdministrator = nameof(DriverOrAdministrator);
+
         private const string AdministratorRole = "admin";
+        private const string DriverRole = "driver";
 
         public static IServiceCollection AddPolicies(this IServiceCollection services)
         {
             services.AddAuthorizationBuilder()
-                .AddPolicy(Administrator, policy => policy.RequireRole(AdministratorRole));
+                .AddPolicy(Administrator, policy => policy.RequireRole(AdministratorRole))
+                .AddPolicy(Driver, policy => policy.RequireRole(DriverRole))
+                .AddPolicy(DriverOrAdministrator, policy => policy.RequireRole(DriverRole, AdministratorRole))
+                // an endpoint nobody marked is closed: the open ones say so one by one
+                .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
             return services;
         }
     }

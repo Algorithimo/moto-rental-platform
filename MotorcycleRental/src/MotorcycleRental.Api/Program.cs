@@ -98,22 +98,23 @@ app.UseWhen(CorsSettings.IsPreflight, preflight => preflight
 app.UseCors(CorsSettings.PolicyName);
 app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();
-app.UseAuthentication();
-app.UseAuthorization();
-app.UseMiddleware<IdempotencyMiddleware>();
 
-// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked
+// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked. Before the sign-in, because it is public
 if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseMiddleware<IdempotencyMiddleware>();
+
 app.MapControllers();
-app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting().AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).AllowAnonymous();
 // How late the outbox is: beside the health addresses, and no part of them
-app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).ExcludeFromDescription();
+app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).RequireAuthorization(Policies.Administrator).ExcludeFromDescription();
 
 // The schema comes from the migrations. They run here only when asked (local and Compose);
 // where a pipeline applies them, the setting stays off.

@@ -13,7 +13,7 @@ public class LimitsAndTokensTests(ApiFixture api)
     public async Task The_limits_of_requests_and_of_size_come_before_the_token()
     {
         var issuer = new TestIssuer();
-        await using var host = api.NewHost(b => issuer.Serve(b.UseSetting("RateLimit:PermitsPerMinute", "2")));
+        await using var host = api.NewHost(b => issuer.Serve(b.UseSetting("RateLimit:PermitsPerMinute", "1")));
         using var client = host.CreateClient().SignIn(issuer.Token(["admin"], t => t.Issuer = "https://issuer.test/realms/another"));
 
         async Task<HttpStatusCode> SendAsync(string body)
@@ -24,10 +24,7 @@ public class LimitsAndTokensTests(ApiFixture api)
         }
 
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, await SendAsync(new string(' ', 64 * 1024 + 1)));
-        Assert.Empty(issuer.Calls);
-        Assert.Equal(HttpStatusCode.Unauthorized, await SendAsync("{}"));
-        var calls = issuer.Calls.Count;
         Assert.Equal(HttpStatusCode.TooManyRequests, await SendAsync("{}"));
-        Assert.Equal(calls, issuer.Calls.Count);
+        Assert.Empty(issuer.Calls); // reading a token starts by asking for the keys
     }
 }

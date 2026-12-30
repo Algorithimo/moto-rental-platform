@@ -103,10 +103,10 @@ td[data-head='Year'] { white-space: nowrap; }
 @media (max-width: 47.99rem) {
   table, caption, tbody { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* two by two, in the order they are written: a page of 20 is half as long to go through */
-  tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .25rem .75rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px; margin-bottom: .75rem; }
+  /* two by two, in the order they are written, and a long value takes the whole line: a page of 20 is half as long */
+  tr { display: flex; flex-wrap: wrap; gap: .25rem .75rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px; margin-bottom: .75rem; }
   tr.new { border-color: var(--good); }
-  td { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 .5rem; min-width: 0; }
+  td { display: flex; flex: 1 0 auto; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 .5rem; min-width: calc(50% - .375rem); max-width: 100%; }
   td::before { content: attr(data-head); color: var(--soft); font-size: .875rem; }
 }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }

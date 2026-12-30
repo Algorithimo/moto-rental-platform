@@ -21,7 +21,7 @@ Answers of the owner to the points raised at the gate:
 | Plans of 30, 45 and 50 days have no early-return penalty | #5 fixes it as the rule, by test |
 | No separate contract test of the API | Kept; decided again in #84. Answered on 2026-12-29: kept (D189) |
 | No response-time target | **Changed by the owner: the target is 100 ms.** Recorded as NFR-16 and RK-27 (versions 1.1) |
-| End to end in one browser engine | Decided in #88 |
+| End to end in one browser engine | Decided in #88 on 2026-12-29: one engine (D204) |
 
 What the phase established: 15 business use cases (5 exist in the code, 5 partly, 5 planned), 34 functional, 16 non-functional and 5 data requirements, a functional size of 128.6 use case points (an estimate), 27 risks of which 17 high, and a test plan ordered by those risks. No automated test exists yet and nothing was run except the build.
 
@@ -46,6 +46,7 @@ Decision: **pending**.
 | [System use cases](system-use-cases.md) | 1.1 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84, #86 and #88 |
 | [Functional test cases](functional-test-cases.md) | 1.1 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85 and #88 |
 | [Prototype of the screens](prototype/README.md) | 1.0 | Approved by the owner on 2026-12-29 (#87), after seeing images of it and receiving the file to open; his answers are in PA-92, PA-93, PA-98 and PA-99 of the [progress page](milestone-2/roadmap-andamento.md) |
+| [UI test cases](ui-test-cases.md) | 1.0 | Written on 2026-12-29 (#88); approval of the owner pending, to be asked together with #84, #85 and #86 |
 
 ## IOC: end of Construction
 
@@ -470,3 +471,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D201 | #87 | PA-92 and PA-93 are shown with a switch between their options and neither is settled; the other open choices show the simplest reading, marked "Not decided". The panel of SUC-19 is not drawn | The owner answers while looking. SUC-19 belongs to the operator, and its panel is chosen in #41 and #43. Not chosen: drawing only the recommended option |
 | D202 | #28 | A token is believed by its signature, issuer, audience and expiry, with 30 seconds of tolerance between clocks; the setting `Authentication:Issuer` decides alone which issuer. Keys that cannot be read answer 500: a call to the provider ends after 5 seconds and the request stops waiting after 10. A public endpoint does not read the token | The default tolerance of .NET, 5 minutes, doubles the life of a token; the library alone also accepts the issuer of the document of the provider; with 401 a person with a good token is told to sign in again at a provider that is down. The owner was not asked about the 30 seconds |
 | D203 | #28 | The entry of a request in the log says who called, by the `sub` of the token, and nothing else of the person. The scripts that start the API with no Keycloak use a small test issuer in Node (`docs/tools/test-issuer.mjs`) | An opaque id tells who did it with no personal data. Not chosen: a table of audit; a setting that turns the protection off, which is what could be left on by mistake |
+| D204 | #88 | The end-to-end test runs in one browser engine; which one is chosen in #38. Other browsers and screen sizes stay a declared gap | The option recommended by the test plan: one person maintains it, and no requirement names a browser. Not chosen: two or three engines, which multiply the time and the failures of the pipeline |
+| D205 | #88 | One UI test case for each state of the prototype and one for the menu of each role. A state of an option that was not chosen keeps its case, marked as not automated | The criterion asks every state, and the case says why no test of the real screens comes from it. Not chosen: leave those states out; one case for each walk |
+| D206 | #88 | A case of the sign-in and of the menu is a component test of #32, and a state that changes by itself is one of #70; the rest goes to the issue of its screen | #32 builds the sign-in and the signed-in shell, and #70 the live channel. Not chosen: leave the states of the sign-in with no test of their own |

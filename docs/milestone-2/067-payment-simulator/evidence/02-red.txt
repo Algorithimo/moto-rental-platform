@@ -376,3 +376,43 @@ Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration:
    System.IO.IOException : Failed to bind to address http://127.0.0.1:41799: address already in use.
 Failed!  - Failed:     2, Passed:     2, Skipped:     0, Total:     4, Duration: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+
+== Each status, each mode and each rule broken on purpose, one at a time, and the tests that went red
+201 answered as 200
+  red: PaymentSimulatorTests.A_charge_request_results_in_a_signed_webhook_at_the_configured_address, PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.The_secret_of_another_use_is_refused_and_nothing_is_stored
+200 of a repeat answered as 201
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+409 answered as 400
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+422 answered as 409
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+401: the secret is not asked for
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges, PaymentSimulatorTests.The_secret_of_another_use_is_refused_and_nothing_is_stored
+404 answered as 400
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges
+405: any method is taken for a charge
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+413: no limit of the body
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+400: the currency is not looked at
+  red: PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored
+an answer that does not say it is simulated
+  red: PaymentSimulatorTests.A_charge_request_results_in_a_signed_webhook_at_the_configured_address, PaymentSimulatorTests.A_charge_whose_event_keeps_failing_does_not_hold_the_event_of_another, PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again, PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first, PaymentSimulatorTests.Stopping_does_not_wait_for_the_next_attempt, PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges, PaymentSimulatorTests.The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing, PaymentSimulatorTests.The_secret_of_another_use_is_refused_and_nothing_is_stored, SimulatorAnswerTests.An_error_nobody_expected_also_says_it_is_simulated
+one path takes charges and controls
+  red: PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges
+mode refuse ignored
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+mode twice ignored
+  red: EventDeliveryTests.Each_mode_makes_the_delivery_it_names, EventDeliveryTests.The_second_copy_is_not_repeated, PaymentSimulatorTests.The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing
+mode outOfOrder ignored
+  red: EventDeliveryTests.A_held_event_with_no_other_goes_alone_after_a_minute, PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first
+mode outOfOrder: nobody frees the held event
+  red: PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first
+mode invalidSignature ignored
+  red: EventDeliveryTests.Each_mode_makes_the_delivery_it_names
+mode oldEvent ignored
+  red: EventDeliveryTests.Each_mode_makes_the_delivery_it_names
+the delivery is waited for in the request
+  red: PaymentSimulatorTests.A_charge_whose_event_keeps_failing_does_not_hold_the_event_of_another, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first, PaymentSimulatorTests.Stopping_does_not_wait_for_the_next_attempt
+another secret signs every event
+  red: EventDeliveryTests.An_accepted_charge_is_told_by_one_signed_event, EventDeliveryTests.Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation, EventDeliveryTests.Back_to_normal_the_next_attempt_is_good, EventDeliveryTests.Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body, EventDeliveryTests.Each_mode_makes_the_delivery_it_names, PaymentSimulatorTests.A_charge_request_results_in_a_signed_webhook_at_the_configured_address, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again, SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told, SimulatorSettingsTests.The_secret_of_the_events_has_24_to_64_bytes, SimulatorSettingsTests.The_waits_and_the_limits_are_the_ones_of_the_record

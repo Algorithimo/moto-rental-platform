@@ -1,0 +1,4 @@
+# dotnet test MotorcycleRental/MotorcycleRental.sln, at commit 7646e49, 2026-12-30: the lines of the result
+Aprovado!  – Com falha:     0, Aprovado:   752, Ignorado:     0, Total:   752, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   755, Ignorado:     0, Total:   755, Duração: 3 m 13 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

@@ -6,9 +6,9 @@ $ V1
 $ V3
 22:## Decision drivers
 81:## Decision
-220:### Consequences
-228:- What it costs. Locally: no money; one container; one query a second for each instance with somebody connected. In 
-Bad: 12
+224:### Consequences
+233:- What it costs. Locally: no money; one container; one query a second for each instance with somebody connected. In the 
+Bad: 13
 
 $ V5
 3:**The payment provider is a simulator, a program of this repository: no real money moves, and no card or bank data exists.**

@@ -155,7 +155,7 @@ webhook-signature: v1,<signature>
 | Good signature, another amount than the one due | 204 | Nothing; the rental still waits; an Error in the log |
 | Good signature, kind not known | 204 | Nothing |
 | Signature wrong or missing; time missing or outside the tolerance | 400, "The event was refused: its signature or its time is not valid" | Nothing; the log says which |
-| Good signature, body that cannot be read | 400 | Nothing |
+| Good signature, body that cannot be read | 204 (corrected after the review: the 400 broke the rule above) | Nothing; an Error in the log |
 | Body over the limit; too many requests | 413; 429 with `Retry-After`, as today | Nothing |
 | The platform could not do the work | 500 | Nothing |
 

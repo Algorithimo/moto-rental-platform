@@ -300,6 +300,24 @@ public class EventDeliveryTests
         Assert.Equal(Seconds(2, 60, 2, 60), _clock.Waits);
     }
 
+    [Fact]
+    public async Task A_charge_that_comes_while_the_one_that_went_alone_is_still_sent_again_is_held_too()
+    {
+        _mode.Current = DeliveryMode.OutOfOrder;
+        _receiver.Answer = () => Status(_receiver.Received.Count < 2 ? 500 : 204);
+        _receiver.OnDelivery = async () =>
+        {
+            // During the second attempt of the first charge
+            if (_receiver.Received.Count == 2) await ChargeAsync(Guid.NewGuid());
+        };
+
+        await ChargeAsync();
+
+        // The first is confirmed, held and sent again; the second is confirmed and held for its own minute
+        Assert.Equal(Seconds(2, 60, 5, 2, 60), _clock.Waits);
+        Assert.Equal(3, _receiver.Received.Count);
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {
@@ -317,6 +335,9 @@ public class EventDeliveryTests
         /// <summary>The answer to a delivery; it acknowledges when nothing is said.</summary>
         public Func<HttpResponseMessage> Answer { get; set; } = () => new HttpResponseMessage(HttpStatusCode.NoContent);
 
+        /// <summary>What happens between a delivery and its answer.</summary>
+        public Func<Task> OnDelivery { get; set; } = () => Task.CompletedTask;
+
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
             Received.Add(new Delivery(
@@ -326,6 +347,7 @@ public class EventDeliveryTests
                 DateTimeOffset.FromUnixTimeSeconds(long.Parse(Assert.Single(request.Headers.GetValues("webhook-timestamp")))),
                 Assert.Single(request.Headers.GetValues("webhook-signature")),
                 await request.Content.ReadAsByteArrayAsync(cancellationToken)));
+            await OnDelivery();
             return Answer();
         }
     }

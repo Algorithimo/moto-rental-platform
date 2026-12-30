@@ -61,7 +61,7 @@ namespace MotorcycleRental.PaymentSimulator
             finally
             {
                 toFree?.TrySetResult();
-                lock (_order) if (_held == hold) _held = null;
+                LeavePlace(hold);
                 charges.WayEnded(charge);
             }
         }
@@ -79,6 +79,11 @@ namespace MotorcycleRental.PaymentSimulator
             }
         }
 
+        private void LeavePlace(TaskCompletionSource? hold)
+        {
+            lock (_order) if (_held == hold) _held = null;
+        }
+
         private async Task WaitForAnotherAsync(Charge charge, TaskCompletionSource hold, CancellationToken stopping)
         {
             try
@@ -87,6 +92,8 @@ namespace MotorcycleRental.PaymentSimulator
             }
             catch (TimeoutException)
             {
+                // Now, and not when its attempts end: the next charge is held in its turn
+                LeavePlace(hold);
                 log.LogWarning("The event {EventId} of the rental {RentalId} was held to go out of order, and no other came: it goes alone",
                     charge.EventId, charge.RentalId);
             }

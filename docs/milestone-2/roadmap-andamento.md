@@ -16,6 +16,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
+| T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-90, PA-92, PA-93, PA-98, PA-99 |
 
 ## Open points
 
@@ -109,6 +110,20 @@ Chosen: the list is section 9 of the [functional test cases](../functional-test-
 Other options: copy the text of the cases into the issues; nothing, and the plan of each issue reads the page; each issue cites the whole use case and not the cases.
 Where: section 9 of `docs/functional-test-cases.md`; the 17 issues it lists.
 If changed: the text of those issues.
+
+### PA-98 - The language of the real screens
+State: OPEN
+Chosen: the [prototype](../prototype/README.md) is in English (D199). Recommended for the screens of Milestone 2: English too, which costs nothing; Portuguese with a code can come later. The people who rent are Brazilian, and the API answers in English and gives no code by which to translate.
+Other options: Portuguese, with a stable code in each refusal of the API, a new issue before #33; Portuguese, translating by the text of the sentence, which breaks when a sentence changes.
+Where: #31 to #37, #70, and the refusals of the API.
+If changed: a new issue for the codes, and the words of the screens.
+
+### PA-99 - Two things the screens need and the API does not give
+State: OPEN
+Chosen: the prototype shows the model and the plate of a rental, marked as not decided, and the refusal of today for a photo in JPEG. Recommended: the answer of a rental gains model and plate, in #36, because it has only the id of the motorcycle and a driver has no address that reads one; and #24 also accepts JPEG, because the camera of a phone usually saves JPEG or HEIC (general knowledge, not read in a source).
+Other options: the screens of a rental show no motorcycle; the photo stays PNG or BMP only.
+Where: `RentalResponse`, #24, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed` and `photo-format`.
+If changed: the text of #24 and #36, and those four states.
 
 ## Reviewer observations for the end of the milestone
 

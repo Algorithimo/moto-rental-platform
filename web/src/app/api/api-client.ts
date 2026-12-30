@@ -6,6 +6,22 @@ import { APP_CONFIG } from '../config/app-config';
 
 export type ApiStatus = 'available' | 'unavailable';
 
+export interface Motorcycle {
+  id: string;
+  identifier: string;
+  year: number;
+  model: string;
+  plate: string;
+}
+
+/** A page of a list: "total" counts the whole list, and "pageSize" is how many a page holds. */
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
 /** The operations of the API, one added by each issue that uses it, with its types written by hand (D233). */
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
@@ -22,6 +38,13 @@ export class ApiClient {
         timeout(5000),
         catchError(() => of('unavailable' as const)),
       );
+  }
+
+  /** In the order of the plates. */
+  motorcycles(page: number, plate?: string): Observable<Page<Motorcycle>> {
+    return this.http.get<Page<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, {
+      params: plate ? { page, plate } : { page },
+    });
   }
 
   /** The status of a read, 0 with no answer. For the areas that are not built yet: #33 to #36 remove it. */

@@ -83,3 +83,37 @@ describe('ApiClient.health', () => {
     vi.useRealTimers();
   });
 });
+
+describe('ApiClient, the motorcycles', () => {
+  const url = 'http://api.test/api/admin/motorcycles';
+  let http: HttpTestingController;
+  let api: ApiClient;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+  });
+
+  afterEach(() => http.verify());
+
+  it('asks for a page of the motorcycles, with the part of the plate only when there is one', () => {
+    const answer = { items: [], page: 2, pageSize: 5, total: 7 };
+    const answers: unknown[] = [];
+
+    api.motorcycles(2).subscribe((page) => answers.push(page));
+    api.motorcycles(1, 'a&b').subscribe();
+
+    const whole = http.expectOne(`${url}?page=2`);
+    expect(whole.request.method).toBe('GET');
+    whole.flush(answer);
+    http.expectOne(`${url}?page=1&plate=a%26b`).flush(answer);
+    expect(answers).toEqual([answer]);
+  });
+});

@@ -55,7 +55,9 @@ const notChosen = [
   ...Object.entries(STATES).filter(([, one]) => one.decided?.some(([, why]) => why.includes('exists only if'))).map(([name]) => name),
 ];
 const notOurs = ['signin-refused'];
-const functional = all(read('docs/functional-test-cases.md'), /^\| (FT-\d+) \|/gm).map((m) => m[1]);
+const amountsOf = (text) => all(text, /\d+\.\d{2}/g).map((m) => m[0]).filter((amount) => amount !== '0.00');
+const amounts = Object.fromEntries(all(read('docs/functional-test-cases.md'), /^\| (FT-\d+) \|.*$/gm).map((m) => [m[1], amountsOf(m[0])]));
+const functional = Object.keys(amounts);
 const roadmap = read('docs/roadmap.html');
 const listed = all(/var ISSUES = (\[.*?\]);/.exec(roadmap)?.[1] ?? '', /"n":(\d+)/g).map((m) => +m[1]);
 const closed = (/closed: \[([\d,\s]*)\]/.exec(roadmap)?.[1] ?? '').split(',').map(Number);
@@ -85,7 +87,7 @@ for (const name of new Set(ofState.map((c) => c.name))) if (ofState.filter((c) =
 compare('menus', Object.keys(MENUS).map((role) => `menu, ${role === 'admin' ? 'administrator' : role}`), cases.filter((c) => c.section === 'menu').map((c) => c.state));
 
 const byName = Object.fromEntries(ofState.map((c) => [c.name, c]));
-const TEST = /^(component \(#\d+\)(; end to end \(#\d+\))?|end to end \(#\d+\)|not automated: .+)$/;
+const TEST = /^(component \(#\d+\)(; component \(#\d+\))?(; end to end \(#\d+\))?|end to end \(#\d+\)|not automated: .+)$/;
 for (const c of cases) {
   if (!TEST.test(c.test)) differ(`test: ${c.number}: "${c.test}"`);
   for (const n of all(c.test, /\(#(\d+)\)/g).map((m) => +m[1])) if (!listed.includes(n) || closed.includes(n)) differ(`test: ${c.number}: #${n} is not an open issue`);
@@ -95,9 +97,13 @@ for (const c of cases) {
   const where = c.section === 'menu' ? menuWords : [c.name, ...named].map((name) => drawn[name] ?? '');
   const has = (texts, words) => texts.some((text) => text.includes(words));
   for (const [, words] of all(c.steps, /"([^"]+)"/g)) if (!has([...where, ...menuWords], words)) differ(`sentences: ${c.number}: no state of the row draws "${words}"`);
-  const own = c.section === 'menu' ? menuWords : [drawn[c.name] ?? ''];
+  // What is seen after a wait is of another state, which the cell names.
+  const own = c.section === 'menu' ? menuWords : [c.name, ...all(c.sees, /`([\w-]+)`/g).map((m) => m[1])].map((name) => drawn[name] ?? '');
   for (const [, words] of all(c.sees, /"([^"]+)"/g)) if (!has(own, words)) differ(`sentences: ${c.number}: ${c.state} does not draw "${words}"`);
   for (const [amount] of all(c.sees, /R\$ \d+\.\d{2}/g)) if (!has(own, amount)) differ(`amounts: ${c.number}: ${c.state} does not draw ${amount}`);
+  // A functional case given as the answer, and not only as the rule, agrees with at least one amount of the row.
+  const answered = all(c.data.replace(/\(rule:[^)]*\)/g, ''), /FT-\d+/g).flatMap((m) => amounts[m[0]] ?? []);
+  if (answered.length && amountsOf(c.sees).length && !amountsOf(c.sees).some((amount) => answered.includes(amount))) differ(`data: ${c.number}: its functional case answers ${answered.join(', ')}, and the row expects ${amountsOf(c.sees).join(', ')}`);
   if (c.section === 'menu' || !readmeStates[c.name]) continue;
   const source = readmeStates[c.name];
   if (c.section !== source.screen) differ(`screens: ${c.number}: ${c.name} is under ${c.section}`);

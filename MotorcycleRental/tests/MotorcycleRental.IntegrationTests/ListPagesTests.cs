@@ -29,11 +29,14 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private static Motorcycle NewMotorcycle(int number) =>
-        new($"MOTO-{number:000}", 2024, "Model A", $"AAA{number:0000}", ApiFixture.Today);
+    private static Motorcycle NewMotorcycle(int number, string model = "Model A") =>
+        new($"MOTO-{number:000}", 2024, model, $"AAA{number:0000}", ApiFixture.Today);
 
     private static Driver NewDriver() => WithPhoto(
         new(TestIssuer.Person(1), "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, ApiFixture.Today));
+
+    private static Driver SecondDriver() => WithPhoto(
+        new(TestIssuer.Person(2), "Driver Two", "11222333000181", new DateTime(1990, 5, 15), "98765432100", CNHType.A, ApiFixture.Today));
 
     private static Driver WithPhoto(Driver driver)
     {
@@ -57,7 +60,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     {
         if (list != Rentals)
         {
-            var motorcycles = numbers.Select(NewMotorcycle).ToList();
+            var motorcycles = numbers.Select(number => NewMotorcycle(number)).ToList();
             await api.OnDatabaseAsync(async db =>
             {
                 foreach (var motorcycle in motorcycles)
@@ -196,17 +199,73 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     public async Task The_rentals_of_a_driver_come_newest_first()
     {
         var (path, stored) = await StoreAsync(Rentals, 1, 2, 3);
-        for (var i = 0; i < stored.Length; i++)
-        {
-            var id = Guid.Parse(stored[i]);
-            var instant = new DateTime(2030, 6, 10 + i, 12, 0, 0, DateTimeKind.Utc);
-            await api.OnDatabaseAsync(db => db.Rentals.Where(r => r.Id == id)
-                .ExecuteUpdateAsync(s => s.SetProperty(r => r.CreatedAt, instant)));
-        }
+        await CreatedOneDayApartAsync(stored.Select(Guid.Parse));
 
         var answer = await api.Client.ReadAsync(path);
 
         Assert.Equal(stored.Reverse(), Keys(Rentals, answer));
+    }
+
+    /// <summary>The rentals, from the oldest to the newest.</summary>
+    private async Task CreatedOneDayApartAsync(IEnumerable<Guid> rentals)
+    {
+        var instant = new DateTime(2030, 6, 10, 12, 0, 0, DateTimeKind.Utc);
+        foreach (var id in rentals)
+        {
+            await api.OnDatabaseAsync(db => db.Rentals.Where(r => r.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.CreatedAt, instant)));
+            instant = instant.AddDays(1);
+        }
+    }
+
+    [Fact]
+    public async Task The_rentals_of_a_driver_come_newest_first_with_the_status_of_each()
+    {
+        var driver = NewDriver();
+        var motorcycle = NewMotorcycle(1);
+        Rental[] rentals = [ReturnedRental(driver, motorcycle), ReturnedRental(driver, motorcycle), Rental.Create(driver, motorcycle, RentalPlan.Days7, ApiFixture.Today)];
+        await api.OnDatabaseAsync(async db =>
+        {
+            db.AddRange(driver, motorcycle);
+            await db.SaveChangesAsync();
+        });
+        await CreatedOneDayApartAsync(rentals.Select(r => r.Id));
+
+        var answer = await api.Client.ReadAsync($"/api/rentals/driver/{driver.Id}");
+
+        Assert.Equal(
+            [(rentals[2].Id, "Active"), (rentals[1].Id, "Completed"), (rentals[0].Id, "Completed")],
+            answer.Data.GetProperty("items").EnumerateArray().Select(r => (r.GetProperty("id").GetGuid(), r.GetProperty("status").GetString()!)));
+        Assert.Equal(3, Number(answer, "total"));
+    }
+
+    [Fact]
+    public async Task The_motorcycles_come_by_plate_and_a_rented_one_is_among_them()
+    {
+        var (path, plates) = await StoreAsync(Motorcycles, 3, 1, 5, 2, 4);
+        await RentAsync(NewDriver(), plates[3]);
+
+        var answer = await api.Client.ReadAsync(path);
+
+        Assert.Equal(["AAA0001", "AAA0002", "AAA0003", "AAA0004", "AAA0005"], Keys(Motorcycles, answer));
+        Assert.Equal(5, Number(answer, "total"));
+    }
+
+    [Fact]
+    public async Task The_available_motorcycles_come_by_model_and_then_by_plate()
+    {
+        await api.OnDatabaseAsync(async db =>
+        {
+            db.Motorcycles.AddRange(NewMotorcycle(1, "Model B"), NewMotorcycle(6), NewMotorcycle(4, "Model B"), NewMotorcycle(2), NewMotorcycle(3), NewMotorcycle(5, "Model B"));
+            await db.SaveChangesAsync();
+        });
+        await RentAsync(NewDriver(), "AAA0003");
+        await RentAsync(SecondDriver(), "AAA0004");
+
+        var answer = await api.Client.ReadAsync("/api/motorcycles/available");
+
+        Assert.Equal(["AAA0002", "AAA0006", "AAA0001", "AAA0005"], Keys(Available, answer));
+        Assert.Equal(4, Number(answer, "total"));
     }
 
     [Fact]
@@ -214,8 +273,7 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     {
         var (path, plates) = await StoreAsync(Available, 1, 2, 3, 4, 5);
         var second = await RentAsync(NewDriver(), plates[1]);
-        await RentAsync(WithPhoto(new Driver(TestIssuer.Person(2), "Driver Two", "11222333000181", new DateTime(1990, 5, 15), "98765432100",
-            CNHType.A, ApiFixture.Today)), plates[3]);
+        await RentAsync(SecondDriver(), plates[3]);
 
         var first = await api.Client.ReadAsync(path + "?page=1&pageSize=2");
         var last = await api.Client.ReadAsync(path + "?page=2&pageSize=2");
@@ -320,6 +378,11 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(["ABC1D23"], Keys(Motorcycles, answer));
         Assert.Equal((2, 2, 3), (Number(answer, "page"), Number(answer, "pageSize"), Number(answer, "total")));
+
+        var none = await api.Client.ReadAsync("/api/admin/motorcycles?plate=QQQ");
+        Assert.Equal(HttpStatusCode.OK, none.Status);
+        Assert.Empty(Keys(Motorcycles, none));
+        Assert.Equal(0, Number(none, "total"));
     }
 
     [Fact]

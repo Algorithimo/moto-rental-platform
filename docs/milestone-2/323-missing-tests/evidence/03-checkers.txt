@@ -1,0 +1,63 @@
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+in the sources: flows 119, requirements 34, risks 16, tests 895, sentences 667, issues 144
+flows with a case: 119 of 119 (main 15, alternative 46, exceptions 58)
+cases with a requirement of their card: 119 of 119
+requirements: 29 with a case, 5 listed with none
+states: automated 97, automated and checked by a script 2, partly automated 4, no test 0, planned 14, checked by a script 2, partly checked by a script 0
+tests pointed to: 168; sentences checked: 69; open issues named: 8; issues that receive cases: 10
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
+the untouched page, after them
+  exit 0, 0 differences
+23 breaks, 0 not as expected
+[exit 0]
+
+$ node docs/tools/check-artifacts.mjs
+23 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 45, SUC 19, UC 15, UT 106
+0 problems
+[exit 0]
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+docs/requirements-specification.md: 33 references, 0 broken
+
+
+169 references, 0 broken
+[exit 0]
+
+$ node docs/tools/check-roadmap.mjs
+144 listed issues, 57 tasks: 0 problems, 0 warnings
+[exit 0]
+
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+in the sources: states 104, walk steps compared 42, functional cases 119
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
+ports: 16; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 33 (#320 #33 #41 #43 #68 #69 #70)
+0 differences
+[exit 0]
+
+$ node docs/tools/check-plan.mjs docs/milestone-2/323-missing-tests/plan.md
+1 plans checked, 0 problems
+[exit 0]
+
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+tests 100
+pass 100
+fail 0
+[exit 0]

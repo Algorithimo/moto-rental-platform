@@ -5,7 +5,7 @@
 The owner was asked, with the options and their costs, and on 2026-12-30 chose to keep the rule of today ([the question and the answer](evidence/01-owner-decision.md)). It is D245 of [milestones](../../milestones.md): the driver confirms their own return, one registered before its day charges the amount of the declared day, and D136 and what D47 kept stay. The limit is accepted, to look at again before real people use the platform. No issue was created and #37 gained no dependency.
 
 - RK-32 and TM-14 say the limit is accepted, in its two forms: a later date, and the date of today with the motorcycle kept. No rating changes.
-- The pages that said the question was open say the answer: the system use cases, the functional and the UI test cases, the collaborations and the prototype.
+- The pages that said the question was open say the answer: the system use cases, the functional and the UI test cases and the collaborations. The prototype only lost its note of "not decided".
 - FT-090 is now `automated`: it gained the return on 11 June registered the day before, and the tests already there prove each of its amounts (`ReturnDateFloorTests` and `RentalFlowTests` of the integration suite).
 
 No request can show a change, because no code changed.

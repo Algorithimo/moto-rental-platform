@@ -21,16 +21,18 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
         var created = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
 
         created.AssertCreated();
+        var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync());
+        Assert.Equal(created.Id, stored.Id);
+        Assert.Equal("ABC1D23", stored.Plate.Value);
+        Assert.Equal("Model A", stored.Model);
         Assert.Equal("ABC1D23", created.Data.GetProperty("plate").GetString());
+        Assert.Equal("Model A", created.Data.GetProperty("model").GetString());
 
         var read = await api.Client.ReadAsync($"/api/admin/motorcycles/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, read.Status);
         Assert.Equal("MOTO-001", read.Data.GetProperty("identifier").GetString());
         Assert.Equal(2030, read.Data.GetProperty("year").GetInt32());
-
-        var stored = await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync());
-        Assert.Equal(created.Id, stored.Id);
-        Assert.Equal("ABC1D23", stored.Plate.Value);
+        Assert.Equal("Model A", read.Data.GetProperty("model").GetString());
 
         // No worker runs here: the event waits
         var waiting = await api.OnDatabaseAsync(db => db.OutboxMessages.AsNoTracking().SingleAsync());
@@ -51,6 +53,19 @@ public class MotorcycleRegistrationTests(ApiFixture api) : IAsyncLifetime
         second.AssertRefused("Plate already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Motorcycles.CountAsync()));
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync()));
+    }
+
+    [Fact]
+    public async Task Two_motorcycles_may_have_the_same_identifier()
+    {
+        var first = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
+        var second = await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-001");
+
+        first.AssertCreated();
+        second.AssertCreated();
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal(["MOTO-001", "MOTO-001"], await api.OnDatabaseAsync(db => db.Motorcycles.Select(m => m.Identifier).ToListAsync()));
+        Assert.Equal(2, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync(m => m.SentAt == null)));
     }
 
     [Fact]

@@ -1,0 +1,67 @@
+# sign-in.mjs on the disposable copy of the stack (2026-12-30), with node --env-file=<copy>/MotorcycleRental/.env
+# In this run the ports of the database, pgAdmin, the broker and the storage of the copy were changed by hand:
+# another stack of this machine held the ones of local-copy.sh. The script uses none of the four.
+
+# before the new line of local-copy.sh: the API of the copy believes another issuer
+$ node sign-in.mjs <copy> role-taken
+ok  the test administrator has the role at the start: true
+ok  the roles of the token in hand: ["admin"]
+ok  the role taken away at the provider: they still have it: false
+FAILED M1 with the token in hand: expected 201, came 401
+[exit 1]
+
+# with the new line of local-copy.sh
+$ node sign-in.mjs <copy> wrong-password
+ok  a wrong password typed: a code came back: false
+ok  the page is still the one of the sign-in, and says: "Invalid username or password."
+ok  the right password typed in the same page: a code came back: true
+ok  the roles of its token: ["admin"]
+[exit 0]
+
+$ node sign-in.mjs <copy> role-taken
+ok  the test administrator has the role at the start: true
+ok  the roles of the token in hand: ["admin"]
+ok  the role taken away at the provider: they still have it: false
+ok  M1 with the token in hand: 201
+ok  the roles of the renewed token: []
+ok  M2 with the renewed token: 403
+ok  the role given back: they have it: true
+ok  M1 and M2 in the list: [1,0]
+[exit 0]
+
+$ node sign-in.mjs <copy> provider-stopped
+ok  the provider at the start: "running"
+ok  the roles of the token in hand: ["admin"]
+ok  the provider: "exited"
+ok  a sign-in: "no answer"
+ok  a renewal: "no answer"
+ok  the API, restarted and with no key, asked to register a motorcycle: 500
+ok  answered within 15 seconds: true
+ok  the provider, started again: "running"
+ok  a renewal of the session of before gives a token: true
+ok  a sign-in gives a token: true
+ok  the motorcycle in the list: 0
+ok  the same motorcycle registered now: 201
+[exit 0]
+
+# each case with the step it is about left out
+$ node sign-in.mjs <copy> wrong-password --broken
+FAILED a wrong password typed: a code came back: expected false, came true
+[exit 1]
+
+$ node sign-in.mjs <copy> role-taken --broken
+ok  the test administrator has the role at the start: true
+ok  the roles of the token in hand: ["admin"]
+ok  M1 with the token in hand: 201
+FAILED the roles of the renewed token: expected [], came ["admin"]
+[exit 1]
+
+$ node sign-in.mjs <copy> provider-stopped --broken
+ok  the provider at the start: "running"
+ok  the roles of the token in hand: ["admin"]
+FAILED the provider: expected "exited", came "running"
+[exit 1]
+
+# local-copy.sh remove <copy>
+nothing of i27 is left
+(the differences it then prints are of containers, volumes and images of other work of this machine, which started and ended during this run)

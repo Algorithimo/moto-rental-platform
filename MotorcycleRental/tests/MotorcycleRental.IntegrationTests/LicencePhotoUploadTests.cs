@@ -109,8 +109,12 @@ public sealed class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
             .SqlQuery<string>($"""SELECT (to_jsonb(d) - 'CNHImageUrl' - 'UpdatedAt')::text AS "Value" FROM "Drivers" d""").SingleAsync());
         var before = await OtherColumnsAsync();
 
-        await SendAcceptedAsync(api.Client, driver, content, name);
+        var answer = await SendAsync(api.Client, driver, content, name);
 
+        Assert.True(answer.Status == HttpStatusCode.OK, answer.ToString());
+        Assert.Equal((driver, "Driver One", "12345678000195", "12345678901", "A", $"/api/drivers/{driver}/cnh-image"),
+            (answer.Id, answer.Data.GetProperty("name").GetString(), answer.Data.GetProperty("cnpj").GetString(),
+            answer.Data.GetProperty("cnhNumber").GetString(), answer.Data.GetProperty("cnhType").GetString(), answer.Data.GetProperty("cnhImageUrl").GetString()));
         await AssertOnlyPhotoAsync(driver, content);
         var reference = (await ReferenceAsync(driver))!;
         Assert.Matches($"^cnh/{driver}/[0-9a-f]{{32}}\\{Path.GetExtension(name)}$", reference);

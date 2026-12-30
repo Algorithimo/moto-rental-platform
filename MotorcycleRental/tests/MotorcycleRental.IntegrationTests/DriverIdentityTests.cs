@@ -151,12 +151,16 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
     public async Task A_driver_finds_their_registration_with_the_sign_in_alone()
     {
         await _bruno.SignUpDriverAsync(cnpj: CompanyOfBruno, cnhNumber: LicenceOfBruno);
-        var created = await _ana.SignUpDriverAsync();
+        var created = await _ana.SignUpWithPhotoAsync();
 
         var found = await _ana.ReadAsync("/api/drivers/me");
 
         Assert.Equal(HttpStatusCode.OK, found.Status);
+        Assert.Equal(("Driver One", $"/api/drivers/{created.Id}/cnh-image"),
+            (found.Data.GetProperty("name").GetString(), found.Data.GetProperty("cnhImageUrl").GetString()));
+        var byIdentifier = await _ana.ReadAsync($"/api/drivers/by-identifier/{created.Data.GetProperty("identifier").GetString()}");
         Assert.Equal((await _ana.ReadAsync($"/api/drivers/{created.Id}")).Data.GetRawText(), found.Data.GetRawText());
+        Assert.Equal(found.Data.GetRawText(), byIdentifier.Data.GetRawText());
         Assert.Equal(created.Id, found.Id);
     }
 

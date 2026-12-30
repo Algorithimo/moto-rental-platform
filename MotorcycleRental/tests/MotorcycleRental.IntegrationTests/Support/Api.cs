@@ -66,6 +66,10 @@ public static class Api
         Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
     }
 
+    /// <summary>The rental that the list of the driver has, when it has one and no other.</summary>
+    public static async Task<JsonElement> OnlyRentalOfAsync(this HttpClient client, Guid driver) =>
+        Assert.Single((await client.ReadAsync($"/api/rentals/driver/{driver}")).Data.GetProperty("items").EnumerateArray());
+
     public static Task<Answer> RentAsync(this HttpClient client, Guid motorcycleId, string plan = "Days7") =>
         client.PostAsync("/api/rentals", new { motorcycleId, plan });
 }

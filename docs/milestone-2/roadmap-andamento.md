@@ -28,6 +28,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T73 | #31 Angular skeleton | done | 25 of `web/`, 755 integration, 752 unit | PA-116 and PA-117 decided |
 | T74 | #32 Angular login (OIDC) and role guards | done | 144 of `web/`, 764 integration, 754 unit | PA-118, PA-119 |
 | T75 | #303 decide who confirms a return | done | none (a decision) | none |
+| T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
 
 ## Open points
 
@@ -277,6 +278,9 @@ If changed: that sentence and its test; for the second part, a button on UT-005,
 | T70 #327 | `docs/milestone-2/327-security-headers/evidence/browse.mjs` | The script depends on a folder of the npx cache of the machine that ran it. |
 | T73 #31 | `web/package.json` | The `overrides` stay, some of them a major ahead of what Angular CLI 21 asks. `ng add` and `ng update` were not tried with them; #32 added its package with `npm install`. |
 | T74 #32 | `docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs` | It takes a card of the use cases as one with a screen by the word "planned" after "Screen:". The card of SUC-01 keeps that word ("planned by the prototype"), and so has to each card that #33 to #37 change, or the script has to learn the word "exists". |
+| T67 #29 | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyDocumentation.cs` | The document of the API does not say that an `Idempotency-Key` is worth only for the person who sent it. Left out of #323, which changes no code. |
+| T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | A connection that fails outside the steps that expect it ends the case with "fetch failed" and no name of the step. |
+| T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | In `role-taken` the restoration is armed before the role is taken away, so a Ctrl+C before that gives the role to who still has it. Nobody ran an interruption. |
 
 ## Causes of refusal
 
@@ -289,3 +293,4 @@ If changed: that sentence and its test; for the second part, a button on UT-005,
 | T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |
 | T69 #67 | In the mode `outOfOrder`, a charge that came while the one that waited its minute was being sent again was not held; and no test saw a redirect being followed | The place of the held event was left only when all its attempts ended, and the test asked for the second charge after that. The unit test of the 302 has a network made for the test, which never follows one. |
 | T71 #89 | Three lines of the failure and step tables: a read said to exist that no controller has, a failure at a step the event never reaches, and a refusal said to store nothing | The script compares names, steps and references, and not what each line states; that is read by a person against the code and the records. |
+| T76 #323 | Two rows of the table of the tests did not name a case that the extended test now proves (FT-014, FT-073) | The script compares that each case has a test and each name exists; a test that gained a second case passes. Each test of the plan was then compared with its row, by script. |

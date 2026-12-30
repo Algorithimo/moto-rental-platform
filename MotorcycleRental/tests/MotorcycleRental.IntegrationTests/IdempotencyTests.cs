@@ -16,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Services;
+using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Idempotency;
@@ -94,6 +95,8 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
 
     private Task<int> RentalsAsync() => api.OnDatabaseAsync(db => db.Rentals.CountAsync());
 
+    private Task<Rental> OnlyRentalAsync() => api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+
     private Task<List<IdempotencyRecord>> KeysAsync() => api.OnDatabaseAsync(db => db.IdempotencyKeys.AsNoTracking().ToListAsync());
 
     /// <summary>A clock the test moves.</summary>
@@ -117,19 +120,22 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         }
     }
 
-    /// <summary>Does something when the removal of the expired keys runs: waits, or fails.</summary>
-    private sealed class WhenKeysAreRemoved(Func<CancellationToken, Task> act) : DbCommandInterceptor
+    private const string KeysAreRemoved = "DELETE FROM \"IdempotencyKeys\" WHERE \"Id\" = ANY";
+    private const string AnAnswerIsKept = "UPDATE \"IdempotencyKeys\"";
+
+    /// <summary>Does something when a statement of the keys runs: waits, or fails.</summary>
+    private sealed class WhenAKeyIsWritten(Func<CancellationToken, Task> act, string statement) : DbCommandInterceptor
     {
         public override async ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
             DbCommand command, CommandEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
-            if (command.CommandText.Contains("DELETE FROM \"IdempotencyKeys\" WHERE \"Id\" = ANY")) await act(cancellationToken);
+            if (command.CommandText.Contains(statement)) await act(cancellationToken);
             return result;
         }
     }
 
-    private static Action<IWebHostBuilder> OnRemoval(Func<CancellationToken, Task> act) => b => b.ConfigureTestServices(services =>
-        services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new WhenKeysAreRemoved(act))));
+    private static Action<IWebHostBuilder> OnKeys(Func<CancellationToken, Task> act, string statement = KeysAreRemoved) => b => b.ConfigureTestServices(services =>
+        services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new WhenAKeyIsWritten(act, statement))));
 
     /// <summary>A key that expired long enough ago to be removed.</summary>
     private Task SeedExpiredKeyAsync(MovableClock clock) => api.OnDatabaseAsync(db =>
@@ -166,7 +172,11 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         }
     }
 
-    private WebApplicationFactory<Program> Host(TimeProvider? clock = null, Func<Task>? whenARentalIsStored = null, Action<IWebHostBuilder>? configure = null) =>
+    private const string ARentalIsChanged = "UPDATE \"Rentals\"";
+    private static readonly object On18June = new { returnDate = "2030-06-18" };
+
+    private WebApplicationFactory<Program> Host(TimeProvider? clock = null, Func<Task>? whenARentalIsStored = null,
+        Action<IWebHostBuilder>? configure = null, string statement = "INSERT INTO \"Rentals\"") =>
         api.NewHost(b =>
         {
             b.ConfigureTestServices(services =>
@@ -174,7 +184,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton(clock ?? new MovableClock());
                 if (whenARentalIsStored is not null)
-                    services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new WhenARentalIsStored(whenARentalIsStored)));
+                    services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new WhenARentalIsStored(whenARentalIsStored, statement)));
             });
             configure?.Invoke(b);
         });
@@ -240,12 +250,15 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     {
         var request = await RentalRequestAsync();
 
-        (await SendAsync(api.Client, Rentals, request, key: null)).Answer.AssertCreated();
+        var first = (await SendAsync(api.Client, Rentals, request, key: null)).Answer;
+        first.AssertCreated();
         var repeated = await SendAsync(api.Client, Rentals, request, key: null);
 
         repeated.Answer.AssertRefused("Driver already has an active rental");
         Assert.Null(repeated.Replayed);
         Assert.Empty(await KeysAsync());
+        var listed = await api.Client.OnlyRentalOfAsync(first.Data.GetProperty("driverId").GetGuid());
+        Assert.Equal((first.Id, "Active"), (listed.GetProperty("id").GetGuid(), listed.GetProperty("status").GetString()));
     }
 
     [Fact]
@@ -383,17 +396,138 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var rental = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(), key: null)).Answer;
         var path = $"{Rentals}/{rental.Id}/return";
         var afterTheEnd = new { returnDate = "2030-06-20" };
+        var clock = new MovableClock();
+        await using var host = Host(clock);
+        using var client = host.CreateClient();
 
-        var first = await SendAsync(api.Client, path, afterTheEnd);
-        var done = await SendAsync(api.Client, path, new { returnDate = "2030-06-18" }, key: "another");
-        var repeated = await SendAsync(api.Client, path, afterTheEnd);
+        var first = await SendAsync(client, path, afterTheEnd);
+        var done = await SendAsync(client, path, new { returnDate = "2030-06-18" }, key: "another");
+        var repeated = await SendAsync(client, path, afterTheEnd);
 
         first.Answer.AssertRefused("Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed");
         Assert.Equal(HttpStatusCode.OK, done.Status);
         // run again, it would say "Rental is not active"
         AssertReplayOf(first, repeated);
-        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
-        Assert.Equal((RentalStatus.Completed, done.Answer.Amount("finalAmount")), (stored.Status, stored.FinalAmount));
+
+        clock.Now += TimeSpan.FromHours(24);
+        var afterwards = await SendAsync(client, path, afterTheEnd);
+
+        afterwards.Answer.AssertRefused("Rental is not active");
+        Assert.Null(afterwards.Replayed);
+        await AssertReturnedOn18JuneAsync();
+    }
+
+    private async Task AssertReturnedOn18JuneAsync()
+    {
+        var stored = await OnlyRentalAsync();
+        Assert.Equal((RentalStatus.Completed, new DateTime(2030, 6, 18), 210m), (stored.Status, stored.ReturnDate, stored.FinalAmount));
+    }
+
+    private async Task AssertNotReturnedAsync()
+    {
+        var stored = await OnlyRentalAsync();
+        Assert.Equal((RentalStatus.Active, null, null), (stored.Status, stored.ReturnDate, stored.FinalAmount));
+    }
+
+    private async Task<string> ReturnOfANewRentalAsync() =>
+        $"{Rentals}/{(await SendAsync(api.Client, Rentals, await RentalRequestAsync(), key: null)).Answer.Id}/return";
+
+    [Fact]
+    public async Task A_return_that_failed_with_500_runs_again_with_the_same_key()
+    {
+        var path = await ReturnOfANewRentalAsync();
+        var fails = true;
+        await using var host = Host(whenARentalIsStored: () => fails ? throw new IOException("injected") : Task.CompletedTask, statement: ARentalIsChanged);
+        using var client = host.CreateClient();
+
+        var failure = await SendAsync(client, path, On18June);
+        Assert.Empty(await KeysAsync());
+        await AssertNotReturnedAsync();
+        fails = false;
+        var again = await SendAsync(client, path, On18June);
+
+        failure.Answer.AssertShape(HttpStatusCode.InternalServerError);
+        Assert.Equal((HttpStatusCode.OK, null), (again.Status, again.Replayed));
+        await AssertReturnedOn18JuneAsync();
+    }
+
+    /// <summary>On the real web server: the one of the tests in memory drops an empty header.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("a\tb")]
+    [InlineData("256")]
+    public async Task A_return_with_a_malformed_key_is_refused_and_nothing_runs(string key)
+    {
+        var path = await ReturnOfANewRentalAsync();
+        await using var host = Host().OnTheWebServer();
+        using var client = host.CreateClient();
+
+        var refused = await SendAsync(client, path, On18June, key == "256" ? new string('k', 256) : key);
+
+        await AssertNotReturnedAsync();
+        refused.Answer.AssertProblem(HttpStatusCode.BadRequest, Malformed);
+        Assert.Empty(await KeysAsync());
+    }
+
+    [Fact]
+    public async Task While_the_first_return_runs_a_repeated_one_is_told_to_wait()
+    {
+        var path = await ReturnOfANewRentalAsync();
+        var held = new Held();
+        await using var host = Host(whenARentalIsStored: held.HoldAsync, statement: ARentalIsChanged);
+        using var client = host.CreateClient();
+
+        var running = SendAsync(client, path, On18June);
+        try
+        {
+            await held.Reached;
+            AssertStillRunning(await SendAsync(api.Client, path, On18June));
+        }
+        finally
+        {
+            held.Release();
+        }
+        var first = await running;
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        AssertReplayOf(first, await SendAsync(api.Client, path, On18June));
+        await AssertReturnedOn18JuneAsync();
+    }
+
+    [Fact]
+    public async Task A_key_of_a_return_used_with_another_date_is_refused_and_the_first_answer_is_kept()
+    {
+        var path = await ReturnOfANewRentalAsync();
+        var first = await SendAsync(api.Client, path, On18June);
+
+        var other = await SendAsync(api.Client, path, new { returnDate = "2030-06-17" });
+
+        other.Answer.AssertProblem(HttpStatusCode.UnprocessableEntity, AnotherRequest);
+        Assert.Null(other.Replayed);
+        await AssertReturnedOn18JuneAsync();
+        AssertReplayOf(first, await SendAsync(api.Client, path, On18June));
+    }
+
+    [Fact]
+    public async Task A_refusal_is_forgotten_24_hours_after_and_the_request_runs_again()
+    {
+        var clock = new MovableClock();
+        await using var host = Host(clock);
+        using var client = host.CreateClient();
+        var request = await RentalRequestAsync(cnhType: "B");
+        var first = await SendAsync(client, Rentals, request);
+        first.Answer.AssertShape(HttpStatusCode.Conflict);
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNHType" = (SELECT 'A')"""));
+
+        clock.Now += TimeSpan.FromHours(24) - TimeSpan.FromSeconds(1);
+        AssertReplayOf(first, await SendAsync(client, Rentals, request));
+        Assert.Equal(0, await RentalsAsync());
+
+        clock.Now += TimeSpan.FromSeconds(1);
+        var afterwards = await SendAsync(client, Rentals, request);
+        afterwards.Answer.AssertCreated();
+        Assert.Null(afterwards.Replayed);
+        Assert.Equal(1, await RentalsAsync());
     }
 
     [Fact]
@@ -442,6 +576,69 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         (await lost).Answer.AssertShape(HttpStatusCode.Conflict);
         AssertReplayOf(first, await SendAsync(client, Rentals, request));
         Assert.Equal(1, await RentalsAsync());
+    }
+
+    [Fact]
+    public async Task A_rental_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list()
+    {
+        await AssertRefusedAfterItsTimeAsync(Rentals, await RentalRequestAsync(), "Driver already has an active rental", async () =>
+        {
+            var stored = await OnlyRentalAsync();
+            var listed = await api.Client.OnlyRentalOfAsync(stored.DriverId);
+            Assert.Equal((stored.Id, "Active"), (listed.GetProperty("id").GetGuid(), listed.GetProperty("status").GetString()));
+        });
+    }
+
+    [Fact]
+    public async Task A_return_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list()
+    {
+        await AssertRefusedAfterItsTimeAsync(await ReturnOfANewRentalAsync(), On18June, "Rental is not active", async () =>
+        {
+            await AssertReturnedOn18JuneAsync();
+            var stored = await OnlyRentalAsync();
+            var listed = await api.Client.OnlyRentalOfAsync(stored.DriverId);
+            Assert.Equal((stored.Id, "Completed", 210m),
+                (listed.GetProperty("id").GetGuid(), listed.GetProperty("status").GetString(), listed.GetProperty("finalAmount").GetDecimal()));
+        });
+    }
+
+    /// <summary>
+    /// The process that "dies" is a host held after the operation was saved and before its answer is kept; the repetitions
+    /// go to another host. <paramref name="assertDoneOnce"/> reads the record and the list of the driver.
+    /// </summary>
+    private async Task AssertRefusedAfterItsTimeAsync(string path, object body, string refusal, Func<Task> assertDoneOnce)
+    {
+        var clock = new MovableClock();
+        var held = new Held();
+        await using var dying = Host(clock, configure: OnKeys(_ => held.HoldAsync(), AnAnswerIsKept));
+        await using var other = Host(clock);
+        using var dyingClient = dying.CreateClient();
+        using var client = other.CreateClient();
+
+        var lost = SendAsync(dyingClient, path, body);
+        try
+        {
+            await held.Reached;
+            await assertDoneOnce();
+
+            clock.Now += TimeSpan.FromSeconds(59);
+            AssertStillRunning(await SendAsync(client, path, body));
+
+            clock.Now += TimeSpan.FromSeconds(1);
+            var refused = await SendAsync(client, path, body);
+            refused.Answer.AssertRefused(refusal);
+            Assert.Null(refused.Replayed);
+            await assertDoneOnce();
+
+            // it was only slow: its answer does not take the place of the one that is kept
+            held.Release();
+            Assert.True((await lost).Answer.Body.GetProperty("success").GetBoolean());
+            AssertReplayOf(refused, await SendAsync(client, path, body));
+        }
+        finally
+        {
+            held.Release();
+        }
     }
 
     [Fact]
@@ -785,7 +982,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var fails = true;
         var attempts = 0;
         var log = new RecordedLog();
-        var failing = OnRemoval(_ =>
+        var failing = OnKeys(_ =>
         {
             Interlocked.Increment(ref attempts);
             return fails ? throw new IOException("the removal") : Task.CompletedTask;
@@ -819,7 +1016,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     {
         var clock = new MovableClock();
         var gaveUp = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await using var host = Host(clock, configure: OnRemoval(async cancellationToken =>
+        await using var host = Host(clock, configure: OnKeys(async cancellationToken =>
         {
             try
             {

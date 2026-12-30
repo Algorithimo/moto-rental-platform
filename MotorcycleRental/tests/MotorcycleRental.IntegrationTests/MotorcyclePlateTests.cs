@@ -79,6 +79,9 @@ public class MotorcyclePlateTests(ApiFixture api) : IAsyncLifetime
         var changed = await ChangePlateAsync(created.Id, "  xyz9k87  ");
 
         Assert.Equal("XYZ9K87", changed.Data.GetProperty("plate").GetString());
+        var read = (await api.Client.ReadAsync($"/api/admin/motorcycles/{created.Id}")).Data;
+        Assert.Equal(("MOTO-001", 2030, "Model A", "XYZ9K87"), (read.GetProperty("identifier").GetString(), read.GetProperty("year").GetInt32(),
+            read.GetProperty("model").GetString(), read.GetProperty("plate").GetString()));
         Assert.Equal("XYZ9K87", (await api.OnDatabaseAsync(db => db.Motorcycles.AsNoTracking().SingleAsync())).Plate.Value);
     }
 

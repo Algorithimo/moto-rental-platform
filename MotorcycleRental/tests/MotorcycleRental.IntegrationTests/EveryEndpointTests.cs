@@ -90,7 +90,8 @@ public partial class EveryEndpointTests(ApiFixture api) : IAsyncLifetime
     {
         foreach (var endpoint in Endpoints())
         {
-            (await ProbeAsync(api.Client, "PATCH", endpoint.Path(UnknownId))).AssertShape(HttpStatusCode.MethodNotAllowed);
+            (await ProbeAsync(api.Client, "PATCH", endpoint.Path(UnknownId)))
+                .AssertProblem(HttpStatusCode.MethodNotAllowed, "This address does not accept this method");
         }
     }
 

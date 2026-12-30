@@ -178,6 +178,40 @@ public sealed class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
         await AssertOnlyPhotoAsync(other, Photos.Jpeg);
     }
 
+    // What the driver is told
+
+    [Fact]
+    public async Task The_registration_says_whether_the_photo_was_received()
+    {
+        var created = await api.Client.SignUpDriverAsync();
+        var driver = created.Id;
+        var admin = api.Person(2, roles: "admin");
+        var identifier = created.Data.GetProperty("identifier").GetString();
+        string[] readings = ["/api/drivers/me", $"/api/drivers/{driver}", $"/api/drivers/by-identifier/{identifier}"];
+        async Task AssertReadingsAsync(bool received)
+        {
+            var address = received ? $"/api/drivers/{driver}/cnh-image" : null;
+            foreach (var answer in new[]
+            {
+                await api.Client.ReadAsync(readings[0]), await api.Client.ReadAsync(readings[1]), await api.Client.ReadAsync(readings[2]),
+                await admin.ReadAsync(readings[1]), await admin.ReadAsync(readings[2]),
+            })
+            {
+                Assert.Equal(received, answer.Data.GetProperty("cnhImageReceived").GetBoolean());
+                Assert.Equal(address, answer.Data.GetProperty("cnhImageUrl").GetString());
+            }
+        }
+
+        Assert.False(created.Data.GetProperty("cnhImageReceived").GetBoolean());
+        Assert.Null(created.Data.GetProperty("cnhImageUrl").GetString());
+        await AssertReadingsAsync(received: false);
+
+        var sent = await SendAsync(api.Client, driver, Photos.Png);
+
+        Assert.True(sent.Data.GetProperty("cnhImageReceived").GetBoolean(), sent.ToString());
+        await AssertReadingsAsync(received: true);
+    }
+
     // Failures of the storage
 
     [Fact]

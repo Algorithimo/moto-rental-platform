@@ -226,7 +226,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
     private const string Photo = "a photo";
     private const string Motorcycle = "id,identifier,year,model,plate,createdAt,updatedAt";
-    private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,createdAt,updatedAt";
+    private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,cnhImageReceived,createdAt,updatedAt";
     private const string Rental = "id,motorcycleId,driverId,plan,startDate,expectedEndDate,endDate,dailyRate,totalAmount,status,"
         + "returnDate,penaltyAmount,additionalAmount,finalAmount,createdAt,updatedAt";
 

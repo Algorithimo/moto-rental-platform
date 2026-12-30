@@ -1,0 +1,49 @@
+$ node docs/tools/check-artifacts.mjs
+21 pages read
+definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 40, SUC 19, UC 15
+0 problems
+exit 0
+
+$ node docs/tools/check-plan.mjs docs/milestone-2/087-screen-prototype/plan.md
+1 plans checked, 0 problems
+exit 0
+
+$ node docs/tools/check-roadmap.mjs
+141 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:9  |  private static readonly string[] Accepted = ["PNG", "BMP"];
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104  |  builder.HasIndex(r => r.MotorcycleId)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:42  |  using (var fileOutputStream = File.Create(filePath))
+
+docs/requirements-specification.md: 30 references, 0 broken
+
+
+160 references, 0 broken
+exit 0
+
+$ node docs/issues/001-diagnosis/check-references.mjs docs/prototype/README.md
+
+0 references, 0 broken
+exit 0
+
+$ bash -c git ls-files -z '*.test.mjs' | xargs -0 node --test
+ℹ tests 95
+ℹ suites 0
+ℹ pass 95
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3241.9425
+exit 0
+
+$ bash -c for f in docs/prototype/* docs/milestones.md docs/roadmap.md docs/roadmap.html docs/guide/pages.md docs/milestone-2/roadmap-andamento.md docs/milestone-2/087-screen-prototype/*.md; do iconv -f utf-8 -t utf-8 "$f" >/dev/null || exit 1; done; echo valid UTF-8
+valid UTF-8
+exit 0
+
+$ bash -c ! grep -rnI "Users" docs/prototype docs/milestone-2/087-screen-prototype/evidence --exclude=03-checkers.txt && echo "no path of a user folder"
+no path of a user folder
+exit 0
+

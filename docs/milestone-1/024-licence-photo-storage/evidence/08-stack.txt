@@ -78,7 +78,7 @@ public access: none
 photos: 1
 cnh/60926ae4-45af-4338-bb14-5c825cf635e8/166acd60180647969ecf0a76290a0567.bmp
 
-== log of the API about the storage
+== lines of the log of the API that hold "AccountKey" or "SharedKey", in any letter case (docker compose logs api | grep -ic 'AccountKey\|SharedKey'): the count
 0
 
 == new containers of the storage and of the API, again: the first time the read was sent before the API listened (000), and the file compared was the one read before

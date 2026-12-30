@@ -64,9 +64,9 @@ public sealed class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
     /// <summary>The driver has this photo, and the container has it and no other of the driver.</summary>
     private async Task AssertOnlyPhotoAsync(Guid driver, byte[] content)
     {
-        var name = await ReferenceAsync(driver);
+        var name = (await ReferenceAsync(driver))!;
         Assert.Equal([name], await api.PhotosOfAsync(driver));
-        Assert.Equal(content, await ContentAsync(name!));
+        Assert.Equal(content, await ContentAsync(name));
     }
 
     private async Task<byte[]> ContentAsync(string name) =>

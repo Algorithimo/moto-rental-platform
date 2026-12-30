@@ -74,7 +74,7 @@ namespace MotorcycleRental.Infrastructure.Storage
                 var content = await container.GetBlobClient(fileName).DownloadContentAsync(limit.Token);
                 return content.Value.Content.ToArray();
             }
-            catch (RequestFailedException ex) when (ex.Status == 404)
+            catch (RequestFailedException ex) when (ex.ErrorCode == BlobErrorCode.BlobNotFound || ex.ErrorCode == BlobErrorCode.ContainerNotFound)
             {
                 return null;
             }

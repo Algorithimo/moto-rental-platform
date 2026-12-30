@@ -1,6 +1,6 @@
 # Progress: Milestone 2, full stack and differentiators
 
-Mode: recommended &nbsp; Baseline: 748 unit and 754 integration tests &nbsp; Issues: [the list of the milestone](README.md)
+Mode: recommended &nbsp; Baseline: 752 unit and 755 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
 The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
 
@@ -23,7 +23,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
 | T69 | #67 payment provider simulator | done | 680 integration, 679 unit | PA-107 decided |
 | T70 | #327 standard security response headers | done | 690 integration, 679 unit | none |
-| T71 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 754 integration, 748 unit | PA-108, PA-109; the second item of PA-99 built |
+| T71 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
 
 ## Open points
 

@@ -46,4 +46,19 @@ public class StorageProviderSettingTests
 
         Assert.Contains("Storage:ConnectionString", error.Message);
     }
+
+    /// <summary>With no refusal at the start, every request about a driver would answer 500 (#24).</summary>
+    [Theory]
+    [InlineData("not a connection string")]
+    [InlineData("AccountName=somebody")]
+    [InlineData("DefaultEndpointsProtocol=http;AccountName=somebody;AccountKey=not*base64;BlobEndpoint=http://storage:10000/somebody")]
+    [InlineData("DefaultEndpointsProtocol=http;AccountName=somebody;AccountKey=c2VjcmV0;BlobEndpoint=no address")]
+    public void AzureBlob_with_a_connection_string_that_cannot_be_read_is_refused_naming_the_setting_and_not_the_value(string connectionString)
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Read("AzureBlob", connectionString));
+
+        Assert.Equal("The setting Storage:ConnectionString is not a connection string of a storage account.", error.Message);
+        // the log writes the whole chain, and the client may quote what it could not read
+        Assert.Null(error.InnerException);
+    }
 }

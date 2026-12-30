@@ -20,8 +20,8 @@ The other items of the issue: the content is checked by signature and size (`Lic
 
 | What | Result |
 |---|---|
-| The two whole suites, on the tree with `main` merged | 748 unit and 754 integration, 0 failures: [unit.txt](evidence/unit.txt), [integration.txt](evidence/integration.txt) |
-| Red before green, one file for each cycle | [01](evidence/01-formats-red.txt), [02](evidence/02-size-red.txt), [03](evidence/03-folder-and-setting-red.txt), [04](evidence/04-blob-adapter-red.txt), [05](evidence/05-version-and-migration-red.txt), [06](evidence/06-order-of-the-upload-red.txt), [07](evidence/07-reading-red.txt) |
+| The two whole suites, on the tree with `main` merged | 752 unit and 755 integration, 0 failures: [unit.txt](evidence/unit.txt), [integration.txt](evidence/integration.txt) |
+| Red before green, one file for each cycle | [01](evidence/01-formats-red.txt), [02](evidence/02-size-red.txt), [03](evidence/03-folder-and-setting-red.txt), [04](evidence/04-blob-adapter-red.txt), [05](evidence/05-version-and-migration-red.txt), [06](evidence/06-order-of-the-upload-red.txt), [07](evidence/07-reading-red.txt); of the review, a connection string that cannot be read and an account that does not exist, [12](evidence/12-connection-string-red.txt) |
 | "The application knows no type of Azure", with a violation made on purpose | It fails: [11-azure-rule-red.txt](evidence/11-azure-rule-red.txt) |
 | The stack, in a disposable project with names, ports and volumes of its own ([compose.disposable.yml](evidence/compose.disposable.yml)) | Every row of the plan, with the one difference below; the photo is still there after new containers; with the storage stopped, 500 in 11.3 s, `/health/ready` 200, and the photo of before when it comes back: [08-stack.txt](evidence/08-stack.txt) |
 | Every request of the guide of the API | 54 requests, 0 differences: [09-guide-run.txt](evidence/09-guide-run.txt) |
@@ -43,7 +43,7 @@ The development database was not touched: the volumes and the containers of the 
 
 - PA-108: with the setting absent the photos go to a folder. The migration to Azure has to choose the storage.
 - PA-109: of two photos of one driver at the same moment, one is refused with 409. Until now both were accepted.
-- A `Storage:ConnectionString` that is absent stops the start; one that is written wrong fails only at the first photo.
+- A `Storage:ConnectionString` that is absent stops the start; so does one that cannot be read. A valid address that does not answer, or a wrong account, fails only at the first photo, with 500.
 - The photo and its reference can still be separated by a volume erased by hand: RK-63.
 
 ## What was learned about the practice

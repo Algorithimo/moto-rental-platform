@@ -19,7 +19,6 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
     private readonly HttpClient _ana = api.DriverNumber(1);
     private readonly HttpClient _bruno = api.DriverNumber(2);
 
-
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
     public ValueTask DisposeAsync()

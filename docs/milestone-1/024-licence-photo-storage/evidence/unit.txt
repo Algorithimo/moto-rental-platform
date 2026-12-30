@@ -1,4 +1,4 @@
 Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
 1 arquivos de teste no total corresponderam ao padrão especificado.
 
-Aprovado!  – Com falha:     0, Aprovado:   748, Ignorado:     0, Total:   748, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   752, Ignorado:     0, Total:   752, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)

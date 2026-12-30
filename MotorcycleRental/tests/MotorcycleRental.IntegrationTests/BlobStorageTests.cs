@@ -78,6 +78,17 @@ public sealed class BlobStorageTests : IDisposable
         Assert.Null(await _storage.ReadAsync("cnh/1/b.png"));
     }
 
+    /// <summary>The emulator, as Azure, answers 404 for an account it does not have: it is not a photo that is missing.</summary>
+    [Fact]
+    public async Task A_reading_at_an_account_that_does_not_exist_throws()
+    {
+        var elsewhere = StorageAt(_api.StorageConnectionString.Replace(new BlobServiceClient(_api.StorageConnectionString).AccountName, "nobody"), _door.Options(ShortTry));
+
+        var error = await Assert.ThrowsAsync<RequestFailedException>(() => elsewhere.ReadAsync("cnh/1/a.png"));
+
+        Assert.Equal((404, "ResourceNotFound"), (error.Status, error.ErrorCode));
+    }
+
     [Fact]
     public async Task Before_the_first_upload_there_is_nothing_and_nothing_fails()
     {

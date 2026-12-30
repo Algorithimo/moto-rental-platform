@@ -61,3 +61,47 @@ AssertionError: expected '' to be '/notifications?page=2' // Object.is equality
 === green 6 to 16
  Test Files  8 passed (8)
       Tests  49 passed (49)
+=== red 17 to 29 (a provider that does nothing)
+     × sends the person to the provider with the code flow, a PKCE challenge S256 and the callback address
+     × a resume asks the provider to show no page
+     × does not leave the page when the provider does not answer: a network error
+     × does not leave the page when the provider does not answer: an error 500
+     × does not leave the page when the provider does not answer: a page
+     × does not leave the page when the provider does not answer: 5 seconds of silence
+     × does not leave the page when the provider does not answer: a body that never ends
+     × asks again each time whether the provider answers
+     × exchanges the code with its proof, and leaves nothing of the flow stored
+     × refuses a code that this tab did not ask for, and exchanges nothing
+     × tells a refusal of the provider from a provider that does not answer: login_required is a refusal
+     × tells a refusal of the provider from a provider that does not answer: interaction_required is a refusal
+     × tells a refusal of the provider from a provider that does not answer: access_denied is a refusal
+     × tells a refusal of the provider from a provider that does not answer: invalid_grant is a refusal
+     × tells a refusal of the provider from a provider that does not answer: temporarily_unavailable is not
+     × tells a refusal of the provider from a provider that does not answer: an error 500 in JSON is not
+     × tells a refusal of the provider from a provider that does not answer: an error 502 with a page is not
+     × tells a refusal of the provider from a provider that does not answer: a network error is not
+     × tells a refusal of the provider from a provider that does not answer: 10 seconds of silence is not
+     × tells a refusal of the provider from a provider that does not answer: a body that never ends is not
+     × renews with the refresh token, and opens no frame
+     × a renewal is refused, or gets no answer: invalid_grant is a refusal
+     × a renewal that arrives after the limit is dropped, and the next one asks with the same refresh token
+     × with no refresh token a renewal is refused, nothing is sent and no frame is opened
+     × signs out at the provider with the ID token as the hint and the address to come back to
+     × does not leave the page to sign out when the provider does not answer, and forgets the person all the same
+     × a renewal that arrives after the sign-out does not bring the person back
+     × keeps no token in localStorage or sessionStorage, at any step
+AssertionError: expected [] to have a length of 1 but got +0
+TypeError: Cannot read properties of undefined (reading 'searchParams')
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected +0 to be 1 // Object.is equality
+AssertionError: expected 'not-asked' to be 'refused' // Object.is equality
+AssertionError: expected 'not-asked' to be 'no-answer' // Object.is equality
+AssertionError: expected 'no-answer' to deeply equal { …(2) }
+AssertionError: expected 'no-answer' to be 'refused' // Object.is equality
+AssertionError: expected undefined to be 'eyJhbGciOiJub25lIn0.eyJyZWZyZXNoIjoxf…' // Object.is equality
+AssertionError: expected [] to have a length of 2 but got +0
+ Test Files  1 failed (1)
+      Tests  28 failed | 5 passed (33)
+=== green 17 to 29
+ Test Files  9 passed (9)
+      Tests  82 passed (82)

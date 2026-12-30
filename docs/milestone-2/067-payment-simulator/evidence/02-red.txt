@@ -119,3 +119,15 @@ Actual:   Created
    System.NullReferenceException : Object reference not set to an instance of an object.
 Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 105 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 4, charges at the same moment
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.Two_amounts_at_the_same_moment_keep_one [36 ms]
+  Error Message:
+   System.ArgumentException : An item with the same key has already been added. Key: 849fdf2b-dc96-49e2-b707-3b96ff53301d
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.One_charge_asked_many_times_at_the_same_moment_is_created_once [32 ms]
+  Error Message:
+   Assert.Single() Failure: The collection contained 2 matching items
+Expected:      (predicate expression)
+Collection:    [Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeated, False), ···]
+Match indices: 5, 7
+Failed!  - Failed:     2, Passed:     2, Skipped:     0, Total:     4, Duration: 132 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

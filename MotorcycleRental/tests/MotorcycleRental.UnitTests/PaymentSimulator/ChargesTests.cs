@@ -29,4 +29,38 @@ public class ChargesTests
         Assert.Null(toSend);
         Assert.Equal(ChargeOutcome.Repeated, Ask(21000));
     }
+
+    [Fact]
+    public async Task One_charge_asked_many_times_at_the_same_moment_is_created_once()
+    {
+        for (var round = 0; round < 200; round++)
+        {
+            var rental = Guid.NewGuid();
+            var answers = await TogetherAsync(_ => (Outcome: _charges.Ask(rental, 21000, refuse: false, out var toSend), Sent: toSend is not null));
+
+            Assert.Single(answers, a => a == (ChargeOutcome.Created, true));
+            Assert.Equal(answers.Length - 1, answers.Count(a => a == (ChargeOutcome.Repeated, false)));
+        }
+    }
+
+    [Fact]
+    public async Task Two_amounts_at_the_same_moment_keep_one()
+    {
+        for (var round = 0; round < 200; round++)
+        {
+            var rental = Guid.NewGuid();
+            var answers = await TogetherAsync(n => (Amount: n % 2, Outcome: _charges.Ask(rental, n % 2, refuse: false, out var toSend)));
+
+            var kept = Assert.Single(answers, a => a.Outcome == ChargeOutcome.Created).Amount;
+            Assert.All(answers, a => Assert.Equal(a.Amount != kept, a.Outcome == ChargeOutcome.AnotherAmount));
+        }
+    }
+
+    /// <summary>Eight threads that start at the same moment.</summary>
+    private static async Task<T[]> TogetherAsync<T>(Func<int, T> ask)
+    {
+        using var gate = new Barrier(8);
+        return await Task.WhenAll(Enumerable.Range(0, 8).Select(n => Task.Factory.StartNew(
+            () => { gate.SignalAndWait(); return ask(n); }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)));
+    }
 }

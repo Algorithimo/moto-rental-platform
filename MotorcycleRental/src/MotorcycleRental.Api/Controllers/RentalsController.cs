@@ -38,11 +38,11 @@ namespace MotorcycleRental.Api.Controllers
         }
 
         /// <summary>Read a rental by its id</summary>
-        /// <remarks>Tells whether the rental is active, its dates and, after the return, what was charged.</remarks>
+        /// <remarks>Tells whether the rental is active, its dates and, after the return, what was charged. A driver reads only their own; the administrator reads any.</remarks>
         /// <param name="id">The id of the rental, from the answer that created it.</param>
         /// <response code="200">The rental.</response>
         /// <response code="400">The id is not in the format of an id.</response>
-        /// <response code="404">There is no rental with this id.</response>
+        /// <response code="404">There is no rental with this id, or it is of another driver than the one who signed in.</response>
         [HttpGet("{id}")]
         [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
@@ -50,27 +50,29 @@ namespace MotorcycleRental.Api.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
-            var result = await _rentalService.GetByIdAsync(id);
+            var result = await _rentalService.GetByIdAsync(id, User.Caller());
             return HandleResponse(result);
         }
 
         /// <summary>List the rentals of a driver</summary>
-        /// <remarks>Every rental of the driver, active or completed, newest first, in pages.</remarks>
+        /// <remarks>Every rental of the driver, active or completed, newest first, in pages. A driver lists only their own; the administrator lists the ones of any driver.</remarks>
         /// <param name="driverId">The id of the driver, from the answer of the sign-up.</param>
         /// <param name="page">The number of the page; the first is 1.</param>
         /// <param name="pageSize">How many rentals in a page, from 1 to {{maxPageSize}}.</param>
-        /// <response code="200">The page asked for, with the total of the driver; empty when the driver has none or does not exist, or the page is after the last one.</response>
+        /// <response code="200">The page asked for, with the total of the driver; empty when the driver has none, or the page is after the last one.</response>
         /// <response code="400">The id, the page or its size is not valid: "errors" tells each one.</response>
+        /// <response code="404">There is no driver with this id, or it is another driver than the one who signed in.</response>
         [HttpGet("driver/{driverId}")]
         [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<PagedResult<RentalResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetByDriverId(
             Guid driverId,
             [FromQuery] int page = PageRequest.FirstPage,
             [FromQuery] int pageSize = PageRequest.DefaultPageSize)
         {
-            var result = await _rentalService.GetByDriverIdAsync(driverId, new PageRequest(page, pageSize));
+            var result = await _rentalService.GetByDriverIdAsync(driverId, new PageRequest(page, pageSize), User.Caller());
             return HandleResponse(result);
         }
 
@@ -113,7 +115,7 @@ namespace MotorcycleRental.Api.Controllers
 
         /// <summary>Ask what a return on a day would cost</summary>
         /// <remarks>
-        /// Calculates the return of a rental without doing it: nothing is stored, and it can be asked as many times as wanted.
+        /// Calculates the return of a rental without doing it: nothing is stored, and it can be asked as many times as wanted. Only the driver of the rental asks it.
         ///
         /// - Only an active rental can be simulated.
         /// - A return before the start date is refused.
@@ -129,7 +131,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <param name="request" example='{"returnDate":"{{returnDate}}"}'>The day of the return.</param>
         /// <response code="200">What would be charged, part by part.</response>
         /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
-        /// <response code="404">There is no rental with this id.</response>
+        /// <response code="404">There is no rental with this id, or it is of another driver than the one who signed in.</response>
         /// <response code="409">The rental is not active, or the day is before its start date.</response>
         [HttpPost("{id}/simulate-return")]
         [Authorize(Policies.Driver)]
@@ -139,13 +141,13 @@ namespace MotorcycleRental.Api.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> SimulateReturn(Guid id, [FromBody] SimulateReturnRequest request)
         {
-            var result = await _rentalService.SimulateReturnAsync(id, request);
+            var result = await _rentalService.SimulateReturnAsync(id, request, User.Caller());
             return HandleResponse(result);
         }
 
         /// <summary>Return the motorcycle and close the rental</summary>
         /// <remarks>
-        /// Charges as the simulation of the same day does and completes the rental. It cannot be undone.
+        /// Charges as the simulation of the same day does and completes the rental. It cannot be undone. Only the driver of the rental returns it.
         ///
         /// - Only an active rental can be returned, and it is returned once.
         /// - A return before the start date is refused.
@@ -162,7 +164,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <param name="request" example='{"returnDate":"{{returnDate}}"}'>The day of the return.</param>
         /// <response code="200">The rental, completed, with what was charged in finalAmount.</response>
         /// <response code="400">The id or the body is not valid: "errors" tells each field.</response>
-        /// <response code="404">There is no rental with this id.</response>
+        /// <response code="404">There is no rental with this id, or it is of another driver than the one who signed in.</response>
         /// <response code="409">The rental is not active, or the day is before its start date, before today, in the time zone {{businessTimeZone}}, or after the last day accepted.</response>
         [HttpPost("{id}/return")]
         [Authorize(Policies.Driver)]
@@ -173,7 +175,7 @@ namespace MotorcycleRental.Api.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> ProcessReturn(Guid id, [FromBody] ProcessReturnRequest request)
         {
-            var result = await _rentalService.ProcessReturnAsync(id, request);
+            var result = await _rentalService.ProcessReturnAsync(id, request, User.Caller());
             return HandleResponse(result);
         }
     }

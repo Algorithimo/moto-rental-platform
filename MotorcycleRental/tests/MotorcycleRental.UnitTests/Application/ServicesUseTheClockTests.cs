@@ -73,12 +73,12 @@ public class ServicesUseTheClockTests
         unitOfWork.Rentals.Items.Add(rental);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 21));
 
-        var refused = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 18)));
+        var refused = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 18)), Renting.Person);
 
         Assert.Equal(ErrorKind.Refusal, refused.Kind);
         Assert.Equal(RentalStatus.Active, rental.Status);
 
-        var onToday = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 21)));
+        var onToday = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 21)), Renting.Person);
 
         Assert.True(onToday.Success, string.Join("; ", onToday.Errors));
         Assert.Equal(360m, onToday.Data!.FinalAmount);

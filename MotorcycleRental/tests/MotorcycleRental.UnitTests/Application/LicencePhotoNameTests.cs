@@ -34,7 +34,7 @@ public class LicencePhotoNameTests
             ImageStream = new MemoryStream([1, 2, 3]),
             FileName = fileName,
             ContentType = "image/png"
-        });
+        }, Renting.Person);
 
     /// <summary>True when the name, read as a path under any folder, stays inside the folder of the driver.</summary>
     private bool IsInsideTheFolderOfTheDriver(string storedName)

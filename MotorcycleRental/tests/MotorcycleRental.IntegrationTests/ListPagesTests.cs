@@ -292,9 +292,11 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(2, Keys(list, await client.ReadAsync(path)).Length);
 
-        // The count and the page: a third trip would be a read of its own, such as the ids of the rented motorcycles
+        // The count and the page: a third trip would be a read of its own, such as the ids of the rented motorcycles.
+        // The rentals have one before them: whose they are decides who may read them (#29)
         var made = trips.Take();
-        Assert.True(made.Count == 2, $"Expected the count and the page, made: {string.Join(" | ", made)}");
+        Assert.True(made.Count == (list == Rentals ? 3 : 2), $"Expected the count and the page, and the driver of the rentals, made: {string.Join(" | ", made)}");
+        if (list == Rentals) Assert.Equal("SELECT Drivers", made[0]);
         Assert.All(trips.Statements, sql => Assert.True(
             sql.Contains("count(*)", StringComparison.OrdinalIgnoreCase) || sql.Contains("LIMIT", StringComparison.Ordinal),
             $"A statement that reads rows with no limit: {sql}"));

@@ -37,7 +37,8 @@ A person signs in and out in the front end, through Keycloak (code flow with PKC
 | B11 | `OIDC_ISSUER` absent: nginx stops with `unknown "oidc_issuer" variable`; empty: unhealthy. `up --wait` ends with an error in both |
 | B12 | `npm start` with the API run by the SDK: signed in, 200 ([output](evidence/b12.txt)) |
 | Front end | 134 tests pass (25 before), lint, build (324.82 kB, 84.21 kB sent) and `npm audit --omit=dev` (0) ([output](evidence/web-verification.txt)) |
-| .NET | 752 unit and 755 integration pass, as before ([output](evidence/dotnet-test.txt)) |
+| .NET | 752 unit and 755 integration pass, as before; with #57 merged from `main`, 754 and 764, the numbers of `main` ([output](evidence/dotnet-test.txt)) |
+| #57, merged after the checks | The smoke test passes again, and a driver with no licence photo sees the three areas as before: they read the available motorcycles, which do not ask for the photo ([output](evidence/after-merge-57.txt)). B1 to B12 were not run again: no file of `web/` changed |
 | Pages | Every checker with 0 problems ([output](evidence/checkers.txt)) |
 
 What the plan left to confirm: the audit finds nothing; `crypto.subtle` exists in Vitest; the ID token has `name`; the provider ends the session after the yes (B6).

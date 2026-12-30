@@ -1,0 +1,10 @@
+# After the merge of main with #57, at commit c315f08, in a disposable copy of the stack
+
+## smoke-test.sh
+SMOKE TEST PASSED
+
+## The three areas of a driver who has sent no photo, in Edge
+signed up: 201 cnhImageReceived: false
+/rent | The API answered 200 | GET /api/motorcycles/available 200
+/rentals | The API answered 200 | GET /api/motorcycles/available 200
+/registration | The API answered 200 | GET /api/motorcycles/available 200

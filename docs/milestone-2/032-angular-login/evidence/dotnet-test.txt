@@ -2,3 +2,8 @@
 Aprovado!  – Com falha:     0, Aprovado:   752, Ignorado:     0, Total:   752, Duração: 3 s - MotorcycleRental.UnitTests.dll (net10.0)
 Aprovado!  – Com falha:     0, Aprovado:   755, Ignorado:     0, Total:   755, Duração: 3 m 13 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 exit 0
+
+# After the merge of main with #57, at commit c315f08
+Aprovado!  – Com falha:     0, Aprovado:   754, Ignorado:     0, Total:   754, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   764, Ignorado:     0, Total:   764, Duração: 3 m 14 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

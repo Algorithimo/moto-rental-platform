@@ -111,4 +111,72 @@ describe('the registration of a motorcycle', () => {
     await screen.press('Open the list', 'a');
     expect(TestBed.inject(Router).url).toBe('/motorcycles');
   });
+
+  const typedNow = (screen: Screen) => ['Identifier', 'Year', 'Model', 'Plate'].map((label) => screen.input(label).value);
+  const answer = (screen: Screen, status: number, body: object) => {
+    screen.http.expectOne(API).flush(body, { status, statusText: 'Refused' });
+    screen.harness.detectChanges();
+  };
+
+  it('a mistake that only the API sees is told under its field', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen);
+
+    answer(screen, 400, { errors: { year: ['Year must be between 1900 and 2000'] } });
+
+    expect(screen.said('.field.wrong .error')).toEqual(['! Year must be between 1900 and 2000']);
+    expect(screen.input('Year').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.said('[role="alert"] p')).toEqual(['Correct the field below. Nothing was registered']);
+    expect(typedNow(screen)).toEqual(Object.values(TYPED));
+  });
+
+  it('an unexpected error shows the sentence of the API and keeps what was typed (PA-102)', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen);
+
+    answer(screen, 500, { detail: 'An error occurred while processing your request' });
+
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.page().textContent).not.toContain('Nothing was registered');
+    expect(typedNow(screen)).toEqual(Object.values(TYPED));
+    expect(screen.all('input, button').some((element) => (element as HTMLInputElement).disabled)).toBe(false);
+
+    await screen.press('Register');
+    answer(screen, 409, { detail: 'Plate already exists' });
+    expect(screen.said('[role="alert"] p')).toEqual(['Plate already exists']);
+  });
+
+  it('too many requests are told with the sentence of the API, and what was typed stays', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen);
+
+    answer(screen, 429, { detail: 'Too many requests. Try again in 20 seconds' });
+
+    expect(screen.said('[role="alert"] p')).toEqual(['Too many requests. Try again in 20 seconds']);
+    expect(typedNow(screen)).toEqual(Object.values(TYPED));
+  });
+
+  it('a registration sent again after its answer was lost says that the plate exists', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen);
+    screen.http.expectOne(API).error(new ProgressEvent('error'));
+    screen.harness.detectChanges();
+
+    await screen.press('Register');
+    answer(screen, 409, { detail: 'Plate already exists' });
+
+    expect(screen.said('[role="alert"] p')).toEqual(['Plate already exists']);
+  });
+
+  it('who leaves while it registers stays where they went', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen);
+    const request = screen.http.expectOne(API);
+
+    await screen.press('Notifications', 'a');
+
+    // the answer comes to nobody: the request was given up with the form
+    expect(request.cancelled).toBe(true);
+    expect(TestBed.inject(Router).url).toBe('/notifications');
+  });
 });

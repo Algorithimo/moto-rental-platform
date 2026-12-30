@@ -1,4 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
 import { RouterLink } from '@angular/router';
 
 import { ApiClient } from '../api/api-client';
@@ -91,6 +93,7 @@ export class MotorcycleForm {
   protected readonly lost = signal(false);
 
   private readonly api = inject(ApiClient);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected about({ name, hint }: Field): string | null {
     return [hint && `${name}-hint`, this.errors()[name] && `${name}-error`].filter(Boolean).join(' ') || null;
@@ -105,9 +108,12 @@ export class MotorcycleForm {
       return;
     }
     this.sending.set(true);
-    this.api.registerMotorcycle({ ...typed, year: Number(typed.year) }).subscribe({
-      error: (error: unknown) => this.failed(error),
-    });
+    this.api
+      .registerMotorcycle({ ...typed, year: Number(typed.year) })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: (error: unknown) => this.failed(error),
+      });
   }
 
   private failed(error: unknown): void {

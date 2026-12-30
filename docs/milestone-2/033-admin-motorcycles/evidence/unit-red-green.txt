@@ -354,3 +354,16 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  5 passed (5)
 
+=== red 23 S13 (S9, S10, 429 and S12 start green: the refusals were built for UT-019 to UT-021) (exit 1): **/motorcycle-form.spec.ts
+     × who leaves while it registers stays where they went 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > who leaves while it registers stays where they went
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green 23 S13 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+

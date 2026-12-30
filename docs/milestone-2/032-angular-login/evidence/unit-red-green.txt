@@ -249,3 +249,25 @@ AssertionError: expected '/' to be '/motorcycles' // Object.is equality
 === green 41 to 46, and 60 in part: the state of the API moved to /status
  Test Files  11 passed (11)
       Tests  113 passed (113)
+=== red 47 to 54 and 60 (an empty screen)
+     × shows the sign-in at the root
+     × UT-001 says what the application is for and has one button
+     × UT-004 says "Signing you in" and the button cannot be pressed
+     × UT-005 says that the sign-in is unavailable, and "Try again" asks again
+     × UT-006 says that the session ended and offers to sign in
+     × UT-007 says that the account may not open the page, and shows nothing of it
+     × UT-007 "Sign in with another account" signs out first
+     × UT-008 says that the person signed out, and shows nothing of the role
+     × after a sign-out that the provider did not hear, says that the session there may still be open
+     × the button is ready again when the browser brings the page back
+AssertionError: expected undefined to be 'Rent a motorcycle by the day' // Object.is equality
+TypeError: Cannot read properties of undefined (reading 'click')
+AssertionError: expected undefined to be 'Your session ended. Sign in again' // Object.is equality
+AssertionError: expected undefined to be 'Your account may not open this page' // Object.is equality
+AssertionError: expected undefined to be 'You signed out' // Object.is equality
+TypeError: Cannot read properties of undefined (reading 'disabled')
+ Test Files  2 failed (2)
+      Tests  10 failed | 2 passed (12)
+=== green 47 to 54 and 60
+ Test Files  12 passed (12)
+      Tests  123 passed (123)

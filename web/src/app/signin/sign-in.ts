@@ -1,4 +1,74 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
-@Component({ selector: 'app-sign-in', template: '' })
-export class SignIn {}
+import { Session } from '../auth/session';
+
+const BUTTONS = {
+  start: 'Sign in',
+  unavailable: 'Try again',
+  ended: 'Sign in',
+  forbidden: 'Sign in with another account',
+  'signed-out': 'Sign in again',
+};
+
+/** The states of the sign-in that the application draws, one for each address (the prototype, screen "signin"). */
+@Component({
+  selector: 'app-sign-in',
+  host: { '(window:pageshow)': 'leaving.set(false)' },
+  template: `
+    <h1>Rent a motorcycle by the day</h1>
+    @if (leaving()) {
+      <p role="status">Signing you in</p>
+    } @else {
+      @switch (state) {
+        @case ('start') {
+          <p>Sign in to choose a motorcycle, follow your rentals or manage the fleet.</p>
+        }
+        @case ('unavailable') {
+          <p role="alert">Sign-in is unavailable now. Try again later</p>
+        }
+        @case ('ended') {
+          <p role="alert">Your session ended. Sign in again</p>
+        }
+        @case ('forbidden') {
+          <p role="alert">Your account may not open this page</p>
+          <p>Sign in with an account that may open it.</p>
+        }
+        @case ('signed-out') {
+          <p role="status">You signed out</p>
+          @if (session.atProvider() === 'maybe-open') {
+            <p role="alert">
+              The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser
+            </p>
+          }
+        }
+      }
+    }
+    <button type="button" [disabled]="leaving() || session.atProvider() === 'asking'" (click)="press()">
+      {{ button }}
+    </button>
+  `,
+})
+export class SignIn {
+  protected readonly session = inject(Session);
+  protected readonly state = inject(ActivatedRoute).snapshot.data['state'] as keyof typeof BUTTONS;
+  protected readonly button = BUTTONS[this.state];
+  /** Until the browser leaves, and off again when it brings the page back ("pageshow"), as it was left. */
+  protected readonly leaving = signal(false);
+
+  private readonly router = inject(Router);
+
+  protected async press(): Promise<void> {
+    if (this.state === 'forbidden') {
+      // Otherwise the provider would sign the same person in again
+      void this.session.signOut();
+      await this.router.navigateByUrl('/signed-out');
+      return;
+    }
+    this.leaving.set(true);
+    if (!(await this.session.signIn())) {
+      this.leaving.set(false);
+      await this.router.navigateByUrl('/signin/unavailable');
+    }
+  }
+}

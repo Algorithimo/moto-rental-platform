@@ -16,6 +16,12 @@ describe('routes', () => {
     return harness.routeNativeElement;
   };
 
+  it('shows the sign-in at the root', async () => {
+    const page = await visit('/');
+
+    expect(page?.querySelector('h1')?.textContent).toBe('Rent a motorcycle by the day');
+  });
+
   it('shows the state of the API at /status', async () => {
     const page = await visit('/status');
 

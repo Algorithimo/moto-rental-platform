@@ -285,4 +285,47 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
         Assert.All(_received, r => Assert.Equal(_received.First().Body, r.Body));
         Assert.All(_received, r => Assert.Equal(SignatureOf(r), r.Signature));
     }
+
+
+    [Theory]
+    [InlineData(204)]
+    [InlineData(500)]
+    public async Task Out_of_order_the_event_of_the_second_charge_arrives_first(int answerToTheSecond)
+    {
+        await SetModeAsync("outOfOrder");
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        _answer = (http, delivery) => Status(http, delivery.Rental == second ? answerToTheSecond : 204);
+
+        await ChargeAsync(first);
+        await ChargeAsync(second);
+        await Eventually.TrueAsync(() => Task.FromResult(_received.Any(r => r.Rental == first)), "the event that was held");
+
+        Assert.Equal(second, _received.First().Rental);
+        Assert.Single(_received, r => r.Rental == first);
+    }
+
+    [Fact]
+    public async Task The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing()
+    {
+        async Task<string?> InUseAsync() => (await SendAsync(Request(HttpMethod.Get, Mode, OfTheControls))).Body.GetProperty("mode").GetString();
+
+        Assert.Equal("normal", await InUseAsync());
+        foreach (var mode in new[] { "refuse", "twice", "outOfOrder", "invalidSignature", "oldEvent", "oldEvent", "normal", "twice" })
+        {
+            var (status, body) = await SendAsync(Request(HttpMethod.Put, Mode, OfTheControls, $$"""{"mode":"{{mode}}"}"""));
+            Assert.Equal((200, mode), (status, body.GetProperty("mode").GetString()));
+            Assert.Equal(mode, await InUseAsync());
+        }
+
+        foreach (var wrong in new[] { """{"mode":"loud"}""", """{"mode":"Normal"}""", """{"mode":"0"}""", """{"mode":0}""", "{}", "null", "not json" })
+        {
+            Assert.Equal(400, (await SendAsync(Request(HttpMethod.Put, Mode, OfTheControls, wrong))).Status);
+            Assert.Equal("twice", await InUseAsync());
+        }
+
+        await ChargeAsync(Guid.NewGuid());
+        await ReceivedAsync(2);
+        Assert.Single(_received.Select(r => r.Id).Distinct());
+    }
 }

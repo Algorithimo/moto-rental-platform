@@ -170,7 +170,7 @@ flowchart TB
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-01 | TB-1 | Spoofing | Somebody acts as a driver who is another person | treated | RK-01 | #29, D207 and D214: a driver is tied to the `sub` of the token, once, and only that person acts for them. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs`, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/DriverIdentityTests.cs` |
-| TM-02 | TB-1 | Spoofing | Somebody signs up with the document of another person | open | RK-01 | PA-106: nothing the platform has shows whose a document is. One person signs up once (#29), and a document counts once |
+| TM-02 | TB-1 | Spoofing | Somebody signs up with the document of another person | accepted | RK-01 | PA-106, by the owner on 2026-12-30: nothing the platform has shows whose a document is, and it is looked at again before real people use the platform. One person signs up once (#29), and a document counts once |
 | TM-03 | TB-1 | Information disclosure | The personal data and the rentals of a driver are read by somebody else | treated | RK-01 | #29, D214: what belongs to another driver answers as an id that does not exist. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs` |
 | TM-04 | TB-1 | Elevation of privilege | Somebody who is not the administrator does what only the administrator should | treated | RK-01 | #28, D198: closed by default, and a role for each endpoint. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs` |
 | TM-05 | TB-1 | Repudiation | An operation is done and nothing tells who did it, because the API does not know | treated | RK-01 | #28, D203: the entry of each request has the id of the person in the provider. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
@@ -310,7 +310,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 **Answered by #29** ([result](milestone-2/029-driver-identity/result.md)):
 
 - Question 5: the `sub` of the token is written in the driver at the sign-up and never changed, and a unique index keeps one driver for each person (D207). A driver stored before has none, and nobody claims it through the API (PA-103).
-- Question 6: nothing shows it. The platform refuses a document already registered and a second sign-up of one person; what is left is for the owner to accept or treat (PA-106).
+- Question 6: nothing shows it. The platform refuses a document already registered and a second sign-up of one person; what is left the owner accepted for now on 2026-12-30 (PA-106).
 - Question 7: read and change what is theirs, and nothing of another driver, whose record answers 404 as an id that does not exist (D214). `CrossDriverTests` has a row for each address with an id, and fails when a new one has none.
 - Question 8, its part of #29: the administrator reads any driver and any rental, and changes none; who has both roles changes only their own.
 - Question 9: the `sub` enters the hash of the scope (D211). An answer stored before is given to nobody.
@@ -394,7 +394,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 32 treated, 4 accepted and 20 open. 36 come from a risk of the register and 20 have none.
+There are 56 threats: 32 treated, 5 accepted and 19 open. 36 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
@@ -427,7 +427,6 @@ The 8 security risks of the register each have at least one threat.
 |---|---|
 | #23 | TM-26 (with #166), TM-27 |
 | #24 | TM-29, TM-30, TM-31 |
-| none: for the owner (PA-106) | TM-02 |
 | #30 | TM-47 |
 | #32 | TM-46 |
 | #39 | TM-22 |

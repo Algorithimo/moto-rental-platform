@@ -33,3 +33,31 @@ AssertionError: expected [ '' ] to deeply equal []
 === green 4 and 5
  Test Files  7 passed (7)
       Tests  38 passed (38)
+=== red 6 to 16 (a session that does nothing)
+     × after the sign-in it knows the name and the roles, and no storage of the browser holds a token
+     × several renewals asked together are one
+     × a renewal brings the new roles
+     × a renewal that the provider refuses ends the session
+     × a renewal with no answer keeps the session, so a later one may work
+     × a renewal that arrives after the sign-out does not bring the person back
+     × signing out clears the person, the mark and the return address before the provider is asked, once
+     × signing out with the provider silent still signs out of the page, and says that the provider was not told
+     × resumes only in a tab that was signed in
+     × a resume that the provider refuses ends the session and is not tried again
+     × after the sign-in the person goes back to the address they asked for, or to the first screen of their role
+AssertionError: expected 'not-asked' to be 'signed-in' // Object.is equality
+AssertionError: expected [ 'complete', 'renew', 'renew', …(1) ] to deeply equal [ 'complete', 'renew' ]
+AssertionError: expected undefined to deeply equal [ 'driver' ]
+AssertionError: expected 'renewed' to be 'refused' // Object.is equality
+AssertionError: expected 'renewed' to be 'no-answer' // Object.is equality
+AssertionError: expected 'renewed' to be 'signed-out' // Object.is equality
+AssertionError: expected [ Array(4) ] to deeply equal [ Array(4) ]
+AssertionError: expected 'closed' to be 'maybe-open' // Object.is equality
+AssertionError: expected false to be true // Object.is equality
+AssertionError: expected 'not-asked' to be 'refused' // Object.is equality
+AssertionError: expected '' to be '/notifications?page=2' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  11 failed (11)
+=== green 6 to 16
+ Test Files  8 passed (8)
+      Tests  49 passed (49)

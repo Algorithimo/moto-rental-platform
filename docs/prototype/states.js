@@ -234,12 +234,13 @@ const plans = () => `<fieldset class="plans"><legend>1. Plan</legend>${PLANS.map
 const available = (list, top = '') => `${h1('Choose a plan and a motorcycle')}<p>The rental starts tomorrow, 11 June 2030.</p>${top}${plans()}<h2>2. Motorcycle</h2>${list}`;
 const cards = (...plates) => `<ul class="cards">${bikes(...plates).map(([name, , year, model]) => `<li>${plate(name)}<p><strong>${model}</strong><br>${year}</p><button type="button" class="second" ${goTo('confirm-form')} aria-label="Choose ${model}, ${name}">Choose</button></li>`).join('')}</ul>`;
 const PAGE_1 = ['ABC1D23', 'DEF4G56', 'XYZ9K87', 'BRA2E19', 'JKL1234'];
-const chooseNote = { say: 'Whatever is chosen, the walk goes on with ABC1D23 for 7 days.' };
+const startNotGiven = { open: [['#36', 'Where the day the rental starts comes from before the rental exists: no answer of the API brings it.']] };
+const chooseNote = { ...startNotGiven, say: 'Whatever is chosen, the walk goes on with ABC1D23 for 7 days.' };
 
 state('available-loading', 'loading', () => `${h1('Choose a plan and a motorcycle')}${busy('Loading motorcycles and plans')}`);
 state('available-list', 'success', () => available(cards(...PAGE_1) + pager(1, 2, 6, null, 'available-page-2')), chooseNote);
 state('available-page-2', 'success', () => available(cards('MNO5P67') + pager(2, 2, 6, 'available-list', null)), chooseNote);
-state('available-empty', 'empty', () => available(nothing('No motorcycle is free now', second('Look again', 'available-loading', 'available-list'))));
+state('available-empty', 'empty', () => available(nothing('No motorcycle is free now', second('Look again', 'available-loading', 'available-list'))), startNotGiven);
 state('available-changed', 'success', () => available(cards('ABC1D23', 'XYZ9K87', 'BRA2E19', 'JKL1234', 'MNO5P67') + pager(1, 1, 5, null, null), news('DEF4G56 was just rented and left the list')), chooseNote);
 state('available-reconnecting', 'error', () => available(cards(...PAGE_1) + pager(1, 2, 6, null, 'available-page-2'), bad('Live updates stopped. Reconnecting')), chooseNote);
 state('available-error', 'error', () => `${h1('Choose a plan and a motorcycle')}${bad(FAILED)}${actions(button('Try again', 'available-loading', 'available-list'))}`);
@@ -290,7 +291,7 @@ state('rental-error', 'error', () => rental(bad(FAILED) + actions(button('Try ag
 // ---- return ----
 
 const DAYS = [['return-start-day', '11 June 2030'], ['return-early', '14 June 2030'], ['return-on-day', '18 June 2030'], ['return-late', '20 June 2030']];
-const RULE = '<p class="hint">A return is registered from today up to the expected end. A later day is only an estimate.</p>';
+const RULE = '<p class="hint">You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate.</p>';
 const seeAmount = (label = 'See the amount') => button(label, 'return-simulating', 'return-early');
 const rentalOf = (plan, dates) => `<p>Your rental of ${plan}, ${dates}.</p>`;
 /** `chosen`: the state whose day is marked in "Try another day"; with none, the list is not shown. */
@@ -318,14 +319,15 @@ state('return-error', 'error', () => returning('14 June 2030', { top: `${bad(FAI
 
 const RETURNED = 'return-done payment-waiting payment-confirmed';
 const confirmReturn = (label) => button(label, 'return-loading', RETURNED);
+const daysNotGiven = { open: [['PA-99', 'Days used: the answer of a registered return does not bring them, only the simulation does.']] };
 const charge = () => facts([['Return date', '14 June 2030'], ['Days used', '3'], ['Final amount', 'R$ 114.00', 'final']]);
 const closing = (top, ...items) => `${h1('Confirm the return')}${top}${charge()}${actions(...items)}`;
 const backToDate = () => button('Choose the date again', 'return-form');
 
 state('return-confirm', 'start', () => closing('<p>Return on 14 June 2030 for R$ 114.00? It cannot be undone</p>', confirmReturn('Confirm the return'), second('Go back', 'return-early')));
 state('return-loading', 'loading', () => closing(busy('Registering the return'), '<button type="button" class="main" disabled>Confirm the return</button>'));
-state('return-done', 'success', () => `${h1('Motorcycle returned')}${good('Returned. R$ 114.00. The charge was asked for')}${charge()}${actions(button('Follow the payment', 'payment-waiting', 'payment-confirmed'))}`, { say: 'Reached from the confirmation, it goes on to the payment by itself after 3 seconds.' });
-state('return-done-b', 'success', () => `${h1('Motorcycle returned')}${good('Returned. R$ 114.00 to pay')}${charge()}${actions(button('Pay now', 'payment-asking-b', 'payment-waiting payment-confirmed'))}`);
+state('return-done', 'success', () => `${h1('Motorcycle returned')}${good('Returned. R$ 114.00. The charge was asked for')}${charge()}${actions(button('Follow the payment', 'payment-waiting', 'payment-confirmed'))}`, { ...daysNotGiven, say: 'Reached from the confirmation, it goes on to the payment by itself after 3 seconds.' });
+state('return-done-b', 'success', () => `${h1('Motorcycle returned')}${good('Returned. R$ 114.00 to pay')}${charge()}${actions(button('Pay now', 'payment-asking-b', 'payment-waiting payment-confirmed'))}`, daysNotGiven);
 state('return-not-active', 'error', () => `${h1('Return the motorcycle')}${bad('Rental is not active')}<p>It was already returned.</p>${actions(button('See the rental', 'rental-loading', 'rental-completed'))}`);
 state('return-before-today', 'error', () => returning('12 June 2030', { top: bad("Return date cannot be before today. Send today's date") }, actions(backToDate())));
 state('return-after-end', 'error', () => returning('20 June 2030', { top: bad("Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed") }, actions(backToDate())));

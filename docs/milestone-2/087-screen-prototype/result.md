@@ -20,7 +20,7 @@
 | Check | Result |
 |---|---|
 | V1, V2 | 0 differences, exit 0, in 24 seconds with the images ([01](evidence/01-check.txt)) |
-| V3 | 26 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 75 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
+| V3 | 26 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 69 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
 | V4 | Driver at 390 px, administrator at 1280 px, scale 2. The other 88 states were looked at too, in images that were not kept |
 | V5 | The script opens the page by `file:` and follows the driver from the sign-in to the payment, 28 states; every request is to a file of the folder. Nobody opened it from the Explorer with the network off: that is left to whoever shows it to the owner |
 | V6 | The same 28 states with Tab, Enter, Space and one arrow; the outline is read at each stop of the focus ([01](evidence/01-check.txt)) |
@@ -34,7 +34,9 @@
 
 - **The script serves the page with no port.** The plan said a local HTTP server. The antivirus of this machine writes a script of its own in each page that comes by HTTP, and that script calls its maker: the check that nothing leaves the folder failed for something that is not of the prototype. The files are now handed to the browser by its own protocol.
 - **16 images and not 15.** The plan counted 13 screens and two options, and `return` has both `return-early`, the amount, and `return-done`, the other side of PA-93.
-- **PA-99 is marked in two states more,** `rental-active` and `rental-completed`: they show the motorcycle too. The return and the payment show no motorcycle, only the plan and the dates.
+- **PA-99 is marked in two states more,** `rental-active` and `rental-completed`: they show the motorcycle too. The return and the payment show no motorcycle, only the plan and the dates. After the review it is also on `return-done` and `return-done-b`, for the days used, which only the simulation brings.
+- **#36 is marked on the five states of `available` that tell the day the rental starts,** and not only on `confirm-form`: no answer of the API brings that day.
+- **The line about the dates of a return is another.** The one of the plan was wrong for a driver past the expected end, who can still return today. A late return that was registered is not drawn: the README says how it looks.
 - **`return-done` has a button to the payment,** besides going on by itself, because a state opened by its address stays.
 - **`available-changed` does not arrive by itself** when the list is reached in a walk. The list would move under who is choosing. It is opened in the bar.
 - **Who chooses in the lists of the bar stays in them.** The plan sends the focus to the title after each change; with the arrows of the keyboard that would take the person out of the list at each step.

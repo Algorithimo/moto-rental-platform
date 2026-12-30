@@ -10,6 +10,7 @@ using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application;
 using MotorcycleRental.Application.Common;
 using MotorcycleRental.Infrastructure;
@@ -58,6 +59,9 @@ builder.Services.AddClientRateLimiter(limits);
 // How long the answer of a request with an Idempotency-Key is kept
 builder.Services.AddSingleton(IdempotencySettings.Read(builder.Configuration));
 
+// Which identity provider is believed. Read when first asked, and not here: a tool that only builds the API has no issuer
+builder.Services.AddSingleton(services => AuthenticationSettings.Read(services.GetRequiredService<IConfiguration>()));
+
 // The clock of the machine, read in the time zone of the business: "today" is the day there, wherever this runs
 builder.Services.AddSingleton<TimeProvider>(new BusinessClock(TimeProvider.System, BusinessTimeZoneSetting.Read(builder.Configuration)));
 
@@ -75,6 +79,9 @@ if (MessagingProviderSetting.Read(builder.Configuration) == MessagingProvider.Ra
 }
 
 var app = builder.Build();
+
+// With no issuer the API stops here, before the migrations touch a database
+app.Services.GetRequiredService<AuthenticationSettings>();
 
 // Middleware pipeline
 app.UseMiddleware<RequestLoggingMiddleware>();

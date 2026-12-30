@@ -17,6 +17,7 @@ namespace MotorcycleRental.IntegrationTests.Support;
 public class ApiFixture : IAsyncLifetime
 {
     public static readonly DateTime Today = new(2030, 6, 10);
+    private const string Issuer = "https://issuer.test/realms/suite";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
@@ -39,6 +40,7 @@ public class ApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+            builder.UseSetting("Authentication:Issuer", Issuer);
             builder.UseSetting("Messaging:Provider", "None");
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             configure(builder);
@@ -65,6 +67,7 @@ public class ApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
+            builder.UseSetting("Authentication:Issuer", Issuer);
             // every test of the suite is the same client: the tests of the limiter have hosts of their own
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             builder.ConfigureTestServices(services =>

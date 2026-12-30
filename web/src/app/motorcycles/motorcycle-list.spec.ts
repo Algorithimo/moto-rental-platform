@@ -47,4 +47,27 @@ describe('the fleet', () => {
     screen.harness.detectChanges();
     expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 7 motorcycles']);
   });
+
+  it('UT-012 shows only what the search finds, and clears it', async () => {
+    const screen = await openedAt('/motorcycles');
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+
+    screen.input('Part of the plate').value = 'abc';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1&plate=abc`).flush(pageOf(FLEET.slice(0, 1)));
+    screen.harness.detectChanges();
+
+    expect(screen.said('tbody .plate')).toEqual(['ABC1D23']);
+    expect(screen.said('.pager p')).toEqual(['1 motorcycle']);
+    expect(screen.input('Part of the plate').value).toBe('abc');
+
+    await screen.press('Clear the search');
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+
+    expect(screen.said('.pager p')).toEqual(['Page 1 of 2, 7 motorcycles']);
+    expect(screen.input('Part of the plate').value).toBe('');
+    expect(screen.all('button').map((button) => button.textContent?.trim())).not.toContain('Clear the search');
+  });
 });

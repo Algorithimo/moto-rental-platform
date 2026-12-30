@@ -8,6 +8,7 @@ using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.PaymentSimulator;
 using MotorcycleRental.Worker;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 using Assembly = System.Reflection.Assembly;
@@ -26,9 +27,10 @@ public class ArchitectureTests
     // A type of its own name: "Program" would be ambiguous the day the worker referenced the API.
     private static readonly Assembly Api = typeof(CorsSettings).Assembly;
     private static readonly Assembly Worker = typeof(WorkerHost).Assembly;
+    private static readonly Assembly PaymentSimulator = typeof(Simulator).Assembly;
 
     private static readonly ArchUnitNET.Domain.Architecture Code =
-        new ArchLoader().LoadAssemblies(Domain, Application, Infrastructure, Api, Worker).Build();
+        new ArchLoader().LoadAssemblies(Domain, Application, Infrastructure, Api, Worker, PaymentSimulator).Build();
 
     private static string[] References(Assembly assembly) =>
         assembly.GetReferencedAssemblies().Select(a => a.Name!).Order().ToArray();
@@ -117,12 +119,22 @@ public class ArchitectureTests
         Assert.Equal(["MotorcycleRental.Worker.WorkerHost", "Program"], declared);
     }
 
+    [Fact]
+    public void The_payment_simulator_and_the_platform_do_not_know_each_other()
+    {
+        // It stands for a company outside: what they share is the contract of ADR 0012, and no code.
+        Assert.DoesNotContain(References(PaymentSimulator), name => name.StartsWith("MotorcycleRental."));
+        Assert.All([Domain, Application, Infrastructure, Api, Worker],
+            platform => Assert.DoesNotContain("MotorcycleRental.PaymentSimulator", References(platform)));
+    }
+
     [Theory]
     [InlineData("MotorcycleRental.Domain")]
     [InlineData("MotorcycleRental.Application")]
     [InlineData("MotorcycleRental.Infrastructure")]
     [InlineData("MotorcycleRental.Api")]
     [InlineData("MotorcycleRental.Worker")]
+    [InlineData("MotorcycleRental.PaymentSimulator")]
     public void The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle(string project)
     {
         SliceRuleDefinition.Slices().Matching(project + ".(*)").Should().BeFreeOfCycles().Check(Code);

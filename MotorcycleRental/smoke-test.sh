@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Smoke test of the image: is the stack usable after "docker compose up"?
-# Builds the images, starts the API, the worker and the identity provider with their database and broker, and fails when:
+# Builds the images, starts the API, the worker, the payment simulator and the identity provider with their database and broker, and fails when:
 #   - a port of the Compose file is published on the network and not on the loopback address (check-ports.sh);
 #   - the realm file holds a mistake that Keycloak accepts in silence (check-realm.sh);
 #   - GET /health or /health/ready does not answer 200 with no token (the second asks the database and the broker);
-#   - the process of the API or of the worker runs as root;
+#   - the process of the API, of the worker or of the payment simulator runs as root;
+#   - the payment simulator shares a network with the client agent, takes a charge with no secret, does not take one with
+#     it and say that it is simulated, or has its controls at the address of the charges;
 #   - a test person gets no token, or one with another role, audience, issuer or life, or with no id;
 #   - the registration of a motorcycle is not refused with no token (401) and to the driver (403), or not accepted
 #     from the administrator (the API does not believe the provider, or does not reach the database);
@@ -29,6 +31,8 @@ finish() {
     compose logs --tail 40 api || true
     echo "--- last lines of the log of the identity provider and of the creation of its database ---"
     compose logs --tail 40 keycloak keycloak-db || true
+    echo "--- last lines of the log of the payment simulator ---"
+    compose logs --tail 40 payment-simulator || true
   fi
   compose down --volumes --remove-orphans >/dev/null 2>&1 || true
   exit "$code"
@@ -40,7 +44,17 @@ fail() { echo "FAIL: $1"; exit 1; }
 bash init-env.sh
 bash check-ports.sh
 bash check-realm.sh
-compose up --detach --build --wait api worker keycloak
+
+# The client agent decides by itself what to do, and the simulator can say that a rental was paid.
+docker compose --profile '*' config --format json | node -e '
+  const { services } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  const [agent, simulator] = ["client-agent", "payment-simulator"].map(name => Object.keys(services[name].networks));
+  const shared = simulator.filter(network => agent.includes(network));
+  if (shared.length || !simulator.length || !agent.length) { console.log("networks of both: " + shared); process.exit(1); }
+' || fail "the payment simulator shares a network with the client agent"
+echo "ok: the payment simulator is in no network of the client agent"
+
+compose up --detach --build --wait api worker keycloak payment-simulator
 
 status=000
 for _ in $(seq 1 30); do
@@ -59,6 +73,24 @@ echo "ok: the API runs as user $uid, not root"
 uid=$(compose exec -T worker id -u | tr -d '\r')
 [ "$uid" != "0" ] || fail "the worker runs as root"
 echo "ok: the worker runs as user $uid, not root"
+uid=$(compose exec -T payment-simulator id -u | tr -d '\r')
+[ "$uid" != "0" ] || fail "the payment simulator runs as root"
+echo "ok: the payment simulator runs as user $uid, not root"
+
+# The secret goes to curl by the standard input: it is in no command line. Its container is started, not healthy: it may still not listen.
+charge_secret=$(sed -n 's/^PAYMENT_CHARGE_SECRET=//p' .env)
+simulator="http://localhost:8090"
+at_simulator() { # <expected status> <what> <method> <path> [with the secret]
+  answer=$({ [ -z "${5:-}" ] || printf 'Authorization: Bearer %s' "$charge_secret"; } | curl --silent --write-out '\n%{http_code}' \
+    --retry 10 --retry-delay 1 --retry-all-errors --header @- --request "$3" --data '{"amountInCents":21000,"currency":"BRL"}' "$simulator$4" || true)
+  [ "${answer##*$'\n'}" = "$1" ] || fail "the payment simulator answered ${answer##*$'\n'} to $2, and not $1"
+  case "$answer" in *'"simulated":true'*) ;; *) fail "the answer of the payment simulator to $2 does not say that it is simulated" ;; esac
+  echo "ok: the payment simulator answered $1 to $2, and says that it is simulated"
+}
+charge="/charges/00000000-0000-4000-8000-000000000067"
+at_simulator 401 "a charge with no secret" PUT "$charge"
+at_simulator 201 "a charge with the secret" PUT "$charge" secret
+at_simulator 404 "the address of the controls, at the port of the charges" GET /mode secret
 
 # Only the decoded content is read here, and no token is printed: the log of the pipeline is public.
 for person in admin driver; do

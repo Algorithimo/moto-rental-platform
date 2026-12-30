@@ -1,0 +1,28 @@
+# Added to MotorcycleRental/docker-compose.yml by stack.sh: names, images and ports of its own, and a receiver.
+services:
+  payment-simulator:
+    image: i67-payment-simulator
+    container_name: i67_payment_simulator
+    environment:
+      Webhook__Url: http://receiver:9000/payments
+    ports: !override
+      - "127.0.0.1:28090:8080"
+      - "127.0.0.1:28091:8081"
+
+  receiver:
+    image: node:22-slim
+    container_name: i67_receiver
+    command: ["node", "/receiver.mjs"]
+    environment:
+      RECEIVER_SECRET: ${PAYMENT_WEBHOOK_SECRET}
+    volumes:
+      - ../docs/milestone-2/067-payment-simulator/evidence/receiver.mjs:/receiver.mjs:ro
+    ports:
+      - "127.0.0.1:28092:9000"
+    networks:
+      - motorcycle_rental_network
+
+  client-agent:
+    image: i67-client-agent
+  egress-proxy:
+    image: i67-egress-proxy

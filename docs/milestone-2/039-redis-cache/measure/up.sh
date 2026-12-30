@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # An environment of its own: one database server and one API for each amount of motorcycles, on a network of
-# their own, with no port published. Needs the image bench39-api, built from MotorcycleRental/. Take down: down.sh.
+# their own, with no port published. Since #28 beside each API runs a test issuer, on the loopback of that API. Needs the image bench39-api, built from MotorcycleRental/. Take down: down.sh.
 set -eo pipefail
 cd "$(dirname "$0")"
+tools="$(cd ../../../tools && (pwd -W 2>/dev/null || pwd))"
 password="$(openssl rand -hex 12)"
 sizes="${SIZES:-300 10000 30000 100000 100000i}"
 docker network create bench39 > /dev/null
@@ -14,7 +15,10 @@ for n in $sizes; do
   docker exec bench39-db psql -qU postgres -c "create database b$n"
   docker run -d --name "bench39-api-$n" --network bench39 --cpuset-cpus 0,1 \
     -e "ConnectionStrings__DefaultConnection=Host=bench39-db;Database=b$n;Username=postgres;Password=$password" \
-    -e Database__MigrateOnStartup=true -e RateLimit__PermitsPerMinute=0 bench39-api > /dev/null
+    -e Database__MigrateOnStartup=true -e RateLimit__PermitsPerMinute=0 \
+    -e Authentication__Issuer=http://127.0.0.1:9000 -e Authentication__RequireHttpsMetadata=false bench39-api > /dev/null
+  MSYS_NO_PATHCONV=1 docker run -d --name "bench39-issuer-$n" --network "container:bench39-api-$n" --cpuset-cpus 4,5 \
+    -v "$tools:/tools:ro" node:22 node /tools/test-issuer.mjs 9000 86400 > /dev/null
 done
 for n in $sizes; do
   until docker logs "bench39-api-$n" 2>&1 | grep -q "migrations applied"; do sleep 1; done

@@ -1,6 +1,6 @@
 # Progress: Milestone 2, full stack and differentiators
 
-Mode: recommended &nbsp; Baseline: 616 unit and 657 integration tests &nbsp; Issues: [the list of the milestone](README.md)
+Mode: recommended &nbsp; Baseline: 679 unit and 680 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
 The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
 

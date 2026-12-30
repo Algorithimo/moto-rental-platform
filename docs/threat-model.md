@@ -441,4 +441,4 @@ The 8 security risks of the register each have at least one threat.
 | #304 | TM-54 |
 | #309 | TM-33 |
 
-**Accepted threats to decisions:** TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.
+**Accepted threats to decisions:** TM-02 to PA-106; TM-17 to ADR 0002; TM-21 to D78; TM-35 to D176; TM-37 to D177.

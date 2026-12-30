@@ -167,4 +167,29 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
 
         (await _bruno.ReadAsync("/api/drivers/me")).AssertNotFound("Driver not found");
     }
+
+    /// <summary>Two drivers as they were stored before there was a sign-in, one of them renting.</summary>
+    [Fact]
+    public async Task A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        using var first = api.Person(5);
+        using var second = api.Person(6);
+        var renting = await first.SignUpDriverAsync();
+        var idle = await second.SignUpDriverAsync(cnpj: "11222333000181", cnhNumber: "11122233344");
+        var rental = await first.RentAsync(motorcycle.Id);
+        rental.AssertCreated();
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "Subject" = NULL"""));
+        using var carla = api.Person(3, roles: "admin");
+
+        foreach (var path in new[] { $"/api/drivers/{renting.Id}", $"/api/drivers/{idle.Id}", $"/api/rentals/{rental.Id}" })
+        {
+            Assert.Equal(HttpStatusCode.OK, (await carla.ReadAsync(path)).Status);
+            Assert.Equal(HttpStatusCode.NotFound, (await _ana.ReadAsync(path)).Status);
+        }
+
+        (await _bruno.PostAsync("/api/drivers", SignUp(cnhNumber: LicenceOfBruno))).AssertRefused("CNPJ already exists");
+        Assert.Equal(2, await api.OnDatabaseAsync(db => db.Drivers.CountAsync(d => d.Subject == null)));
+        Assert.Equal(2, await DriversAsync());
+    }
 }

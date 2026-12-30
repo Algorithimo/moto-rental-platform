@@ -108,4 +108,78 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(called.Order(StringComparer.Ordinal), Rows.Select(row => $"{row.Data.Item1} {row.Data.Item2}").Order(StringComparer.Ordinal));
     }
+
+    private static string PathOf(string address, Guid driver, Guid rental) =>
+        System.Text.RegularExpressions.Regex.Replace(address, @"\{[^}]+\}", (IsAboutARental(address) ? rental : driver).ToString());
+
+    [Fact]
+    public async Task A_driver_reaches_everything_that_is_theirs()
+    {
+        var driver = await _ana.SignUpDriverAsync();
+        var none = await _ana.ReadAsync($"/api/rentals/driver/{driver.Id}");
+        Assert.Equal((HttpStatusCode.OK, 0), (none.Status, none.Data.GetProperty("total").GetInt32()));
+        var rental = await _ana.RentAsync((await api.Client.RegisterMotorcycleAsync()).Id);
+
+        try
+        {
+            Assert.Equal(driver.Id, (await _ana.ReadAsync("/api/drivers/me")).Id);
+            // in the order of the rows, whose last one closes the rental
+            foreach (var row in Rows.Select(row => row.Data))
+            {
+                var answer = await SendAsync(_ana, row.Item1, PathOf(row.Item2, driver.Id, rental.Id), "");
+                Assert.True(answer.Status == HttpStatusCode.OK, $"{row.Item1} {row.Item2}: {answer}");
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(PhotosOf(driver.Id))) Directory.Delete(PhotosOf(driver.Id), recursive: true);
+        }
+
+        Assert.Equal(RentalStatus.Completed, (await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync())).Status);
+        Assert.Equal(1, (await _ana.ReadAsync($"/api/rentals/driver/{driver.Id}")).Data.GetProperty("total").GetInt32());
+    }
+
+    [Fact]
+    public async Task The_administrator_reads_any_driver_and_rental()
+    {
+        var stored = await StoreAsync();
+        using var carla = api.Person(3, roles: "admin");
+
+        foreach (var row in Rows.Select(row => row.Data))
+        {
+            var ofBruno = await SendAsync(carla, row.Item1, PathOf(row.Item2, stored.Bruno, stored.RentalOfBruno), "");
+            var unknown = await SendAsync(carla, row.Item1, row.Item2, UnknownId);
+
+            Assert.True(ofBruno.Status == (row.Item1 == "GET" ? HttpStatusCode.OK : HttpStatusCode.Forbidden), $"{row.Item1} {row.Item2}: {ofBruno}");
+            if (row.Item1 == "GET") unknown.AssertNotFound(row.Item3);
+        }
+
+        await AssertBrunoStillRentsAsync(stored.RentalOfBruno);
+    }
+
+    [Fact]
+    public async Task Who_has_both_roles_reads_any_and_changes_only_their_own()
+    {
+        var stored = await StoreAsync();
+        using var duda = api.Person(4, roles: ["admin", "driver"]);
+        var driver = await duda.SignUpDriverAsync(cnpj: "11222333000181", cnhNumber: "11122233344");
+
+        foreach (var row in Rows.Select(row => row.Data))
+        {
+            var answer = await SendAsync(duda, row.Item1, PathOf(row.Item2, stored.Bruno, stored.RentalOfBruno), "");
+            if (row.Item1 == "GET") Assert.True(answer.Status == HttpStatusCode.OK, $"{row.Item1} {row.Item2}: {answer}");
+            else answer.AssertNotFound(row.Item3);
+        }
+
+        await AssertBrunoStillRentsAsync(stored.RentalOfBruno);
+        var rental = await duda.RentAsync((await api.Client.RegisterMotorcycleAsync(plate: "QWE1R23", identifier: "MOTO-003")).Id);
+        Assert.Equal(driver.Id, rental.Data.GetProperty("driverId").GetGuid());
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(duda, "POST", "/api/rentals/{id}/return", rental.Id.ToString())).Status);
+    }
+
+    private async Task AssertBrunoStillRentsAsync(Guid rental)
+    {
+        Assert.Equal(RentalStatus.Active, (await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync(r => r.Id == rental))).Status);
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Drivers.CountAsync(d => d.CNHImageUrl != null)));
+    }
 }

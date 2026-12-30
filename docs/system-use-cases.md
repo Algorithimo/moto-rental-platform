@@ -162,7 +162,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** signed in, and not yet registered as a driver, planned (#29). Today anyone may call.
 - **Endpoint:** `POST /api/drivers`.
 - **Main flow:**
-  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers.
+  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers. That the driver does not see it (PA-92, decided by the owner on 2026-12-29) is planned (#29, #35), and how the API stops asking for it is decided in #29.
   2. The platform checks the fields, and that no driver has the company number, the licence number or the identifier.
   3. The platform records the driver and answers 201 with the driver and its address.
   4. The driver goes on to send the licence photo (SUC-10).
@@ -330,7 +330,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   1. The driver informs the return date and confirms. The client sends the request with an `Idempotency-Key`.
   2. The platform accepts a date from today up to the expected end of the rental or, when that has passed, today only, and never before the start. So a rental created today cannot be returned today, and a late amount that was simulated for any day is registered only on that day.
   3. The platform charges as the simulation of the same day does, records the end date, completes the rental and answers it. The motorcycle is free again. It cannot be undone.
-  4. The charge is asked to the payment provider, planned (#70). Who asks for it is decided in #66 (SUC-16).
+  4. The charge is asked to the payment provider, planned (#70). The platform asks for it when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#66) (SUC-16).
 - **Alternative flows:**
   - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. What a return registered before its day charges is decided in #303.
   - A2. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. The rental is returned once ([ADR 0009](adr/0009-idempotency-key.md)).
@@ -359,7 +359,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver, planned (#29).
 - **Endpoint:** none yet. The charge and the reading of the payment state are planned (#67, #68). Where the state is read is decided in #68.
 - **Main flow:**
-  1. After the return, the charge is asked to the payment provider, a simulator where no real money moves, planned (#67, #70). Who asks is decided in #66.
+  1. After the return, the charge is asked to the payment provider, a simulator where no real money moves, planned (#67, #70). The platform asks for it when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#66).
   2. The screen shows "waiting for payment", planned (#70).
   3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
 - **Alternative flows:**
@@ -434,12 +434,11 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 | What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
 | What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |
 | How the caller joins the scope of the idempotency key | SUC-12, SUC-15 | decided in #29 |
-| Whether the identifier of the sign-up is typed, made by the screen or dropped (PA-92); the page follows the code, the driver types it | SUC-08 | decided in #29 and #35 |
+| How the API stops asking for the identifier of the sign-up, which the driver does not see (PA-92, decided by the owner on 2026-12-29); the page follows the code, the driver types it | SUC-08 | decided in #29 |
 | Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
-| Who asks for the charge: the platform or the screen (PA-93) | SUC-15, SUC-16 | decided in #66 |
 | The statuses of the answers to the payment provider, the tolerance, and what happens when a confirmation never arrives | SUC-16, SUC-17 | decided in #66 |
 | Where the payment state is read | SUC-16 | decided in #68 |
 | The kind of live channel | SUC-18 | decided in #66 |

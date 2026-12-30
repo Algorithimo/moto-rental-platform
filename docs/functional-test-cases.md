@@ -94,7 +94,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-029 | SUC-08 main | FR-10, FR-33 | no driver stored | D1 signs up | 201 with the driver and the address where it is read; D1 is stored | partly automated: the name and the identifier are read neither in the answer nor in the driver stored |
+| FT-029 | SUC-08 main | FR-10, FR-33 | no driver stored | D1 signs up | 201 with the driver and the address where it is read; D1 is stored | partly automated: the name and the identifier are read neither in the answer nor in the driver stored; that the driver does not see the identifier is planned (#29, #35) |
 | FT-030 | SUC-08 A1 | FR-10 | no driver stored, M1 registered | D1 signs up with category B; then asks to rent M1 | 201, and the category is stored; the rental is refused as in SUC-12 E4 | automated |
 | FT-031 | SUC-08 A2 | FR-11 | no driver stored | D1 signs up with `12.345.678/0001-95` and `123.456.789-01` | the sign-up is accepted, and 12345678000195 and 12345678901 are stored | automated |
 | FT-032 | SUC-08 E1 | FR-10, FR-11 | today is 10 June 2030 | a sign-up with no field; one with the birth date 2012-06-11, the company number `11.111.111/1111-11` and a licence number with a digit of another script | 400, each mistake in its field, all together: for the second, "Driver must be at least 18 years old", "CNPJ is not valid" and "CNH must have 11 digits". Nothing is stored | partly automated: the three are not sent together, and "CNPJ is not valid" is asked only of the validator; that nothing is stored is not read for the one with no field |
@@ -191,7 +191,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the charge of 210.00 is asked to the payment provider. Who asks is decided in #66 | partly automated: all but the charge, which is planned (#70) |
+| FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the charge of 210.00 is asked to the payment provider. The platform asks for it, planned (#66) | partly automated: all but the charge, which is planned (#70) |
 | FT-090 | SUC-15 A1 | FR-24 | R1 active | a return on 15 June, on that day; on 18 June; on 20 June, on that day; on 11 June, on that day | 138.00; 210.00; 310.00; 66.00, as in the simulation, and stored. What a return registered before its day charges is decided in #303 | partly automated: the amounts of today; the charge of a return before its day waits for the decision |
 | FT-091 | SUC-15 A2 | FR-22 | R1 returned with a key, its answer lost | the same request with the same key | the first answer, to the byte, with `Idempotency-Replayed: true`. The rental is returned once | automated |
 | FT-092 | SUC-15 A3 | FR-22 | a return of R1 on 20 June 2030 refused with a key, today being 10 June | R1 is returned on 18 June with a new key; then the first request is repeated with its key, and again 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | partly automated: the end of the 24 hours is asked only of a rental |
@@ -212,7 +212,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms. Who asks for the charge is decided in #66 | planned (#67, #68, #69, #70) |
+| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms. The platform asks for the charge, planned (#66) | planned (#67, #68, #69, #70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
 | FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment. What happens after that is decided in #66 | planned (#68) |
 
@@ -367,7 +367,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 |---|---|---|
 | #24 | FT-041, FT-042 | Checks the content of the photo and removes the replaced one |
 | #28 | FT-001, FT-004, FT-005, FT-007 to FT-011 | Checks the token and the role |
-| #29 | FT-036, FT-037, FT-071, FT-077 | Ties the driver to who signed in |
+| #29 | FT-029, FT-036, FT-037, FT-071, FT-077 | Ties the driver to who signed in |
 | #32 | FT-001, FT-003, FT-004 | Signs in and out on the screen |
 | #33 | FT-012 to FT-015, FT-018 to FT-024 | The screen of the fleet |
 | #34 | FT-025 to FT-028 | The screen of the notifications |

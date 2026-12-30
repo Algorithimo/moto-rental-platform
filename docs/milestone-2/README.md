@@ -32,6 +32,7 @@ The progress of the milestone, where a session resumes from, is in [roadmap-anda
 - [#43](https://github.com/Algorithimo/moto-rental-platform/issues/43) Monitoring view: follow one rental end to end
 - [#66](https://github.com/Algorithimo/moto-rental-platform/issues/66) ADR-0005: payment confirmation by webhook and live updates by WebSocket
 - [#67](https://github.com/Algorithimo/moto-rental-platform/issues/67) Payment provider simulator that sends signed webhooks
+- [#320](https://github.com/Algorithimo/moto-rental-platform/issues/320) Ask the payment provider for the charge when a return is registered
 - [#68](https://github.com/Algorithimo/moto-rental-platform/issues/68) Receive payment webhooks: signature check and idempotent processing
 - [#69](https://github.com/Algorithimo/moto-rental-platform/issues/69) Live updates over WebSocket: payment confirmed, availability, notifications
 - [#70](https://github.com/Algorithimo/moto-rental-platform/issues/70) Angular: live payment status, availability and notifications

@@ -204,7 +204,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
 - **Endpoint:** `POST /api/drivers/{id}/cnh-image`.
 - **Main flow:**
-  1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting).
+  1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting). A JPEG file is accepted too, planned (#24): today it is refused as in E5.
   2. The platform checks that there is a file, its size, that the driver exists and the extension of the name. Checking the content is planned (#24).
   3. The platform keeps the file under a name of its own, links it to the driver and answers the driver with where the photo was stored.
 - **Alternative flows:**
@@ -283,7 +283,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Endpoint:** `GET /api/rentals/{id}`, `GET /api/rentals/driver/{driverId}`.
 - **Main flow:**
   1. The driver asks for their rentals.
-  2. The platform answers a page of them, active or completed, newest first, with the total.
+  2. The platform answers a page of them, active or completed, newest first, with the total. Each rental, here and in A1, brings the model and the plate of its motorcycle, planned (#36): today it has only the id of the motorcycle.
 - **Alternative flows:**
   - A1. One rental is asked for by its id: status, dates and, after the return, what was charged.
   - A2. The driver has no rental, or no driver has the id: an empty list, not 404.
@@ -330,7 +330,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   1. The driver informs the return date and confirms. The client sends the request with an `Idempotency-Key`.
   2. The platform accepts a date from today up to the expected end of the rental or, when that has passed, today only, and never before the start. So a rental created today cannot be returned today, and a late amount that was simulated for any day is registered only on that day.
   3. The platform charges as the simulation of the same day does, records the end date, completes the rental and answers it. The motorcycle is free again. It cannot be undone.
-  4. The charge is asked to the payment provider, planned (#70). The platform asks for it when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#66) (SUC-16).
+  4. The platform asks the payment provider for the charge when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#320), and the screen only follows it (SUC-16).
 - **Alternative flows:**
   - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. What a return registered before its day charges is decided in #303.
   - A2. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. The rental is returned once ([ADR 0009](adr/0009-idempotency-key.md)).
@@ -359,7 +359,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver, planned (#29).
 - **Endpoint:** none yet. The charge and the reading of the payment state are planned (#67, #68). Where the state is read is decided in #68.
 - **Main flow:**
-  1. After the return, the charge is asked to the payment provider, a simulator where no real money moves, planned (#67, #70). The platform asks for it when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#66).
+  1. When it registers the return, the platform asks the payment provider for the charge (PA-93, decided by the owner on 2026-12-29), planned (#320). The provider is a simulator where no real money moves, planned (#67).
   2. The screen shows "waiting for payment", planned (#70).
   3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
 - **Alternative flows:**

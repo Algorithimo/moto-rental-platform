@@ -243,7 +243,7 @@ Not decided on every state: #303.
 
 ### `payment`: payment, driver
 
-All of it is planned (#66 to #70), and every state says "Simulated payment: no real money moves" (screen).
+All of it is planned (#66 to #70, #320), and every state says "Simulated payment: no real money moves" (screen).
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
@@ -281,7 +281,7 @@ Two points have both options drawn, with a switch below the screen that says whi
 | Point | Chosen | Option A | Option B |
 |---|---|---|---|
 | PA-92, the identifier of the sign-up | B | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asks today | `signup-form-b`: the driver does not see it |
-| PA-93, who asks for the charge | A | `return-done`: the platform, when it registers the return | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
+| PA-93, who asks for the charge | A | `return-done`: the platform, when it registers the return, planned in #320 | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
 
 Decided on the same day: the real screens of Milestone 2 are in English (PA-98), the answer of a rental gains the model and the plate (planned in #36), and a photo in JPEG is accepted too (planned in #24), both of PA-99. The days used of a registered return, the third item of PA-99, are open. Each point is in the [progress page](../milestone-2/roadmap-andamento.md).
 

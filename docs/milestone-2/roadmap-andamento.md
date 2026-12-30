@@ -66,7 +66,7 @@ If changed: one more service, or a script, that applies the file.
 State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
-The prototype (#87) was approved by itself on 2026-12-29. The rest stays: #84, #85, #86 and #88 are still to be asked together.
+The prototype (#87) was approved by itself on 2026-12-29. The rest stays: #84, #85, #86 and #88 are still to be asked together. He approved it by the images and the file he was sent, and whether he opened the file is not known, so the fourth criterion of #87, which asks for the prototype running, is met in part. To ask with them: that he opens it.
 Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
@@ -86,10 +86,10 @@ Where: SUC-08 of `docs/system-use-cases.md`, plans of #29 and #35.
 If changed: SUC-08, and with the last option the sign-up of the API.
 
 ### PA-93 - Who starts the payment
-State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the platform asks for the charge when it registers the return (option A of the prototype), and the screen only follows it
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the platform asks for the charge when it registers the return (option A of the prototype), and the screen only follows it. #320 builds the request; #66 keeps the contract
 Chosen: the page writes "the charge is asked for" and leaves who asks to #66: UC-12 says the provider charges after the return, #70 says the return screen starts it, #67 only says the simulator accepts a charge request, and TM-50 asks that what the simulator offers for tests is not usable by a client.
 Other options: recommended to #66: the platform asks for the charge when it registers the return, so the amount comes from the platform and not from the browser; or the screen asks the simulator.
-Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67 and #70.
+Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67, #70 and #320.
 If changed: those two use cases.
 
 ### PA-94 - The third criterion of #27 is met in part

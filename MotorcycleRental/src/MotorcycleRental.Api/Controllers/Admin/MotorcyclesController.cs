@@ -9,6 +9,7 @@ using MotorcycleRental.Application.Interfaces;
 namespace MotorcycleRental.Api.Controllers.Admin
 {
     [Route("api/admin/motorcycles")]
+    [Authorize(Policies.Administrator)]
     public class MotorcyclesController : BaseController
     {
         private readonly IMotorcycleService _motorcycleService;
@@ -64,7 +65,6 @@ namespace MotorcycleRental.Api.Controllers.Admin
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
         /// <response code="409">The plate already belongs to a motorcycle.</response>
         [HttpPost]
-        [Authorize(Policies.Administrator)]
         [ProducesResponseType<ApiResponse<MotorcycleResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]

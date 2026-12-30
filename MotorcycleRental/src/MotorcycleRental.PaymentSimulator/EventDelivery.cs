@@ -33,6 +33,10 @@ namespace MotorcycleRental.PaymentSimulator
                     await Task.Delay(WaitAfter(attempt, asked), clock, stopping);
                 }
             }
+            catch (Exception) when (stopping.IsCancellationRequested)
+            {
+                // The event is lost with the charge, and comes back when the platform asks for it again (D217)
+            }
             catch (Exception unexpected)
             {
                 log.LogError(unexpected, "The event {EventId} of the rental {RentalId} was not sent, and is not sent again until its charge is asked for again",

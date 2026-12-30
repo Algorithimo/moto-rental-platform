@@ -243,3 +243,11 @@ Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration:
    System.InvalidOperationException : broken, on purpose
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 285 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 11, told to stop
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Told_to_stop_it_ends_with_no_error [236 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                                                          ↓ (pos 1)
+Collection: [Tuple ("Event evt_0a1b2c3d000040008000000000000067 of the "···, null, Information, "Event {EventId} of the rental {RentalId}, attempt "···), Tuple ("The event evt_0a1b2c3d000040008000000000000067 of "···, System.Threading.Tasks.TaskCanceledException: A task was canceled.
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 266 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

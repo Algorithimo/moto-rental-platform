@@ -202,6 +202,19 @@ public class EventDeliveryTests
         Assert.Equal(2, _receiver.Received.Count);
     }
 
+    [Fact]
+    public async Task Told_to_stop_it_ends_with_no_error()
+    {
+        using var stopping = new CancellationTokenSource();
+        _receiver.Answer = () => { stopping.Cancel(); return Status(500); };
+        _charges.Ask(Rental, 21000, refuse: false, out var toSend);
+
+        await _delivery.DeliverAsync(toSend!, stopping.Token);
+
+        Assert.Single(_receiver.Received);
+        Assert.DoesNotContain(_log.Entries, e => e.Level >= LogLevel.Warning);
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {

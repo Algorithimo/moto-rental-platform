@@ -296,3 +296,9 @@ Expected: 2030-06-18T14:01:02.0000000+00:00
 Actual:   2030-06-18T14:00:02.0000000+00:00
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 218 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 15, an error nobody expected
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorAnswerTests.An_error_nobody_expected_also_says_it_is_simulated [33 ms]
+  Error Message:
+   System.InvalidOperationException : broken, on purpose
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 70 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

@@ -54,6 +54,8 @@ public sealed class LicencePhotoReadingTests(ApiFixture api) : IAsyncLifetime
     {
         using var response = await client.GetAsync(address, TestContext.Current.CancellationToken);
         Assert.Equal((HttpStatusCode.OK, mediaType), (response.StatusCode, response.Content.Headers.ContentType?.MediaType));
+        // the bytes are of who sent them: a browser is told not to take them for a page
+        Assert.Equal(["nosniff"], response.Headers.GetValues("X-Content-Type-Options"));
         Assert.Equal(content, await response.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
     }
 

@@ -26,6 +26,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T71 | #89 collaborations specification | done | none (a document); script of the evidence folder | PA-91; approved by the owner on 2026-12-30; PA-112 decided |
 | T72 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
 | T73 | #31 Angular skeleton | done | 25 of `web/`, 755 integration, 752 unit | PA-116 and PA-117 decided |
+| T74 | #32 Angular login (OIDC) and role guards | done | 134 of `web/`, 755 integration, 752 unit | PA-118, PA-119 |
 
 ## Open points
 
@@ -235,6 +236,20 @@ Other options: not required, with only the rule of the loop.
 Where: `.github/rulesets/main.json`.
 If changed: that line and the pages that count the checks.
 
+### PA-118 - Whether the provider gives a new refresh token at each renewal
+State: OPEN
+Chosen: the same one each time, as Keycloak does with no setting. A refresh token that was stolen works until the session ends (30 minutes idle, 10 hours, or the sign-out); an answer that was lost costs nothing, because the next renewal works. Recommended for the local stack, where the token is only in the memory of the page; #30 looks at it again for the published provider.
+Other options: a new one each time, and the one of before is refused. The second use of a stolen token shows the theft; a person whose answer was lost passes by the provider again.
+Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `web/src/app/auth/oidc-provider.ts`, D237.
+If changed: two lines in the realm file, which a stack that exists does not read, and a check with two tabs of one person.
+
+### PA-119 - What is said when the person signs out and the provider does not answer
+State: OPEN
+Chosen: "You signed out", as drawn, and below it "The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser". Recommended: without it "Sign in again" could let the next person in with no password, and nothing would have said so.
+Other options: only what is drawn.
+Where: `web/src/app/signin/sign-in.ts`; the prototype has no such state.
+If changed: that sentence and its test.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -258,6 +273,8 @@ If changed: that line and the pages that count the checks.
 | T70 #327 | `docs/milestone-2/327-security-headers/result.md` | Nobody tried a browser without the antivirus of the machine between it and the API. |
 | T70 #327 | `MotorcycleRental/src/MotorcycleRental.Api/Middleware/SecurityHeadersMiddleware.cs` | A new version of Swashbuckle can change the style of the logo with no test turning red. Proposal: a test that computes the hash from `/swagger/swagger-ui-standalone-preset.js`. |
 | T70 #327 | `docs/milestone-2/327-security-headers/evidence/browse.mjs` | The script depends on a folder of the npx cache of the machine that ran it. |
+| T73 #31 | `web/package.json` | The `overrides` stay, some of them a major ahead of what Angular CLI 21 asks. `ng add` and `ng update` were not tried with them; #32 added its package with `npm install`. |
+| T74 #32 | `docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs` | It takes a card of the use cases as one with a screen by the word "planned" after "Screen:". The card of SUC-01 keeps that word ("planned by the prototype"), and so has to each card that #33 to #37 change, or the script has to learn the word "exists". |
 
 ## Causes of refusal
 

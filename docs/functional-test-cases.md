@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.4, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.5, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24; 1.5, the sign-in in the front end, whose tests are of the project `web`, #32), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -42,16 +42,16 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-001 | SUC-01 main | FR-30, FR-31 | an account of an administrator | they sign in and open the application | they see what the role `admin` may use and nothing of the driver; the token carries the role, and the API checks it at each request | partly checked by `MotorcycleRental/smoke-test.sh`: a test administrator gets a token with the role `admin` alone and registers a motorcycle, which is refused to the test driver; the application is planned (#32) |
+| FT-001 | SUC-01 main | FR-30, FR-31 | an account of an administrator | they sign in and open the application | they see what the role `admin` may use and nothing of the driver; the token carries the role, and the API checks it at each request | automated |
 | FT-002 | SUC-01 A1 | FR-30 | a person with no account | they create one in the page of the identity provider, which signs them in | the token carries the role `driver`, and never `admin` | checked by `docs/milestone-2/027-local-identity-provider/evidence/sign-up.mjs`, by hand |
-| FT-003 | SUC-01 A2 | FR-30 | an administrator signed in | they sign out | nothing of the role is shown any more; a token already given is not expected to end | planned (#32) |
-| FT-004 | SUC-01 A3 | FR-30 | a driver signed in, whose token of five minutes has ended | the application sends a request with it | 401; the application renews the token, repeats the request and it is answered | partly automated: the 401 of a token that ended; the renewal by the application is planned (#32) |
+| FT-003 | SUC-01 A2 | FR-30 | an administrator signed in | they sign out | nothing of the role is shown any more; a token already given is not expected to end | automated |
+| FT-004 | SUC-01 A3 | FR-30 | a driver signed in, whose token of five minutes has ended | the application sends a request with it | 401; the application renews the token, repeats the request and it is answered | automated |
 | FT-005 | SUC-01 A4 | FR-30 | the provider stopped, the API with its keys already read, a token still valid | a request with the token | answered as usual | automated |
 | FT-006 | SUC-01 E1 | FR-30 | an account at the provider | the person types a wrong password | the provider says so and gives no token | partly checked by `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, by hand: the wrong password is sent by the script that asks for a token, and not typed in the page of the provider |
 | FT-007 | SUC-01 E2 | FR-31 | no token; a token that is not valid | a motorcycle is registered: M1 | 401, "Sign in to do this. If you had signed in, sign in again: your session may have ended.", and no motorcycle is stored | automated |
 | FT-008 | SUC-01 E3 | FR-31 | a driver signed in | they register M1 | 403, "Your account is not allowed to do this. Use an account with the right role.", and no motorcycle is stored | automated |
-| FT-009 | SUC-01 E4 | FR-31 | an administrator with a valid token, whose role was taken away at the provider | they register M1 before the token ends, and M2 after | M1 is stored; for M2, 403 and nothing is stored. The token is accepted until 30 seconds after its end | partly automated: with a token that has the role and the next one that does not; that the provider takes the role away is not asked |
-| FT-010 | SUC-01 E5 | FR-30 | the provider stopped | a person signs in; another renews a token; the API, which has no key yet, receives a token | nobody signs in or renews. The request to the API is answered 500 and nothing is stored | partly automated: the request to the API; that a person gets no token is seen by hand, with `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, and a renewal is not asked for |
+| FT-009 | SUC-01 E4 | FR-31 | an administrator with a valid token, whose role was taken away at the provider | they register M1 before the token ends, and M2 after | M1 is stored; for M2, 403 and nothing is stored. The token is accepted until 30 seconds after its end | partly automated: with a token that has the role and the next one that does not; that the provider takes the role away is seen by hand, with `docs/milestone-2/032-angular-login/evidence/browser.mjs` |
+| FT-010 | SUC-01 E5 | FR-30 | the provider stopped | a person signs in; another renews a token; the API, which has no key yet, receives a token | nobody signs in or renews. The request to the API is answered 500 and nothing is stored | partly automated: the request to the API; that a person gets no token is seen by hand, with `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, and in the application, a renewal included, with `docs/milestone-2/032-angular-login/evidence/browser.mjs` |
 | FT-011 | SUC-01 E6 | FR-30 | the provider changed its keys | a request with a token signed by the new key, repeated until the API has read it | 401 and nothing is stored, and then it is answered. It can take five minutes | automated |
 
 ## 4. Fleet
@@ -259,7 +259,7 @@ What any request can receive is in section 3 of the [system use cases](system-us
 
 ## 8. Tests that prove the cases
 
-The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests`. The project is said because four class names exist in both. An issue that renames one of these tests changes this table.
+The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests`. The project is said because four class names exist in both. The ones of the project `web` are in `web/src/app`, named by their file and title. An issue that renames one of these tests changes this table.
 
 | Test | Project | Cases |
 |---|---|---|
@@ -390,10 +390,21 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `TokenTests.A_role_taken_away_is_worth_until_the_next_token` | integration | FT-009 |
 | `TokenTests.A_token_that_does_not_say_who_is_refused` | integration | FT-007 |
 | `TokenTests.A_token_that_is_not_good_is_refused` | integration | FT-004, FT-007 |
-| `TokenTests.With_another_role_the_answer_is_403` | integration | FT-008 |
+| `TokenTests.With_another_role_the_answer_is_403` | integration | FT-001, FT-008 |
 | `TokenTests.With_no_token_the_answer_is_401` | integration | FT-007 |
 | `ValuesTheDatabaseRefusesTests.A_null_character_in_the_filter_by_plate_is_told_by_the_name_of_the_filter` | integration | FT-018 |
 | `ValuesTheDatabaseRefusesTests.The_simulation_of_a_return_so_late_that_its_amount_does_not_fit_is_told_by_its_date_and_the_day_before_is_accepted` | integration | FT-088 |
+| `auth.interceptor.spec.ts: a 403 after a renewal shows that the account may not, because the role was taken away` | web | FT-009 |
+| `auth.interceptor.spec.ts: a renewal with no answer shows that the sign-in is unavailable, and gives the 401 to who asked` | web | FT-010 |
+| `auth.interceptor.spec.ts: on a 401 renews the token and repeats the same request once` | web | FT-004 |
+| `auth.interceptor.spec.ts: sends the token to the API` | web | FT-001 |
+| `auth.interceptor.spec.ts: several 401 together make one renewal, and each request is repeated` | web | FT-004 |
+| `guards.spec.ts: an administrator opens each address of the administrator, and none of the driver` | web | FT-001 |
+| `oidc-provider.spec.ts: renews with the refresh token, and opens no frame` | web | FT-004 |
+| `oidc-provider.spec.ts: signs out at the provider with the ID token as the hint and the address to come back to` | web | FT-003 |
+| `session.spec.ts: signing out clears the person, the mark and the return address before the provider is asked, once` | web | FT-003 |
+| `shell.spec.ts: "Sign out" shows at once that the person signed out, with nothing of the role` | web | FT-003 |
+| `shell.spec.ts: UT-105 the menu of the administrator` | web | FT-001 |
 
 ## 9. Issues that should receive cases
 
@@ -401,7 +412,6 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 
 | Issue | Cases | Why |
 |---|---|---|
-| #32 | FT-001, FT-003, FT-004 | Signs in and out on the screen |
 | #33 | FT-012 to FT-015, FT-018 to FT-024 | The screen of the fleet |
 | #34 | FT-025 to FT-028 | The screen of the notifications |
 | #35 | FT-029 to FT-037, FT-039, FT-041 to FT-043, FT-045, FT-047, FT-048 | The screen of the sign-up and of the photo |
@@ -434,7 +444,7 @@ Issue #323 writes them, starting with the first group (PA-95, decided by the own
 | That a refusal stores nothing | FT-043, FT-044, FT-046, FT-060 |
 | The sign-in, asked in part | FT-006, FT-009, FT-010 |
 
-Proved in part only because the rest is planned: FT-001, FT-004, FT-028, FT-052, FT-089, FT-090
+Proved in part only because the rest is planned: FT-028, FT-052, FT-089, FT-090
 
 The sentences of 405 and 415 have no test either (section 7); they are of #323 too.
 
@@ -442,7 +452,7 @@ The sentences of 405 and 415 have no test either (section 7); they are of #323 t
 
 Counts by identifier: FT 119
 
-Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 61; partly automated: 37; no test: 2; planned: 16; checked by a script: 1; partly checked by a script: 2; tests: 131; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 64; partly automated: 36; no test: 2; planned: 15; checked by a script: 1; partly checked by a script: 1; tests: 142; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -524,3 +534,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-57 | FT-005, FT-010 |
 | RK-60 | FT-097: to everybody the rental of a driver with no person is one of somebody else. That nobody reaches or claims such a driver is proved by `DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody` (integration) |
 | RK-63 | FT-119 |
+| RK-68 | FT-003. That no token is in a storage of the browser is proved by `oidc-provider.spec.ts: keeps no token in localStorage or sessionStorage, at any step` (web) |

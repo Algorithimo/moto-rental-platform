@@ -275,6 +275,17 @@ The questions 5 to 9 that were left to it above, answered in the [result](../mil
 - **The caller is in the scope of the idempotency key (D211)**, said in [ADR 0009](0009-idempotency-key.md).
 - **Whose is the document of a sign-up** is not answered: nothing the platform has can tell. It was left to the owner, who answered on 2026-12-30 (PA-106).
 
+## What #32 settled (2026-12-30)
+
+The front end signs people in ([result](../milestone-2/032-angular-login/result.md)):
+
+- **Where the tokens are (D236).** In the memory of the page, and in no storage of the browser. `sessionStorage` keeps what the code flow needs while the person is at the provider, and a mark that this tab was signed in. A tab that is reloaded goes to the provider with `prompt=none` and comes back signed in, to the same address, with nothing typed.
+- **How a sign-in goes on and ends (D237).** The token is renewed only when the API answers 401, with the refresh token, once for all the requests that wait. It ends with "Sign out", which clears the page first and then ends the session at the provider, or when the provider refuses the renewal.
+- **When the provider is down (D238).** The page asks for its document before it sends the person there, and says that the sign-in is unavailable; a token that is still valid goes on working.
+- **The document of Keycloak is given to a page of any origin**; the token endpoint is not, and refuses with 403 an origin that the client does not have. Seen running: a check that asks only for the document proves nothing about the origin.
+
+What #30 has to look at again: a provider at another site, whose cookie a browser may not send in a hidden frame (none is used here); the name of the client, `moto-rental-web`, which is in the code; whether the refresh token changes at each renewal (PA-118); and a server of ours that keeps the tokens in a cookie no script reads, stronger than the memory of the page (RK-68).
+
 ## Sources
 
 All read on 2026-12-29. The questions and answers behind them are in the [research](../milestone-2/026-identity-provider/evidence/01-research.md), and the [list of links opened](../milestone-2/026-identity-provider/evidence/05-links-opened.txt) has the answer of each.

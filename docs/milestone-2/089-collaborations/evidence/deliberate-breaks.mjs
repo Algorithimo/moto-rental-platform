@@ -30,6 +30,7 @@ const breaks = [
   ['(m) an invented endpoint', ['A->>D: claims the key', 'A->>D: POST /api/invented'], 'addresses: not in the architecture overview: POST /api/invented'],
   ['(n) a closed issue', ['planned (#57)', 'planned (#67)'], 'planned issues: #67 is closed'],
   ['(o) a stated count changed', ['ports: 16;', 'ports: 15;'], 'stated counts: ports: 15 stated, 16 counted'],
+  ['(q) a file of the front end that does not exist (#32)', ['`web/src/app/auth/auth.interceptor.ts`', '`web/src/app/auth/none.ts`'], 'paths: not found: web/src/app/auth/none.ts'],
   ['(p) a broken link', ['(architecture-review.md)', '(architecture-reviews.md)'], 'links: not found: architecture-reviews.md'],
 ];
 

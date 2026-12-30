@@ -6,7 +6,7 @@ namespace MotorcycleRental.PaymentSimulator
         public long AmountInCents => amountInCents;
         public bool Refused => refused;
 
-        /// <summary>Made from the rental, so it is the same after a restart (D217). It has no full stop, which separates the signed parts.</summary>
+        /// <summary>Made from the rental, so it is the same after a restart (D218). It has no full stop, which separates the signed parts.</summary>
         public string EventId => $"evt_{rentalId:N}";
 
         /// <summary>The event as it is sent, once the charge is confirmed: every attempt sends these bytes.</summary>
@@ -18,7 +18,7 @@ namespace MotorcycleRental.PaymentSimulator
 
     public enum ChargeOutcome { Created, Repeated, AnotherAmount, Refused }
 
-    /// <summary>The charges asked for, in memory: a restart forgets them (D217).</summary>
+    /// <summary>The charges asked for, in memory: a restart forgets them (D218).</summary>
     public sealed class Charges
     {
         private readonly Dictionary<Guid, Charge> _byRental = [];

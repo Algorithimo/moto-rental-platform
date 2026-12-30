@@ -108,3 +108,14 @@ Expected: 00:00:00.5000000
 Actual:   00:00:00
 Failed!  - Failed:    24, Passed:     0, Skipped:     0, Total:    24, Duration: 227 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 3, the charges
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.Another_amount_for_the_same_rental_is_refused_and_the_first_is_kept [46 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: AnotherAmount
+Actual:   Created
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.The_same_charge_again_is_the_same_charge [2 ms]
+  Error Message:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 105 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

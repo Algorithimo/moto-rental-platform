@@ -21,7 +21,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-101 and PA-102 decided |
 | T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97, PA-103, PA-106; PA-92 built |
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
-| T69 | #67 payment provider simulator | in review | 679 integration, 678 unit | PA-107 |
+| T69 | #67 payment provider simulator | in review | 680 integration, 679 unit | PA-107 |
 
 ## Open points
 
@@ -211,6 +211,10 @@ If changed: that class, a volume and the reading of it at the start.
 | T63 #86 | `docs/milestone-2/086-functional-test-cases/evidence/03-cases-against-tests.md` | The part of `checks.sh` of #27 that serves FT-006 and FT-010 only prints its result and does not judge it; the page says "by hand", and not that the output must be read. |
 | T64 #28 | `docs/issues/004-dotnet10/run.sh`, `docs/issues/004-dotnet10/scenario.mjs` | The characterization of #4 changed and nobody has run it since: run it before using it as a reference. |
 | T64 #28 | `docs/milestone-2/028-api-authorization/evidence/07-swagger.png` | It shows the 200 and not the sign-in through Keycloak. The reviewer walked that path again, and it works. |
+| T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/EventDelivery.cs` | A `Retry-After` that does not fit the type of .NET is ignored, and the normal wait is used. |
+| T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/SimulatorSettings.cs` | A tiny `Webhook:TimeoutSeconds` stops the start with an error that does not name the setting. |
+| T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/SimulatorSettings.cs` | It is a record that holds the secrets, and a record writes all its values as text: never write it to a log. |
+| T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/EventDelivery.cs` | An event already held by `outOfOrder` waits up to 60 s even when the mode goes back to `normal`. |
 
 ## Causes of refusal
 
@@ -221,3 +225,4 @@ If changed: that class, a volume and the reading of it at the start.
 | T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |
 | T64 #28 | The test of the matrix passed with an API that refuses everybody | The expected status came from the API under test. |
 | T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |
+| T69 #67 | In the mode `outOfOrder`, a charge that came while the one that waited its minute was being sent again was not held; and no test saw a redirect being followed | The place of the held event was left only when all its attempts ended, and the test asked for the second charge after that. The unit test of the 302 has a network made for the test, which never follows one. |

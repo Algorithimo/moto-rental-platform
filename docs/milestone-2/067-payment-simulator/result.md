@@ -17,7 +17,7 @@ FT-111 is automated. FT-105 and FT-108 have only the part of the provider, and s
 
 | # | Proof |
 |---|---|
-| C1 | [01-suite.txt](evidence/01-suite.txt): 678 unit and 679 integration, 0 failures (before: 616 and 657). [02-red.txt](evidence/02-red.txt): each test red before its code, and 19 deliberate changes, each status and each mode among them, with the tests that went red |
+| C1 | [01-suite.txt](evidence/01-suite.txt): 679 unit and 680 integration, 0 failures (before: 616 and 657). [02-red.txt](evidence/02-red.txt): each test red before its code, and 19 deliberate changes, each status and each mode among them, with the tests that went red |
 | C2 | [03-init-env.txt](evidence/03-init-env.txt) |
 | C3 to C6 | [04-stack.txt](evidence/04-stack.txt), by [stack.sh](evidence/stack.sh) |
 | C7 | [05-sandbox.txt](evidence/05-sandbox.txt): from the client agent the name does not resolve and the proxy answers 403; from the main network the same request answers 401 |
@@ -51,6 +51,26 @@ FT-111 is automated. FT-105 and FT-108 have only the part of the provider, and s
 **Outside the plan, asked for by the coordinator** after the review of pull request 325, in one commit: the row T68 says that PA-104 and PA-105 are decided; step 1 of the change of ADR 0012 says that the state of a payment can be read only after #320 and #68; the version of the system use cases names the change of SUC-18; the testing guide says that `run.sh` of the characterization also changed since its last run.
 
 ADR 0012 was read again after its change of 2026-12-30. It is about the screens and the live channel: the contract of the simulator is the same.
+
+## Refused by the reviewer, and corrected
+
+The review of 725d9dc found two things. The red of both is at the end of [02-red.txt](evidence/02-red.txt).
+
+| Found | Cause | Correction |
+|---|---|---|
+| In the mode `outOfOrder`, a held event that waited its 60 s with no other charge went alone and, while it was being sent again, the next charge was not held | The place was left only in the `finally`, after all the attempts. The test asked for the second charge when the first had already ended | The place is left when the wait ends. `EventDeliveryTests.A_charge_that_comes_while_the_one_that_went_alone_is_still_sent_again_is_held_too`, red before the correction |
+| With redirects followed, every test stayed green, against "Anything but a 2xx is repeated" of ADR 0012 | The unit test of the 302 replaces the network with one that never follows a redirect. The code was right | `PaymentSimulatorTests.A_redirect_is_not_followed_and_the_event_is_sent_again_to_the_configured_address`, with a real server, red with `AllowAutoRedirect` changed to `true` |
+
+`docs/business-use-cases.md`, outside the list of the plan, now names only what is missing of the payment; the coordinator allowed it.
+
+## Known limits
+
+Observed by the reviewer and left as they are:
+
+- A `Retry-After` that does not fit the type of .NET is ignored, and the normal wait is used.
+- A tiny `Webhook:TimeoutSeconds` stops the start with an error that does not name the setting.
+- `SimulatorSettings` is a record that holds the secrets, and a record writes all its values as text: never write it to a log.
+- An event already held by `outOfOrder` waits up to 60 s even when the mode goes back to `normal`.
 
 ## Not checked
 

@@ -1,0 +1,42 @@
+admin: sub 3ce6dc16-f51b-4473-b99e-52e77141d688, roles ["admin"]
+driver: sub 51093c88-5358-46e4-8787-8ac9c91bcd21, roles ["driver"]
+-- 100 tokens asked together
+answers 200: 100
+connections of Keycloak seen, at most: 6
+registering the motorcycle v12-0 answers 201
+-- the database stops
+$ bash get-token.sh admin
+Keycloak answered 500 (For more on this error consult the server log.). Its log, in this folder: docker compose logs keycloak
+[exit 1]
+the database is back: a token after 6 tries
+admin: sub 3ce6dc16-f51b-4473-b99e-52e77141d688, roles ["admin"]
+driver: sub 51093c88-5358-46e4-8787-8ac9c91bcd21, roles ["driver"]
+-- Keycloak is stopped
+$ bash get-token.sh admin
+Keycloak does not answer at http://127.0.0.1:28180. Start it in this folder with: docker compose up -d --wait keycloak
+[exit 1]
+registering the motorcycle v12-1 answers 201
+$ docker compose up -d --wait   [exit 0, 11 s]
+admin: sub 3ce6dc16-f51b-4473-b99e-52e77141d688, roles ["admin"]
+driver: sub 51093c88-5358-46e4-8787-8ac9c91bcd21, roles ["driver"]
+-- Keycloak accepts and never answers
+$ bash get-token.sh admin
+Keycloak does not answer at http://127.0.0.1:28180. Start it in this folder with: docker compose up -d --wait keycloak
+[exit 1]
+10 s
+-- other passwords in .env, the volume stays
+$ docker compose up -d --wait   [exit 0, 24 s]
+$ bash get-token.sh driver
+Keycloak refused the password of driver@example.test in ".env". The one that holds is the one of the first start of this stack: a new ".env" does not change it
+[exit 1]
+the administrator of the console signs in: 400
+$ docker compose up -d --wait   [exit 0, 20 s]
+admin: sub 3ce6dc16-f51b-4473-b99e-52e77141d688, roles ["admin"]
+driver: sub 51093c88-5358-46e4-8787-8ac9c91bcd21, roles ["driver"]
+-- wrong arguments
+$ bash get-token.sh
+usage: bash get-token.sh admin|driver [--claims]
+[exit 2]
+$ bash get-token.sh somebody
+usage: bash get-token.sh admin|driver [--claims]
+[exit 2]

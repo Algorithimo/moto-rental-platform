@@ -1,0 +1,38 @@
+$ docker compose down --volumes  [exit 0]
+[exit 0, 73 s]
+ok: the 6 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: GET /health/ready answered 200
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: a motorcycle was registered (database reached)
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+-- the role of the driver is admin
+[exit 1, 54 s]
+ok: the 6 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: GET /health/ready answered 200
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: a motorcycle was registered (database reached)
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: the test admin gets a token with the role admin alone
+in the token of the test driver: roles ["admin"]
+FAIL: the token of the test driver is not the expected one
+-- another KC_HOSTNAME
+[exit 1, 54 s]
+ok: the 6 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: GET /health/ready answered 200
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: a motorcycle was registered (database reached)
+ok: the worker sent the event and stored the notification of the motorcycle
+in the token of the test admin: iss http://localhost:28181/realms/moto-rental
+FAIL: the token of the test admin is not the expected one
+left of i27: 0 containers, 0 volumes

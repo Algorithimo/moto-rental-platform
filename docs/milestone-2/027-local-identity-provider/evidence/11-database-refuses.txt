@@ -1,0 +1,42 @@
+admin: sub 6984629c-9264-428d-b62e-f549e32ffbe0, roles ["admin"]
+driver: sub 0858ba00-d41c-4e94-a4c6-35d5e4a2456e, roles ["driver"]
+-- the volume has another password than .env, with Keycloak running
+ALTER ROLE
+ Container i27_keycloak_db  service "keycloak-db" didn't complete successfully: exit 2
+service "keycloak-db" didn't complete successfully: exit 2
+$ docker compose up -d --wait   [exit 1, 2 s]
+ALTER ROLE
+psql: error: connection to server at "postgres" (172.23.0.2), port 5432 failed: FATAL:  password authentication failed for user "postgres"
+admin: sub 6984629c-9264-428d-b62e-f549e32ffbe0, roles ["admin"]
+driver: sub 0858ba00-d41c-4e94-a4c6-35d5e4a2456e, roles ["driver"]
+-- corrected
+ALTER ROLE
+$ docker compose up -d --wait   [exit 0, 2 s]
+admin: sub 6984629c-9264-428d-b62e-f549e32ffbe0, roles ["admin"]
+driver: sub 0858ba00-d41c-4e94-a4c6-35d5e4a2456e, roles ["driver"]
+-- the same on a stack with no Keycloak
+ALTER ROLE
+ Container i27_keycloak_db  service "keycloak-db" didn't complete successfully: exit 2
+service "keycloak-db" didn't complete successfully: exit 2
+$ docker compose up -d --wait keycloak  [exit 1, 2 s]
+psql: error: connection to server at "postgres" (172.23.0.2), port 5432 failed: FATAL:  password authentication failed for user "postgres"
+ALTER ROLE
+$ docker compose up -d --wait   [exit 0, 18 s]
+admin: sub 6984629c-9264-428d-b62e-f549e32ffbe0, roles ["admin"]
+driver: sub 0858ba00-d41c-4e94-a4c6-35d5e4a2456e, roles ["driver"]
+-- from nothing, the creation of the database held by a lock
+$ docker compose down --volumes  [exit 0]
+$ docker compose up -d --wait postgres  [exit 0, 6 s]
+ Container i27_keycloak_db  service "keycloak-db" didn't complete successfully: exit 3
+service "keycloak-db" didn't complete successfully: exit 3
+$ docker compose up -d --wait keycloak  [exit 1, 32 s]
+CREATE ROLE
+ALTER ROLE
+psql:/keycloak/database.sql:13: ERROR:  canceling statement due to statement timeout
+lines of the log of the database with the password: 0
+-- the lock ended
+$ docker compose up -d --wait   [exit 0, 44 s]
+admin: sub 3ce6dc16-f51b-4473-b99e-52e77141d688, roles ["admin"]
+driver: sub 51093c88-5358-46e4-8787-8ac9c91bcd21, roles ["driver"]
+the administrator of the console signs in: 200
+a new person signed up, back at the address of Swagger: roles ["driver"], aud "moto-rental-api"; origin allowed to the front end: http://localhost:4200

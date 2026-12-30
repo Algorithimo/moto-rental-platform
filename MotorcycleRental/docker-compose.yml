@@ -244,13 +244,15 @@ services:
     environment:
       # Where the browser calls the API; nginx gives it to the page and puts it in the policy. An origin, with no path.
       API_URL: http://localhost:8080
+      # Where the browser signs in: the issuer of the tokens, the same as Authentication__Issuer of the API. No slash at its end.
+      OIDC_ISSUER: http://localhost:8180/realms/moto-rental
     ports:
       - "127.0.0.1:4200:8080"
     networks:
       - web
-    # "nginx answers" says too little: with API_URL empty, or the template not written, it starts with no error.
+    # "nginx answers" says too little: with a setting empty, or the template not written, it starts with no error.
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/config.json | grep -q '\"apiUrl\": *\"http'"]
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/config.json | grep -q '\"apiUrl\": *\"http.*\"issuer\": *\"http'"]
       interval: 5s
       timeout: 5s
       retries: 5

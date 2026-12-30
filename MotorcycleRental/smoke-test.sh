@@ -16,8 +16,10 @@
 #   - a licence photo sent by the test driver is not read back with the same bytes, or is given with no token
 #     (the API does not reach the storage);
 #   - the front end does not serve its page at its root and at the address of a screen, or serves it for a file that is
-#     not there; does not send its headers, or its policy lets the page call another address than itself and the API;
-#     does not give the address of the API of its setting in /config.json, or its image holds the config.json of "ng serve";
+#     not there; does not send its headers, or its policy lets the page call another address than itself, the API and the
+#     identity provider; does not give the addresses of its settings in /config.json, or its image holds the config.json of "ng serve";
+#   - the identity provider does not let the page read its document, does not take the address the page asks it to send
+#     the person back to, or takes the same address at 127.0.0.1;
 #   - the API accepts another origin than the one of the page, or does not accept that one;
 #   - the identity provider tells another issuer, or an address of the keys that is not internal, inside the network;
 #   - the API or the worker is no longer running a little later (the worker stops by itself when it cannot reach the broker).
@@ -103,23 +105,27 @@ echo "ok: the front end serves its page at / and at the address of a screen, and
 
 config=$(curl --silent --fail "$page/config.json") || fail "the front end has no /config.json"
 api=$(node -e 'console.log(JSON.parse(process.argv[1]).apiUrl)' "$config") || fail "/config.json is not JSON"
+# With another issuer than the one of the tokens nobody signs in (#32, RK-67)
+provider=$(node -e 'console.log(JSON.parse(process.argv[1]).issuer)' "$config")
+[ "$provider" = "$issuer" ] || fail "/config.json has the issuer $provider, and the tokens have $issuer"
 for path in / /config.json /missing.js; do
   headers=$(curl --silent --dump-header - --output /dev/null "$page$path" | tr -d '\r')
   policy=$(printf '%s\n' "$headers" | sed -n 's/^Content-Security-Policy: //Ip')
   case "; $policy;" in
-    *"; default-src 'none';"*"; connect-src 'self' $api;"*) ;;
+    # The slash at the end: without it a browser allows that one address, and nothing under it
+    *"; default-src 'none';"*"; connect-src 'self' $api $provider/;"*) ;;
     *) fail "the policy of $path is not the expected one: ${policy:-none}" ;;
   esac
   printf '%s\n' "$headers" | grep -qix 'X-Content-Type-Options: nosniff' || fail "$path has no nosniff"
   printf '%s\n' "$headers" | grep -qix 'X-Frame-Options: DENY' || fail "$path may be put in a frame"
 done
-echo "ok: the page, /config.json and a 404 carry the headers, and the page may call itself and $api only"
+echo "ok: the page, /config.json and a 404 carry the headers, and the page may call itself, $api and $provider only"
 
 # The file that "ng serve" reads has another address. It must not be in the image: when nginx cannot write its
 # template, the default of the image would serve it, and the container would pass for healthy with that address.
 compose exec -T web sh -c '[ ! -e /usr/share/nginx/html/config.json ]' || fail "the image holds the config.json of ng serve"
 [ "$api" = "http://localhost:8080" ] || fail "/config.json has the address $api, and not the one of the setting"
-echo "ok: /config.json has the address of the API of the setting"
+echo "ok: /config.json has the address of the API of the setting, and the issuer of the tokens"
 
 # The origin that the API says it accepts, with the address the page was given: empty when it accepts none.
 allowed() { # <origin> [preflight]
@@ -138,6 +144,21 @@ for preflight in "" preflight; do
   done
 done
 echo "ok: the API accepts the origin of the page and no other"
+
+# What a browser asks of the provider when somebody presses "Sign in" (#32)
+given=$(curl --silent --dump-header - --output /dev/null --header "Origin: $page" "$provider/.well-known/openid-configuration" \
+  | tr -d '\r' | sed -n 's/^Access-Control-Allow-Origin: //Ip')
+[ "$given" = "$page" ] || fail "the identity provider does not let the page read its document (answered '$given')"
+sign_in_from() { # <origin of the page>
+  curl --silent --output /dev/null --write-out '%{http_code}' --get "$provider/protocol/openid-connect/auth" \
+    --data client_id=moto-rental-web --data response_type=code --data scope=openid --data code_challenge_method=S256 \
+    --data "code_challenge=$(printf 'A%.0s' $(seq 43))" --data-urlencode "redirect_uri=$1/signin/callback" || true
+}
+status=$(sign_in_from "$page")
+[ "$status" = "200" ] || fail "the identity provider answered $status to a sign-in that comes back to $page, and not 200"
+status=$(sign_in_from http://127.0.0.1:4200)
+[ "$status" = "400" ] || fail "the identity provider answered $status to a sign-in that comes back to 127.0.0.1, and not 400"
+echo "ok: the identity provider lets the page read its document, and sends a person back to $page and not to 127.0.0.1"
 
 # The secret goes to curl by the standard input: it is in no command line. Its container is started, not healthy: it may still not listen.
 charge_secret=$(sed -n 's/^PAYMENT_CHARGE_SECRET=//p' .env)

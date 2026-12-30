@@ -149,6 +149,24 @@ namespace MotorcycleRental.Infrastructure
             return services;
         }
 
+        /// <summary>
+        /// What receives the events of the payment provider. Only the API calls this. With no secret configured nothing is
+        /// registered, and the API opens no address for them.
+        /// </summary>
+        public static IServiceCollection AddPaymentEventReceiver(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            if (WebhookSetting.Read(configuration) is { } settings)
+            {
+                services.AddSingleton(settings);
+                services.AddSingleton<WebhookVerifier>();
+                services.AddScoped<PaymentEventReceiver>();
+            }
+
+            return services;
+        }
+
         private static InvalidOperationException NoBroker() => new(
             $"The worker sends and reads events through a broker, and the setting {MessagingProviderSetting.Key} names none. Set it to RabbitMQ.");
     }

@@ -92,3 +92,80 @@ Not found: ""Paid""
 Expected: PaymentConfirmation { Outcome = PaidNow, AmountDueInCents =  }
 Failed!  - Failed:     6, Passed:     0, Skipped:     0, Total:     6, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+== Step 4, a receiver that does nothing
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":7}") [30 ms]
+   Assert.Single() Failure: The collection was empty
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"data/":{/"amount"···) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"timestamp/":/"20"···) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"//ud800/"}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "not json") [< 1 ms]
+[xUnit.net 00:00:01.64]     MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"data/":{/"rental"···) [FAIL]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"data/":{/"rental"···) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "[]") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "null") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":null}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/"}") [< 1 ms]
+[xUnit.net 00:00:01.65]     MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"data/":{/"rental"···) [FAIL]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "7") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"data/":null}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_body_that_cannot_be_read_is_acknowledged_with_an_error_that_does_not_tell_it(body: "{/"type/":/"payment.confirmed/",/"data/":[]}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.Another_amount_or_currency_is_acknowledged_and_is_an_error_with_the_two_amounts(amount: "21000", currency: "/"USD/"", told: "21000 USD") [2 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.Another_amount_or_currency_is_acknowledged_and_is_an_error_with_the_two_amounts(amount: "21000", currency: "/"brl//n//u0000/"", told: "21000 brl") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.Another_amount_or_currency_is_acknowledged_and_is_an_error_with_the_two_amounts(amount: "20999", currency: "/"BRL/"", told: "20999 BRL") [< 1 ms]
+[xUnit.net 00:00:01.67]     MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_refused_event_says_signature_or_time_and_neither_secret_nor_body(anotherKey: False, told: "time") [FAIL]
+[xUnit.net 00:00:01.67]     MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_refused_event_says_signature_or_time_and_neither_secret_nor_body(anotherKey: True, told: "signature") [FAIL]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_refused_event_says_signature_or_time_and_neither_secret_nor_body(anotherKey: False, told: "time") [1 ms]
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_refused_event_says_signature_or_time_and_neither_secret_nor_body(anotherKey: True, told: "signature") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.An_event_of_no_payment_is_acknowledged_with_a_warning_that_names_the_rental [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_good_event_confirms_the_payment_at_the_time_of_the_platform(outcome: PaidNow) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_good_event_confirms_the_payment_at_the_time_of_the_platform(outcome: AlreadyPaid) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_kind_that_is_not_known_is_acknowledged_and_ignored(body: "{/"type/":/"payment.refused/"}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_kind_that_is_not_known_is_acknowledged_and_ignored(body: "{/"type/":/"payment.confirmed//u0000//nDriver crea"···) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_kind_that_is_not_known_is_acknowledged_and_ignored(body: "{/"type/":/"payment.refused/",/"data/":null}") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.PaymentEventReceiverTests.A_kind_that_is_not_known_is_acknowledged_and_ignored(body: "{/"type/":/"payment.refused/",/"data/":{/"rentalId"···) [< 1 ms]
+Failed!  - Failed:    36, Passed:     0, Skipped:     0, Total:    36, Duration: 103 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== Step 4, the API with nothing at the address
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/webhooks/payments", noToken: "400", driver: "400", administrator: "400") [203 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("nobody", "400")
+Actual:   Tuple ("nobody", "401")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Every_endpoint_has_a_row [82 ms]
+   Assert.Equal() Failure: Collections differ at index 22
+            ↓ (pos 1)
+Expected: "POST /api/webhooks/payments"
+Actual:   "PUT /api/admin/motorcycles/{id}/plate"
+            ↑ (pos 1)
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.A_refused_payment_is_paid_by_a_good_event [631 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-96104792f44e11a403dff19c91a64e80-19c26d791e1e99a2-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.An_event_of_another_amount_is_acknowledged_and_the_rental_still_waits [78 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-474d0465d1d04f5d2f14629208e3e7ff-736237245d7722c3-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.A_body_that_cannot_be_read_is_acknowledged [33 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-137fe77d60dace68097ea63e2c6ab0b4-dd873c747d9e6914-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.Another_event_of_a_paid_rental_changes_nothing [28 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-f74f5bc230686db87ad132a1860777bc-4ccac16194ea43d0-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.An_event_out_of_the_tolerance_is_refused_and_changes_nothing [33 ms]
+   400 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-218c5361c862eda7b33251597b2dcfc7-87a6f5753d431691-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.The_same_event_again_changes_nothing [28 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-4915efc32ef51ff7f662672970f870cb-783fe56888bc3829-02"}
+[xUnit.net 00:00:10.12]     MotorcycleRental.IntegrationTests.PaymentWebhookTests.An_event_of_no_payment_is_acknowledged_and_changes_nothing [FAIL]
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.An_event_of_no_payment_is_acknowledged_and_changes_nothing [809 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-55c110ad7fc6423e24cd45a34fe3a59d-7597be65cac53a89-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.One_event_delivered_many_times_at_the_same_moment_is_applied_once_and_all_are_acknowledged [118 ms]
+   Assert.All() Failure: 12 out of 12 items in the collection did not pass.
+[0]:  Item:  401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-f619d4289f6e0d36c47f62c698256b85-11aac44c2d6e4a43-02"}
+      Error: 204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-f619d4289f6e0d36c47f62c698256b85-11aac44c2d6e4a43-02"}
+[1]:  Item:  401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-54ba5bc8d9e17be39535d372dc170bcf-9290981620ed317d-02"}
+      Error: 204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-54ba5bc8d9e17be39535d372dc170bcf-9290981620ed317d-02"}
+[2]:  Item:  401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-c61e011d17e3b055f5abed2d7ce18939-e789381455c3eb0a-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.An_event_that_is_not_well_signed_is_refused_and_changes_nothing [26 ms]
+   400 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-5da6d5f4bdcf8f58455015f0a37f4372-166ef282bf65836a-02"}
+  Failed MotorcycleRental.IntegrationTests.PaymentWebhookTests.A_signed_event_marks_the_rental_as_paid [21 ms]
+   204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-9c37195db5666d5bb056221e279fe531-e1328b7f1c956353-02"}
+Failed!  - Failed:    12, Passed:     0, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

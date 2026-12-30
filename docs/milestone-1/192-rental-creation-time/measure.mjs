@@ -6,6 +6,9 @@
 //
 //   node measure.mjs proxy=5545 db=5544 delay=14 mode=relay      (only the proxy, for a measurement by k6)
 //
+// Since #28 the API asks for a token: give in the variable TOKEN one with both roles, for example of
+// docs/tools/test-issuer.mjs, which says how to start the API with it.
+//
 // Start the API with its connection string pointing to the proxy. "seed" registers motorcycles and drivers and keeps
 // their identifiers; "run" creates one rental with each pair. The two are apart so that the first request of a fresh
 // process can be a creation of a rental.
@@ -84,7 +87,7 @@ if (args.mode === 'relay') await new Promise(() => {});
 
 async function post(path, body, headers = {}) {
   const from = trips.length, start = now();
-  const response = await fetch(args.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const response = await fetch(args.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.TOKEN && { Authorization: `Bearer ${process.env.TOKEN}` }), ...headers }, body: JSON.stringify(body) });
   const text = await response.text();
   const end = now();
   if (response.status !== 201) throw new Error(`${path}: ${response.status} ${text}`);

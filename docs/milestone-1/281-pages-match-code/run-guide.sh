@@ -66,7 +66,13 @@ MQPORT=$(d port "$RUN-broker" 5672/tcp | head -n 1 | tr -d '\r'); MQPORT=${MQPOR
 export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=$PGPORT;Database=guide;Username=postgres;Password=$PGPW"
 export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__Port="$MQPORT" RabbitMQ__UserName=admin RabbitMQ__Password="$MQPW"
 export Database__MigrateOnStartup=true
+# the tokens of the run, from a test issuer: they live longer than the run
+node docs/tools/test-issuer.mjs 0 3600 > "$WORK/issuer.txt" &
+issuer_ready() { [ -s "$WORK/issuer.txt" ]; }
 ALOG="$WORK/api.log"; WLOG="$WORK/worker.log"; : > "$ALOG"; : > "$WLOG"
+wait_for "the test issuer" 20 issuer_ready
+ISSUER=$(tr -d '\r' < "$WORK/issuer.txt")
+export Authentication__Issuer="$ISSUER" Authentication__RequireHttpsMetadata=false
 # as Production the log does not say the port, so it is chosen here
 URL="http://127.0.0.1:$(free_port)"
 cd "$WORK"
@@ -80,7 +86,7 @@ cd "$ROOT"
 # the notification asked by the guide proves that the worker is up
 
 status=0
-timeout --foreground -k 5 300 node "$HERE/run-guide.mjs" "$GUIDE" "$URL" "$ALOG" "$RUN-db" > "$WORK/result.txt" || status=$?
+timeout --foreground -k 5 300 node "$HERE/run-guide.mjs" "$GUIDE" "$URL" "$ALOG" "$RUN-db" "$ISSUER" > "$WORK/result.txt" || status=$?
 cat "$WORK/result.txt"
 if [ $status -eq 0 ]; then mkdir -p "$(dirname "$OUT")"; cp "$WORK/result.txt" "$OUT"; fi
 exit $status

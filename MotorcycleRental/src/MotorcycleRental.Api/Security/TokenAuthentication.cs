@@ -52,7 +52,7 @@ namespace MotorcycleRental.Api.Security
             if (!context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return;
 
             // Keys that cannot be read are a failure of ours and leave here as one: the library would answer 401, and
-            // send a person with a good token to sign in again at a provider that is down. Once in memory, nobody waits
+            // send a person with a good token to sign in again at a provider that is down. Once in memory, nobody waits.
             // The limit is given twice: to who waits in line, which the library lets leave, and to the wait itself, because
             // the library does not cancel a reading that began. That one ends by its own limit and serves the next request
             using var limit = CancellationTokenSource.CreateLinkedTokenSource(context.HttpContext.RequestAborted);

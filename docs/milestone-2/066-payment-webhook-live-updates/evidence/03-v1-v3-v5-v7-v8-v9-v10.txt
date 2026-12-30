@@ -1,0 +1,51 @@
+$ V1
+18:As a driver
+19:As a driver
+20:As an administrator
+
+$ V3
+22:## Decision drivers
+81:## Decision
+220:### Consequences
+228:- What it costs. Locally: no money; one container; one query a second for each instance with somebody connected. In 
+Bad: 12
+
+$ V5
+3:**The payment provider is a simulator, a program of this repository: no real money moves, and no card or bank data exists.**
+87:**The charge request**, from the worker to the simulator:
+113:**The event**, from the simulator to the API, at an address given by a setting:
+
+$ V7
+57:| 1. The screen reads again every few seconds (polling) | All three stories, with nothing new to run and any number of instances | Every open screen asks all the time. At one read each 5 s a screen spends 12 of the 100 requests a minute of its address, so nine behind one address pass the limit (c
+64:**No measurement asks for more than step 1.** It is taken further by the wish of the story, by the pages written for it (#69, #70) and as study (PA-105). Step 5 is not only for the cloud: the notification is stored by the worker, another process than the API that holds the connections, so it is n
+83:The platform asks for a charge that can be repeated, believes a signed event, and tells the screens over **SignalR, on WebSocket only**. The three parts follow. Every time, limit and interval below is a choice and a setting; none was measured.
+150:**How the sender repeats.** Each attempt waits 10 s for the answer. Anything but a 2xx is repeated after 5, 10, 20, 40, 80, 160 and 320 s: 8 attempts in about 12 minutes; it waits longer when `Retry-After` says so. Then it stops and writes it in its log. In the cloud the first attempt would time
+196:- **WebSocket only**, with no negotiation (the first request by which client and server agree on how to connect): any instance can take the connection, [with no affinity](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0) (the need to send a client always to the sa
+204:| Redis as backplane | [A documented way of SignalR](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0), the one that page recommends for an app on its own infrastructure (read 2026-12-30) | A service that the owner deferred (D184); 11.68 dollars a month published 
+205:| Azure SignalR Service | The connections leave the API, and it is [what Microsoft recommends for SignalR apps hosted on Azure](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0) (read 2026-12-30) | Azure SignalR Service exists only in the cloud, and everything her
+227:- Bad: more is built than anything measured asks for (PA-105).
+231:  - Not found: whether an open connection keeps Azure Container Apps from [scaling to zero](https://learn.microsoft.com/en-us/azure/container-apps/scale-app) (read 2026-12-30), and how long the [Azure Container Apps ingress](https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview
+319:- Is Azure SignalR Service worth its change of the client, against the reading of the table of changes in the API? The [page of Microsoft](https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0) recommends the service (read 2026-12-30).
+329:- .NET: [constant-time comparison](https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicoperations.fixedtimeequals); [new in ASP.NET Core 10](https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0); SignalR: [JavaScript client](https://learn.microsoft.c
+331:- Azure, read on 2026-12-30: [Azure Container Apps billing](https://learn.microsoft.com/en-us/azure/container-apps/billing), [Azure Container Apps scaling](https://learn.microsoft.com/en-us/azure/container-apps/scale-app), [Azure Container Apps ingress](https://learn.microsoft.com/en-us/azure/co
+Figures: line 57 counted, not measured; lines of the decision called choices and not measured; 27 s links the cloud guide.
+
+$ V8: first line with each term, headings left out (the title has "SignalR"); the term is defined on that line
+webhook: line 46
+HMAC: line 47
+replay: line 47
+tolerance: line 48
+idempotent: line 44
+at least once: line 43
+polling: line 45
+server-sent events: line 58
+WebSocket: line 59
+SignalR: line 60
+hub: line 60
+backplane: line 61
+
+$ V9
+rows F1 to F29: 29
+
+$ V10
+exit 1 (1 is no line)

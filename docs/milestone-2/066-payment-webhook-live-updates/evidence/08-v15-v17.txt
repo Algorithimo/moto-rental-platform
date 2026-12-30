@@ -1,0 +1,5 @@
+$ git diff --stat origin/main -- MotorcycleRental infra .github
+(nothing above: empty), exit 0
+
+$ iconv -f utf-8 -t utf-8 docs/Estudos/guia-de-estudo.md
+exit 0

@@ -14,8 +14,14 @@ import { ApiClient, ApiStatus } from '../api/api-client';
         @case ('available') {
           The API is available
         }
+        @case ('unavailable') {
+          The API is unavailable now
+        }
       }
     </p>
+    @if (status() === 'unavailable') {
+      <button type="button">Try again</button>
+    }
   `,
 })
 export class Home {

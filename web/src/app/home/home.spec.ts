@@ -50,4 +50,14 @@ describe('Home', () => {
     expect(home.said()).toBe('The API is available');
     expect(home.button()).toBeNull();
   });
+
+  it('says that the API is unavailable and offers to try again', () => {
+    const home = open();
+
+    home.request().error(new ProgressEvent('error'));
+    home.fixture.detectChanges();
+
+    expect(home.said()).toBe('The API is unavailable now');
+    expect(home.button()?.textContent?.trim()).toBe('Try again');
+  });
 });

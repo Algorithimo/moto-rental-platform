@@ -9,18 +9,22 @@ import { Session } from '../auth/session';
   selector: 'app-shell',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <p>{{ session.person()?.name }}</p>
-    <button type="button" (click)="signOut()">Sign out</button>
-    <nav aria-label="Main">
-      <ul>
-        @for (area of menu(); track area.path) {
-          <li>
-            <a [routerLink]="'/' + area.path" routerLinkActive ariaCurrentWhenActive="page">{{ area.title }}</a>
-          </li>
-        }
-      </ul>
-    </nav>
-    <router-outlet />
+    <header class="menu">
+      <p class="who">{{ session.person()?.name }}</p>
+      <button type="button" class="link" (click)="signOut()">Sign out</button>
+      <nav aria-label="Main">
+        <ul>
+          @for (area of menu(); track area.path) {
+            <li>
+              <a [routerLink]="'/' + area.path" routerLinkActive ariaCurrentWhenActive="page">{{ area.title }}</a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </header>
+    <div class="screen">
+      <router-outlet />
+    </div>
   `,
 })
 export class Shell {

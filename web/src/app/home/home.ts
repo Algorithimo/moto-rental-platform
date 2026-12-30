@@ -21,7 +21,7 @@ import { ApiClient, ApiStatus } from '../api/api-client';
       }
     </p>
     @if (status() === 'unavailable') {
-      <button type="button" (click)="check()">Try again</button>
+      <button type="button" class="main" (click)="check()">Try again</button>
     }
   `,
 })

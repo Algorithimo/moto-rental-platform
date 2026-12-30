@@ -24,7 +24,7 @@ import { AreaOf } from './areas';
         }
       }
     </p>
-    <button type="button" (click)="ask()">Ask the API again</button>
+    <button type="button" class="second" (click)="ask()">Ask the API again</button>
   `,
 })
 export class Area {

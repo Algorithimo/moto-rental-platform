@@ -44,7 +44,7 @@ const BUTTONS = {
         }
       }
     }
-    <button type="button" [disabled]="leaving() || session.atProvider() === 'asking'" (click)="press()">
+    <button type="button" class="main" [disabled]="leaving() || session.atProvider() === 'asking'" (click)="press()">
       {{ button }}
     </button>
   `,

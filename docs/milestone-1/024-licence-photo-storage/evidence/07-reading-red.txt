@@ -1,0 +1,167 @@
+# Cycle 7, red: the photo is not read back (the service has only its signature, there is no endpoint)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReadingTests.The_driver_and_an_administrator_read_the_photo_with_the_type_of_its_format(who: "ana", isAdministrator: False) [61 ms]
+  Mensagem de erro:
+   Not written yet
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReadingTests.The_driver_and_an_administrator_read_the_photo_with_the_type_of_its_format(who: "carla", isAdministrator: True) [< 1 ms]
+  Mensagem de erro:
+   Not written yet
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReadingTests.A_driver_with_no_photo_is_told_so_and_the_storage_is_not_asked [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+             ↓ (pos 2)
+Expected: "No photo of this driver is stored"
+Actual:   "Not written yet"
+             ↑ (pos 2)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReadingTests.A_photo_that_is_not_in_the_storage_is_looked_for_twice_and_no_more [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+             ↓ (pos 2)
+Expected: "No photo of this driver is stored"
+Actual:   "Not written yet"
+             ↑ (pos 2)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReadingTests.A_photo_replaced_between_the_two_readings_gives_the_new_one [8 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("image/jpeg", [255, 216, 255, 224, 0, ···])
+Actual:   Tuple (null, null)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReadingTests.Another_driver_is_told_the_same_as_of_an_id_nobody_has [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+           ↓ (pos 0)
+Expected: "Driver not found"
+Actual:   "Not written yet"
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     6, Aprovado:   140, Ignorado:     0, Total:   146, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+  Com falha MotorcycleRental.IntegrationTests.EveryEndpointTests.The_document_of_the_API_states_the_status_codes_of_each_operation(path: "/api/drivers/{id}/cnh-image", method: "get", codes: "200,400,401,403,404,429") [91 ms]
+  Mensagem de erro:
+   System.Collections.Generic.KeyNotFoundException : The given key 'get' was not present in the dictionary.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.A_photo_replaced_after_the_driver_was_read_is_answered_with_the_new_one [102 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (OK, "image/bmp")
+Actual:   Tuple (MethodNotAllowed, "application/problem+json")
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.Who_may_not_read_the_photo_is_not_told_whether_there_is_one [45 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Forbidden
+Actual:   MethodNotAllowed
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.A_driver_with_no_photo_or_whose_photo_is_not_in_the_container_is_told_so [26 ms]
+  Mensagem de erro:
+   404 expected: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-a0ace070f6ff028c05535e9ee9856eb5-9189bb2d90a1e28c-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.With_the_storage_out_the_answer_is_500_and_the_photo_is_read_when_it_comes_back(failure: Refused) [92 ms]
+  Mensagem de erro:
+   500 expected: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-280caf3a735c3cf19bfba6acefdf16fe-af300aa9fd7d2957-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.With_the_storage_out_the_answer_is_500_and_the_photo_is_read_when_it_comes_back(failure: StopsHalfWay) [89 ms]
+  Mensagem de erro:
+   500 expected: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-5f4cdef93efb0046247a10bdc7685f15-2cd7de405132f559-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.With_the_storage_out_the_answer_is_500_and_the_photo_is_read_when_it_comes_back(failure: Silent) [114 ms]
+  Mensagem de erro:
+   500 expected: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-b088c4a5ae799f83ad647ce6d98def32-44a3cf60788f67de-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.The_driver_and_the_administrator_read_the_bytes_that_were_sent_at_the_address_of_the_answer(name: "cnh.jpg", mediaType: "image/jpeg") [74 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (OK, "image/jpeg")
+Actual:   Tuple (MethodNotAllowed, "application/problem+json")
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.The_driver_and_the_administrator_read_the_bytes_that_were_sent_at_the_address_of_the_answer(name: "cnh.jpeg", mediaType: "image/jpeg") [56 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (OK, "image/jpeg")
+Actual:   Tuple (MethodNotAllowed, "application/problem+json")
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.The_driver_and_the_administrator_read_the_bytes_that_were_sent_at_the_address_of_the_answer(name: "cnh.BMP", mediaType: "image/bmp") [45 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (OK, "image/bmp")
+Actual:   Tuple (MethodNotAllowed, "application/problem+json")
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoReadingTests.The_driver_and_the_administrator_read_the_bytes_that_were_sent_at_the_address_of_the_answer(name: "cnh.png", mediaType: "image/png") [43 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (OK, "image/png")
+Actual:   Tuple (MethodNotAllowed, "application/problem+json")
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/drivers/{id}/cnh-image", noToken: "401", driver: "404", administrator: "404") [20 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("driver", "404")
+Actual:   Tuple ("driver", "405")
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Every_endpoint_has_a_row [18 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 7
+                    ↓ (pos 9)
+Expected: "GET /api/drivers/{id}/cnh-image"
+Actual:   "GET /api/motorcycles/available"
+                    ↑ (pos 9)
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/drivers/{id}/cnh-image", status: "200", data: "a photo") [108 ms]
+  Mensagem de erro:
+   System.InvalidOperationException : Sequence contains no matching element
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.No_operation_is_missing_from_the_list_of_the_successes [102 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 7
+                    ↓ (pos 9)
+Expected: "GET /api/motorcycles/available"
+Actual:   "GET /api/drivers/{id}/cnh-image"
+                    ↑ (pos 9)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "GET", address: "/api/drivers/{id}/cnh-image", sentence: "Driver not found") [75 ms]
+  Mensagem de erro:
+   404 expected: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-495e46cd15cff6c0016c5a749a59800e-72d52b876e6d342a-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.Who_has_both_roles_reads_any_and_changes_only_their_own [92 ms]
+  Mensagem de erro:
+   GET /api/drivers/{id}/cnh-image: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-56295dc908a9a57cfbf8dd5a078dfe5f-cdb94bba95d01875-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.A_driver_reaches_everything_that_is_theirs [81 ms]
+  Mensagem de erro:
+   GET /api/drivers/{id}/cnh-image: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-7d6d928f205bc66f9061c0f77f42c32e-4657ef9ad239c74a-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.The_administrator_reads_any_driver_and_rental [82 ms]
+  Mensagem de erro:
+   GET /api/drivers/{id}/cnh-image: 405 application/problem+json {"title":"Method Not Allowed","status":405,"detail":"This address does not accept this method","traceId":"00-d5afc218efd89da863bc34fa11968483-e74c4cd4dcefe7ff-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:    19, Aprovado:   100, Ignorado:     0, Total:   119, Duração: 37 s - MotorcycleRental.IntegrationTests.dll (net10.0)

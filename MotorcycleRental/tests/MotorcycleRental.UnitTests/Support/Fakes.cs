@@ -210,8 +210,14 @@ internal sealed class RecordingStorage : IStorageService
     public Task<IReadOnlyList<string>> ListAsync(string folder) =>
         Task.FromResult<IReadOnlyList<string>>([.. Uploaded.Where(name => name.StartsWith($"{folder}/", StringComparison.Ordinal))]);
 
-    public Task<byte[]?> ReadAsync(string fileName) =>
-        Task.FromResult(Stored.Where(photo => photo.Name == fileName).Select(photo => photo.Content).SingleOrDefault());
+    /// <summary>What another request does just before the content is looked for.</summary>
+    public Action BeforeARead { get; set; } = () => { };
+
+    public Task<byte[]?> ReadAsync(string fileName)
+    {
+        BeforeARead();
+        return Task.FromResult(Stored.Where(photo => photo.Name == fileName).Select(photo => photo.Content).SingleOrDefault());
+    }
 
     public Task TryRemoveAsync(IEnumerable<string> fileNames)
     {

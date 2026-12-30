@@ -42,6 +42,7 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         { "GET", "/api/motorcycles/available", NotSignedIn, "200", "200" },
         { "POST", "/api/drivers", NotSignedIn, "400", WrongRole },
         { "POST", "/api/drivers/{id}/cnh-image", NotSignedIn, "400", WrongRole },
+        { "GET", "/api/drivers/{id}/cnh-image", NotSignedIn, "404", "404" },
         { "GET", "/api/drivers/me", NotSignedIn, "404", WrongRole },
         { "GET", "/api/drivers/{id}", NotSignedIn, "404", "404" },
         { "GET", "/api/drivers/by-identifier/{identifier}", NotSignedIn, "404", "404" },
@@ -139,7 +140,7 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         var path = System.Text.RegularExpressions.Regex.Replace(address, @"\{[^}]+\}", UnknownId);
         using var request = new HttpRequestMessage(new HttpMethod(method), path);
         if (type is not null) request.Content = new StringContent("{}", Encoding.UTF8, type);
-        else if (address.EndsWith("cnh-image", StringComparison.Ordinal)) request.Content = new MultipartFormDataContent { { new StringContent("x"), "other" } };
+        else if (method == "POST" && address.EndsWith("cnh-image", StringComparison.Ordinal)) request.Content = new MultipartFormDataContent { { new StringContent("x"), "other" } };
         else if (method is "POST" or "PUT") request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
 
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);

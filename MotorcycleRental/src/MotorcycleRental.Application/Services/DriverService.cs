@@ -209,5 +209,30 @@ namespace MotorcycleRental.Application.Services
 
             return response;
         }
+
+        public async Task<ApiResponse<DriverCNHImage>> GetCNHImageAsync(Guid id, Caller caller)
+        {
+            for (var reading = 1; reading <= 2; reading++)
+            {
+                var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
+
+                if (driver == null || !caller.MayRead(driver))
+                {
+                    return ApiResponse<DriverCNHImage>.NotFound("Driver not found");
+                }
+
+                if (driver.CNHImageUrl is not { } name) break;
+
+                if (await _storageService.ReadAsync(name) is { } content)
+                {
+                    return ApiResponse<DriverCNHImage>.SuccessResponse(new DriverCNHImage(content, LicencePhotoFormats.MediaTypeOf(name)));
+                }
+
+                // Another photo may have taken its place since the driver was read: the second reading asks the database again
+                _unitOfWork.DiscardChanges();
+            }
+
+            return ApiResponse<DriverCNHImage>.NotFound("No photo of this driver is stored");
+        }
     }
 }

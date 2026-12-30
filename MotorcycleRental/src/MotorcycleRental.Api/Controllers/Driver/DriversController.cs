@@ -38,7 +38,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         }
 
         /// <summary>Read a driver by the id</summary>
-        /// <remarks>The data of one driver, with where the photo of the licence is stored, when one was sent. A driver reads only their own; the administrator reads any.</remarks>
+        /// <remarks>The data of one driver, with the address of the photo of the licence, when one was sent. A driver reads only their own; the administrator reads any.</remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
         /// <response code="200">The driver.</response>
         /// <response code="400">The id is not in the format of an id.</response>
@@ -100,7 +100,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// </remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
         /// <param name="file">The photo: a {{photoFormats}} file, told by the extension of its name and by its content, of at most {{maxPhotoSize}}.</param>
-        /// <response code="200">The driver, with where the photo was stored.</response>
+        /// <response code="200">The driver, with the address where the photo is read.</response>
         /// <response code="400">The id is not in the format of an id, there is no file, or the file is not {{photoFormats}}.</response>
         /// <response code="404">There is no driver with this id, or it is another driver than the one who signed in.</response>
         /// <response code="409">Another request changed the driver at the same moment.</response>
@@ -135,6 +135,26 @@ namespace MotorcycleRental.Api.Controllers.Driver
 
             var result = await _driverService.UpdateCNHImageAsync(id, request, User.Caller());
             return HandleResponse(result);
+        }
+
+        /// <summary>Read the photo of the driving licence</summary>
+        /// <remarks>
+        /// The content of the photo, in the format it was sent: {{photoFormats}}. A refusal is problem details, as in every operation.
+        /// A driver reads only their own; the administrator reads any.
+        /// </remarks>
+        /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
+        /// <response code="200">The photo.</response>
+        /// <response code="400">The id is not in the format of an id.</response>
+        /// <response code="404">The driver has no photo, there is no driver with this id, or it is another driver than the one who signed in.</response>
+        [HttpGet("{id}/cnh-image")]
+        [Authorize(Policies.DriverOrAdministrator)]
+        [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK, MediaTypeNames.Image.Png, MediaTypeNames.Image.Bmp, MediaTypeNames.Image.Jpeg)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetCNHImage(Guid id)
+        {
+            var result = await _driverService.GetCNHImageAsync(id, User.Caller());
+            return result.Success ? File(result.Data!.Content, result.Data.ContentType) : ErrorAnswer.From(result);
         }
     }
 }

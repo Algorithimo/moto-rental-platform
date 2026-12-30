@@ -187,6 +187,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     [InlineData("GET /api/drivers/by-identifier/{identifier}", "200", Driver)]
     [InlineData("POST /api/drivers", "201", Driver)]
     [InlineData("POST /api/drivers/{id}/cnh-image", "200", Driver)]
+    [InlineData("GET /api/drivers/{id}/cnh-image", "200", Photo)]
     [InlineData("GET /api/rentals/plans", "200", "array of plan,days,dailyRate,totalAmount,earlyReturnPenaltyPercent,extraDayCharge")]
     [InlineData("GET /api/rentals/{id}", "200", Rental)]
     [InlineData("GET /api/rentals/driver/{driverId}", "200", "items,page,pageSize,total")]
@@ -201,6 +202,13 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(status, success.Status);
         Assert.True(success.Json.TryGetProperty("content", out var content), "the success has no schema");
+        if (data == Photo)
+        {
+            // the bytes, with no envelope around them
+            Assert.Equal(["image/bmp", "image/jpeg", "image/png"], content.EnumerateObject().Select(c => c.Name).Order());
+            Assert.All(content.EnumerateObject(), c => Assert.Equal("binary", c.Value.GetProperty("schema").GetProperty("format").GetString()));
+            return;
+        }
         var schema = Assert.Single(content.EnumerateObject());
         Assert.Equal("application/json", schema.Name);
         Assert.Equal(data, Shape(document, document.Field(schema.Value.GetProperty("schema"), "data")));
@@ -216,6 +224,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(document.Operations.Select(o => o.Name).Order(StringComparer.Ordinal), listed.Order(StringComparer.Ordinal));
     }
 
+    private const string Photo = "a photo";
     private const string Motorcycle = "id,identifier,year,model,plate,createdAt,updatedAt";
     private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,createdAt,updatedAt";
     private const string Rental = "id,motorcycleId,driverId,plan,startDate,expectedEndDate,endDate,dailyRate,totalAmount,status,"

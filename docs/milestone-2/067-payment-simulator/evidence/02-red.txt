@@ -172,3 +172,31 @@ Actual:   1
   Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.The_log_tells_each_attempt_and_no_secret_signature_or_body [3 ms]
 Failed!  - Failed:     6, Passed:     1, Skipped:     0, Total:     7, Duration: 386 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== broken: test 8, the time of the first attempt signed in all
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body [303 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                                           ↓ (pos 1)
+Expected: <generated>                                  [2030-06-18T14:00:02.0000000+00:00, 2030-06-18T14:00:07.0000000+00:00, 2030-06-18T14:00:17.0000000+00:00]
+Actual:   ListSelectIterator<Delivery, DateTimeOffset> [2030-06-18T14:00:02.0000000+00:00, 2030-06-18T14:00:02.0000000+00:00, 2030-06-18T14:00:02.0000000+00:00]
+                                                                                           ↑ (pos 1)
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 404 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 8, the body made at each attempt
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body [250 ms]
+  Error Message:
+   Assert.All() Failure: 2 out of 3 items in the collection did not pass.
+[1]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:07 +00:00, Signature = v1,0ykbAt33ZdaNtAI7KVN/h1CTMOE1LjWkVmpGMObS3MI=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 59)
+            Expected: [···, 58, 48, 50, 90, 34, ···]
+            Actual:   [···, 58, 48, 55, 90, 34, ···]
+                                    ↑ (pos 59)
+[2]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:17 +00:00, Signature = v1,+S5ELIrvsKfelBp/6zghVCGTh04fG+ZJrztpOdb7zWo=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 58)
+            Expected: [···, 48, 58, 48, 50, 90, ···]
+            Actual:   [···, 48, 58, 49, 55, 90, ···]
+                                    ↑ (pos 58)
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 327 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

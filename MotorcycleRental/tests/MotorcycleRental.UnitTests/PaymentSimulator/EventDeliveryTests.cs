@@ -109,6 +109,20 @@ public class EventDeliveryTests
         Assert.All(_log.Lines, line => Assert.DoesNotContain("payment.confirmed", line));
     }
 
+    [Fact]
+    public async Task Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body()
+    {
+        _receiver.Answer = () => Status(_receiver.Received.Count < 3 ? 500 : 204);
+
+        await ChargeAsync();
+
+        // Confirmed at 2 s; then 5 s and 10 s more
+        Assert.Equal([Start.AddSeconds(2), Start.AddSeconds(7), Start.AddSeconds(17)], _receiver.Received.Select(r => r.Time));
+        Assert.All(_receiver.Received, r => Assert.Equal(SignatureOf(r), r.Signature));
+        Assert.All(_receiver.Received, r => Assert.Equal(EventId, r.Id));
+        Assert.All(_receiver.Received, r => Assert.Equal(_receiver.Received[0].Body, r.Body));
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {

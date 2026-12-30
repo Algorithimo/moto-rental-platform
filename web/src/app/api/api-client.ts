@@ -1,0 +1,20 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { map, Observable } from 'rxjs';
+
+import { APP_CONFIG } from '../config/app-config';
+
+export type ApiStatus = 'available' | 'unavailable';
+
+/** The operations of the API, one added by each issue that uses it, with its types written by hand (D233). */
+@Injectable({ providedIn: 'root' })
+export class ApiClient {
+  private readonly http = inject(HttpClient);
+  private readonly config = inject(APP_CONFIG);
+
+  health(): Observable<ApiStatus> {
+    return this.http
+      .get(`${this.config.apiUrl}/health`, { responseType: 'text' })
+      .pipe(map(() => 'available'));
+  }
+}

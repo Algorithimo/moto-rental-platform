@@ -1,3 +1,5 @@
+import { InjectionToken } from '@angular/core';
+
 export interface AppConfig {
   apiUrl: string;
 }
@@ -13,3 +15,5 @@ export async function loadConfig(fetchFn: typeof fetch, timeoutMs: number): Prom
   }
   return { apiUrl: apiUrl.replace(/\/+$/, '') };
 }
+
+export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');

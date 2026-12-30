@@ -6,5 +6,5 @@ import { loadConfig } from './app/config/app-config';
 import { showStartFailure } from './app/config/start-failure';
 
 loadConfig(fetch.bind(window), 10_000)
-  .then(() => bootstrapApplication(App, appConfig))
+  .then((config) => bootstrapApplication(App, appConfig(config)))
   .catch((error) => showStartFailure(document, error));

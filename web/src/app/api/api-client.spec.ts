@@ -1,0 +1,39 @@
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+
+import { APP_CONFIG } from '../config/app-config';
+import { ApiClient, ApiStatus } from './api-client';
+
+describe('ApiClient.health', () => {
+  let http: HttpTestingController;
+  let answers: ApiStatus[];
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    answers = [];
+  });
+
+  afterEach(() => http.verify());
+
+  const ask = () => TestBed.inject(ApiClient).health().subscribe((status) => answers.push(status));
+
+  it('asks GET /health at the configured address and says available for Healthy', () => {
+    ask();
+
+    const request = http.expectOne('http://api.test/health');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.headers.has('Authorization')).toBe(false);
+    expect(request.request.withCredentials).toBe(false);
+    request.flush('Healthy');
+
+    expect(answers).toEqual(['available']);
+  });
+});

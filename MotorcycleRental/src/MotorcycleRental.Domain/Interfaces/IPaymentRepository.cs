@@ -27,12 +27,31 @@ namespace MotorcycleRental.Domain.Interfaces
         /// <summary>The request failed. Nothing is written when somebody else claimed the charge after this claim ended.</summary>
         Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt);
 
+        /// <summary>
+        /// Pays the payment of the rental, when this is its amount and it is not paid yet, in one statement: of two events
+        /// together one pays. It takes no cancellation: it ends also when who sent the event left.
+        /// </summary>
+        Task<PaymentConfirmation> ConfirmAsync(Guid rentalId, long amountInCents, string eventId, DateTime confirmedAt);
+
         /// <summary>How the charges are at one instant. It takes no lock.</summary>
         Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default);
     }
 
     /// <summary>A charge taken to be asked for: <paramref name="Attempts"/> counts this one too.</summary>
     public sealed record ClaimedCharge(Guid RentalId, long AmountInCents, int Attempts, DateTime ClaimedUntil);
+
+    public enum ConfirmationOutcome
+    {
+        PaidNow,
+        AlreadyPaid,
+
+        /// <summary>Nothing was changed: the amount due is another, whether it was paid or not.</summary>
+        AnotherAmount,
+        NoPayment
+    }
+
+    /// <summary>What a confirmation did, and the amount due when there is a payment and it was not paid by this one.</summary>
+    public sealed record PaymentConfirmation(ConfirmationOutcome Outcome, long? AmountDueInCents = null);
 
     /// <summary>
     /// How many charges the provider never accepted, when the oldest of them was stored and the largest number of

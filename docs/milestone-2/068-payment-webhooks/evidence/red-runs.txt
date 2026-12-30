@@ -69,3 +69,26 @@ Actual:   []
   Failed MotorcycleRental.UnitTests.Infrastructure.WebhookSettingTests.The_key_is_the_bytes_after_the_prefix_and_the_tolerance_is_five_minutes(bytes: 24) [< 1 ms]
 Failed!  - Failed:    14, Passed:     0, Skipped:     0, Total:    14, Duration: 107 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== Step 3, a confirmation that writes nothing
+  Failed MotorcycleRental.IntegrationTests.PaymentConfirmationMigrationTests.Payments_stored_before_it_are_read_as_before_and_can_be_paid [774 ms]
+   Assert.Equal() Failure: Values differ
+Expected: PaidNow
+Actual:   NoPayment
+  Failed MotorcycleRental.IntegrationTests.PaymentConfirmationTests.Another_amount_or_an_unknown_rental_changes_nothing_and_says_which [527 ms]
+Expected: PaymentConfirmation { Outcome = AnotherAmount, AmountDueInCents = 21000 }
+Actual:   PaymentConfirmation { Outcome = NoPayment, AmountDueInCents =  }
+  Failed MotorcycleRental.IntegrationTests.PaymentConfirmationTests.A_paid_payment_keeps_its_first_event [25 ms]
+Expected: PaymentConfirmation { Outcome = AlreadyPaid, AmountDueInCents = 21000 }
+  Failed MotorcycleRental.IntegrationTests.PaymentConfirmationTests.The_confirmation_is_one_trip_to_the_database [36 ms]
+   Assert.Equal() Failure: Collections differ
+                        ↓ (pos 0)
+Expected: <generated>  ["UPDATE Payments"]
+Actual:   List<string> []
+  Failed MotorcycleRental.IntegrationTests.PaymentConfirmationTests.What_the_worker_records_after_the_confirmation_changes_nothing [91 ms]
+   Assert.Contains() Failure: Sub-string not found
+String:    "{"Id": "973575a4-1f6f-4fc5-af98-1848ac99cf18", "St"···
+Not found: ""Paid""
+  Failed MotorcycleRental.IntegrationTests.PaymentConfirmationTests.A_payment_that_waits_or_was_refused_becomes_paid_with_its_event_and_time [30 ms]
+Expected: PaymentConfirmation { Outcome = PaidNow, AmountDueInCents =  }
+Failed!  - Failed:     6, Passed:     0, Skipped:     0, Total:     6, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

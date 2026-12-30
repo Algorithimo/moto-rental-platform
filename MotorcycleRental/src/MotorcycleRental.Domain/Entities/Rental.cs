@@ -28,6 +28,9 @@ namespace MotorcycleRental.Domain.Entities
         public virtual Motorcycle Motorcycle { get; private set; } = null!;
         public virtual Driver Driver { get; private set; } = null!;
 
+        /// <summary>None while the rental is active, and none when it was returned before the platform charged (#320).</summary>
+        public virtual Payment? Payment { get; private set; }
+
         private Rental() { } // EF Core
 
         private Rental(

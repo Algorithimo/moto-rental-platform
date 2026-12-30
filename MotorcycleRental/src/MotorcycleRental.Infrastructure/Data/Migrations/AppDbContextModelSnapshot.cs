@@ -124,8 +124,14 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                     b.Property<int>("Attempts")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EventId")
+                        .HasColumnType("text");
 
                     b.Property<string>("LastError")
                         .HasMaxLength(500)
@@ -472,8 +478,8 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
             modelBuilder.Entity("MotorcycleRental.Domain.Entities.Payment", b =>
                 {
                     b.HasOne("MotorcycleRental.Domain.Entities.Rental", null)
-                        .WithMany()
-                        .HasForeignKey("RentalId")
+                        .WithOne("Payment")
+                        .HasForeignKey("MotorcycleRental.Domain.Entities.Payment", "RentalId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -533,6 +539,11 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
             modelBuilder.Entity("MotorcycleRental.Domain.Entities.Motorcycle", b =>
                 {
                     b.Navigation("Rentals");
+                });
+
+            modelBuilder.Entity("MotorcycleRental.Domain.Entities.Rental", b =>
+                {
+                    b.Navigation("Payment");
                 });
 #pragma warning restore 612, 618
         }

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Domain;
@@ -38,5 +39,15 @@ public class PaymentTests
         Assert.Equal((rental.Id, cents, PaymentStatus.Waiting), (payment.RentalId, payment.AmountInCents, payment.Status));
         Assert.Equal((0, (string?)null, (DateTime?)null), (payment.Attempts, payment.LastError, payment.AcceptedAt));
         Assert.InRange(payment.NextAttemptAt, before, DateTime.UtcNow);
+    }
+
+    [Fact]
+    public void A_rental_with_no_final_amount_has_no_payment()
+    {
+        var active = Renting.Rental(RentalPlan.Days7, CreatedOn);
+
+        var refused = Assert.Throws<InvalidDomainOperationException>(() => Payment.For(active));
+
+        Assert.Equal("Rental was not returned", refused.Message);
     }
 }

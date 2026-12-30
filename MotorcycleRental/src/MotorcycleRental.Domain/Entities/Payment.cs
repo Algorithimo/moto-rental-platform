@@ -1,4 +1,5 @@
 using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Domain.Exceptions;
 
 namespace MotorcycleRental.Domain.Entities
 {
@@ -32,7 +33,7 @@ namespace MotorcycleRental.Domain.Entities
         public static Payment For(Rental rental) => new()
         {
             RentalId = rental.Id,
-            AmountInCents = (long)(rental.FinalAmount!.Value * 100),
+            AmountInCents = (long)((rental.FinalAmount ?? throw new InvalidDomainOperationException("Rental was not returned")) * 100),
             Status = PaymentStatus.Waiting,
             NextAttemptAt = DateTime.UtcNow
         };

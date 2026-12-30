@@ -127,4 +127,20 @@ describe('ApiClient, the motorcycles', () => {
     expect(request.request.body).toEqual(typed);
     request.flush({ ...typed, id: '1', plate: 'PQR2S34' }, { status: 201, statusText: 'Created' });
   });
+
+  it('gives up after 30 seconds and cancels the request', () => {
+    vi.useFakeTimers();
+    const gaveUp: string[] = [];
+    api.motorcycles(1).subscribe({ error: () => gaveUp.push('list') });
+    api.registerMotorcycle({ identifier: 'a', year: 2024, model: 'b', plate: 'ABC1234' }).subscribe({ error: () => gaveUp.push('register') });
+    const requests = http.match(() => true);
+
+    vi.advanceTimersByTime(29_999);
+    expect(gaveUp).toEqual([]);
+    vi.advanceTimersByTime(1);
+
+    expect(gaveUp).toEqual(['list', 'register']);
+    expect(requests.map(({ cancelled }) => cancelled)).toEqual([true, true]);
+    vi.useRealTimers();
+  });
 });

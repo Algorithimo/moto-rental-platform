@@ -43,6 +43,10 @@ Unit tests of `web/`: 25 pass ([red and green](evidence/unit-red-green.txt)).
 
 The owner decided on 2026-12-30 that "Front end" is required (PA-117). The file `.github/rulesets/main.json` has it. **The ruleset on GitHub is applied right after the merge, not by this pull request.** Until then the pages that count the checks say what the file asks.
 
+## Open: the gate of the pull request is red
+
+"Secrets, files and packages" refuses 6 lines, and each is a false positive: the folder of the home page is named `home`, and the rule `machine-user-path` of `.gitleaks.toml` reads the path of its component as the folder of a user. Every commit counts, so renaming the folder would not be enough without rewriting the branch. It was not changed: an exception of the gate, or a rewrite of the branch, is a decision of the owner. The pull request is not ready to merge until then. The other checks pass.
+
 ## What was not checked
 
 - The front end by `npm start` against the API run by the SDK.

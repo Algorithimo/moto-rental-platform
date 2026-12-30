@@ -80,7 +80,7 @@ import { refusalOf, UNEXPECTED } from '../api/refusal';
         <span class="mark" aria-hidden="true">!</span>
         <p>{{ failure() }}</p>
       </div>
-      <div class="actions"><button type="button" class="main" (click)="read(1)">Try again</button></div>
+      <div class="actions"><button type="button" class="main" (click)="again()">Try again</button></div>
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -111,6 +111,8 @@ export class MotorcycleList {
   protected readonly registered = signal(registeredBy(inject(Router).currentNavigation()));
 
   private running?: Subscription;
+  /** The read that runs or ran last, for "Try again" to repeat: the page, and the range while a plate is looked for. */
+  private asked: Parameters<MotorcycleList['read']> = [1];
 
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -129,10 +131,16 @@ export class MotorcycleList {
     this.read(page);
   }
 
+  protected again(): void {
+    this.read(...this.asked);
+  }
+
   /** While a plate is just registered, the page shown is the one that has it, looked for between "from" and "to". */
   protected read(page: number, from = 1, to = Infinity): void {
+    this.asked = [page, from, to];
     this.page.set(undefined);
     this.failure.set(undefined);
+
     // only the last thing asked for is shown
     this.running?.unsubscribe();
     this.running = this.api

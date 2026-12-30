@@ -543,3 +543,14 @@ AssertionError: expected [ [ '/motorcycles', 1, 2 ], …(8) ] to deeply equal [ 
  Test Files  1 passed (1)
       Tests  2 passed (2)
 
+=== "Try again" repeats what failed (red) (exit 1): **/motorcycle-list.spec.ts
+     × "Try again" asks again for the page and the search that failed 50ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > "Try again" asks again for the page and the search that failed
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=2&plate=a", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1&plate=a.
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 passed (31)
+
+=== "Try again" repeats what failed (green) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+

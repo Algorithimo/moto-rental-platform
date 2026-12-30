@@ -369,4 +369,21 @@ describe('the fleet', () => {
     expect(screen.all('.good')).toEqual([]);
     screen.http.verify();
   });
+
+  it('"Try again" asks again for the page and the search that failed', async () => {
+    const screen = await fleetRead();
+    screen.input('Part of the plate').value = 'a';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1&plate=a`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+    await screen.press('Next');
+    screen.http.expectOne(`${API}?page=2&plate=a`).flush(FAILED, { status: 500, statusText: 'Server Error' });
+    screen.harness.detectChanges();
+
+    await screen.press('Try again');
+
+    screen.http.expectOne(`${API}?page=2&plate=a`).flush(pageOf(FLEET.slice(5), 2, 7));
+    screen.harness.detectChanges();
+    expect(screen.said('.pager p')).toEqual(['Page 2 of 2, 7 motorcycles']);
+  });
 });

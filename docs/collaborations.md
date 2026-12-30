@@ -139,7 +139,7 @@ sequenceDiagram
 | 6 | already answered. RabbitMQ has 10 s for each confirmation, and the round keeps its transaction meanwhile | the event, with the attempt and the error; the next ones wait behind it | the worker, with a growing wait | [ADR 0008](adr/0008-transactional-outbox.md) |
 | 7 | already answered. Published and not marked | the event still waits | the worker sends it again: one notification | [ADR 0008](adr/0008-transactional-outbox.md) |
 | 9 | already answered. The delivery is not acknowledged and the next ones wait: one at a time. A delivery repeated while the first is handled waits for it | the event is in the queue | a failure that can pass: it stays there, with a wait from 1 s to 60 s and no limit of times. Any other: three attempts, then the queue of failures, with no notification | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/EventFailure.cs` |
-| 11 | already answered. A repeated delivery finds the id, and a unique index is the guard when two arrive together | one notification | – | SUC-03 A3 |
+| 11 | already answered. A repeated delivery finds the id, and a unique index is the guard when two arrive together | one notification | – | [ADR 0008](adr/0008-transactional-outbox.md) |
 | 13 | already answered. Stored and not acknowledged | one notification | RabbitMQ delivers again, and the id is found | [ADR 0008](adr/0008-transactional-outbox.md) |
 
 ### COL-03 Send the licence photo
@@ -313,7 +313,7 @@ sequenceDiagram
 | After step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | too many events from one address: 429 | nothing | the simulator waits and sends again | F20 |
-| 2 | forged, changed, old or out of time: 400 | nothing | the simulator sends again, signed again | F11, F12, SUC-17 E1, SUC-17 E2 |
+| 2 | forged, changed, old or out of time: 400 | nothing | the simulator sends its own again, signed again | F11, F12, SUC-17 E1, SUC-17 E2 |
 | 2 | no rental matches: 204 | nothing | nobody | SUC-17 E3 |
 | 3 | the row is held by another transaction: the event waits; past 10 s the simulator leaves and sends again | nothing, or paid once | the simulator | F17 |
 | 3 | the database is down or fails half way: 500 | nothing: the state and the id are one commit | the simulator | F15 |

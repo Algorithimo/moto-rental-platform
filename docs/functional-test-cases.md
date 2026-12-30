@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.2, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29), checked against the code at commit `4e197fc` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29. Written under the standing instruction; approval of the owner pending. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.2, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29), checked against the code at commit `4e197fc` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -382,7 +382,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 
 ## 9. Issues that should receive cases
 
-**The owner approves this list before any issue is edited** (PA-96 of the [progress page](milestone-2/roadmap-andamento.md)). Recommended: one line in each issue, with the link of this page and the names of its cases. An issue receives a case when the case names it, or when it is the screen of the use case and a person can meet the flow there.
+The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milestone-2/roadmap-andamento.md)), and each issue has one line with the link of this page and the names of its cases. An issue receives a case when the case names it, or when it is the screen of the use case and a person can meet the flow there.
 
 | Issue | Cases | Why |
 |---|---|---|
@@ -408,7 +408,7 @@ The first eight are of the identity provider and of the API. The others need a r
 
 ### Missing tests of what exists
 
-For the owner to decide (PA-95). Recommended: one new issue that writes all of them, starting with the first group. What is missing is in the state of each case.
+Issue #323 writes them, starting with the first group (PA-95, decided by the owner on 2026-12-30), but the one of #24. What is missing is in the state of each case. #323 names also FT-061, FT-074 and FT-097, which #29 proved after it was written.
 
 | Group | Cases |
 |---|---|
@@ -417,13 +417,14 @@ For the owner to decide (PA-95). Recommended: one new issue that writes all of t
 | The end of the 24 hours of a key that was refused | FT-056 |
 | A refusal asked only of the domain, of a validator or of the service, or not together with the others | FT-023, FT-032, FT-047, FT-086, FT-094, FT-098 |
 | A field or a row that the answer has and no test reads | FT-012, FT-016, FT-019, FT-029, FT-037 to FT-039, FT-041, FT-042, FT-049, FT-054, FT-058, FT-072, FT-073 |
-| A case of the flow that no test sends | FT-014, FT-021, FT-048 |
+| A case of the flow that no test sends | FT-014, FT-021 |
+| Of #24, which corrects the flow: a driver changed by another request while the photo is saved | FT-048 |
 | That a refusal stores nothing | FT-043, FT-044, FT-046, FT-060 |
 | The sign-in, asked in part | FT-006, FT-009, FT-010 |
 
 Proved in part only because the rest is planned: FT-001, FT-004, FT-028, FT-052, FT-089, FT-090
 
-The sentences of 405 and 415 have no test either (section 7).
+The sentences of 405 and 415 have no test either (section 7); they are of #323 too.
 
 ## 10. Traceability
 

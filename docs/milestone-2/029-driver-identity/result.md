@@ -30,7 +30,7 @@ On the way, three cases that #323 lists are now proved whole and left the list o
 | A copy of the stack with its own project and ports, updated from `main` to the branch with its data | The migration ran over a table with rows; the driver of before belongs to nobody; the way out of PA-103 gave them their person; every address answers for another as for an unknown id; the document of the API has the new endpoint and neither old field. Nothing of the copy is left | [03](evidence/03-local-stack.txt), [script](evidence/stack-check.sh), [Swagger](evidence/06-swagger.png) |
 | The guide of the API, request by request | 53 requests, 0 differences | [04](evidence/04-guide-run.txt) |
 | The scripts of the measurements | Run in small | [05](evidence/05-scripts.txt) |
-| The checkers of the pages | 0 problems and 0 differences | [07](evidence/07-pages.txt) |
+| The checkers of the pages | 0 problems and 0 differences by themselves; against GitHub, only that #29 is still open there, until the merge | [07](evidence/07-pages.txt) |
 
 ### Not run
 

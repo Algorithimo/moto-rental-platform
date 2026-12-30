@@ -41,5 +41,6 @@ The progress of the milestone, where a session resumes from, is in [roadmap-anda
 - [#86](https://github.com/Algorithimo/moto-rental-platform/issues/86) Functional test cases
 - [#87](https://github.com/Algorithimo/moto-rental-platform/issues/87) Executable prototype of the administrator and driver screens
 - [#88](https://github.com/Algorithimo/moto-rental-platform/issues/88) UI test cases
+- [#323](https://github.com/Algorithimo/moto-rental-platform/issues/323) Write the missing tests of what the API already does
 - [#89](https://github.com/Algorithimo/moto-rental-platform/issues/89) Collaborations specification
 - [#282](https://github.com/Algorithimo/moto-rental-platform/issues/282) Put the threat model of the system in the repository

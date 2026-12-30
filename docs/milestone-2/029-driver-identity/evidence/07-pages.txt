@@ -6,8 +6,13 @@ $ node docs/issues/001-diagnosis/check-references.mjs
 165 references, 0 broken
 exit 0
 $ node docs/tools/check-roadmap.mjs
-142 listed issues, 57 tasks: 0 problems, 0 warnings
+143 listed issues, 57 tasks: 0 problems, 0 warnings
 exit 0
+$ node docs/tools/check-roadmap.mjs --against-github
+PROBLEM: #29 is saved as closed and is open on GitHub
+compared 143 listed issues: 1 problems, 0 warnings
+exit 1
+(expected until the merge: the pull request closes #29)
 $ node docs/tools/check-plan.mjs docs/milestone-2/029-driver-identity/plan.md
 1 plans checked, 0 problems
 exit 0
@@ -21,7 +26,7 @@ $ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
 0 differences
 exit 0
 $ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
-25 seconds, 0 differences
+30 seconds, 0 differences
 exit 0
 $ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
 0 differences

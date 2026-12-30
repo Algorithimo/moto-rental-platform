@@ -13,12 +13,12 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T58 | #282 put the threat model of the system in the repository | done | none (a document) | PA-84, PA-85 |
 | T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
 | T60 | #27 local identity provider in Compose | done | none new (the smoke test of the image gained checks) | PA-89, PA-94 |
-| T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
-| T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
-| T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
+| T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90 |
+| T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-92 and PA-93 decided |
+| T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-95 and PA-96 decided |
 | T64 | #28 protect the API with tokens and roles | done (PR 319) | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
-| T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
-| T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-101, PA-102 |
+| T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item, and the last part of PA-90; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
+| T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-101 and PA-102 decided |
 | T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97, PA-103, PA-106; PA-92 built |
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104, PA-105 |
 
@@ -67,11 +67,11 @@ Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRen
 If changed: one more service, or a script, that applies the file.
 
 ### PA-90 - The approval of the architecture overview is pending
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: #84, #85, #86 and #88 are approved, and the approval of the prototype (#87) is kept. OPEN for one part: whether he opened the prototype is still not known, so the fourth criterion of #87 stays met in part
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
-The prototype (#87) was approved by itself on 2026-12-29. The rest stays: #84, #85, #86 and #88 are still to be asked together. He approved it by the images and the file he was sent, and whether he opened the file is not known, so the fourth criterion of #87, which asks for the prototype running, is met in part. To ask with them: that he opens it.
-The UI test cases (#88) were written on 2026-12-29, so the four can be asked now; the fourth criterion of #88 is met in part.
+The prototype (#87) was approved by itself on 2026-12-29. He approved it by the images and the file he was sent, and whether he opened the file is not known, so the fourth criterion of #87, which asks for the prototype running, is met in part.
+The other four were asked together on 2026-12-30, by a summary of five questions, and his answer was read back to him.
 Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/ui-test-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
@@ -105,14 +105,14 @@ Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRen
 If changed: small, in those files and in the Compose file, but it reaches only a stack whose data was erased (PA-89).
 
 ### PA-95 - Some flows that exist have no test, or a test of a part of them
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: one new issue that writes all the missing tests, #323. FT-048 is of #24
 Chosen: the [functional test cases](../functional-test-cases.md) list them in section 9, by group, and no test is written. Recommended: one new issue that writes all the missing tests, starting with FT-070 and FT-104 (the process that stops after saving), because they are about an effect done twice.
 Other options: each screen issue writes the ones of its flows; one issue for FT-070 and FT-104 alone, and the others with the issue that changes each flow; leave them.
 Where: section 9 of `docs/functional-test-cases.md`.
 If changed: new issues, and the state of each case when its test exists.
 
 ### PA-96 - Which cases enter which issues as acceptance criteria
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: one line in each issue, with the link of the page and the names of its cases. The issues have it since that day
 Chosen: the list is section 9 of the [functional test cases](../functional-test-cases.md), and no issue was edited. Recommended: one line in each issue that links the page and names its cases, so that each case has one home. The cases of the API that a screen cannot meet are listed apart.
 Other options: copy the text of the cases into the issues; nothing, and the plan of each issue reads the page; each issue cites the whole use case and not the cases.
 Where: section 9 of `docs/functional-test-cases.md`; the 17 issues it lists.
@@ -147,14 +147,14 @@ Where: `.github/workflows/response-time.yml`, `infra/api.json`.
 If changed: the settings of the API in the template, and two secrets or a step that gets the tokens in the workflow.
 
 ### PA-101 - The screen issues do not ask for all the component tests of the UI test cases
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: one line in each screen issue, with the link of the page and the names of its cases. The issues have it since that day
 Chosen: the page says which issue writes each case, and no issue is edited. Recommended, after the owner approves the page: one line in #32 to #37, #38 and #70, with its link and the names of the cases.
 Other options: only what each issue asks today, and the other cases with no test.
 Where: section 7 of `docs/ui-test-cases.md`. #32 asks tests of the guards and of the interceptor, #34 of the list and the empty state, and no issue names the list of rentals: #37 puts "Rental history beyond the current rental" out of its scope, and the end-to-end path goes through "My rentals". #70 extends the end-to-end test and comes before #38, which creates it, in the order of the roadmap.
 If changed: one line in each issue, or the column "Test" of the cases left out.
 
 ### PA-102 - The prototype draws no unexpected error on what writes
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: on a 500, the screen shows the error of the API and keeps what was typed, with a component test in each screen issue. The prototype does not draw it
 Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation of a return draw "no answer" and no 500, so UT-068 and UT-097 leave open what is seen on a 500. Recommended: each screen issue shows the sentence of the API there, keeps what was typed and writes its test.
 Other options: draw the states in the prototype, each with its row and its case.
 Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.

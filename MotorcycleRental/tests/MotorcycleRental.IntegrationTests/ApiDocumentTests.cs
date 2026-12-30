@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Domain.Pricing;
-using MotorcycleRental.Domain.ValueObjects;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -106,8 +105,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         var photo = document["POST /api/drivers/{id}/cnh-image"];
         var file = PublishedDocument.TextOf(photo.Body!.Value.GetProperty("content").GetProperty("multipart/form-data")
             .GetProperty("schema").GetProperty("properties").GetProperty("file"), "description");
-        Expect("BR-11 in the upload", photo.Description, [.. LicencePhotoFormats.Names, "3 MiB"]);
-        Expect("BR-11 in the file", file, [.. LicencePhotoFormats.Names, "3 MiB"]);
+        Expect("BR-11 in the upload", photo.Description, "PNG, BMP or JPEG", "3 MiB");
+        Expect("BR-11 in the file", file, "PNG, BMP or JPEG", "3 MiB");
 
         var rent = document["POST /api/rentals"].Description;
         Expect("BR-12", rent, "category A or AB");
@@ -340,9 +339,9 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         var folderOfTheDriver = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage", "cnh", ids["driverId"].ToString());
         try
         {
-            foreach (var format in LicencePhotoFormats.Names)
+            foreach (var (content, name) in new[] { (Photos.Png, "licence.png"), (Photos.Bmp, "licence.bmp"), (Photos.Jpeg, "licence.jpg"), (Photos.Jpeg, "licence.jpeg") })
             {
-                using var photo = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", $"licence.{format.ToLowerInvariant()}" } };
+                using var photo = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
                 await SendAsync("POST /api/drivers/{id}/cnh-image", ids["driverId"], photo);
             }
         }

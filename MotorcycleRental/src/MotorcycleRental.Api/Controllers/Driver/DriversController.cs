@@ -99,7 +99,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// A photo sent again takes the place of the one before. Only the driver sends it, whatever other role the caller has.
         /// </remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
-        /// <param name="file">The photo: a {{photoFormats}} file, told by the extension of its name, of at most {{maxPhotoSize}}.</param>
+        /// <param name="file">The photo: a {{photoFormats}} file, told by the extension of its name and by its content, of at most {{maxPhotoSize}}.</param>
         /// <response code="200">The driver, with where the photo was stored.</response>
         /// <response code="400">The id is not in the format of an id, there is no file, or the file is not {{photoFormats}}.</response>
         /// <response code="404">There is no driver with this id, or it is another driver than the one who signed in.</response>
@@ -130,8 +130,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
             var request = new UpdateDriverCNHImageRequest
             {
                 ImageStream = stream,
-                FileName = file.FileName,
-                ContentType = file.ContentType
+                FileName = file.FileName
             };
 
             var result = await _driverService.UpdateCNHImageAsync(id, request, User.Caller());

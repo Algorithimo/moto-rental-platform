@@ -25,7 +25,7 @@ public class TwoPeopleTests(ApiFixture api) : IAsyncLifetime
         var folder = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage", "cnh", driver.Id.ToString());
         try
         {
-            using var photo = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "licence.png" } };
+            using var photo = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "licence.png" } };
             using var sent = await person.PostAsync($"/api/drivers/{driver.Id}/cnh-image", photo, TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
         }

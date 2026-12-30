@@ -1,0 +1,251 @@
+# Cycle 1, red: the new signatures exist and behave as before (name only)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:01.72]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.jpg", length: 2) [FAIL]
+[xUnit.net 00:00:01.73]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.bmp", length: 0) [FAIL]
+[xUnit.net 00:00:01.73]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.bmp", length: 17) [FAIL]
+[xUnit.net 00:00:01.73]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.png", length: 0) [FAIL]
+[xUnit.net 00:00:01.73]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.jpg", length: 0) [FAIL]
+[xUnit.net 00:00:01.74]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.png", length: 7) [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.jpg", length: 2) [19 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.bmp", length: 0) [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.bmp", length: 17) [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.png", length: 0) [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.jpg", length: 0) [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_shorter_than_the_signature_is_refused(fileName: "photo.png", length: 7) [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+[xUnit.net 00:00:01.75]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_BMP_has_a_header_of_a_size_that_exists(size: 0, accepted: False) [FAIL]
+[xUnit.net 00:00:01.75]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_BMP_has_a_header_of_a_size_that_exists(size: 41, accepted: False) [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_BMP_has_a_header_of_a_size_that_exists(size: 0, accepted: False) [2 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_BMP_has_a_header_of_a_size_that_exists(size: 41, accepted: False) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+[xUnit.net 00:00:01.76]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.jpg", mediaType: "image/jpeg") [FAIL]
+[xUnit.net 00:00:01.76]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.png", mediaType: "image/png") [FAIL]
+[xUnit.net 00:00:01.76]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.jpeg", mediaType: "image/jpeg") [FAIL]
+[xUnit.net 00:00:01.76]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.BMP", mediaType: "image/bmp") [FAIL]
+[xUnit.net 00:00:01.76]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_refusal_names_the_accepted_formats [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.jpg", mediaType: "image/jpeg") [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "image/jpeg"
+Actual:   ""
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.png", mediaType: "image/png") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "image/png"
+Actual:   ""
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.jpeg", mediaType: "image/jpeg") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "image/jpeg"
+Actual:   ""
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_media_type_comes_from_the_format(fileName: "photo.BMP", mediaType: "image/bmp") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "image/bmp"
+Actual:   ""
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.The_refusal_names_the_accepted_formats [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                                       ↓ (pos 30)
+Expected: ···"id image format. Only PNG, BMP and JPEG are allowe"···
+Actual:   ···"id image format. Only PNG and BMP are allowed"
+                                       ↑ (pos 30)
+  Rastreamento de pilha:
+[xUnit.net 00:00:01.77]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "cnh.bmp", mediaType: "image/bmp") [FAIL]
+[xUnit.net 00:00:01.77]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.jpeg", format: "JPEG") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "cnh.bmp", mediaType: "image/bmp") [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "image/bmp"
+Actual:   ""
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.jpeg", format: "JPEG") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+[xUnit.net 00:00:01.77]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.jpg", format: "JPEG") [FAIL]
+[xUnit.net 00:00:01.77]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.Jpeg", format: "JPEG") [FAIL]
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "cnh.jpg", mediaType: "image/jpeg") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.jpg", format: "JPEG") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.Jpeg", format: "JPEG") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "cnh.jpg", mediaType: "image/jpeg") [1 ms]
+  Mensagem de erro:
+   Invalid image format. Only PNG and BMP are allowed
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "cnh.png", mediaType: "image/png") [FAIL]
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.JPG", format: "JPEG") [FAIL]
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "CNH.JPEG", mediaType: "image/jpeg") [FAIL]
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.png", format: "JPEG") [FAIL]
+[xUnit.net 00:00:01.78]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.png", format: "BMP") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "cnh.png", mediaType: "image/png") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "image/png"
+Actual:   ""
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_name_and_a_content_of_the_same_format_are_accepted(fileName: "photo.JPG", format: "JPEG") [< 1 ms]
+  Mensagem de erro:
+   Assert.True() Failure
+Expected: True
+Actual:   False
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_whole_with_the_media_type_of_its_format(sentName: "CNH.JPEG", mediaType: "image/jpeg") [< 1 ms]
+  Mensagem de erro:
+   Invalid image format. Only PNG and BMP are allowed
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.png", format: "JPEG") [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.png", format: "BMP") [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.bmp", format: "JPEG") [FAIL]
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.bmp", format: "PNG") [FAIL]
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_text_that_starts_with_the_letters_of_a_BMP_is_refused [FAIL]
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(sentName: "../../cnh") [FAIL]
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(sentName: "cnh") [FAIL]
+[xUnit.net 00:00:01.79]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(sentName: "cnh.gif") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.bmp", format: "JPEG") [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_content_of_another_accepted_format_is_refused(fileName: "photo.bmp", format: "PNG") [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Domain.LicencePhotoFormatsTests.A_text_that_starts_with_the_letters_of_a_BMP_is_refused [< 1 ms]
+  Mensagem de erro:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(sentName: "../../cnh") [9 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 30)
+Expected: ···"id image format. Only PNG, BMP and JPEG are allowe"···
+Actual:   ···"id image format. Only PNG and BMP are allowed"
+                                       ↑ (pos 30)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(sentName: "cnh") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 30)
+Expected: ···"id image format. Only PNG, BMP and JPEG are allowe"···
+Actual:   ···"id image format. Only PNG and BMP are allowed"
+                                       ↑ (pos 30)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored(sentName: "cnh.gif") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 30)
+Expected: ···"id image format. Only PNG, BMP and JPEG are allowe"···
+Actual:   ···"id image format. Only PNG and BMP are allowed"
+                                       ↑ (pos 30)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:01.80]     MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_nothing_is_stored [FAIL]
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_nothing_is_stored [4 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: ["Invalid image format. Only PNG, BMP and JPEG are a"···]
+Actual:   []
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:    30, Aprovado:    30, Ignorado:     0, Total:    60, Duração: 130 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:12.80]     MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [94 ms]
+  Mensagem de erro:
+   2 not stated:
+BR-11 in the upload: "PNG, BMP or JPEG"
+BR-11 in the file: "PNG, BMP or JPEG"
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:14.37]     MotorcycleRental.IntegrationTests.ApiDocumentTests.The_example_of_each_request_is_accepted_and_the_answer_has_the_fields_of_its_schema [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.The_example_of_each_request_is_accepted_and_the_answer_has_the_fields_of_its_schema [224 ms]
+  Mensagem de erro:
+   POST /api/drivers/{id}/cnh-image with its example: 400 application/problem+json {"title":"Bad Request","status":400,"errors":{"file":["Invalid image format. Only PNG and BMP are allowed"]},"traceId":"00-62a4d7c7fbee1dc4da1ac08ff3945a27-790c056b2561a4ef-02"}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     2, Aprovado:    31, Ignorado:     0, Total:    33, Duração: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)

@@ -59,7 +59,7 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), System.Text.RegularExpressions.Regex.Replace(address, @"\{[^}]+\}", id));
         if (address.EndsWith("cnh-image", StringComparison.Ordinal))
-            request.Content = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "licence.png" } };
+            request.Content = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "licence.png" } };
         else if (method == "POST")
             request.Content = new StringContent("""{"returnDate":"2030-06-18"}""", Encoding.UTF8, "application/json");
         return await Answer.FromAsync(await client.SendAsync(request, TestContext.Current.CancellationToken));

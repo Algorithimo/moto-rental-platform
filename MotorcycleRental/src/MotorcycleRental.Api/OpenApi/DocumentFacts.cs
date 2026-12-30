@@ -22,7 +22,7 @@ namespace MotorcycleRental.Api.OpenApi
         private Dictionary<string, string> Facts() => new()
         {
             ["plans"] = string.Join("\n", RentalPlanCatalog.All.Select(Line)),
-            ["photoFormats"] = string.Join(" or ", LicencePhotoFormats.Names),
+            ["photoFormats"] = LicencePhotoFormats.Listed("or"),
             ["maxPhotoSize"] = Size(limits.MaxPhotoBytes),
             ["maxJsonSize"] = Size(limits.MaxJsonBodyBytes),
             ["maxPageSize"] = PageRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture),

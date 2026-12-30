@@ -142,7 +142,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     {
         await using var host = HostWith(other);
         using var client = host.CreateClient();
-        using var form = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "cnh.png" } };
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "cnh.png" } };
 
         return await Answer.FromAsync(await client.PostAsync($"/api/drivers/{driverId}/cnh-image", form, TestContext.Current.CancellationToken));
     }

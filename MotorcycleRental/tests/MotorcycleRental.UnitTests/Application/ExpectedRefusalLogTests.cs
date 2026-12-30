@@ -76,7 +76,7 @@ public class ExpectedRefusalLogTests
             case "photo":
                 var (driver, _) = Parties();
                 _unitOfWork.NextCommitFailsWith = Refused;
-                Answer(await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" }, Renting.Person));
+                Answer(await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = new MemoryStream(Photos.Png), FileName = "licence.png" }, Renting.Person));
                 break;
             case "registration":
                 Parties();
@@ -133,7 +133,7 @@ public class ExpectedRefusalLogTests
         switch (operation)
         {
             case "photo":
-                await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" }, Renting.Person);
+                await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = new MemoryStream(Photos.Png), FileName = "licence.png" }, Renting.Person);
                 break;
             case "plate change":
                 await Motorcycles().UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("XYZ9K88"));

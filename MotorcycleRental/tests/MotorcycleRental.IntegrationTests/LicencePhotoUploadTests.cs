@@ -20,7 +20,7 @@ public class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
 
     private static async Task<Answer> UploadPhotoAsync(HttpClient client, Guid driverId, string fileName)
     {
-        using var file = new ByteArrayContent([0x89, 0x50, 0x4E, 0x47]);
+        using var file = new ByteArrayContent(Photos.Png);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         using var form = new MultipartFormDataContent();
         form.Add(file, "file", fileName);

@@ -155,7 +155,11 @@ namespace MotorcycleRental.Application.Services
                 }
 
                 // Validar formato do arquivo
-                if (!LicencePhotoFormats.Accept(request.FileName))
+                var start = new byte[LicencePhotoFormats.SignatureBytes];
+                var read = await request.ImageStream.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false);
+                request.ImageStream.Position = 0;
+
+                if (!LicencePhotoFormats.Accept(request.FileName, start.AsSpan(0, read)))
                 {
                     return ApiResponse<DriverResponse>.ValidationFailure(new FieldError("file", LicencePhotoFormats.Refusal));
                 }
@@ -165,7 +169,7 @@ namespace MotorcycleRental.Application.Services
                 var imageUrl = await _storageService.UploadFileAsync(
                     request.ImageStream,
                     $"cnh/{driver.Id}/{Guid.NewGuid():N}{extension}",
-                    request.ContentType
+                    LicencePhotoFormats.MediaTypeOf(request.FileName)
                 );
 
                 // Atualizar driver

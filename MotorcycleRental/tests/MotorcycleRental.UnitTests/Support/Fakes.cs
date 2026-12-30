@@ -190,14 +190,17 @@ internal sealed class NoStorage : IStorageService
     public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType) => throw new NotSupportedException();
 }
 
-/// <summary>A storage that keeps nothing and records the name it was asked to write.</summary>
+/// <summary>A storage in memory that records what it was asked to write.</summary>
 internal sealed class RecordingStorage : IStorageService
 {
-    public List<string> Uploaded { get; } = [];
+    public List<(string Name, string ContentType, byte[] Content)> Stored { get; } = [];
+    public IEnumerable<string> Uploaded => Stored.Select(photo => photo.Name);
 
     public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType)
     {
-        Uploaded.Add(fileName);
+        using var content = new MemoryStream();
+        fileStream.CopyTo(content);
+        Stored.Add((fileName, contentType, content.ToArray()));
         return Task.FromResult($"/temp-storage/{fileName}");
     }
 }

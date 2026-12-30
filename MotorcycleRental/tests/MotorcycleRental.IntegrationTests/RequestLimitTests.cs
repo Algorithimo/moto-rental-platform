@@ -316,7 +316,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     private async Task<HttpResponseMessage> UploadAsync(Guid driverId, int bytes, bool lengthDeclared = true)
     {
         var photo = new byte[bytes];
-        new byte[] { 0x89, 0x50, 0x4E, 0x47 }.CopyTo(photo, 0);
+        Photos.Png.CopyTo(photo, 0);
         var file = new ByteArrayContent(photo);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         var form = new MultipartFormDataContent { { file, "file", "photo.png" } };

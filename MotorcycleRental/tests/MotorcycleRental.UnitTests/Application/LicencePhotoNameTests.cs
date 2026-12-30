@@ -28,12 +28,11 @@ public class LicencePhotoNameTests
         _service = new DriverService(_unitOfWork, _storage, new CreateDriverRequestValidator(Today), NullLogger<DriverService>.Instance, Today);
     }
 
-    private Task<MotorcycleRental.Application.DTOs.Common.ApiResponse<DriverResponse>> SendPhotoAsync(string fileName) =>
+    private Task<MotorcycleRental.Application.DTOs.Common.ApiResponse<DriverResponse>> SendPhotoAsync(string fileName, byte[]? content = null) =>
         _service.UpdateCNHImageAsync(_driver.Id, new UpdateDriverCNHImageRequest
         {
-            ImageStream = new MemoryStream([1, 2, 3]),
-            FileName = fileName,
-            ContentType = "image/png"
+            ImageStream = new MemoryStream(content ?? (fileName.EndsWith("bmp", StringComparison.OrdinalIgnoreCase) ? Photos.Bmp : Photos.Png)),
+            FileName = fileName
         }, Renting.Person);
 
     /// <summary>True when the name, read as a path under any folder, stays inside the folder of the driver.</summary>
@@ -107,7 +106,38 @@ public class LicencePhotoNameTests
         var response = await SendPhotoAsync(sentName);
 
         Assert.False(response.Success);
-        Assert.Equal(["Invalid image format. Only PNG and BMP are allowed"], response.Errors);
+        Assert.Equal(["Invalid image format. Only PNG, BMP and JPEG are allowed"], response.Errors);
+        Assert.Empty(_storage.Uploaded);
+        Assert.Null(_driver.CNHImageUrl);
+    }
+
+    [Theory]
+    [InlineData("cnh.png", "image/png")]
+    [InlineData("cnh.bmp", "image/bmp")]
+    [InlineData("cnh.jpg", "image/jpeg")]
+    [InlineData("CNH.JPEG", "image/jpeg")]
+    public async Task A_photo_is_stored_whole_with_the_media_type_of_its_format(string sentName, string mediaType)
+    {
+        var content = mediaType switch { "image/png" => Photos.Png, "image/bmp" => Photos.Bmp, _ => Photos.Jpeg };
+
+        var response = await SendPhotoAsync(sentName, content);
+
+        Assert.True(response.Success, string.Join("; ", response.Errors));
+        var stored = Assert.Single(_storage.Stored);
+        Assert.Equal(mediaType, stored.ContentType);
+        Assert.Equal(content, stored.Content);
+    }
+
+    [Fact]
+    public async Task A_content_that_is_not_of_the_format_of_the_name_is_refused_and_nothing_is_stored()
+    {
+        foreach (var content in new[] { "only text, and nothing of a photo"u8.ToArray(), Photos.Jpeg, Photos.Png[..3], [] })
+        {
+            var response = await SendPhotoAsync("cnh.png", content);
+
+            Assert.Equal(["Invalid image format. Only PNG, BMP and JPEG are allowed"], response.Errors);
+        }
+
         Assert.Empty(_storage.Uploaded);
         Assert.Null(_driver.CNHImageUrl);
     }

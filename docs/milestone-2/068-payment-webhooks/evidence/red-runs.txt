@@ -1,0 +1,41 @@
+== Step 1, a verifier that believes everything
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_change_in_the_body_the_id_or_the_time_is_refused_by_its_signature [28 ms]
+   Assert.Equal() Failure: Values differ
+Expected: WrongSignature
+Actual:   Good
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "190732320019073232001907323200", signature: null, expected: WrongTime) [2 ms]
+Expected: WrongTime
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "1907323200", signature: "v1,", expected: WrongSignature) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "1907323200", signature: "v1", expected: WrongSignature) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "1907323200", signature: "", expected: WrongSignature) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "1907323200", signature: "v1,not base64!", expected: WrongSignature) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "9223372036854775807", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "1907323200.5", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt.1", time: "1907323200", signature: null, expected: WrongSignature) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "", time: "1907323200", signature: null, expected: WrongSignature) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "-1907323200", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "now", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.The_tolerance_is_inclusive_on_both_sides(seconds: 301, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.One_good_signature_among_several_is_enough [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_signature_of_another_version_is_refused [< 1 ms]
+Failed!  - Failed:    16, Passed:     3, Skipped:     0, Total:    19, Duration: 79 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== Step 1, a verifier that believes nothing
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "190732320019073232001907323200", signature: null, expected: WrongTime) [7 ms]
+   Assert.Equal() Failure: Values differ
+Expected: WrongTime
+Actual:   WrongSignature
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "9223372036854775807", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "1907323200.5", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "-1907323200", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.A_missing_or_malformed_header_is_refused_and_does_not_throw(id: "evt_1", time: "now", signature: null, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.An_event_signed_with_the_secret_and_the_time_of_now_is_accepted [< 1 ms]
+Expected: Good
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.The_tolerance_is_inclusive_on_both_sides(seconds: 301, expected: WrongTime) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.The_tolerance_is_inclusive_on_both_sides(seconds: 299, expected: Good) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.The_tolerance_is_inclusive_on_both_sides(seconds: 300, expected: Good) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Application.WebhookVerifierTests.One_good_signature_among_several_is_enough [< 1 ms]
+Failed!  - Failed:    11, Passed:     8, Skipped:     0, Total:    19, Duration: 84 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

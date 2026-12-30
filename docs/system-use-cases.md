@@ -366,7 +366,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Alternative flows:**
   - A1. The connection of the live channel dropped: on reconnecting, the screen reads the current state again, planned (#70).
 - **Exceptions:**
-  - E1. The confirmation does not arrive: the rental stays waiting for payment, planned (#68). What happens after that is decided in #66.
+  - E1. The confirmation does not arrive: the rental stays waiting for payment, planned (#68). The platform asks the provider for the same charge again each hour, planned (#320) ([ADR 0012](adr/0012-payment-events-and-live-updates.md)).
 - **Rules:** none, no numbered rule applies to the payment yet.
 
 ### SUC-17 Receive the confirmation of a payment
@@ -376,7 +376,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-28.
 - **Screen:** none: one system calls another.
 - **Precondition:** a charge was asked for a returned rental, planned (#67).
-- **Endpoint:** none yet. The address that receives the events is planned (#68), with the contract decided in #66.
+- **Endpoint:** none yet. The address that receives the events is planned (#68), with the contract of [ADR 0012](adr/0012-payment-events-and-live-updates.md).
 - **Main flow:**
   1. The provider sends a signed event that says the payment was confirmed, planned (#67).
   2. The platform checks the signature and the age of the event before trusting it, planned (#68).
@@ -387,9 +387,9 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - A2. The rental is already paid: it is not changed again, planned (#68).
   - A3. The receiver fails or takes too long: the provider sends the event again with a growing delay, planned (#67).
 - **Exceptions:**
-  - E1. The signature is not valid: rejected and nothing is changed, planned (#68). The status is decided in #66.
-  - E2. The event is older than the tolerance: rejected and nothing is changed, planned (#68). The tolerance and the status are decided in #66.
-  - E3. No rental matches the event: nothing is changed and the provider stops retrying, planned (#68). The status is decided in #66.
+  - E1. The signature is not valid: 400, "The event was refused: its signature or its time is not valid", and nothing is changed, planned (#68).
+  - E2. The event is older than the tolerance of 5 minutes: 400, "The event was refused: its signature or its time is not valid", and nothing is changed, planned (#68).
+  - E3. No rental matches the event: 204, nothing is changed and the provider stops retrying, planned (#68).
 - **Rules:** none, no numbered rule applies to the payment yet.
 
 ### SUC-18 See changes without refreshing
@@ -399,7 +399,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-29.
 - **Screen:** planned (#70).
 - **Precondition:** signed in.
-- **Endpoint:** none yet. The live channel is planned (#69), and its kind is decided in #66.
+- **Endpoint:** none yet. The live channel is SignalR over WebSocket ([ADR 0012](adr/0012-payment-events-and-live-updates.md)), planned (#69).
 - **Main flow:**
   1. After the sign-in, the application connects to the live channel with the token, planned (#69, #70).
   2. The platform sends each person what their role may see, planned (#69): to a driver, the confirmation of their own payment and the motorcycles that stopped or started being available; to an administrator, each new notification.
@@ -431,9 +431,7 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
-| The statuses of the answers to the payment provider, the tolerance, and what happens when a confirmation never arrives | SUC-16, SUC-17 | decided in #66 |
 | Where the payment state is read | SUC-16 | decided in #68 |
-| The kind of live channel | SUC-18 | decided in #66 |
 | The monitoring panel | SUC-19 | decided in #41 and #43 |
 
 ## 10. Traceability

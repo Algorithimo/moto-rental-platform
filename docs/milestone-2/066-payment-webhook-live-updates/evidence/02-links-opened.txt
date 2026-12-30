@@ -1,0 +1,45 @@
+Links of the record, each opened on 2026-12-30: HTTP answer after redirects, then the address.
+200 https://azure.microsoft.com/en-us/pricing/details/signalr-service/
+200 https://docs.adyen.com/development-resources/webhooks/handle-webhook-events/
+200 https://docs.adyen.com/development-resources/webhooks/troubleshoot
+200 https://docs.github.com/en/webhooks/using-webhooks/handling-failed-webhook-deliveries
+200 https://docs.stripe.com/api/idempotent_requests
+200 https://docs.stripe.com/webhooks
+200 https://html.spec.whatwg.org/multipage/server-sent-events.html
+200 https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0
+200 https://learn.microsoft.com/dotnet/api/system.security.cryptography.cryptographicoperations.fixedtimeequals
+200 https://learn.microsoft.com/en-us/aspnet/core/fundamentals/websockets?view=aspnetcore-10.0
+200 https://learn.microsoft.com/en-us/aspnet/core/signalr/authn-and-authz?view=aspnetcore-10.0
+200 https://learn.microsoft.com/en-us/aspnet/core/signalr/configuration?view=aspnetcore-10.0
+200 https://learn.microsoft.com/en-us/aspnet/core/signalr/javascript-client?view=aspnetcore-10.0
+200 https://learn.microsoft.com/en-us/aspnet/core/signalr/scale?view=aspnetcore-10.0
+200 https://learn.microsoft.com/en-us/aspnet/core/signalr/security?view=aspnetcore-10.0
+200 https://learn.microsoft.com/en-us/azure/azure-signalr/signalr-concept-messages-and-connections
+200 https://learn.microsoft.com/en-us/azure/container-apps/billing
+200 https://learn.microsoft.com/en-us/azure/container-apps/ingress-overview
+200 https://learn.microsoft.com/en-us/azure/container-apps/scale-app
+200 https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Azure%20Container%20Apps%27%20and%20armRegionName%20eq%20%27northcentralus%27%20and%20skuName%20eq%20%27Standard%27
+200 https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27SignalR%27%20and%20armRegionName%20eq%20%27northcentralus%27
+200 https://raw.githubusercontent.com/dotnet/aspnetcore/release/10.0/src/SignalR/server/Core/src/DefaultHubLifetimeManager.cs
+200 https://raw.githubusercontent.com/postgres/postgres/REL_16_STABLE/src/backend/commands/async.c
+200 https://raw.githubusercontent.com/standard-webhooks/standard-webhooks/main/spec/standard-webhooks.md
+200 https://websockets.spec.whatwg.org/
+200 https://www.npgsql.org/doc/keepalive.html
+200 https://www.postgresql.org/docs/16/sql-listen.html
+200 https://www.postgresql.org/docs/16/sql-notify.html
+200 https://www.rfc-editor.org/rfc/rfc9110.html
+200 https://www.rfc-editor.org/rfc/rfc9421.html
+200 https://learn.microsoft.com/azure/azure-signalr/signalr-howto-emulator
+
+Sentences searched in the text of the pages the claims about a cloud service come from (found, same day):
+- billing: "By default, replicas are charged at an active rate"; "Configured with a minimum replica count greater than zero"; "The first 180,000 vCPU-seconds"
+- price list of Container Apps, North Central US: vCPU active 0.000024, memory active 0.000003 (GiB second)
+- SignalR pricing: "Concurrent Connections per Unit 20" and "Messages/Unit/Day 20,000" for Free (the prices of that page show as "$-")
+- price list of SignalR, North Central US: "Standard Unit" 1.61 a day, "Standard Message" 1.00 a million
+- SignalR scale: "the recommendation is to use the Azure SignalR Service for all ASP.NET Core SignalR apps hosted on Azure"
+- SignalR configuration: "The setting can't be enabled when using the Azure SignalR" (Service)
+- messages and connections: "each application server starts with five initial connections per hub"
+- ingress overview: "Request time out is 240 seconds", and nothing that says whether it covers a WebSocket
+- scaling: no mention of WebSocket found
+- local emulator: "The emulator works only for serverless scenarios"
+A first run gave no answer (000, time out) for three pages of learn.microsoft.com; each answered 200 when asked again.

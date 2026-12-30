@@ -7,7 +7,7 @@ $ node docs/issues/001-diagnosis/check-references.mjs
 docs/requirements-specification.md: 30 references, 0 broken
 
 
-162 references, 0 broken
+161 references, 0 broken
 [exit 0]
 $ node docs/tools/check-roadmap.mjs
 141 listed issues, 57 tasks: 0 problems, 0 warnings

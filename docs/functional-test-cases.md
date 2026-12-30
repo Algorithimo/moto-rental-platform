@@ -4,7 +4,7 @@ Version 1.0, 2026-12-29, checked against the code at commit `4e197fc` (#86). Wri
 
 ## 1. How to read this page
 
-There is one case for each flow of the 15 detailed system use cases: the main flow, each alternative (`A`) and each exception (`E`). A case says what is answered and what is stored. What a screen shows is not said here: that is for the UI test cases (#88).
+There is one case for each flow of the 15 detailed system use cases: the main flow, each alternative (`A`) and each exception (`E`). A case says what is answered and what is stored. What a screen shows is not said here: that is in the [UI test cases](ui-test-cases.md).
 
 - **Flow:** the label in the [system use cases](system-use-cases.md), as in "SUC-12 E3".
 - **Given, When, Then:** the data is in section 2, by name. Examples of one flow are in one row, separated by `;`. A sentence between double quotes is what the API answers; "…" stands for a value.

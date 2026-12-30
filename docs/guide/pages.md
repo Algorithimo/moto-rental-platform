@@ -11,6 +11,7 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 | Check the roadmap pages | `node docs/tools/check-roadmap.mjs` (no network); `--against-github` compares every issue with GitHub (`GITHUB_TOKEN` optional; `--base <roadmap.html of main> --pull <n>` fails only for what the pull request changes). `PROBLEM` fails, `WARNING` does not; "not compared" means GitHub was not read, not that nothing differs | 2026-12-29: by themselves, 0 problems |
 | Open the prototype of the screens | double click `docs/prototype/index.html`; no server and no network | 2026-12-29 |
 | Compare the prototype with its README, the system use cases and the code | `node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs` (an installed Edge, or `--browser <path>`; `--dir <copy>` checks a copy, `--screenshots` also writes the images, `--only <part>` compares a part and says so). Run it after changing a state, its row, a sentence of a refusal or a price | 2026-12-29: 104 states, 0 differences, under a minute |
+| Compare the UI test cases with the prototype, the functional cases and the roadmap | `node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs` (no browser; `--page <file>` checks a copy). Run it after changing a state, its row or a walk of the prototype, or a case | 2026-12-29: 106 cases, 0 differences |
 | View the roadmap | serve `docs/` over HTTP and open `roadmap.html` | 2026-12-19 |
 
 ## Patterns

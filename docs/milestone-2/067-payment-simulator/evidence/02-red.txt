@@ -145,3 +145,30 @@ Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration:
    Assert.Single() Failure: The collection was empty
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 144 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 7, the attempts
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: 400) [230 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 8
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: 500) [25 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 8
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: 302) [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 8
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: null) [< 1 ms]
+  Error Message:
+   System.Net.Http.HttpRequestException : nobody listens, on purpose
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.It_stops_when_the_event_is_acknowledged [1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.The_log_tells_each_attempt_and_no_secret_signature_or_body [3 ms]
+Failed!  - Failed:     6, Passed:     1, Skipped:     0, Total:     7, Duration: 386 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

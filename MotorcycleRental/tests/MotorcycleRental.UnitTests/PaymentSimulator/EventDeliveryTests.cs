@@ -2,6 +2,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using MotorcycleRental.PaymentSimulator;
 using MotorcycleRental.UnitTests.Support;
 
@@ -56,6 +57,56 @@ public class EventDeliveryTests
         Assert.Equal(Start.AddSeconds(2), received.Time);
         Assert.Equal(SignatureOf(received), received.Signature);
         Assert.Equal([TimeSpan.FromSeconds(2)], _clock.Waits);
+    }
+
+    private static HttpResponseMessage Status(int status) => new((HttpStatusCode)status);
+
+    private static TimeSpan[] Seconds(params int[] seconds) => [.. seconds.Select(s => TimeSpan.FromSeconds(s))];
+
+    [Theory]
+    [InlineData(400)]
+    [InlineData(500)]
+    [InlineData(302)]
+    [InlineData(null)]
+    public async Task An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(int? status)
+    {
+        _receiver.Answer = () => status is { } s ? Status(s) : throw new HttpRequestException("nobody listens, on purpose");
+
+        await ChargeAsync();
+
+        Assert.Equal(8, _receiver.Received.Count);
+        // The first is the wait to confirm; after the eighth attempt there is none.
+        Assert.Equal(Seconds(2, 5, 10, 20, 40, 80, 160, 320), _clock.Waits);
+        var last = _log.Entries[^1];
+        Assert.Equal(LogLevel.Warning, last.Level);
+        Assert.Contains(EventId, last.Text);
+        Assert.Contains(Rental.ToString(), last.Text);
+    }
+
+    [Fact]
+    public async Task It_stops_when_the_event_is_acknowledged()
+    {
+        _receiver.Answer = () => Status(_receiver.Received.Count < 3 ? 500 : 200);
+
+        await ChargeAsync();
+
+        Assert.Equal(3, _receiver.Received.Count);
+        Assert.Equal(Seconds(2, 5, 10), _clock.Waits);
+        Assert.DoesNotContain(_log.Entries, e => e.Level >= LogLevel.Error);
+    }
+
+    [Fact]
+    public async Task The_log_tells_each_attempt_and_no_secret_signature_or_body()
+    {
+        _receiver.Answer = () => Status(_receiver.Received.Count < 2 ? 503 : 204);
+
+        await ChargeAsync();
+
+        Assert.Contains(_log.Lines, line => line.Contains(EventId) && line.Contains("attempt 1") && line.Contains("503"));
+        Assert.Contains(_log.Lines, line => line.Contains(EventId) && line.Contains("attempt 2") && line.Contains("204"));
+        Assert.All(_log.Lines, line => Assert.DoesNotContain(Convert.ToBase64String(_key), line));
+        Assert.All(_log.Lines, line => Assert.DoesNotContain("v1,", line));
+        Assert.All(_log.Lines, line => Assert.DoesNotContain("payment.confirmed", line));
     }
 
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>

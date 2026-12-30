@@ -14,8 +14,22 @@ namespace MotorcycleRental.PaymentSimulator
         {
             await Task.Delay(settings.ConfirmAfter, clock, stopping);
             var body = BodyOf(charge);
-            await AttemptAsync(charge, body, stopping);
+            for (var attempt = 1; !await AttemptAsync(charge, body, attempt, stopping); attempt++)
+            {
+                if (attempt == settings.Attempts)
+                {
+                    log.LogWarning("The event {EventId} of the rental {RentalId} was not acknowledged in {Attempts} attempts: it is not sent again until its charge is asked for again",
+                        charge.EventId, charge.RentalId, attempt);
+                    return;
+                }
+
+                await Task.Delay(WaitAfter(attempt), clock, stopping);
+            }
         }
+
+        // Doubles each time
+        private TimeSpan WaitAfter(int attempt) =>
+            TimeSpan.FromSeconds(Math.Min(settings.FirstRetry.TotalSeconds * Math.Pow(2, attempt - 1), SimulatorSettings.LongestWait.TotalSeconds));
 
         // The time of the fact, in whole seconds as the record writes it; the time of an attempt is in its header.
         private byte[] BodyOf(Charge charge) => JsonSerializer.SerializeToUtf8Bytes(new
@@ -25,7 +39,8 @@ namespace MotorcycleRental.PaymentSimulator
             data = new { rentalId = charge.RentalId, amountInCents = charge.AmountInCents, currency = "BRL", simulated = true }
         });
 
-        private async Task AttemptAsync(Charge charge, byte[] body, CancellationToken stopping)
+        /// <summary>Sends the event once. True when the receiver acknowledged it, which only a 2xx does.</summary>
+        private async Task<bool> AttemptAsync(Charge charge, byte[] body, int attempt, CancellationToken stopping)
         {
             var time = clock.GetUtcNow().ToUnixTimeSeconds();
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.WebhookUrl) { Content = new ByteArrayContent(body) };
@@ -34,7 +49,22 @@ namespace MotorcycleRental.PaymentSimulator
             request.Headers.Add("webhook-timestamp", time.ToString(CultureInfo.InvariantCulture));
             request.Headers.Add("webhook-signature", settings.Signature.Sign(charge.EventId, time, body));
 
-            using var answer = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stopping);
+            HttpResponseMessage? answer = null;
+            try
+            {
+                answer = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stopping);
+            }
+            catch (HttpRequestException)
+            {
+                // Nobody listens, or the connection was lost: no answer
+            }
+
+            using (answer)
+            {
+                log.LogInformation("Event {EventId} of the rental {RentalId}, attempt {Attempt}: {Answer}",
+                    charge.EventId, charge.RentalId, attempt, answer is null ? "no answer" : (int)answer.StatusCode);
+                return answer is { IsSuccessStatusCode: true };
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiClient } from '../api/api-client';
 import { AreaOf } from './areas';
 
-/** Stands in for a screen until #33 to #36 build it. Its request shows that the token works, is renewed and is refused. */
+/** Stands in for a screen until #34 to #36 build it. Its request shows that the token works, is renewed and is refused. */
 @Component({
   selector: 'app-area',
   template: `
@@ -41,7 +41,7 @@ export class Area {
   protected ask(): void {
     this.status.set(undefined);
     this.api
-      .statusOf(this.area.reads)
+      .statusOf(this.area.reads!)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((status) => this.status.set(status));
   }

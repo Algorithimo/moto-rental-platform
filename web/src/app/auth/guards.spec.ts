@@ -6,7 +6,7 @@ import { routes } from '../app.routes';
 import { Session } from './session';
 import { ADMIN, DRIVER, FakeProvider, provideApp, tokensOf } from './testing';
 
-const OF_ADMIN = ['/motorcycles', '/notifications'];
+const OF_ADMIN = ['/motorcycles', '/motorcycles/new', '/notifications'];
 const OF_DRIVER = ['/rent', '/rentals', '/registration'];
 /** Every address inside the menu, read from the routes: a new one with no role is seen here. */
 const AREAS = routes.flatMap(({ children }) => children ?? []).map(({ path }) => `/${path}`);

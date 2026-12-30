@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
+
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { RouterLink } from '@angular/router';
@@ -22,7 +23,7 @@ interface Field {
   selector: 'app-motorcycle-form',
   imports: [RouterLink],
   template: `
-    <h1>Register a motorcycle</h1>
+    <h1 tabindex="-1">Register a motorcycle</h1>
     @if (sending()) {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -94,6 +95,8 @@ export class MotorcycleForm {
 
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   protected about({ name, hint }: Field): string | null {
     return [hint && `${name}-hint`, this.errors()[name] && `${name}-error`].filter(Boolean).join(' ') || null;
@@ -130,6 +133,10 @@ export class MotorcycleForm {
     } else {
       this.lost.set(true);
     }
+    // the closed fields took the focus from the button: it goes where the correction is, once they are open again
+    afterNextRender(() => (this.host.querySelector<HTMLElement>('[aria-invalid]') ?? this.host.querySelector('h1'))?.focus(), {
+      injector: this.injector,
+    });
 
   }
 

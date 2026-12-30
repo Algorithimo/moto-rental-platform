@@ -195,4 +195,18 @@ describe('the registration of a motorcycle', () => {
     expect(screen.said('[role="alert"]')).toEqual([]);
     screen.http.expectOne(API);
   });
+
+  it.each([
+    [409, { detail: 'Plate already exists' }, 'the title'],
+    [400, { errors: { plate: ['Plate is required'], model: ['Model is required'] } }, 'Model'],
+  ])('after a refusal (%i), the keyboard is where the correction is', async (status, body, where) => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen);
+
+    answer(screen, status, body);
+    await screen.harness.fixture.whenStable();
+
+    const expected = where === 'the title' ? screen.page().querySelector('h1') : screen.input(where);
+    expect(document.activeElement).toBe(expected);
+  });
 });

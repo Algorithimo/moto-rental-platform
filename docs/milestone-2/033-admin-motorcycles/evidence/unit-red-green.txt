@@ -403,3 +403,23 @@ The latest test that might've caused the error is "one press sends one registrat
  Test Files  1 passed (1)
       Tests  11 passed (11)
 
+=== red 23 S19 (exit 1): **/motorcycle-form.spec.ts
+     × after a refusal (409), the keyboard is where the correction is 37ms
+     × after a refusal (400), the keyboard is where the correction is 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > after a refusal (409), the keyboard is where the correction is
+AssertionError: expected <body>…(1)</body> to be <h1></h1> // Object.is equality
+- Expected
++ Received
+    209|     const expected = where === 'the title' ? screen.page().querySelect…
+    210|     expect(document.activeElement).toBe(expected);
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > after a refusal (400), the keyboard is where the correction is
+AssertionError: expected <body>…(1)</body> to be <input type="text" …(5)></input> // Object.is equality
+- Expected
++ Received
+                aria-describedby="model-error"
++               class="error"
+
+=== green 23 S19 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+

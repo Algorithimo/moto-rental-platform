@@ -109,16 +109,27 @@ describe('guards', () => {
     expect(await visit('/')).toBe('/motorcycles');
 
     await signedInAs(DRIVER);
-    expect(await visit('/signin/ended')).toBe('/signin/ended');
+    expect(await visit('/status')).toBe('/status');
     expect(await visit('/')).toBe('/registration');
   });
 
+  it.each(['/signed-out', '/signin/ended'])('%s is not said to who is signed in: it leads to their first screen', async (url) => {
+    await signedInAs(DRIVER);
+    expect(await visit(url)).toBe('/registration');
+  });
+
+  it.each(['/signed-out', '/signin/ended'])('%s is not said in a tab that was signed in: it resumes the session', async (url) => {
+    sessionStorage.setItem('signed-in', 'yes');
+    expect(await visit(url)).not.toBe(url);
+    expect(provider.asked).toEqual(['resume']);
+  });
+
   it('the start resumes a tab that was signed in, and stays for who was not', async () => {
-    expect(await visit('/signin/ended')).toBe('/signin/ended');
+    expect(await visit('/status')).toBe('/status');
     expect(await visit('/')).toBe('/');
     expect(provider.asked).toEqual([]);
 
-    await visit('/signin/ended');
+    await visit('/status');
     sessionStorage.setItem('signed-in', 'yes');
     await visit('/');
     expect(provider.asked).toEqual(['resume']);

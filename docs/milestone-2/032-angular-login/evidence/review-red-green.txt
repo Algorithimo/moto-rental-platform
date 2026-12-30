@@ -22,3 +22,21 @@ Tests  2 failed | 134 passed (136)
 
 ## Green
 Tests  136 passed (136)
+
+## 2. /signed-out and /signin/ended with a session or the mark: red
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signed-out is not said to who is signed in: it leads to their first screen
+AssertionError: expected '/signed-out' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/signed-out"
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signin/ended is not said to who is signed in: it leads to their first screen
+AssertionError: expected '/signin/ended' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/signin/ended"
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signed-out is not said in a tab that was signed in: it resumes the session
+AssertionError: expected '/signed-out' not to be '/signed-out' // Object.is equality
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signin/ended is not said in a tab that was signed in: it resumes the session
+AssertionError: expected '/signin/ended' not to be '/signin/ended' // Object.is equality
+Tests  4 failed | 136 passed (140)
+
+## Green
+Tests  140 passed (140)

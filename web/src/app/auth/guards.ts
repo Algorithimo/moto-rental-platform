@@ -29,6 +29,12 @@ export const start: CanActivateFn = () => {
 /** The refusal is told to who is signed in. Its address is never one to come back to: the start decides. */
 export const refused: CanActivateFn = () => inject(Session).person() !== null || inject(Router).parseUrl('/');
 
+/** "You signed out" and "Your session ended" are said only where that is true: else it is as the start. */
+export const signedOut: CanActivateFn = () => {
+  const session = inject(Session);
+  return !(session.person() || session.wasSignedIn()) || inject(Router).parseUrl('/');
+};
+
 export const has =
   (role: Role): CanActivateFn =>
   () =>

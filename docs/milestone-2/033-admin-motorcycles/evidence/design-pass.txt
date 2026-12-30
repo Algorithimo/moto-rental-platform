@@ -1,0 +1,93 @@
+The design pass of #33 (step 5 of the plan): the skill "impeccable", "polish", on the list, the form, the shell and the sign-in.
+The engine is 0.1.57. Its telemetry was not answered or turned on, nothing was updated and nothing signed in.
+"context" answered that there is no PRODUCT.md and that no hook is installed; neither was written: the approved prototype rules.
+
+Kept, both findings of "detect" on web/src, because the approved prototype draws them: the band of the plate (the one thing that
+is drawn) and the green edge of the new row on a wide window.
+
+Changed:
+- the messages of the sign-in are drawn as the prototype draws them (bad, good, busy; "warn", from its palette, for the session
+  that may still be open), from classes only: the marks are CSS content with an empty alternative text, so they are not in
+  innerText nor read aloud; the button of the sign-in is as wide as its words
+- at a narrow window a card has the four things two by two (93 px in the place of about 180), a long value takes its own line,
+  and the new one has a green border besides the tint
+- a long identifier or model wraps and does not widen the page; the plate and the year never break
+- a pressed state for the buttons; at 320 px "Next" stays on the line of the pager
+
+Seen: no overflow at 1100, 550 (1100 at 200%), 390 and 320; no button, field or menu link under 44 px; the roles the table
+already had keep it a table in the accessibility tree of the narrow window, so nothing was to fix there.
+The findings of "detect" and "shot" below are of before the last change of the pager; the measures are of after it.
+
+== impeccable
+$ impeccable detect --json web/src
+[
+  {
+    "antipattern": "border-accent-on-rounded",
+    "name": "Border accent on rounded element",
+    "description": "Thick accent border on a rounded card — the border clashes with the rounded corners. Remove the border or the border-radius.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "web/src/styles.css",
+    "line": 89,
+    "snippet": "border-top: 7px solid"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "web/src/styles.css",
+    "line": 101,
+    "snippet": "tr.new td:first-child — inset box-shadow 4px stripe on a row or cell (left edge)"
+  }
+]
+exit 2
+$ impeccable detect --json http://localhost:4200/
+[]
+exit 0
+$ impeccable detect --json http://localhost:4200/signin/ended
+[]
+exit 0
+$ impeccable detect --json http://localhost:4200/signin/unavailable
+[]
+exit 0
+$ impeccable detect --json http://localhost:4200/signed-out
+[]
+exit 0
+$ impeccable shot http://localhost:4200/signin/unavailable --viewport 1100x700,390x800 --out <scratch>/shot
+<scratch>/shot/1100x700.png
+<scratch>/shot/390x800.png
+exit 0
+$ impeccable measure align http://localhost:4200/signin/unavailable
+align 1440x900: 0 findings over 6 elements, 2 related pairs
+exit 0
+
+== the running copy, by a script of the pass (long values: 50 and 100 characters)
+long values 201 201
+1100 {"overflow":0,"small":[],"cards":[97,73,60,60,60,60]}
+accessibility tree 1100 {"table":1,"caption":1,"row":7,"columnheader":4,"cell":24} ["AAA1A11","<50 x I>","2025","<100 x M>"]
+1100 form {"overflow":0,"small":[],"cards":[]}
+550 {"overflow":0,"small":[],"cards":[246,168,93,93,93,93]}
+accessibility tree 550 {"table":1,"caption":1,"row":7,"columnheader":4,"cell":24} ["Plate AAA1A11","Identifier <50 x I>","Year 2025","Model <100 x M>"]
+550 form {"overflow":0,"small":[],"cards":[]}
+390 {"overflow":0,"small":[],"cards":[270,192,93,93,93,93]}
+accessibility tree 390 {"table":1,"caption":1,"row":7,"columnheader":4,"cell":24} ["Plate AAA1A11","Identifier <50 x I>","Year 2025","Model <100 x M>"]
+390 form {"overflow":0,"small":[],"cards":[]}
+320 {"overflow":0,"small":[],"cards":[315,246,123,123,123,123]}
+accessibility tree 320 {"table":1,"caption":1,"row":7,"columnheader":4,"cell":24} ["Plate AAA1A11","Identifier <50 x I>","Year 2025","Model <100 x M>"]
+320 form {"overflow":0,"small":[],"cards":[]}
+/signin/ended Rent a motorcycle by the day Your session ended. Sign in again Sign in | focusable small: 0
+   read as: ["Rent a motorcycle by the day","Your session ended. Sign in again","Sign in"]
+/signin/unavailable Rent a motorcycle by the day Sign-in is unavailable now. Try again later Try again | focusable small: 0
+   read as: ["Rent a motorcycle by the day","Sign-in is unavailable now. Try again later","Try again"]
+/signed-out Rent a motorcycle by the day You signed out Sign in again | focusable small: 0
+   read as: ["Rent a motorcycle by the day","You signed out","Sign in again"]
+/ Rent a motorcycle by the day Sign in to choose a motorcycle, follow your rentals or manage the fleet. Sign in | focusable small: 0
+   read as: ["Rent a motorcycle by the day","Sign in to choose a motorcycle, follow your rentals or manage the fleet.","Sign in"]
+/signin/forbidden Rent a motorcycle by the day Sign in to choose a motorcycle, follow your rentals or manage the fleet. Sign in | focusable small: 0
+   read as: ["Rent a motorcycle by the day","Sign in to choose a motorcycle, follow your rentals or manage the fleet.","Sign in"]
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":86,"others":[]}
+ok   no error thrown in a page: []
+
+ALL PASSED

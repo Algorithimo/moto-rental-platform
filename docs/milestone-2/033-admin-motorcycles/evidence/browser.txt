@@ -26,7 +26,7 @@ ok   its row marked in page 2, with 2 reads (Not confirmed, 3): {"pager":"Page 2
 
 C5. The database stops
 ok   the list: the sentence of the API, read from a 500 of another origin (Not confirmed, 2 and 4): {"alert":"An error occurred while processing your request","calls":["GET /api/admin/motorcycles 500"],"after":"0.1 s"}
-ok   the registration: the sentence of the API, and what was typed stays (PA-102): {"alert":"An error occurred while processing your request","typed":["MOTO-2024","2024","Model A","NEW1A23"],"calls":["POST /api/admin/motorcycles 500"],"after":"8.2 s"}
+ok   the registration: the sentence of the API, and what was typed stays (PA-102): {"alert":"An error occurred while processing your request","typed":["MOTO-2024","2024","Model A","NEW1A23"],"calls":["POST /api/admin/motorcycles 500"],"after":"8.1 s"}
 ok   started again, it is registered: 1 row
 
 C6. The answer of a registration is lost after the API gave it

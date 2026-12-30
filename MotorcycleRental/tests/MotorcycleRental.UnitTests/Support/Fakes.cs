@@ -21,6 +21,9 @@ internal abstract class FakeRepository<T> : IBaseRepository<T>, IFakeChangeTrack
     // What was added and not yet committed, as the change tracker of the object mapper holds it.
     private readonly List<T> _uncommitted = [];
 
+    /// <summary>What a question to the database sees: not what was added and not yet committed.</summary>
+    protected IEnumerable<T> Stored => Items.Except(_uncommitted);
+
     public Task<T?> GetByIdAsync(Guid id) => Task.FromResult(Items.FirstOrDefault(x => x.Id == id));
     public Task<T> AddAsync(T entity) { Items.Add(entity); _uncommitted.Add(entity); return Task.FromResult(entity); }
     public Task UpdateAsync(T entity) => Task.CompletedTask;
@@ -58,16 +61,18 @@ internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleR
 
 internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
 {
+    public Task<bool> ExistsBySubjectAsync(string subject) => Task.FromResult(Stored.Any(d => d.Subject == subject));
     public Task<bool> ExistsByCNPJAsync(string cnpj) => Task.FromResult(Items.Any(d => d.CNPJ.Value == cnpj));
     public Task<bool> ExistsByCNHAsync(string cnhNumber) => Task.FromResult(Items.Any(d => d.CNH.Number == cnhNumber));
+    public Task<Driver?> GetBySubjectAsync(string subject) => Task.FromResult(Items.FirstOrDefault(d => d.Subject == subject));
     public Task<Driver?> GetByIdentifierAsync(string identifier) => Task.FromResult(Items.FirstOrDefault(d => d.Identifier == identifier));
 }
 
 internal sealed class FakeRentals(FakeDrivers drivers, FakeMotorcycles motorcycles) : FakeRepository<Rental>, IRentalRepository
 {
     public Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize) => throw new NotSupportedException();
-    public async Task<T> WithPartiesAsync<T>(Guid driverId, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work) =>
-        await work(await drivers.GetByIdAsync(driverId), await motorcycles.GetByIdAsync(motorcycleId));
+    public async Task<T> WithPartiesAsync<T>(string subject, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work) =>
+        await work(await drivers.GetBySubjectAsync(subject), await motorcycles.GetByIdAsync(motorcycleId));
 }
 
 internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IMotorcycleEventRepository
@@ -135,6 +140,8 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
 
     /// <summary>Set to make the next commit fail, as the database does when it refuses a row.</summary>
     public Exception? NextCommitFailsWith { get; set; }
+    /// <summary>What another request does just before the next commit.</summary>
+    public Action BeforeTheCommit { get; set; } = () => { };
     public int Commits { get; private set; }
 
     IMotorcycleRepository IUnitOfWork.Motorcycles => Motorcycles;
@@ -145,6 +152,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
 
     public Task<int> CommitAsync()
     {
+        BeforeTheCommit();
         if (NextCommitFailsWith is { } failure) { NextCommitFailsWith = null; throw failure; }
         Commits++;
         foreach (var repository in Repositories) repository.Committed();

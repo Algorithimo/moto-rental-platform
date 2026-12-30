@@ -1,0 +1,49 @@
+== With the code of main
+administrator  POST /api/admin/motorcycles                                        201
+administrator  POST /api/admin/motorcycles                                        201
+driver         POST /api/drivers                                                  201
+driver         POST /api/rentals                                                  201
+driver         GET /api/drivers/{the driver}                                      200
+== After the update to the branch, over the same data
+last migration: 20261230025839_DriverSubject; drivers with no person: 1
+== The driver stored before belongs to nobody
+driver         GET /api/drivers/me                                                404 Driver not found
+driver         GET /api/drivers/{the driver}                                      404 Driver not found
+driver         GET /api/rentals/{the rental}                                      404 Rental not found
+driver         POST /api/drivers                                                  409 CNPJ already exists
+driver         POST /api/rentals                                                  409 Register as a driver before renting
+administrator  GET /api/drivers/{the driver}                                      200
+administrator  GET /api/rentals/{the rental}                                      200
+== The way out of PA-103: the sub of the person is written in the driver
+driver         GET /api/drivers/me                                                200
+driver         POST /api/drivers                                                  409 You are already registered as a driver
+driver         GET /api/drivers/{the driver}                                      200
+driver         GET /api/drivers/by-identifier/DRV-001                             200
+driver         GET /api/rentals/driver/{the driver}                               200
+driver         POST /api/rentals/{the rental}/return                              200
+== Against a driver of another person, written by SQL, each address that takes an id
+driver         GET /api/drivers/{driver of another person}                        404 Driver not found
+driver         GET /api/drivers/{unknown}                                         404 Driver not found
+driver         GET /api/drivers/by-identifier/{driver of another person}          404 Driver not found
+driver         GET /api/drivers/by-identifier/{unknown}                           404 Driver not found
+driver         POST /api/drivers/{driver of another person}/cnh-image             404 Driver not found
+driver         POST /api/drivers/{unknown}/cnh-image                              404 Driver not found
+driver         GET /api/rentals/{rental of another person}                        404 Rental not found
+driver         GET /api/rentals/{unknown}                                         404 Rental not found
+driver         GET /api/rentals/driver/{driver of another person}                 404 Driver not found
+driver         GET /api/rentals/driver/{unknown}                                  404 Driver not found
+driver         POST /api/rentals/{rental of another person}/simulate-return       404 Rental not found
+driver         POST /api/rentals/{unknown}/simulate-return                        404 Rental not found
+driver         POST /api/rentals/{rental of another person}/return                404 Rental not found
+driver         POST /api/rentals/{unknown}/return                                 404 Rental not found
+photo and state of the other: no photo, Active, final amount none
+administrator  GET /api/drivers/{driver of another person}                        200
+administrator  GET /api/rentals/{rental of another person}                        200
+administrator  POST /api/rentals/{rental of another person}/return                403 Your account is not allowed to do this. Use an account with the right role.
+== The document of the API
+GET /api/drivers/me: true
+CreateDriverRequest: name, cnpj, birthDate, cnhNumber, cnhType
+CreateRentalRequest: motorcycleId, plan
+== The end
+nothing of i29 is left
+the containers, volumes and networks of others are the same

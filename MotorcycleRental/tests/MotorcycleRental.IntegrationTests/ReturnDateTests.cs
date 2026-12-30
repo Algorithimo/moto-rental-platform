@@ -19,7 +19,7 @@ public class ReturnDateTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id, "Days7");
+        var rental = await api.Client.RentAsync(motorcycle.Id, "Days7");
         rental.AssertCreated();
         return rental;
     }

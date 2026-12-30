@@ -16,11 +16,6 @@ namespace MotorcycleRental.Application.Validators
             // of a field that is missing, only that it is required
             RuleLevelCascadeMode = CascadeMode.Stop;
 
-            RuleFor(x => x.Identifier)
-                .NotEmpty().WithMessage("Identifier is required")
-                .MaximumLength(50).WithMessage("Identifier must not exceed 50 characters")
-                .CanBeStored("Identifier");
-
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("Name is required")
                 .MinimumLength(3).WithMessage("Name must have at least 3 characters")

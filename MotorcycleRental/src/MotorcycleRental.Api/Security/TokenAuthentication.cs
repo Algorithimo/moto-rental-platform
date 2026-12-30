@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using MotorcycleRental.Domain.Entities;
 
 namespace MotorcycleRental.Api.Security
 {
@@ -37,7 +38,23 @@ namespace MotorcycleRental.Api.Security
             options.MapInboundClaims = false;
             options.TokenValidationParameters.RoleClaimType = settings.RoleClaim;
 
-            options.Events = new JwtBearerEvents { OnMessageReceived = context => BeforeTheTokenIsReadAsync(context, settings.KeysWaitLimit) };
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context => BeforeTheTokenIsReadAsync(context, settings.KeysWaitLimit),
+                OnTokenValidated = AfterTheTokenIsBelievedAsync
+            };
+        }
+
+        /// <summary>A token that does not say who is not a sign-in: everything a driver owns is found by that id (#29).</summary>
+        private static Task AfterTheTokenIsBelievedAsync(TokenValidatedContext context)
+        {
+            var subject = context.Principal?.Subject();
+            if (string.IsNullOrWhiteSpace(subject) || subject.Length > Driver.LongestSubject)
+            {
+                context.Fail("The token does not say who the person is");
+            }
+
+            return Task.CompletedTask;
         }
 
         private static async Task BeforeTheTokenIsReadAsync(MessageReceivedContext context, TimeSpan keysWaitLimit)

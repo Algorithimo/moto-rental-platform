@@ -16,6 +16,10 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
             builder.Property(d => d.Id)
                 .ValueGeneratedNever();
 
+            // empty in a driver stored before #29, who belongs to nobody
+            builder.Property(d => d.Subject)
+                .HasMaxLength(Driver.LongestSubject);
+
             builder.Property(d => d.Identifier)
                 .IsRequired()
                 .HasMaxLength(50);
@@ -78,6 +82,10 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
             builder.HasIndex(d => d.Identifier)
                 .IsUnique()
                 .HasDatabaseName("IX_Drivers_Identifier");
+
+            builder.HasIndex(d => d.Subject)
+                .IsUnique()
+                .HasDatabaseName("IX_Drivers_Subject");
         }
     }
 }

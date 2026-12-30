@@ -1,3 +1,4 @@
+using MotorcycleRental.Application.Common;
 using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 
@@ -8,8 +9,11 @@ internal static class Renting
 {
     private static readonly DateTime Today = new(2026, 3, 1);
 
+    /// <summary>The person of the driver, with the role of a driver alone.</summary>
+    public static readonly Caller Person = new("ana", IsAdministrator: false);
+
     public static Driver Driver(CNHType category = CNHType.A) =>
-        new("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", category, Today);
+        new(Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", category, Today);
 
     public static Motorcycle Motorcycle() => new("MOTO-001", 2024, "Model A", "ABC1D23", Today);
 

@@ -1,0 +1,22 @@
+Scripts changed by #29, run on 2026-12-30 with an API of the build, a test issuer and a database container of the run
+$ perf/response-time.js, with no ISSUER_URL
+ISSUER_URL is required, the address of docs/tools/test-issuer.mjs: see perf/README.md
+$ perf/response-time.js, 3 iterations
+register_motorcycle: server p95 21.1 ms, 3 samples
+sign_up: server p95 11.6 ms, 3 samples
+create_rental: server p95 13.3 ms, 3 samples
+simulate_return: server p95 6.4 ms, 3 samples
+return_rental: server p95 10.7 ms, 3 samples
+exit 0
+$ measure.mjs mode=seed count=8
+8 motorcycles and drivers stored
+$ measure.mjs mode=run count=8 first=2, the API started again
+request  1 of the process: server  1264.50  client  1280.93  trips 2
+request  2 of the process: server    86.72  client    90.31  trips 2
+
+6 requests, 6 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     4.53 |     3.31 |    1 |  1946 | 1. DISCARD ALL ; SELECT Drivers
+     2.39 |     2.32 |    1 |    77 | 2. INSERT Rentals
+     1.78 |          |      |       | after the last trip, until the client has the answer
+in trips     5.73   outside them     8.63   server time: median    12.91, p95    25.05, max    25.32

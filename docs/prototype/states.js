@@ -84,9 +84,9 @@ const SCREENS = {
   fleet: { title: 'Motorcycles', role: 'admin' },
   new: { title: 'Register a motorcycle', role: 'admin' },
   notifications: { title: 'Notifications', role: 'admin' },
-  signup: { title: 'Sign up as a driver', role: 'driver', open: [['#29', 'What shows that the document belongs to who sends it.']] },
+  signup: { title: 'Sign up as a driver', role: 'driver' },
   photo: { title: 'Licence photo', role: 'driver', open: [['#24', 'Whether the photo can be seen again after it is sent. Here it is never shown back.']] },
-  registration: { title: 'My registration', role: 'driver', open: [['#29', 'How the screen finds the registration of who signed in.']] },
+  registration: { title: 'My registration', role: 'driver' },
   available: { title: 'Rent, step 1', role: 'driver' },
   confirm: { title: 'Rent, step 2', role: 'driver' },
   rentals: { title: 'My rentals', role: 'driver' },
@@ -192,8 +192,8 @@ state('signup-fields', 'error', () => signup({
 }), drawnWithA);
 state('signup-cnpj-exists', 'error', () => signup({ top: bad('CNPJ already exists') }), drawnWithA);
 state('signup-cnh-exists', 'error', () => signup({ top: bad('CNH already exists') }), drawnWithA);
-state('signup-identifier-exists', 'error', () => signup({ top: bad('Identifier already exists') }), { decided: [['PA-92, option B', 'This refusal exists only if the driver types the identifier (option A), as the API asks today.']] });
-state('signup-already', 'error', () => `${h1('Sign up as a driver')}${bad('You are already registered as a driver')}${actions(button('Open my registration', 'registration-loading', 'registration-view'))}`, { open: [['#29', 'The sentence the API will answer to a second sign-up.']] });
+state('signup-identifier-exists', 'error', () => signup({ top: bad('Identifier already exists') }), { decided: [['PA-92, option B', 'This refusal exists only if the driver types the identifier (option A), as the API asked before #29.']] });
+state('signup-already', 'error', () => `${h1('Sign up as a driver')}${bad('You are already registered as a driver')}${actions(button('Open my registration', 'registration-loading', 'registration-view'))}`);
 state('signup-no-answer', 'error', () => signup({ top: bad(`No answer arrived. You may be registered already: open My registration before sending again. ${link('My registration', 'registration-loading', 'registration-view')}`) }), drawnWithA);
 
 // ---- photo ----
@@ -264,7 +264,7 @@ state('confirm-motorcycle-gone', 'error', () => confirm(bad('Motorcycle not foun
 state('confirm-motorcycle-taken', 'error', () => confirm(`${bad('Motorcycle is not available')}<p>Someone rented it first. Nothing was charged.</p>`, another()));
 state('confirm-busy', 'error', () => confirm(bad('The motorcycle was changed or deleted by another request. Read it again and repeat the operation'), rent('Try again'), second('Choose another motorcycle', 'available-loading', 'available-list')));
 state('confirm-no-photo', 'error', () => confirm(bad('Send the photo of your licence before renting'), button('Send the photo', 'photo-form')), { open: [['#57', 'The status and the sentence. That the photo is required is decided.']] });
-state('confirm-not-registered', 'error', () => confirm(bad('Register as a driver before renting'), button('Sign up', 'signup-form-b')), { open: [['#29', 'The sentence the API will answer.']] });
+state('confirm-not-registered', 'error', () => confirm(bad('Register as a driver before renting'), button('Sign up', 'signup-form-b')));
 state('confirm-no-answer', 'error', () => confirm(bad('No answer arrived. Try again: you will not rent twice'), rent('Try again')));
 state('confirm-still-running', 'loading', () => confirm(busy('Your first request is still being processed. Trying again in a moment'), '<button type="button" class="main" disabled>Confirm the rental</button>'));
 
@@ -365,8 +365,8 @@ const SWITCHES = [
   {
     point: 'PA-92', chosen: 'B', question: 'Does the driver type an identifier?',
     options: [
-      ['signup-form', 'A. The driver types it', 'As the API asks today. One more field, and one more refusal: an identifier that exists already.'],
-      ['signup-form-b', 'B. The driver does not see it', 'The platform makes the code itself (planned, #29). Today the API asks for it.'],
+      ['signup-form', 'A. The driver types it', 'As the API asked before #29. One more field, and one more refusal: an identifier that exists already.'],
+      ['signup-form-b', 'B. The driver does not see it', 'The platform makes the code itself (#29).'],
     ],
   },
   {

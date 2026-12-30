@@ -1,0 +1,68 @@
+.env: random passwords written
+ok: the stack is up
+
+C1 (criterion 1): a return is charged by itself, of the amount it answered
+ok: the return answered 66.00; the payment has 6600 cents and was accepted; the provider says 200 to 6600 and 409 to 6601
+
+C2 and C9 (criteria 2 and 9): the provider is stopped
+ok: the return answered 200 with 66.00; 20 s later: 2 attempts, last error "no connection (HostNotFound)"
+/health/charges to the administrator: {"waiting":1,"oldestAgeSeconds":22,"mostAttempts":3,"refused":0}
+ok: /health/charges answers 403 to the driver
+ok: the provider is back, and the charge was accepted with nobody doing anything; now {"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0}
+
+C3 (criterion 3): a repeated return, and two at once
+ok: with the key the same answer came back, replayed; two at once: 200 and 409; one payment for each rental
+
+C4 (criterion 4, in part): the same charge asked for again
+ok: asked for again, the provider answered 200: it had that charge. The lost answer itself is test 37
+
+C5 (criterion 5): what is not a return asks for nothing
+ok: a simulation answered 200 and a return of yesterday 409; no payment was stored
+
+C6 and C8 (criteria 6 and 8): the worker is stopped, and the client sends an amount
+ok: the return with an amount of 1 answered 66.00 and stored 6600 cents, with 0 attempts while no worker runs
+ok: the worker started, and the charge was accepted
+
+C7 (criterion 7): a notification does not wait for the provider
+ok: with the provider stopped and a charge waiting, the notification was stored in 4 s; last error "no connection (HostNotFound)"
+ok: with the provider paused (silent) and a charge waiting, the notification was stored in 2 s; last error "no answer in 10 s"
+ok: with the provider refusing the secret and a charge waiting, the notification was stored in 2 s; last error "answered 401"
+ok: with the secret corrected the charge was accepted, with nobody touching the row
+
+C10 (FT-120): the provider refuses the charge for good
+ok: refused, with 1 attempt and no other 12 s later, with the provider back to normal; now {"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":1}
+ok: the driver rented again, and that charge was accepted
+
+C9 (criterion 9): no secret in any log
+ok: 567 lines of all the containers: the word of control is there, and none of the secrets
+
+C11 (criterion 10): the smoke test, in this same copy
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:48080 and http://localhost:48180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page exchange its code, and sends a person back to http://localhost:44200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+
+STACK PROOF PASSED
+ok: the containers and volumes of others are the same

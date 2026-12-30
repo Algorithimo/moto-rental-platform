@@ -16,7 +16,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
-| T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-90 (the approval of the owner is pending), PA-92, PA-93, PA-98, PA-99 |
+| T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
 
 ## Open points
 
@@ -66,6 +66,7 @@ If changed: one more service, or a script, that applies the file.
 State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
+The prototype (#87) was approved by itself on 2026-12-29. The rest stays: #84, #85, #86 and #88 are still to be asked together.
 Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
@@ -77,14 +78,14 @@ Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.m
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
-State: OPEN
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the driver does not see an identifier (option B of the prototype). How the API stops asking for it is decided in #29
 Chosen: the [system use cases](../system-use-cases.md) follow the code: the driver types it (`CreateDriverRequest` requires it, unique among the drivers), while UC-06, FR-10 and #35 do not list it.
 Other options: the screen makes one and does not show it; the API stops asking for it, now that a person is known by the sign-in.
 Where: SUC-08 of `docs/system-use-cases.md`, plans of #29 and #35.
 If changed: SUC-08, and with the last option the sign-up of the API.
 
 ### PA-93 - Who starts the payment
-State: OPEN
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the platform asks for the charge when it registers the return (option A of the prototype), and the screen only follows it
 Chosen: the page writes "the charge is asked for" and leaves who asks to #66: UC-12 says the provider charges after the return, #70 says the return screen starts it, #67 only says the simulator accepts a charge request, and TM-50 asks that what the simulator offers for tests is not usable by a client.
 Other options: recommended to #66: the platform asks for the charge when it registers the return, so the amount comes from the platform and not from the browser; or the screen asks the simulator.
 Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67 and #70.
@@ -112,15 +113,15 @@ Where: section 9 of `docs/functional-test-cases.md`; the 17 issues it lists.
 If changed: the text of those issues.
 
 ### PA-98 - The language of the real screens
-State: OPEN
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): English in the screens of Milestone 2; Portuguese may come later
 Chosen: the [prototype](../prototype/README.md) is in English (D199). Recommended for the screens of Milestone 2: English too, which costs nothing; Portuguese with a code can come later. The people who rent are Brazilian, and the API answers in English and gives no code by which to translate.
 Other options: Portuguese, with a stable code in each refusal of the API, a new issue before #33; Portuguese, translating by the text of the sentence, which breaks when a sentence changes.
 Where: #31 to #37, #70, and the refusals of the API.
 If changed: a new issue for the codes, and the words of the screens.
 
 ### PA-99 - Three things the screens need and the API does not give
-State: OPEN
-Chosen: the prototype shows the model and the plate of a rental, marked as not decided, and the refusal of today for a photo in JPEG. Recommended: the answer of a rental gains model and plate, in #36, because it has only the id of the motorcycle and a driver has no address that reads one; and #24 also accepts JPEG, because the camera of a phone usually saves JPEG or HEIC (general knowledge, not read in a source). Third and small: the screen of a registered return shows the days used, which only the simulation brings; recommended, the screen keeps the ones of the simulation.
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype) for the first two items: the answer of a rental gains model and plate, in #36, and #24 also accepts JPEG. OPEN for the third, the days used, which was not asked
+Chosen: the prototype shows the model and the plate of a rental, marked as planned (#36), and the refusal of today for a photo in JPEG, marked as planned (#24). Recommended: the answer of a rental gains model and plate, in #36, because it has only the id of the motorcycle and a driver has no address that reads one; and #24 also accepts JPEG, because the camera of a phone usually saves JPEG or HEIC (general knowledge, not read in a source). Third and small: the screen of a registered return shows the days used, which only the simulation brings; recommended, the screen keeps the ones of the simulation.
 Other options: the screens of a rental show no motorcycle; the photo stays PNG or BMP only; the answer of a return gains the days used.
 Where: `RentalResponse`, #24, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `photo-format`, `return-done` and `return-done-b`.
 If changed: the text of #24, #36 and #37, and those six states.

@@ -40,6 +40,9 @@ public sealed class TestIssuer : HttpMessageHandler
     /// <summary>Accepts the call and never answers.</summary>
     public static Task IsSilent(string address, CancellationToken cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken);
 
+    /// <summary>From now on the provider signs with a new key and publishes only that one.</summary>
+    public void ChangeKey() => _key = NewKey();
+
     /// <summary>A key nobody publishes, for a token this provider did not sign.</summary>
     public static RsaSecurityKey NewKey() => new(RSA.Create(2048)) { KeyId = Guid.NewGuid().ToString("N") };
 

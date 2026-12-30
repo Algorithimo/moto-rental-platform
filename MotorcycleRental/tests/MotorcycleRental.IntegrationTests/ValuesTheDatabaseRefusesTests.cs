@@ -69,7 +69,7 @@ public class ValuesTheDatabaseRefusesTests(ApiFixture api) : IAsyncLifetime
     public async Task The_simulation_of_a_return_so_late_that_its_amount_does_not_fit_is_told_by_its_date_and_the_day_before_is_accepted()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id, "Days7");
         // 210 of the plan and 50 for each day after its end
         var lastDay = ExpectedEnd.AddDays((double)decimal.Floor((Rental.LargestAmount - 210m) / 50m));

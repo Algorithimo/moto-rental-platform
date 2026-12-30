@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.3, 2026-12-30 (1.3 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31 and #32. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.4, 2026-12-30 (1.4 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31 and #32 and #57. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -226,7 +226,7 @@ sequenceDiagram
 | 5 | planned (#69) | how it enters with no trip to the database more is decided in #69 |
 | 6 to 7 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 
-No event is stored. The licence photo asked before renting is planned (#57).
+No event is stored.
 
 **If it stops here**
 
@@ -235,7 +235,7 @@ No event is stored. The licence photo asked before renting is planned (#57).
 | 1 | the key is not valid: 400 | nothing | the client | SUC-12 E1 |
 | 2 | the key is taken: a first request still running, 409; another body, 422; a kept answer, that answer again, refusals too | nothing new | the client | SUC-12 E10, SUC-12 E11, SUC-12 A1, SUC-12 A2 |
 | 3 | a field or a rule refuses: 400, 404 or 409 | the refusal, under the key | the driver, with a new key | SUC-12 E2, SUC-12 E4, SUC-12 E6, SUC-12 E13 |
-| 3 | the photo is missing: refused, planned (#57) | the refusal, under the key | the driver, with a new key | SUC-12 E9 |
+| 3 | the photo is missing: 409 | the refusal, under the key | the driver, with a new key | SUC-12 E9 |
 | 4 | another request held the motorcycle too long: 409 | no rental; the refusal, under the key | the driver, with a new key | SUC-12 E8 |
 | 4 | the driver or the motorcycle got a rental at the same moment: 409 | one rental; the refusal, under the key | the driver, with a new key | SUC-12 E5, SUC-12 E7 |
 | 4 | the commit fails: 500, and the key is free again | no rental, or one at most after the repeat | the client repeats | SUC-12 A3 |
@@ -472,7 +472,6 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 | The address that receives the event, and where the state of a payment is read | COL-06, COL-07 | decided in #68 |
 | How the charge is stored | COL-05 | decided in #320 |
 | How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
-| Whether the licence photo is required before a rental, and the sentence of the refusal | COL-04 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | COL-05 | decided in #303 |
 
 ## 7. Traceability

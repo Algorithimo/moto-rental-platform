@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.8, 2026-12-30 (1.8 has the front end signing people in and calling the API with their token, #32; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31 and #32. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.9, 2026-12-30 (1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31 and #32. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -232,7 +232,7 @@ The API believes a token signed by the identity provider and reads the role in i
 | GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | anyone | FR-16 |
 | GET | `/api/rentals/{id}` | Shows a rental | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
 | GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
-| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | the driver | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
+| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | the driver | the driver | FR-17 to FR-22 |
 | POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | the driver | the driver | FR-23, FR-25 |
 | POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | the driver | the driver | FR-24, FR-25, FR-22, FR-26 |
 | GET | `/health` | Says that the process answers | anyone | anyone | – |

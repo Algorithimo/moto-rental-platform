@@ -72,7 +72,7 @@ namespace MotorcycleRental.Domain.Entities
             return _rentals.Any(r => r.Status == RentalStatus.Active);
         }
 
-        /// <summary>Refuses a driver who has no category A or who already has an active rental.</summary>
+        /// <summary>Refuses a driver who has no category A, who already has an active rental or who has sent no photo of the licence.</summary>
         public void EnsureCanRent()
         {
             if (!CanRent())
@@ -82,6 +82,10 @@ namespace MotorcycleRental.Domain.Entities
             if (HasActiveRental())
                 throw new BusinessRuleException("DRIVER_HAS_ACTIVE_RENTAL",
                     "Driver already has an active rental");
+
+            if (CNHImageUrl is null)
+                throw new BusinessRuleException("DRIVER_HAS_NO_PHOTO",
+                    "The photo of your driving licence was not received. Send it before renting");
         }
 
         internal void AddRental(Rental rental) => _rentals.Add(rental);

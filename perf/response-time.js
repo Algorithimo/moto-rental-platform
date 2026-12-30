@@ -1,6 +1,7 @@
 // Measures the response time of the happy path (issue #138, NFR-16, ADR 0010). One virtual user, not a load test.
 // Run with k6: see perf/README.md. The server time of each answer comes from its Server-Timing header.
 import http from 'k6/http';
+import encoding from 'k6/encoding';
 import exec from 'k6/execution';
 import { sleep } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
@@ -16,8 +17,9 @@ const targetMs = Number(__ENV.TARGET_MS || 100);
 const iterations = Number(__ENV.ITERATIONS || 30);
 const permitsPerMinute = Number(__ENV.PERMITS_PER_MINUTE || 100);
 const summaryPath = __ENV.SUMMARY_PATH || 'summary.json';
-// Each iteration sends one request per endpoint; the pause alone keeps the run at 80% of the limit of the API.
-const pauseSeconds = (60 * endpoints.length) / (permitsPerMinute * 0.8);
+// Each iteration sends one request per endpoint and the licence photo (#57); the pause alone keeps the run at 80% of
+// the limit of the API.
+const pauseSeconds = (60 * (endpoints.length + 1)) / (permitsPerMinute * 0.8);
 
 const server = {};
 const client = {};
@@ -86,6 +88,21 @@ function measured(key, path, body, token, warming) {
   return response.json();
 }
 
+// A whole PNG of one pixel: the content of a licence photo is checked (#24)
+const PNG = encoding.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+
+/** A rental asks for the photo (#57). Not one of the endpoints measured; false when it is not accepted. */
+function sendPhoto(driver, token, warming) {
+  const response = http.post(`${baseUrl}/api/drivers/${driver}/cnh-image`, { file: http.file(PNG, 'licence.png', 'image/png') }, {
+    headers: { Authorization: `Bearer ${token}` },
+    tags: { name: 'licence_photo' },
+  });
+  if (response.status === 200) return true;
+  if (!warming) failures.add(1);
+  console.error(`${warming ? 'warm-up, ' : ''}licence photo: status ${response.status} (expected 200)`);
+  return false;
+}
+
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const DIGITS = '0123456789';
 const random = (from, length) => Array.from({ length }, () => from[Math.floor(Math.random() * from.length)]).join('');
@@ -103,7 +120,7 @@ function happyPath(unique, warming) {
     name: 'perf driver', cnpj: random(DIGITS, 14), birthDate: '1990-05-15',
     cnhNumber: random(DIGITS, 11), cnhType: 'A',
   });
-  if (!driver) return;
+  if (!driver || !sendPhoto(driver.data.id, driverToken, warming)) return;
   const rental = send('create_rental', '/api/rentals', { motorcycleId: motorcycle.data.id, plan: 'Days7' });
   if (!rental) return;
   const back = { returnDate: rental.data.expectedEndDate };

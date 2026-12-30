@@ -36,7 +36,7 @@ public class MotorcyclePlateTests(ApiFixture api) : IAsyncLifetime
     {
         await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
         var rented = await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-002");
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         (await api.Client.RentAsync(rented.Id)).AssertCreated();
 
         var answer = await ChangePlateAsync(rented.Id, "  abc1d23  ");

@@ -300,7 +300,7 @@ Content-Type: application/json
 ```http
 HTTP 201
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": null, "cnhImageReceived": false, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
 ```
 
 Um segundo cadastro da mesma pessoa, com quaisquer dados:
@@ -325,6 +325,26 @@ HTTP 409
 
 O CNPJ ou a CNH de outro entregador também são recusados com 409: `CNPJ already exists` e `CNH already exists`. A pilha local tem uma pessoa de teste entregadora, por isso o guia não os mostra.
 
+Sem a foto da CNH, o entregador não aluga. `cnhImageReceived` diz se ela foi recebida; enquanto for `false`, a locação é recusada:
+
+```http
+POST /api/rentals
+Content-Type: application/json
+
+{"motorcycleId": "{motoId}", "plan": "Days7"}
+```
+
+```http
+HTTP 409
+
+{
+  "title": "Conflict",
+  "status": 409,
+  "detail": "The photo of your driving licence was not received. Send it before renting",
+  "traceId": "..."
+}
+```
+
 ### Foto da CNH
 
 PNG, BMP ou JPEG de até 5 MB, no campo `file`. O formato é conferido pela extensão do nome e pelo conteúdo, e os dois têm de dizer o mesmo. O servidor dá o nome ao arquivo e o guarda no armazenamento configurado (`Storage:Provider`: na pilha local, o emulador do Azure Blob Storage). Uma foto nova toma o lugar da anterior. `file=<nome>` abaixo indica o arquivo enviado.
@@ -339,7 +359,7 @@ file=cnh.png
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "cnhImageReceived": true, "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
 ```
 
 ```http
@@ -448,7 +468,7 @@ GET /api/drivers/me
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "cnhImageReceived": true, "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ```http
@@ -458,7 +478,7 @@ GET /api/drivers/{entregadorId}
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "cnhImageReceived": true, "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ```http
@@ -468,7 +488,7 @@ GET /api/drivers/by-identifier/{entregadorId}
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "cnhImageReceived": true, "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ## Locação
@@ -499,7 +519,7 @@ HTTP 200
 
 ### Criação
 
-A locação é de quem entrou: o pedido não diz o entregador, e um `driverId` enviado é ignorado. Quem ainda não se cadastrou recebe 409, `Register as a driver before renting`. O pedido também não tem data: a locação começa no dia seguinte ao do registro, no fuso do negócio (`Business:TimeZone`, Brasília). `plan` é `"Days7"`, `"Days15"`, `"Days30"`, `"Days45"` ou `"Days50"`; um número é recusado.
+A locação é de quem entrou: o pedido não diz o entregador, e um `driverId` enviado é ignorado. Quem ainda não se cadastrou recebe 409, `Register as a driver before renting`. A foto da CNH é obrigatória: sem ela, a resposta é 409, como mostrado em [Entregadores](#entregadores). O pedido também não tem data: a locação começa no dia seguinte ao do registro, no fuso do negócio (`Business:TimeZone`, Brasília). `plan` é `"Days7"`, `"Days15"`, `"Days30"`, `"Days45"` ou `"Days50"`; um número é recusado.
 
 O cabeçalho opcional `Idempotency-Key`, um valor novo para cada operação, permite reenviar sem repetir o efeito; a devolução também o aceita. As regras estão no [README](../../README.md#repetir-uma-requisição-sem-repetir-o-efeito).
 

@@ -114,6 +114,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Expect("BR-14", rent, "a motorcycle with an active rental cannot be rented");
         Expect("BR-16", rent, "starts on the day after it is created", "Asia/Tokyo");
         Expect("BR-16 in the start date", FieldOf("RentalResponse", "startDate"), "the day after the rental was created");
+        Expect("BR-18", rent, "the photo of the driving licence is required");
         Expect("BR-17", rent, "expected end is the start plus the days of the plan", "total is the daily rate times those days");
 
         foreach (var name in new[] { "GET /api/rentals/plans", "POST /api/rentals", "POST /api/rentals/{id}/simulate-return", "POST /api/rentals/{id}/return" })
@@ -226,7 +227,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
     private const string Photo = "a photo";
     private const string Motorcycle = "id,identifier,year,model,plate,createdAt,updatedAt";
-    private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,createdAt,updatedAt";
+    private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,cnhImageReceived,createdAt,updatedAt";
     private const string Rental = "id,motorcycleId,driverId,plan,startDate,expectedEndDate,endDate,dailyRate,totalAmount,status,"
         + "returnDate,penaltyAmount,additionalAmount,finalAmount,createdAt,updatedAt";
 
@@ -413,16 +414,16 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
     /// <summary>The API is asked first: when the photo becomes required to rent, the sentence has to change with it.</summary>
     [Fact]
-    public async Task Who_may_rent_says_that_the_photo_is_not_required()
+    public async Task Who_may_rent_says_that_the_photo_is_required()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id);
-        Assert.Equal(HttpStatusCode.Created, rental.Status);
+        rental.AssertRefused("The photo of your driving licence was not received. Send it before renting");
 
         var document = await PublishedDocument.ReadAsync(api);
 
-        Assert.Contains("The photo of the driving licence is not required yet: a driver who has not sent one can rent.", document["POST /api/rentals"].Description);
+        Assert.Contains("The photo of the driving licence is required: a driver who has not sent one is refused until it is sent.", document["POST /api/rentals"].Description);
     }
 
     [Fact]

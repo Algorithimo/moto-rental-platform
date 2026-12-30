@@ -11,6 +11,7 @@ namespace MotorcycleRental.Application.DTOs.Driver
     /// <param name="CNHNumber">The number of the driving licence, digits only.</param>
     /// <param name="CNHType">The category of the driving licence.</param>
     /// <param name="CNHImageUrl">The address of this API where the photo of the licence is read, with the same sign-in; null until one is sent.</param>
+    /// <param name="CNHImageReceived">Whether the photo of the licence was received; a rental asks for it.</param>
     /// <param name="CreatedAt">When the driver signed up, in UTC.</param>
     /// <param name="UpdatedAt">When the driver was last changed, in UTC.</param>
     public record DriverResponse(
@@ -22,6 +23,7 @@ namespace MotorcycleRental.Application.DTOs.Driver
         string CNHNumber,
         CNHType CNHType,
         string? CNHImageUrl,
+        bool CNHImageReceived,
         DateTime CreatedAt,
         DateTime UpdatedAt
     );

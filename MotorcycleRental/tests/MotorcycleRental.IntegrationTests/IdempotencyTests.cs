@@ -84,7 +84,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     /// <summary>The request of person number <paramref name="number"/>, who signs up for it.</summary>
     private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A")
     {
-        (await api.Person(number).SignUpDriverAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).AssertCreated();
+        (await api.Person(number).SignUpWithPhotoAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).AssertCreated();
         return new
         {
             motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
@@ -559,10 +559,31 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var body = new { motorcycleId = (await api.Client.RegisterMotorcycleAsync()).Id, plan = "Days7" };
         var first = await SendAsync(bruno, Rentals, body);
         first.Answer.AssertRefused("Register as a driver before renting");
-        (await bruno.SignUpDriverAsync()).AssertCreated();
+        (await bruno.SignUpWithPhotoAsync()).AssertCreated();
 
         AssertReplayOf(first, await SendAsync(bruno, Rentals, body));
         (await SendAsync(bruno, Rentals, body, key: "a new one")).Answer.AssertCreated();
+    }
+
+    /// <summary>Also what a client that lost the answer finds: the same refusal with the key, and judged again with none.</summary>
+    [Fact]
+    public async Task A_refusal_for_the_missing_photo_is_kept_under_its_key()
+    {
+        const string noPhoto = "The photo of your driving licence was not received. Send it before renting";
+        var driver = await api.Client.SignUpDriverAsync();
+        var body = new { motorcycleId = (await api.Client.RegisterMotorcycleAsync()).Id, plan = "Days7" };
+        var first = await SendAsync(api.Client, Rentals, body);
+        first.Answer.AssertRefused(noPhoto);
+        AssertReplayOf(first, await SendAsync(api.Client, Rentals, body));
+        var withNoKey = await SendAsync(api.Client, Rentals, body, key: null);
+        withNoKey.Answer.AssertRefused(noPhoto);
+        Assert.Null(withNoKey.Replayed);
+        await api.Client.SendPhotoAsync(driver.Id);
+
+        AssertReplayOf(first, await SendAsync(api.Client, Rentals, body));
+        Assert.Equal(0, await RentalsAsync());
+        (await SendAsync(api.Client, Rentals, body, key: "a new one")).Answer.AssertCreated();
+        Assert.Equal(1, await RentalsAsync());
     }
 
     /// <summary>On the real web server: the one of the tests in memory drops an empty header.</summary>

@@ -292,14 +292,13 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 **Locações** — `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs`
 - Planos de 7, 15, 30, 45 e 50 dias, a R$ 30, 28, 22, 20 e 18 por dia (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs`).
 - Só aluga quem tem CNH do tipo A ou AB (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`).
+- Só aluga quem já enviou a foto da CNH: sem ela, a locação recebe 409 ("The photo of your driving licence was not received. Send it before renting") e nada é gravado (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`). O cadastro diz em `cnhImageReceived` se a foto foi recebida.
 - A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
 - Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Uma devolução no próprio dia do início cobra uma diária, e a multa, quando o plano tem, incide sobre as restantes. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília, e uma data posterior ao fim previsto, a não ser que seja o próprio dia do registro: a locação já atrasada só aceita a data de hoje. A moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início, menos uma tão distante que o valor passe do maior que uma locação guarda, recusada com 400.
 
 ### O que diverge do enunciado
 
-A lista completa, com a issue que corrige cada item, é a tabela de divergências de [docs/process.md](docs/process.md). As que mais pesam:
-
-- O entregador aluga sem ter enviado a foto da CNH.
+A tabela de divergências de [docs/process.md](docs/process.md) diz, para cada item, a issue que o corrigiu. Nenhuma continua com issue aberta; a que resta, o status de locação cancelada, nunca foi requisito.
 
 ## Evento de moto cadastrada
 

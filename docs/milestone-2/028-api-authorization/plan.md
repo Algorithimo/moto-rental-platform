@@ -308,7 +308,7 @@ Levels: **U** is a unit test, with no container; **I** is an integration test, t
 | 3 | `TokenTests.A_good_token_is_accepted` on one endpoint, marked first | I | The way of the token, from end to end |
 | 4 | `TokenTests.With_no_token_the_answer_is_401`: problem details, the sentence, `WWW-Authenticate` with no detail | I | 401 |
 | 5 | `TokenTests.With_another_role_the_answer_is_403`, and nothing is stored | I | 403 |
-| 6 | `AuthorizationMatrixTests.Each_row`: every row, with three callers; the photo as `multipart/form-data`; 404, 405 and 415 for any role. Red, then the marks, one group of endpoints at a time | I | Criterion 1 |
+| 6 | `AuthorizationMatrixTests.Each_row`: every row, with three callers; the photo as `multipart/form-data`; 404, 405 and 415 for any role. The status of each "yes" is written in the test (200, 400 or 404) and not asked of the API, which would agree with itself if it refused everybody. Red, then the marks, one group of endpoints at a time | I | Criterion 1 |
 | 7 | `AuthorizationMatrixTests.Every_endpoint_has_a_row`: it reads `EndpointDataSource`, as `EveryEndpointTests` does. Seen red with an endpoint added on purpose | I | Question 14 |
 | 8 | `AuthorizationMatrixTests.An_endpoint_with_no_mark_asks_for_a_signed_in_caller`, with an endpoint only the test has | I | Question 3 |
 | 9 | `PublicAddressesTests`: each public address with no token and with a bad one; the provider was asked zero times; unknown address; preflight; CORS headers of a 401 | I | Criterion 2 |
@@ -380,7 +380,7 @@ Before a commit, the evidence is searched for tokens, passwords, and paths of th
 
 ## Records, in the same pull request
 
-The branch has `main` at `bdd6d2a`, with #86. Its numbers follow the ones of #86: D198, D202 and D203, PA-97 and PA-100, RK-57, T64. The changes of the pages are small.
+The branch has `main` at `bdd6d2a`, with #86. Its numbers follow the ones of #86 and, after the merge of #87, which took D199 to D201, PA-98 and PA-99, are: D198, D202 and D203, PA-97 and PA-100, RK-57, T64. The changes of the pages are small.
 
 | Page | Change |
 |---|---|

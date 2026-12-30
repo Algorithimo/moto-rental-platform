@@ -6,7 +6,7 @@
 
 | Criterion | State | Evidence |
 |---|---|---|
-| The authorisation matrix is covered by integration tests | Met | `AuthorizationMatrixTests`: one row for each endpoint, by no token, driver and administrator. An endpoint with no row, or with no mark, turns the suite red ([suite](evidence/02-suite.txt), [breaks](evidence/03-deliberate-breaks.txt)). The same table by `curl`, with tokens of Keycloak: [05](evidence/05-matrix.txt) |
+| The authorisation matrix is covered by integration tests | Met | `AuthorizationMatrixTests`: one row for each endpoint, by no token, driver and administrator. The status of each cell is written in the test. An endpoint with no row or with no mark, and policies closed to everybody, turn the suite red ([suite](evidence/02-suite.txt), [breaks](evidence/03-deliberate-breaks.txt)). The same table by `curl`, with tokens of Keycloak: [05](evidence/05-matrix.txt) |
 | `/health` stays anonymous | Met | `PublicAddressesTests`; [05](evidence/05-matrix.txt); the smoke test asks it with no token ([04](evidence/04-smoke.txt)) |
 | Swagger can call a protected endpoint after signing in locally | Met | [07](evidence/07-swagger.png): signed in through the page of Keycloak as the test administrator, the list of motorcycles answers 200 (the token is covered in the image). With a token pasted in, too |
 
@@ -32,7 +32,7 @@ The items of "Not confirmed" were all seen. The main one: a check of our own of 
 
 | | Before | After |
 |---|---|---|
-| Integration suite on this machine | 2 min 12 s, 540 tests | 2 min 26 s and 2 min 47 s in two runs, 616 tests |
+| Integration suite on this machine | 2 min 12 s, 540 tests | from 2 min 22 s to 2 min 47 s in several runs, 616 tests |
 
 The smoke test took about three minutes on this machine, with the build of the images and the download of Keycloak in it, so it does not compare with a run that has them.
 
@@ -43,6 +43,12 @@ The smoke test took about three minutes on this machine, with the build of the i
 - **The order of the clock.** `AddAuthentication` registers a clock of the system when there is none, and 61 tests failed with two. The clock of the business is registered before it.
 - **The test of the limits counted calls to the provider** and failed only in the whole suite: after a token of another issuer, the library may read the keys again in the background. It now uses no such token.
 - **The published environment.** With no issuer the API does not start, and the template of the cloud gives none. It is off, and was left to the migration (PA-100).
+
+## What the review and the gate found
+
+- **The test of the matrix agreed with the API.** The status of a "yes" was asked of the API itself, with both roles, so an API that refused everybody passed all 20 rows. The reviewer showed it by closing the three policies. The status of each cell is now written in the test, and the same break turns the 17 protected rows red ([03](evidence/03-deliberate-breaks.txt), the last two breaks).
+- **The gate of the pull request was red.** The scanner took `password="TEST_${person^^}_PASSWORD"`, in `MotorcycleRental/client-agent/entrypoint.sh`, for a password: it is the name of the variable that holds one. Every commit counts, so changing the line would not help. On 2026-12-30 the owner accepted an exception in `.gitleaks.toml` for that file and that value alone; a real password in the same file is still refused ([11](evidence/11-gate.txt)). The commits were not rewritten.
+- **`main` moved during the work.** #87 took D199 to D201, PA-98 and PA-99, so the ones of #28 became D202, D203 and PA-100.
 
 ## Records of closed issues that were not changed
 
@@ -57,6 +63,7 @@ The smoke test took about three minutes on this machine, with the build of the i
 ## Open
 
 - A driver who signed in reads and changes the record of another one: #29 (RK-01).
+- The prototype of #87 still marks two choices of #28 as not decided. They are: the available motorcycles ask for a sign-in, and keys that cannot be read answer 500. No screen changes.
 - PA-97: the sign-up tells who signed in that a company number or a licence is registered.
 - PA-100: the measurement workflow has no token, and the template of the cloud has no issuer.
 - The owner was not asked about the tolerance of 30 seconds between clocks (D202).

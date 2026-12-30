@@ -302,3 +302,22 @@ Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration:
    System.InvalidOperationException : broken, on purpose
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 70 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== broken: test 16, the simulator uses the domain
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_payment_simulator_and_the_platform_do_not_know_each_other [1 s]
+  Error Message:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                  ↓ (pos 4)
+Collection: [···, "Microsoft.Extensions.Configuration.Abstractions", "Microsoft.Extensions.Logging.Abstractions", "MotorcycleRental.Domain", "System.Collections", "System.Console", ···]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 16, the worker uses the simulator
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_payment_simulator_and_the_platform_do_not_know_each_other [1 s]
+  Error Message:
+   Assert.All() Failure: 1 out of 5 items in the collection did not pass.
+[4]: Item:  MotorcycleRental.Worker, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+     Error: Assert.DoesNotContain() Failure: Item found in collection
+                                                                                                 ↓ (pos 8)
+            Collection: [···, "MotorcycleRental.Application", "MotorcycleRental.Infrastructure", "MotorcycleRental.PaymentSimulator", "System.Console", "System.Runtime"]
+            Found:      "MotorcycleRental.PaymentSimulator"
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+

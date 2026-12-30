@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-29
-- Decided by: the repository owner for Keycloak locally, the published provider left to the migration, everything local and at no cost, and a sign-in before a driver is registered (D181); the name and place of the role and the way the two demonstration people get theirs were taken under the standing instruction (D182, D183, in [milestones.md](../milestones.md))
+- Decided by: the repository owner for Keycloak locally, the published provider left to the migration, everything local and at no cost, and a sign-in before a driver is registered (D181); the name and place of the role and the way the two demonstration people get theirs were taken under the standing instruction (D182, D183, in [milestones.md](../milestones.md)). On 2026-12-29 the owner confirmed three rules: a new account becomes a driver and never an administrator; a role taken away is worth until the token ends, about five minutes (PA-87); a token by user and password exists only in the local environment
 - Issue: #26
 
 ## Context and problem
@@ -94,7 +94,7 @@ Prices and limits are of 2026-12-29 and will change. The table names no winner f
 1. The role is given to the person in Keycloak: written in the realm file, or by default at sign-up.
 2. The protocol mapper of the client writes the roles of the realm in the claim `roles`, as a list.
 3. Keycloak signs the token.
-4. The API checks the token and reads `roles`. This step is not written yet (#28).
+4. The API checks the token and reads `roles`. Written by #28.
 
 The content of the token of the demonstration administrator in the [check](../milestone-2/026-identity-provider/evidence/02-token-check.txt), with the claims that matter here (the signed text is not kept anywhere):
 
@@ -251,7 +251,19 @@ Also for #27 and #28:
 
 ## Addition of 2026-12-29: what #27 settled
 
-Keycloak is in `MotorcycleRental/docker-compose.yml`. The passwords of the test people are made by `init-env.sh` and are not versioned (D186, not answered by the owner); the accounts live in the PostgreSQL of the stack, so one command erases them with the drivers (D193); the issuer is one for everybody, with `KC_HOSTNAME` and `KC_HOSTNAME_BACKCHANNEL_DYNAMIC` seen working (D194). What each failure answers was seen, and is in the [result of #27](../milestone-2/027-local-identity-provider/result.md).
+Keycloak is in `MotorcycleRental/docker-compose.yml`. The passwords of the test people are made by `init-env.sh` and are not versioned (D186, told to the owner on 2026-12-29, who asked for no change); the accounts live in the PostgreSQL of the stack, so one command erases them with the drivers (D193); the issuer is one for everybody, with `KC_HOSTNAME` and `KC_HOSTNAME_BACKCHANNEL_DYNAMIC` seen working (D194). What each failure answers was seen, and is in the [result of #27](../milestone-2/027-local-identity-provider/result.md).
+
+## What #28 found (2026-12-29)
+
+The API reads the token since #28 ([result](../milestone-2/028-api-authorization/result.md)). What was left to it above is now decided (D198 to D200), and what was read in the source of the library was seen in tests:
+
+- **Status when the keys cannot be read: 500**, the recommended option. The event of the library that comes before the token is read asks for the keys, and its exception leaves the event; with 401 the person would be told to sign in again at a provider that is down.
+- **How long a request waits:** 5 seconds for each call to the provider and 10 for the request, the line included. The library obeys a cancellation only while a request is in line, so the wait is also cut from outside; without the limit in line, the test of ten requests against a silent provider counted 11 calls and not 3, because each request that had left still made its own. The first requests after a start with the provider silent still wait those 10 seconds.
+- **The issuer.** The library alone also accepts the issuer that the document of the provider names, so the setting refused nobody. A check of our own (`IssuerValidator`) takes the place of that comparison, and it was seen to replace it and not to be added to it.
+- **The tolerance between clocks is 30 seconds.** The owner was not asked about the number.
+- **A public endpoint does not read the token**, so it does not wait for the provider either, also when the request carries one.
+- **When keys are read again:** a token with an unknown key asks for a new reading, which happens the first time; the next forced one waits five minutes, counted also from an attempt that failed.
+- **`MapInboundClaims` and `RoleClaimType`** do go together: changing either alone refuses every role.
 
 ## Sources
 

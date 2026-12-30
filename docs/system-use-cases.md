@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.0, 2026-12-29, checked against the code at commit `6465db5` (#85), with the local identity provider of #27. Written under the standing instruction; approval of the owner pending. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.1, 2026-12-29 (1.1 says what the API asks of who calls, #28), checked against the code at commit `6465db5` (#85) and, for the sign-in, with #28, with the local identity provider of #27. Written under the standing instruction; approval of the owner pending. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -47,7 +47,8 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 | Status | Sentence | When |
 |---|---|---|
 | 400 | by field, in `errors`, all together | A field missing or in the wrong format, an id that is not an id, a page or a page size out of range (20 in a page by default, 100 at most) |
-| 401 and 403 | none yet | No sign-in, wrong role: planned (#28). Which endpoints stay public is decided in #28 |
+| 401 | "Sign in to do this. If you had signed in, sign in again: your session may have ended." | No token, or one that is not accepted. Public, so never answered so: `GET /health`, `GET /health/ready`, the plans, and the document of the API where it is turned on (D198). An address that does not exist also answers this to who did not sign in |
+| 403 | "Your account is not allowed to do this. Use an account with the right role." | Signed in with another role |
 | 400 | "The request has no body: send a JSON object with the fields", "The body is not valid JSON: send a JSON object with the fields", "The body must be a JSON object, with the fields between { and }" or "The request could not be read", in `detail` | A body that cannot be read at all; for a form, SUC-10 E2 |
 | 404 | "There is nothing at this address" | No endpoint has the address |
 | 405 | "This address does not accept this method" | The address exists and not for this method |
@@ -55,7 +56,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 | 413 | "The request body is too large" | Body over the limit of size |
 | 415 | "This type of content is not accepted: …" | Another type of content |
 | 429 | "Too many requests. Try again in … seconds" | Over the limit of requests |
-| 500 | "An error occurred while processing your request" | Nobody expected it |
+| 500 | "An error occurred while processing your request" | Nobody expected it; the keys of the identity provider could not be read, so a token could not be checked (D199) |
 | no answer | none | The connection was lost, and the operation may have been done. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15). Repeating the registration of a motorcycle that was stored is refused with "Plate already exists" (SUC-03 E2), and repeating a sign-up that was stored with "CNPJ already exists" (SUC-08 E2). A photo sent again is accepted and takes the place of the one before (SUC-10 A1) |
 
 **With the sign-in.** Only a signed-in person registers as a driver, once and for themself (D181). Who creates an account gets the role driver by itself, and nobody becomes administrator by signing up (D183). Today the request says who the driver is (`driverId` in the body or in the address); with the sign-in it comes from the token, planned (#29).
@@ -69,25 +70,25 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-30, FR-31.
 - **Screen:** planned (#32).
 - **Precondition:** the person has an account at the identity provider. Today it runs on the local stack only and starts with a test administrator and a test driver.
-- **Endpoint:** none of the API. The sign-in happens at the identity provider, and the API checks the token it receives, planned (#28). Until the application exists, only the script `MotorcycleRental/get-token.sh` asks for a token, for the two test people.
+- **Endpoint:** none of the API. The sign-in happens at the identity provider, and the API checks the token it receives: signature, issuer, audience and expiry. Until the application exists, only the script `MotorcycleRental/get-token.sh` asks for a token, for the two test people.
 - **Main flow:**
   1. The person asks to sign in, and the application sends them to the identity provider, planned (#32).
   2. The person proves who they are at the identity provider.
   3. The provider sends the person back to the application, planned (#32), with what the application exchanges for a token. The token carries the role, `admin` or `driver`.
-  4. The application shows what the role may use and hides the rest, planned (#32). The API checks the token and the role at each request, planned (#28).
+  4. The application shows what the role may use and hides the rest, planned (#32). The API checks the token and the role at each request.
 - **Alternative flows:**
   - A1. The person has no account: they create one at the identity provider and get the role driver.
   - A2. The person signs out, and nothing of their role is shown any more, planned (#32). A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
-  - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#28, #32).
-  - A4. The provider is down and the API already has its keys: requests with a token still valid are answered as usual, planned (#28).
+  - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#32).
+  - A4. The provider is down and the API already has its keys: requests with a token still valid are answered as usual.
 - **Exceptions:**
   - E1. The provider does not accept what the person typed: the provider says so and no token is given.
-  - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored, planned (#28).
-  - E3. A token whose role may not do the action: 403, nothing is stored, planned (#28).
-  - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403, planned (#28). The tolerance of the clock at that end is decided in #28.
-  - E5. The provider is down: nobody can sign in or renew. The status of a request when the API cannot read the keys of the provider is decided in #28.
-  - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored, planned (#28).
-- **Rules:** BR-22, not applied today: planned (#28, #29).
+  - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored.
+  - E3. A token whose role may not do the action: 403, nothing is stored.
+  - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403. The end has a tolerance of 30 seconds between clocks (D199).
+  - E5. The provider is down: nobody can sign in or renew. When the API has no key and cannot read them, a request with a token is answered 500 in 10 seconds at most, and nothing is stored.
+  - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored.
+- **Rules:** BR-22: the role of each endpoint is applied; that a driver acts only on their own data is planned (#29).
 
 ## 5. Fleet
 
@@ -97,7 +98,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-02.
 - **Requirements:** FR-03, FR-32.
 - **Screen:** planned (#33).
-- **Precondition:** signed in as administrator, planned (#28). Today anyone may call.
+- **Precondition:** signed in as administrator.
 - **Endpoint:** `GET /api/admin/motorcycles`, `GET /api/admin/motorcycles/{id}`.
 - **Main flow:**
   1. The administrator asks for the motorcycles.
@@ -118,7 +119,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-01.
 - **Requirements:** FR-01, FR-02, FR-06, FR-32.
 - **Screen:** planned (#33).
-- **Precondition:** signed in as administrator, planned (#28). Today anyone may call.
+- **Precondition:** signed in as administrator.
 - **Endpoint:** `POST /api/admin/motorcycles`.
 - **Main flow:**
   1. The administrator informs identifier, year, model and plate.
@@ -139,7 +140,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-05.
 - **Requirements:** FR-09, FR-32.
 - **Screen:** planned (#34).
-- **Precondition:** signed in as administrator, planned (#28). Today anyone may call.
+- **Precondition:** signed in as administrator.
 - **Endpoint:** `GET /api/admin/notifications`.
 - **Main flow:**
   1. The administrator asks for the notifications.
@@ -159,7 +160,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-06.
 - **Requirements:** FR-10, FR-11, FR-33.
 - **Screen:** planned (#35).
-- **Precondition:** signed in, and not yet registered as a driver, planned (#29). Today anyone may call.
+- **Precondition:** signed in with the role driver. That the person is not yet registered as a driver is planned (#29).
 - **Endpoint:** `POST /api/drivers`.
 - **Main flow:**
   1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers.
@@ -226,7 +227,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-08.
 - **Requirements:** FR-15, FR-16, FR-33.
 - **Screen:** planned (#36).
-- **Precondition:** none today. Whether these two stay public is decided in #28.
+- **Precondition:** signed in, for the motorcycles. The plans are public: they are the price list a person reads before creating an account (D198).
 - **Endpoint:** `GET /api/motorcycles/available`, `GET /api/rentals/plans`.
 - **Main flow:**
   1. The driver asks what can be rented.
@@ -397,7 +398,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-05, UC-08, UC-12.
 - **Requirements:** FR-29.
 - **Screen:** planned (#70).
-- **Precondition:** signed in, planned (#28, #29).
+- **Precondition:** signed in, planned (#29) for what belongs to one driver.
 - **Endpoint:** none yet. The live channel is planned (#69), and its kind is decided in #66.
 - **Main flow:**
   1. After the sign-in, the application connects to the live channel with the token, planned (#69, #70).
@@ -425,11 +426,7 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
-| Which endpoints stay public: the health, the state of the outbox, the document of the API, the plans and the available motorcycles | SUC-01, SUC-11 | decided in #28 |
-| The tolerance of the clock at the end of a token, which is how long a role that was taken away still works (PA-87) | SUC-01 | decided in #28 |
-| The status of a request when the keys of the provider cannot be read | SUC-01 | decided in #28 |
 | Where the browser keeps the tokens | SUC-01 | decided in #32 |
-| What the administrator may do with the data of a driver | SUC-09, SUC-13 | decided in #28 and #29 |
 | How the screen finds the registration of who signed in | SUC-09, SUC-13 | decided in #29 |
 | What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
 | What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |

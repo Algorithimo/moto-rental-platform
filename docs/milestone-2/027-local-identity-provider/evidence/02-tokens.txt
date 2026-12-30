@@ -1,0 +1,58 @@
+$ bash get-token.sh admin --claims
+{
+  "exp": 1798586229,
+  "iat": 1798585929,
+  "jti": "onrtro:4b105327-5577-9335-5d8f-3ef53091f74d",
+  "iss": "http://localhost:28180/realms/moto-rental",
+  "aud": "moto-rental-api",
+  "sub": "2b8aa089-a66c-4bed-ac85-ecf07db7f551",
+  "typ": "Bearer",
+  "azp": "moto-rental-cli",
+  "sid": "WmIGgynNuSv0zfQkjRyHaZ7v",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "admin"
+    ]
+  },
+  "scope": "profile email",
+  "email_verified": false,
+  "roles": [
+    "admin"
+  ],
+  "name": "Test Administrator",
+  "preferred_username": "admin@example.test",
+  "given_name": "Test",
+  "family_name": "Administrator",
+  "email": "admin@example.test"
+}
+exp less iat: 300
+$ bash get-token.sh driver --claims
+{
+  "exp": 1798586230,
+  "iat": 1798585930,
+  "jti": "onrtro:d5c54d91-3de9-6ed2-924e-bcbda6166339",
+  "iss": "http://localhost:28180/realms/moto-rental",
+  "aud": "moto-rental-api",
+  "sub": "f9640414-93d6-46df-b468-5d6ff309f853",
+  "typ": "Bearer",
+  "azp": "moto-rental-cli",
+  "sid": "4TZzwgc90G3BgK4ap9Ev02eB",
+  "acr": "1",
+  "realm_access": {
+    "roles": [
+      "driver"
+    ]
+  },
+  "scope": "profile email",
+  "email_verified": false,
+  "roles": [
+    "driver"
+  ],
+  "name": "Test Driver",
+  "preferred_username": "driver@example.test",
+  "given_name": "Test",
+  "family_name": "Driver",
+  "email": "driver@example.test"
+}
+exp less iat: 300

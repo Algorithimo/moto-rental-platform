@@ -249,6 +249,10 @@ Also for #27 and #28:
 - Good: everything in .NET, and every detail is seen.
 - Bad: it is the road of step 2 again: passwords, recovery and lockout become our code to get right.
 
+## Addition of 2026-12-29: what #27 settled
+
+Keycloak is in `MotorcycleRental/docker-compose.yml`. The passwords of the test people are made by `init-env.sh` and are not versioned (D186, not answered by the owner); the accounts live in the PostgreSQL of the stack, so one command erases them with the drivers (D193); the issuer is one for everybody, with `KC_HOSTNAME` and `KC_HOSTNAME_BACKCHANNEL_DYNAMIC` seen working (D194). What each failure answers was seen, and is in the [result of #27](../milestone-2/027-local-identity-provider/result.md).
+
 ## Sources
 
 All read on 2026-12-29. The questions and answers behind them are in the [research](../milestone-2/026-identity-provider/evidence/01-research.md), and the [list of links opened](../milestone-2/026-identity-provider/evidence/05-links-opened.txt) has the answer of each.

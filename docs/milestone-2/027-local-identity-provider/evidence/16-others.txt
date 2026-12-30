@@ -1,0 +1,15 @@
+Memory before the copy was made, of the two containers of the development stack, which were running:
+motorcycle_rental_rabbitmq 136.2MiB / 7.758GiB
+motorcycle_rental_db 43.86MiB / 7.758GiB
+
+$ bash local-copy.sh remove <folder>   (after V6, whose stack starts with the files of main)
+nothing of i27 is left
+the containers, volumes, networks and images of others are the same
+
+$ bash local-copy.sh remove <folder>   (after V1 to V15)
+nothing of i27 is left
+Two images are new in the list of this machine. They are of another work that ran at the same time, not of this one,
+and their names are left out. No container, volume or network changed, and nothing of others was removed.
+
+$ git diff --stat origin/main...HEAD -- .github infra .claude MotorcycleRental/src MotorcycleRental/tests MotorcycleRental/Dockerfile
+(nothing)

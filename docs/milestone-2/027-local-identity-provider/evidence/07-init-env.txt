@@ -1,0 +1,26 @@
+== no file
+.env: random passwords written for POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD
+PASS seven names with a value
+PASS every value has letters and digits only
+== again
+.env already has every password, kept as it is
+PASS the same file, byte for byte
+== the file of before, with no final line break, a comment and a value with spaces around
+.env: random passwords written for KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD
+PASS the old lines are the first four, as they were
+PASS four names were added
+== one name with an empty value
+.env: random passwords written for TEST_DRIVER_PASSWORD
+PASS it has a value, once
+PASS the other lines did not change
+== made to fail before the rename
+exit 1
+PASS the old file is whole
+== killed before the rename (no trap runs)
+exit 137
+PASS the old file is whole
+left behind: 1 temporary file
+PASS git ignores it
+.env: random passwords written for TEST_ADMIN_PASSWORD
+PASS running it again completes
+ALL PASS

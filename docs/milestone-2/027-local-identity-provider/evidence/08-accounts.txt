@@ -1,0 +1,33 @@
+registering a driver answers 201
+stored: 0 motorcycles, 1 drivers
+admin: sub 2b8aa089-a66c-4bed-ac85-ecf07db7f551, roles ["admin"]
+driver: sub f9640414-93d6-46df-b468-5d6ff309f853, roles ["driver"]
+-- up again
+$ docker compose up -d --wait   [exit 0, 3 s]
+admin: sub 2b8aa089-a66c-4bed-ac85-ecf07db7f551, roles ["admin"]
+driver: sub f9640414-93d6-46df-b468-5d6ff309f853, roles ["driver"]
+stored: 0 motorcycles, 1 drivers
+-- down and up
+$ docker compose down   [exit 0]
+$ docker compose up -d --wait   [exit 0, 35 s]
+admin: sub 2b8aa089-a66c-4bed-ac85-ecf07db7f551, roles ["admin"]
+driver: sub f9640414-93d6-46df-b468-5d6ff309f853, roles ["driver"]
+stored: 0 motorcycles, 1 drivers
+-- down --volumes, twice, and up
+$ docker compose down --volumes  [exit 0]
+$ docker compose down --volumes  [exit 0]
+$ docker compose up -d --wait   [exit 0, 71 s]
+admin: sub 76e479a9-ddf1-4bd4-837f-b5aa63b56b65, roles ["admin"]
+driver: sub cd4a47f5-1ca3-4c07-bde7-f088e6b07e20, roles ["driver"]
+stored: 0 motorcycles, 0 drivers
+-- from nothing, keycloak-db stopped after the role and before the database
+$ docker compose down --volumes  [exit 0]
+ Container i27_keycloak_db  service "keycloak-db" didn't complete successfully: exit 3
+service "keycloak-db" didn't complete successfully: exit 3
+$ docker compose up -d --wait   [exit 1, 23 s]
+role 1, database 0
+$ docker compose up -d --wait   [exit 0, 65 s]
+admin: sub 91baaee7-0d51-48b1-a118-624c43b87108, roles ["admin"]
+driver: sub 69b55041-ef15-41af-8635-1ecca21c59ac, roles ["driver"]
+the administrator of the console signs in: 200
+a new person signed up, back at the address of Swagger: roles ["driver"], aud "moto-rental-api"; origin allowed to the front end: http://localhost:4200

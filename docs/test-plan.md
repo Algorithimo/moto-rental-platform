@@ -82,7 +82,7 @@ Medium and low risks are tested by the acceptance criteria of their issues; thei
 | Pipeline | The whole suite except end to end, on every pull request | #9 |
 | Published (off since 2026-12-29) | Smoke test after each deploy; the check at the public URL | #17, #308 |
 
-Test data is invented and fixed in the tests: plates, company and licence numbers that are valid by format and belong to nobody, and dates relative to an injected clock, never to the real day. Demo users are created by the local identity provider (#27) and reset by the demo walkthrough (#49). No real personal data is used anywhere.
+Test data is invented and fixed in the tests: plates, company and licence numbers that are valid by format and belong to nobody, and dates relative to an injected clock, never to the real day. Demo users are named in the realm file of the local identity provider (`MotorcycleRental/keycloak/import/moto-rental-realm.json`, #27), created at its first start with random passwords kept in the `.env` of the machine, and reset by the demo walkthrough (#49). No real personal data is used anywhere.
 
 ## 7. Entry and exit criteria, and the quality gate
 

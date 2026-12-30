@@ -107,17 +107,6 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Contains(answers.Single(a => a.IsCreated()).Id.ToString(), Assert.Single(waiting).Payload);
     }
 
-    [Fact]
-    public async Task One_identifier_signed_up_many_times_at_the_same_moment_is_stored_once_and_the_others_are_told_it_exists()
-    {
-        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
-            api.Person(i + 1).SignUpDriverAsync(identifier: "DRV-001", cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}"))));
-
-        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
-        Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
-        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Identifier already exists"));
-    }
-
     [Theory]
     [InlineData(true, "CNPJ already exists")]
     [InlineData(false, "CNH already exists")]

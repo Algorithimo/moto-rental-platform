@@ -27,7 +27,7 @@ public class ServicesUseTheClockTests
             NullLogger<DriverService>.Instance, TenthOfJune2030);
         var turns18Today = new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(2012, 6, 10), "12345678901", CNHType.A);
 
-        var response = await service.CreateAsync(turns18Today);
+        var response = await service.CreateAsync(turns18Today, Renting.Person);
 
         Assert.True(response.Success, string.Join("; ", response.Errors));
         Assert.Single(unitOfWork.Drivers.Items);
@@ -52,7 +52,7 @@ public class ServicesUseTheClockTests
     {
         var today = new DateTime(2030, 6, 10);
         var unitOfWork = new FakeUnitOfWork();
-        var driver = new Driver("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, today);
+        var driver = new Driver(Renting.Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, today);
         var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", today);
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);

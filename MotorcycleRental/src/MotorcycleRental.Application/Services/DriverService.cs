@@ -36,7 +36,7 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request)
+        public Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request, Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -66,7 +66,7 @@ namespace MotorcycleRental.Application.Services
 
                 // Criar entregador
                 var driver = new Driver(
-                    request.Identifier,
+                    caller.Subject,
                     request.Name,
                     request.CNPJ,
                     request.BirthDate!.Value,

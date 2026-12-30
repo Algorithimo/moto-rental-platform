@@ -87,17 +87,6 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_second_driver_with_the_same_identifier_is_told_that_the_identifier_already_exists()
-    {
-        await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
-
-        var second = await api.Person(2).SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
-
-        second.AssertRefused("Identifier already exists");
-        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
-    }
-
-    [Fact]
     public async Task Of_twelve_deletes_of_one_motorcycle_together_one_is_done_and_the_others_are_refusals()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();

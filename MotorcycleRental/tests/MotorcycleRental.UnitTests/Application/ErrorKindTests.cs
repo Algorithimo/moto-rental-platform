@@ -33,7 +33,7 @@ public class ErrorKindTests
 
     private Driver StoredDriver(CNHType category = CNHType.A)
     {
-        var driver = new Driver("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", category, new DateTime(2030, 6, 10));
+        var driver = new Driver(Renting.Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", category, new DateTime(2030, 6, 10));
         _unitOfWork.Drivers.Items.Add(driver);
         return driver;
     }
@@ -74,8 +74,8 @@ public class ErrorKindTests
         var driver = StoredDriver();
         var valid = new CreateDriverRequest("DRV-002", "Driver Two", "12345678000195", new DateTime(1990, 5, 15), "10987654321", CNHType.A);
 
-        Assert.Equal(ErrorKind.Validation, (await Drivers().CreateAsync(valid with { Identifier = "" })).Kind);
-        Assert.Equal(ErrorKind.Refusal, (await Drivers().CreateAsync(valid)).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Drivers().CreateAsync(valid with { Identifier = "" }, Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Drivers().CreateAsync(valid, Renting.Person)).Kind);
         Assert.Equal(ErrorKind.NotFound, (await Drivers().GetByIdAsync(Guid.NewGuid())).Kind);
         Assert.Equal(ErrorKind.Validation, (await Drivers().UpdateCNHImageAsync(driver.Id, Photo("cnh.gif"))).Kind);
         Assert.Equal(ErrorKind.None, (await Drivers().GetByIdAsync(driver.Id)).Kind);
@@ -144,7 +144,7 @@ public class ErrorKindTests
 
         Func<Task>[] operations =
         [
-            () => drivers.CreateAsync(new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A)),
+            () => drivers.CreateAsync(new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person),
             () => drivers.GetByIdAsync(id),
             () => drivers.GetByIdentifierAsync("DRV-001"),
             () => drivers.UpdateCNHImageAsync(id, Photo()),

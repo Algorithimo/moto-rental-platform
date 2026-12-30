@@ -73,7 +73,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Register([FromBody] CreateDriverRequest request)
         {
-            var result = await _driverService.CreateAsync(request);
+            var result = await _driverService.CreateAsync(request, User.Caller());
             return HandleCreation(result, created => created.Id);
         }
 

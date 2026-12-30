@@ -42,10 +42,10 @@ public static class Api
     public static Task<Answer> RegisterMotorcycleAsync(this HttpClient client, string plate = "ABC1D23", string identifier = "MOTO-001", int year = 2030) =>
         client.PostAsync("/api/admin/motorcycles", new { identifier, year, model = "Model A", plate });
 
-    public static Task<Answer> SignUpDriverAsync(this HttpClient client, string cnhType = "A", string identifier = "DRV-001",
+    public static Task<Answer> SignUpDriverAsync(this HttpClient client, string cnhType = "A",
         string cnpj = "12345678000195", string cnhNumber = "12345678901") =>
-        client.PostAsync("/api/drivers", new { identifier, name = "Driver One", cnpj, birthDate = "1990-05-15", cnhNumber, cnhType });
+        client.PostAsync("/api/drivers", new { name = "Driver One", cnpj, birthDate = "1990-05-15", cnhNumber, cnhType });
 
-    public static Task<Answer> RentAsync(this HttpClient client, Guid driverId, Guid motorcycleId, string plan = "Days7") =>
-        client.PostAsync("/api/rentals", new { driverId, motorcycleId, plan });
+    public static Task<Answer> RentAsync(this HttpClient client, Guid motorcycleId, string plan = "Days7") =>
+        client.PostAsync("/api/rentals", new { motorcycleId, plan });
 }

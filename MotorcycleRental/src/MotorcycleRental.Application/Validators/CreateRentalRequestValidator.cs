@@ -10,10 +10,6 @@ namespace MotorcycleRental.Application.Validators
             // of a field that is missing, only that it is required
             RuleLevelCascadeMode = CascadeMode.Stop;
 
-            RuleFor(x => x.DriverId)
-                .NotNull().WithMessage("Driver ID is required")
-                .NotEqual(Guid.Empty).WithMessage("Driver ID cannot be all zeros");
-
             RuleFor(x => x.MotorcycleId)
                 .NotNull().WithMessage("Motorcycle ID is required")
                 .NotEqual(Guid.Empty).WithMessage("Motorcycle ID cannot be all zeros");

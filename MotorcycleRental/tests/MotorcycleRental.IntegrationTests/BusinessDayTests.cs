@@ -23,7 +23,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await client.RegisterMotorcycleAsync(year: 2026);
         var driver = await client.SignUpDriverAsync();
-        var rental = await client.RentAsync(driver.Id, motorcycle.Id, "Days7");
+        var rental = await client.RentAsync(motorcycle.Id, "Days7");
         rental.AssertCreated();
         return rental;
     }
@@ -117,7 +117,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
 
         var driver = await client.PostAsync("/api/drivers", new
         {
-            identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195",
+            name = "Driver One", cnpj = "12345678000195",
             birthDate = "2008-12-25T10:00:00-03:00", cnhNumber = "12345678901", cnhType = "A"
         });
 

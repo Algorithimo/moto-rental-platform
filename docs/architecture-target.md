@@ -123,7 +123,7 @@ flowchart TB
   class IdP decidir
 ```
 
-Desde a #162 o job das migrations usa uma identidade própria, `id-moto-rental-migrate`, administradora do banco e sem papel no grupo de recursos (risco RK-29); desde a #28 a API exige um token do provedor de identidade, que no ambiente publicado ainda não existe (risco RK-01, issues #29 e #30).
+Desde a #162 o job das migrations usa uma identidade própria, `id-moto-rental-migrate`, administradora do banco e sem papel no grupo de recursos (risco RK-29); desde a #28 a API exige um token do provedor de identidade, que no ambiente publicado ainda não existe (risco RK-01, issue #30), e cada entregador só alcança o que é dele (#29).
 
 ## 4. Camadas do código
 

@@ -44,12 +44,12 @@
     <bpmn:endEvent id="End_RentalInvalid" name="Rejected: validation errors">
       <bpmn:incoming>Flow_rental_start_4</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:exclusiveGateway id="Gw_DriverFound" name="Driver found?">
+    <bpmn:exclusiveGateway id="Gw_DriverFound" name="Registered as a driver?">
       <bpmn:incoming>Flow_rental_start_5</bpmn:incoming>
       <bpmn:outgoing>Flow_rental_start_6</bpmn:outgoing>
       <bpmn:outgoing>Flow_rental_start_7</bpmn:outgoing>
     </bpmn:exclusiveGateway>
-    <bpmn:endEvent id="End_NoDriver" name="Rejected: driver not found">
+    <bpmn:endEvent id="End_NoDriver" name="Rejected: register as a driver first">
       <bpmn:incoming>Flow_rental_start_6</bpmn:incoming>
     </bpmn:endEvent>
     <bpmn:exclusiveGateway id="Gw_Licence" name="Licence type A or AB?">
@@ -97,7 +97,7 @@
     <bpmn:sequenceFlow id="Flow_rental_start_12" name="no" sourceRef="Gw_Available" targetRef="End_Unavailable" />
     <bpmn:sequenceFlow id="Flow_rental_start_13" name="yes" sourceRef="Gw_Available" targetRef="Task_Create" />
     <bpmn:sequenceFlow id="Flow_rental_start_14" sourceRef="Task_Create" targetRef="End_Active" />
-    <bpmn:textAnnotation id="Note_rental_start_1"><bpmn:text>Divergence: no authentication. The driver id comes from the request (issues #28 and #29).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_rental_start_1"><bpmn:text>Rule: the driver is the person who signed in. An id sent in the request is ignored (issue #29).</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_start_1" sourceRef="Note_rental_start_1" targetRef="Task_Choose" />
     <bpmn:textAnnotation id="Note_rental_start_2"><bpmn:text>Divergence: the rental is created without checking that the licence photo was sent (issue #57).</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_rental_start_2" sourceRef="Note_rental_start_2" targetRef="Task_Create" />

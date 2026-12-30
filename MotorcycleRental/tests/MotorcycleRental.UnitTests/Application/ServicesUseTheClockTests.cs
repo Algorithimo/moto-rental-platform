@@ -25,9 +25,9 @@ public class ServicesUseTheClockTests
         var unitOfWork = new FakeUnitOfWork();
         var service = new DriverService(unitOfWork, new NoStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
-        var turns18Today = new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(2012, 6, 10), "12345678901", CNHType.A);
+        var turns18Today = new CreateDriverRequest("Driver One", "12345678000195", new DateTime(2012, 6, 10), "12345678901", CNHType.A);
 
-        var response = await service.CreateAsync(turns18Today);
+        var response = await service.CreateAsync(turns18Today, Renting.Person);
 
         Assert.True(response.Success, string.Join("; ", response.Errors));
         Assert.Single(unitOfWork.Drivers.Items);
@@ -52,13 +52,13 @@ public class ServicesUseTheClockTests
     {
         var today = new DateTime(2030, 6, 10);
         var unitOfWork = new FakeUnitOfWork();
-        var driver = new Driver("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, today);
+        var driver = new Driver(Renting.Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, today);
         var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", today);
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, TenthOfJune2030);
 
-        var response = await service.CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
+        var response = await service.CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person);
 
         Assert.True(response.Success, string.Join("; ", response.Errors));
         Assert.Equal(new DateTime(2030, 6, 11), response.Data!.StartDate);
@@ -73,12 +73,12 @@ public class ServicesUseTheClockTests
         unitOfWork.Rentals.Items.Add(rental);
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, FixedClock.On(2030, 6, 21));
 
-        var refused = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 18)));
+        var refused = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 18)), Renting.Person);
 
         Assert.Equal(ErrorKind.Refusal, refused.Kind);
         Assert.Equal(RentalStatus.Active, rental.Status);
 
-        var onToday = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 21)));
+        var onToday = await service.ProcessReturnAsync(rental.Id, new ProcessReturnRequest(new DateTime(2030, 6, 21)), Renting.Person);
 
         Assert.True(onToday.Success, string.Join("; ", onToday.Errors));
         Assert.Equal(360m, onToday.Data!.FinalAmount);

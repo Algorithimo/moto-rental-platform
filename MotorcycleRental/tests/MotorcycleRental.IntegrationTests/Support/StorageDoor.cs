@@ -49,6 +49,9 @@ internal sealed class StorageDoor() : DelegatingHandler(new SocketsHttpHandler()
 
     public void Open() => _failures.Clear();
 
+    /// <summary>What happens before a call goes on.</summary>
+    public Func<StorageCall, Task> Before { get; set; } = _ => Task.CompletedTask;
+
     /// <summary>The options of the product with this door under the client, and a shorter limit for each try when one is given.</summary>
     public BlobClientOptions Options(TimeSpan? eachTry = null)
     {
@@ -70,6 +73,7 @@ internal sealed class StorageDoor() : DelegatingHandler(new SocketsHttpHandler()
     {
         var call = CallOf(request);
         _calls.Enqueue(call);
+        await Before(call);
         if (!_failures.TryGetValue(call, out var rule) || rule.Times == 0) return await base.SendAsync(request, cancellationToken);
 
         _failures[call] = (rule.Failure, rule.Times - 1);

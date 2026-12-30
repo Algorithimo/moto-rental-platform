@@ -96,6 +96,28 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Many_photos_of_one_driver_at_the_same_moment_leave_the_driver_with_one_that_exists()
+    {
+        var driver = (await DriversAsync(1)).Single();
+        // the photo of each request is told from the others by its last byte
+        byte[] PhotoOf(int i) => [.. Photos.Png, (byte)i];
+
+        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(async () =>
+        {
+            using var form = new MultipartFormDataContent { { new ByteArrayContent(PhotoOf(i)), "file", "cnh.png" } };
+            return await Answer.FromAsync(await driver.Client.PostAsync($"/api/drivers/{driver.Id}/cnh-image", form, TestContext.Current.CancellationToken));
+        })));
+
+        var accepted = Enumerable.Range(0, Requests).Where(i => answers[i].Status == HttpStatusCode.OK).ToList();
+        Assert.True(accepted.Count > 0, Describe(answers));
+        Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a => a.AssertRefused("The driver was changed or deleted by another request. Read it again and repeat the operation"));
+        var reference = (await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync(d => d.Id == driver.Id))).CNHImageUrl;
+        Assert.Contains(reference, await api.PhotosOfAsync(driver.Id));
+        var stored = await api.Photos.GetBlobClient(reference).DownloadContentAsync(TestContext.Current.CancellationToken);
+        Assert.Contains(stored.Value.Content.ToArray(), accepted.Select(PhotoOf));
+    }
+
+    [Fact]
     public async Task One_plate_registered_many_times_at_the_same_moment_is_stored_once_and_the_others_are_refused()
     {
         var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>

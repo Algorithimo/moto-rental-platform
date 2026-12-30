@@ -1,0 +1,427 @@
+# Cycle 6, red: nothing is listed or removed, and the answer gives the name in the storage
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReplacementTests.A_photo_whose_save_is_refused_removes_itself_and_nothing_else(refusal: MotorcycleRental.Domain.Exceptions.ConcurrencyConflictException: changed) [91 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>                                                    ["cnh/c7c8361f-d9d0-47b4-892c-c43f40c58baa/previous."···, "cnh/c7c8361f-d9d0-47b4-892c-c43f40c58baa/leftover."···, "cnh/164f5b2e-79b9-4626-b553-146612544576/other.png"]
+Actual:   ListSelectIterator<ValueTuple<string, string, byte[]>, string> ["cnh/c7c8361f-d9d0-47b4-892c-c43f40c58baa/previous."···, "cnh/c7c8361f-d9d0-47b4-892c-c43f40c58baa/leftover."···, "cnh/164f5b2e-79b9-4626-b553-146612544576/other.png", "cnh/c7c8361f-d9d0-47b4-892c-c43f40c58baa/8b699f7e5"···]
+                                                                                                                                                                                                                                                  ↑ (pos 3)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReplacementTests.A_photo_whose_save_is_refused_removes_itself_and_nothing_else(refusal: MotorcycleRental.Domain.Exceptions.BusinessRuleException: refused) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>                                                    ["cnh/84094d25-6a00-4d08-9e5e-7035390aa754/previous."···, "cnh/84094d25-6a00-4d08-9e5e-7035390aa754/leftover."···, "cnh/f5426d6b-a924-4256-a553-94e2ca3474a8/other.png"]
+Actual:   ListSelectIterator<ValueTuple<string, string, byte[]>, string> ["cnh/84094d25-6a00-4d08-9e5e-7035390aa754/previous."···, "cnh/84094d25-6a00-4d08-9e5e-7035390aa754/leftover."···, "cnh/f5426d6b-a924-4256-a553-94e2ca3474a8/other.png", "cnh/84094d25-6a00-4d08-9e5e-7035390aa754/b516069f4"···]
+                                                                                                                                                                                                                                                  ↑ (pos 3)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReplacementTests.Everything_the_driver_had_is_removed_after_the_save_and_never_before [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+               ↓ (pos 4)
+Expected: "cnh/e0c7929c-7926-4c68-91bd-a48477330358/other.png"
+Actual:   "cnh/142849cb-d1bd-4e66-9f1a-8cf277df8589/previous."···
+               ↑ (pos 4)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoNameTests.A_photo_is_stored_under_a_name_the_server_made_with_the_extension_sent [1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/d6a714e0-8f32-4753-b395-96b8c8a41fab/"···
+Actual:   "cnh/d6a714e0-8f32-4753-b395-96b8c8a41fab/0636cc9d9"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     4, Aprovado:    62, Ignorado:     0, Total:    66, Duração: 132 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_removal_that_fails_does_not_refuse_the_photo_and_the_next_one_cleans(failure: Silent) [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/445e560a-d136-4265-8e49-e7011fb10af4/"···
+Actual:   "cnh/445e560a-d136-4265-8e49-e7011fb10af4/f44232566"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_removal_that_fails_does_not_refuse_the_photo_and_the_next_one_cleans(failure: Refused) [105 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/4b27d2d6-c100-4721-90e9-a5cd7b38ab02/"···
+Actual:   "cnh/4b27d2d6-c100-4721-90e9-a5cd7b38ab02/71401743c"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_over_the_limit_does_not_touch_the_previous_one [40 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/71bdd145-e617-43aa-a1e8-51d5d021dd1d/"···
+Actual:   "cnh/71bdd145-e617-43aa-a1e8-51d5d021dd1d/2cc793b95"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays(name: "cnh", content: "a name with no extension") [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/6b1b0001-e4bf-4ce0-ad38-a621d7f19c6e/"···
+Actual:   "cnh/6b1b0001-e4bf-4ce0-ad38-a621d7f19c6e/96b53018a"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays(name: "cnh.bmp", content: "BM is how this text starts, and it is no photo") [37 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/2214cfc9-18b9-46c5-9582-93151bd3c395/"···
+Actual:   "cnh/2214cfc9-18b9-46c5-9582-93151bd3c395/b7be819b4"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays(name: "cnh.png", content: "JPEG") [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/03f901be-8d55-452c-87fb-8355ad73586c/"···
+Actual:   "cnh/03f901be-8d55-452c-87fb-8355ad73586c/ea9f1a47f"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays(name: "cnh.png", content: "only text, and nothing of a photo") [41 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/5c61a286-6184-4e49-a0ad-9c2e9bf8a551/"···
+Actual:   "cnh/5c61a286-6184-4e49-a0ad-9c2e9bf8a551/2b8f6ef01"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays(name: "cnh.png", content: "png") [72 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/33397d24-fc88-489f-afd2-6038d2086dc9/"···
+Actual:   "cnh/33397d24-fc88-489f-afd2-6038d2086dc9/7ac9a62fd"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_content_that_is_not_of_the_format_of_the_name_is_refused_and_the_previous_photo_stays(name: "cnh.gif", content: "GIF89a, and the rest of an image") [39 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/c08372b2-4741-4820-9fa6-dd84a854401e/"···
+Actual:   "cnh/c08372b2-4741-4820-9fa6-dd84a854401e/69cb620f8"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_name_with_path_segments_stays_in_the_folder_of_the_driver(sentName: "/tmp/x.png") [43 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/542d78d0-7d50-4d3f-b2de-96e313590e55/"···
+Actual:   "cnh/542d78d0-7d50-4d3f-b2de-96e313590e55/b28e83c09"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_name_with_path_segments_stays_in_the_folder_of_the_driver(sentName: "../../../../escaped.png") [47 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/3a82223d-7f33-4345-9d55-7e12ae432519/"···
+Actual:   "cnh/3a82223d-7f33-4345-9d55-7e12ae432519/47b725479"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_name_with_path_segments_stays_in_the_folder_of_the_driver(sentName: "..\\..\\x.png") [37 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/f9c511ab-7923-4bf1-8ccc-bcbfb2fee36e/"···
+Actual:   "cnh/f9c511ab-7923-4bf1-8ccc-bcbfb2fee36e/14f2fe7cc"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_name_with_path_segments_stays_in_the_folder_of_the_driver(sentName: "C:\\x.png") [37 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/53fe12fd-197f-4aa4-ba1d-409516b18785/"···
+Actual:   "cnh/53fe12fd-197f-4aa4-ba1d-409516b18785/673890ae8"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_save_that_waits_too_long_for_a_row_somebody_holds_is_answered_500_and_the_reference_stays [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/8b4da913-e312-4e93-92a8-cbf1c13aba39/"···
+Actual:   "cnh/8b4da913-e312-4e93-92a8-cbf1c13aba39/8c479fe85"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_saved_after_another_of_the_same_driver_is_refused_and_removes_only_itself [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/aa946ca5-6b25-4fa6-b469-016b30e99668/"···
+Actual:   "cnh/aa946ca5-6b25-4fa6-b469-016b30e99668/fc8642caa"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_previous_photo_that_somebody_removed_meanwhile_is_no_failure [35 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/21f13722-a4b5-46ff-8128-c2bd93b10505/"···
+Actual:   "cnh/21f13722-a4b5-46ff-8128-c2bd93b10505/4392577bd"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.An_upload_whose_answer_is_lost_once_is_stored_once [927 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/1f04fcc0-f81a-4d05-a8c3-a6aae8763b5e/"···
+Actual:   "cnh/1f04fcc0-f81a-4d05-a8c3-a6aae8763b5e/f62025b88"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.With_the_storage_down_the_answer_is_500_and_the_driver_keeps_the_previous_photo [43 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/01860918-4e59-426b-b507-e9c437e1451c/"···
+Actual:   "cnh/01860918-4e59-426b-b507-e9c437e1451c/b1aa196fb"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.bmp", mediaType: "image/bmp") [48 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/e10dc844-63bf-4051-84cd-4214545aa87c/"···
+Actual:   "cnh/e10dc844-63bf-4051-84cd-4214545aa87c/f7d64abb6"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.png", mediaType: "image/png") [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/625bc398-720a-4240-98b5-20abdcd9229e/"···
+Actual:   "cnh/625bc398-720a-4240-98b5-20abdcd9229e/79ad145aa"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpg", mediaType: "image/jpeg") [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/13909f3f-4711-473a-a7d6-24eed1787a11/"···
+Actual:   "cnh/13909f3f-4711-473a-a7d6-24eed1787a11/5108c47a0"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpeg", mediaType: "image/jpeg") [46 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/ef47b549-5834-4ec5-b9b3-54fc50c3f89d/"···
+Actual:   "cnh/ef47b549-5834-4ec5-b9b3-54fc50c3f89d/24ade48ec"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.With_a_storage_that_never_answers_the_answer_is_500_and_nothing_of_the_database_was_held [44 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/18595171-c711-4404-9896-4052c468778f/"···
+Actual:   "cnh/18595171-c711-4404-9896-4052c468778f/7dffe8d4f"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_sent_again_removes_the_previous_one_and_none_of_another_driver [46 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/35b0e336-c771-44e5-a9bb-d5a8a29fba5c/"···
+Actual:   "cnh/35b0e336-c771-44e5-a9bb-d5a8a29fba5c/300ab8855"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_of_a_driver_removed_meanwhile_is_refused_and_removes_itself [141 ms]
+  Mensagem de erro:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["cnh/0d957fd2-69d9-4680-a448-f471785ec192/e17df5c0e"···]
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_refused_photo_whose_removal_fails_is_still_answered_409_and_the_next_photo_cleans [51 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/d474a77a-98c3-4e02-a2c6-d81718c76e56/"···
+Actual:   "cnh/d474a77a-98c3-4e02-a2c6-d81718c76e56/a56663c40"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_client_that_leaves_after_sending_the_photo_does_not_stop_it [52 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/a0511faa-b364-4c35-8a2b-7ae9005bbb73/"···
+Actual:   "cnh/a0511faa-b364-4c35-8a2b-7ae9005bbb73/79f2b2272"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_save_whose_connection_drops_is_answered_500_and_the_reference_points_to_a_photo_that_exists(saved: False) [42 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/db76fc8d-2258-48de-a97f-575d743f1f8f/"···
+Actual:   "cnh/db76fc8d-2258-48de-a97f-575d743f1f8f/b8fedad37"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_save_whose_connection_drops_is_answered_500_and_the_reference_points_to_a_photo_that_exists(saved: True) [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/511b183d-0bc4-42c0-90a8-2d1ff660d6ef/"···
+Actual:   "cnh/511b183d-0bc4-42c0-90a8-2d1ff660d6ef/38a7e0b13"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.An_upload_that_fails_after_the_photo_was_stored_leaves_the_reference_and_the_next_photo_cleans [39 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "/api/drivers/47de022b-abf3-4272-b317-d6c5d9090b73/"···
+Actual:   "cnh/47de022b-abf3-4272-b317-d6c5d9090b73/0c58a30ed"···
+           ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:    30, Aprovado:    18, Ignorado:     0, Total:    48, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+# Cycle 6, red again with the address in place: what is left is that nothing is listed or removed
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReplacementTests.A_photo_whose_save_is_refused_removes_itself_and_nothing_else(refusal: MotorcycleRental.Domain.Exceptions.ConcurrencyConflictException: changed) [96 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>                                                    ["cnh/d383bd76-5408-4dec-a024-da260019b5e3/previous."···, "cnh/d383bd76-5408-4dec-a024-da260019b5e3/leftover."···, "cnh/4b43b349-c588-4190-b85c-aca4d0ce0ad6/other.png"]
+Actual:   ListSelectIterator<ValueTuple<string, string, byte[]>, string> ["cnh/d383bd76-5408-4dec-a024-da260019b5e3/previous."···, "cnh/d383bd76-5408-4dec-a024-da260019b5e3/leftover."···, "cnh/4b43b349-c588-4190-b85c-aca4d0ce0ad6/other.png", "cnh/d383bd76-5408-4dec-a024-da260019b5e3/90519bff1"···]
+                                                                                                                                                                                                                                                  ↑ (pos 3)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReplacementTests.A_photo_whose_save_is_refused_removes_itself_and_nothing_else(refusal: MotorcycleRental.Domain.Exceptions.BusinessRuleException: refused) [1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: <generated>                                                    ["cnh/140e04bd-b2b7-4212-9dd9-0c2fa928dd24/previous."···, "cnh/140e04bd-b2b7-4212-9dd9-0c2fa928dd24/leftover."···, "cnh/ae271929-fd1a-4286-ac37-bba6593c5901/other.png"]
+Actual:   ListSelectIterator<ValueTuple<string, string, byte[]>, string> ["cnh/140e04bd-b2b7-4212-9dd9-0c2fa928dd24/previous."···, "cnh/140e04bd-b2b7-4212-9dd9-0c2fa928dd24/leftover."···, "cnh/ae271929-fd1a-4286-ac37-bba6593c5901/other.png", "cnh/140e04bd-b2b7-4212-9dd9-0c2fa928dd24/282e3c617"···]
+                                                                                                                                                                                                                                                  ↑ (pos 3)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.LicencePhotoReplacementTests.Everything_the_driver_had_is_removed_after_the_save_and_never_before [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+               ↓ (pos 4)
+Expected: "cnh/b9c09696-b369-49ae-95ce-700a55541b50/other.png"
+Actual:   "cnh/9a53c188-80b1-41ef-88e7-941db36f9be0/previous."···
+               ↑ (pos 4)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     3, Aprovado:    63, Ignorado:     0, Total:    66, Duração: 160 ms - MotorcycleRental.UnitTests.dll (net10.0)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_removal_that_fails_does_not_refuse_the_photo_and_the_next_one_cleans(failure: Silent) [1 s]
+  Mensagem de erro:
+   Assert.Single() Failure: The collection was empty
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_removal_that_fails_does_not_refuse_the_photo_and_the_next_one_cleans(failure: Refused) [165 ms]
+  Mensagem de erro:
+   Assert.Single() Failure: The collection was empty
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_saved_after_another_of_the_same_driver_is_refused_and_removes_only_itself [168 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: ["cnh/75d20e8c-0f50-4baf-9fa5-23b539659fb1/38d93a4a8"···]
+Actual:   ["cnh/75d20e8c-0f50-4baf-9fa5-23b539659fb1/38d93a4a8"···, "cnh/75d20e8c-0f50-4baf-9fa5-23b539659fb1/5732a29df"···, "cnh/75d20e8c-0f50-4baf-9fa5-23b539659fb1/f67bb6ec0"···]
+                                                                    ↑ (pos 1)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_previous_photo_that_somebody_removed_meanwhile_is_no_failure [163 ms]
+  Mensagem de erro:
+   Assert.Contains() Failure: Item not found in collection
+Collection: [Upload]
+Not found:  Remove
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.With_a_storage_that_never_answers_the_answer_is_500_and_nothing_of_the_database_was_held [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                        ↓ (pos 0)
+Expected: <generated>                  [List, Upload, Upload]
+Actual:   ConcurrentQueue<StorageCall> [Upload, Upload]
+                                        ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_sent_again_removes_the_previous_one_and_none_of_another_driver [127 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: ["cnh/61307f3e-fdd4-43bd-8563-345d5599722e/b950ff157"···]
+Actual:   ["cnh/61307f3e-fdd4-43bd-8563-345d5599722e/b950ff157"···, "cnh/61307f3e-fdd4-43bd-8563-345d5599722e/fe6cc2ea1"···]
+                                                                    ↑ (pos 1)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_photo_of_a_driver_removed_meanwhile_is_refused_and_removes_itself [113 ms]
+  Mensagem de erro:
+   Assert.Empty() Failure: Collection was not empty
+Collection: ["cnh/f2daafc0-6116-4954-afc2-63885057c6ac/b53128342"···]
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_refused_photo_whose_removal_fails_is_still_answered_409_and_the_next_photo_cleans [105 ms]
+  Mensagem de erro:
+   Assert.Single() Failure: The collection was empty
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_client_that_leaves_after_sending_the_photo_does_not_stop_it [30 s]
+  Mensagem de erro:
+   System.TimeoutException : The operation has timed out.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_save_whose_connection_drops_is_answered_500_and_the_reference_points_to_a_photo_that_exists(saved: False) [158 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+Expected: ["cnh/c5cdf29e-5f68-4a0e-86da-5dce652b8116/b79d0c85a"···]
+Actual:   ["cnh/c5cdf29e-5f68-4a0e-86da-5dce652b8116/b79d0c85a"···, "cnh/c5cdf29e-5f68-4a0e-86da-5dce652b8116/dc4a29241"···, "cnh/c5cdf29e-5f68-4a0e-86da-5dce652b8116/ea64a12fa"···]
+                                                                    ↑ (pos 1)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.A_save_whose_connection_drops_is_answered_500_and_the_reference_points_to_a_photo_that_exists(saved: True) [134 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 41)
+Expected: ···"c-4f7e-beb8-ab30e5d65e2c/c54e08420fc94fe4a01bf74a1"···
+Actual:   ···"c-4f7e-beb8-ab30e5d65e2c/91420e4f98fe43579034a9c95"···
+                                       ↑ (pos 41)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoUploadTests.An_upload_that_fails_after_the_photo_was_stored_leaves_the_reference_and_the_next_photo_cleans [895 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 41)
+Expected: ···"b-42c8-94e9-e69e6b26e0f7/85cb5989ab2a43d6ba11d9ee7"···
+Actual:   ···"b-42c8-94e9-e69e6b26e0f7/2d205a6552404e73908bf8a71"···
+                                       ↑ (pos 41)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:    12, Aprovado:    36, Ignorado:     0, Total:    48, Duração: 59 s - MotorcycleRental.IntegrationTests.dll (net10.0)

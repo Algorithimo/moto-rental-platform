@@ -15,7 +15,8 @@ namespace MotorcycleRental.Application.Mappings
                 driver.BirthDate,
                 driver.CNH.Number,
                 driver.CNHType,
-                driver.CNHImageUrl,
+                // the record has the name in the storage, which is private: the client gets the address that checks who asks
+                driver.CNHImageUrl is null ? null : $"/api/drivers/{driver.Id}/cnh-image",
                 driver.CreatedAt,
                 driver.UpdatedAt
             );

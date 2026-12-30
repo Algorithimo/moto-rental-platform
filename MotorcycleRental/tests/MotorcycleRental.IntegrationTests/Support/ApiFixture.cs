@@ -76,6 +76,12 @@ public class ApiFixture : IAsyncLifetime
             .Select(blob => blob.Name).ToListAsync(TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Takes every photo out, for a test that looks at the whole container.</summary>
+    public async Task EmptyStorageAsync()
+    {
+        foreach (var name in await PhotosOfAsync()) await Photos.DeleteBlobAsync(name, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
     private void UseStorage(IWebHostBuilder builder)
     {
         builder.UseSetting("Storage:Provider", "AzureBlob");

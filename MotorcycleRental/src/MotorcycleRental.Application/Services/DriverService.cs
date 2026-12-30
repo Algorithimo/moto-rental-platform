@@ -138,9 +138,13 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request, Caller caller)
+        /// <summary>Stores the photo of the licence, which takes the place of every other one of the driver.</summary>
+        public async Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request, Caller caller)
         {
-            return ExpectedRefusal.HandledAsync(_logger,
+            IReadOnlyList<string> previous = [];
+            string? uploaded = null;
+
+            var response = await ExpectedRefusal.HandledAsync(_logger,
             [
                 ExpectedRefusal.Rule<BusinessRuleException>(),
                 // The driver is no longer the row that was read. Its rentals are not written here, so theirs do not conflict.
@@ -164,17 +168,24 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<DriverResponse>.ValidationFailure(new FieldError("file", LicencePhotoFormats.Refusal));
                 }
 
+                // Listed after the driver was read and before the upload: a photo that another request saves after this one is
+                // not in the list, and the version of the driver refuses the save of one that is
+                var folder = $"cnh/{driver.Id}";
+                previous = await _storageService.ListAsync(folder);
+
                 // The server makes the name; the name sent is read only for its extension, already validated (#158)
                 var extension = Path.GetExtension(request.FileName).ToLowerInvariant();
-                var imageUrl = await _storageService.UploadFileAsync(
+                uploaded = await _storageService.UploadFileAsync(
                     request.ImageStream,
-                    $"cnh/{driver.Id}/{Guid.NewGuid():N}{extension}",
+                    $"{folder}/{Guid.NewGuid():N}{extension}",
                     LicencePhotoFormats.MediaTypeOf(request.FileName)
                 );
 
                 // Atualizar driver
-                driver.UpdateCNHImage(imageUrl);
+                driver.UpdateCNHImage(uploaded);
 
+                // Not tried again: after a lost answer a second save would meet the version of the first and be refused, and
+                // the photo that the driver has would be removed below
                 await _unitOfWork.Drivers.UpdateAsync(driver);
                 await _unitOfWork.CommitAsync();
 
@@ -185,6 +196,18 @@ namespace MotorcycleRental.Application.Services
                     "CNH image updated successfully"
                 );
             });
+
+            // An exception does not come here: the save may have been done, so nothing is removed and the next photo cleans
+            if (response.Success)
+            {
+                await _storageService.TryRemoveAsync(previous);
+            }
+            else if (uploaded is not null)
+            {
+                await _storageService.TryRemoveAsync([uploaded]);
+            }
+
+            return response;
         }
     }
 }

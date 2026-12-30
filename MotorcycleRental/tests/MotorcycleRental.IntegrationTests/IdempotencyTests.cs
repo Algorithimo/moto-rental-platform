@@ -180,7 +180,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         });
 
     /// <summary>Tells the test when the server learns that a client closed the connection.</summary>
-    private sealed class SeesTheClientLeave(ManualResetEventSlim gone) : IStartupFilter
+    internal sealed class SeesTheClientLeave(ManualResetEventSlim gone) : IStartupFilter
     {
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {

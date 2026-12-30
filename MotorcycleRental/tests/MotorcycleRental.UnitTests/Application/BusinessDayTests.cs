@@ -140,7 +140,7 @@ public class BusinessDayTests
         var service = new DriverService(unitOfWork, new NoStorage(), new CreateDriverRequestValidator(clock), NullLogger<DriverService>.Instance, clock);
         var request = new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", birthDate, "12345678901", CNHType.A);
 
-        return (await service.CreateAsync(request)).Success;
+        return (await service.CreateAsync(request, Renting.Person)).Success;
     }
 
     private static async Task<bool> RegistersAsync(int year, TimeProvider clock)

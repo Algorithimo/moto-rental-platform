@@ -53,8 +53,8 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
 
         var error = await Assert.ThrowsAsync<DbUpdateException>(() => api.OnDatabaseAsync(async db =>
         {
-            db.Drivers.Add(new Driver("DRV-001", "Driver One", "12345678000195", birth, "12345678901", CNHType.A, ApiFixture.Today));
-            db.Drivers.Add(new Driver("DRV-002", "Driver Two", cnpj, birth, cnh, CNHType.A, ApiFixture.Today));
+            db.Drivers.Add(new Driver(TestIssuer.Person(1), "Driver One", "12345678000195", birth, "12345678901", CNHType.A, ApiFixture.Today));
+            db.Drivers.Add(new Driver(TestIssuer.Person(2), "Driver Two", cnpj, birth, cnh, CNHType.A, ApiFixture.Today));
             await db.SaveChangesAsync();
         }));
 
@@ -119,7 +119,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         // as it was stored before #208; the sign-up no longer accepts it
         await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNPJ" = {company}, "CNHNumber" = {licence}"""));
 
-        foreach (var path in new[] { $"/api/drivers/{driver.Id}", "/api/drivers/by-identifier/DRV-001" })
+        foreach (var path in new[] { $"/api/drivers/{driver.Id}", $"/api/drivers/by-identifier/{driver.Id}" })
         {
             var read = await api.Client.ReadAsync(path);
             Assert.Equal(HttpStatusCode.OK, read.Status);

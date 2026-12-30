@@ -6,8 +6,15 @@ namespace MotorcycleRental.Domain.Entities
 {
     public class Driver : BaseEntity
     {
+        /// <summary>What an identity provider may write as the id of a person, by the standard of the tokens (OpenID Connect).</summary>
+        public const int LongestSubject = 255;
+
         private readonly List<Rental> _rentals = new();
 
+        /// <summary>The person of the identity provider, tied at the sign-up and for good; null in a driver stored before (#29).</summary>
+        public string? Subject { get; }
+
+        /// <summary>The code the platform makes: the id. A driver stored before #29 keeps the one it chose.</summary>
         public string Identifier { get; private set; }
         public string Name { get; private set; }
         public ValueObjects.CNPJ CNPJ { get; private set; }
@@ -22,7 +29,7 @@ namespace MotorcycleRental.Domain.Entities
         protected Driver() { } // EF Core
 
         public Driver(
-            string identifier,
+            string subject,
             string name,
             string cnpj,
             DateTime birthDate,
@@ -30,13 +37,19 @@ namespace MotorcycleRental.Domain.Entities
             CNHType cnhType,
             DateTime today)
         {
-            SetIdentifier(identifier);
+            Subject = !string.IsNullOrWhiteSpace(subject)
+                ? subject
+                : throw new ArgumentException("A driver who signs up is a person: the subject cannot be empty", nameof(subject));
+            Identifier = Id.ToString();
             SetName(name);
             CNPJ = new ValueObjects.CNPJ(cnpj);
             SetBirthDate(birthDate, today);
             CNH = new CNH(cnhNumber);
             CNHType = cnhType;
         }
+
+        /// <summary>False for everybody when the driver has no person, an empty subject included.</summary>
+        public bool BelongsTo(string subject) => Subject is not null && Subject == subject;
 
         public void UpdateCNHImage(string imageUrl)
         {
@@ -72,15 +85,6 @@ namespace MotorcycleRental.Domain.Entities
         }
 
         internal void AddRental(Rental rental) => _rentals.Add(rental);
-
-        private void SetIdentifier(string identifier)
-        {
-            if (string.IsNullOrWhiteSpace(identifier))
-                throw new BusinessRuleException("DRIVER_INVALID",
-                    "Identifier cannot be empty");
-
-            Identifier = identifier.Trim();
-        }
 
         private void SetName(string name)
         {

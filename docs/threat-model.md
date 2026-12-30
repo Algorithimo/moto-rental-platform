@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit f01b212 (the rows of the local identity provider, with #27), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit f01b212 (the rows of the local identity provider, with #27, and of who calls the API, with #28), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -39,12 +39,12 @@ A threat treated in part is two rows.
 
 | Actor | May do today | Should be able to do |
 |---|---|---|
-| Visitor | Everything the API offers, because it does not ask who calls | See what is public, and create an account |
-| Driver | The same as a visitor | Read and change only what is theirs: their record, their photo, their rentals |
-| Administrator | The same as a visitor | Register, change and remove motorcycles; read the notifications |
+| Visitor | See the plans, the health and, where it is turned on, the document of the API. Locally, create an account | See what is public, and create an account |
+| Driver | What the role `driver` may, with the record, the photo and the rentals of any driver (#29) | Read and change only what is theirs: their record, their photo, their rentals |
+| Administrator | What the role `admin` may: the motorcycles, the notifications, the state of the outbox, and reading drivers and rentals | Register, change and remove motorcycles; read the notifications |
 | Owner | Change the repository, its rules and the cloud account | The same |
 | Pipeline (GitHub Actions) | When a deploy is started, by hand only since 2026-12-29: build the images, run the migration job, change the resources of its resource group | The same, and nothing outside that group |
-| Identity provider | Locally (Keycloak): say who a person is and which role they have. The API does not ask it yet (#28). Published: does not exist | Say who a person is and which role they have |
+| Identity provider | Locally (Keycloak): say who a person is and which role they have. The API believes its signature (#28). Published: does not exist | Say who a person is and which role they have |
 | Payment provider | Does not exist | Tell that a payment was confirmed, in a way that can be checked |
 
 ## 4. Boundaries of trust
@@ -140,6 +140,7 @@ flowchart TB
   worker -->|"rows"| localcopy
   pgadmin -->|"queries"| localcopy
   agent -->|"requests"| localcopy
+  agent -->|"sign-in"| keycloak
   agent -->|"one allowed host"| proxy
 
   classDef local fill:#cfe2ff,stroke:#084298
@@ -152,13 +153,13 @@ flowchart TB
 
 | Boundary | The two sides | What crosses it | What is asked at the crossing today |
 |---|---|---|---|
-| TB-1 | Anyone who reaches the API, and the API | Requests, personal data, licence photos | Not who calls. The rate of each address and the size of a request are limited (`MotorcycleRental/src/MotorcycleRental.Api/Limits/RateLimiting.cs`), other sites are not allowed by default (`MotorcycleRental/src/MotorcycleRental.Api/Cors/CorsSettings.cs`) and the content is validated |
+| TB-1 | Anyone who reaches the API, and the API | Requests, personal data, licence photos | A token of the identity provider and, for each endpoint, a role (`MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs`); not whether a record belongs to who asks (#29). The rate of each address and the size of a request are limited (`MotorcycleRental/src/MotorcycleRental.Api/Limits/RateLimiting.cs`), other sites are not allowed by default (`MotorcycleRental/src/MotorcycleRental.Api/Cors/CorsSettings.cs`) and the content is validated |
 | TB-2 | The platform and its database | Rows, events, schema changes | Published: a token of one of two identities, never a password, and an address of Azure (`infra/database.json`). Locally: a random password (`MotorcycleRental/init-env.sh`) |
 | TB-3 | The platform and the broker | Events about motorcycles, with no personal data | Locally: a random password (`MotorcycleRental/docker-compose.yml`). Published: there is no broker (`infra/api.json`) |
 | TB-4 | The API and the place of the photos | Licence photos | The name is made by the server and must stay inside the folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`) |
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with six checks green (`.github/rulesets/main.json`) |
-| TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
-| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API does not read a token yet (#28). Published: it does not exist yet |
+| TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
+| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. Published: it does not exist yet |
 | TB-8 | The platform and the payment provider | Confirmations of payment, live events | It does not exist yet |
 | TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
 
@@ -171,10 +172,10 @@ flowchart TB
 | TM-01 | TB-1 | Spoofing | Somebody acts as a driver who is another person | open | RK-01 | #29. At the LCO gate the owner accepted the open API only until the sign-in exists |
 | TM-02 | TB-1 | Spoofing | Somebody signs up with the document of another person | open | RK-01 | #29 |
 | TM-03 | TB-1 | Information disclosure | The personal data and the rentals of a driver are read by somebody else | open | RK-01 | #29 |
-| TM-04 | TB-1 | Elevation of privilege | Somebody who is not the administrator does what only the administrator should | open | RK-01 | #28. Same acceptance until the sign-in as in TM-01 |
-| TM-05 | TB-1 | Repudiation | An operation is done and nothing tells who did it, because the API does not know | open | RK-01 | #28 |
+| TM-04 | TB-1 | Elevation of privilege | Somebody who is not the administrator does what only the administrator should | treated | RK-01 | #28, D198: closed by default, and a role for each endpoint. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs` |
+| TM-05 | TB-1 | Repudiation | An operation is done and nothing tells who did it, because the API does not know | treated | RK-01 | #28, D203: the entry of each request has the id of the person in the provider. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
 | TM-06 | TB-1 | Information disclosure | Two callers that choose the same idempotency key at the same address share one answer | open | none | #29. ADR 0009 says that the caller joins the scope of the key when the sign-in exists |
-| TM-07 | TB-1 | Information disclosure | The state of the outbox (three numbers, no data of anyone) is told to anyone | open | none | #28. D104 made it public before there was a sign-in |
+| TM-07 | TB-1 | Information disclosure | The state of the outbox (three numbers, no data of anyone) is told to anyone | treated | none | #28, D198: only the administrator reads it. D104 had made it public before there was a sign-in. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs` |
 | TM-08 | TB-1 | Spoofing | Another site reads the answers of the API through the browser of a visitor | treated | RK-01 | #159: no origin is allowed by default. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsTests.cs` |
 | TM-09 | TB-1 | Denial of service | One client sends too many requests, or bodies that are too large | treated | RK-12 | #161, #209, #232, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLimitTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsLimitTests.cs` |
 | TM-10 | TB-1 | Denial of service | The cost of one request grows with the size of a table | treated | RK-34 | #207, #255. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ListPagesTests.cs` and `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ReadWithoutRentalsTests.cs` |
@@ -245,7 +246,7 @@ Repudiation has no row: a change of the code and a deploy keep their author and 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-42 | TB-6 | Information disclosure | Another machine of the network uses the local services, the identity provider among them | treated | RK-41 | #267, #27. `MotorcycleRental/check-ports.sh`, run by `MotorcycleRental/smoke-test.sh` |
-| TM-43 | TB-6 | Elevation of privilege | The client agent, which decides by itself what to do, reaches more than the API | treated | none | #59, D45. `MotorcycleRental/client-agent/proxy/allowed-hosts` |
+| TM-43 | TB-6 | Elevation of privilege | The client agent, which decides by itself what to do, reaches more than the API and the identity provider, where it signs in as the test people | treated | none | #59, #28, D45. `MotorcycleRental/client-agent/proxy/allowed-hosts` |
 
 The other categories have no row: the local stack holds invented data and serves one person.
 
@@ -254,11 +255,11 @@ The other categories have no row: the local stack holds invented data and serves
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-44 | TB-7 | Spoofing | The people made for tests, or a secret of the local provider, are versioned with a value that works somewhere else | treated | none | #27, D186: the versioned file has no password and no secret, and the ones of the machine are random. `MotorcycleRental/check-realm.sh`, run by `MotorcycleRental/smoke-test.sh` |
-| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | open | RK-01 | #28. In the local provider who signs up gets `driver` alone and no client sees another role (#27, `MotorcycleRental/check-realm.sh`); the API does not read the role yet, so nothing enforces it |
+| TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | treated | RK-01 | #27, #28. Who signs up gets `driver` alone, that role holds no other and no client sees another one (`MotorcycleRental/check-realm.sh`); the API reads the role only in the claim `roles` of a signed token (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TokenTests.cs`) |
 | TM-46 | TB-7 | Spoofing | A sign-in is taken from the browser of a person and used by another | open | none | #32 |
 | TM-47 | TB-7 | Spoofing | The people made for tests, or the settings made for development, reach the published environment | open | none | #30 |
 
-Tampering with a token is what #28 checks. Repudiation is TM-05. Information disclosure and denial of service depend on the published provider, which is not chosen, and are looked at before the plan of #30.
+A token that was changed, or signed by somebody else, is refused (#28, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TokenTests.cs`). Repudiation is TM-05. Information disclosure and denial of service depend on the published provider, which is not chosen, and are looked at before the plan of #30.
 
 ### TB-8: payment provider and live channel (do not exist yet)
 
@@ -292,8 +293,19 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 **Answered by #27, for the local provider** ([result](milestone-2/027-local-identity-provider/result.md)):
 
 - Question 2, its part of #27: `admin` is given in the realm file, or by hand in the console by who has its password. Who signs up gets `driver` alone. The role reaches the token in `roles`.
-- Question 12: the test people and their roles are in the versioned realm file; the passwords, the one of the console and the one of the database of Keycloak are random, in the `.env` of the machine. The clients are public and have no secret, and Keycloak makes its signing keys in its database. That the file of the people has no password was taken in the work and not answered by the owner (D186).
+- Question 12: the test people and their roles are in the versioned realm file; the passwords, the one of the console and the one of the database of Keycloak are random, in the `.env` of the machine. The clients are public and have no secret, and Keycloak makes its signing keys in its database. That the file of the people has no password was taken in the work, told to the owner on 2026-12-29, who asked for no change (D186).
 - Question 13: yes. The port is published on `127.0.0.1` (`MotorcycleRental/check-ports.sh`).
+
+**Answered by #28** ([result](milestone-2/028-api-authorization/result.md)):
+
+- Question 1: the API believes a token only when the signature is of a key of the provider, the issuer is the one of the setting `Authentication:Issuer`, compared by a check of our own, the audience is `moto-rental-api`, and it has not ended (30 seconds of tolerance, D202).
+- Question 2, its part of #28: the role is read in `roles` and nowhere else.
+- Question 3: closed. A mark that is missing asks for a signed-in caller (D198).
+- Question 4: public are the health and the readiness (asked by programs with no person), the plans (the price list) and, where it is turned on, the document of the API. The state of the outbox is for the administrator; the available motorcycles for who signed in, because they show plates; the sign-up for the role `driver`.
+- Question 8: the administrator reads drivers and rentals, and does not sign up, rent or return for a driver (D198).
+- Question 10, its part of #28: a token already given is worth until it ends, about five minutes, and the owner accepted it (PA-87).
+- Question 11: the id of the person in the provider, in the entry of each request, and no name, e-mail or token (D203).
+- Question 14: `AuthorizationMatrixTests.Every_endpoint_has_a_row`.
 
 ### Before anything is published again: the local sign-in
 
@@ -331,7 +343,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 - they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-52;
 - they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-46, TM-47, TM-50, TM-51, TM-55, TM-56;
-- they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009), TM-07 (D104), TM-41 (#166).
+- they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009), TM-07 (D104, D198), TM-41 (#166).
 
 **Risks of the register with no threat here:**
 
@@ -361,6 +373,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | RK-37 | A test that depends on another |
 | RK-39 | A simulation that told something false, already corrected |
 | RK-53 | How the worker of the local stack starts, with no attacker |
+| RK-57 | The API depends on the identity provider to know its callers: a failure, with no attacker |
 
 ## 8. When this page is read again
 
@@ -372,11 +385,11 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 24 treated, 4 accepted and 28 open. 36 come from a risk of the register and 20 have none.
+There are 56 threats: 28 treated, 4 accepted and 24 open. 36 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 16 of the 40 risks have a threat; the other 24 are in section 7.
+**Risks to threats.** 16 of the 41 risks have a threat; the other 25 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|
@@ -405,7 +418,6 @@ The 8 security risks of the register each have at least one threat.
 |---|---|
 | #23 | TM-26 (with #166), TM-27 |
 | #24 | TM-29, TM-30, TM-31 |
-| #28 | TM-04, TM-05, TM-07, TM-45 |
 | #29 | TM-01, TM-02, TM-03, TM-06 |
 | #30 | TM-47 |
 | #32 | TM-46 |

@@ -1,0 +1,173 @@
+# check-realm.sh, with a realm file whose role driver holds admin
+$ before:
+ok: the realm file has 2 test people, no password and only declared roles
+[exit 0]
+$ after:
+FAIL: the role driver holds other roles: every person who signs up would have them
+[exit 1]
+$ after, with the file of the repository:
+ok: the realm file has 2 test people, no password and only declared roles
+[exit 0]
+
+# get-token.sh, with the line of the password in the forms init-env.sh accepts, against a stand-in of Keycloak
+$ before, line written as [NAME=value]:
+(a token)
+[exit 0]
+$ before, line written as [export NAME=value]:
+TEST_ADMIN_PASSWORD is not in ".env": run "bash init-env.sh" in this folder first
+[exit 1]
+$ before, line written as [  export NAME = "value"]:
+TEST_ADMIN_PASSWORD is not in ".env": run "bash init-env.sh" in this folder first
+[exit 1]
+$ after, line written as [NAME=value]:
+(a token)
+[exit 0]
+$ after, line written as [export NAME=value]:
+(a token)
+[exit 0]
+$ after, line written as [  export NAME = "value"]:
+(a token)
+[exit 0]
+
+# the measurement of the response time
+$ perf/response-time.js, with no token
+ADMIN_TOKEN and DRIVER_TOKEN are required, and must live longer than the run: see perf/README.md
+$ perf/response-time.js, 5 iterations, with the tokens of get-token.sh
+
+register_motorcycle: server p95 15.9 ms, 5 samples
+sign_up: server p95 8.2 ms, 5 samples
+create_rental: server p95 10.1 ms, 5 samples
+simulate_return: server p95 3.8 ms, 5 samples
+return_rental: server p95 5.6 ms, 5 samples
+exit 0
+
+# the requests of the guide of the API
+line 25: GET /api/admin/motorcycles -> 200 as the guide
+line 38: GET /api/admin/motorcycles -> 401 as the guide
+line 55: GET /api/admin/motorcycles -> 403 as the guide
+line 77: POST /api/admin/motorcycles -> 201 as the guide
+line 90: POST /api/admin/motorcycles -> 201 as the guide
+line 103: POST /api/admin/motorcycles -> 201 as the guide
+line 118: POST /api/admin/motorcycles -> 409 as the guide
+line 136: POST /api/admin/motorcycles -> 400 as the guide
+line 162: GET /api/admin/motorcycles -> 200 as the guide
+line 172: GET /api/admin/motorcycles?plate=ABC -> 200 as the guide
+line 182: GET /api/admin/motorcycles?page=2&pageSize=2 -> 200 as the guide
+line 192: GET /api/admin/motorcycles?page=0&pageSize=101 -> 400 as the guide
+line 214: GET /api/admin/motorcycles/8968590a-cdd7-4029-9b32-3f2dc58966a1 -> 200 as the guide
+line 228: GET /api/admin/notifications -> 200 as the guide
+line 240: PUT /api/admin/motorcycles/93893577-1ead-4e93-b987-f65c6a23bdd9/plate -> 200 as the guide
+line 253: PUT /api/admin/motorcycles/93893577-1ead-4e93-b987-f65c6a23bdd9/plate -> 409 as the guide
+line 277: POST /api/drivers -> 201 as the guide
+line 290: POST /api/drivers -> 201 as the guide
+line 303: POST /api/drivers -> 201 as the guide
+line 316: POST /api/drivers -> 409 as the guide
+line 338: POST /api/drivers/9044c151-86b4-4189-9703-41229e725f78/cnh-image -> 200 as the guide
+line 351: POST /api/drivers/9044c151-86b4-4189-9703-41229e725f78/cnh-image -> 400 as the guide
+line 373: POST /api/drivers/9044c151-86b4-4189-9703-41229e725f78/cnh-image -> 400 as the guide
+line 395: POST /api/drivers/invalid-id/cnh-image -> 400 as the guide
+line 417: POST /api/drivers/00000000-0000-0000-0000-000000000000/cnh-image -> 404 as the guide
+line 437: GET /api/drivers/9044c151-86b4-4189-9703-41229e725f78 -> 200 as the guide
+line 447: GET /api/drivers/by-identifier/DRIVER-001 -> 200 as the guide
+line 463: GET /api/rentals/plans -> 200 as the guide
+line 473: GET /api/motorcycles/available?page=1&pageSize=20 -> 200 as the guide
+line 489: POST /api/rentals -> 201 as the guide
+line 505: POST /api/rentals -> 201 as the guide
+line 520: POST /api/rentals -> 422 as the guide
+line 541: POST /api/rentals -> 409 as the guide
+line 559: POST /api/rentals -> 409 as the guide
+line 577: POST /api/rentals -> 409 as the guide
+line 599: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/simulate-return -> 200 as the guide
+line 612: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/simulate-return -> 200 as the guide
+line 625: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/simulate-return -> 200 as the guide
+line 650: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/simulate-return -> 200 as the guide
+line 663: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/simulate-return -> 200 as the guide
+line 676: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/simulate-return -> 200 as the guide
+line 693: PUT /api/admin/motorcycles/8968590a-cdd7-4029-9b32-3f2dc58966a1/plate -> 409 as the guide
+line 711: DELETE /api/admin/motorcycles/8968590a-cdd7-4029-9b32-3f2dc58966a1 -> 409 as the guide
+line 730: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/return -> 200 as the guide
+line 743: POST /api/rentals/0456fb4d-f4bb-49a1-87fa-1d8ddfd1e33d/return -> 409 as the guide
+line 761: POST /api/rentals/invalid-id/return -> 400 as the guide
+line 783: POST /api/rentals/00000000-0000-0000-0000-000000000000/return -> 404 as the guide
+line 805: POST /api/rentals -> 201 as the guide
+line 818: POST /api/rentals/b09be11f-0a58-4c83-b2e6-369e2b033d44/simulate-return -> 200 as the guide
+line 835: GET /api/rentals/b09be11f-0a58-4c83-b2e6-369e2b033d44 -> 200 as the guide
+line 845: GET /api/rentals/driver/9044c151-86b4-4189-9703-41229e725f78?page=1&pageSize=20 -> 200 as the guide
+line 857: DELETE /api/admin/motorcycles/93893577-1ead-4e93-b987-f65c6a23bdd9 -> 200 as the guide
+stop-database
+line 877: PUT /api/admin/motorcycles/84fff0ab-56df-44e0-bfbf-ed584712d0ef/plate -> 500 as the guide
+log: 2 lines with "failed for a passing reason" (the guide: 2)
+start-database
+line 905: PUT /api/admin/motorcycles/84fff0ab-56df-44e0-bfbf-ed584712d0ef/plate -> 200 as the guide
+requests in the guide: 54; sent: 54; differences: 0
+
+# the client agent
+inside the container of the client agent, with no credential of a model: its start prepares the sign-in and stops
+No model credential. Set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in the shell that starts the container.
+exit 2
+admin: roles ["admin"] -> list of the administrator 200, available 200
+driver: roles ["driver"] -> list of the administrator 403, available 200
+no token -> 401
+the database, exit of curl: 6
+another site, exit of curl: 56
+
+# the trips of the creation of a rental (#192)
+10 motorcycles and drivers stored
+request  1 of the process: server  1034.99  client  1048.30  trips 2
+request  2 of the process: server    83.47  client    86.44  trips 2
+request  3 of the process: server    18.02  client    19.93  trips 2
+
+7 requests, 7 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     3.48 |     2.33 |    1 |  1875 | 1. DISCARD ALL ; SELECT Drivers
+     1.37 |     1.89 |    1 |    77 | 2. INSERT Rentals
+     1.44 |          |      |       | after the last trip, until the client has the answer
+in trips     4.31   outside them     6.28   server time: median     9.04, p95    18.41, max    21.72
+
+# the baseline of the outbox, with a short load
+## Outbox under a small load
+
+| Part | Load | Events | Until sent (ms): median / p95 / largest | Until notified (ms): median / p95 / largest | Largest waiting | Largest age (s) | Line empty after the last registration (s) |
+|---|---|---|---|---|---|---|---|
+| Steady, low | 2 per second for 8 s | 17 | 537 / 1032 / 1032 | 536 / 1031 / 1031 | 2 | 0 | – |
+| Steady, near the batch | 10 per second for 8 s | 80 | 590 / 1009 / 1073 | 589 / 1008 / 1072 | 11 | 1 | – |
+| Burst | 20, one user, one after the other | 20 | 849 / 858 / 860 | 848 / 856 / 859 | 20 | 0 | 0.84 |
+
+Idle: the database logged 55 statements of the worker, 11 rounds of polling, in 10 s with no load.
+
+Checks: 117 events, each tried once, published once and with one stored notification.
+
+Conditions:
+
+- Date: 2026-12-30 01:33 UTC
+- Commit: a5628d0, with changes not committed
+- Machine: AMD Ryzen 5 5600 6-Core Processor, 12 logical processors, 32 GB of memory, Windows_NT 10.0.26300
+- Docker (PostgreSQL, RabbitMQ and k6 run in it): 28.3.2 with 6 processors and 7.8 GiB
+- API and worker: Release build, .NET SDK 10.0.405, on the machine, outside Docker
+- PostgreSQL: 16.16
+- RabbitMQ: 3.13.7
+- k6: grafana/k6:2.4.0
+- Outbox: PollingIntervalSeconds 1, BatchSize 20, MaxRetryDelaySeconds default
+- Limit of requests of the API, raised for the run: 1000000 per minute
+
+
+# the measurement of the lists (#39)
+$ up.sh and run-lists.sh, 300 motorcycles, 1 client, 2 s a cell
+300	available	1	398	199.0	3.8	6.6	17.9	4.3	7.9	0
+300	admin	1	838	419.0	1.5	3.3	12.8	2.0	4.2	0
+300	plans	1	4078	2039.0	0.1	0.2	2.2	0.4	0.7	0
+$ run-trips.sh, 300 motorcycles, 5 requests
+motorcycles	path	two trips	delay	before	count	between	page	after	total	server	page bytes	answer bytes
+300	/api/motorcycles/available	5/5	0	1.64	0.71	0.51	0.71	0.84	4.57	3.72	2029	4068
+300	/api/admin/motorcycles	5/5	0	1.30	0.26	0.34	0.29	0.98	3.26	2.44	2062	4101
+
+# after everything was removed
+nothing of i28 is left
+the containers, volumes, networks and images of others are the same
+
+# not run: the characterization, docs/issues/004-dotnet10/run.sh
+It waits for a lock shared with the other sessions of this machine, and the lock does not open in this kind of
+session ("Uso: ... dentro de uma sessao aberta pelo abrir.mjs", exit 2). Its scripts changed and only their syntax was checked:
+$ bash -n docs/issues/004-dotnet10/run.sh; node --check docs/issues/004-dotnet10/scenario.mjs
+[exit 0]
+[exit 0]

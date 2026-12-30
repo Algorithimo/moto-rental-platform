@@ -189,6 +189,35 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_401_is_not_kept_and_the_repetition_with_a_good_token_runs()
+    {
+        var body = await RentalRequestAsync();
+        using var client = api.NewClient().SignIn(api.Issuer.Token(["driver"], t => t.Expires = DateTime.UtcNow.AddHours(-1)));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await SendAsync(client, Rentals, body)).Status);
+        Assert.Empty(await KeysAsync());
+
+        var repeated = await SendAsync(client.SignIn(api.Issuer.Token(["driver"])), Rentals, body);
+        repeated.Answer.AssertCreated();
+        Assert.Null(repeated.Replayed);
+    }
+
+    /// <summary>The answer was lost, and the client renewed its token before it sent the request again.</summary>
+    [Fact]
+    public async Task A_repetition_with_a_new_token_gets_the_answer_that_was_kept()
+    {
+        var body = await RentalRequestAsync();
+        using var client = api.NewClient().SignIn(api.Issuer.Token(["driver"]));
+        var first = await SendAsync(client, Rentals, body);
+        first.Answer.AssertCreated();
+
+        var repeated = await SendAsync(client.SignIn(api.Issuer.Token(["driver"], t => t.Expires = DateTime.UtcNow.AddMinutes(5))), Rentals, body);
+
+        AssertReplayOf(first, repeated);
+        Assert.Equal(1, await RentalsAsync());
+    }
+
+    [Fact]
     public async Task The_first_request_with_a_key_is_answered_as_today_and_its_answer_is_stored()
     {
         var first = await SendAsync(api.Client, Rentals, await RentalRequestAsync());

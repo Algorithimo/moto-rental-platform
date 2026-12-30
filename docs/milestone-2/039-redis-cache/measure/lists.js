@@ -7,6 +7,7 @@ const paths = {
   available: '/api/motorcycles/available', admin: '/api/admin/motorcycles', plans: '/api/rentals/plans',
   available100: '/api/motorcycles/available?pageSize=100',
 };
+const signedIn = { headers: { Authorization: `Bearer ${__ENV.TOKEN}` } };
 const seconds = Number(__ENV.SECONDS || 4), clients = (__ENV.CLIENTS || '1,10,50').split(',').map(Number);
 const lists = (__ENV.LISTS || 'available,admin,plans').split(',');
 const server = new Trend('server', true), wrong = new Counter('wrong');
@@ -23,10 +24,10 @@ cells.forEach(({ name, list, vus }, i) => {
   options.thresholds[`http_req_duration{scenario:${name}}`] = ['max>=0'];
 });
 
-export function warmup() { for (const list of lists) http.get(__ENV.BASE_URL + paths[list]); }
+export function warmup() { for (const list of lists) http.get(__ENV.BASE_URL + paths[list], signedIn); }
 
 export default function () {
-  const response = http.get(__ENV.BASE_URL + paths[__ENV.LIST]);
+  const response = http.get(__ENV.BASE_URL + paths[__ENV.LIST], signedIn);
   const timing = /dur=([\d.]+)/.exec(response.headers['Server-Timing'] || '');
   if (response.status !== 200 || !timing) wrong.add(1); else server.add(Number(timing[1]));
 }

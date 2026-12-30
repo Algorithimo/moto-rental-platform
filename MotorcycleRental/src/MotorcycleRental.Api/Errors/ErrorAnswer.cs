@@ -78,6 +78,8 @@ namespace MotorcycleRental.Api.Errors
         /// <summary>A status that the framework chose before any code of the API ran, and answered with no body.</summary>
         public static ErrorAnswer From(int status) => Of(status, status switch
         {
+            StatusCodes.Status401Unauthorized => "Sign in to do this. If you had signed in, sign in again: your session may have ended.",
+            StatusCodes.Status403Forbidden => "Your account is not allowed to do this. Use an account with the right role.",
             StatusCodes.Status404NotFound => "There is nothing at this address",
             StatusCodes.Status405MethodNotAllowed => "This address does not accept this method",
             StatusCodes.Status415UnsupportedMediaType => "This type of content is not accepted: send application/json, or multipart/form-data for a file",

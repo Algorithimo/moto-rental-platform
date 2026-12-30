@@ -8,6 +8,7 @@ import { Counter, Trend } from 'k6/metrics';
 
 const baseUrl = __ENV.BASE_URL;
 const part = __ENV.PART;
+const signedIn = { Authorization: `Bearer ${__ENV.TOKEN}` };
 const rate = Number(__ENV.RATE || 0);
 const seconds = Number(__ENV.SECONDS || 0);
 const count = Number(__ENV.COUNT || 0);
@@ -45,7 +46,7 @@ export function register() {
   const number = exec.scenario.iterationInTest;
   const response = http.post(`${baseUrl}/api/admin/motorcycles`, JSON.stringify({
     identifier: `bl-${part}-${number}`, year: 2024, model: 'baseline', plate: plate(FIRST_PLATE[part] + number),
-  }), { headers: { 'Content-Type': 'application/json' } });
+  }), { headers: { 'Content-Type': 'application/json', ...signedIn } });
   if (response.status === 201) {
     accepted.add(1);
   } else {
@@ -55,7 +56,7 @@ export function register() {
 }
 
 export function watch() {
-  const response = http.get(`${baseUrl}/health/outbox`);
+  const response = http.get(`${baseUrl}/health/outbox`, { headers: signedIn });
   if (response.status === 200) {
     waiting.add(response.json('waiting'));
     age.add(response.json('oldestAgeSeconds'));

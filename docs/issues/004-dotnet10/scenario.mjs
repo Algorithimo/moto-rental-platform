@@ -1,8 +1,10 @@
 // Characterization (golden master) of the API: sends a fixed sequence of requests and prints status and body,
 // with the values that change on every run (identifiers, timestamps) replaced by stable marks.
-// Usage: node docs/issues/004-dotnet10/scenario.mjs [base URL] > output.json   (the database must be empty)
+// Usage: node docs/issues/004-dotnet10/scenario.mjs [base URL] [address of docs/tools/test-issuer.mjs] > output.json   (the database must be empty)
 import { businessDay } from './business-day.mjs';
 const base = process.argv[2] || 'http://127.0.0.1:5067';
+const token = async role => (await fetch(`${process.argv[3] || 'http://127.0.0.1:5068'}/token?role=${role}`)).text();
+const tokens = { admin: await token('admin'), driver: await token('driver') };
 const ids = new Map();
 const mark = v => {
   if (typeof v === 'string') {
@@ -15,8 +17,8 @@ const mark = v => {
   return v;
 };
 const out = [];
-const call = async (name, method, path, body, form) => {
-  const init = { method, headers: {} };
+const call = async (name, method, path, body, form, role = path.startsWith('/api/admin') ? 'admin' : 'driver') => {
+  const init = { method, headers: role ? { Authorization: 'Bearer ' + tokens[role] } : {} };
   if (form) init.body = form; else if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
   const r = await fetch(base + path, init); const text = await r.text(); let parsed;
   try { parsed = JSON.parse(text); } catch { parsed = text; }
@@ -28,7 +30,11 @@ const day = n => businessDay(now, n);
 const png = new Blob([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), c => c.charCodeAt(0))], { type: 'image/png' });
 const file = (blob, name) => { const f = new FormData(); f.append('file', blob, name); return f; };
 
-await call('health', 'GET', '/health');
+await call('health', 'GET', '/health', undefined, undefined, null);
+// steps added by #28: who did not sign in, and who signed in with the other role
+await call('sign-in: no token', 'GET', '/api/admin/motorcycles', undefined, undefined, null);
+await call('sign-in: a driver at an address of the administrator', 'GET', '/api/admin/motorcycles', undefined, undefined, 'driver');
+await call('sign-in: the plans, no token', 'GET', '/api/rentals/plans', undefined, undefined, null);
 const m1 = await call('motorcycle: register, year 2024', 'POST', '/api/admin/motorcycles', { identifier: 'MOTO-001', year: 2024, model: 'Model A', plate: 'ABC1D23' });
 const m2 = await call('motorcycle: register, year 2023', 'POST', '/api/admin/motorcycles', { identifier: 'MOTO-002', year: 2023, model: 'Model B', plate: 'XYZ9876' });
 await call('motorcycle: same plate', 'POST', '/api/admin/motorcycles', { identifier: 'MOTO-003', year: 2024, model: 'Model C', plate: 'ABC1D23' });

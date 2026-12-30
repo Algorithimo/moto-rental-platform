@@ -99,6 +99,14 @@ echo "database on 127.0.0.1:$PGPORT, broker on 127.0.0.1:$MQPORT"
 export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=$PGPORT;Database=characterization;Username=postgres;Password=$PGPW;Trust Server Certificate=true"
 export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__Port="$MQPORT" RabbitMQ__UserName=admin RabbitMQ__Password="$MQPW"
 # the API asks the system for a free port and says in its log which one it got
+# Since #28 the API believes only a token: here one of a test issuer, which gives it to the scenario.
+node "$ROOT/docs/tools/test-issuer.mjs" > "$WORK/issuer.txt" &
+IPID=$!
+issuer_alive() { alive "$IPID"; }
+issuer_ready() { [ -s "$WORK/issuer.txt" ]; }
+wait_for "the test issuer" 20 issuer_alive issuer_ready
+ISSUER=$(tr -d '\r' < "$WORK/issuer.txt")
+export Authentication__Issuer="$ISSUER" Authentication__MetadataAddress="$ISSUER/.well-known/openid-configuration" Authentication__RequireHttpsMetadata=false
 listening() { grep -o 'Now listening on: http://127\.0\.0\.1:[0-9]*' "$1" | head -n 1 | grep -o 'http.*' || true; }
 start_api() { # <log>; the log is emptied first, so an older one is never read
   : > "$1"
@@ -127,7 +135,7 @@ check_all() {
   running db || die "the database stopped"
   running broker || die "the broker stopped"
 }
-timeout --foreground -k 5 180 node docs/issues/004-dotnet10/scenario.mjs "$URL" > "$WORK/$NAME-responses.json" || { sleep 1; check_all; die "the scenario failed"; } # a killed process takes a moment to be seen as gone
+timeout --foreground -k 5 180 node docs/issues/004-dotnet10/scenario.mjs "$URL" "$ISSUER" > "$WORK/$NAME-responses.json" || { sleep 1; check_all; die "the scenario failed"; } # a killed process takes a moment to be seen as gone
 sql() { d exec "$RUN-db" psql -U postgres -d characterization -t -A -v ON_ERROR_STOP=1 -c "$1" || die "a query on the database failed"; }
 # Since #56 the events pass through a table; a build from before it has none, and nothing is printed.
 has_outbox() { local r; r=$(sql "select to_regclass('\"OutboxMessages\"') is not null") || exit 1; [ "$r" = t ]; }
@@ -164,7 +172,7 @@ for i in $(seq 1 40); do
   alive $PID || { ALIVE=no; break; }
   sleep 1
 done
-[ "$HEALTH" != "200" ] || POST=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 -H "Content-Type: application/json" -d '{"identifier":"MOTO-NB","year":2024,"model":"Model N","plate":"NOB1R23"}' "$URL/api/admin/motorcycles") || true
+[ "$HEALTH" != "200" ] || POST=$(curl -s -o /dev/null -w "%{http_code}" --max-time 60 -H "Authorization: Bearer $(curl -s --max-time 5 "$ISSUER/token?role=admin")" -H "Content-Type: application/json" -d '{"identifier":"MOTO-NB","year":2024,"model":"Model N","plate":"NOB1R23"}' "$URL/api/admin/motorcycles") || true
 for i in $(seq 1 90); do alive $PID || { ALIVE=no; break; }; sleep 1; done
 { echo "start with no broker reachable:"; echo "health answered: $HEALTH"; echo "registration of a motorcycle answered: $POST"; echo "process alive 90 seconds later: $ALIVE"; echo "log, consumer reported a fatal error: $(grep -c 'Fatal error in MotorcycleEventConsumer' "$L")"; echo "log, host announced it is shutting down: $(grep -c -i 'Application is shutting down' "$L")"; echo "log, exception types: $(grep -o -E '[A-Za-z]+Exception' "$L" | sort -u | tr '\n' ' ')"; outbox; } > "$WORK/$NAME-no-broker.txt"
 stop $PID

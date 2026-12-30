@@ -1,0 +1,18 @@
+# The unit tests of web/: the lines of each run, red before green (npm test). The number is the one of the plan.
+=== red 1 (the rule removed on purpose), 2 and 3
+     × reads the address of the API and the address of the provider from config.json
+     × removes the slash at the end of each address
+     × refuses a configuration with no usable provider: absent
+     × refuses a configuration with no usable provider: empty
+     × refuses a configuration with no usable provider: a path
+     × refuses a configuration with no usable provider: another protocol
+     × says unavailable for another 2xx with the body Healthy: 202
+     × says unavailable for another 2xx with the body Healthy: 206
+AssertionError: expected [ 'available' ] to deeply equal [ 'unavailable' ]
+AssertionError: expected { apiUrl: 'http://localhost:8080' } to deeply equal { …(2) }
+AssertionError: promise resolved "{ apiUrl: 'http://localhost:8080' }" instead of rejecting
+ Test Files  2 failed (2)
+      Tests  8 failed | 14 passed (22)
+=== green 1 to 3
+ Test Files  6 passed (6)
+      Tests  31 passed (31)

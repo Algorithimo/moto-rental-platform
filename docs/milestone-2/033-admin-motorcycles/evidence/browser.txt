@@ -46,6 +46,9 @@ ok   put out, and told: Rent a motorcycle by the day Sign-in is unavailable now.
 ok   one 401, nothing kept in the browser, nothing registered: {"calls":["POST /api/admin/motorcycles 401"],"kept":"{\"local\":{},\"session\":{}}","rows":0}
 ok   the provider back, "Try again" signs in anew: {"passwordAsked":false,"url":"/motorcycles"}
 
+C11, second part. The screen that asked for the renewal is left while the provider is silent
+ok   left for the form, and put out from there: {"left":"/motorcycles/new","url":"/signin/unavailable","text":"Rent a motorcycle by the day Sign-in is unavailable now. Try again later You were signed out The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser Try again"}
+
 C9. The console of every tab, in every step
 ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":36,"others":[]}
 ok   no error thrown in a page: []

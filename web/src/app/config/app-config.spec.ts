@@ -9,4 +9,10 @@ describe('loadConfig', () => {
     await expect(loadConfig(fetchFn, 1000)).resolves.toEqual({ apiUrl: 'http://localhost:8080' });
     expect(fetchFn).toHaveBeenCalledWith('/config.json', expect.anything());
   });
+
+  it('removes the slash at the end of the address', async () => {
+    await expect(loadConfig(answer({ apiUrl: 'http://localhost:8080/' }), 1000)).resolves.toEqual({
+      apiUrl: 'http://localhost:8080',
+    });
+  });
 });

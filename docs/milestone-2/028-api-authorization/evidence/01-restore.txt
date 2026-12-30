@@ -1,0 +1,24 @@
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true   (with JwtBearer alone)
+  Determinando os projetos a serem restaurados...
+  <repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj restaurado (em 118 ms).
+  <repo>\MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj restaurado (em 285 ms).
+  <repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj restaurado (em 300 ms).
+  <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj restaurado (em 314 ms).
+<repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj : error NU1903: Aviso como Erro: O pacote 'Microsoft.Bcl.Cryptography' 10.0.2 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [<repo>\MotorcycleRental\MotorcycleRental.sln]
+<repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj : error NU1903: Aviso como Erro: O pacote 'Microsoft.Bcl.Cryptography' 10.0.2 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [<repo>\MotorcycleRental\MotorcycleRental.sln]
+<repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj : error NU1903: Aviso como Erro: O pacote 'Microsoft.Bcl.Cryptography' 10.0.2 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-jhxf-6qff-p2jg [<repo>\MotorcycleRental\MotorcycleRental.sln]
+  Falha ao restaurar <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj (em 7,22 seg).
+  Falha ao restaurar <repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj (em 7,21 seg).
+  Falha ao restaurar <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj (em 7,22 seg).
+exit 1
+
+$ the same, with Microsoft.Bcl.Cryptography 10.0.16 beside it
+  Determining projects to restore...
+  Restored <repo>\MotorcycleRental\src\MotorcycleRental.Domain\MotorcycleRental.Domain.csproj (in 138 ms).
+  Restored <repo>\MotorcycleRental\src\MotorcycleRental.Application\MotorcycleRental.Application.csproj (in 275 ms).
+  Restored <repo>\MotorcycleRental\src\MotorcycleRental.Worker\MotorcycleRental.Worker.csproj (in 290 ms).
+  Restored <repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\MotorcycleRental.Infrastructure.csproj (in 332 ms).
+  Restored <repo>\MotorcycleRental\src\MotorcycleRental.Api\MotorcycleRental.Api.csproj (in 2,47 sec).
+  Restored <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\MotorcycleRental.IntegrationTests.csproj (in 2,48 sec).
+  Restored <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\MotorcycleRental.UnitTests.csproj (in 2,48 sec).
+exit 0

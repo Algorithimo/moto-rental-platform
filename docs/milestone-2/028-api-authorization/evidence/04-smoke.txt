@@ -1,0 +1,18 @@
+(the lines of docker that build the images and wait for the containers were left out)
+.env: random passwords written for POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD
+ok: the 6 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ api  Built
+ worker  Built
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED

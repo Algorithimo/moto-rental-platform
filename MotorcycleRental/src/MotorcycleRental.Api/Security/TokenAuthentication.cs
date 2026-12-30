@@ -39,11 +39,20 @@ namespace MotorcycleRental.Api.Security
             options.Events = new JwtBearerEvents { OnMessageReceived = BeforeTheTokenIsRead };
         }
 
-        private static Task BeforeTheTokenIsRead(MessageReceivedContext context)
+        private static async Task BeforeTheTokenIsRead(MessageReceivedContext context)
         {
             // A public endpoint does not read the token: it answers also while the provider is down
-            if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null) context.NoResult();
-            return Task.CompletedTask;
+            if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            {
+                context.NoResult();
+                return;
+            }
+
+            if (!context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return;
+
+            // Keys that cannot be read are a failure of ours and leave here as one: the library would answer 401, and
+            // send a person with a good token to sign in again at a provider that is down. Once in memory, nobody waits
+            await context.Options.ConfigurationManager!.GetConfigurationAsync(context.HttpContext.RequestAborted);
         }
     }
 }

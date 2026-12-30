@@ -364,4 +364,22 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
         // The port of the charges is free again
         await using var after = await RealWebServer.StartAsync(http => Status(http, 204), free.Port);
     }
+
+
+    [Fact]
+    public async Task A_redirect_is_not_followed_and_the_event_is_sent_again_to_the_configured_address()
+    {
+        _answer = (http, delivery) =>
+        {
+            if (delivery.Path != "/payments") return Status(http, 200);
+            http.Response.Headers.Location = "/elsewhere";
+            return Status(http, _received.Count < 2 ? 302 : 204);
+        };
+
+        await ChargeAsync(Guid.NewGuid());
+        await ReceivedAsync(2);
+
+        Assert.Equal(["/payments", "/payments"], _received.Select(r => r.Path));
+        Assert.Single(_received.Select(r => r.Id).Distinct());
+    }
 }

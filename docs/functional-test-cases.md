@@ -351,7 +351,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together` | integration | FT-018 |
 | `ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones` | integration | FT-049 |
 | `ListPagesTests.The_available_motorcycles_come_by_model_and_then_by_plate` | integration | FT-049 |
-| `ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found` | integration | FT-013 |
+| `ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found` | integration | FT-013, FT-014 |
 | `ListPagesTests.The_motorcycles_come_by_plate_and_a_rented_one_is_among_them` | integration | FT-012 |
 | `ListPagesTests.The_rentals_of_a_driver_come_newest_first` | integration | FT-072 |
 | `ListPagesTests.The_rentals_of_a_driver_come_newest_first_with_the_status_of_each` | integration | FT-072 |
@@ -381,7 +381,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `RefusalSentenceTests.A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed` | integration | FT-048 |
 | `RentalFlowTests.A_driver_with_no_photo_is_refused_and_rents_after_sending_it` | integration | FT-067 |
 | `RentalFlowTests.A_driver_with_category_B_cannot_rent` | integration | FT-030, FT-062 |
-| `RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active` | integration | FT-054 |
+| `RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active` | integration | FT-054, FT-073 |
 | `RentalFlowTests.An_active_rental_of_a_driver_with_no_photo_is_returned_and_the_next_one_refused` | integration | FT-067 |
 | `RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental` | integration | FT-073, FT-090 |
 | `RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said` | integration | FT-078, FT-080, FT-083, FT-090 |

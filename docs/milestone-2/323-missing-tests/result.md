@@ -12,11 +12,15 @@ The 34 cases of the list, and the sentences of 405 and 415, have their test. No 
 
 | Criterion | State | Proof |
 |---|---|---|
-| Each flow of the list has its test, and the row of the page says `automated` or names the script | Met | `check-test-cases.mjs`, 0 differences ([03-checkers.txt](evidence/03-checkers.txt)). FT-072 stays partly automated: the model and the plate of each rental are planned (#36) |
-| Each test was seen failing, with the rule changed on purpose | Met | [02-deliberate-breaks.txt](evidence/02-deliberate-breaks.txt): 62 breaks, each red at the new assertion, and `src` with no difference at the end |
-| Section 9 has no missing test of what exists, and the counts are right | Met | The same check of the page |
-| The sign-in, in the parts only the provider shows | Met | [04-sign-in.txt](evidence/04-sign-in.txt): three cases that end with 0, and the same three, each with its step left out, that end with 1 |
-| The whole suite passes | Met | [01-tests.txt](evidence/01-tests.txt): 754 unit and 764 integration before, 754 and 782 after |
+| FT-070 and FT-104 with the process stopped after saving: told to wait until 59 s, refused at 60 s, stored once and in the list of the driver | Met | `IdempotencyTests.A_rental_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list` and the one of the return |
+| What was missing in every case of "What to do" is proved, except what the issue leaves out | Met | The table of section 8 of the page; FT-072 stays partly automated for the model and the plate, which are of #36 |
+| A test asks for the sentence of 405, and one for the one of 415 | Met | `EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape`, `RequestMistakeTests.A_body_of_another_type_is_answered_415` |
+| Each new or extended test was seen failing, and the evidence says which change made which fail | Met | [02-deliberate-breaks.txt](evidence/02-deliberate-breaks.txt): 62 breaks, each red at the new assertion |
+| The scripts of FT-006, FT-009 and FT-010 end with an error on another result | Met | [04-sign-in.txt](evidence/04-sign-in.txt): three cases that end with 0, and the same three, each with its step left out, that end with 1 |
+| The states, the list of missing tests, the note on 405 and 415, the table of the tests and the counts agree with the tests | Met | [03-checkers.txt](evidence/03-checkers.txt), and each test of the plan compared with its row; the review found two rows with a case missing, corrected |
+| The checks of the functional test cases and of the artifacts end with no difference | Met | [03-checkers.txt](evidence/03-checkers.txt) |
+| No behaviour of the API changed | Met | `git diff` of `MotorcycleRental/src` against `main` is empty; no test showed a defect |
+| The whole suite is green | Met | [01-tests.txt](evidence/01-tests.txt): 754 unit and 764 integration before, 754 and 782 after |
 
 No request can show a change on the local stack, because no behaviour changed.
 

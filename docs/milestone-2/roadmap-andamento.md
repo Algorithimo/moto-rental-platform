@@ -261,6 +261,8 @@ If changed: that line and the pages that count the checks.
 | T70 #327 | `MotorcycleRental/src/MotorcycleRental.Api/Middleware/SecurityHeadersMiddleware.cs` | A new version of Swashbuckle can change the style of the logo with no test turning red. Proposal: a test that computes the hash from `/swagger/swagger-ui-standalone-preset.js`. |
 | T70 #327 | `docs/milestone-2/327-security-headers/evidence/browse.mjs` | The script depends on a folder of the npx cache of the machine that ran it. |
 | T67 #29 | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyDocumentation.cs` | The document of the API does not say that an `Idempotency-Key` is worth only for the person who sent it. Left out of #323, which changes no code. |
+| T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | A connection that fails outside the steps that expect it ends the case with "fetch failed" and no name of the step. |
+| T76 #323 | `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs` | In `role-taken` the restoration is armed before the role is taken away, so a Ctrl+C before that gives the role to who still has it. Nobody ran an interruption. |
 
 ## Causes of refusal
 
@@ -273,3 +275,4 @@ If changed: that line and the pages that count the checks.
 | T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |
 | T69 #67 | In the mode `outOfOrder`, a charge that came while the one that waited its minute was being sent again was not held; and no test saw a redirect being followed | The place of the held event was left only when all its attempts ended, and the test asked for the second charge after that. The unit test of the 302 has a network made for the test, which never follows one. |
 | T71 #89 | Three lines of the failure and step tables: a read said to exist that no controller has, a failure at a step the event never reaches, and a refusal said to store nothing | The script compares names, steps and references, and not what each line states; that is read by a person against the code and the records. |
+| T76 #323 | Two rows of the table of the tests did not name a case that the extended test now proves (FT-014, FT-073) | The script compares that each case has a test and each name exists; a test that gained a second case passes. Each test of the plan was then compared with its row, by script. |

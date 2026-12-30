@@ -43,9 +43,9 @@ Unit tests of `web/`: 25 pass ([red and green](evidence/unit-red-green.txt)).
 
 The owner decided on 2026-12-30 that "Front end" is required (PA-117). The file `.github/rulesets/main.json` has it. **The ruleset on GitHub is applied right after the merge, not by this pull request.** Until then the pages that count the checks say what the file asks.
 
-## Open: the gate of the pull request is red
+## The gate of the pull request, beyond the plan
 
-"Secrets, files and packages" refuses 6 lines, and each is a false positive: the folder of the home page is named `home`, and the rule `machine-user-path` of `.gitleaks.toml` reads the path of its component as the folder of a user. Every commit counts, so renaming the folder would not be enough without rewriting the branch. It was not changed: an exception of the gate, or a rewrite of the branch, is a decision of the owner. The pull request is not ready to merge until then. The other checks pass.
+The plan did not list `.gitleaks.toml`. "Secrets, files and packages" refused 6 lines of the pull request, all false positives: the folder of the home page is named `home`, and the rule `machine-user-path` read its import and the name of its file as the folder of a user. Every commit counts, so renaming the folder would not be enough without rewriting the branch. The owner chose an exception instead of a rewrite. It names one rule, three files (`README.md`, `web/src/app/app.routes.ts` and the plan of this issue) and one value, the folder `home` in a folder `home`, with or without `.ts`; the reason is in its comment. What it lets pass: that same value in those three files, also if it one day were the folder of a user of that name. Proved with gitleaks 8.30.1 and the options of the workflow: 0 findings over the range, the 6 without the exception, and another name in one of the three files, or the same value in another file, still refused ([output](evidence/c9-gate-exception.txt)).
 
 ## What was not checked
 

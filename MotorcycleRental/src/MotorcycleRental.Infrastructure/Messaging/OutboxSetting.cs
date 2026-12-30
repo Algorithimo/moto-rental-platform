@@ -19,7 +19,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
             };
         }
 
-        private static T AboveZero<T>(IConfiguration configuration, string key, T byDefault) where T : struct, IComparable<T>
+        internal static T AboveZero<T>(IConfiguration configuration, string key, T byDefault) where T : struct, IComparable<T>
         {
             var value = configuration.GetValue(key, byDefault);
 

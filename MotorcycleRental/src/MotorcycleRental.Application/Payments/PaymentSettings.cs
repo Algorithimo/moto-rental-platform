@@ -6,6 +6,24 @@ namespace MotorcycleRental.Application.Payments
     /// </summary>
     public sealed class PaymentSettings
     {
+        public const string ProviderKey = "Payments:Provider";
+        public const string UrlKey = "Payments:Url";
+        public const string SecretKey = "Payments:Secret";
+        public const string PollingIntervalKey = "Payments:PollingIntervalSeconds";
+        public const string AttemptTimeoutKey = "Payments:AttemptTimeoutSeconds";
+        public const string FirstRetryDelayKey = "Payments:FirstRetryDelaySeconds";
+        public const string MaxRetryDelayKey = "Payments:MaxRetryDelaySeconds";
+        public const string AskAgainAfterKey = "Payments:AskAgainAfterSeconds";
+        public const string BatchSizeKey = "Payments:BatchSize";
+
+        /// <summary>The address of the provider; null when none is configured, and then the charges wait.</summary>
+        public Uri? Url { get; init; }
+
+        /// <summary>What the provider knows us by.</summary>
+        public string? Secret { get; init; }
+
+        /// <summary>How long to wait before looking for charges that are due.</summary>
+        public TimeSpan PollingInterval { get; init; } = TimeSpan.FromSeconds(1);
         /// <summary>How long one request may take.</summary>
         public TimeSpan AttemptTimeout { get; init; } = TimeSpan.FromSeconds(10);
 

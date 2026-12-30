@@ -281,3 +281,16 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
 - Expected
 + Received
 
+=== red 18 UT-017 (exit 1): **/motorcycle-form.spec.ts
+     × UT-017 asks for the four things of a motorcycle, and "Cancel" goes back to the list 85ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-017 asks for the four things of a motorcycle, and "Cancel" goes back to the list
+AssertionError: expected [] to deeply equal [ 'Identifier', 'Year', 'Model', …(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 18 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+

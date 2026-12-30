@@ -12,13 +12,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const KINDS = ['BR', 'UC', 'FR', 'NFR', 'DR', 'RK', 'SUC', 'FT', 'UT'];
+const KINDS = ['BR', 'UC', 'FR', 'NFR', 'DR', 'RK', 'SUC', 'FT', 'UT', 'COL'];
 const ID = new RegExp('(?<![A-Z])(' + KINDS.join('|') + ')-\\d+(?![\\d-])', 'g');
 const DEFINITION = new RegExp('^(?:\\| |(#{2,6}) )((?:' + KINDS.join('|') + ')-\\d+)\\b');
 const kindOf = id => id.split('-')[0];
 
 // Which kinds each kind must point to. An item needs at least one of them.
-export const PROJECT_TRACE = { FR: ['UC', 'BR'], RK: ['FR', 'NFR', 'DR'], SUC: ['UC'], FT: ['SUC', 'FR', 'NFR'], UT: ['SUC'] };
+export const PROJECT_TRACE = { FR: ['UC', 'BR'], RK: ['FR', 'NFR', 'DR'], SUC: ['UC'], FT: ['SUC', 'FR', 'NFR'], UT: ['SUC'], COL: ['SUC'] };
 
 export function checkArtifacts(pages, options = {}) {
   const problems = [];

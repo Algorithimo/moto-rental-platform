@@ -139,3 +139,9 @@ Expected: Refused
 Actual:   Created
 Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 7 s - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 6, one signed event
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_accepted_charge_is_told_by_one_signed_event [85 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 144 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

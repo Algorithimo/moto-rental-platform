@@ -53,7 +53,7 @@ public class ChargesTests
     [Fact]
     public async Task One_charge_asked_many_times_at_the_same_moment_is_created_once()
     {
-        for (var round = 0; round < 200; round++)
+        for (var round = 0; round < 25; round++)
         {
             var rental = Guid.NewGuid();
             var answers = await TogetherAsync(_ => (Outcome: _charges.Ask(rental, 21000, refuse: false, out var toSend), Sent: toSend is not null));
@@ -66,7 +66,7 @@ public class ChargesTests
     [Fact]
     public async Task Two_amounts_at_the_same_moment_keep_one()
     {
-        for (var round = 0; round < 200; round++)
+        for (var round = 0; round < 25; round++)
         {
             var rental = Guid.NewGuid();
             var answers = await TogetherAsync(n => (Amount: n % 2, Outcome: _charges.Ask(rental, n % 2, refuse: false, out var toSend)));

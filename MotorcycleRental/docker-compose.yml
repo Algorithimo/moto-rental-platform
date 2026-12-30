@@ -66,6 +66,13 @@ services:
       ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=motorcycle_rental_dev;Username=postgres;Password=${POSTGRES_PASSWORD};Trust Server Certificate=true"
       Database__MigrateOnStartup: "true"
       Swagger__Enabled: "true"
+      # The addresses of the provider that a browser opens, for the "Authorize" of the page
+      Swagger__AuthorizationUrl: http://localhost:8180/realms/moto-rental/protocol/openid-connect/auth
+      Swagger__TokenUrl: http://localhost:8180/realms/moto-rental/protocol/openid-connect/token
+      # Whose tokens the API believes, and where it reads the keys. It does not wait for Keycloak: the keys are read at the first token.
+      Authentication__Issuer: http://localhost:8180/realms/moto-rental
+      Authentication__MetadataAddress: http://keycloak:8080/realms/moto-rental/.well-known/openid-configuration
+      Authentication__RequireHttpsMetadata: "false"
       Messaging__Provider: RabbitMQ
       RabbitMQ__HostName: rabbitmq
       RabbitMQ__UserName: admin
@@ -162,6 +169,7 @@ services:
         condition: service_completed_successfully
     networks:
       - motorcycle_rental_network
+      - client_agent_sandbox
     # The image has no curl. It asks for the realm, and not for the general health: a realm file that was ignored is a failure.
     healthcheck:
       test:
@@ -193,7 +201,11 @@ services:
       AGENT_MAX_BUDGET_USD: ${AGENT_MAX_BUDGET_USD:-}
       API_BASE_URL: http://api:8080
       HTTPS_PROXY: http://egress-proxy:8888
-      NO_PROXY: api
+      NO_PROXY: api,keycloak
+      # How it signs in as each of the test people (client-agent/entrypoint.sh)
+      TOKEN_URL: http://keycloak:8080/realms/moto-rental/protocol/openid-connect/token
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD}
+      TEST_DRIVER_PASSWORD: ${TEST_DRIVER_PASSWORD}
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
     volumes:
       - client_agent_report:/report
@@ -220,7 +232,7 @@ volumes:
 networks:
   motorcycle_rental_network:
     driver: bridge
-  # No route to the outside: the agent sees the API and the proxy only.
+  # No route to the outside: the agent sees the API, the identity provider and the proxy only.
   client_agent_sandbox:
     driver: bridge
     internal: true

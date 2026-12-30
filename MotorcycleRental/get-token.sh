@@ -16,7 +16,8 @@ url="${KEYCLOAK_URL:-http://127.0.0.1:8180}"
 
 [ -f .env ] || fail 'There is no ".env" file: run "bash init-env.sh" in this folder first'
 case $person in admin) name=TEST_ADMIN_PASSWORD ;; driver) name=TEST_DRIVER_PASSWORD ;; esac
-password=$(sed -n "s/^$name=//p" .env | tail -n 1 | tr -d '\r')
+# in the forms init-env.sh accepts: spaces around the name, "export", quotes
+password=$(sed -nE "s/^[[:space:]]*(export[[:space:]]+)?$name[[:space:]]*=[[:space:]]*//p" .env | tail -n 1 | tr -d "\"'\r")
 [ -n "$password" ] || fail "$name is not in \".env\": run \"bash init-env.sh\" in this folder first"
 
 # The status goes in a last line of its own.

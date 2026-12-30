@@ -28,4 +28,11 @@ describe('routes', () => {
 
     expect(page?.querySelector('[role="status"]')?.textContent?.trim()).toBe('Checking the API');
   });
+
+  it('says that an unknown address was not found, with a link to the home page', async () => {
+    const page = await visit('/any/screen');
+
+    expect(page?.querySelector('h1')?.textContent).toBe('Page not found');
+    expect(page?.querySelector('a')?.getAttribute('href')).toBe('/');
+  });
 });

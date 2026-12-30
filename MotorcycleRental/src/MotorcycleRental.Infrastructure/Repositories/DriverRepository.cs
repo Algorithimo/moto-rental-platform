@@ -12,6 +12,12 @@ namespace MotorcycleRental.Infrastructure.Repositories
         {
         }
 
+        public async Task<bool> ExistsBySubjectAsync(string subject)
+        {
+            return await DbSet
+                .AnyAsync(d => d.Subject == subject);
+        }
+
         public async Task<bool> ExistsByCNPJAsync(string cnpj)
         {
             var cleanCnpj = DocumentDigits.Of(cnpj);

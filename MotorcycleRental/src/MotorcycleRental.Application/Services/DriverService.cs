@@ -16,6 +16,8 @@ namespace MotorcycleRental.Application.Services
 {
     public class DriverService : IDriverService
     {
+        private const string AlreadyRegistered = "You are already registered as a driver";
+
         private readonly IUnitOfWork _unitOfWork;
         private readonly IStorageService _storageService;
         private readonly IValidator<CreateDriverRequest> _createValidator;
@@ -50,6 +52,12 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<DriverResponse>.ValidationFailure(
                         validationResult.FieldErrors()
                     );
+                }
+
+                // Before the documents: who is a driver does not learn whose numbers exist
+                if (await _unitOfWork.Drivers.ExistsBySubjectAsync(caller.Subject))
+                {
+                    return ApiResponse<DriverResponse>.Refusal(AlreadyRegistered);
                 }
 
                 // Verificar se CNPJ já existe

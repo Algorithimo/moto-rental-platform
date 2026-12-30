@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 
 import { APP_CONFIG } from '../config/app-config';
 
@@ -15,6 +15,9 @@ export class ApiClient {
   health(): Observable<ApiStatus> {
     return this.http
       .get(`${this.config.apiUrl}/health`, { responseType: 'text' })
-      .pipe(map(() => 'available'));
+      .pipe(
+        map(() => 'available' as const),
+        catchError(() => of('unavailable' as const)),
+      );
   }
 }

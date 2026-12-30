@@ -36,4 +36,12 @@ describe('ApiClient.health', () => {
 
     expect(answers).toEqual(['available']);
   });
+
+  it('says unavailable when there is no answer', () => {
+    ask();
+
+    http.expectOne('http://api.test/health').error(new ProgressEvent('error'));
+
+    expect(answers).toEqual(['unavailable']);
+  });
 });

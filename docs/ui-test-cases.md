@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.2, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
+Version 1.3, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
 
 ## 1. How to read this page
 

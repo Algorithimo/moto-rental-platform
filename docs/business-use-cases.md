@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.6, 2026-12-30 (1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.7, 2026-12-30 (1.7 counts UC-09 as existing, with the licence photo asked before the rental, #57; 1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -22,7 +22,7 @@ A business use case says what an actor achieves, in the language of the business
 | UC-06 | Sign up as a driver | Driver | 3 | P2 | Exists |
 | UC-07 | Send the licence photo | Driver | 3 | P2 | Exists |
 | UC-08 | See available motorcycles and plans | Driver | 4 | P3 | Exists |
-| UC-09 | Rent a motorcycle | Driver | 4 | P3 | Partial |
+| UC-09 | Rent a motorcycle | Driver | 4 | P3 | Exists |
 | UC-10 | Simulate a return | Driver | 5 | P4 | Exists |
 | UC-11 | Return a motorcycle | Driver | 5 | P4 | Exists |
 | UC-12 | Pay the amount due | Driver | 5 | – | Planned |
@@ -267,7 +267,7 @@ Processes to use cases:
 
 Counts by identifier: UC 15
 
-Counts: 15 use cases (11 exist, 1 partial, 3 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
+Counts: 15 use cases (12 exist, 0 partial, 3 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document
 

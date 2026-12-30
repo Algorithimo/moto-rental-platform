@@ -194,4 +194,4 @@ Counts by identifier: RK 44
 | Risks | Requirements | 44 of 44 point to a requirement |
 | Risks | Mitigation | 44 of 44 have one, and each names an issue |
 | Divergences | Risks | 9 of 10 are risks; divergence 6 is explained |
-| Levels | Register | 5 high, 22 medium, 17 low |
+| Levels | Register | 4 high, 22 medium, 18 low |

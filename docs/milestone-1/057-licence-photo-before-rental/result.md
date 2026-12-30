@@ -8,6 +8,7 @@
 - Every answer that carries a driver has `cnhImageReceived`.
 - Tests that rent send a photo first (`SignUpWithPhotoAsync`), as do `perf/response-time.js`, the `measure.mjs` of #192, the scenario of the characterization and the guide of the API.
 - The pages that called the rule planned were brought up to date, the drawing of the rental included.
+- The count of requirements by state was already wrong on `main` (27 met and 7 planned in the rows, 26 and 8 in the text); it now says what the rows say.
 
 ## Acceptance criteria
 

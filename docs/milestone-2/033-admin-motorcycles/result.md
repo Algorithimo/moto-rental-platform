@@ -27,7 +27,7 @@ The .NET suite was not run here: no C# changed, and the pipeline runs it.
 
 **No request can show** the look (read by a person in the pictures, beside the prototype), the focus after a refusal (S19) and the order of answers that cross (S3): the last two are proved by component tests.
 
-The check of the sign-in of #32 was run again, whole, after the change of PA-119: all pass ([browser-032.txt](evidence/browser-032.txt)). The design pass changed only classes and styles of the sign-in after it, and no text that the script reads; C11, which reads the whole text of that screen, ran after the pass.
+The check of the sign-in of #32 was run again, whole, after the change that the review asked and with `main` of #320 merged: all pass ([browser-032.txt](evidence/browser-032.txt)). The check of #33, both parts of C11 included, ran after the change and before that merge, which touched no file of `web/` ([browser.txt](evidence/browser.txt)).
 
 ## What differs from the plan
 

@@ -1,4 +1,4 @@
-import { API, openedAt } from './testing';
+import { API, FLEET, openedAt, pageOf } from './testing';
 
 describe('the fleet', () => {
   it('UT-009 says that the motorcycles are being loaded', async () => {
@@ -6,5 +6,26 @@ describe('the fleet', () => {
 
     expect(screen.said('[role="status"]')).toEqual(['Loading the motorcycles']);
     screen.http.expectOne(`${API}?page=1`);
+  });
+
+  it('UT-010 shows the first page of the fleet, in the order of the plates', async () => {
+    const screen = await openedAt('/motorcycles');
+
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+
+    expect(screen.said('th')).toEqual(['Plate', 'Identifier', 'Year', 'Model']);
+    expect(screen.all('tbody tr').map((row) => [...row.children].map((cell) => cell.textContent?.trim()))).toEqual([
+      ['ABC1D23', 'MOTO-001', '2030', 'Model A'],
+      ['BRA2E19', 'MOTO-003', '2029', 'Model B'],
+      ['DEF4G56', 'MOTO-004', '2028', 'Model A'],
+      ['GHI7J89', 'MOTO-005', '2029', 'Model B'],
+      ['JKL1234', 'MOTO-006', '2024', 'Model C'],
+    ]);
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 7 motorcycles']);
+    expect(screen.button('Previous').disabled).toBe(true);
+    expect(screen.button('Next').disabled).toBe(false);
+    expect(screen.link('Register a motorcycle').getAttribute('href')).toBe('/motorcycles/new');
+    expect(screen.said('[role="status"]')).toEqual([]);
   });
 });

@@ -1,0 +1,39 @@
+$ node docs/tools/check-artifacts.mjs
+21 pages read
+definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 41, SUC 19, UC 15
+0 problems
+[exit 0]
+$ node docs/issues/001-diagnosis/check-references.mjs
+docs/requirements-specification.md: 30 references, 0 broken
+
+
+162 references, 0 broken
+[exit 0]
+$ node docs/tools/check-roadmap.mjs
+141 listed issues, 57 tasks: 0 problems, 0 warnings
+[exit 0]
+$ node docs/tools/check-plan.mjs docs/milestone-2/028-api-authorization/plan.md
+1 plans checked, 0 problems
+[exit 0]
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+tables: 6 and 6; unique indexes: 8; foreign keys: 2
+services: 9; decision records: 10; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 48
+0 differences
+[exit 0]
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+[exit 0]
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+requirements: 29 with a case, 5 listed with none
+states: automated 50, partly automated 43, no test 2, planned 20, checked by a script 1, partly checked by a script 2
+tests pointed to: 104; sentences checked: 64; open issues named: 14; issues that receive cases: 16
+0 differences
+[exit 0]
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+ℹ tests 99
+ℹ pass 99
+ℹ fail 0

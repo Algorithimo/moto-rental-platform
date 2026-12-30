@@ -1,6 +1,7 @@
 ﻿using System.Net.Mime;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.Interfaces;
@@ -63,7 +64,7 @@ namespace MotorcycleRental.Api.Controllers.Admin
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
         /// <response code="409">The plate already belongs to a motorcycle.</response>
         [HttpPost]
-        [Authorize]
+        [Authorize(Policies.Administrator)]
         [ProducesResponseType<ApiResponse<MotorcycleResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]

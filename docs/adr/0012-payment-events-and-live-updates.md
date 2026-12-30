@@ -7,7 +7,7 @@
 - Decided by: the repository owner for who asks for the charge (the platform, when it registers the return: PA-93, 2026-12-29); the rest is the recommended option, taken without waiting (D208 to D210 in [milestones.md](../milestones.md))
 - Issue: #66
 
-Nothing of this record is built yet. It is what #67, #320, #68, #69 and #70 build from.
+The simulator is built (#67); how it keeps the charges and what a restart changes is D218 in [milestones.md](../milestones.md). The rest is not built yet: it is what #320, #68, #69 and #70 build from.
 
 ## Context and problem
 

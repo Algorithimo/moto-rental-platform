@@ -3,7 +3,7 @@
 - Status: accepted (under the owner's standing instruction of 2026-12-22; confirmed by the owner on 2026-12-29)
 - Date: 2026-12-22
 - Decided by: the repository owner
-- Issue: #58; principle 7 added by #165 and principle 8 by #164 (both 2026-12-24)
+- Issue: #58; principle 7 added by #165 and principle 8 by #164 (both 2026-12-24), principle 9 by #67 (2026-12-30)
 
 ## Context and problem
 
@@ -35,15 +35,16 @@ Chosen: **option 2**.
 | 6 | No dependency cycle between the namespaces of one project, which the build does not see | `ArchitectureTests.The_namespaces_of_a_project_do_not_depend_on_each_other_in_a_cycle`, once per project |
 | 7 | **Worker** (the process that hosts the consumer of events and, since #56, the dispatcher of the outbox) depends on the application and the infrastructure, never on the API, and holds no rule: it only hosts | `ArchitectureTests.The_worker_does_not_depend_on_the_API` and `ArchitectureTests.The_worker_holds_no_rule_and_only_hosts` (no reference to the domain; no type besides `Program` and `WorkerHost`) |
 | 8 | **An interface lives with what needs it.** Repositories and the unit of work, which read and store the entities, are interfaces of the domain (`Domain/Interfaces`); the outbox is one of them, because its row is stored by the same unit of work ([ADR 0008](0008-transactional-outbox.md)). A service that is not a concept of the business (storage, messaging, retry and, since #73, the store of the idempotency keys, called by the API: [ADR 0009](0009-idempotency-key.md)) is an interface of the application (`Application/ExternalServices`), because the use cases or the API call it and no rule does | `ArchitectureTests.The_interfaces_of_the_domain_are_the_persistence_of_its_entities` and `ArchitectureTests.What_the_infrastructure_implements_is_persistence_of_the_domain_or_an_external_service_of_the_application` |
+| 9 | **The payment simulator is a program from outside.** It depends on no project of the platform and none depends on it: the two share only the contract of [ADR 0012](0012-payment-events-and-live-updates.md), so a real provider can take its place | `ArchitectureTests.The_payment_simulator_and_the_platform_do_not_know_each_other` |
 
 The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests/Architecture` and run with `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests`.
 
 ### Consequences
 
 - Good: a change that breaks a principle fails the unit tests, with the two types involved named in the message.
-- Good: each principle was seen failing against a deliberate violation ([evidence](../issues/058-architecture-tests/evidence/02-deliberate-violations.txt); principle 7: [evidence](../milestone-1/165-worker-architecture/evidence/); principle 8: [evidence](../milestone-1/164-rules-in-domain/evidence/04-violation.txt)).
+- Good: each principle was seen failing against a deliberate violation ([evidence](../issues/058-architecture-tests/evidence/02-deliberate-violations.txt); principle 7: [evidence](../milestone-1/165-worker-architecture/evidence/); principle 8: [evidence](../milestone-1/164-rules-in-domain/evidence/04-violation.txt); principle 9: [evidence](../milestone-2/067-payment-simulator/evidence/02-red.txt)).
 - Good: the first run found a real cycle (`Infrastructure.Data` and `Infrastructure.Repositories`), fixed by moving one class.
-- Bad: the unit test project now references the infrastructure, the API and the worker, so that the tests can load them. A unit test of a rule could start using them by mistake; no test prevents that.
+- Bad: the unit test project now references the infrastructure, the API, the worker and the payment simulator, so that the tests can load them. A unit test of a rule could start using them by mistake; no test prevents that.
 - Bad: principle 2 is a list of forbidden names. A technology that is not on the list passes until someone adds it.
 - Bad: principle 7 does not see a rule written inside `Program` or `WorkerHost` without a type of the domain, and a new class of hosting has to be added to the list of the test.
 - Bad: principle 8 has one exception written in the test, `IDomainEvent`, a fact of the business that nothing outside implements; another interface of that kind has to be added there.

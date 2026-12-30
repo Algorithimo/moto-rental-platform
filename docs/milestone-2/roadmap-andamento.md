@@ -21,6 +21,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-101 and PA-102 decided |
 | T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97, PA-103, PA-106; PA-92 built |
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104, PA-105 |
+| T69 | #67 payment provider simulator | in review | @INT@ integration, @UNIT@ unit | PA-107 |
 
 ## Open points
 
@@ -187,6 +188,13 @@ Chosen: nothing is built, and TM-02 stays open until the answer. Somebody with a
 Other options: the administrator approves each driver before the first rental, an issue of its own after #24 and #57; an outside service checks the number, with a cost, a contract and personal data sent out.
 Where: TM-02 of the [threat model](../threat-model.md), RK-01.
 If changed: the state of TM-02 in the threat model, or a new issue.
+
+### PA-107 - The payment simulator forgets its charges when it restarts
+State: OPEN
+Chosen: the charges are in memory, and the id of the event comes from the rental, so nothing is charged or counted twice. An event on its way at the restart arrives with the next request of the platform, up to one hour later, and a refused charge could be accepted if the platform asked again.
+Other options: a file for each charge in a volume; a database of its own.
+Where: D218; `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Charges.cs`.
+If changed: that class, a volume and the reading of it at the start.
 
 ## Reviewer observations for the end of the milestone
 

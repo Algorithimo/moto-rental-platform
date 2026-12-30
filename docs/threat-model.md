@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit f01b212 (the rows of the local identity provider, with #27, of who calls the API, with #28, and of what belongs to each driver, with #29 on 2026-12-30), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit f01b212 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, and of the payment simulator, with #67, both on 2026-12-30), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -31,7 +31,7 @@ A threat treated in part is two rows.
 | Personal data of the drivers (name, birth date, company number, licence number) | PostgreSQL | The same; the identity of each driver also in the identity provider (#27), and its id with the driver (#29) |
 | Licence photos | A temporary folder in the container of the API | Blob Storage (#24) |
 | Rentals and amounts | PostgreSQL | The same, with the confirmation of the payment (#68) |
-| Identities of the platform | Locally, random passwords in a file that is not versioned, those of the identity provider and of its test people among them; published, three managed identities and no password | The same, plus the keys and secrets of the published identity provider (#30) and of the payment provider (#67) |
+| Identities of the platform | Locally, random passwords in a file that is not versioned, those of the identity provider, of its test people and of the payment simulator among them; published, three managed identities and no password | The same, plus the keys and secrets of the published identity provider (#30) |
 | Availability | One API, from zero to one replica, and one database | The same, plus the worker (#23) and Redis (#39, #40) |
 | Cost | A budget that warns and does not stop anything | The same, looked at again in the migration |
 
@@ -45,7 +45,7 @@ A threat treated in part is two rows.
 | Owner | Change the repository, its rules and the cloud account | The same |
 | Pipeline (GitHub Actions) | When a deploy is started, by hand only since 2026-12-29: build the images, run the migration job, change the resources of its resource group | The same, and nothing outside that group |
 | Identity provider | Locally (Keycloak): say who a person is and which role they have. The API believes its signature (#28). Published: does not exist | Say who a person is and which role they have |
-| Payment provider | Does not exist | Tell that a payment was confirmed, in a way that can be checked |
+| Payment provider | Locally, a simulator (#67): send signed events, which nothing receives yet (#68) | Tell that a payment was confirmed, in a way that can be checked |
 
 ## 4. Boundaries of trust
 
@@ -146,8 +146,8 @@ flowchart TB
   classDef local fill:#cfe2ff,stroke:#084298
   classDef planned fill:#d1e7dd,stroke:#0f5132
   classDef undecided fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
-  class localcopy,worker,pgadmin,agent,proxy,rabbit,keycloak local
-  class angular,payment,webhook,socket,pubworker,redis,bus,blob,traces,view planned
+  class localcopy,worker,pgadmin,agent,proxy,rabbit,keycloak,payment local
+  class angular,webhook,socket,pubworker,redis,bus,blob,traces,view planned
   class idpcloud undecided
 ```
 
@@ -160,7 +160,7 @@ flowchart TB
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with six checks green (`.github/rulesets/main.json`) |
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
 | TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. Published: it does not exist yet |
-| TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | It does not exist yet |
+| TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | The simulator asks for one secret to take a charge and for another, at a port apart, to change what it delivers (`MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`); its ports answer only to the machine itself, and it signs each event. The side that receives them does not exist yet (#68), nor does the live channel (#69) |
 | TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
 
 ## 5. Threats
@@ -261,13 +261,13 @@ The other categories have no row: the local stack holds invented data and serves
 
 A token that was changed, or signed by somebody else, is refused (#28, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TokenTests.cs`). Repudiation is TM-05. Information disclosure and denial of service depend on the published provider, which is not chosen, and are looked at before the plan of #30.
 
-### TB-8: payment provider and live channel (do not exist yet)
+### TB-8: payment provider and live channel (only the simulator of the provider exists)
 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-48 | TB-8 | Spoofing | A confirmation of payment is forged | open | RK-14 | #68 |
 | TM-49 | TB-8 | Tampering | The same confirmation is processed twice | open | RK-14 | #68 |
-| TM-50 | TB-8 | Elevation of privilege | What the simulator offers for tests can be used by a client | open | none | #67: its controls ask for a secret of their own and are outside the network of the client agent, planned |
+| TM-50 | TB-8 | Elevation of privilege | What the simulator offers for tests can be used by a client | treated | none | #67: the controls are at a port of their own with a secret of their own (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/PaymentSimulatorTests.cs`), and the simulator shares no network with the client agent (`MotorcycleRental/smoke-test.sh`) |
 | TM-51 | TB-8 | Information disclosure | A driver receives in the live channel the events of another | open | none | #69 |
 
 Repudiation: each event leaves its id with the payment, and a secret shared by the two sides proves nothing to a third person ([ADR 0012](adr/0012-payment-events-and-live-updates.md)). Denial of service is TM-09, which covers the new address too, and a provider that is down holds only its own line.
@@ -349,8 +349,8 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 **Threats whose risk is "none".** The register has no row for them, for one of these reasons:
 
-- they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-52;
-- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-46, TM-47, TM-50, TM-51, TM-55, TM-56;
+- they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-50, TM-52;
+- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-46, TM-47, TM-51, TM-55, TM-56;
 - they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009, D211), TM-07 (D104, D198), TM-41 (#166).
 
 **Risks of the register with no threat here:**
@@ -394,7 +394,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 56 threats: 31 treated, 4 accepted and 21 open. 36 come from a risk of the register and 20 have none.
+There are 56 threats: 32 treated, 4 accepted and 20 open. 36 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 18, TB-2 has 5, TB-3 has 4, TB-4 has 4, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
@@ -434,7 +434,6 @@ The 8 security risks of the register each have at least one threat.
 | #40 | TM-23 |
 | #41 | TM-55 |
 | #43 | TM-56 |
-| #67 | TM-50 |
 | #68 | TM-48, TM-49 |
 | #69 | TM-51 |
 | #166 | TM-41 |

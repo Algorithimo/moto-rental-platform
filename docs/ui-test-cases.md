@@ -203,7 +203,7 @@ The screen says from which days a return can be made: "You can return the motorc
 
 ### `payment`: payment, driver
 
-All of it is planned (#67 to #70, #320), as [ADR 0012](adr/0012-payment-events-and-live-updates.md) decides. Each state that stays says "Simulated payment: no real money moves".
+All of it is planned (#68 to #70, #320), as [ADR 0012](adr/0012-payment-events-and-live-updates.md) decides. Each state that stays says "Simulated payment: no real money moves".
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|

@@ -1,0 +1,55 @@
+$ bash docs/milestone-2/067-payment-simulator/evidence/stack.sh events
+C3. A charge: one delivery, with a good signature
+  PASS with no secret: {"simulated":true,"error":"The secret of this address is missing or wrong."} 401
+  PASS the charge: {"simulated":true} 201
+  PASS delivery: evt_00000000000040008000000000000001 good
+  PASS body: {"type":"payment.confirmed","timestamp":true,"data":{"rentalId":"00000000-0000-4000-8000-000000000001","amountInCents":21000,"currency":"BRL","simulated":true}}
+C4. The receiver answers 500, 500 and 204: three deliveries with growing waits and one id, and then none
+  PASS deliveries: evt_00000000000040008000000000000002 good 0 evt_00000000000040008000000000000002 good 5 evt_00000000000040008000000000000002 good 10
+C5. Each mode
+  PASS an unknown one: 400
+  PASS refuse: {"simulated":true,"mode":"refuse"} 200
+  PASS a charge refused: {"simulated":true,"error":"The charge of this rental is refused for good."} 422
+  PASS twice, and nothing of the refused one: evt_00000000000040008000000000000004 good evt_00000000000040008000000000000004 good
+  PASS outOfOrder, asked 05 and then 06: evt_00000000000040008000000000000006 evt_00000000000040008000000000000005
+  PASS invalidSignature, and normal before the next attempt: evt_00000000000040008000000000000007 bad evt_00000000000040008000000000000007 good
+  PASS oldEvent, signed an hour before: good 60 min
+C6. Told to stop with an event that waits for its next attempt; then the same charge again
+  PASS stopped in under 10 s, with exit code: 0
+  PASS the same charge: {"simulated":true} 201
+  PASS the same id: evt_00000000000040008000000000000009 good
+
+The log of the receiver
+delivery 1: evt_00000000000040008000000000000001, signature good, signed 0 s ago, - s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000002, signature good, signed 0 s ago, - s after the one before, answered 500
+delivery 2: evt_00000000000040008000000000000002, signature good, signed 0 s ago, 5 s after the one before, answered 500
+delivery 3: evt_00000000000040008000000000000002, signature good, signed 0 s ago, 10 s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000004, signature good, signed 1 s ago, - s after the one before, answered 204
+delivery 2: evt_00000000000040008000000000000004, signature good, signed 1 s ago, 0 s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000006, signature good, signed 0 s ago, - s after the one before, answered 204
+delivery 2: evt_00000000000040008000000000000005, signature good, signed 0 s ago, 0 s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000007, signature bad, signed 1 s ago, - s after the one before, answered 400
+delivery 2: evt_00000000000040008000000000000007, signature good, signed 1 s ago, 5 s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000008, signature good, signed 3600 s ago, - s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000009, signature good, signed 1 s ago, - s after the one before, answered 500
+delivery 2: evt_00000000000040008000000000000009, signature good, signed 1 s ago, 5 s after the one before, answered 500
+delivery 3: evt_00000000000040008000000000000009, signature good, signed 1 s ago, 10 s after the one before, answered 500
+delivery 1: evt_00000000000040008000000000000009, signature good, signed 0 s ago, - s after the one before, answered 204
+
+The log of the simulator, the lines of the events
+Event evt_00000000000040008000000000000001 of the rental 00000000-0000-4000-8000-000000000001, attempt 1: 204
+Event evt_00000000000040008000000000000002 of the rental 00000000-0000-4000-8000-000000000002, attempt 1: 500
+Event evt_00000000000040008000000000000002 of the rental 00000000-0000-4000-8000-000000000002, attempt 2: 500
+Event evt_00000000000040008000000000000002 of the rental 00000000-0000-4000-8000-000000000002, attempt 3: 204
+Event evt_00000000000040008000000000000004 of the rental 00000000-0000-4000-8000-000000000004, attempt 1: 204
+Event evt_00000000000040008000000000000004 of the rental 00000000-0000-4000-8000-000000000004, attempt 2: 204
+Event evt_00000000000040008000000000000006 of the rental 00000000-0000-4000-8000-000000000006, attempt 1: 204
+Event evt_00000000000040008000000000000005 of the rental 00000000-0000-4000-8000-000000000005, attempt 1: 204
+Event evt_00000000000040008000000000000007 of the rental 00000000-0000-4000-8000-000000000007, attempt 1: 400
+Event evt_00000000000040008000000000000007 of the rental 00000000-0000-4000-8000-000000000007, attempt 2: 204
+Event evt_00000000000040008000000000000008 of the rental 00000000-0000-4000-8000-000000000008, attempt 1: 204
+Event evt_00000000000040008000000000000009 of the rental 00000000-0000-4000-8000-000000000009, attempt 1: 500
+Event evt_00000000000040008000000000000009 of the rental 00000000-0000-4000-8000-000000000009, attempt 2: 500
+Event evt_00000000000040008000000000000009 of the rental 00000000-0000-4000-8000-000000000009, attempt 3: 500
+Event evt_00000000000040008000000000000009 of the rental 00000000-0000-4000-8000-000000000009, attempt 1: 204
+ALL PASS

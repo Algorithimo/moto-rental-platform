@@ -116,7 +116,16 @@ export class MotorcycleList {
       .motorcycles(page, this.filter())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (answer) => this.page.set(answer),
+        next: (answer) => {
+          const last = Math.ceil(answer.total / answer.pageSize);
+          // others removed motorcycles since the page was offered: the last one that exists is read
+          if (last > 0 && page > last) {
+            this.read(last);
+          } else {
+            this.page.set(answer);
+          }
+        },
+
         error: (error: unknown) => this.failure.set(sentenceOf(error)),
       });
   }

@@ -158,4 +158,26 @@ describe('the fleet', () => {
     expect(first.cancelled).toBe(true);
     expect(screen.said('tbody .plate')).toEqual(['ABC1D23']);
   });
+
+  it.each(['Next', 'Previous'])('a page that no longer exists, asked by "%s", gives the last one that does', async (which) => {
+    const screen = await fleetRead();
+    const turn = async (name: string, page: number) => {
+      await screen.press(name);
+      screen.http.expectOne(`${API}?page=${page}`).flush(pageOf(FLEET.slice(5), page, 11));
+      screen.harness.detectChanges();
+    };
+    if (which === 'Previous') {
+      await turn('Next', 2);
+      await turn('Next', 3);
+    }
+
+    // other people removed motorcycles until 5 are left: page 1 is all there is
+    await screen.press(which);
+    screen.http.expectOne(`${API}?page=2`).flush(pageOf([], 2, 5));
+    screen.harness.detectChanges();
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 5));
+    screen.harness.detectChanges();
+
+    expect(screen.said('.pager p')).toEqual(['Page 1 of 1, 5 motorcycles']);
+  });
 });

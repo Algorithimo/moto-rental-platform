@@ -248,3 +248,16 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 passed (1)
       Tests  10 passed (10)
 
+=== red 17 S4 (exit 1): **/motorcycle-list.spec.ts
+     × a page that no longer exists, asked by "Next", gives the last one that does 21ms
+     × a page that no longer exists, asked by "Previous", gives the last one that does 40ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a page that no longer exists, asked by "Next", gives the last one that does
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a page that no longer exists, asked by "Previous", gives the last one that does
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1", found none.
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+
+=== green 17 S4 (red above) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+

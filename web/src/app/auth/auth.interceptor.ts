@@ -7,7 +7,7 @@ import { APP_CONFIG } from '../config/app-config';
 import { Session } from './session';
 
 /**
- * The token goes to the API and nowhere else. A 401 renews it and repeats the request once, which is safe: what got a 401
+ * The access token goes to the API and nowhere else. A 401 renews it and repeats the request once, which is safe: what got a 401
  * stored nothing. Who asked receives the last answer, and does not treat 401 or 403: the screen of each is shown from here.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {

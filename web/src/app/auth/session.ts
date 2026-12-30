@@ -12,7 +12,7 @@ export interface Person {
 const MARK = 'signed-in';
 const ADDRESS = 'return-to';
 
-/** Who is signed in. The tokens are here, in memory, and nowhere else (D236). */
+/** Who is signed in. The tokens are in memory, here and in the adapter, and in no storage (D236). */
 @Injectable({ providedIn: 'root' })
 export class Session {
   readonly person = signal<Person | null>(null);

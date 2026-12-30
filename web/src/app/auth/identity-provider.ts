@@ -19,7 +19,7 @@ export interface IdentityProvider {
   renew(): Promise<Tokens | Failure>;
   /** Drops what is kept to renew. The provider is not told. */
   forget(): void;
-  /** Ends the session at the provider. False: it does not answer, so the session there may still be open. */
+  /** Ends the session at the provider, whose address takes the ID token. False: it does not answer, so the session there may still be open. */
   signOut(): Promise<boolean>;
 }
 

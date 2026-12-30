@@ -403,7 +403,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Main flow:**
   1. After the sign-in, the application connects to the live channel with the token, planned (#69, #70).
   2. The platform sends each person what their role may see, planned (#69): to a driver, the confirmation of their own payment and the motorcycles that stopped or started being available; to an administrator, each new notification.
-  3. The screen that shows the list or the payment changes with no reload, planned (#70).
+  3. The screen that shows the list or the payment changes with no reload, planned (#70). It also reads the state again from time to time: alone at first, and then, more spaced, as a reserve for a notice that is lost, planned (#70).
 - **Alternative flows:**
   - A1. The connection drops: the application reconnects and reads the current state again, planned (#70).
 - **Exceptions:**

@@ -169,3 +169,26 @@ Actual:   "PUT /api/admin/motorcycles/{id}/plate"
    204 expected: 401 application/problem+json {"title":"Unauthorized","status":401,"detail":"Sign in to do this. If you had signed in, sign in again: your session may have ended.","traceId":"00-9c37195db5666d5bb056221e279fe531-e1328b7f1c956353-02"}
 Failed!  - Failed:    12, Passed:     0, Skipped:     0, Total:    12, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+== Step 5, a rental with no field for its payment
+  Failed MotorcycleRental.IntegrationTests.RentalPaymentStatusTests.A_returned_rental_is_waiting_in_the_answer_of_the_return_in_the_rental_and_in_the_list [1 s]
+   System.Collections.Generic.KeyNotFoundException : The given key 'paymentStatus' was not present in the dictionary.
+  Failed MotorcycleRental.IntegrationTests.RentalPaymentStatusTests.A_rental_with_no_payment_says_nothing_of_it [73 ms]
+  Failed MotorcycleRental.IntegrationTests.RentalPaymentStatusTests.A_rental_paid_or_refused_says_so_to_its_driver_and_to_the_administrator [154 ms]
+Failed!  - Failed:     3, Passed:     0, Skipped:     0, Total:     3, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Step 5, the tests that hold the reads and the fields of the rental
+  Failed MotorcycleRental.IntegrationTests.ReturnPaymentStoredTests.The_payment_costs_the_return_one_trip_to_the_database_and_no_more [119 ms]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: "SELECT Rentals, Motorcycles, Drivers"
+Actual:   "SELECT Rentals, Motorcycles, Drivers, Payments"
+                                               ↑ (pos 36)
+  Failed MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "GET /api/rentals/{id}", status: "200", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [90 ms]
+   Assert.Equal() Failure: Strings differ
+                                       ↓ (pos 147)
+Expected: ···"tionalAmount,finalAmount,createdAt,updatedAt"
+Actual:   ···"tionalAmount,finalAmount,paymentStatus,createdAt,u"···
+                                       ↑ (pos 147)
+  Failed MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals", status: "201", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [83 ms]
+  Failed MotorcycleRental.IntegrationTests.ApiDocumentTests.The_success_of_each_operation_has_the_schema_of_what_it_answers(operation: "POST /api/rentals/{id}/return", status: "200", data: "id,motorcycleId,driverId,plan,startDate,expectedEn"···) [78 ms]
+Failed!  - Failed:     4, Passed:   124, Skipped:     0, Total:   128, Duration: 14 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

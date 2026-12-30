@@ -62,11 +62,11 @@ import { refusalOf, UNEXPECTED } from '../api/refusal';
         </table>
         <div class="pager">
           @if (filter() && pages() === 1) {
-            <p>{{ page.total }} {{ page.total === 1 ? 'motorcycle' : 'motorcycles' }}</p>
+            <p>{{ counted() }}</p>
           } @else {
             <nav class="pager" aria-label="Pages">
               <button type="button" class="second" [disabled]="page.page === 1" (click)="turn(page.page - 1)">Previous</button>
-              <p>Page {{ page.page }} of {{ pages() }}, {{ page.total }} motorcycles</p>
+              <p>Page {{ page.page }} of {{ pages() }}, {{ counted() }}</p>
               <button type="button" class="second" [disabled]="page.page === pages()" (click)="turn(page.page + 1)">Next</button>
             </nav>
           }
@@ -92,6 +92,11 @@ import { refusalOf, UNEXPECTED } from '../api/refusal';
 export class MotorcycleList {
   protected readonly page = signal<Page<Motorcycle> | undefined>(undefined);
   protected readonly pages = computed(() => Math.ceil((this.page()?.total ?? 0) / (this.page()?.pageSize ?? 1)));
+
+  protected readonly counted = computed(() => {
+    const total = this.page()?.total ?? 0;
+    return `${total} ${total === 1 ? 'motorcycle' : 'motorcycles'}`;
+  });
 
   /** The part of the plate of the last search. */
   protected readonly filter = signal('');
@@ -136,34 +141,35 @@ export class MotorcycleList {
       .subscribe({
         next: (answer) => {
           const last = Math.ceil(answer.total / answer.pageSize);
-          // others removed motorcycles since the page was offered: the last one that exists is read
           const plate = this.registered();
           if (plate && !answer.items.some((motorcycle) => motorcycle.plate === plate)) {
-            // the pages are in the order of the plates, so what is left to look at is cut in half at each read
-            const { items } = answer;
-            if (items.length && plate > items[items.length - 1].plate) {
-              from = page + 1;
-            } else if (!items.length || plate < items[0].plate) {
-              to = page - 1;
-            } else {
-              to = from - 1; // its place is in this page, and it is not here: somebody removed it
-            }
-            to = Math.min(to, last);
+            [from, to] = whereElse(plate, answer.items, page, from, Math.min(to, last));
             if (from <= to) {
               this.read(Math.floor((from + to) / 2), from, to);
               return;
             }
           }
+          // others removed motorcycles since the page was offered: the last one that exists is read
           if (last > 0 && page > last) {
             this.read(last);
           } else {
             this.page.set(answer);
           }
         },
-
         error: (error: unknown) => this.failure.set(sentenceOf(error)),
       });
   }
+}
+
+/**
+ * The pages where the plate may still be, after one that does not have it: they are in the order of the plates, so what is
+ * left is cut in half at each read. None ("from" after "to") when its place is in this page: somebody removed it.
+ */
+function whereElse(plate: string, items: Motorcycle[], page: number, from: number, to: number): [number, number] {
+  if (items.length && plate > items[items.length - 1].plate) {
+    return [page + 1, to];
+  }
+  return !items.length || plate < items[0].plate ? [from, Math.min(to, page - 1)] : [from, from - 1];
 }
 
 /** Back and Forward bring the state of a navigation again, and then it is not news. */
@@ -171,8 +177,7 @@ function registeredBy(navigation: Navigation | null): string | undefined {
   return navigation?.trigger === 'popstate' ? undefined : (navigation?.extras.state?.['registered'] as string | undefined);
 }
 
-function sentenceOf(
-error: unknown): string {
+function sentenceOf(error: unknown): string {
   const refusal = refusalOf(error);
   return (refusal.answered && (refusal.sentence ?? Object.values(refusal.fields)[0])) || UNEXPECTED;
 }

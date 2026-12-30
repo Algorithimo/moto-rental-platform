@@ -1,16 +1,10 @@
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
-
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-
 import { Router, RouterLink } from '@angular/router';
-
 
 import { ApiClient } from '../api/api-client';
 import { refusalOf } from '../api/refusal';
-
-
 import { check, Typed } from './motorcycle-rules';
-
 
 interface Field {
   name: keyof Typed;
@@ -85,12 +79,10 @@ export class MotorcycleForm {
     { name: 'plate', label: 'Plate', hint: 'ABC1234 or ABC1D23; kept in capitals' },
   ];
   protected readonly sending = signal(false);
-
   /** The mistake of each field, told under it. */
   protected readonly errors = signal<Partial<Typed>>({});
   /** What is told on top of the form. */
   protected readonly refused = signal<string | undefined>(undefined);
-
   /** No answer arrived, so the motorcycle may have been registered. */
   protected readonly lost = signal(false);
 
@@ -110,7 +102,6 @@ export class MotorcycleForm {
     if (this.sending()) {
       return;
     }
-
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
     this.lost.set(false);
     this.tell(check(typed, new Date()));
@@ -141,7 +132,6 @@ export class MotorcycleForm {
     afterNextRender(() => (this.host.querySelector<HTMLElement>('[aria-invalid]') ?? this.host.querySelector('h1'))?.focus(), {
       injector: this.injector,
     });
-
   }
 
   private tell(mistakes: Partial<Typed>): void {

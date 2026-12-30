@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, Motorcycle, Page } from '../api/api-client';
+import { refusalOf, UNEXPECTED } from '../api/refusal';
 
 /** The fleet, for the administrator (the prototype, screen "fleet"). */
 @Component({
@@ -68,6 +69,12 @@ import { ApiClient, Motorcycle, Page } from '../api/api-client';
         }
       </div>
       }
+    } @else if (failure()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>{{ failure() }}</p>
+      </div>
+      <div class="actions"><button type="button" class="main" (click)="read(1)">Try again</button></div>
     } @else {
       <div class="message busy"
  role="status">
@@ -84,6 +91,9 @@ export class MotorcycleList {
   /** The part of the plate of the last search. */
   protected readonly filter = signal('');
 
+  /** Why the last read brought nothing: the sentence of the API, or the general one when no answer arrived. */
+  protected readonly failure = signal<string | undefined>(undefined);
+
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -98,9 +108,19 @@ export class MotorcycleList {
 
   protected read(page: number): void {
     this.page.set(undefined);
+    this.failure.set(undefined);
+
     this.api
       .motorcycles(page, this.filter())
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((answer) => this.page.set(answer));
+      .subscribe({
+        next: (answer) => this.page.set(answer),
+        error: (error: unknown) => this.failure.set(sentenceOf(error)),
+      });
   }
+}
+
+function sentenceOf(error: unknown): string {
+  const refusal = refusalOf(error);
+  return (refusal.answered && (refusal.sentence ?? Object.values(refusal.fields)[0])) || UNEXPECTED;
 }

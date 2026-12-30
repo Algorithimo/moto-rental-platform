@@ -1,5 +1,7 @@
 import { API, FLEET, openedAt, pageOf } from './testing';
 
+const FAILED = { detail: 'An error occurred while processing your request' };
+
 describe('the fleet', () => {
   it('UT-009 says that the motorcycles are being loaded', async () => {
     const screen = await openedAt('/motorcycles');
@@ -95,6 +97,23 @@ describe('the fleet', () => {
     await screen.press('Clear the search');
     screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
     screen.harness.detectChanges();
+    expect(screen.said('tbody .plate')).toHaveLength(5);
+  });
+
+  it('UT-015 shows the error of the API and reads the list again', async () => {
+    const screen = await openedAt('/motorcycles');
+
+    screen.http.expectOne(`${API}?page=1`).flush(FAILED, { status: 500, statusText: 'Server Error' });
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+
+    await screen.press('Try again');
+    expect(screen.said('[role="status"]')).toEqual(['Loading the motorcycles']);
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+    expect(screen.said('[role="alert"]')).toEqual([]);
     expect(screen.said('tbody .plate')).toHaveLength(5);
   });
 });

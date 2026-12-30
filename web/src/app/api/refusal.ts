@@ -13,7 +13,7 @@ interface Problem {
 }
 
 /** The sentence of the API for what nobody expected, said too when what answered was not the API. */
-const UNEXPECTED = 'An error occurred while processing your request';
+export const UNEXPECTED = 'An error occurred while processing your request';
 
 /**
  * No answer: the connection was lost, the limit of time passed, or a success came that cannot be read. After a registration,

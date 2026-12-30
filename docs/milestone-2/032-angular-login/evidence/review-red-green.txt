@@ -40,3 +40,12 @@ Tests  4 failed | 136 passed (140)
 
 ## Green
 Tests  140 passed (140)
+
+## 2, when the browser keeps the page and brings it back, so no guard runs: red
+FAIL  |web| src/app/signin/sign-in.spec.ts > SignIn > /signed-out brought back by the browser after a new sign-in resumes the session
+FAIL  |web| src/app/signin/sign-in.spec.ts > SignIn > /signin/ended brought back by the browser after a new sign-in resumes the session
+AssertionError: expected [] to deeply equal [ 'resume' ]
+Tests  2 failed | 140 passed (142)
+
+## Green
+Tests  142 passed (142)

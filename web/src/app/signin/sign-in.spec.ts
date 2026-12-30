@@ -143,4 +143,16 @@ describe('SignIn', () => {
 
     expect(buttons()[0].disabled).toBe(false);
   });
+
+  it.each(['/signed-out', '/signin/ended'])('%s brought back by the browser after a new sign-in resumes the session', async (url) => {
+    await open(url);
+    sessionStorage.setItem('signed-in', 'yes');
+
+    window.dispatchEvent(new Event('pageshow'));
+    await settled();
+
+    expect(provider.asked).toEqual(['resume']);
+    expect(said('status')).toBe('Signing you in');
+    expect(said('alert')).toBeUndefined();
+  });
 });

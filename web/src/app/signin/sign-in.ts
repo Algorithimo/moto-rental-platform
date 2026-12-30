@@ -14,7 +14,7 @@ const BUTTONS = {
 /** The states of the sign-in that the application draws, one for each address (the prototype, screen "signin"). */
 @Component({
   selector: 'app-sign-in',
-  host: { '(window:pageshow)': 'leaving.set(false)' },
+  host: { '(window:pageshow)': 'shown()' },
   template: `
     <h1>Rent a motorcycle by the day</h1>
     @if (leaving()) {
@@ -57,6 +57,14 @@ export class SignIn {
   protected readonly leaving = signal(false);
 
   private readonly router = inject(Router);
+
+  /** No guard runs for a page that the browser kept and brings back. */
+  protected shown(): void {
+    this.leaving.set(false);
+    if (['signed-out', 'ended'].includes(this.state) && this.session.wasSignedIn()) {
+      void this.press();
+    }
+  }
 
   protected async press(): Promise<void> {
     if (this.state === 'forbidden') {

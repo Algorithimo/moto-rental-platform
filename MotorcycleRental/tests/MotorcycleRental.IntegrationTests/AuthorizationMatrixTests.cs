@@ -1,6 +1,10 @@
 using System.Net;
 using System.Text;
-using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -60,6 +64,43 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         }
     }
 
+    [Fact]
+    public void Every_endpoint_has_a_row()
+    {
+        Assert.Equal(Rows(), api.OnHost(EndpointsOf));
+    }
+
+    /// <summary>The comparison above sees an endpoint that nobody put in the matrix.</summary>
+    [Fact]
+    public async Task An_endpoint_with_no_row_is_seen()
+    {
+        await using var host = HostWithAnEndpointNobodyMarked();
+
+        Assert.Equal(["GET /unmarked"], EndpointsOf(host.Services).Except(Rows()));
+    }
+
+    [Fact]
+    public async Task An_endpoint_with_no_mark_asks_for_a_signed_in_caller()
+    {
+        await using var host = HostWithAnEndpointNobodyMarked();
+        using var client = host.CreateClient();
+
+        Assert.Equal("200", await StatusAsync(client.SignIn(api.Issuer.Token(roles: null)), "GET", "/unmarked"));
+        Assert.Equal(NotSignedIn, await StatusAsync(client.SignIn(null), "GET", "/unmarked"));
+    }
+
+    private WebApplicationFactory<Program> HostWithAnEndpointNobodyMarked() => api.NewHost(b => b.ConfigureTestServices(services =>
+        services.AddControllers().AddApplicationPart(typeof(UnmarkedController).Assembly)));
+
+    private static IEnumerable<string> Rows() => Matrix.Select(row => $"{row.Data.Item1} {row.Data.Item2}").Order(StringComparer.Ordinal);
+
+    /// <summary>The endpoints a host really has. A health check accepts any method, so it names none: GET stands for them.</summary>
+    private static IEnumerable<string> EndpointsOf(IServiceProvider host) => host.GetRequiredService<EndpointDataSource>().Endpoints
+        .OfType<RouteEndpoint>()
+        .SelectMany(e => (e.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? ["GET"])
+            .Select(method => $"{method} /{e.RoutePattern.RawText!.TrimStart('/')}"))
+        .Order(StringComparer.Ordinal);
+
     /// <summary>
     /// Routing answers the first four with none of the marks of the endpoint, so any role is told. The type of a JSON
     /// body is looked at by the endpoint, after its mark.
@@ -104,4 +145,12 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
         return ((int)response.StatusCode).ToString();
     }
+}
+
+/// <summary>An endpoint only the tests have, written by somebody who forgot to say who may call it.</summary>
+[Route("unmarked")]
+public class UnmarkedController : ControllerBase
+{
+    [HttpGet]
+    public IActionResult Get() => Ok();
 }

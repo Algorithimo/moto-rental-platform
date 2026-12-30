@@ -24,4 +24,5 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 |---|---|
 | GitHub shows `.html` as source and does not render `.bpmn`. | Markdown pages embed the generated `.svg`; the HTML roadmap is opened locally. |
 | Paragraphs in Portuguese added to the README in #16 and #17 went to `main` with their accents as single Latin-1 bytes: the helper that edits byte for byte wrote the new text in that encoding, and GitHub showed broken characters (#18). | After an edit that adds text with accents, check the file is valid UTF-8 (`iconv -f utf-8 -t utf-8 <file> > /dev/null`). No check of the repository does it. |
+| The checkers of the system use cases (#85), of the functional test cases (#86) and of the collaborations (#89) failed on a note of version: they read "decided in #n" anywhere in the page as a choice still open, and the issue was closed (#303). | In a note about a closed issue write "answered by #n" or "as D245 says". |
 | The diagrams in `docs/process.md` describe the code as it was when drawn; they go stale silently. | An issue that changes a drawn behaviour updates the model and the divergence table in the same pull request. |

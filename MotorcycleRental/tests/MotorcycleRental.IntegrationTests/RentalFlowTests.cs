@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.IntegrationTests.Support;
@@ -28,16 +29,26 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         var rental = await RentForSevenDaysAsync();
 
         rental.AssertCreated();
+        var motorcycle = await api.OnDatabaseAsync(db => db.Motorcycles.Select(m => m.Id).SingleAsync());
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal(rental.Id, stored.Id);
+        Assert.Equal((motorcycle, RentalPlan.Days7, 30m), (stored.MotorcycleId, stored.Plan, stored.DailyRate));
+        Assert.Equal(new DateTime(2030, 6, 11), stored.Period.StartDate);
+        Assert.Equal(new DateTime(2030, 6, 18), stored.Period.ExpectedEndDate);
+        Assert.Equal(RentalStatus.Active, stored.Status);
+
+        Assert.Equal((motorcycle, "Days7", 30m),
+            (rental.Data.GetProperty("motorcycleId").GetGuid(), rental.Data.GetProperty("plan").GetString(), rental.Amount("dailyRate")));
         Assert.Equal(new DateTime(2030, 6, 11), rental.Day("startDate"));
         Assert.Equal(new DateTime(2030, 6, 18), rental.Day("expectedEndDate"));
         Assert.Equal(210m, rental.Amount("totalAmount"));
         Assert.Equal("Active", rental.Data.GetProperty("status").GetString());
 
-        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
-        Assert.Equal(rental.Id, stored.Id);
-        Assert.Equal(new DateTime(2030, 6, 11), stored.Period.StartDate);
-        Assert.Equal(new DateTime(2030, 6, 18), stored.Period.ExpectedEndDate);
-        Assert.Equal(RentalStatus.Active, stored.Status);
+        var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
+        Assert.Equal(("Active", new DateTime(2030, 6, 11), new DateTime(2030, 6, 18)),
+            (read.Data.GetProperty("status").GetString(), read.Day("startDate"), read.Day("expectedEndDate")));
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
+            (read.Data.GetProperty("returnDate").ValueKind, read.Data.GetProperty("finalAmount").ValueKind));
     }
 
     [Fact]
@@ -182,12 +193,64 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(new DateTime(2030, 6, 20), returned.Day("endDate"));
 
         var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
-        Assert.Equal(310m, read.Amount("finalAmount"));
+        Assert.Equal(("Completed", new DateTime(2030, 6, 20), 100m, 310m),
+            (read.Data.GetProperty("status").GetString(), read.Day("returnDate"), read.Amount("additionalAmount"), read.Amount("finalAmount")));
 
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
         Assert.Equal(RentalStatus.Completed, stored.Status);
         Assert.Equal(310m, stored.FinalAmount);
         Assert.Equal(new DateTime(2030, 6, 20), stored.Period.EndDate);
+    }
+
+    private async Task<Answer> RentedAndReturnedOn18JuneAsync()
+    {
+        var rental = await RentForSevenDaysAsync();
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" })).Status);
+        return rental;
+    }
+
+    private async Task AssertReturnedOn18JuneAsync()
+    {
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal((RentalStatus.Completed, new DateTime(2030, 6, 18), 210m), (stored.Status, stored.ReturnDate, stored.FinalAmount));
+    }
+
+    [Fact]
+    public async Task The_simulation_of_a_returned_rental_is_refused()
+    {
+        var rental = await RentedAndReturnedOn18JuneAsync();
+
+        var simulation = await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = "2030-06-20" });
+
+        simulation.AssertRefused("Rental is not active");
+        await AssertReturnedOn18JuneAsync();
+    }
+
+    /// <summary>The answer of the first was lost, and it had no key.</summary>
+    [Fact]
+    public async Task A_return_repeated_with_no_key_is_refused_and_the_list_shows_the_rental_completed()
+    {
+        var rental = await RentedAndReturnedOn18JuneAsync();
+
+        var repeated = await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });
+
+        repeated.AssertRefused("Rental is not active");
+        var listed = await api.Client.OnlyRentalOfAsync(rental.Data.GetProperty("driverId").GetGuid());
+        Assert.Equal((rental.Id, "Completed", 210m),
+            (listed.GetProperty("id").GetGuid(), listed.GetProperty("status").GetString(), listed.GetProperty("finalAmount").GetDecimal()));
+    }
+
+    [Fact]
+    public async Task A_second_return_on_another_day_is_refused_and_the_first_amount_stays()
+    {
+        var rental = await RentedAndReturnedOn18JuneAsync();
+        await using var host = api.HostAt("2030-06-20T12:00:00Z");
+        using var client = host.CreateClient();
+
+        var second = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-20" });
+
+        await AssertReturnedOn18JuneAsync();
+        second.AssertRefused("Rental is not active");
     }
 
     [Theory]

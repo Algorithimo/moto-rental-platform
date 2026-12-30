@@ -68,9 +68,12 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     public async Task A_photo_of_an_unknown_driver_still_answers_404()
     {
         using var form = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "cnh.png" } };
+        var before = await api.PhotosOfAsync();
 
-        (await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{UnknownId}/cnh-image", form, TestContext.Current.CancellationToken)))
-            .AssertNotFound("Driver not found");
+        var answer = await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{UnknownId}/cnh-image", form, TestContext.Current.CancellationToken));
+
+        Assert.Equal(before, await api.PhotosOfAsync());
+        answer.AssertNotFound("Driver not found");
     }
 
     [Fact]

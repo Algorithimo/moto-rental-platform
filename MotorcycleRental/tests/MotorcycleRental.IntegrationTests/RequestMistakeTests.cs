@@ -46,20 +46,58 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     {
         var answer = await PostAsync("/api/drivers", "{}");
 
+        Assert.Equal(0, await CountDriversAsync());
         answer.AssertInvalid(
             ("name", "Name is required"), ("cnpj", "CNPJ is required"),
             ("birthDate", "Birth date is required"), ("cnhNumber", "CNH number is required"),
             ("cnhType", "CNH type is required: A, B or AB"));
     }
 
+    /// <summary>17 years old today, a company number of one digit repeated, and a licence number with an Arabic digit.</summary>
+    [Fact]
+    public async Task A_sign_up_with_three_values_not_accepted_is_told_all_and_not_stored()
+    {
+        var answer = await PostAsync("/api/drivers",
+            """{"name":"Driver One","cnpj":"11.111.111/1111-11","birthDate":"2012-06-11","cnhNumber":"1234567890\u0661","cnhType":"A"}""");
+
+        Assert.Equal(0, await CountDriversAsync());
+        answer.AssertInvalid(
+            ("birthDate", "Driver must be at least 18 years old"), ("cnpj", "CNPJ is not valid"), ("cnhNumber", "CNH must have 11 digits"));
+    }
+
+    private Task<int> CountDriversAsync() => api.OnDatabaseAsync(db => db.Drivers.CountAsync());
+
     [Fact]
     public async Task A_motorcycle_and_a_rental_with_nothing_are_told_every_required_field_at_once()
     {
-        (await PostAsync("/api/admin/motorcycles", "{}")).AssertInvalid(
+        var motorcycle = await PostAsync("/api/admin/motorcycles", "{}");
+        await AssertNoMotorcycleAsync();
+        motorcycle.AssertInvalid(
             ("identifier", "Identifier is required"), ("year", "Year is required"), ("model", "Model is required"), ("plate", "Plate is required"));
-        (await PostAsync("/api/rentals", "{}")).AssertInvalid(
+
+        // who may rent, and a motorcycle to be rented
+        (await api.Client.SignUpWithPhotoAsync()).AssertCreated();
+        (await api.Client.RegisterMotorcycleAsync()).AssertCreated();
+        var rental = await PostAsync("/api/rentals", "{}");
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+        rental.AssertInvalid(
             ("motorcycleId", "Motorcycle ID is required"),
             ("plan", "Plan is required: Days7, Days15, Days30, Days45 or Days50"));
+    }
+
+    [Fact]
+    public async Task A_motorcycle_with_a_plate_and_a_year_not_accepted_is_told_both_and_not_stored()
+    {
+        var answer = await PostAsync("/api/admin/motorcycles", """{"identifier":"MOTO-001","year":2032,"model":"Model A","plate":"ABC-1234"}""");
+
+        await AssertNoMotorcycleAsync();
+        answer.AssertInvalid(("plate", "Plate must be in format ABC1234 or ABC1D23"), ("year", "Year must be between 1900 and 2031"));
+    }
+
+    private async Task AssertNoMotorcycleAsync()
+    {
+        Assert.Equal(0, await CountMotorcyclesAsync());
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.OutboxMessages.CountAsync()));
     }
 
     [Theory]
@@ -166,7 +204,8 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_body_of_another_type_is_answered_415()
     {
-        (await PostAsync("/api/drivers", "name=Driver", "application/x-www-form-urlencoded")).AssertShape(HttpStatusCode.UnsupportedMediaType);
+        (await PostAsync("/api/drivers", "name=Driver", "application/x-www-form-urlencoded")).AssertProblem(HttpStatusCode.UnsupportedMediaType,
+            "This type of content is not accepted: send application/json, or multipart/form-data for a file");
     }
 
     [Theory]
@@ -188,20 +227,32 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_photo_that_was_not_sent_is_told_by_its_field()
     {
+        var driver = (await api.Client.SignUpDriverAsync()).Id;
         using var form = new MultipartFormDataContent { { new StringContent("x"), "other" } };
 
-        (await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{AnId}/cnh-image", form, TestContext.Current.CancellationToken)))
-            .AssertInvalid("file", "File is required");
+        var answer = await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{driver}/cnh-image", form, TestContext.Current.CancellationToken));
+
+        await AssertNoPhotoAsync(driver);
+        answer.AssertInvalid("file", "File is required");
+    }
+
+    private async Task AssertNoPhotoAsync(Guid driver)
+    {
+        Assert.Null((await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHImageUrl);
+        Assert.Empty(await api.PhotosOfAsync(driver));
     }
 
     [Fact]
     public async Task A_form_that_cannot_be_read_is_told_what_to_send()
     {
+        var driver = (await api.Client.SignUpDriverAsync()).Id;
         using var content = new StringContent("not a form");
         content.Headers.ContentType = System.Net.Http.Headers.MediaTypeHeaderValue.Parse("multipart/form-data; boundary=x");
 
-        (await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{AnId}/cnh-image", content, TestContext.Current.CancellationToken)))
-            .AssertProblem(HttpStatusCode.BadRequest, "The form could not be read: send multipart/form-data with the file in the field \"file\"");
+        var answer = await Answer.FromAsync(await api.Client.PostAsync($"/api/drivers/{driver}/cnh-image", content, TestContext.Current.CancellationToken));
+
+        await AssertNoPhotoAsync(driver);
+        answer.AssertProblem(HttpStatusCode.BadRequest, "The form could not be read: send multipart/form-data with the file in the field \"file\"");
     }
 
     /// <summary>A valid motorcycle with the fields given, as they are written, in place of the year.</summary>

@@ -1,0 +1,6 @@
+# before, at 14be576: 754 unit and 764 integration, 0 failed (the base of the issue)
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln
+Aprovado!  – Com falha:     0, Aprovado:   754, Ignorado:     0, Total:   754, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   782, Ignorado:     0, Total:   782, Duração: 3 m 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

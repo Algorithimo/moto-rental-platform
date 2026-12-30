@@ -1,0 +1,764 @@
+# Deliberate breaks of #323 (2026-12-30)
+# Each one: the rule changed in MotorcycleRental/src (file:line, - before, + after), the test that failed, its message and
+# the line of the test that failed; then the line put back. 62 breaks. Messages of dotnet test are in Portuguese.
+
+## FT-070 a: a claim is not free at the exact end of its time
+change: MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs:27
+  - held."ExpiresAt" <= excluded
+  + held."ExpiresAt" < excluded
+red: IdempotencyTests.A_rental_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Driver already has an active rental"
+    Actual:   "The first request with this Idempotency-Key is sti"···
+    ↑ (pos 0)
+  at IdempotencyTests.cs:629: refused.Answer.AssertRefused(refusal);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-070 b: a late answer is kept whatever the claim
+change: MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs:43
+  - context.IdempotencyKeys.Where(r => r.Id == claimId).ExecuteUpdateAsync
+  + context.IdempotencyKeys.ExecuteUpdateAsync
+red: IdempotencyTests.A_rental_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (Conflict, "application/problem+json", null)
+    Actual:   Tuple (Created, "application/json; charset=utf-8", "/api/rentals/d3be3aff-a8c6-475c-9b16-e4324baf224b")
+  at IdempotencyTests.cs:75: Assert.Equal((first.Status, first.ContentType, first.Location), (repeated.Status, repeated.ContentType, repeated.Location));
+  at IdempotencyTests.cs:636: AssertReplayOf(refused, await SendAsync(client, path, body));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-070 c: the list of the driver has only completed rentals
+change: MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:27
+  - .Where(r => r.DriverId == driverId)
+  + .Where(r => r.DriverId == driverId && r.Status == RentalStatus.Completed)
+red: IdempotencyTests.A_rental_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    Assert.Single() Failure: The collection was empty
+  at IdempotencyTests.cs:587: var listed = await api.Client.OnlyRentalOfAsync(stored.DriverId);
+  at IdempotencyTests.cs:622: await assertDoneOnce();
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-104 a: a claim is not free at the exact end of its time
+change: MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs:27
+  - held."ExpiresAt" <= excluded
+  + held."ExpiresAt" < excluded
+red: IdempotencyTests.A_return_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Rental is not active"
+    Actual:   "The first request with this Idempotency-Key is sti"···
+    ↑ (pos 0)
+  at IdempotencyTests.cs:629: refused.Answer.AssertRefused(refusal);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-104 b: a rental may be returned twice
+change: MotorcycleRental.Domain/Entities/Rental.cs:79
+  -         public void ProcessReturn(DateTime returnDate, DateTime today)
+  -         {
+  -             if (Status != RentalStatus.Active)
+  -                 throw new InvalidDomainOperationException("Rental is not active");
+  +         public void ProcessReturn(DateTime returnDate, DateTime today)
+  +         {
+red: IdempotencyTests.A_return_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    409 expected: 200 application/json {"success":true,"data":{"id":"a49ab05e-a5f9-4fef-b798-64962089efd2","motorcycleId":"1b6d5593-5cb3-4c04-b420-c2f114da90ee","driverId":"7cc086ff-d6e2-4a6e-a6a0-91a9a87429a7","plan":"Days7","startDate":"2030-06-11T00:00:00","exp
+  at IdempotencyTests.cs:629: refused.Answer.AssertRefused(refusal);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-104 c: the list of the driver has only active rentals
+change: MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:27
+  - .Where(r => r.DriverId == driverId)
+  + .Where(r => r.DriverId == driverId && r.Status == RentalStatus.Active)
+red: IdempotencyTests.A_return_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    Assert.Single() Failure: The collection was empty
+  at IdempotencyTests.cs:599: var listed = await api.Client.OnlyRentalOfAsync(stored.DriverId);
+  at IdempotencyTests.cs:622: await assertDoneOnce();
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-104 d: a late answer is kept whatever the claim
+change: MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs:43
+  - context.IdempotencyKeys.Where(r => r.Id == claimId).ExecuteUpdateAsync
+  + context.IdempotencyKeys.ExecuteUpdateAsync
+red: IdempotencyTests.A_return_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (Conflict, "application/problem+json", null)
+    Actual:   Tuple (OK, "application/json; charset=utf-8", null)
+  at IdempotencyTests.cs:75: Assert.Equal((first.Status, first.ContentType, first.Location), (repeated.Status, repeated.ContentType, repeated.Location));
+  at IdempotencyTests.cs:636: AssertReplayOf(refused, await SendAsync(client, path, body));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-092: a refusal is kept for 48 hours
+note: A_key_is_forgotten_24_hours_after_the_first_request runs too and stays green: it did not cover a refusal
+change: MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs:115
+  - claim.ClaimedAt + settings.KeyLifetime
+  + claim.ClaimedAt + (answer.Status >= 400 ? TimeSpan.FromHours(48) : settings.KeyLifetime)
+red: IdempotencyTests.A_repeated_return_gets_the_first_refusal_even_after_the_rental_was_returned
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 2)
+    Expected: "Rental is not active"
+    Actual:   "Return date cannot be after the expected end of th"···
+    ↑ (pos 2)
+  at IdempotencyTests.cs:415: afterwards.Answer.AssertRefused("Rental is not active");
+Com falha! – Com falha:     1, Aprovado:     1, Ignorado:     0, Total:     2, Duração: 2 s
+
+## FT-056: a refusal is kept for 48 hours
+change: MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs:115
+  - claim.ClaimedAt + settings.KeyLifetime
+  + claim.ClaimedAt + (answer.Status >= 400 ? TimeSpan.FromHours(48) : settings.KeyLifetime)
+red: IdempotencyTests.A_refusal_is_forgotten_24_hours_after_and_the_request_runs_again
+    201 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"Driver cannot rent. Only drivers with CNH type A or AB are allowed","traceId":"00-c09c8da2a4ddde48c2895ef58b4d5566-c660822f4eefc989-02"}
+  at IdempotencyTests.cs:528: afterwards.Answer.AssertCreated();
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-093: the key is not given back when the operation throws
+change: MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs:102
+  -                 await TryAsync(() => store.ReleaseAsync(claim.Id), claim);
+  -                 throw;
+  +                 throw;
+red: IdempotencyTests.A_return_that_failed_with_500_runs_again_with_the_same_key
+    Assert.Empty() Failure: Collection was not empty
+    Collection: [IdempotencyRecord { Body = null, ClaimedAt = 2030-06-10T12:00:00.0000000Z, ContentType = null, ExpiresAt = 2030-06-10T12:01:00.0000000Z, Id = 18895d65-c5bf-4b31-b0bb-05f0692ce7d6, ··· }]
+  at IdempotencyTests.cs:444: Assert.Empty(await KeysAsync());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-095: a return does not take the key
+change: MotorcycleRental.Api/Controllers/RentalsController.cs:169
+  -         [HttpPost("{id}/return")]
+  -         [Authorize(Policies.Driver)]
+  -         [Idempotent]
+  +         [HttpPost("{id}/return")]
+  +         [Authorize(Policies.Driver)]
+red: IdempotencyTests.A_return_with_a_malformed_key_is_refused_and_nothing_runs(key: "")
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (Active, null, null)
+    Actual:   Tuple (Completed, 2030-06-18T00:00:00.0000000, 210,00)
+  at IdempotencyTests.cs:429: Assert.Equal((RentalStatus.Active, null, null), (stored.Status, stored.ReturnDate, stored.FinalAmount));
+  at IdempotencyTests.cs:467: await AssertNotReturnedAsync();
+(3 rows of the theory red, the first one shown)
+Com falha! – Com falha:     3, Aprovado:     0, Ignorado:     0, Total:     3, Duração: 2 s
+
+## FT-102: a return does not take the key
+change: MotorcycleRental.Api/Controllers/RentalsController.cs:169
+  -         [HttpPost("{id}/return")]
+  -         [Authorize(Policies.Driver)]
+  -         [Idempotent]
+  +         [HttpPost("{id}/return")]
+  +         [Authorize(Policies.Driver)]
+red: IdempotencyTests.While_the_first_return_runs_a_repeated_one_is_told_to_wait
+    409 expected: 200 application/json {"success":true,"data":{"id":"2dbbc113-6f60-45d3-b0c6-70858b6062a0","motorcycleId":"90dd4893-5b0f-45e9-bdaa-ce552263d05f","driverId":"c90401c3-13e3-46f8-b1ab-86438411b74d","plan":"Days7","startDate":"2030-06-11T00:00:00","exp
+  at IdempotencyTests.cs:81: answer.Answer.AssertRefused(StillRunning);
+  at IdempotencyTests.cs:484: AssertStillRunning(await SendAsync(api.Client, path, On18June));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-103: a key used with another body is not refused
+change: MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs:59
+  - case var holder when holder.RequestHash != requestHash:
+  + case var holder when holder.RequestHash != requestHash && requestHash.Length == 0:
+red: IdempotencyTests.A_key_of_a_return_used_with_another_date_is_refused_and_the_first_answer_is_kept
+    422 expected: 200 application/json {"success":true,"data":{"id":"a082707a-79df-474f-a913-d7ce1491aeca","motorcycleId":"467ba5cc-e195-42a4-9d6e-3ad7f031eeaa","driverId":"eb6f91f6-472e-4e25-9647-96673a38ca1d","plan":"Days7","startDate":"2030-06-11T00:00:00","exp
+  at IdempotencyTests.cs:505: other.Answer.AssertProblem(HttpStatusCode.UnprocessableEntity, AnotherRequest);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-058: the list of the driver has only completed rentals
+change: MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:27
+  - .Where(r => r.DriverId == driverId)
+  + .Where(r => r.DriverId == driverId && r.Status == RentalStatus.Completed)
+red: IdempotencyTests.Without_a_key_nothing_is_stored_and_a_repeated_rental_is_refused_as_today
+    Assert.Single() Failure: The collection was empty
+  at IdempotencyTests.cs:260: var listed = await api.Client.OnlyRentalOfAsync(first.Data.GetProperty("driverId").GetGuid());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-023: the validator does not look at the year
+change: MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs:23
+  -                 .NotNull().WithMessage("Year is required")
+  -                 .InclusiveBetween(1900, nextYear)
+  -                 .WithMessage($"Year must be between 1900 and {nextYear}");
+  +                 .NotNull().WithMessage("Year is required");
+red: RequestMistakeTests.A_motorcycle_with_a_plate_and_a_year_not_accepted_is_told_both_and_not_stored
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 1)
+    Expected: ["plate: Plate must be in format ABC1234 or ABC1D23", "year: Year must be between 1900 and 2031"]
+    Actual:   ["plate: Plate must be in format ABC1234 or ABC1D23"]
+  at RequestMistakeTests.cs:94: answer.AssertInvalid(("plate", "Plate must be in format ABC1234 or ABC1D23"), ("year", "Year must be between 1900 and 2031"));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 978 ms
+
+## FT-023, no field: a motorcycle is stored before the refusal
+note: a line added before the refusal is written, and not a rule removed: no code that writes runs on this path
+change: MotorcycleRental.Api/Errors/ErrorAnswer.cs:60
+  -
+  +             context.HttpContext.RequestServices.GetRequiredService<MotorcycleRental.Application.Interfaces.IMotorcycleService>().CreateAsync(new("MOTO-009", 2030, "Model A", "ZZZ9Z99")).GetAwaiter().GetResult();
+red: RequestMistakeTests.A_motorcycle_and_a_rental_with_nothing_are_told_every_required_field_at_once
+    Assert.Equal() Failure: Values differ
+    Expected: 0
+    Actual:   1
+  at RequestMistakeTests.cs:99: Assert.Equal(0, await CountMotorcyclesAsync());
+  at RequestMistakeTests.cs:74: await AssertNoMotorcycleAsync();
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-060: a rental is stored before the refusal
+note: a line added before the refusal is written, and not a rule removed: no code that writes runs on this path
+change: MotorcycleRental.Api/Errors/ErrorAnswer.cs:60
+  -
+  +             var free = context.HttpContext.RequestServices.GetRequiredService<MotorcycleRental.Infrastructure.Data.AppDbContext>().Motorcycles.FirstOrDefault();
+  +             if (free is not null) context.HttpContext.RequestServices.GetRequiredService<MotorcycleRental.Application.Interfaces.IRentalService>().CreateAsync(new(free.Id, MotorcycleRental.Domain.Enums.RentalPlan.Days7), MotorcycleRental.Api.Security.SignedInPerson.Caller(context.HttpContext.User)).GetAwaiter().GetResult();
+red: RequestMistakeTests.A_motorcycle_and_a_rental_with_nothing_are_told_every_required_field_at_once
+    Assert.Equal() Failure: Values differ
+    Expected: 0
+    Actual:   1
+  at RequestMistakeTests.cs:82: Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 3 s
+
+## FT-032: the validator does not look at the digits of the company number
+change: MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:27
+  - .WithMessage("CNPJ must have 14 digits")
+  -                 .Must(cnpj => CNPJ.IsValid(DocumentDigits.Of(cnpj))).WithMessage("CNPJ is not valid");
+  + .WithMessage("CNPJ must have 14 digits");
+red: RequestMistakeTests.A_sign_up_with_three_values_not_accepted_is_told_all_and_not_stored
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 2)
+    Expected: ["birthDate: Driver must be at least 18 years old", "cnhNumber: CNH must have 11 digits", "cnpj: CNPJ is not valid"]
+    Actual:   ["birthDate: Driver must be at least 18 years old", "cnhNumber: CNH must have 11 digits"]
+  at RequestMistakeTests.cs:64: answer.AssertInvalid(
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-032, both sign-ups: a driver is stored before the refusal
+note: a line added before the refusal is written, and not a rule removed: no code that writes runs on this path
+change: MotorcycleRental.Api/Errors/ErrorAnswer.cs:60
+  -
+  +             context.HttpContext.RequestServices.GetRequiredService<MotorcycleRental.Application.Interfaces.IDriverService>().CreateAsync(new("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", MotorcycleRental.Domain.Enums.CNHType.A), MotorcycleRental.Api.Security.SignedInPerson.Caller(context.HttpContext.User)).GetAwaiter().GetResult();
+red: RequestMistakeTests.A_sign_up_with_three_values_not_accepted_is_told_all_and_not_stored
+    Assert.Equal() Failure: Values differ
+    Expected: 0
+    Actual:   1
+  at RequestMistakeTests.cs:63: Assert.Equal(0, await CountDriversAsync());
+red: RequestMistakeTests.A_sign_up_with_nothing_is_told_every_required_field_at_once
+    Assert.Equal() Failure: Values differ
+    Expected: 0
+    Actual:   1
+  at RequestMistakeTests.cs:49: Assert.Equal(0, await CountDriversAsync());
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 1 s
+
+## FT-044: a photo is stored before the refusal
+note: a line added before the refusal is written, and not a rule removed: no code that writes runs on this path
+change: MotorcycleRental.Api/Errors/ErrorAnswer.cs:60
+  -
+  +             if (context.RouteData.Values["id"] is string sentTo) context.HttpContext.RequestServices.GetRequiredService<MotorcycleRental.Application.Interfaces.IDriverService>().UpdateCNHImageAsync(Guid.Parse(sentTo), new() { ImageStream = new MemoryStream([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), FileName = "cnh.png" }, MotorcycleRental.Api.Security.SignedInPerson.Caller(context.HttpContext.User)).GetAwaiter().GetResult();
+red: RequestMistakeTests.A_form_that_cannot_be_read_is_told_what_to_send
+    Assert.Null() Failure: Value is not null
+    Expected: null
+    Actual:   "cnh/17338609-302d-47bd-accb-4b67fb480bf0/bf54320ba"···
+  at RequestMistakeTests.cs:241: Assert.Null((await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHImageUrl);
+  at RequestMistakeTests.cs:254: await AssertNoPhotoAsync(driver);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-046: the photo is uploaded before the driver is looked for
+change: MotorcycleRental.Application/Services/DriverService.cs:154
+  -                 var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
+  +                 await _storageService.UploadFileAsync(request.ImageStream, $"cnh/{id}/early.png", "image/png");
+  +                 var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
+red: ErrorStatusTests.A_photo_of_an_unknown_driver_still_answers_404
+    Assert.Equal() Failure: Collections differ
+    Expected: []
+    Actual:   ["cnh/11111111-1111-1111-1111-111111111111/early.png"]
+    ↑ (pos 0)
+  at ErrorStatusTests.cs:75: Assert.Equal(before, await api.PhotosOfAsync());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-086: a returned rental may be simulated, in the service and in the domain
+change: MotorcycleRental.Application/Services/RentalService.cs:150
+  -                 if (rental.Status != RentalStatus.Active)
+  -                 {
+  -                     return ApiResponse<RentalReturnSimulationResponse>.Refusal("Rental is not active");
+  -                 }
+  +
+change: MotorcycleRental.Domain/Entities/Rental.cs:72
+  -             if (Status != RentalStatus.Active)
+  -                 throw new InvalidDomainOperationException("Rental is not active");
+  +
+red: RentalFlowTests.The_simulation_of_a_returned_rental_is_refused
+    409 expected: 200 application/json {"success":true,"data":{"returnDate":"2030-06-20T00:00:00","totalDays":9,"dailyRate":30.00,"baseAmount":210.00,"penaltyAmount":0,"additionalAmount":100,"finalAmount":310.00,"message":"Late return detected. An additional fee o
+  at RentalFlowTests.cs:213: simulation.AssertRefused("Rental is not active");
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-094 a: a rental may be returned twice
+change: MotorcycleRental.Domain/Entities/Rental.cs:81
+  -             if (Status != RentalStatus.Active)
+  -                 throw new InvalidDomainOperationException("Rental is not active");
+  +
+red: RentalFlowTests.A_return_repeated_with_no_key_is_refused_and_the_list_shows_the_rental_completed
+    409 expected: 200 application/json {"success":true,"data":{"id":"3aea6d72-50d6-404b-836e-611b44ca8fbb","motorcycleId":"8875768f-e148-47be-8c07-4a0c9bdde856","driverId":"ab54e0e3-11f8-4fd1-90f7-2fd81d678331","plan":"Days7","startDate":"2030-06-11T00:00:00","exp
+  at RentalFlowTests.cs:225: repeated.AssertRefused("Rental is not active");
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-094 b: the list of the driver has only active rentals
+change: MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:27
+  - .Where(r => r.DriverId == driverId)
+  + .Where(r => r.DriverId == driverId && r.Status == RentalStatus.Active)
+red: RentalFlowTests.A_return_repeated_with_no_key_is_refused_and_the_list_shows_the_rental_completed
+    Assert.Single() Failure: The collection was empty
+  at RentalFlowTests.cs:226: var listed = await api.Client.OnlyRentalOfAsync(rental.Data.GetProperty("driverId").GetGuid());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-098: a rental may be returned twice
+change: MotorcycleRental.Domain/Entities/Rental.cs:81
+  -             if (Status != RentalStatus.Active)
+  -                 throw new InvalidDomainOperationException("Rental is not active");
+  +
+red: RentalFlowTests.A_second_return_on_another_day_is_refused_and_the_first_amount_stays
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (Completed, 2030-06-18T00:00:00.0000000, 210)
+    Actual:   Tuple (Completed, 2030-06-20T00:00:00.0000000, 310,00)
+  at RentalFlowTests.cs:203: Assert.Equal((RentalStatus.Completed, new DateTime(2030, 6, 18), 210m), (stored.Status, stored.ReturnDate, stored.FinalAmount));
+  at RentalFlowTests.cs:240: await AssertReturnedOn18JuneAsync();
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## Sentence of 405 changed
+change: MotorcycleRental.Api/Errors/ErrorAnswer.cs:84
+  - "This address does not accept this method"
+  + "This address does not take this method"
+red: EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 22)
+    Expected: "This address does not accept this method"
+    Actual:   "This address does not take this method"
+    ↑ (pos 22)
+  at EveryEndpointTests.cs:93: (await ProbeAsync(api.Client, "PATCH", endpoint.Path(UnknownId)))
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 342 ms
+
+## Sentence of 415 changed
+change: MotorcycleRental.Api/Errors/ErrorAnswer.cs:85
+  - "This type of content is not accepted: send application/json, or multipart/form-data for a file"
+  + "This type of content is not accepted"
+red: RequestMistakeTests.A_body_of_another_type_is_answered_415
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 36)
+    Expected: ···"f content is not accepted: send application/json, "···
+    Actual:   ···"f content is not accepted"
+  at RequestMistakeTests.cs:207: (await PostAsync("/api/drivers", "name=Driver", "application/x-www-form-urlencoded")).AssertProblem(HttpStatusCode.UnsupportedMediaType,
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 414 ms
+
+## FT-043: a photo is stored before the refusal
+note: a line added before the refusal is written, and not a rule removed: no code that writes runs on this path. The same line in ErrorAnswer.From(ActionContext) turned nothing red: this refusal does not go through it
+change: MotorcycleRental.Api/Controllers/Driver/DriversController.cs:121
+  -                 return HandleResponse(ApiResponse<DriverResponse>.ValidationFailure(new FieldError(nameof(file)
+  +                 await _driverService.UpdateCNHImageAsync(id, new UpdateDriverCNHImageRequest { ImageStream = new MemoryStream([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]), FileName = "cnh.png" }, User.Caller());
+  +                 return HandleResponse(ApiResponse<DriverResponse>.ValidationFailure(new FieldError(nameof(file)
+red: RequestMistakeTests.A_photo_that_was_not_sent_is_told_by_its_field
+    Assert.Null() Failure: Value is not null
+    Expected: null
+    Actual:   "cnh/afe64b14-68b1-4243-913a-aa442608a941/c5a629e0a"···
+  at RequestMistakeTests.cs:241: Assert.Null((await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHImageUrl);
+  at RequestMistakeTests.cs:235: await AssertNoPhotoAsync(driver);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-012 a: the list leaves out the rented motorcycles
+change: MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:37
+  - var query = DbSet.AsQueryable();
+  + var query = DbSet.Where(m => !m.Rentals.Any(r => r.Status == Domain.Enums.RentalStatus.Active));
+red: ListPagesTests.The_motorcycles_come_by_plate_and_a_rented_one_is_among_them
+    Assert.Equal() Failure: Collections differ at index 1
+    ↓ (pos 6)
+    Expected: "AAA0002"
+    Actual:   "AAA0003"
+    ↑ (pos 6)
+  at ListPagesTests.cs:250: Assert.Equal(["AAA0001", "AAA0002", "AAA0003", "AAA0004", "AAA0005"], Keys(Motorcycles, answer));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-012 b: the list is in the order of the registration
+change: MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:45
+  - query.OrderBy(m => m.Plate.Value).ToPageAsync
+  + query.OrderBy(m => m.CreatedAt).ToPageAsync
+red: ListPagesTests.The_motorcycles_come_by_plate_and_a_rented_one_is_among_them
+    Assert.Equal() Failure: Collections differ at index 0
+    ↓ (pos 6)
+    Expected: "AAA0001"
+    Actual:   "AAA0003"
+    ↑ (pos 6)
+  at ListPagesTests.cs:250: Assert.Equal(["AAA0001", "AAA0002", "AAA0003", "AAA0004", "AAA0005"], Keys(Motorcycles, answer));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-014: a filter that finds nothing is ignored
+change: MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:42
+  - query = query.Where(m => m.Plate.Value.Contains(upperFilter));
+  + if (await query.AnyAsync(m => m.Plate.Value.Contains(upperFilter))) query = query.Where(m => m.Plate.Value.Contains(upperFilter));
+red: ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found
+    Assert.Empty() Failure: Collection was not empty
+    Collection: ["ABC1D21", "ABC1D22", "ABC1D23", "XYZ9K87"]
+  at ListPagesTests.cs:384: Assert.Empty(Keys(Motorcycles, none));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-016: the model, in the mapping
+change: MotorcycleRental.Application/Mappings/MotorcycleMappingExtensions.cs:14
+  - motorcycle.Model,
+  + "another",
+red: MotorcyclePlateTests.A_plate_is_changed_in_any_case_and_with_spaces
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("MOTO-001", 2030, "Model A", "XYZ9K87")
+    Actual:   Tuple ("MOTO-001", 2030, "another", "XYZ9K87")
+  at MotorcyclePlateTests.cs:83: Assert.Equal(("MOTO-001", 2030, "Model A", "XYZ9K87"), (read.GetProperty("identifier").GetString(), read.GetProperty("year").GetInt32(),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-019 answer: the model, in the mapping
+change: MotorcycleRental.Application/Mappings/MotorcycleMappingExtensions.cs:14
+  - motorcycle.Model,
+  + "another",
+red: MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_with_its_event_and_can_be_read_back
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Model A"
+    Actual:   "another"
+    ↑ (pos 0)
+  at MotorcycleRegistrationTests.cs:29: Assert.Equal("Model A", created.Data.GetProperty("model").GetString());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-019 row: the model, in the entity
+change: MotorcycleRental.Domain/Entities/Motorcycle.cs:83
+  - Model = model.Trim();
+  + Model = "another";
+red: MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_with_its_event_and_can_be_read_back
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Model A"
+    Actual:   "another"
+    ↑ (pos 0)
+  at MotorcycleRegistrationTests.cs:27: Assert.Equal("Model A", stored.Model);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 941 ms
+
+## FT-021: an identifier that exists is refused
+change: MotorcycleRental.Application/Services/MotorcycleService.cs:63
+  - if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+  + if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate) || (await _unitOfWork.Motorcycles.GetPageByPlateAsync(null, 1, 100)).Items.Any(m => m.Identifier == request.Identifier))
+red: MotorcycleRegistrationTests.Two_motorcycles_may_have_the_same_identifier
+    201 expected: 409 application/problem+json {"title":"Conflict","status":409,"detail":"Plate already exists","traceId":"00-27e595df5399f06b2cc6e5b337450e73-ce131e8167fdd101-02"}
+  at MotorcycleRegistrationTests.cs:65: second.AssertCreated();
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-029 answer: the name, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:13
+  - driver.Name,
+  + "another",
+red: DriverSignUpTests.A_driver_who_signs_up_is_stored_and_can_be_read_back
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Driver One"
+    Actual:   "another"
+    ↑ (pos 0)
+  at DriverSignUpTests.cs:28: Assert.Equal("Driver One", created.Data.GetProperty("name").GetString());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 995 ms
+
+## FT-029 row: the name, in the entity
+change: MotorcycleRental.Domain/Entities/Driver.cs:103
+  - Name = name.Trim();
+  + Name = "another";
+red: DriverSignUpTests.A_driver_who_signs_up_is_stored_and_can_be_read_back
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Driver One"
+    Actual:   "another"
+    ↑ (pos 0)
+  at DriverSignUpTests.cs:24: Assert.Equal("Driver One", stored.Name);
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-029 reading: the name, only when read by id
+change: MotorcycleRental.Application/Services/DriverService.cs:126
+  -             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
+  +             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse() with { Name = "another" });
+red: DriverSignUpTests.A_driver_who_signs_up_is_stored_and_can_be_read_back
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Driver One"
+    Actual:   "another"
+    ↑ (pos 0)
+  at DriverSignUpTests.cs:32: Assert.Equal("Driver One", read.Data.GetProperty("name").GetString());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-019 reading: the model, only when read by id
+change: MotorcycleRental.Application/Services/MotorcycleService.cs:114
+  -             return ApiResponse<MotorcycleResponse>.SuccessResponse(motorcycle.ToResponse());
+  +             return ApiResponse<MotorcycleResponse>.SuccessResponse(motorcycle.ToResponse() with { Model = "another" });
+red: MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_with_its_event_and_can_be_read_back
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 0)
+    Expected: "Model A"
+    Actual:   "another"
+    ↑ (pos 0)
+  at MotorcycleRegistrationTests.cs:35: Assert.Equal("Model A", read.Data.GetProperty("model").GetString());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-037: the name, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:13
+  - driver.Name,
+  + "another",
+red: DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Driver One", "/api/drivers/23090605-ec45-48bf-930d-55a6f9f49998/"···)
+    Actual:   Tuple ("another", "/api/drivers/23090605-ec45-48bf-930d-55a6f9f49998/"···)
+  at DriverIdentityTests.cs:159: Assert.Equal(("Driver One", $"/api/drivers/{created.Id}/cnh-image"),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-037: the address of the photo, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:19
+  - driver.CNHImageUrl is null ? null : $"/api/drivers/{driver.Id}/cnh-image"
+  + null
+red: DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Driver One", "/api/drivers/63ad942a-5bb1-489b-9824-168dcc742cdd/"···)
+    Actual:   Tuple ("Driver One", null)
+  at DriverIdentityTests.cs:159: Assert.Equal(("Driver One", $"/api/drivers/{created.Id}/cnh-image"),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-038: the name, only when read by the identifier
+change: MotorcycleRental.Application/Services/DriverService.cs:138
+  -             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
+  +             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse() with { Name = "another" });
+red: DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone
+    Assert.Equal() Failure: Strings differ
+    ↓ (pos 105)
+    Expected: ···"05-207910c4a9f6","name":"Driver One","cnpj":"12345"···
+    Actual:   ···"05-207910c4a9f6","name":"another","cnpj":"12345678"···
+    ↑ (pos 105)
+  at DriverIdentityTests.cs:163: Assert.Equal(found.Data.GetRawText(), byIdentifier.Data.GetRawText());
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-041: the name, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:13
+  - driver.Name,
+  + "another",
+red: LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpeg", mediaType: "image/jpeg")
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (b4a39c5c-b141-4a62-a311-8a87c118fd46, "Driver One", "12345678000195", "12345678901", "A", "/api/drivers/b4a39c5c-b141-4a62-a311-8a87c118fd46/"···)
+    Actual:   Tuple (b4a39c5c-b141-4a62-a311-8a87c118fd46, "another", "12345678000195", "12345678901", "A", "/api/drivers/b4a39c5c-b141-4a62-a311-8a87c118fd46/"···)
+  at LicencePhotoUploadTests.cs:115: Assert.Equal((driver, "Driver One", "12345678000195", "12345678901", "A", $"/api/drivers/{driver}/cnh-image"),
+(4 rows of the theory red, the first one shown)
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 1 s
+
+## FT-041: the company number, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:14
+  - driver.CNPJ.Value,
+  + "another",
+red: LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpeg", mediaType: "image/jpeg")
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (f34a177b-8ef5-458a-8972-cbc5748300e0, "Driver One", "12345678000195", "12345678901", "A", "/api/drivers/f34a177b-8ef5-458a-8972-cbc5748300e0/"···)
+    Actual:   Tuple (f34a177b-8ef5-458a-8972-cbc5748300e0, "Driver One", "another", "12345678901", "A", "/api/drivers/f34a177b-8ef5-458a-8972-cbc5748300e0/"···)
+  at LicencePhotoUploadTests.cs:115: Assert.Equal((driver, "Driver One", "12345678000195", "12345678901", "A", $"/api/drivers/{driver}/cnh-image"),
+(4 rows of the theory red, the first one shown)
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 1 s
+
+## FT-041: the licence number, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:16
+  - driver.CNH.Number,
+  + "another",
+red: LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpeg", mediaType: "image/jpeg")
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (a0ed3ee1-fe50-46f3-8b00-3274828dbb93, "Driver One", "12345678000195", "12345678901", "A", "/api/drivers/a0ed3ee1-fe50-46f3-8b00-3274828dbb93/"···)
+    Actual:   Tuple (a0ed3ee1-fe50-46f3-8b00-3274828dbb93, "Driver One", "12345678000195", "another", "A", "/api/drivers/a0ed3ee1-fe50-46f3-8b00-3274828dbb93/"···)
+  at LicencePhotoUploadTests.cs:115: Assert.Equal((driver, "Driver One", "12345678000195", "12345678901", "A", $"/api/drivers/{driver}/cnh-image"),
+(4 rows of the theory red, the first one shown)
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 1 s
+
+## FT-041: the category, in the mapping
+change: MotorcycleRental.Application/Mappings/DriverMappingExtensions.cs:17
+  - driver.CNHType,
+  + Domain.Enums.CNHType.AB,
+red: LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpeg", mediaType: "image/jpeg")
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (db5fdd24-2c8a-47e9-918b-280beb24e8ea, "Driver One", "12345678000195", "12345678901", "A", "/api/drivers/db5fdd24-2c8a-47e9-918b-280beb24e8ea/"···)
+    Actual:   Tuple (db5fdd24-2c8a-47e9-918b-280beb24e8ea, "Driver One", "12345678000195", "12345678901", "AB", "/api/drivers/db5fdd24-2c8a-47e9-918b-280beb24e8ea/"···)
+  at LicencePhotoUploadTests.cs:115: Assert.Equal((driver, "Driver One", "12345678000195", "12345678901", "A", $"/api/drivers/{driver}/cnh-image"),
+(4 rows of the theory red, the first one shown)
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 2 s
+
+## FT-049: the available ones with no order by model
+change: MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:53
+  -                 .OrderBy(m => m.Model)
+  -                 .ThenBy(m => m.Plate.Value)
+  +                 .OrderBy(m => m.Plate.Value)
+red: ListPagesTests.The_available_motorcycles_come_by_model_and_then_by_plate
+    Assert.Equal() Failure: Collections differ at index 0
+    ↓ (pos 6)
+    Expected: "AAA0002"
+    Actual:   "AAA0001"
+    ↑ (pos 6)
+  at ListPagesTests.cs:267: Assert.Equal(["AAA0002", "AAA0006", "AAA0001", "AAA0005"], Keys(Available, answer));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-054 answer: the motorcycle, in the mapping
+note: the row of the motorcycle has no break of its own: the foreign key accepts no other id
+change: MotorcycleRental.Application/Mappings/RentalMappingExtensions.cs:12
+  - rental.MotorcycleId,
+  + rental.DriverId,
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (3f8dfecc-efae-4108-b91c-3bb2451dfb80, "Days7", 30)
+    Actual:   Tuple (987f1e39-1649-412c-8215-a3a1f1397a03, "Days7", 30)
+  at RentalFlowTests.cs:40: Assert.Equal((motorcycle, "Days7", 30m),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-054 answer: the plan, in the mapping
+change: MotorcycleRental.Application/Mappings/RentalMappingExtensions.cs:14
+  - rental.Plan,
+  + Domain.Enums.RentalPlan.Days15,
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (20fdd599-2313-4a8f-b7e1-41f33cdfef09, "Days7", 30)
+    Actual:   Tuple (20fdd599-2313-4a8f-b7e1-41f33cdfef09, "Days15", 30)
+  at RentalFlowTests.cs:40: Assert.Equal((motorcycle, "Days7", 30m),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-054 answer: the daily rate, in the mapping
+change: MotorcycleRental.Application/Mappings/RentalMappingExtensions.cs:18
+  - rental.DailyRate,
+  + 28m,
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (082f11b6-e15d-4054-b19f-47799776893e, "Days7", 30)
+    Actual:   Tuple (082f11b6-e15d-4054-b19f-47799776893e, "Days7", 28)
+  at RentalFlowTests.cs:40: Assert.Equal((motorcycle, "Days7", 30m),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-054 row: the plan, in the entity
+change: MotorcycleRental.Domain/Entities/Rental.cs:41
+  -             Plan = plan;
+  +             Plan = RentalPlan.Days15;
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (1ff2e977-2dbb-4da1-8604-6c8c20ffb331, Days7, 30)
+    Actual:   Tuple (1ff2e977-2dbb-4da1-8604-6c8c20ffb331, Days15, 30,00)
+  at RentalFlowTests.cs:35: Assert.Equal((motorcycle, RentalPlan.Days7, 30m), (stored.MotorcycleId, stored.Plan, stored.DailyRate));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-054 row: the daily rate, in the entity
+change: MotorcycleRental.Domain/Entities/Rental.cs:42
+  - DailyRate = RentalPlanCatalog.For(plan).DailyRate;
+  + DailyRate = 28m;
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (de656f78-092e-4155-a741-8aadf1b749e5, Days7, 30)
+    Actual:   Tuple (de656f78-092e-4155-a741-8aadf1b749e5, Days7, 28,00)
+  at RentalFlowTests.cs:35: Assert.Equal((motorcycle, RentalPlan.Days7, 30m), (stored.MotorcycleId, stored.Plan, stored.DailyRate));
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 active: the status
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { Status = RentalStatus.Completed });
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Active", 2030-06-11T00:00:00.0000000, 2030-06-18T00:00:00.0000000)
+    Actual:   Tuple ("Completed", 2030-06-11T00:00:00.0000000, 2030-06-18T00:00:00.0000000)
+  at RentalFlowTests.cs:48: Assert.Equal(("Active", new DateTime(2030, 6, 11), new DateTime(2030, 6, 18)),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 active: the expected end
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { ExpectedEndDate = DateTime.MinValue });
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Active", 2030-06-11T00:00:00.0000000, 2030-06-18T00:00:00.0000000)
+    Actual:   Tuple ("Active", 2030-06-11T00:00:00.0000000, 0001-01-01T00:00:00.0000000)
+  at RentalFlowTests.cs:48: Assert.Equal(("Active", new DateTime(2030, 6, 11), new DateTime(2030, 6, 18)),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 active: the day of the return
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { ReturnDate = DateTime.MinValue });
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (Null, Null)
+    Actual:   Tuple (String, Null)
+  at RentalFlowTests.cs:50: Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 active: the final amount
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { FinalAmount = 0m });
+red: RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (Null, Null)
+    Actual:   Tuple (Null, Number)
+  at RentalFlowTests.cs:50: Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 returned: the status
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { Status = RentalStatus.Active });
+red: RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Completed", 2030-06-20T00:00:00.0000000, 100, 310)
+    Actual:   Tuple ("Active", 2030-06-20T00:00:00.0000000, 100,00, 310,00)
+  at RentalFlowTests.cs:196: Assert.Equal(("Completed", new DateTime(2030, 6, 20), 100m, 310m),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 returned: the day of the return
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { ReturnDate = DateTime.MinValue });
+red: RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Completed", 2030-06-20T00:00:00.0000000, 100, 310)
+    Actual:   Tuple ("Completed", 0001-01-01T00:00:00.0000000, 100,00, 310,00)
+  at RentalFlowTests.cs:196: Assert.Equal(("Completed", new DateTime(2030, 6, 20), 100m, 310m),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-073 returned: the charge of the extra days
+note: changed only in the reading by id: in the mapping, an older assertion about the answer of the creation or of the return fails first
+change: MotorcycleRental.Application/Services/RentalService.cs:122
+  -             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse());
+  +             return ApiResponse<RentalResponse>.SuccessResponse(rental.ToResponse() with { AdditionalAmount = 0m });
+red: RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple ("Completed", 2030-06-20T00:00:00.0000000, 100, 310)
+    Actual:   Tuple ("Completed", 2030-06-20T00:00:00.0000000, 0, 310,00)
+  at RentalFlowTests.cs:196: Assert.Equal(("Completed", new DateTime(2030, 6, 20), 100m, 310m),
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 2 s
+
+## FT-072 a: the status, in the mapping
+change: MotorcycleRental.Application/Mappings/RentalMappingExtensions.cs:20
+  - rental.Status,
+  + Domain.Enums.RentalStatus.Completed,
+red: ListPagesTests.The_rentals_of_a_driver_come_newest_first_with_the_status_of_each
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 0)
+    Expected: <generated>                                                      [Tuple (ba0d496c-07c8-4361-b246-083e41f6c14c, "Active"), Tuple (e5123a5e-90a9-4d79-b554-f2a2c5eb4faf, "Completed"), Tuple (7763a6d4-91e1-43a1-a7a4-6e3bc00a3879, "Completed")]
+    Actual:   IEnumerableSelectIterator<JsonElement, ValueTuple<Guid, string>> [Tuple (ba0d496c-07c8-4361-b246-083e41f6c14c, "Completed"), Tuple (e5123a5e-90a9-4d79-b554-f2a2c5eb4faf, "Completed"), Tuple (7763a6d4-91e1-43a1-a7a4-6e3bc00a3879, "Completed")]
+    ↑ (pos 0)
+  at ListPagesTests.cs:236: Assert.Equal(
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-072 b: the list of the driver has only completed rentals
+change: MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs:27
+  - .Where(r => r.DriverId == driverId)
+  + .Where(r => r.DriverId == driverId && r.Status == RentalStatus.Completed)
+red: ListPagesTests.The_rentals_of_a_driver_come_newest_first_with_the_status_of_each
+    Assert.Equal() Failure: Collections differ
+    ↓ (pos 0)
+    Expected: <generated>                                                      [Tuple (066e557f-016a-4983-a2ab-4876e7cece96, "Active"), Tuple (5f48f1cf-4d7e-4724-abd8-e3866d273b51, "Completed"), Tuple (34290876-3184-4251-aaae-d26952c5a96e, "Completed")]
+    Actual:   IEnumerableSelectIterator<JsonElement, ValueTuple<Guid, string>> [Tuple (5f48f1cf-4d7e-4724-abd8-e3866d273b51, "Completed"), Tuple (34290876-3184-4251-aaae-d26952c5a96e, "Completed")]
+    ↑ (pos 0)
+  at ListPagesTests.cs:236: Assert.Equal(
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 1 s
+
+## FT-041: the id, only in the answer to the photo
+change: MotorcycleRental.Application/Services/DriverService.cs:195
+  -                     driver.ToResponse(),
+  +                     driver.ToResponse() with { Id = Guid.Empty },
+red: LicencePhotoUploadTests.A_photo_of_each_format_is_stored_in_the_container_and_the_database_keeps_only_its_name(name: "cnh.jpeg", mediaType: "image/jpeg")
+    Assert.Equal() Failure: Values differ
+    Expected: Tuple (09a09fcf-fee8-4ca0-a72a-8052d18f5100, "Driver One", "12345678000195", "12345678901", "A", "/api/drivers/09a09fcf-fee8-4ca0-a72a-8052d18f5100/"···)
+    Actual:   Tuple (00000000-0000-0000-0000-000000000000, "Driver One", "12345678000195", "12345678901", "A", "/api/drivers/09a09fcf-fee8-4ca0-a72a-8052d18f5100/"···)
+  at LicencePhotoUploadTests.cs:115: Assert.Equal((driver, "Driver One", "12345678000195", "12345678901", "A", $"/api/drivers/{driver}/cnh-image"),
+(4 rows of the theory red, the first one shown)
+Com falha! – Com falha:     4, Aprovado:     0, Ignorado:     0, Total:     4, Duração: 1 s
+
+# After the last one
+$ git diff --stat origin/main -- MotorcycleRental/src
+(nothing)
+The whole suite, green with the rules put back: 01-tests.txt

@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.7, 2026-12-30 (1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.8, 2026-12-30 (1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -13,6 +13,7 @@ There is one case for each flow of the 15 detailed system use cases: the main fl
   - `partly automated: …`: they prove a part, and the state says what is missing.
   - `no test: …`: it exists and no test asks for it.
   - `checked by` a script: no .NET test reaches it. `partly checked by` says what is missing, as above. "By hand" means that the pipeline does not run the script, and its output is in the same folder.
+  - `automated, and checked by` a script: the tests prove what the API does, and the script, run by hand, what happens at the identity provider.
   - `planned (#n)`: the behaviour does not exist yet, and the issue builds it.
 - A test of the domain or of a service proves an amount or a sentence. It does not prove the status of an answer or the field that has the mistake: for these the case needs a test through HTTP.
 - An answer that nobody chose yet says "decided in #n" and takes no side.
@@ -49,11 +50,11 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-003 | SUC-01 A2 | FR-30 | an administrator signed in | they sign out | nothing of the role is shown any more; a token already given is not expected to end | automated |
 | FT-004 | SUC-01 A3 | FR-30 | a driver signed in, whose token of five minutes has ended | the application sends a request with it | 401; the application renews the token, repeats the request and it is answered | automated |
 | FT-005 | SUC-01 A4 | FR-30 | the provider stopped, the API with its keys already read, a token still valid | a request with the token | answered as usual | automated |
-| FT-006 | SUC-01 E1 | FR-30 | an account at the provider | the person types a wrong password | the provider says so and gives no token | partly checked by `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, by hand: the wrong password is sent by the script that asks for a token, and not typed in the page of the provider |
+| FT-006 | SUC-01 E1 | FR-30 | an account at the provider | the person types a wrong password | the provider says so and gives no token | checked by `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs`, by hand |
 | FT-007 | SUC-01 E2 | FR-31 | no token; a token that is not valid | a motorcycle is registered: M1 | 401, "Sign in to do this. If you had signed in, sign in again: your session may have ended.", and no motorcycle is stored | automated |
 | FT-008 | SUC-01 E3 | FR-31 | a driver signed in | they register M1 | 403, "Your account is not allowed to do this. Use an account with the right role.", and no motorcycle is stored | automated |
-| FT-009 | SUC-01 E4 | FR-31 | an administrator with a valid token, whose role was taken away at the provider | they register M1 before the token ends, and M2 after | M1 is stored; for M2, 403 and nothing is stored. The token is accepted until 30 seconds after its end | partly automated: with a token that has the role and the next one that does not; that the provider takes the role away is seen by hand, with `docs/milestone-2/032-angular-login/evidence/browser.mjs` |
-| FT-010 | SUC-01 E5 | FR-30 | the provider stopped | a person signs in; another renews a token; the API, which has no key yet, receives a token | nobody signs in or renews. The request to the API is answered 500 and nothing is stored | partly automated: the request to the API; that a person gets no token is seen by hand, with `docs/milestone-2/027-local-identity-provider/evidence/checks.sh`, and in the application, a renewal included, with `docs/milestone-2/032-angular-login/evidence/browser.mjs` |
+| FT-009 | SUC-01 E4 | FR-31 | an administrator with a valid token, whose role was taken away at the provider | they register M1 before the token ends, and M2 after | M1 is stored; for M2, 403 and nothing is stored. The token is accepted until 30 seconds after its end | automated, and checked by `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs`, by hand |
+| FT-010 | SUC-01 E5 | FR-30 | the provider stopped | a person signs in; another renews a token; the API, which has no key yet, receives a token | nobody signs in or renews. The request to the API is answered 500 and nothing is stored | automated, and checked by `docs/milestone-2/323-missing-tests/evidence/sign-in.mjs`, by hand |
 | FT-011 | SUC-01 E6 | FR-30 | the provider changed its keys | a request with a token signed by the new key, repeated until the API has read it | 401 and nothing is stored, and then it is answered. It can take five minutes | automated |
 
 ## 4. Fleet
@@ -62,11 +63,11 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-012 | SUC-02 main | FR-03, FR-32 | five motorcycles stored out of order, plates `AAA0001` to `AAA0005`, one of them rented | the list is asked for | the five, in the order of the plates, with the total of 5; the first page has 20 when there are more | partly automated: no motorcycle of the list in the tests is rented |
+| FT-012 | SUC-02 main | FR-03, FR-32 | five motorcycles stored out of order, plates `AAA0001` to `AAA0005`, one of them rented | the list is asked for | the five, in the order of the plates, with the total of 5; the first page has 20 when there are more | automated |
 | FT-013 | SUC-02 A1 | FR-03 | plates `ABC1D21`, `ABC1D22`, `ABC1D23` and `XYZ9K87` | the list is asked for with `plate=abc`, page 2, two in a page | only `ABC1D23`, with the total of 3 | automated |
-| FT-014 | SUC-02 A2 | FR-03 | two motorcycles stored | the page after the last is asked for; a plate that none has is asked for | an empty list; for the page, with the total of 2 | partly automated: a plate that none has is not asked for |
+| FT-014 | SUC-02 A2 | FR-03 | two motorcycles stored | the page after the last is asked for; a plate that none has is asked for | an empty list; for the page, with the total of 2 | automated |
 | FT-015 | SUC-02 A3 | FR-03 | five motorcycles stored | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each motorcycle once, with the total of 5 in each page | automated |
-| FT-016 | SUC-02 A4 | FR-03 | M1 registered, and its plate changed to `XYZ9K87` | it is asked for by its id | its identifier, year and model, and the plate `XYZ9K87` | partly automated: the model, and the plate after a change, are not read by this address |
+| FT-016 | SUC-02 A4 | FR-03 | M1 registered, and its plate changed to `XYZ9K87` | it is asked for by its id | its identifier, year and model, and the plate `XYZ9K87` | automated |
 | FT-017 | SUC-02 E1 | FR-03 | no motorcycle has the unknown id | it is asked for by that id | 404, "Motorcycle not found" | automated |
 | FT-018 | SUC-02 E2 | FR-03 | any fleet | the list is asked for with the null character in `plate` | 400, and in the field `plate`, "Plate has a character that is not accepted: the null character (U+0000)" | automated |
 
@@ -74,11 +75,11 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-019 | SUC-03 main | FR-01, FR-06, FR-32 | no motorcycle stored | M1 is registered | 201 with the motorcycle and the address where it is read; M1 is stored, with one event waiting to be sent that has its data | partly automated: the model is read only in the event, and not in the answer or in the motorcycle stored |
+| FT-019 | SUC-03 main | FR-01, FR-06, FR-32 | no motorcycle stored | M1 is registered | 201 with the motorcycle and the address where it is read; M1 is stored, with one event waiting to be sent that has its data | automated |
 | FT-020 | SUC-03 A1 | FR-01, FR-02 | no motorcycle stored | M1 is registered with the plate `abc1d23`; with spaces around it | 201, and the plate is answered, stored and listed as `ABC1D23` | automated |
-| FT-021 | SUC-03 A2 | FR-01 | M1 registered | M2 is registered with the identifier `MOTO-001` | 201, and both are stored | no test: two motorcycles with one identifier are not registered in any test |
+| FT-021 | SUC-03 A2 | FR-01 | M1 registered | M2 is registered with the identifier `MOTO-001` | 201, and both are stored | automated |
 | FT-022 | SUC-03 A3 | FR-06 | the worker running; the message broker answering, or stopped and back later | the motorcycle of the cutoff year is registered | 201, and the answer has the fields of a motorcycle and none about a notification; later one notification is stored for it | automated |
-| FT-023 | SUC-03 E1 | FR-01 | no motorcycle stored | a registration with no field; with the plate `ABC-1234` and the year 2032 | 400, each mistake in its field, all together: "Identifier is required", "Year is required", "Model is required", "Plate is required"; "Plate must be in format ABC1234 or ABC1D23" and "Year must be between 1900 and 2031". Nothing is stored | partly automated: the year out of range is asked only of the validator, and not together with the plate; that nothing is stored is read only for the plate |
+| FT-023 | SUC-03 E1 | FR-01 | no motorcycle stored | a registration with no field; with the plate `ABC-1234` and the year 2032 | 400, each mistake in its field, all together: "Identifier is required", "Year is required", "Model is required", "Plate is required"; "Plate must be in format ABC1234 or ABC1D23" and "Year must be between 1900 and 2031". Nothing is stored | automated |
 | FT-024 | SUC-03 E2 | FR-02 | M1 registered; or no motorcycle and 12 requests at the same moment | another registration with the plate `ABC1D23`; the 12 with that plate | 409, "Plate already exists", for all but one. One motorcycle and one event are stored | automated |
 
 ### SUC-04 Consult the notifications
@@ -96,10 +97,10 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-029 | SUC-08 main | FR-10, FR-33 | no driver stored | D1 signs up | 201 with the driver and the address where it is read; D1 is stored | partly automated: the name is read neither in the answer nor in the driver stored |
+| FT-029 | SUC-08 main | FR-10, FR-33 | no driver stored | D1 signs up | 201 with the driver and the address where it is read; D1 is stored | automated |
 | FT-030 | SUC-08 A1 | FR-10 | no driver stored, M1 registered | D1 signs up with category B; then asks to rent M1 | 201, and the category is stored; the rental is refused as in SUC-12 E4 | automated |
 | FT-031 | SUC-08 A2 | FR-11 | no driver stored | D1 signs up with `12.345.678/0001-95` and `123.456.789-01` | the sign-up is accepted, and 12345678000195 and 12345678901 are stored | automated |
-| FT-032 | SUC-08 E1 | FR-10, FR-11 | today is 10 June 2030 | a sign-up with no field; one with the birth date 2012-06-11, the company number `11.111.111/1111-11` and a licence number with a digit of another script | 400, each mistake in its field, all together: for the second, "Driver must be at least 18 years old", "CNPJ is not valid" and "CNH must have 11 digits". Nothing is stored | partly automated: the three are not sent together, and "CNPJ is not valid" is asked only of the validator; that nothing is stored is not read for the one with no field |
+| FT-032 | SUC-08 E1 | FR-10, FR-11 | today is 10 June 2030 | a sign-up with no field; one with the birth date 2012-06-11, the company number `11.111.111/1111-11` and a licence number with a digit of another script | 400, each mistake in its field, all together: for the second, "Driver must be at least 18 years old", "CNPJ is not valid" and "CNH must have 11 digits". Nothing is stored | automated |
 | FT-033 | SUC-08 E2 | FR-11 | D1 registered; or no driver and 12 requests at the same moment | another sign-up with the company number of D1; the 12 with that number | 409, "CNPJ already exists", for all but one. One driver is stored | automated |
 | FT-034 | SUC-08 E3 | FR-11 | D1 registered; or no driver and 12 requests at the same moment | another sign-up with the licence number of D1; the 12 with that number | 409, "CNH already exists", for all but one. One driver is stored | automated |
 | FT-035 | SUC-08 E4 | FR-10 | no driver stored | D1 signs up and sends also the identifier `DRV-001`; then the registration is asked for by it | 201, and the identifier of D1 is the id; by `DRV-001`, 404 | automated |
@@ -109,8 +110,8 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-037 | SUC-09 main | FR-12, FR-33 | D1 registered, with a photo sent | D1 asks for their registration, with the sign-in alone and by the id of the sign-up | the same data of D1 in both, with the address where the photo is read | partly automated: the name is not read, and the address of the photo only in the answer to the sign-in alone |
-| FT-038 | SUC-09 A1 | FR-12 | D1 registered | the registration is asked for by the identifier of the answer of the sign-up | the driver, with the company number and the licence number that are stored | partly automated: of the driver only the two numbers are read by this address |
+| FT-037 | SUC-09 main | FR-12, FR-33 | D1 registered, with a photo sent | D1 asks for their registration, with the sign-in alone and by the id of the sign-up | the same data of D1 in both, with the address where the photo is read | automated |
+| FT-038 | SUC-09 A1 | FR-12 | D1 registered | the registration is asked for by the identifier of the answer of the sign-up | the driver, with the company number and the licence number that are stored | automated |
 | FT-039 | SUC-09 A2 | FR-12 | D1 registered, with no photo | the registration is asked for | the data of D1, with no address of a photo, and a field that says it was not received | automated |
 | FT-040 | SUC-09 E1 | FR-12 | no driver has the unknown id or the identifier `nobody`; D1 registered; D3 not registered | the registration is asked for by each; D2 asks for the one of D1; D3 asks for their own | 404, "Driver not found" | automated |
 | FT-119 | SUC-09 A3 | FR-12 | D1 with a photo of each format in turn; D1 with no photo; D1 with a photo that is not in the storage; D2 registered; an administrator | D1 asks for the photo at the address that is in their registration; the administrator asks for it; D2 asks for it; D1 asks for it with no photo, and with one that is not in the storage | the bytes that were sent, with the type of the format, to D1 and to the administrator; 404, "Driver not found", to D2; 404, "No photo of this driver is stored", with no photo and with one that is not in the storage | automated |
@@ -119,12 +120,12 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-041 | SUC-10 main | FR-13, FR-33 | D1 registered | a PNG file named `../../../../escaped.png` is sent; a BMP file; a JPEG file, as `.jpg` and as `.jpeg`; a file of the largest size, 5 MB | the driver, with the address where the photo is read. The storage has the file under a name the platform made, in the folder of D1, and the driver keeps that name | partly automated: of the driver in the answer only the address of the photo is read |
+| FT-041 | SUC-10 main | FR-13, FR-33 | D1 registered | a PNG file named `../../../../escaped.png` is sent; a BMP file; a JPEG file, as `.jpg` and as `.jpeg`; a file of the largest size, 5 MB | the driver, with the address where the photo is read. The storage has the file under a name the platform made, in the folder of D1, and the driver keeps that name | automated |
 | FT-042 | SUC-10 A1 | FR-14 | D1 with a PNG photo, and another driver with one | D1 sends a BMP photo, and the same again as who got no answer | it is accepted, the driver has the last one, and the ones before are removed. The photo of the other driver stays | automated |
-| FT-043 | SUC-10 E1 | FR-13 | D1 registered | a form with no file is sent | 400, and in the field `file`, "File is required". Nothing is stored | partly automated: the test sends it for an id that no driver has, and that nothing is stored is not read |
-| FT-044 | SUC-10 E2 | FR-13 | D1 registered | a body that says it is a form and is not one is sent | 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored | partly automated: the test sends it for an id that no driver has, and that nothing is stored is not read |
+| FT-043 | SUC-10 E1 | FR-13 | D1 registered | a form with no file is sent | 400, and in the field `file`, "File is required". Nothing is stored | automated |
+| FT-044 | SUC-10 E2 | FR-13 | D1 registered | a body that says it is a form and is not one is sent | 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored | automated |
 | FT-045 | SUC-10 E3 | FR-13 | D1 registered; D1 with a photo | a photo of one byte over the limit is sent; one of twice the limit | 413, "The photo is larger than 5 MB"; "The request body is too large". Nothing is stored, and the photo of before stays | automated |
-| FT-046 | SUC-10 E4 | FR-13 | no driver has the unknown id; D1 registered | D3 sends a PNG photo for each | 404, "Driver not found". No file is written | partly automated: that no file is written is read only for D1 |
+| FT-046 | SUC-10 E4 | FR-13 | no driver has the unknown id; D1 registered | D3 sends a PNG photo for each | 404, "Driver not found". No file is written | automated |
 | FT-047 | SUC-10 E5 | FR-13 | D1 with a photo | `cnh.gif` is sent; `cnh`, with no extension; a text named `cnh.png`; a JPEG file named `cnh.png` | 400, and in the field `file`, "Invalid image format. Only …", with PNG, BMP and JPEG. Nothing is stored, and the photo of before stays | automated |
 | FT-048 | SUC-10 E6 | FR-13 | D1 registered, and its record changed or removed by another request while the photo is being saved | a PNG photo is sent | 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The photo is not kept, and the driver has the one that the other request left | automated |
 
@@ -134,7 +135,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-049 | SUC-11 main | FR-15, FR-16, FR-33 | motorcycles of `Model A` and `Model B` stored out of order, two of them rented | the available ones and the plans are asked for | the ones with no active rental, by model and then by plate, with their total; the plans of 7, 15, 30, 45 and 50 days, at 30.00, 28.00, 22.00, 20.00 and 18.00 a day, with their totals, the penalty of 20% and 40% on the first two and 50.00 for an extra day | partly automated: all the motorcycles of the tests have one model, so the order by model is not seen |
+| FT-049 | SUC-11 main | FR-15, FR-16, FR-33 | motorcycles of `Model A` and `Model B` stored out of order, two of them rented | the available ones and the plans are asked for | the ones with no active rental, by model and then by plate, with their total; the plans of 7, 15, 30, 45 and 50 days, at 30.00, 28.00, 22.00, 20.00 and 18.00 a day, with their totals, the penalty of 20% and 40% on the first two and 50.00 for an extra day | automated |
 | FT-050 | SUC-11 A1 | FR-15, FR-16 | no motorcycle registered; M1 registered and rented | the available ones and the plans are asked for | an empty list, and the five plans | automated |
 | FT-051 | SUC-11 A2 | FR-15 | five motorcycles with no rental | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each motorcycle once, with the total of 5 in each page | automated |
 | FT-052 | SUC-11 A3 | FR-15 | M1 and M2 free, the list open | another driver rents M1; then returns it | the next answer of the list has only M2, and then M1 again; on the screen it changes by itself | partly automated: the next request; changing by itself is planned (#69, #70) |
@@ -144,13 +145,13 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-054 | SUC-12 main | FR-17, FR-18, FR-19, FR-33 | D1 and M1, neither with an active rental | D1 rents M1 for 7 days, with an `Idempotency-Key` | 201 with the address and R1: active, from 11 to 18 June 2030, 30.00 a day, 210.00 in total. R1 is stored | partly automated: the motorcycle and the plan are not read in the answer |
+| FT-054 | SUC-12 main | FR-17, FR-18, FR-19, FR-33 | D1 and M1, neither with an active rental | D1 rents M1 for 7 days, with an `Idempotency-Key` | 201 with the address and R1: active, from 11 to 18 June 2030, 30.00 a day, 210.00 in total. R1 is stored | automated |
 | FT-055 | SUC-12 A1 | FR-22 | R1 created with a key, its answer lost | the same request with the same key | the first answer, to the byte, with `Idempotency-Replayed: true`. One rental is stored | automated |
-| FT-056 | SUC-12 A2 | FR-22 | D2 refused with a key, whose category is then A | the same request with the same key; with a new key; with the first key 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing is stored; with a new key, 201; after 24 hours the request runs again | partly automated: the end of the 24 hours is asked of a key that created a rental, not of one that was refused |
+| FT-056 | SUC-12 A2 | FR-22 | D2 refused with a key, whose category is then A | the same request with the same key; with a new key; with the first key 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing is stored; with a new key, 201; after 24 hours the request runs again | automated |
 | FT-057 | SUC-12 A3 | FR-22 | the first request with a key failed with 500 | the same request with the same key | 201, with no `Idempotency-Replayed`. One rental is stored | automated |
-| FT-058 | SUC-12 A4 | FR-22 | R1 created with no key, its answer lost | the same request again; then the rentals of D1 are asked for | 409, "Driver already has an active rental"; the list has R1 | partly automated: R1 is not read in the list of the driver |
+| FT-058 | SUC-12 A4 | FR-22 | R1 created with no key, its answer lost | the same request again; then the rentals of D1 are asked for | 409, "Driver already has an active rental"; the list has R1 | automated |
 | FT-059 | SUC-12 E1 | FR-22 | D1 and M1 free | a rental with an empty key; with a tab inside the key; with a key of 256 characters | 400, "The header Idempotency-Key must have one value of 1 to 255 characters, with no control character". Nothing is stored | automated |
-| FT-060 | SUC-12 E2 | FR-19 | nothing stored | a rental with no field | 400, each in its field, all together: "Motorcycle ID is required" and "Plan is required: Days7, Days15, Days30, Days45 or Days50". Nothing is stored | partly automated: that nothing is stored is not read |
+| FT-060 | SUC-12 E2 | FR-19 | nothing stored | a rental with no field | 400, each in its field, all together: "Motorcycle ID is required" and "Plan is required: Days7, Days15, Days30, Days45 or Days50". Nothing is stored | automated |
 | FT-061 | SUC-12 E3 | FR-17 | D1 and D3 registered, M1 free | D1 rents M1 and sends also a `driverId`: the id of D3; a text that is not an id | 201, and the rental is of D1. D3 has none | automated |
 | FT-062 | SUC-12 E4 | FR-17 | D2, M1 free | D2 rents M1 | 409, "Driver cannot rent. Only drivers with CNH type A or AB are allowed". Nothing is stored | automated |
 | FT-063 | SUC-12 E5 | FR-17, FR-21 | D1 with an active rental; or free, and 12 requests at the same moment | D1 rents another motorcycle; the 12 ask for one each | 409, "Driver already has an active rental", for all but one. One active rental is stored | automated |
@@ -160,15 +161,15 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-067 | SUC-12 E9 | FR-20 | D1 with no photo, M1 free | D1 rents M1 | 409, "The photo of your driving licence was not received. Send it before renting", and no rental is stored | automated |
 | FT-068 | SUC-12 E10 | FR-22 | the first request with a key still running | the same request with the same key | 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One rental is stored when the first ends | automated |
 | FT-069 | SUC-12 E11 | FR-22 | R1 created with a key | another motorcycle with the same key | 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". The only rental is R1, and the first request repeated still gets its answer | automated |
-| FT-070 | SUC-12 E12 | FR-22 | the process stopped after R1 was saved and before its answer was kept | the same request with the same key, 59 seconds later; 60 seconds later; then the rentals of D1 are asked for | 409, "The first request with this Idempotency-Key is still running. Try again in a moment"; then 409, "Driver already has an active rental". One rental is stored, and the list has it | partly automated: the process of the test stops before saving, so "Driver already has an active rental" and the list are not asked for |
+| FT-070 | SUC-12 E12 | FR-22 | the process stopped after R1 was saved and before its answer was kept | the same request with the same key, 59 seconds later; 60 seconds later; then the rentals of D1 are asked for | 409, "The first request with this Idempotency-Key is still running. Try again in a moment"; then 409, "Driver already has an active rental". One rental is stored, and the list has it | automated |
 | FT-071 | SUC-12 E13 | FR-17 | a person signed in who is not a driver, M1 free | they rent M1; they rent the unknown id | 409, "Register as a driver before renting". Nothing is stored | automated |
 
 ### SUC-13 See one's own rentals
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-072 | SUC-13 main | FR-27, FR-33 | D1 with two rentals returned and then R1, active | the rentals of D1 are asked for | the three, newest first, with the total of 3, each with its status | partly automated: all the rentals of the tests were returned, and the status is not read; that each brings the model and the plate of its motorcycle is planned (#36) |
-| FT-073 | SUC-13 A1 | FR-27 | R1 active; R1 returned on 20 June 2030 | R1 is asked for by its id | active, from 11 to 18 June; completed, returned on 20 June, with 100.00 for the extra days and 310.00 in total | partly automated: only the start, the day of the return and the final amount are read by this address |
+| FT-072 | SUC-13 main | FR-27, FR-33 | D1 with two rentals returned and then R1, active | the rentals of D1 are asked for | the three, newest first, with the total of 3, each with its status | partly automated: that each brings the model and the plate of its motorcycle is planned (#36) |
+| FT-073 | SUC-13 A1 | FR-27 | R1 active; R1 returned on 20 June 2030 | R1 is asked for by its id | active, from 11 to 18 June; completed, returned on 20 June, with 100.00 for the extra days and 310.00 in total | automated |
 | FT-074 | SUC-13 A2 | FR-27 | D1 registered, with no rental | the rentals of D1 are asked for | an empty list with the total of 0, and not 404 | automated |
 | FT-075 | SUC-13 A3 | FR-27 | D1 with five rentals | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each rental once, with the total of 5 in each page | automated |
 | FT-076 | SUC-13 E1 | FR-27 | no rental has the unknown id; R1 of D1 | D3 asks for each by its id | 404, "Rental not found" | automated |
@@ -186,7 +187,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-083 | SUC-14 A5 | FR-23 | rentals of 7, 15, 30, 45 and 50 days that start on 11 June 2030 | a return on 11 June is simulated | 1 day used; 66.00, 184.80, 22.00, 20.00 and 18.00 in total | automated |
 | FT-084 | SUC-14 E1 | FR-25 | R1 active | a simulation with no date; with a null date | 400, and in the field `returnDate`, "Return date is required" | automated |
 | FT-085 | SUC-14 E2 | FR-23 | no rental has the unknown id; R1 of D1 | D3 simulates a return of each | 404, "Rental not found" | automated |
-| FT-086 | SUC-14 E3 | FR-23 | R1 returned | a return of R1 is simulated | 409, "Rental is not active" | partly automated: asked only of the domain, not through HTTP |
+| FT-086 | SUC-14 E3 | FR-23 | R1 returned | a return of R1 is simulated | 409, "Rental is not active" | automated |
 | FT-087 | SUC-14 E4 | FR-25 | R1 active | a return on 10 June 2030 is simulated, the day before the start | 409, "Return date cannot be before the rental start date" | automated |
 | FT-088 | SUC-14 E5 | FR-23 | R1 active | a return on 8 April 7506 is simulated, the first day whose amount no rental can hold; on the day before it | 400, and in the field `returnDate`, "Return date is too far in the future"; the day before is answered | automated |
 
@@ -197,19 +198,19 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the platform asks the payment provider for the charge of 210.00 | partly automated: all but the charge, which is planned (#320) |
 | FT-090 | SUC-15 A1 | FR-24 | R1 active | a return on 15 June, on that day; on 18 June; on 20 June, on that day; on 11 June, on that day; on 11 June, on 10 June | 138.00; 210.00; 310.00; 66.00; 66.00, as in the simulation, and stored. A return registered before its day, as the ones on 18 June and on 10 June, charges the amount of the declared day | automated |
 | FT-091 | SUC-15 A2 | FR-22 | R1 returned with a key, its answer lost | the same request with the same key | the first answer, to the byte, with `Idempotency-Replayed: true`. The rental is returned once | automated |
-| FT-092 | SUC-15 A3 | FR-22 | a return of R1 on 20 June 2030 refused with a key, today being 10 June | R1 is returned on 18 June with a new key; then the first request is repeated with its key, and again 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | partly automated: the end of the 24 hours is asked only of a rental |
-| FT-093 | SUC-15 A4 | FR-22 | the first return with a key failed with 500 | the same request with the same key | R1 is completed, once, with no `Idempotency-Replayed` | partly automated: not sent through a return, only through a rental |
-| FT-094 | SUC-15 A5 | FR-24, FR-26 | R1 returned with no key, its answer lost | the same request again; then the rentals of D1 are asked for | 409, "Rental is not active"; the list has R1, completed | partly automated: returns sent together, or one after the other only in the domain; R1 is not read in the list |
-| FT-095 | SUC-15 E1 | FR-22 | R1 active | a return with an empty key; with a tab inside the key; with a key of 256 characters | 400, "The header Idempotency-Key must have one value of 1 to 255 characters, with no control character". Nothing is stored | partly automated: not sent through a return, only through a rental |
+| FT-092 | SUC-15 A3 | FR-22 | a return of R1 on 20 June 2030 refused with a key, today being 10 June | R1 is returned on 18 June with a new key; then the first request is repeated with its key, and again 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | automated |
+| FT-093 | SUC-15 A4 | FR-22 | the first return with a key failed with 500 | the same request with the same key | R1 is completed, once, with no `Idempotency-Replayed` | automated |
+| FT-094 | SUC-15 A5 | FR-24, FR-26 | R1 returned with no key, its answer lost | the same request again; then the rentals of D1 are asked for | 409, "Rental is not active"; the list has R1, completed | automated |
+| FT-095 | SUC-15 E1 | FR-22 | R1 active | a return with an empty key; with a tab inside the key; with a key of 256 characters | 400, "The header Idempotency-Key must have one value of 1 to 255 characters, with no control character". Nothing is stored | automated |
 | FT-096 | SUC-15 E2 | FR-25 | R1 active | a return with no date; with a null date | 400, and in the field `returnDate`, "Return date is required". R1 is still active | automated |
 | FT-097 | SUC-15 E3 | FR-24 | no rental has the unknown id; R1 of D1 | D3 returns each | 404, "Rental not found". Nothing is stored, and R1 stays active | automated |
-| FT-098 | SUC-15 E4 | FR-24, FR-26 | R1 returned; or an active rental of 15 days and 12 returns at the same moment, each on another day | R1 is returned again; the 12 are sent | 409, "Rental is not active", for all but one. The amount stored is the one of the return accepted | partly automated: one return after another is asked only of the domain, not through HTTP |
+| FT-098 | SUC-15 E4 | FR-24, FR-26 | R1 returned; or an active rental of 15 days and 12 returns at the same moment, each on another day | R1 is returned again; the 12 are sent | 409, "Rental is not active", for all but one. The amount stored is the one of the return accepted | automated |
 | FT-099 | SUC-15 E5 | FR-25 | R1 active, today is 10 June 2030 | a return on 10 June; on 9 June | 409, "Return date cannot be before the rental start date". R1 is still active | automated |
 | FT-100 | SUC-15 E6 | FR-25 | R1 active, today is 21 June 2030 | a return on 20 June; on 18 June; on 11 June | 409, "Return date cannot be before today. Send today's date". R1 is still active | automated |
 | FT-101 | SUC-15 E7 | FR-25 | R1 active, today is 10 June 2030; today is 21 June | a return on 19 June; on 22 June | 409, "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed". R1 is still active | automated |
-| FT-102 | SUC-15 E8 | FR-22 | the first return with a key still running | the same request with the same key | 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One return is stored | partly automated: 12 returns sent together, where one waits or gets the first answer by luck; the order is forced only with a rental |
-| FT-103 | SUC-15 E9 | FR-22 | R1 returned with a key | a return on another date with the same key | 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". Nothing new is stored | partly automated: not sent through a return, only through a rental |
-| FT-104 | SUC-15 E10 | FR-22 | the process stopped after the return was saved and before its answer was kept | the same request with the same key, 59 seconds later; 60 seconds later; then the rentals of D1 are asked for | 409, "The first request with this Idempotency-Key is still running. Try again in a moment"; then 409, "Rental is not active". One return is stored, and the list shows R1 completed | partly automated: the test sends a rental and stops before saving, so "Rental is not active" and the list are not asked for |
+| FT-102 | SUC-15 E8 | FR-22 | the first return with a key still running | the same request with the same key | 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One return is stored | automated |
+| FT-103 | SUC-15 E9 | FR-22 | R1 returned with a key | a return on another date with the same key | 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". Nothing new is stored | automated |
+| FT-104 | SUC-15 E10 | FR-22 | the process stopped after the return was saved and before its answer was kept | the same request with the same key, 59 seconds later; 60 seconds later; then the rentals of D1 are asked for | 409, "The first request with this Idempotency-Key is still running. Try again in a moment"; then 409, "Rental is not active". One return is stored, and the list shows R1 completed | automated |
 
 ### SUC-16 Follow the payment of a rental
 
@@ -251,10 +252,10 @@ What any request can receive is in section 3 of the [system use cases](system-us
 | 403 | "Your account is not allowed to do this. Use an account with the right role." | FT-008, and for every endpoint `AuthorizationMatrixTests.Each_row` (integration) |
 | 400 | "The request has no body: … | `RequestMistakeTests.A_body_that_is_not_an_object_is_told_what_to_send` (integration), `ErrorAnswerTests.A_request_that_the_server_could_not_read_keeps_the_status_of_the_server_and_not_its_words` (unit) |
 | 404 | "There is nothing at this address" | `EveryEndpointTests.An_address_that_does_not_exist_is_answered_404_in_the_shape` (integration), `StartupTests.Swagger_is_served_outside_Development_only_when_its_flag_is_on` (integration), which has the sentence |
-| 405 | "This address does not accept this method" | `EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape` (integration). No test asks for the sentence |
+| 405 | "This address does not accept this method" | `EveryEndpointTests.A_method_that_no_endpoint_accepts_is_answered_405_in_the_shape` (integration) |
 | 404 | the sentence of the use case | FT-017, FT-064; also for the record of another driver, FT-040, FT-046, FT-076, FT-077, FT-085, FT-097 and FT-119, compared whole by `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist` (integration) |
 | 413 | "The request body is too large" | `EveryEndpointTests.A_body_over_the_limit_is_answered_413_by_every_endpoint_that_takes_one` (integration), `RequestLimitTests.A_json_body_over_the_limit_is_answered_413_and_nothing_is_stored` (integration) |
-| 415 | "This type of content is not accepted: …" | `RequestMistakeTests.A_body_of_another_type_is_answered_415` (integration). No test asks for the sentence |
+| 415 | "This type of content is not accepted: …" | `RequestMistakeTests.A_body_of_another_type_is_answered_415` (integration) |
 | 429 | "Too many requests. Try again in … seconds" | `EveryEndpointTests.A_client_over_the_limit_is_answered_429_by_every_endpoint` (integration), `RequestLimitTests.A_client_over_the_limit_is_answered_429_with_Retry_After_and_is_served_again_after_the_window` (integration) |
 | 500 | "An error occurred while processing your request" | `ErrorStatusTests.With_the_database_unreachable_a_list_and_a_read_by_id_answer_500_with_no_internal_detail` (integration), `ErrorStatusTests.With_the_database_unreachable_a_sign_up_answers_500_with_no_internal_detail` (integration); with the keys of the provider unread, FT-010 |
 | no answer | none | `IdempotencyTests.When_the_client_gives_up_the_operation_ends_and_its_whole_answer_is_kept` (integration), and FT-024, FT-033, FT-042, FT-055, FT-058, FT-091 and FT-094 for the request repeated |
@@ -289,7 +290,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `CrossDriverTests.A_driver_reaches_everything_that_is_theirs` | integration | FT-037, FT-074 |
 | `CrossDriverTests.An_attempt_on_another_driver_changes_nothing` | integration | FT-046, FT-097 |
 | `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist` | integration | FT-040, FT-046, FT-076, FT-077, FT-085, FT-097, FT-119 |
-| `DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone` | integration | FT-037 |
+| `DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone` | integration | FT-037, FT-038 |
 | `DriverIdentityTests.A_driver_id_that_is_sent_is_ignored` | integration | FT-061 |
 | `DriverIdentityTests.A_person_who_is_a_driver_is_told_so_at_a_second_sign_up` | integration | FT-036 |
 | `DriverIdentityTests.A_rental_is_of_who_signed_in` | integration | FT-054 |
@@ -313,16 +314,23 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `IdempotencyTests.A_claim_whose_process_died_is_given_to_the_next_request_after_its_time` | integration | FT-070, FT-104 |
 | `IdempotencyTests.A_failure_is_not_stored_and_the_same_key_runs_again` | integration | FT-057, FT-093 |
 | `IdempotencyTests.A_key_is_forgotten_24_hours_after_the_first_request` | integration | FT-056, FT-092 |
+| `IdempotencyTests.A_key_of_a_return_used_with_another_date_is_refused_and_the_first_answer_is_kept` | integration | FT-103 |
 | `IdempotencyTests.A_key_used_with_another_body_is_refused_and_the_first_answer_is_kept` | integration | FT-069, FT-103 |
 | `IdempotencyTests.A_malformed_key_is_refused_and_nothing_runs` | integration | FT-059, FT-095 |
 | `IdempotencyTests.A_refusal_for_the_missing_photo_is_kept_under_its_key` | integration | FT-067 |
+| `IdempotencyTests.A_refusal_is_forgotten_24_hours_after_and_the_request_runs_again` | integration | FT-056 |
+| `IdempotencyTests.A_rental_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list` | integration | FT-070 |
 | `IdempotencyTests.A_repeated_rental_gets_the_first_answer_and_there_is_one_rental` | integration | FT-055 |
 | `IdempotencyTests.A_repeated_request_gets_the_first_refusal_even_after_its_cause_is_gone` | integration | FT-056 |
 | `IdempotencyTests.A_repeated_return_gets_the_first_refusal_even_after_the_rental_was_returned` | integration | FT-092 |
 | `IdempotencyTests.A_repeated_return_gets_the_first_settlement` | integration | FT-089, FT-091 |
+| `IdempotencyTests.A_return_saved_by_a_process_that_died_is_refused_after_its_time_and_is_in_the_list` | integration | FT-104 |
+| `IdempotencyTests.A_return_that_failed_with_500_runs_again_with_the_same_key` | integration | FT-093 |
+| `IdempotencyTests.A_return_with_a_malformed_key_is_refused_and_nothing_runs` | integration | FT-095 |
 | `IdempotencyTests.One_return_sent_many_times_at_the_same_moment_with_one_key_is_settled_once` | integration | FT-102 |
 | `IdempotencyTests.The_first_request_with_a_key_is_answered_as_today_and_its_answer_is_stored` | integration | FT-054 |
 | `IdempotencyTests.While_the_first_request_runs_a_repeated_one_is_told_to_wait` | integration | FT-068, FT-102 |
+| `IdempotencyTests.While_the_first_return_runs_a_repeated_one_is_told_to_wait` | integration | FT-102 |
 | `IdempotencyTests.Without_a_key_nothing_is_stored_and_a_repeated_rental_is_refused_as_today` | integration | FT-058 |
 | `LicencePhotoNameTests.A_photo_is_stored_under_a_name_the_server_made_with_the_extension_sent` | unit | FT-041 |
 | `LicencePhotoNameTests.A_photo_of_another_format_or_with_no_extension_is_refused_and_nothing_is_stored` | unit | FT-047 |
@@ -342,17 +350,22 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total` | integration | FT-014 |
 | `ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together` | integration | FT-018 |
 | `ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones` | integration | FT-049 |
-| `ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found` | integration | FT-013 |
+| `ListPagesTests.The_available_motorcycles_come_by_model_and_then_by_plate` | integration | FT-049 |
+| `ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found` | integration | FT-013, FT-014 |
+| `ListPagesTests.The_motorcycles_come_by_plate_and_a_rented_one_is_among_them` | integration | FT-012 |
 | `ListPagesTests.The_rentals_of_a_driver_come_newest_first` | integration | FT-072 |
+| `ListPagesTests.The_rentals_of_a_driver_come_newest_first_with_the_status_of_each` | integration | FT-072 |
 | `ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list` | integration | FT-012, FT-015, FT-049, FT-051, FT-075 |
 | `ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total` | integration | FT-012, FT-072 |
 | `ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero` | integration | FT-074 |
 | `MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification_and_its_event_is_marked_as_sent` | integration | FT-022 |
 | `MotorcycleNotificationTests.With_the_broker_stopped_a_registration_succeeds_and_its_notification_appears_after_the_broker_returns` | integration | FT-022 |
 | `MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals` | integration | FT-016, FT-020 |
+| `MotorcyclePlateTests.A_plate_is_changed_in_any_case_and_with_spaces` | integration | FT-016 |
 | `MotorcyclePlateTests.A_plate_out_of_the_formats_is_refused_on_both_paths` | integration | FT-023 |
 | `MotorcycleRegistrationTests.A_registered_motorcycle_is_stored_with_its_event_and_can_be_read_back` | integration | FT-016, FT-019 |
 | `MotorcycleRegistrationTests.A_second_motorcycle_with_the_same_plate_is_refused_and_leaves_no_event` | integration | FT-024 |
+| `MotorcycleRegistrationTests.Two_motorcycles_may_have_the_same_identifier` | integration | FT-021 |
 | `NotificationEndpointWithBrokerTests.A_motorcycle_of_the_cutoff_year_registered_through_the_api_is_listed_as_a_notification` | integration | FT-028 |
 | `NotificationListingTests.A_page_beyond_the_end_is_an_empty_list_with_the_total` | integration | FT-026 |
 | `NotificationListingTests.Five_notifications_are_read_in_two_pages_with_the_same_total` | integration | FT-027 |
@@ -368,14 +381,17 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `RefusalSentenceTests.A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed` | integration | FT-048 |
 | `RentalFlowTests.A_driver_with_no_photo_is_refused_and_rents_after_sending_it` | integration | FT-067 |
 | `RentalFlowTests.A_driver_with_category_B_cannot_rent` | integration | FT-030, FT-062 |
-| `RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active` | integration | FT-054 |
+| `RentalFlowTests.A_rental_of_7_days_starts_tomorrow_costs_210_and_is_stored_as_active` | integration | FT-054, FT-073 |
 | `RentalFlowTests.An_active_rental_of_a_driver_with_no_photo_is_returned_and_the_next_one_refused` | integration | FT-067 |
 | `RentalFlowTests.A_return_2_days_late_charges_310_and_completes_the_rental` | integration | FT-073, FT-090 |
 | `RentalFlowTests.A_return_on_the_first_day_answers_and_stores_what_its_simulation_said` | integration | FT-078, FT-080, FT-083, FT-090 |
+| `RentalFlowTests.A_return_repeated_with_no_key_is_refused_and_the_list_shows_the_rental_completed` | integration | FT-094 |
 | `RentalFlowTests.A_return_with_no_date_is_refused_and_the_rental_stays_active` | integration | FT-084, FT-096 |
+| `RentalFlowTests.A_second_return_on_another_day_is_refused_and_the_first_amount_stays` | integration | FT-098 |
 | `RentalFlowTests.A_simulated_return_shows_the_amount_and_stores_nothing` | integration | FT-078, FT-079, FT-081, FT-082 |
 | `RentalFlowTests.Each_creation_gives_the_address_where_its_record_is_read` | integration | FT-019, FT-029, FT-054 |
 | `RentalFlowTests.The_amounts_of_a_simulated_return_add_up_to_the_final_amount` | integration | FT-078 |
+| `RentalFlowTests.The_simulation_of_a_returned_rental_is_refused` | integration | FT-086 |
 | `RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle` | integration | FT-062 to FT-065, FT-067, FT-071 |
 | `RentalPlanCatalogTests.Each_plan_has_its_days_daily_rate_and_penalty_rate` | unit | FT-049 |
 | `RentalPricingTests.A_rental_is_returned_only_once` | unit | FT-086, FT-094, FT-098 |
@@ -387,8 +403,10 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored` | integration | FT-045 |
 | `RequestMistakeTests.A_form_that_cannot_be_read_is_told_what_to_send` | integration | FT-044 |
 | `RequestMistakeTests.A_motorcycle_and_a_rental_with_nothing_are_told_every_required_field_at_once` | integration | FT-023, FT-060 |
+| `RequestMistakeTests.A_motorcycle_with_a_plate_and_a_year_not_accepted_is_told_both_and_not_stored` | integration | FT-023 |
 | `RequestMistakeTests.A_photo_that_was_not_sent_is_told_by_its_field` | integration | FT-043 |
 | `RequestMistakeTests.A_sign_up_with_nothing_is_told_every_required_field_at_once` | integration | FT-032 |
+| `RequestMistakeTests.A_sign_up_with_three_values_not_accepted_is_told_all_and_not_stored` | integration | FT-032 |
 | `RequestMistakeTests.Mistakes_of_different_kinds_are_all_in_one_answer_and_a_wrong_format_is_not_also_called_missing` | integration | FT-032 |
 | `RequestMistakeTests.The_mistakes_of_a_body_with_repeated_fields_are_all_told` | integration | FT-023 |
 | `ReturnDateFloorTests.A_late_rental_returned_with_a_date_before_today_is_refused_and_stays_active` | integration | FT-100 |
@@ -440,28 +458,15 @@ The first eight are of the identity provider and of the API. The others need a r
 
 ### Missing tests of what exists
 
-Issue #323 writes them, starting with the first group (PA-95, decided by the owner on 2026-12-30). What is missing is in the state of each case. #323 names also FT-061, FT-074 and FT-097, which #29 proved after it was written, and FT-042, FT-047 and FT-048, which #24 proved.
+None. #323 wrote the tests that this list had (PA-95, decided by the owner on 2026-12-30), and with them the ones of the sentences of 405 and 415 (section 7).
 
-| Group | Cases |
-|---|---|
-| First: the process that stops after saving, where an effect could be done twice | FT-070, FT-104 |
-| The idempotency key in a return, asked today only of a rental | FT-092, FT-093, FT-095, FT-102, FT-103 |
-| The end of the 24 hours of a key that was refused | FT-056 |
-| A refusal asked only of the domain, of a validator or of the service, or not together with the others | FT-023, FT-032, FT-086, FT-094, FT-098 |
-| A field or a row that the answer has and no test reads | FT-012, FT-016, FT-019, FT-029, FT-037, FT-038, FT-041, FT-049, FT-054, FT-058, FT-072, FT-073 |
-| A case of the flow that no test sends | FT-014, FT-021 |
-| That a refusal stores nothing | FT-043, FT-044, FT-046, FT-060 |
-| The sign-in, asked in part | FT-006, FT-009, FT-010 |
-
-Proved in part only because the rest is planned: FT-028, FT-052, FT-089
-
-The sentences of 405 and 415 have no test either (section 7); they are of #323 too.
+Proved in part only because the rest is planned: FT-028, FT-052, FT-072, FT-089
 
 ## 10. Traceability
 
 Counts by identifier: FT 119
 
-Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 67; partly automated: 35; no test: 1; planned: 14; checked by a script: 1; partly checked by a script: 1; tests: 151; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 119; main flows: 15; alternative flows: 46; exceptions: 58; automated: 97; automated and checked by a script: 2; partly automated: 4; no test: 0; planned: 14; checked by a script: 2; partly checked by a script: 0; tests: 168; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 

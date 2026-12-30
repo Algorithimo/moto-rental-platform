@@ -20,6 +20,10 @@ namespace MotorcycleRental.Api.Security
             options.MetadataAddress = settings.MetadataAddress;
             options.RequireHttpsMetadata = settings.RequireHttpsMetadata;
             options.Audience = settings.Audience;
+
+            // Changed together: with the names of the token kept, the role is read by the name the provider gives it
+            options.MapInboundClaims = false;
+            options.TokenValidationParameters.RoleClaimType = settings.RoleClaim;
         }
     }
 }

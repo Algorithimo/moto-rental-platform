@@ -30,6 +30,10 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task With_no_token_the_answer_is_401() => await AssertRefusedAsync(token: null, HttpStatusCode.Unauthorized, SignInFirst);
 
+    [Fact]
+    public async Task With_another_role_the_answer_is_403() =>
+        await AssertRefusedAsync(api.Issuer.Token(["driver"]), HttpStatusCode.Forbidden, "Your account is not allowed to do this. Use an account with the right role.");
+
     private const string SignInFirst = "Sign in to do this. If you had signed in, sign in again: your session may have ended.";
 
     /// <summary>The refusal says what to do, neither it nor its headers say what was wrong with the token, and nothing is stored.</summary>

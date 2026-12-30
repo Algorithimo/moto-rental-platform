@@ -64,6 +64,7 @@ builder.Services.AddSingleton<TimeProvider>(new BusinessClock(TimeProvider.Syste
 
 // Who calls: a token of the identity provider. After the clock, because it brings the one of the system where none is registered
 builder.Services.AddTokenAuthentication();
+builder.Services.AddPolicies();
 
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);

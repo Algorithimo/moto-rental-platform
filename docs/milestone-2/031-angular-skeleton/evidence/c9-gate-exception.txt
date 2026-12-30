@@ -1,0 +1,32 @@
+gitleaks 8.30.1, image ghcr.io/gitleaks/gitleaks:v8.30.1, with the options of .github/workflows/gate.yml, on clones outside the project.
+Command of each run: gitleaks git . --config .gitleaks.toml --log-opts="--text --diff-merges=first-parent <base>..HEAD" --report-format template
+  --report-template findings.tmpl --report-path - --redact --no-banner --no-color --ignore-gitleaks-allow
+
+== the branch with the exception ==
+head 9984742d589cb2e7900ac146a162b08d2a6d1e0b, base 72802629968edaac746e8d47ac41079a8d74b68e, with the merge commit of the pull request simulated: 28 commits
+v8.30.1
+6:27PM INF Unknown SCM platform. Use --platform to include links in findings. host=
+
+6:27PM INF 28 commits scanned.
+6:27PM INF scanned ~1022592 bytes (1.02 MB) in 368ms
+6:27PM INF no leaks found
+gitleaks exit 0
+
+== control: the same range with the configuration of a5270bd, before the exception ==
+machine-user-path README.md:13 commit 823d2e9d744e0966112188aab0c9ad92a297e2d0
+machine-user-path docs/milestone-2/031-angular-skeleton/plan.md:33 commit 823d2e9d744e0966112188aab0c9ad92a297e2d0
+machine-user-path web/src/app/app.routes.ts:3 commit 823d2e9d744e0966112188aab0c9ad92a297e2d0
+machine-user-path README.md:13 commit 5021edd14b369173be4ff8a9c631dd6b5177d5a2
+machine-user-path web/src/app/app.routes.ts:3 commit 01a29faf3978d84ba117da622fd7ad9ce045af7d
+machine-user-path docs/milestone-2/031-angular-skeleton/plan.md:33 commit a4dad44b8fcad9ceeb075acb779ee61ea9e7c592
+
+6:27PM WRN leaks found: 6
+gitleaks exit 1
+== the exception is narrow: a repository made for this, with the configuration of the branch ==
+web/src/app/app.routes.ts line 1 is the import of the home page, line 2 the same folder with the name of another person
+web/src/app/elsewhere.ts line 1 is the import of the home page, in a file that is not of the list
+6:27PM WRN leaks found: 2
+machine-user-path web/src/app/elsewhere.ts:1 commit 384f8ad0b9ba49eb25923fba8a9f3141c5a20b2c
+machine-user-path web/src/app/app.routes.ts:2 commit 384f8ad0b9ba49eb25923fba8a9f3141c5a20b2c
+
+gitleaks exit 1

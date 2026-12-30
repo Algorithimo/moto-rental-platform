@@ -43,12 +43,21 @@ updates:
       day: monday
     open-pull-requests-limit: 0
 
+  # The front end (#31)
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 0
+
   # The base images of the Dockerfile of the API. A new major of .NET is a decision, as for the SDK.
   - package-ecosystem: docker
     directories:
       - /MotorcycleRental
       - /MotorcycleRental/client-agent
       - /MotorcycleRental/client-agent/proxy
+      - /web
     schedule:
       interval: weekly
       day: monday

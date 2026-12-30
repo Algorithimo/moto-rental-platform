@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.6, 2026-12-30 (1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67 and #24. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.7, 2026-12-30 (1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24 and #31. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -36,10 +36,11 @@ flowchart TB
   idp["Keycloak"]
   payment["Payment simulator<br/>nobody asks it for a charge until #320"]
 
-  front["Angular front end<br/>planned (#31)"]
+  front["Angular front end<br/>one page: is the API available"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
 
   client -->|"requests"| api
+  front -->|"GET /health, from the browser"| api
   api -->|"rows, events, idempotency keys"| db
   api -->|"licence photos"| photos
   api -->|"connection check of /health/ready only"| broker
@@ -50,8 +51,8 @@ flowchart TB
   agent -->|"calls its model provider"| proxy
   idp -->|"accounts, roles, keys"| db
 
-  front -.->|"requests with a token"| api
-  front -.->|"sign-in"| idp
+  front -.->|"requests with a token (#32)"| api
+  front -.->|"sign-in (#32)"| idp
   api -.->|"keys that check a token"| idp
   payment -.->|"signed confirmation (#68)"| api
   api -.->|"live events (#69)"| front
@@ -59,7 +60,7 @@ flowchart TB
   worker -.->|"spans and metrics"| telemetry
 
   classDef planned fill:#d1e7dd,stroke:#0f5132,stroke-dasharray:5 4
-  class front,telemetry planned
+  class telemetry planned
 ```
 
 | Part | What it does | Talks to, and for what | Where in the code | State |
@@ -71,8 +72,8 @@ flowchart TB
 | Storage of the photos | Keeps the licence photos in a container of blobs with no public access; only the API has the key. With `Storage:Provider` absent, a folder beside the API takes its place | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` | exists, an emulator on the local stack; the managed one is planned (#308) |
 | pgAdmin | Page to look at the local database | PostgreSQL | `MotorcycleRental/docker-compose.yml` | exists |
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
-| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end: planned (#31) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
-| Angular front end | Screens of the administrator and the driver | API and Keycloak | – | planned (#31) |
+| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end, planned (#32) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
+| Angular front end | One page that says whether the API answers. The screens of the administrator and the driver are planned (#33 to #37) | The API, from the browser: `GET /health`. The sign-in at Keycloak is planned (#32). Its files and `/config.json` are served by nginx | `web` | exists, on the local stack only (#31) |
 | Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The platform sends that request when it registers a return, planned (#320) | Whatever address it is given: the signed events. In the Compose file that is the API, which does not receive them yet: planned (#68) | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator` | exists, on the local stack only (#67) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
 | Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |
@@ -97,6 +98,7 @@ Today it runs on one computer, from `MotorcycleRental/docker-compose.yml`. Every
 | `keycloak-db` | `postgres:16-alpine` | none | `postgres` healthy | always; it creates the database of Keycloak when it is missing, and ends |
 | `keycloak` | `quay.io/keycloak/keycloak:26.8.4` | 8180 | `keycloak-db` ended with success | always |
 | `payment-simulator` | `MotorcycleRental/Dockerfile`, target `payment-simulator` | 8090, 8091 | – | always |
+| `web` | `web/Dockerfile` | 4200 | – | always; it is in a network of its own |
 | `client-agent` | `MotorcycleRental/client-agent` | none | `api` and `egress-proxy` started | on demand |
 | `egress-proxy` | `MotorcycleRental/client-agent/proxy` | none | – | on demand |
 
@@ -104,7 +106,6 @@ What Milestone 2 adds to the local stack. The name of each new service is chosen
 
 | Added | State |
 |---|---|
-| Container of the front end | planned (#31) |
 | Dashboard of traces and metrics | planned (#41) |
 
 The cloud: the environment as the templates have it is in [architecture-review.md](architecture-review.md), section 2, and the one wanted is in [architecture-target.md](architecture-target.md). It is turned off since 2026-12-29 until Milestone 5.
@@ -303,7 +304,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 | Redis, deferred (#39) | The measurement did not show the need for it | [the same measurement](milestone-2/039-redis-cache/measurement.md), D184 | measured, against it |
 | Traces, planned (#41 to #43) | To see where the time of a rental went, a program had to be written | [the program](milestone-1/192-rental-creation-time/measure.mjs), [the result](milestone-1/192-rental-creation-time/result.md) | reasoned |
 | Live channel, planned (#69) | A screen would show a motorcycle already taken. How often is not known | none | none |
-| Front end, planned (#31), and payment simulator | No technical limitation: the requirements ask for them (FR-32, FR-33, FR-28) | none | none |
+| Front end (#31) and payment simulator | No technical limitation: the requirements ask for them (FR-32, FR-33, FR-28) | none | none |
 
 ## 9. Limits and known threats
 
@@ -321,8 +322,8 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 
 | Section | Derived from | Counted |
 |---|---|---|
-| 2. Parts | `MotorcycleRental/src`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
-| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 11 |
+| 2. Parts | `MotorcycleRental/src`, `web`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
+| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 12 |
 | 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 9, foreign keys: 2 |
 | 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 22, endpoints of controllers: 19 |
 | 6. Decisions | `docs/adr` | decision records: 11 |

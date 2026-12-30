@@ -8,8 +8,9 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 
 ## Estado atual
 
-- Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API, do worker e do simulador de pagamento e os inicia com o banco e o broker. A API foi publicada no Azure, e o ambiente está desligado desde 2026-12-29 até a migração para o Azure ([roadmap](docs/roadmap.md), Milestone 5): hoje nada responde numa URL pública. O worker e o broker nunca foram publicados (veja [Nuvem (Azure)](#nuvem-azure)).
+- Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API, do worker, do simulador de pagamento e do front-end e os inicia com o banco e o broker. A API foi publicada no Azure, e o ambiente está desligado desde 2026-12-29 até a migração para o Azure ([roadmap](docs/roadmap.md), Milestone 5): hoje nada responde numa URL pública. O worker e o broker nunca foram publicados (veja [Nuvem (Azure)](#nuvem-azure)).
 - Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). A API pede um token do provedor de identidade (o Keycloak do Compose, com duas pessoas de teste) e cada operação aceita um papel (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs`), e cada entregador só alcança o que é dele (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs`). Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- O front-end (`web/`, Angular 21) é o esqueleto: uma página em http://localhost:4200 que pergunta o `/health` da API e diz se ela responde (`web/src/app/home/home.ts`). Não há entrada de pessoa nem telas ainda (#32 a #37).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -23,8 +24,11 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Keycloak 26.8.4 | Provedor de identidade local, com os papéis `admin` e `driver`; a API só acredita num token dele | `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRental/docker-compose.yml` |
-| Docker | Imagens da API, do worker e do simulador de pagamento, do mesmo Dockerfile, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
-| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin, o RabbitMQ, o Keycloak e o simulador de pagamento locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
+| Angular 21, TypeScript | Front-end | `web/package.json` |
+| Vitest e angular-eslint | Testes e lint do front-end | `web/angular.json`, `web/eslint.config.js` |
+| nginx | Serve os arquivos do front-end, a configuração dele e os cabeçalhos de segurança | `web/nginx.conf.template` |
+| Docker | Imagens da API, do worker e do simulador de pagamento, do mesmo Dockerfile, e a do front-end, todas com usuário sem privilégios | `MotorcycleRental/Dockerfile`, `web/Dockerfile` |
+| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin, o RabbitMQ, o Keycloak, o simulador de pagamento e o front-end locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
 ## Estrutura
 
@@ -49,6 +53,8 @@ MotorcycleRental/
 └── smoke-test.sh
 ```
 
+O front-end fica em `web/`, na raiz.
+
 A árvore não é completa.
 
 `Api` e `Infrastructure` dependem de `Application` e `Domain`; `Domain` não depende de nenhum outro projeto. `PaymentSimulator` não referencia nenhum e nenhum o referencia.
@@ -68,6 +74,7 @@ docker compose up -d --build --wait
 
 O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local e para cada pessoa de teste, os três segredos do simulador de pagamento e a chave do armazenamento das fotos. O arquivo não é versionado. Se ele já existir, o script só acrescenta as senhas que faltam e deixa as outras linhas como estão: quem já tinha a pilha roda o script de novo antes do próximo `docker compose`, que sem isso para com a mensagem `run "bash init-env.sh" in this folder first`.
 
+- Front-end: http://localhost:4200 (e não `127.0.0.1:4200`, que o navegador trata como outra origem e a API recusa)
 - API: http://localhost:8080/health/ready e http://localhost:8080/swagger
 - Painel do RabbitMQ: http://localhost:15672
 - pgAdmin: http://localhost:5050
@@ -99,7 +106,7 @@ As contas são criadas na primeira partida, e daí em diante ficam no banco: apa
 
 O Keycloak pede perto de 600 MB de memória (o limite do contêiner é 1 GB), uma imagem de 751 MB e cerca de um minuto na primeira partida.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak e o simulador de pagamento com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os três processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30, antes de a foto entrar nele ([a saída](docs/milestone-2/067-payment-simulator/evidence/06-smoke.txt)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak, o simulador de pagamento e o front-end com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os três processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, confere a página do front-end, os cabeçalhos e o endereço da API que ela recebe, e que a API aceita a origem da página e nenhuma outra, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 numa cópia descartável da pilha ([a saída](docs/milestone-2/031-angular-skeleton/evidence/smoke-red-green.txt)).
 
 #### Simulador de pagamento
 
@@ -156,8 +163,8 @@ cd moto-rental-platform/MotorcycleRental
 # Senhas locais (arquivo .env) e PostgreSQL, pgAdmin e RabbitMQ, sem o contêiner da API
 bash init-env.sh
 docker compose up -d --wait postgres pgadmin rabbitmq
-# Opcional: o provedor de identidade, que a API ainda não usa
-# docker compose up -d --wait keycloak
+# O provedor de identidade: a API só acredita num token dele
+docker compose up -d --wait keycloak
 
 # As credenciais não estão nos arquivos de configuração: entram por variáveis de ambiente
 set -a; . ./.env; set +a
@@ -182,6 +189,23 @@ dotnet run
 Os usuários desses serviços estão em `MotorcycleRental/docker-compose.yml`; as senhas, no arquivo `MotorcycleRental/.env` que o `init-env.sh` gravou na sua máquina.
 
 A API não fala com o broker: o cadastro de moto grava o evento no banco e responde 201 com o broker parado ou sem broker configurado. Quem envia e consome os eventos é o worker, que se recusa a subir sem `Messaging__Provider=RabbitMQ` e encerra quando não alcança o broker na partida. **Onde não há worker em execução, os eventos esperam na tabela `OutboxMessages` e nenhuma notificação aparece.** Com `RabbitMQ` na API e sem alcançá-lo, `/health/ready` ainda responde 503.
+
+### Front-end pelo Angular CLI
+
+Pré-requisito: Node 24 (`web/.nvmrc`). Com a API rodando pelo SDK, como acima:
+
+```bash
+# Se a pilha estiver de pé, pare antes o contêiner do front-end, que usa a mesma porta:
+# (em MotorcycleRental/) docker compose stop web
+cd web
+npm ci
+npm start          # http://localhost:4200, falando com a API em http://localhost:5067 (web/public/config.json)
+npm run lint
+npm test
+npm run build
+```
+
+No contêiner, o endereço da API é a variável `API_URL` do serviço `web` (`MotorcycleRental/docker-compose.yml`), que o nginx entrega à página em `/config.json`: uma imagem serve qualquer ambiente.
 
 ### Nuvem (Azure)
 
@@ -236,7 +260,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Authentication:MetadataAddress` | Onde a API lê o documento e as chaves do provedor, quando não é o endereço do emissor | O do emissor | O Keycloak em `127.0.0.1` |
 | `Authentication:Audience`, `Authentication:RoleClaim` | Para quem o token precisa ter sido emitido, e o campo dele que traz os papéis | `moto-rental-api`, `roles` | Os mesmos |
 | `Authentication:RequireHttpsMetadata` | `true`, `false`: `false` aceita ler as chaves por http, só para a máquina local | `true` | `false` |
-| `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin`. O navegador pode guardar por 10 minutos a resposta do preflight de uma origem permitida (`Access-Control-Max-Age`, em `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`) | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31) |
+| `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin`. O navegador pode guardar por 10 minutos a resposta do preflight de uma origem permitida (`Access-Control-Max-Age`, em `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`) | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31; no Compose, a variável `Cors__AllowedOrigins__0` do serviço `api`) |
 | `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. Dos endereços de saúde, só `/health` não conta; `/health/ready` e `/health/outbox` contam como os demais endereços. O documento da API (`/swagger/v1/swagger.json`) e cada arquivo da sua página contam como os demais endereços. O preflight de CORS (`OPTIONS` com `Origin` e `Access-Control-Request-Method`) conta no mesmo limite, em qualquer endereço, `/health` incluído. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
 | `RequestLimits:MaxJsonBodyBytes` | Maior corpo de uma requisição, em bytes; acima disso a resposta é 413 e nada é gravado | `65536` | `65536` |
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
@@ -353,7 +377,7 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 
 As listas de motos, de motos disponíveis e de locações de um entregador, e a de notificações, respondem uma página em `data`: `items`, `page`, `pageSize` e `total` (o da lista inteira). Sem parâmetros vem a primeira página, com 20 itens; `pageSize` vai até 100; uma página depois do fim vem vazia, com o total; página ou tamanho fora do intervalo recebe 400 com o campo.
 
-Apesar do caminho `/api/admin`, nenhuma rota exige autenticação hoje.
+Toda rota pede um token do provedor de identidade, com o papel que a operação aceita, menos `/api/rentals/plans`, `/health` e `/health/ready` (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs`).
 
 ### Tempo de resposta
 
@@ -450,8 +474,11 @@ dotnet test MotorcycleRental/MotorcycleRental.sln                      # precisa
 dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # unitários e de arquitetura, sem Docker
 
 # Em MotorcycleRental/
-docker compose up -d --build --wait    # a API, o worker, o simulador de pagamento e as dependências
+docker compose up -d --build --wait    # a API, o worker, o simulador de pagamento, o front-end e as dependências
 docker compose down
+
+# Em web/: o front-end
+npm ci && npm run lint && npm test && npm run build
 
 # Na raiz: teste de fumaça da imagem
 bash MotorcycleRental/smoke-test.sh

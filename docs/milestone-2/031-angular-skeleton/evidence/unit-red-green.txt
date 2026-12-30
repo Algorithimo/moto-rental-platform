@@ -1,0 +1,149 @@
+# The unit tests of web/: the lines of each run, red before green (npm test).
+=== red1
+X [ERROR] TS2307: Cannot find module './app-config' or its corresponding type declarations. [plugin angular-compiler]
+X [ERROR] Could not resolve "./app-config"
+=== green1
+ Test Files  2 passed (2)
+      Tests  2 passed (2)
+=== red2
+     × removes the slash at the end of the address 8ms
+AssertionError: expected { apiUrl: 'http://localhost:8080/' } to deeply equal { apiUrl: 'http://localhost:8080' }
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 2 passed (3)
+=== green2
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+=== red3
+     × refuses a configuration with no usable address: an empty address 8ms
+     × refuses a configuration with no usable address: a path 2ms
+     × refuses a configuration with no usable address: another protocol 1ms
+AssertionError: promise resolved "{ apiUrl: '' }" instead of rejecting
+AssertionError: promise resolved "{ apiUrl: '/api' }" instead of rejecting
+AssertionError: promise resolved "{ apiUrl: 'ftp://x' }" instead of rejecting
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 5 passed (8)
+=== green3
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+=== red4
+     × refuses an answer that is not 200 7ms
+AssertionError: promise resolved "{ apiUrl: 'http://localhost:8080' }" instead of rejecting
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 8 passed (9)
+=== green4
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+=== red5
+     × gives up on config.json when it does not answer in time 1019ms
+Error: Test timed out in 1000ms.
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 9 passed (10)
+=== green5
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+=== red6
+     × says that the application could not start 22ms
+AssertionError: expected undefined to be 'The application could not start. Relo…' // Object.is equality
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 10 passed (11)
+=== green6
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+=== red7
+     × asks GET /health at the configured address and says available for Healthy 22ms
+Error: Expected one matching request for criteria "Match URL: http://api.test/health", found none.
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 11 passed (12)
+=== green7
+ Test Files  4 passed (4)
+      Tests  12 passed (12)
+=== red8
+     × says unavailable when there is no answer 15ms
+AssertionError: expected [] to deeply equal [ 'unavailable' ]
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 12 passed (13)
+=== green8
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+=== red9-broken-on-purpose
+     × says unavailable for any other status: 429 9ms
+     × says unavailable for any other status: 500 3ms
+     × says unavailable for any other status: 503 3ms
+AssertionError: expected [ 'available' ] to deeply equal [ 'unavailable' ]
+ Test Files  1 failed | 3 passed (4)
+      Tests  3 failed | 13 passed (16)
+=== green9
+ Test Files  4 passed (4)
+      Tests  16 passed (16)
+=== red10
+     × says unavailable for a 200 that is not of the API 8ms
+AssertionError: expected [ 'available' ] to deeply equal [ 'unavailable' ]
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 16 passed (17)
+=== green10
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+=== red11
+     × gives up after five seconds and cancels the request 13ms
+AssertionError: expected [] to deeply equal [ 'unavailable' ]
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 17 passed (18)
+=== green11
+ Test Files  4 passed (4)
+      Tests  18 passed (18)
+=== red12
+     × says that it is checking until the answer arrives 51ms
+AssertionError: expected undefined to be 'Checking the API' // Object.is equality
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 18 passed (19)
+=== green12
+ Test Files  5 passed (5)
+      Tests  19 passed (19)
+=== red13
+     × says that the API is available 14ms
+AssertionError: expected 'Checking the API' to be 'The API is available' // Object.is equality
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 19 passed (20)
+=== green13
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+=== red14
+     × says that the API is unavailable and offers to try again 13ms
+AssertionError: expected '' to be 'The API is unavailable now' // Object.is equality
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 20 passed (21)
+=== green14
+ Test Files  5 passed (5)
+      Tests  21 passed (21)
+=== red15
+     × asks again and shows the new state 15ms
+AssertionError: expected 'The API is unavailable now' to be 'Checking the API' // Object.is equality
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 21 passed (22)
+=== green15
+ Test Files  5 passed (5)
+      Tests  22 passed (22)
+=== red16
+     × cancels the request when the page is left 12ms
+AssertionError: expected false to be true // Object.is equality
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 22 passed (23)
+=== green16
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+=== red17
+     × shows the home page at the root 76ms
+AssertionError: expected undefined to be 'Checking the API' // Object.is equality
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 23 passed (24)
+=== green17
+ Test Files  6 passed (6)
+      Tests  24 passed (24)
+=== red18
+     × says that an unknown address was not found, with a link to the home page 9ms
+Error: NG04002: Cannot match any routes. URL Segment: 'any/screen'
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 24 passed (25)
+=== green18
+ Test Files  6 passed (6)
+      Tests  25 passed (25)

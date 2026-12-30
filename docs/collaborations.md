@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.1, 2026-12-30 (1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.2, 2026-12-30 (1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24 and #31. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -75,7 +75,7 @@ sequenceDiagram
 
 | Steps | State | Where |
 |---|---|---|
-| 1 to 5 | planned (#32) | the application, planned (#31); until then `MotorcycleRental/get-token.sh` asks Keycloak for a token, for the two test people |
+| 1 to 5 | planned (#32) | the application exists (`web`, #31) and does not sign in yet; until then `MotorcycleRental/get-token.sh` asks Keycloak for a token, for the two test people |
 | 6 to 9 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`, `MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs` |
 | 10 | planned (#32) | the API answers any HTTP client this way today |
 
@@ -194,7 +194,8 @@ sequenceDiagram
 | 7 | the removal fails: 200 all the same, with a warning in the log | the new photo; the ones of before stay with no owner | the next photo accepted removes them | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
 | 8 | the 200 is lost: a repeat takes the place of the one before | one photo | the driver | SUC-10 A1 |
 | 10 | no such driver, or another one for who is not an administrator: 404 | nothing changes | – | SUC-09 E1 |
-| 11 | no photo was sent, or it is not in the storage when the driver and the photo are read a second time: 404 | nothing changes | the driver sends a photo | SUC-09 A3 |
+| 10 | no photo was sent: the record has no name, and the storage is not asked: 404 | nothing changes | the driver sends a photo | SUC-09 A3 |
+| 11 | the photo is not in the storage when the driver and the photo are read a second time: 404 | nothing changes | the driver sends a photo | SUC-09 A3 |
 | 11 | the storage does not answer, or stops in the middle: 500, within 12 s | nothing changes | who asked repeats | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
 
 ### COL-04 Rent a motorcycle
@@ -439,7 +440,7 @@ stateDiagram-v2
 
 Every refusal of the API is problem details, with `errors` by field or a `detail` ([ADR 0007](adr/0007-error-shape-and-status-codes.md)). The sentences are in section 3 and in the exceptions of the [system use cases](system-use-cases.md). What each caller does with each answer:
 
-**The front end**, planned (#31), and any other client of the API:
+**The front end** (the application exists since #31; its calls with a token are planned (#32)), and any other client of the API:
 
 | Answer | What it does |
 |---|---|

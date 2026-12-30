@@ -25,6 +25,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T70 | #327 standard security response headers | done | 690 integration, 679 unit | none |
 | T71 | #89 collaborations specification | done | none (a document); script of the evidence folder | PA-91; approved by the owner on 2026-12-30; PA-112 decided |
 | T72 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
+| T73 | #31 Angular skeleton | done | 25 of `web/`, 755 integration, 752 unit | PA-116 and PA-117 decided |
 
 ## Open points
 
@@ -219,6 +220,20 @@ Chosen: the go of LCA is asked in the same message that asks for the approval of
 Other options: leave it for the end of the milestone, with IOC.
 Where: `docs/milestones.md`, "LCA: end of Elaboration".
 If changed: that line, with the decision and its date.
+
+### PA-116 - Which version of Angular
+State: DECIDED by the owner on 2026-12-30: Angular 21
+Chosen: 21, in long-term support until 2027-06.
+Other options: 22, active until 2027-06 and supported until 2028-06; it would change the title of the issue and ask Node 24.15 or newer.
+Where: `web/package.json`.
+If changed: the versions of `@angular/*` and angular-eslint, TypeScript and the words "Angular 21" in the pages.
+
+### PA-117 - Whether "Front end" is a required check of `main`
+State: DECIDED by the owner on 2026-12-30: yes
+Chosen: the line is in `.github/rulesets/main.json`, which has seven checks. The ruleset is applied on GitHub right after the merge of #31, and not before: until then another pull request has no such job. After it, the open pull requests are updated from `main`.
+Other options: not required, with only the rule of the loop.
+Where: `.github/rulesets/main.json`.
+If changed: that line and the pages that count the checks.
 
 ## Reviewer observations for the end of the milestone
 

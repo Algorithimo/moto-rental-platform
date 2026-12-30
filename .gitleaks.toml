@@ -79,3 +79,12 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 paths = ['''^docs/milestone-2/067-payment-simulator/evidence/02-red\.txt$''']
 regexes = ['''^849fdf2b-dc96-49e2-b707-3b96ff53301d$''']
+
+# The component of the home page of the front end lives in a folder named "home": its import and its file
+# name read as the folder of a user named "home".
+[[allowlists]]
+targetRules = ["machine-user-path"]
+condition = "AND"
+paths = ['''^README\.md$''', '''^web/src/app/app\.routes\.ts$''', '''^docs/milestone-2/031-angular-skeleton/plan\.md$''']
+regexTarget = "match"
+regexes = ['''^/home/home(\.ts)?$''']

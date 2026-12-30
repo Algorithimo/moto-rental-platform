@@ -1,0 +1,66 @@
+## node docs/tools/check-artifacts.mjs
+23 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 44, SUC 19, UC 15, UT 106
+0 problems
+exit 0
+
+## node docs/issues/001-diagnosis/check-references.mjs
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs:30  |  public async Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType)
+
+docs/requirements-specification.md: 32 references, 0 broken
+
+
+167 references, 0 broken
+exit 0
+
+## node docs/tools/check-roadmap.mjs
+144 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+
+## node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+endpoints: 22 in the code, 22 in the page
+operations of the document tests: 19, the same
+tables: 6 and 6; unique indexes: 9; foreign keys: 2
+services: 12; decision records: 11; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 40
+0 differences
+exit 0
+
+## node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+collaborations: 7
+system use cases: 19 (10 in a collaboration, 9 left out)
+participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
+ports: 16; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 40 (#303 #32 #320 #41 #43 #57 #68 #69 #70)
+0 differences
+exit 0
+
+## node docs/tools/check-plan.mjs docs/milestone-2/031-angular-skeleton/plan.md
+1 plans checked, 0 problems
+exit 0
+
+## node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
+  UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+
+## node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+flows with a case: 119 of 119 (main 15, alternative 46, exceptions 58)
+cases with a requirement of their card: 119 of 119
+requirements: 29 with a case, 5 listed with none
+states: automated 61, partly automated 37, no test 2, planned 16, checked by a script 1, partly checked by a script 2
+tests pointed to: 131; sentences checked: 68; open issues named: 11; issues that receive cases: 13
+0 differences
+exit 0
+
+## node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+in the sources: states 104, walk steps compared 42, functional cases 119
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit 0
+

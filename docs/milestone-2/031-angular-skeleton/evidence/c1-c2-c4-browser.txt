@@ -1,0 +1,28 @@
+# C1, C2 and C4: disposable copy of the stack (project i28), Chromium driven by Playwright, 2026-12-30.
+# The antivirus of the machine adds its own script and style to the pages a browser opens. The policy of the page
+# refuses them: those are the only violations seen on the first address, and none is of a file of the front end.
+# Its identifiers are replaced by <id>.
+
+## C1: http://localhost:4200
+status: "The API is available" (31-c1-available.png). Console:
+[ERROR] Loading the script 'http://gc.kis.v2.scr.kaspersky-labs.com/<id>/main.js?attr=<id>' violates the following Content Security Policy directive: "script-src 'self'". The action has been blocked.
+[ERROR] Loading the stylesheet 'http://gc.kis.v2.scr.kaspersky-labs.com/<id>/abn/main.css?attr=<id>' violates the following Content Security Policy directive: "style-src 'self'". The action has been blocked.
+
+## C2: container api stopped, page reloaded; api started again, "Try again" pressed
+stopped: status "The API is unavailable now", button "Try again" (31-c2-unavailable.png)
+started and pressed: status "The API is available" (31-c2-available-again.png)
+
+## C4: http://127.0.0.1:4200 (the known limit: another origin)
+status: "The API is unavailable now" (31-c4-other-origin.png). Console:
+[ERROR] Access to XMLHttpRequest at 'http://localhost:8080/health' from origin 'http://127.0.0.1:4200' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+[ERROR] Failed to load resource: net::ERR_FAILED @ http://localhost:8080/health
+
+## The headers, read with curl (not through the browser)
+$ curl -sI http://localhost:4200/
+HTTP/1.1 200 OK
+Server: nginx
+Content-Type: text/html
+Cache-Control: no-cache
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' http://localhost:8080
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY

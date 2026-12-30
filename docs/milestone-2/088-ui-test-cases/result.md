@@ -25,8 +25,8 @@ It proves that each state has one case, and that each sentence between quotes an
 
 Nothing was corrected.
 
-- The prototype draws no unexpected error (500) on the screens that write (PA-101).
-- The text of the screen issues asks for less than the cases: #32, #34, and the list of rentals, which no issue names (PA-100).
+- The prototype draws no unexpected error (500) on the screens that write (PA-102).
+- The text of the screen issues asks for less than the cases: #32, #34, and the list of rentals, which no issue names (PA-101).
 - The prototype still draws the identifier in the states of the sign-up and of the registration other than `signup-form-b`, as its README says.
 
 ## What was learned about the practice
@@ -36,4 +36,4 @@ Nothing was corrected.
 
 ## Open
 
-PA-90 (approval), PA-100 and PA-101, in the [progress page](../roadmap-andamento.md).
+PA-90 (approval), PA-101 and PA-102, in the [progress page](../roadmap-andamento.md).

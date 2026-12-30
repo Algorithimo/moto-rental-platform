@@ -224,7 +224,7 @@ The links that no state leads to.
 
 ## 5. The end-to-end path
 
-One browser engine (D202), against the local Compose stack. The cases, in the order of the path:
+One browser engine (D204), against the local Compose stack. The cases, in the order of the path:
 
 | Step | Issue | Cases |
 |---|---|---|
@@ -242,10 +242,10 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | Gap | Reason |
 |---|---|
 | Accessibility | No case asks for it. The script of the prototype checks contrast, labels, keyboard and focus of the drawing, not of the real screens |
-| Other browsers and screen sizes | The end-to-end test runs in one engine (D202); no case is repeated on a phone or a tablet |
+| Other browsers and screen sizes | The end-to-end test runs in one engine (D204); no case is repeated on a phone or a tablet |
 | Visual regression | Out of #38. No case compares images |
 | Too many requests (429) | It can happen in any screen and is not drawn: its sentence takes the place of the one of an `error` state |
-| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer" (PA-101) |
+| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer" (PA-102) |
 | A late return that was registered, and the return button on a day other than 14 June | Not drawn: the README of the prototype says that a late one looks as `return-done`, with the extra days |
 | What the person does not see: SUC-01 A3, A4, E6; SUC-12 A2, A4; SUC-15 A3, A5 and the flows of requests the screens do not make | The table "Flows with no state" of the README of the prototype |
 | SUC-05, SUC-06, SUC-07 and SUC-17 | No screen in Milestone 2 |
@@ -253,7 +253,7 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | Time on the screens | No requirement states one |
 | Portuguese | The screens of Milestone 2 are in English (PA-98) |
 
-The text of #32 asks tests of the guards and of the interceptor, that of #34 of the list and the empty state, and no issue names the list of rentals: the cases above ask for more than the issues do (PA-100).
+The text of #32 asks tests of the guards and of the interceptor, that of #34 of the list and the empty state, and no issue names the list of rentals: the cases above ask for more than the issues do (PA-101).
 
 ## 7. Traceability
 

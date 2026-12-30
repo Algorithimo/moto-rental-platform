@@ -1,0 +1,81 @@
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:08.29]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token [FAIL]
+[xUnit.net 00:00:08.59]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.An_answer_that_ends_before_the_endpoint_says_it_too [FAIL]
+[xUnit.net 00:00:08.66]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/oauth2-redirect.html", status: OK) [FAIL]
+[xUnit.net 00:00:08.69]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger", status: MovedPermanently) [FAIL]
+[xUnit.net 00:00:08.73]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.html", status: OK) [FAIL]
+[xUnit.net 00:00:08.76]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.js", status: OK) [FAIL]
+[xUnit.net 00:00:09.13]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_failure_of_the_api_says_it_too [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token [237 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 200
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 31
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 138
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 138
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.An_answer_that_ends_before_the_endpoint_says_it_too [75 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 413
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.An_answer_that_ends_before_the_endpoint_says_it_too() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 80
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.An_answer_that_ends_before_the_endpoint_says_it_too() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 83
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/oauth2-redirect.html", status: OK) [63 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 200
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 31
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger", status: MovedPermanently) [33 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 301
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 31
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.html", status: OK) [32 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 200
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 31
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.js", status: OK) [31 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 200
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 31
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_failure_of_the_api_says_it_too [84 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 500
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_failure_of_the_api_says_it_too() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 96
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_failure_of_the_api_says_it_too() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 96
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:09.16]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_redirect_to_https_says_it_too [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_redirect_to_https_says_it_too [30 ms]
+  Mensagem de erro:
+   no X-Content-Type-Options on the 307
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertNotGuessed(HttpResponseMessage answer, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 25
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_redirect_to_https_says_it_too() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 107
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.A_redirect_to_https_says_it_too() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 107
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     8, Aprovado:     2, Ignorado:     0, Total:    10, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

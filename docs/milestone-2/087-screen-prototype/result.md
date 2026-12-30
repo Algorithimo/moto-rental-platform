@@ -19,8 +19,8 @@
 
 | Check | Result |
 |---|---|
-| V1, V2 | 0 differences, exit 0, in 44 seconds with the images ([01](evidence/01-check.txt)) |
-| V3 | 26 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; the untouched folder exits 0 ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
+| V1, V2 | 0 differences, exit 0, in 24 seconds with the images ([01](evidence/01-check.txt)) |
+| V3 | 26 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 75 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
 | V4 | Driver at 390 px, administrator at 1280 px, scale 2. The other 88 states were looked at too, in images that were not kept |
 | V5 | The script opens the page by `file:` and follows the driver from the sign-in to the payment, 28 states; every request is to a file of the folder. Nobody opened it from the Explorer with the network off: that is left to whoever shows it to the owner |
 | V6 | The same 28 states with Tab, Enter, Space and one arrow; the outline is read at each stop of the focus ([01](evidence/01-check.txt)) |
@@ -40,10 +40,13 @@
 - **Who chooses in the lists of the bar stays in them.** The plan sends the focus to the title after each change; with the arrows of the keyboard that would take the person out of the list at each step.
 - **Three payment states have no button.** The only state of a returned rental says "Payment confirmed", which would contradict them.
 - **The script checks more:** the keyboard, the height of 44 px on the screens of the driver, the two switches, and the amounts written in the README.
+- **The script has `--only <part>`,** for the deliberate breaks: a run of a part says `PARTIAL` in its output. With the whole check for each copy they took more than five minutes; now they take 69 to 75 seconds. Less than that would need more copies at the same time, and the processor is already full with three.
 
 ## What the check found
 
 - The calendar button inside a date field had no outline when it received the focus: only the walk by keyboard showed it.
+- The browser waited two seconds at most page loads, looking up the name of the fake address. It is now told to look up no name, and the whole check went from 33 to about 20 seconds without the images.
+- The message about two states that draw the same named them in the order the tabs ended, so one break was sometimes not recognized. The names are now in alphabetical order.
 
 ## What the owner said
 

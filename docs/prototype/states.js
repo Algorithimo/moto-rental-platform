@@ -344,7 +344,7 @@ const onlyB = { decided: [['PA-93, option A', 'This state exists only if the scr
 state('payment-waiting', 'loading', () => payment(busy('Waiting for payment')), { live: true, say: 'Reached from a return, the confirmation arrives by itself after 3 seconds.' });
 state('payment-confirmed', 'success', () => payment(good('Payment confirmed'), second('See the rental', 'rental-loading', 'rental-completed')));
 state('payment-reconnecting', 'error', () => payment(bad('Live updates stopped. Reconnecting; the state will be read again')));
-state('payment-late', 'error', () => payment(bad('The confirmation has not arrived. The rental stays waiting for payment')), { open: [['#66', 'What happens when the confirmation never arrives.']] });
+state('payment-late', 'error', () => payment(bad('The confirmation has not arrived. The rental stays waiting for payment')), { decided: [['#66', 'The rental stays waiting, and the charge is asked for again each hour.']] });
 state('payment-asking-b', 'loading', () => payment(busy('Asking for the charge')), onlyB);
 state('payment-not-asked-b', 'error', () => payment(bad('We do not know if the charge was asked for'), button('Try again', 'payment-asking-b', 'payment-waiting payment-confirmed')), onlyB);
 

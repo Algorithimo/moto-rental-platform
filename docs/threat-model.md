@@ -160,7 +160,7 @@ flowchart TB
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with six checks green (`.github/rulesets/main.json`) |
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
 | TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. Published: it does not exist yet |
-| TB-8 | The platform and the payment provider | Confirmations of payment, live events | It does not exist yet |
+| TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | It does not exist yet |
 | TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
 
 ## 5. Threats
@@ -267,10 +267,10 @@ A token that was changed, or signed by somebody else, is refused (#28, `Motorcyc
 |---|---|---|---|---|---|---|
 | TM-48 | TB-8 | Spoofing | A confirmation of payment is forged | open | RK-14 | #68 |
 | TM-49 | TB-8 | Tampering | The same confirmation is processed twice | open | RK-14 | #68 |
-| TM-50 | TB-8 | Elevation of privilege | What the simulator offers for tests can be used by a client | open | none | #67 |
+| TM-50 | TB-8 | Elevation of privilege | What the simulator offers for tests can be used by a client | open | none | #67: its controls ask for a secret of their own and are outside the network of the client agent, planned |
 | TM-51 | TB-8 | Information disclosure | A driver receives in the live channel the events of another | open | none | #69 |
 
-Repudiation and denial of service are looked at when #66 decides how a payment is confirmed.
+Repudiation: each event leaves its id with the payment, and a secret shared by the two sides proves nothing to a third person ([ADR 0012](adr/0012-payment-events-and-live-updates.md)). Denial of service is TM-09, which covers the new address too, and a provider that is down holds only its own line.
 
 ### TB-9: logs, traces and monitoring
 

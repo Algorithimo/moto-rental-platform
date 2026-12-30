@@ -35,6 +35,7 @@ O melhor exemplo está nas etapas 1 a 3 da tabela da seção 3: a correção de 
 | 11 | [Arquitetura alvo](../architecture-target.md) | Como o ambiente publicado deve ficar na Milestone 5. **Leia com a seção 6 ao lado** |
 | 12 | [Issues da Milestone 2](../milestone-2/README.md) e `docs/roadmap.html` | O que vem por aí. A ordem que vale é a das raias |
 | 13 | [Provedor de identidade, ADR 0003](../adr/0003-identity-provider.md) | Login do simples ao complexo: senha, token assinado, OpenID Connect, e como o papel chega à API |
+| 14 | [Pagamento e avisos ao vivo, ADR 0012](../adr/0012-payment-events-and-live-updates.md) | Do simples ao complexo: pedido repetido sem cobrar duas vezes, webhook assinado e por que a tela é avisada por SignalR. O provedor de pagamento é um simulador |
 
 Se tiver pouco tempo, leia 2, 5, 6 e 7. Eles cobrem a parte mais forte do projeto para a sua lista.
 

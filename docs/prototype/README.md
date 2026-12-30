@@ -241,14 +241,14 @@ Not decided on every state: #303.
 
 ### `payment`: payment, driver
 
-All of it is planned (#66 to #70, #320), and every state says "Simulated payment: no real money moves" (screen).
+All of it is planned (#67 to #70, #320), as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `payment-waiting` | loading | SUC-16 main | "Waiting for payment" (screen), "R$ 114.00" (screen) |
 | `payment-confirmed` | success | SUC-16 main, SUC-18 main | "Payment confirmed" (screen), with no reload |
 | `payment-reconnecting` | error | SUC-16 A1, SUC-18 A1 | "Live updates stopped. Reconnecting; the state will be read again" (screen) |
-| `payment-late` | error | SUC-16 E1 | "The confirmation has not arrived. The rental stays waiting for payment" (screen). Not decided: #66 |
+| `payment-late` | error | SUC-16 E1 | "The confirmation has not arrived. The rental stays waiting for payment" (screen). Decided: #66 |
 | `payment-asking-b` | loading | SUC-16 main | Option B only: "Asking for the charge" (screen). Decided: PA-93, option A |
 | `payment-not-asked-b` | error | SUC-16 main | Option B only: "We do not know if the charge was asked for" (screen), "Try again" (screen). Decided: PA-93, option A |
 
@@ -285,7 +285,7 @@ Decided on the same day: the real screens of Milestone 2 are in English (PA-98),
 
 What is not decided shows the simplest reading, and a note below the screen says where it is decided.
 
-Open choices of the system use cases that change nothing on these screens: where the browser keeps the tokens (#32), what the list of rentals answers for an unknown driver (#29), how the caller joins the scope of the idempotency key (#29), and the kind of live channel and the answers to the payment provider (#66).
+Open choices of the system use cases that change nothing on these screens: where the browser keeps the tokens (#32), what the list of rentals answers for an unknown driver (#29) and how the caller joins the scope of the idempotency key (#29).
 
 ## How it is checked
 

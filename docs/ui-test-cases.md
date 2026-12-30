@@ -203,14 +203,14 @@ The screen says from which days a return can be made: "You can return the motorc
 
 ### `payment`: payment, driver
 
-All of it is planned (#66 to #70, #320). Each state that stays says "Simulated payment: no real money moves".
+All of it is planned (#67 to #70, #320), as [ADR 0012](adr/0012-payment-events-and-live-updates.md) decides. Each state that stays says "Simulated payment: no real money moves".
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-099 | `payment-waiting` | SUC-16 main | R1 waits for payment, of the amount of 14 June (rule: FT-105) | from `return-done`, wait | "Waiting for payment", "R$ 114.00", "Simulated payment: no real money moves" | component (#70); end to end (#70) |
 | UT-100 | `payment-confirmed` | SUC-16 main, SUC-18 main | the provider confirms (rule: FT-105, FT-108) | stay on `payment-waiting` until the provider confirms | "Payment confirmed" with no reload, and "See the rental" | component (#70); end to end (#70) |
 | UT-101 | `payment-reconnecting` | SUC-16 A1, SUC-18 A1 | FT-106 | the live channel drops while waiting | "Live updates stopped. Reconnecting; the state will be read again"; after it connects, the state of now | component (#70) |
-| UT-102 | `payment-late` | SUC-16 E1 | FT-107; not decided: #66 | wait with no confirmation | "The confirmation has not arrived. The rental stays waiting for payment"; what happens after is decided in #66 | component (#70) |
+| UT-102 | `payment-late` | SUC-16 E1 | FT-107; decided: #66 | wait with no confirmation | "The confirmation has not arrived. The rental stays waiting for payment"; the rental stays waiting, and the charge is asked for again each hour | component (#70) |
 | UT-103 | `payment-asking-b` | SUC-16 main | PA-93 | none on the real screen | "Asking for the charge". The platform asks, not the screen | not automated: drawn for the option that was not chosen |
 | UT-104 | `payment-not-asked-b` | SUC-16 main | PA-93 | none on the real screen | "We do not know if the charge was asked for" and "Try again" | not automated: drawn for the option that was not chosen |
 

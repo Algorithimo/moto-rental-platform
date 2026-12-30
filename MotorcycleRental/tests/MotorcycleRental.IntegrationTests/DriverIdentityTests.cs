@@ -52,4 +52,47 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
         (await _ana.ReadAsync("/api/drivers/by-identifier/DRV-001")).AssertNotFound("Driver not found");
         Assert.Equal(HttpStatusCode.OK, (await _ana.ReadAsync($"/api/drivers/by-identifier/{created.Id}")).Status);
     }
+
+    private const string AlreadyRegistered = "You are already registered as a driver";
+
+    private Task<int> DriversAsync() => api.OnDatabaseAsync(db => db.Drivers.CountAsync());
+
+    /// <summary>With new numbers, and with numbers that belong to another driver: she does not learn that they exist.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_person_who_is_a_driver_is_told_so_at_a_second_sign_up(bool numbersOfAnotherDriver)
+    {
+        (await _ana.PostAsync("/api/drivers", SignUp())).AssertCreated();
+        if (numbersOfAnotherDriver) (await _bruno.PostAsync("/api/drivers", SignUp(CompanyOfBruno, LicenceOfBruno))).AssertCreated();
+
+        var second = await _ana.PostAsync("/api/drivers", SignUp(CompanyOfBruno, LicenceOfBruno));
+
+        second.AssertRefused(AlreadyRegistered);
+        Assert.Equal(numbersOfAnotherDriver ? 2 : 1, await DriversAsync());
+    }
+
+    /// <summary>The first was stored and its answer did not arrive.</summary>
+    [Fact]
+    public async Task A_repeated_sign_up_is_told_the_person_is_a_driver_and_the_registration_can_be_read()
+    {
+        var lost = await _ana.PostAsync("/api/drivers", SignUp());
+
+        (await _ana.PostAsync("/api/drivers", SignUp())).AssertRefused(AlreadyRegistered);
+
+        Assert.Equal(lost.Id, (await _ana.ReadAsync($"/api/drivers/{lost.Id}")).Id);
+        Assert.Equal(1, await DriversAsync());
+    }
+
+    [Theory]
+    [InlineData(CompanyOfAna, LicenceOfBruno, "CNPJ already exists")]
+    [InlineData(CompanyOfBruno, LicenceOfAna, "CNH already exists")]
+    public async Task The_document_of_another_driver_is_still_refused(string cnpj, string cnhNumber, string refusal)
+    {
+        (await _ana.PostAsync("/api/drivers", SignUp())).AssertCreated();
+
+        (await _bruno.PostAsync("/api/drivers", SignUp(cnpj, cnhNumber))).AssertRefused(refusal);
+
+        Assert.Equal(1, await DriversAsync());
+    }
 }

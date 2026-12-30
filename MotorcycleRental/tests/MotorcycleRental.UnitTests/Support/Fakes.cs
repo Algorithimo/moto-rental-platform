@@ -58,6 +58,7 @@ internal sealed class FakeMotorcycles : FakeRepository<Motorcycle>, IMotorcycleR
 
 internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
 {
+    public Task<bool> ExistsBySubjectAsync(string subject) => Task.FromResult(Items.Any(d => d.Subject == subject));
     public Task<bool> ExistsByCNPJAsync(string cnpj) => Task.FromResult(Items.Any(d => d.CNPJ.Value == cnpj));
     public Task<bool> ExistsByCNHAsync(string cnhNumber) => Task.FromResult(Items.Any(d => d.CNH.Number == cnhNumber));
     public Task<Driver?> GetByIdentifierAsync(string identifier) => Task.FromResult(Items.FirstOrDefault(d => d.Identifier == identifier));

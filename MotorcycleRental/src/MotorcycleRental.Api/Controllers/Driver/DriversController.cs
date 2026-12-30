@@ -60,12 +60,14 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// A driver is 18 or older, on the day in the time zone {{businessTimeZone}}. The company number (CNPJ) and the licence number (CNH)
         /// belong to one driver only. The API makes the identifier of the driver; one that is sent is ignored.
         ///
+        /// The driver is the person who signed in, once and for good: nobody signs up for somebody else.
+        ///
         /// Any category of licence signs up, but only a driver with category A or AB can rent.
         /// </remarks>
         /// <param name="request" example='{"name":"Ana Lima","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}'>The data of the driver.</param>
         /// <response code="201">The driver was signed up. The header Location has its address.</response>
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
-        /// <response code="409">The company number or the licence number already belongs to a driver.</response>
+        /// <response code="409">The person who signed in is already a driver, or the company number or the licence number belongs to another one.</response>
         [HttpPost]
         [Authorize(Policies.Driver)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]

@@ -180,4 +180,41 @@ describe('the fleet', () => {
 
     expect(screen.said('.pager p')).toEqual(['Page 1 of 1, 5 motorcycles']);
   });
+
+  it('a search that the API refuses shows its sentence, with the search as typed', async () => {
+    const screen = await fleetRead();
+    screen.input('Part of the plate').value = 'a%';
+    await screen.press('Search');
+
+    screen.http
+      .expectOne(`${API}?page=1&plate=a%25`)
+      .flush({ errors: { plate: ['The plate has a character that is not accepted'] } }, { status: 400, statusText: 'Bad Request' });
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['The plate has a character that is not accepted']);
+    expect(screen.input('Part of the plate').value).toBe('a%');
+  });
+
+  it('too many requests are told with the sentence of the API', async () => {
+    const screen = await openedAt('/motorcycles');
+
+    screen.http
+      .expectOne(`${API}?page=1`)
+      .flush({ detail: 'Too many requests. Try again in 20 seconds' }, { status: 429, statusText: 'Too Many Requests' });
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['Too many requests. Try again in 20 seconds']);
+    expect(screen.button('Try again')).toBeDefined();
+  });
+
+  it('a list that gets no answer is the screen of an error, and is read again', async () => {
+    const screen = await openedAt('/motorcycles');
+
+    screen.http.expectOne(`${API}?page=1`).error(new ProgressEvent('error'));
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    await screen.press('Try again');
+    screen.http.expectOne(`${API}?page=1`);
+  });
 });

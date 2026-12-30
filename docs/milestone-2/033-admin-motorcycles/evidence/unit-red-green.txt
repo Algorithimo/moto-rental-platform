@@ -261,3 +261,7 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 passed (1)
       Tests  12 passed (12)
 
+=== 17 S5, S6, S7 (start green: the sentence of the API was read for UT-015) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+

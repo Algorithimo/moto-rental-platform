@@ -34,8 +34,8 @@ The storage is a real emulator in a container in the integration tests, as Postg
    | `TryRemoveAsync(names)` | Never throws. A name that is not there counts as removed. At the first failure it stops, logs one warning and leaves the rest for the next photo |
 
    The `catch` of the removal is in the adapter, because a service has none (pattern of `CLAUDE.md`).
-3. **The blob adapter**: one container, `licence-photos`, created with no public access by the first operation that needs it. It throws what the SDK throws, which the middleware answers 500.
-4. **Limits of the client of the storage, set in code**: 5 seconds for each try and one retry. An operation on a storage that does not answer fails in about 11 seconds.
+3. **The blob adapter**: one container, `licence-photos`, created with no public access by the first operation that needs it. It throws what the SDK throws (`RequestFailedException` for an HTTP error, `AggregateException` after a retry, `OperationCanceledException` for a limit of time), and the middleware answers the three with 500: `ErrorAnswer` gives 409 only to `BusinessRuleException` and `InvalidDomainOperationException`. `TryRemoveAsync` catches the three. The upload is `UploadAsync(Stream, BlobUploadOptions)` with no `Conditions`, which writes over a blob of the same name; the overload with `(Stream, bool)` is not used, because it can throw when a retry finds the blob already there.
+4. **Limits of the client of the storage, set in code**: `Retry.NetworkTimeout` of 5 seconds for each try and `Retry.MaxRetries` of 1, which is two tries with about 0.8 seconds between them. A list, an upload, a removal or the start of a read on a storage that does not answer fails in about 11 seconds. **The whole of a read has a limit of its own, 12 seconds**, by a `CancellationToken` made inside the adapter: a read that stops in the middle of the content is opened again by the SDK up to five times, whatever `MaxRetries` says, and would take about 30 seconds. Twelve lets the two tries of the start finish first.
 5. **The order of an upload**: read the driver; check the photo; **list the names in the folder of the driver**; upload the new one; save the reference; remove the names listed. No transaction is open while the storage is asked.
 6. **The driver gains a row version** (`xmin`, as `Rental` has, [ADR 0006](../../adr/0006-concurrency.md)).
 7. **The column `CNHImageUrl` keeps only the name of the blob** (`cnh/{driver}/{32 hexadecimal digits}.png`). The answer of the API gives in `cnhImageUrl` the address that reads the photo, `/api/drivers/{id}/cnh-image`, or null when there is none.
@@ -122,7 +122,7 @@ D1 is a driver, D2 another one, A an administrator, as in the [functional test c
    - When D1 sends a PNG, a BMP, a `.jpg`, a `.jpeg` (each in a run of its own)
    - Then 200, and `cnhImageUrl` is `/api/drivers/{D1}/cnh-image`
    - And the container has one blob under `cnh/{D1}/`, with the bytes sent and the content type of the format, never the one the client declared
-   - And the column has only its name, and no other column of the driver changed
+   - And the column has only its name, and of the other columns of the driver only `UpdatedAt` changed, as at every save (`AppDbContext.cs`)
 2. **A name with path segments stays in the folder of the driver** (criterion 2, FT-041)
    - Given D1 registered
    - When a PNG named `../../../../escaped.png`, `/tmp/x.png`, `C:\x.png` or `..\..\x.png` is sent
@@ -196,7 +196,9 @@ D1 is a driver, D2 another one, A an administrator, as in the [functional test c
 29. **The photo is replaced between the reading of the driver and the reading of the blob**
     - Then 200 with the new photo, as if the request had arrived after: a blob not found makes the API read the driver once more
     - And if the second one is gone too, 404, "No photo of this driver is stored", and the driver asks again
-30. **The storage is down or does not answer**: 500, and never a 200 with half a photo.
+30. **The storage is down, does not answer, or stops in the middle of the content**
+    - Then 500, and never a 200 with half a photo: at once when the connection is refused, after about 11 seconds when nothing answers, and after 12 seconds when the content stops half way
+    - And nothing is changed: when the storage is back, the same request reads the photo
 
 ### Start and data from before
 
@@ -238,10 +240,10 @@ Paths are under `MotorcycleRental/`. Each cycle is one commit, red then green, w
 
 ### Cycle 4: the blob adapter against the emulator (scenarios 9 to 14, 30, 34)
 
-- Integration, new `tests/MotorcycleRental.IntegrationTests/BlobStorageTests.cs`: upload with its content type, list of one folder only, read, read of nothing, removal; the container has no public access and an anonymous request is refused; two first uploads together; port with nobody listening; an answer that never comes; an upload whose answer is lost; a removal that fails; a name already removed.
-- Integration, `Support/ApiFixture.cs`: a container of the emulator beside PostgreSQL, made with the generic builder of Testcontainers, the same pinned image as Compose, and an account and a key made up at each run; `Storage:Provider=AzureBlob` for every host. No test package is added.
-- Integration, `Support/StorageDoor.cs` (new): a message handler under the client of the storage that fails, hangs or loses the answer for a method chosen by the test. The tests shorten the limit of each try; one test reads the limits the product uses.
-- Code: `Azure.Storage.Blobs` in `src/MotorcycleRental.Infrastructure/MotorcycleRental.Infrastructure.csproj`; `Storage/BlobStorageService.cs` (new); the client as a singleton in `DependencyInjection.cs`.
+- Integration, new `tests/MotorcycleRental.IntegrationTests/BlobStorageTests.cs`: upload with its content type, list of one folder only, read, read of nothing, removal; the container has no public access and an anonymous request is refused; two first uploads together; port with nobody listening; an answer that never comes; a read that stops in the middle of the content, which ends at the total limit; an upload whose answer is lost; a removal that fails with each of the three exceptions, and does not throw; a name already removed.
+- Integration, `Support/ApiFixture.cs`: a container of the emulator beside PostgreSQL, made with the generic builder of Testcontainers, the same pinned image as Compose, and an account and a key made up at each run; `Storage:Provider=AzureBlob` for every host. The address uses the IP (`container.Hostname` gives 127.0.0.1) and never the text "localhost": the SDK reads the account from the path only when the host is an IP or the port is one of a short list, and here the port is random. No test package is added.
+- Integration, `Support/StorageDoor.cs` (new): a message handler under the client of the storage that fails, hangs or loses the answer for a method chosen by the test, or stops the content half way. The tests shorten the limits; one test reads the ones the product uses, the total of the read included.
+- Code: `Azure.Storage.Blobs` 12.30.2 in `src/MotorcycleRental.Infrastructure/MotorcycleRental.Infrastructure.csproj` (it raises `Azure.Core` to 1.60.0 and brings `Apache.Arrow` 22.1.0, so run `dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true` right after adding it, as the [cloud guide](../../guide/cloud.md) says); `Storage/BlobStorageService.cs` (new); the client as a singleton in `DependencyInjection.cs`.
 - Unit, `Architecture/ArchitectureTests.cs`: "Azure." enters the technologies the application must not reference.
 
 ### Cycle 5: the version, the reference and the migration (scenarios 16, 18, 23, 31)
@@ -254,7 +256,7 @@ Paths are under `MotorcycleRental/`. Each cycle is one commit, red then green, w
 ### Cycle 6: the order of the upload (scenarios 1, 7, 8, 11, 13, 16 to 22, 24, 25)
 
 - Unit, `Application/LicencePhotoNameTests.cs`: the reference is the name and the answer is the address. New `Application/LicencePhotoReplacementTests.cs`, with the fakes: everything listed is removed after the save and never before; a refusal removes its own blob and only it; a failure that is not a refusal removes nothing; a photo uploaded by another request after the save is not removed.
-- Integration, `LicencePhotoUploadTests.cs`: the folder leaves, the container enters; each scenario above through HTTP. The save whose answer is lost needs an interceptor of the command, as `FirstDeleteAnswerIsLost` in `RefusalSentenceTests`: this save is one command, and the class that loses the answer of a commit may never be called. The test asserts that the failure was injected.
+- Integration, `LicencePhotoUploadTests.cs`: the folder leaves, the container enters; each scenario above through HTTP. The save whose answer is lost needs an interceptor of the command, as `FirstDeleteAnswerIsLost` in `RefusalSentenceTests`: this save is one command and opens no transaction, so `FirstCommitAnswerIsLost` would never act. The test asserts that the failure was injected.
 - Integration, `ConcurrencyTests.cs`: scenario 17, with `Together`.
 - Code: `DriverService.UpdateCNHImageAsync`. The removals come after `ExpectedRefusal.HandledAsync`, as `CreateAsync` does its last check: success removes what was listed; a refusal with a blob uploaded removes that blob; an exception passes. The save stays out of `IRetryService`: a second try after a lost answer would find another version, answer 409, and remove the blob the driver has. A comment in the code says it.
 - Code: `Mappings/DriverMappingExtensions.cs`, the address or null.
@@ -268,11 +270,11 @@ Paths are under `MotorcycleRental/`. Each cycle is one commit, red then green, w
   - `CrossDriverTests.Rows`: the same endpoint. The form only for POST; `Answer.FromAsync` reads JSON only when the answer is JSON; the driver whose rows expect 200 gets a photo before, and the assertion that no driver has a photo becomes "the same reference as before".
   - `EveryEndpointTests`: "200,400,401,403,404,429".
   - `ApiDocumentTests`: the success of this operation is an image, with the three media types and no `data`.
-- Code: `IDriverService.GetCNHImageAsync(id, caller)`, `DriversController` with its XML comments, and the text of `DriverResponse.CNHImageUrl`. The driver is read again after `DiscardChanges()`, because the first one is still tracked. The media types are declared for the 200 only (`ProducesResponseType`), because `[Produces]` would also reach the refusals.
+- Code: `IDriverService.GetCNHImageAsync(id, caller)`, `DriversController` with its XML comments, and the text of `DriverResponse.CNHImageUrl`. The driver is read again after `DiscardChanges()`, because the first one is still tracked. The media types are declared for the 200 only, `[ProducesResponseType(typeof(FileContentResult), 200, "image/png", "image/bmp", "image/jpeg")]` (the type is required), because `[Produces]` would also reach the refusals.
 
 ### Cycle 8: Compose
 
-- `docker-compose.yml`: service `storage`, with a pinned image of Azurite, the blob service only, the port on `127.0.0.1:10000`, a volume, a health check, the network `motorcycle_rental_network` and **not** `client_agent_sandbox`. The API gets `Storage__Provider`, `Storage__ConnectionString` with `${STORAGE_KEY:?run "bash init-env.sh" in this folder first}`, and waits for it to be healthy. The worker gets nothing.
+- `docker-compose.yml`: service `storage`, with the image of Azurite at the tag `3.38.0` (it knows the protocol of the package, so `--skipApiVersionCheck` is not used), the command `azurite-blob -l /data --blobHost 0.0.0.0 --disableTelemetry`, `AZURITE_ACCOUNTS` as `account:key`, which turns the default account off, the port 10000 inside (the SDK needs it to read the account from the path when the host is a name) and on `127.0.0.1:10000`, a volume on `/data`, the health check `["CMD","nc","-z","127.0.0.1","10000"]`, the network `motorcycle_rental_network` and **not** `client_agent_sandbox`. The API gets `Storage__Provider`, `Storage__ConnectionString` with `${STORAGE_KEY:?run "bash init-env.sh" in this folder first}`, and waits for it to be healthy. The worker gets nothing.
 - `init-env.sh` and `.env.example`: `STORAGE_KEY`, random, in base64; added to a file that exists, as the others.
 - `smoke-test.sh`: sends a photo as the test driver, reads it back and compares the bytes. The pipeline already runs this script, so `.github/` does not change.
 - `Dockerfile`: the comment of `temp-storage` stops saying "until #24"; the folder stays, for the provider `Folder`.
@@ -316,11 +318,19 @@ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
 bash docs/milestone-1/162-migration-identity/local-transition-test.sh
 ```
 
-The local stack, with the output in `evidence/`:
+The local stack is a **disposable one, and never the development one**: the development database has one driver with an old link, which the migration would empty. The file `evidence/compose.disposable.yml` gives each service its own container name, image name and ports (the usual ones plus 20000; the lists of ports are replaced, not added to), and the address of Keycloak that goes with them (`KC_HOSTNAME` and `Authentication__Issuer` with the port 28180). The project name `i24` gives it its own volumes and networks.
 
 ```bash
 cd MotorcycleRental
-bash init-env.sh && docker compose up -d --build --wait && bash check-ports.sh
+bash init-env.sh      # adds only what is missing
+docker volume ls -q | sort > "${TMPDIR:-/tmp}/i24-before"
+i24() { docker compose -p i24 -f docker-compose.yml -f ../docs/milestone-1/024-licence-photo-storage/evidence/compose.disposable.yml "$@"; }
+i24 config | grep -E 'container_name|published|image:'   # read before starting: nothing of the development stack
+i24 up -d --build --wait
+bash check-ports.sh
+# ... the checks of the table, with KEYCLOAK_URL=http://127.0.0.1:28180 for get-token.sh ...
+i24 down --volumes    # only the volumes of i24
+docker volume ls -q | sort | diff "${TMPDIR:-/tmp}/i24-before" -   # no difference
 ```
 
 | Check | Expected |
@@ -328,15 +338,16 @@ bash init-env.sh && docker compose up -d --build --wait && bash check-ports.sh
 | Sign up and send a PNG with the token of `get-token.sh driver` | 200, `cnhImageUrl` is the address of the API |
 | `evidence/storage-check.mjs` lists the container with the key of `.env` (a request signed with the `crypto` of Node, no package; it never prints the key) | One blob, `cnh/{driver}/{name}.png`, and a container with no public access |
 | `select "CNHImageUrl" from "Drivers"` | The same name, and nothing else |
-| `curl -i http://127.0.0.1:10000/<account>/licence-photos/<name>` with no signature | Refused, no byte of the photo |
+| `curl -i http://127.0.0.1:30000/<account>/licence-photos/<name>` with no signature | Refused (Azurite answers 403), no byte of the photo |
+| `storage-check.mjs` signs a request with the default account of Azurite, its public key given in an environment variable and written in no file | Refused: a malformed `AZURITE_ACCOUNTS` makes Azurite go back to that account without a word |
 | Send a BMP, list again | One blob, the BMP; the PNG is gone |
 | `GET .../cnh-image` with the driver and with the administrator, compared with `cmp` | 200, the same bytes |
 | The same with no token | 401 |
-| `docker compose restart storage api`, then read again | The photo is still there |
-| `docker compose stop storage`, then send a photo, read `/health/ready`, start it and read the photo | 500; 200; the previous photo |
-| `bash smoke-test.sh` | Exit code 0 |
+| `i24 up -d --force-recreate --wait storage api`, then read again | The photo is still there |
+| `i24 stop storage`, then send a photo, read `/health/ready`, start it and read the photo | 500; 200; the previous photo |
+| `smoke-test.sh`, in the pipeline of the pull request | Exit code 0. It has the ports and the container names of the development stack, so it is not run beside it on this machine |
 
-Before the commit, `grep -rn "Users\|AccountKey=" docs/milestone-1/024-licence-photo-storage` finds no path of the machine and no key. The new package is checked as the [cloud guide](../../guide/cloud.md) says.
+Before the commit, `grep -rnE "Users|AccountKey=[A-Za-z0-9+/]" docs/milestone-1/024-licence-photo-storage/evidence` finds no path of the machine and no key. Before the first push, the scanner of secrets of `gate.yml` runs locally over the commits of the branch: whether it accepts `AccountKey=${STORAGE_KEY...}` in the Compose file was not checked.
 
 ### Left out on purpose
 
@@ -356,15 +367,15 @@ Nothing in `.github/` is needed.
 
 ## Not confirmed
 
-Not read in the code of this repository; to be asked of a researcher before cycle 4, or proved by the test named.
+A researcher read the rest in the documentation and the public source; nothing was executed. What is still to be proved, and by what:
 
-1. The versions to pin: `Azure.Storage.Blobs` that goes with `Azure.Identity` 1.21.0, and the tag of the Azurite image that accepts the version of the protocol that package speaks (or whether `--skipApiVersionCheck` is needed).
-2. Azurite: that `AZURITE_ACCOUNTS` takes an account and a key of our own; the format and length of the key; the command that starts only the blob service on `0.0.0.0`; which program its image has for the health check; how to turn its telemetry off.
-3. That the SDK and Azurite read the account from the path when the host is the name of a Compose service (`http://storage:10000/<account>`), and not only an IP address.
-4. That `Retry.NetworkTimeout` and `Retry.MaxRetries` bound each try as planned, that 5 seconds are enough for 5 MB, and which exception comes at the end. It must be answered 500 and not 409, which `ErrorAnswer` gives to an `InvalidOperationException` (test of scenario 10).
-5. That an upload with no condition writes over a blob of the same name (scenario 12), and that creating a container that exists, or two at once, is harmless (scenario 34).
-6. The status Azurite gives to an anonymous read of a private container (403, 404 or 409); the check asks only that it is refused.
-7. PostgreSQL: that the lock a foreign key takes on the driver does not change its `xmin` (scenario 23 proves it), and that Npgsql writes no real column for `xmin` in the migration, as in `RentalRowVersion`.
-8. EF Core: that a save of one command opens no transaction, so `FirstCommitAnswerIsLost` would not act (the test asserts the injection).
-9. That Swashbuckle writes the three media types of a 200 declared with `ProducesResponseType`, with the refusals still as problem details.
-10. That the scanner of secrets accepts `AccountKey=${STORAGE_KEY...}` in the Compose file.
+| To prove | By |
+|---|---|
+| Azurite 3.38.0 answers the package 12.30.2 with an account and a key of our own | The first test of cycle 4 |
+| The limits of time end a call when planned, and the exceptions become 500 | Scenarios 10, 13 and 30 |
+| A photo of 5 MB fits in the 5 seconds of a try | Scenario 3 |
+| A retry writes over the blob; two first uploads create the container together | Scenarios 12 and 34 |
+| A return does not change the `xmin` of the driver | Scenario 23 |
+| The document has the three media types, and the refusals as problem details | `ApiDocumentTests`, cycle 7 |
+| `nc` is in the image, for the health check; the account is read from the path at `http://storage:10000/<account>` | The start of the disposable stack and its first photo |
+| The scanner of secrets accepts the Compose file | Its local run, before the first push |

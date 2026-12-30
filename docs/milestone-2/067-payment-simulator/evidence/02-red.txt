@@ -237,3 +237,9 @@ Expected: 9
 Actual:   8
 Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 319 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 11, a failure nobody expected
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.A_failure_nobody_expected_does_not_keep_the_event_on_its_way [219 ms]
+  Error Message:
+   System.InvalidOperationException : broken, on purpose
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 285 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

@@ -187,6 +187,21 @@ public class EventDeliveryTests
         Assert.Empty(_clock.Waits);
     }
 
+    [Fact]
+    public async Task A_failure_nobody_expected_does_not_keep_the_event_on_its_way()
+    {
+        _receiver.Answer = () => throw new InvalidOperationException("broken, on purpose");
+
+        await ChargeAsync();
+
+        var entry = Assert.Single(_log.Entries, e => e.Level == LogLevel.Error);
+        Assert.Contains(EventId, entry.Text);
+        Assert.Equal("broken, on purpose", entry.Exception!.Message);
+        _receiver.Answer = () => Status(204);
+        await ChargeAsync();
+        Assert.Equal(2, _receiver.Received.Count);
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {

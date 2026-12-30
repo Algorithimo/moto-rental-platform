@@ -215,4 +215,74 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
             Assert.Equal(404, (await SendAsync(chargeAtControls)).Status);
         }
     }
+
+    /// <summary>Another simulator, for a test that needs other settings.</summary>
+    private async Task RestartAsync(params (string Name, string Value)[] settings)
+    {
+        await _simulator.DisposeAsync();
+        _simulator = NewSimulator(settings);
+        await _simulator.StartAsync();
+    }
+
+    [Fact]
+    public async Task A_receiver_that_fails_gets_the_event_again_until_it_acknowledges()
+    {
+        // With no wait to confirm, the first attempt starts before the charge is answered
+        await RestartAsync(("Webhook:ConfirmAfterSeconds", "0"));
+        _answer = (http, _) => Status(http, _received.Count < 3 ? 500 : 204);
+        var refused = Guid.NewGuid();
+        Assert.Equal(201, await ChargeAsync(refused));
+        await ReceivedAsync(3);
+
+        var port = new Uri(_receiver.Urls.Single()).Port;
+        await _receiver.DisposeAsync();
+        var unheard = Guid.NewGuid();
+        Assert.Equal(201, await ChargeAsync(unheard));
+        _receiver = await RealWebServer.StartAsync(ReceiveAsync, port);
+        await ReceivedAsync(4);
+
+        Assert.Equal([refused, refused, refused, unheard], _received.Select(r => r.Rental));
+        Assert.All(_received, r => Assert.Equal(SignatureOf(r), r.Signature));
+    }
+
+    [Fact]
+    public async Task A_charge_whose_event_keeps_failing_does_not_hold_the_event_of_another()
+    {
+        var failing = Guid.NewGuid();
+        var good = Guid.NewGuid();
+        _answer = (http, delivery) => Status(http, delivery.Rental == failing ? 500 : 204);
+
+        await ChargeAsync(failing);
+        await ReceivedAsync(1);
+        await ChargeAsync(good);
+
+        await Eventually.TrueAsync(() => Task.FromResult(_received.Any(r => r.Rental == good)), "the event of the other charge");
+        var before = _received.Count(r => r.Rental == failing);
+        await Eventually.TrueAsync(() => Task.FromResult(_received.Count(r => r.Rental == failing) > before), "one more attempt of the first");
+        Assert.Single(_received, r => r.Rental == good);
+    }
+
+    [Fact]
+    public async Task A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again()
+    {
+        await RestartAsync(("Webhook:TimeoutSeconds", "0.5"));
+        _answer = async (http, _) =>
+        {
+            switch (_received.Count)
+            {
+                // Takes longer than the sender waits
+                case 1: await Task.Delay(TimeSpan.FromSeconds(30), http.RequestAborted).ContinueWith(_ => { }, TaskScheduler.Default); break;
+                // Did the work, and its answer is lost
+                case 2: http.Abort(); break;
+                default: http.Response.StatusCode = 204; break;
+            }
+        };
+
+        await ChargeAsync(Guid.NewGuid());
+        await ReceivedAsync(3);
+
+        Assert.Single(_received.Select(r => r.Id).Distinct());
+        Assert.All(_received, r => Assert.Equal(_received.First().Body, r.Body));
+        Assert.All(_received, r => Assert.Equal(SignatureOf(r), r.Signature));
+    }
 }

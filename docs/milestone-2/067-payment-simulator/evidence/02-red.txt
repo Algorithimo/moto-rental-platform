@@ -348,3 +348,9 @@ Actual:   False
 Expected: True
 Failed!  - Failed:    14, Passed:     0, Skipped:     0, Total:    14, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+== red: tests 18 and 19, a receiver that fails (18 is green: test 7 asked for it)
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again [20 s]
+  Error Message:
+   Not true after 20 s: 3 deliveries
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

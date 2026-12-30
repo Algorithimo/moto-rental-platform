@@ -17,7 +17,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
-| T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-100, PA-101 |
+| T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-101, PA-102 |
 
 ## Open points
 
@@ -129,14 +129,14 @@ Other options: the screens of a rental show no motorcycle; the photo stays PNG o
 Where: `RentalResponse`, #24, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `photo-format`, `return-done` and `return-done-b`.
 If changed: the text of #24, #36 and #37, and those six states.
 
-### PA-100 - The screen issues do not ask for all the component tests of the UI test cases
+### PA-101 - The screen issues do not ask for all the component tests of the UI test cases
 State: OPEN
 Chosen: the page says which issue writes each case, and no issue is edited. Recommended, after the owner approves the page: one line in #32 to #37, #38 and #70, with its link and the names of the cases.
 Other options: only what each issue asks today, and the other cases with no test.
 Where: section 7 of `docs/ui-test-cases.md`. #32 asks tests of the guards and of the interceptor, #34 of the list and the empty state, and no issue names the list of rentals.
 If changed: one line in each issue, or the column "Test" of the cases left out.
 
-### PA-101 - The prototype draws no unexpected error on what writes
+### PA-102 - The prototype draws no unexpected error on what writes
 State: OPEN
 Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation of a return draw "no answer" and no 500. Recommended: each screen issue shows the sentence of the API there, keeps what was typed and writes its test.
 Other options: draw the states in the prototype, each with its row and its case.

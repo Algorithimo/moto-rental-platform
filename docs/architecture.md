@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.1, 2026-12-29 (1.1 adds the local identity provider, #27). Checked against the code at commit aa3d0ac, with the changes of #27. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.2, 2026-12-30 (1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit aa3d0ac, with the changes of #27. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -254,6 +254,7 @@ With `Swagger:Enabled` on, the API also serves its document and the page of it, 
 - [0009](adr/0009-idempotency-key.md): a repeated request with the same key gets the first answer.
 - [0010](adr/0010-response-time-measurement.md): the response time is measured by k6.
 - [0011](adr/0011-motorcycle-row-lock.md): a rule about a motorcycle and its rentals is kept by a lock of its row.
+- [0012](adr/0012-payment-events-and-live-updates.md): a payment is confirmed by a signed event of a simulator, and the screens are told over SignalR; decided, not built.
 
 ## 7. Qualities
 
@@ -319,7 +320,7 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 | 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 9 |
 | 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 8, foreign keys: 2 |
 | 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 20, endpoints of controllers: 17 |
-| 6. Decisions | `docs/adr` | decision records: 10 |
+| 6. Decisions | `docs/adr` | decision records: 11 |
 | 7. Qualities | non-functional requirements | qualities: 16, addressed: 4, planned: 10, open: 2 |
 | 8. Why each part is here | the evidence and the records each row links | – |
 | 9. Limits | threat model, risk analysis | – |

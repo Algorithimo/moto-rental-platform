@@ -17,7 +17,7 @@ Notation: BPMN 2.0. Each process has two files in [process/](process/): a `.bpmn
 
 Each lane or pool of the diagrams is one of these actors.
 
-Actors of the goal that no process drawn today has, because the code does not have them yet: the operator who follows a rental in the monitoring panel (#41 to #43), the identity provider that signs people in (#26 to #30) and the payment provider that confirms a payment (#66 to #68). They enter this model when the issue that brings them redraws the process.
+Actors of the goal that no process drawn today has, because the code does not have them yet: the operator who follows a rental in the monitoring panel (#41 to #43), the identity provider that signs people in (#26 to #30) and the payment provider that confirms a payment (#67, #68 and #320). They enter this model when the issue that brings them redraws the process.
 
 ## Processes
 

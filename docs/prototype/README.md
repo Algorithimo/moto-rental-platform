@@ -110,7 +110,7 @@ When it was stored, plate, identifier, model and year, newest first.
 
 ### `signup`: sign up as a driver, driver
 
-Full name, company number (CNPJ), birth date, licence number (CNH) and category, with the hint "Only A or AB can rent" (screen). The success is `photo-form`. The driver does not see an identifier (PA-92); how the API stops asking for it is decided in #29. The states other than `signup-form-b` were drawn with it, as the API asks today.
+Full name, company number (CNPJ), birth date, licence number (CNH) and category, with the hint "Only A or AB can rent" (screen). The success is `photo-form`. The driver does not see an identifier (PA-92); the platform will make the code itself, planned in #29. The states other than `signup-form-b` were drawn with it, as the API asks today.
 
 Not decided on every state: #29.
 

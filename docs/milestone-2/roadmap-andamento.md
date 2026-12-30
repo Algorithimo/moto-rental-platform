@@ -78,7 +78,8 @@ Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.m
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
-State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the driver does not see an identifier (option B of the prototype). How the API stops asking for it is decided in #29
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the driver does not see an identifier (option B of the prototype)
+How the API changes, chosen on the facts of a code survey, as the owner asked: the platform makes the code itself and the sign-up stops asking for it, in #29, which may still choose its format. The value can be the `Id` that already exists (36 characters, the column takes 50), so there is no new query, retry or migration; the drivers already stored keep their code, and the lookup by identifier keeps working (FR-12); a client that still sends the field is not refused, because `RequestBodyFormatter` ignores unknown fields, and its value is not kept. Not taken: removing the identifier from the API and the database, which erases stored codes, changes FR-12 and DR-02 and departs from the text of the challenge, which lists it.
 Chosen: the [system use cases](../system-use-cases.md) follow the code: the driver types it (`CreateDriverRequest` requires it, unique among the drivers), while UC-06, FR-10 and #35 do not list it.
 Other options: the screen makes one and does not show it; the API stops asking for it, now that a person is known by the sign-in.
 Where: SUC-08 of `docs/system-use-cases.md`, plans of #29 and #35.

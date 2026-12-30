@@ -19,8 +19,8 @@
 
 | Check | Result |
 |---|---|
-| V1, V2 | 0 differences, exit 0, in 25 seconds with the images ([01](evidence/01-check.txt)) |
-| V3 | 28 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 72 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
+| V1, V2 | 0 differences, exit 0, in 24 seconds with the images ([01](evidence/01-check.txt)) |
+| V3 | 28 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 70 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
 | V4 | Driver at 390 px, administrator at 1280 px, scale 2. The other 88 states were looked at too, in images that were not kept |
 | V5 | The script opens the page by `file:` and follows the driver from the sign-in to the payment, 28 states; every request is to a file of the folder. Nobody opened it from the Explorer with the network off: that is left to whoever shows it to the owner |
 | V6 | The same 28 states with Tab, Enter, Space and one arrow; the outline is read at each stop of the focus ([01](evidence/01-check.txt)) |
@@ -55,7 +55,7 @@
 On 2026-12-29, after images of the prototype and five questions, he answered "Sim pra tudo" (yes to all):
 
 - The prototype is approved.
-- PA-92: option B, the driver does not see an identifier. How the API stops asking for it is decided in #29.
+- PA-92: option B, the driver does not see an identifier. Asked how the API changes, he sent the question to a survey of the code; on its facts, the platform makes the code itself and the sign-up stops asking for it, in #29.
 - PA-93: option A, the platform asks for the charge when it registers the return.
 - PA-98: English in Milestone 2, and Portuguese may come later.
 - PA-99: the answer of a rental gains the model and the plate, in #36, and #24 also accepts JPEG.
@@ -71,5 +71,5 @@ After the answer, only the notes below the screens and the walk changed: a switc
 ## Open
 
 - The third item of PA-99, the days used of a registered return: it was not asked. Recommended, the screen keeps the ones of the simulation.
-- How the API stops asking for the identifier (#29).
+- The format of the code that the platform makes for a driver (#29).
 - The script is run by command, as the ones of #84 to #86 (PA-91).

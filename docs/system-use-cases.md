@@ -162,7 +162,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** signed in, and not yet registered as a driver, planned (#29). Today anyone may call.
 - **Endpoint:** `POST /api/drivers`.
 - **Main flow:**
-  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers. That the driver does not see it (PA-92, decided by the owner on 2026-12-29) is planned (#29, #35), and how the API stops asking for it is decided in #29.
+  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers. That the driver does not see it (PA-92, decided by the owner on 2026-12-29) is planned (#29, #35): the platform makes the code itself, and the sign-up stops asking for it.
   2. The platform checks the fields, and that no driver has the company number, the licence number or the identifier.
   3. The platform records the driver and answers 201 with the driver and its address.
   4. The driver goes on to send the licence photo (SUC-10).
@@ -434,7 +434,7 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 | What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
 | What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |
 | How the caller joins the scope of the idempotency key | SUC-12, SUC-15 | decided in #29 |
-| How the API stops asking for the identifier of the sign-up, which the driver does not see (PA-92, decided by the owner on 2026-12-29); the page follows the code, the driver types it | SUC-08 | decided in #29 |
+| The format of the code that the platform makes for a driver at the sign-up, planned (#29) (PA-92); today the driver types it | SUC-08 | decided in #29 |
 | Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |

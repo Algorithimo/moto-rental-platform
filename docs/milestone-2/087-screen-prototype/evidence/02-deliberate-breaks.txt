@@ -83,5 +83,5 @@
   --only states:photo: exit 1, named, 1 differences
   DIFFERENCE planned in photo-format: #24 is in the README and not in the note
 the untouched folder, whole, after them
-  exit 0, 21 seconds, 0 differences
-28 breaks, 0 not as expected, 72 seconds
+  exit 0, 20 seconds, 0 differences
+28 breaks, 0 not as expected, 70 seconds

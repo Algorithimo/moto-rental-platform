@@ -1,0 +1,25 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+
+namespace MotorcycleRental.Api.Security
+{
+    /// <summary>How the API knows who calls: a token signed by the identity provider of the settings.</summary>
+    public static class TokenAuthentication
+    {
+        public static IServiceCollection AddTokenAuthentication(this IServiceCollection services)
+        {
+            // Read when first asked, and not here: a tool that only builds the API has no issuer
+            services.AddSingleton(provider => AuthenticationSettings.Read(provider.GetRequiredService<IConfiguration>()));
+
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+            services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme).Configure<AuthenticationSettings>(Configure);
+            return services;
+        }
+
+        private static void Configure(JwtBearerOptions options, AuthenticationSettings settings)
+        {
+            options.MetadataAddress = settings.MetadataAddress;
+            options.RequireHttpsMetadata = settings.RequireHttpsMetadata;
+            options.Audience = settings.Audience;
+        }
+    }
+}

@@ -25,4 +25,8 @@ describe('loadConfig', () => {
   ])('refuses a configuration with no usable address: %s', async (_, body) => {
     await expect(loadConfig(answer(body), 1000)).rejects.toThrow();
   });
+
+  it('refuses an answer that is not 200', async () => {
+    await expect(loadConfig(answer({ apiUrl: 'http://localhost:8080' }, 404), 1000)).rejects.toThrow();
+  });
 });

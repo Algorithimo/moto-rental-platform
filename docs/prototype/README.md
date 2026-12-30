@@ -165,11 +165,11 @@ Not decided on every state: #28.
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `available-loading` | loading | SUC-11 main | "Loading motorcycles and plans" (screen) |
-| `available-list` | success | SUC-11 main | "Page 1 of 2, 6 motorcycles" (screen) |
-| `available-page-2` | success | SUC-11 A2 | MNO5P67: "Page 2 of 2, 6 motorcycles" (screen) |
-| `available-empty` | empty | SUC-11 A1 | "No motorcycle is free now" (screen), and the plans |
-| `available-changed` | success | SUC-11 A3, SUC-18 main | "DEF4G56 was just rented and left the list" (screen), "Page 1 of 1, 5 motorcycles" (screen), with no reload |
-| `available-reconnecting` | error | SUC-18 A1 | The list stays, with "Live updates stopped. Reconnecting" (screen) |
+| `available-list` | success | SUC-11 main | "Page 1 of 2, 6 motorcycles" (screen). Not decided: #36 |
+| `available-page-2` | success | SUC-11 A2 | MNO5P67: "Page 2 of 2, 6 motorcycles" (screen). Not decided: #36 |
+| `available-empty` | empty | SUC-11 A1 | "No motorcycle is free now" (screen), and the plans. Not decided: #36 |
+| `available-changed` | success | SUC-11 A3, SUC-18 main | "DEF4G56 was just rented and left the list" (screen), "Page 1 of 1, 5 motorcycles" (screen), with no reload. Not decided: #36 |
+| `available-reconnecting` | error | SUC-18 A1 | The list stays, with "Live updates stopped. Reconnecting" (screen). Not decided: #36 |
 | `available-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
 ### `confirm`: rent, step 2, driver
@@ -214,7 +214,7 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 
 ### `return`: return, driver
 
-A date and "See the amount" (screen), with nothing stored; then the amount and the button that returns; then a confirmation. In the prototype the date is fixed by the state, and the list "Try another day" (screen) has the four days of R1. Only `return-early` has the button that returns, because the confirmation is of 14 June. Where the date is, a line says "A return is registered from today up to the expected end. A later day is only an estimate" (screen).
+A date and "See the amount" (screen), with nothing stored; then the amount and the button that returns; then a confirmation. In the prototype the date is fixed by the state, and the list "Try another day" (screen) has the four days of R1. Only `return-early` has the button that returns, because the confirmation is of 14 June. Where the date is, a line says "You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate" (screen). A late return that was registered looks as `return-done`, with the extra days in the amount, and is not drawn.
 
 Not decided on every state: #303.
 
@@ -233,8 +233,8 @@ Not decided on every state: #303.
 | `return-error` | error | section 3 | "An error occurred while processing your request" (A), "Nothing was stored" (screen), "Try again" (screen) |
 | `return-confirm` | start | SUC-15 main | "Return on 14 June 2030 for R$ 114.00? It cannot be undone" (screen), "Confirm the return" (screen), "Go back" (screen) |
 | `return-loading` | loading | SUC-15 main | "Registering the return" (screen) |
-| `return-done` | success | SUC-15 main, A1 | Option A: "Returned. R$ 114.00. The charge was asked for" (screen); it goes on to the payment by itself. Not decided: PA-93 |
-| `return-done-b` | success | SUC-15 main | Option B: "Returned. R$ 114.00 to pay" (screen), "Pay now" (screen). Not decided: PA-93 |
+| `return-done` | success | SUC-15 main, A1 | Option A: "Returned. R$ 114.00. The charge was asked for" (screen); it goes on to the payment by itself. Not decided: PA-93, PA-99 |
+| `return-done-b` | success | SUC-15 main | Option B: "Returned. R$ 114.00 to pay" (screen), "Pay now" (screen). Not decided: PA-93, PA-99 |
 | `return-not-active` | error | SUC-14 E3, SUC-15 E4 | "Rental is not active" (A), "See the rental" (screen) |
 | `return-before-today` | error | SUC-15 E6 | 12 June: "Return date cannot be before today. Send today's date" (A) |
 | `return-after-end` | error | SUC-15 E7 | 20 June: "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed" (A) |
@@ -283,7 +283,7 @@ Two points have both options drawn, with a switch below the screen. The others s
 | PA-92, the identifier of the sign-up | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asks today | `signup-form-b`: the driver does not see it |
 | PA-93, who asks for the charge | `return-done`: the platform, when it registers the return | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
 
-PA-98 (the language of the real screens) and PA-99 (the motorcycle of a rental, and a photo in JPEG) are in the [progress page](../milestone-2/roadmap-andamento.md).
+PA-98 (the language of the real screens) and PA-99 (the motorcycle of a rental, a photo in JPEG, and the days used of a registered return) are in the [progress page](../milestone-2/roadmap-andamento.md).
 
 Open choices of the system use cases that change nothing on these screens: the tolerance of the clock at the end of a token (#28), where the browser keeps the tokens (#32), what the administrator may do with the data of a driver (#28, #29), what the list of rentals answers for an unknown driver (#29), how the caller joins the scope of the idempotency key (#29), and the kind of live channel and the answers to the payment provider (#66).
 

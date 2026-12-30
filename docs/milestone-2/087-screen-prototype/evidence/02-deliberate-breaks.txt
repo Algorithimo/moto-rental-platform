@@ -78,4 +78,4 @@
   DIFFERENCE wait: a loading opened by its address went to fleet-registered
 the untouched folder, whole, after them
   exit 0, 21 seconds, 0 differences
-26 breaks, 0 not as expected, 75 seconds
+26 breaks, 0 not as expected, 69 seconds

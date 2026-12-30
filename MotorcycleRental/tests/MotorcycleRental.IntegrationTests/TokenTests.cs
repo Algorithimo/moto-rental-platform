@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Net.Sockets;
+using System.Text;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -33,6 +37,85 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task With_another_role_the_answer_is_403() =>
         await AssertRefusedAsync(api.Issuer.Token(["driver"]), HttpStatusCode.Forbidden, "Your account is not allowed to do this. Use an account with the right role.");
+
+    public static TheoryData<string, Action<SecurityTokenDescriptor>> Defects => new()
+    {
+        { "signed by another key", t => t.SigningCredentials = new(TestIssuer.NewKey(), SecurityAlgorithms.RsaSha256) },
+        { "signed by another key with the name of the good one", t => t.SigningCredentials = new(
+            new RsaSecurityKey(TestIssuer.NewKey().Rsa) { KeyId = t.SigningCredentials.Key.KeyId }, SecurityAlgorithms.RsaSha256) },
+        { "not signed", t => t.SigningCredentials = null },
+        { "of another issuer", t => t.Issuer = "https://issuer.test/realms/another" },
+        { "for another audience, as an identity token of the front end", t => t.Audience = "moto-rental-web" },
+        { "with no expiry", t => t.Expires = null },
+        { "that expired 31 seconds ago", t => t.Expires = DateTime.UtcNow.AddSeconds(-31) },
+    };
+
+    [Theory]
+    [MemberData(nameof(Defects))]
+    public async Task A_token_that_is_not_good_is_refused(string defect, Action<SecurityTokenDescriptor> change)
+    {
+        Assert.NotEmpty(defect);
+        await AssertRefusedAsync(api.Issuer.Token(["admin"], change), HttpStatusCode.Unauthorized, SignInFirst);
+    }
+
+    [Fact]
+    public async Task A_text_that_is_not_a_token_is_refused() =>
+        await AssertRefusedAsync("not-a-token", HttpStatusCode.Unauthorized, SignInFirst);
+
+    /// <summary>Written line by line to the real web server, because an HTTP client may join the two in one.</summary>
+    [Fact]
+    public async Task Two_Authorization_values_are_refused()
+    {
+        await using var host = api.NewHost(_ => { }).OnTheWebServer();
+        using var client = host.CreateClient();
+        var token = api.Issuer.Token(["admin"]);
+
+        Assert.StartsWith("HTTP/1.1 200", await StatusLineAsync(client, token));
+        Assert.StartsWith("HTTP/1.1 401", await StatusLineAsync(client, token, token));
+    }
+
+    private static async Task<string?> StatusLineAsync(HttpClient client, params string[] tokens)
+    {
+        using var socket = new TcpClient();
+        await socket.ConnectAsync("127.0.0.1", client.BaseAddress!.Port, TestContext.Current.CancellationToken);
+        var headers = string.Concat(tokens.Select(token => $"Authorization: Bearer {token}\r\n"));
+        await socket.GetStream().WriteAsync(
+            Encoding.ASCII.GetBytes($"GET /api/motorcycles/available HTTP/1.1\r\nHost: localhost\r\n{headers}\r\n"), TestContext.Current.CancellationToken);
+        return await new StreamReader(socket.GetStream()).ReadLineAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>The clocks of the API and of the provider may differ a little.</summary>
+    [Fact]
+    public async Task A_token_that_expired_20_seconds_ago_is_accepted()
+    {
+        var token = api.Issuer.Token(["admin"], t => t.Expires = DateTime.UtcNow.AddSeconds(-20));
+
+        (await _client.SignIn(token).RegisterMotorcycleAsync()).AssertCreated();
+    }
+
+    /// <summary>The suite runs in 2030, by the clock of the business, and a token of now ended years before that.</summary>
+    [Fact]
+    public async Task The_day_of_the_business_does_not_decide_the_life_of_a_token()
+    {
+        await using var host = api.HostAt("2040-01-01T12:00:00Z");
+        using var client = host.CreateClient();
+
+        (await client.SignIn(api.Issuer.Token(["admin"])).RegisterMotorcycleAsync()).AssertCreated();
+    }
+
+    /// <summary>The address of the document may point to another realm by mistake: the people of that realm are not believed.</summary>
+    [Fact]
+    public async Task The_issuer_of_the_setting_decides_and_not_the_one_of_the_document()
+    {
+        const string ofTheSetting = "https://issuer.test/realms/the-right-one";
+        await using var host = api.NewHost(b => b
+            .UseSetting("Authentication:Issuer", ofTheSetting)
+            .UseSetting("Authentication:MetadataAddress", $"{TestIssuer.Issuer}/.well-known/openid-configuration"));
+        using var client = host.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.SignIn(api.Issuer.Token(["admin"])).RegisterMotorcycleAsync(year: 2024)).Status);
+        (await client.SignIn(api.Issuer.Token(["admin"], t => t.Issuer = ofTheSetting)).RegisterMotorcycleAsync(year: 2024)).AssertCreated();
+    }
 
     private const string SignInFirst = "Sign in to do this. If you had signed in, sign in again: your session may have ended.";
 

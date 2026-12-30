@@ -8,6 +8,9 @@ namespace MotorcycleRental.Api.Security
     {
         public const string IssuerKey = "Authentication:Issuer";
 
+        /// <summary>How far the clocks of the API and of the provider may be from each other. Only a test changes it.</summary>
+        public TimeSpan ClockTolerance { get; init; } = TimeSpan.FromSeconds(30);
+
         /// <summary>Reads the settings; with no issuer nobody could be believed, so its absence stops the start.</summary>
         public static AuthenticationSettings Read(IConfiguration configuration)
         {

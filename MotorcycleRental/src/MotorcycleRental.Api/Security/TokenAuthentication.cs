@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
 
 namespace MotorcycleRental.Api.Security
 {
@@ -21,6 +22,15 @@ namespace MotorcycleRental.Api.Security
             options.MetadataAddress = settings.MetadataAddress;
             options.RequireHttpsMetadata = settings.RequireHttpsMetadata;
             options.Audience = settings.Audience;
+            options.TokenValidationParameters.ClockSkew = settings.ClockTolerance;
+
+            // By default the issuer written in the document of the provider is believed too, and a wrong setting refuses nobody
+            options.TokenValidationParameters.IssuerValidator = (issuer, _, _) => issuer == settings.Issuer
+                ? issuer
+                : throw new SecurityTokenInvalidIssuerException("The issuer of the token is not the one of the setting");
+
+            // The client is not told what was wrong with its token
+            options.IncludeErrorDetails = false;
 
             // Changed together: with the names of the token kept, the role is read by the name the provider gives it
             options.MapInboundClaims = false;

@@ -354,3 +354,16 @@ Failed!  - Failed:    14, Passed:     0, Skipped:     0, Total:    14, Duration:
    Not true after 20 s: 3 deliveries
 Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+== red: tests 20 and 21, the modes by the controls
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first(answerToTheSecond: 500) [130 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 71d68b3e-2481-47bb-893a-258fba6c9d95
+Actual:   6cf5f87f-c157-42e7-b35f-b70c7b5710ee
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing [26 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (200, "refuse")
+Actual:   Tuple (200, "normal")
+Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

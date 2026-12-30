@@ -22,6 +22,8 @@ namespace MotorcycleRental.PaymentSimulator
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
         };
 
+        private static readonly Dictionary<string, DeliveryMode> Modes = Enum.GetValues<DeliveryMode>().ToDictionary(NameOf);
+
         private readonly WebApplication _chargesServer;
         private readonly WebApplication _controlsServer;
         private readonly Charges _charges = new();
@@ -124,16 +126,20 @@ namespace MotorcycleRental.PaymentSimulator
             if (request.Path != "/mode") return NotFound();
             if (HttpMethods.IsPut(request.Method))
             {
-                var asked = (await ReadAsync<ModeRequest>(request))?.Mode;
-                if (asked == "refuse") _mode.Current = DeliveryMode.Refuse;
+                if ((await ReadAsync<ModeRequest>(request))?.Mode is not { } asked || !Modes.TryGetValue(asked, out var mode))
+                    return new Answer(StatusCodes.Status400BadRequest, $"Send mode, which is one of: {string.Join(", ", Modes.Keys)}.");
+
+                _mode.Current = mode;
             }
             else if (!HttpMethods.IsGet(request.Method))
             {
                 return NotAllowed("GET, PUT");
             }
 
-            return new Answer(StatusCodes.Status200OK, Mode: "normal");
+            return new Answer(StatusCodes.Status200OK, Mode: NameOf(_mode.Current));
         }
+
+        private static string NameOf(DeliveryMode mode) => JsonNamingPolicy.CamelCase.ConvertName(mode.ToString());
 
         private static Answer NotFound() => new(StatusCodes.Status404NotFound, "There is nothing at this address.");
 

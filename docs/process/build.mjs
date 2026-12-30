@@ -222,7 +222,7 @@ const models = [{
   key: 'rental_start',
   file: 'rental-start',
   title: 'Starting a rental (as-is)',
-  width: 1440, height: 400,
+  width: 1590, height: 400,
   rows: { driver: 75, api: 205, apiX: 315 },
   pools: [{ id: 'Pool_Platform', name: 'Motorcycle rental platform', y: 20, h: 360, lanes: [
     { id: 'Lane_Driver', name: 'Driver', y: 20, h: 110 },
@@ -239,23 +239,25 @@ const models = [{
     { id: 'End_Licence', type: 'end', name: 'Rejected: licence type not allowed', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 4 },
     { id: 'Gw_HasRental', type: 'gateway', name: 'Driver has an active rental?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 5 },
     { id: 'End_HasRental', type: 'end', name: 'Rejected: active rental exists', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 5 },
-    { id: 'Gw_Available', type: 'gateway', name: 'Motorcycle found and available?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 6 },
-    { id: 'End_Unavailable', type: 'end', name: 'Rejected: not found or not available', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 6 },
-    { id: 'Task_Create', type: 'service', name: 'Create rental: daily rate, expected end, total', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 7 },
-    { id: 'End_Active', type: 'end', name: 'Rental active', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 8 }],
+    { id: 'Gw_Photo', type: 'gateway', name: 'Licence photo received?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 6 },
+    { id: 'End_NoPhoto', type: 'end', name: 'Rejected: send the licence photo first', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 6 },
+    { id: 'Gw_Available', type: 'gateway', name: 'Motorcycle found and available?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 7 },
+    { id: 'End_Unavailable', type: 'end', name: 'Rejected: not found or not available', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 7 },
+    { id: 'Task_Create', type: 'service', name: 'Create rental: daily rate, expected end, total', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 8 },
+    { id: 'End_Active', type: 'end', name: 'Rental active', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 9 }],
   flows: [
     { from: 'Start_Rent', to: 'Task_Choose' }, { from: 'Task_Choose', to: 'Task_ValidateRental' }, { from: 'Task_ValidateRental', to: 'Gw_RentalValid' },
     { from: 'Gw_RentalValid', to: 'End_RentalInvalid', label: 'no' }, { from: 'Gw_RentalValid', to: 'Gw_DriverFound', label: 'yes' },
     { from: 'Gw_DriverFound', to: 'End_NoDriver', label: 'no' }, { from: 'Gw_DriverFound', to: 'Gw_Licence', label: 'yes' },
     { from: 'Gw_Licence', to: 'End_Licence', label: 'no' }, { from: 'Gw_Licence', to: 'Gw_HasRental', label: 'yes' },
-    { from: 'Gw_HasRental', to: 'End_HasRental', label: 'yes' }, { from: 'Gw_HasRental', to: 'Gw_Available', label: 'no' },
+    { from: 'Gw_HasRental', to: 'End_HasRental', label: 'yes' }, { from: 'Gw_HasRental', to: 'Gw_Photo', label: 'no' },
+    { from: 'Gw_Photo', to: 'End_NoPhoto', label: 'no' }, { from: 'Gw_Photo', to: 'Gw_Available', label: 'yes' },
     { from: 'Gw_Available', to: 'End_Unavailable', label: 'no' }, { from: 'Gw_Available', to: 'Task_Create', label: 'yes' },
     { from: 'Task_Create', to: 'End_Active' }],
   notes: [
     { target: 'Task_Choose', x: 400, y: 44, w: 300, text: 'Rule: the driver is the person who signed in. An id sent in the request is ignored (issue #29).' },
-    { target: 'Task_Create', x: 1010, y: 44, w: 330, divergence: true, text: 'Divergence: the rental is created without checking that the licence photo was sent (issue #57).' },
     { target: 'Task_ValidateRental', x: 80, y: 284, w: 280, text: 'The rental starts on the day after it is created; the client does not choose the date.' },
-    { target: 'Task_Create', x: 1130, y: 284, w: 290, text: 'Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.' }]
+    { target: 'Task_Create', x: 1280, y: 284, w: 290, text: 'Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.' }]
 }, {
   key: 'rental_return',
   file: 'rental-return',

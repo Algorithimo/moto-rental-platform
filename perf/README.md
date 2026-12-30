@@ -11,7 +11,7 @@ Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of th
 
 **Warm-up.** Before the iterations that count, the script walks the path once. Those requests are no sample and judge nothing; their server times are in the report on their own line. With 30 iterations the p95 lies between the third and the second slowest time: one slow request does not move it, two can.
 
-**Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. The identifiers of the motorcycles start with `perf-`; the drivers are named `perf driver`.
+**Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and sends a licence photo (a rental asks for it; it is no endpoint measured), and the API cannot delete drivers or rentals. The identifiers of the motorcycles start with `perf-`; the drivers are named `perf driver`.
 
 **A person for each iteration.** Since #29 one person is one driver, and each iteration signs a driver up. So the script asks the [test issuer](../docs/tools/test-issuer.mjs) for the tokens, at the address in `ISSUER_URL`, and stops when it is missing. The two test people of the Compose stack are not enough: the API measured has to be started with the test issuer, whose header says how. The workflow does not give an address yet (PA-100).
 

@@ -32,8 +32,14 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     private static Motorcycle NewMotorcycle(int number) =>
         new($"MOTO-{number:000}", 2024, "Model A", $"AAA{number:0000}", ApiFixture.Today);
 
-    private static Driver NewDriver() =>
-        new(TestIssuer.Person(1), "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, ApiFixture.Today);
+    private static Driver NewDriver() => WithPhoto(
+        new(TestIssuer.Person(1), "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, ApiFixture.Today));
+
+    private static Driver WithPhoto(Driver driver)
+    {
+        driver.UpdateCNHImage("cnh/photo.png");
+        return driver;
+    }
 
     /// <summary>A driver has one active rental at a time, so each one is returned before the next is created.</summary>
     private static Rental ReturnedRental(Driver driver, Motorcycle motorcycle)
@@ -208,8 +214,8 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     {
         var (path, plates) = await StoreAsync(Available, 1, 2, 3, 4, 5);
         var second = await RentAsync(NewDriver(), plates[1]);
-        await RentAsync(new Driver(TestIssuer.Person(2), "Driver Two", "11222333000181", new DateTime(1990, 5, 15), "98765432100",
-            CNHType.A, ApiFixture.Today), plates[3]);
+        await RentAsync(WithPhoto(new Driver(TestIssuer.Person(2), "Driver Two", "11222333000181", new DateTime(1990, 5, 15), "98765432100",
+            CNHType.A, ApiFixture.Today)), plates[3]);
 
         var first = await api.Client.ReadAsync(path + "?page=1&pageSize=2");
         var last = await api.Client.ReadAsync(path + "?page=2&pageSize=2");

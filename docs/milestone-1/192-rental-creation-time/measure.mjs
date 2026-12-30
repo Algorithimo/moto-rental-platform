@@ -96,6 +96,14 @@ async function post(token, path, body, headers = {}) {
   return { data: JSON.parse(text).data, start, end, server: Number(/dur=([\d.]+)/.exec(response.headers.get('server-timing'))[1]), trips: trips.slice(from) };
 }
 
+/** A rental asks for the licence photo (#57): a whole PNG of one pixel. */
+async function sendPhoto(token, driver) {
+  const form = new FormData();
+  form.append('file', new Blob([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')], { type: 'image/png' }), 'licence.png');
+  const response = await fetch(`${args.api}/api/drivers/${driver}/cnh-image`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form });
+  if (response.status !== 200) throw new Error(`licence photo: ${response.status} ${await response.text()}`);
+}
+
 const median = values => { const s = [...values].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
 // the definition of k6, which measures NFR-16
 const p95 = values => { const s = [...values].sort((a, b) => a - b), at = 0.95 * (s.length - 1), low = Math.floor(at); return s[low] + ((s[low + 1] ?? s[low]) - s[low]) * (at - low); };
@@ -114,7 +122,8 @@ if (args.mode === 'seed') {
     const n = String(i).padStart(4, '0'), letter = () => String.fromCharCode(65 + Math.floor(Math.random() * 26));
     const person = `person-${run}-${n}`, token = await tokenOf(person);
     const motorcycle = await post(token, '/api/admin/motorcycles', { identifier: `M-${run}-${n}`, year: 2024, model: 'measured', plate: `${letter()}${letter()}${letter()}${Math.floor(Math.random() * 10)}${letter()}${String(i % 100).padStart(2, '0')}` });
-    await post(token, '/api/drivers', { name: 'measured driver', cnpj: `1${run}${n}`, birthDate: '1990-05-15', cnhNumber: `${run.slice(2)}${n}`, cnhType: 'A' });
+    const driver = await post(token, '/api/drivers', { name: 'measured driver', cnpj: `1${run}${n}`, birthDate: '1990-05-15', cnhNumber: `${run.slice(2)}${n}`, cnhType: 'A' });
+    await sendPhoto(token, driver.data.id);
     pairs.push({ motorcycleId: motorcycle.data.id, person });
   }
   writeFileSync(args.file, JSON.stringify(pairs));

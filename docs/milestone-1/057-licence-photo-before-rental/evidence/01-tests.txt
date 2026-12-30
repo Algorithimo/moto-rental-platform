@@ -1,0 +1,7 @@
+# Tests before (branch at 9ad4527) and after
+## before
+Aprovado!  – Com falha:     0, Aprovado:   752, Ignorado:     0, Total:   752, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   755, Ignorado:     0, Total:   755, Duração: 3 m 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+## after step 4
+Aprovado!  – Com falha:     0, Aprovado:   754, Ignorado:     0, Total:   754, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   764, Ignorado:     0, Total:   764, Duração: 3 m 25 s - MotorcycleRental.IntegrationTests.dll (net10.0)

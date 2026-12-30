@@ -263,7 +263,7 @@ state('confirm-has-rental', 'error', () => confirm(`${bad('Driver already has an
 state('confirm-motorcycle-gone', 'error', () => confirm(bad('Motorcycle not found'), another()));
 state('confirm-motorcycle-taken', 'error', () => confirm(`${bad('Motorcycle is not available')}<p>Someone rented it first. Nothing was charged.</p>`, another()));
 state('confirm-busy', 'error', () => confirm(bad('The motorcycle was changed or deleted by another request. Read it again and repeat the operation'), rent('Try again'), second('Choose another motorcycle', 'available-loading', 'available-list')));
-state('confirm-no-photo', 'error', () => confirm(bad('Send the photo of your licence before renting'), button('Send the photo', 'photo-form')), { open: [['#57', 'The status and the sentence. That the photo is required is decided.']] });
+state('confirm-no-photo', 'error', () => confirm(bad('The photo of your driving licence was not received. Send it before renting'), button('Send the photo', 'photo-form')), { decided: [['#57', 'A rental asks for the photo: 409, with this sentence.']] });
 state('confirm-not-registered', 'error', () => confirm(bad('Register as a driver before renting'), button('Sign up', 'signup-form-b')));
 state('confirm-no-answer', 'error', () => confirm(bad('No answer arrived. Try again: you will not rent twice'), rent('Try again')));
 state('confirm-still-running', 'loading', () => confirm(busy('Your first request is still being processed. Trying again in a moment'), '<button type="button" class="main" disabled>Confirm the rental</button>'));

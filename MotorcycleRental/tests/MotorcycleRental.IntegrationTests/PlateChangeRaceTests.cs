@@ -36,7 +36,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_plate_changed_while_a_rental_is_being_stored_is_refused_as_in_sequence_and_the_old_plate_stays()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var rental = await HeldTransaction.OfARentalAsync(api, driver.Id, motorcycle.Id);
 
         var change = ChangePlateAsync(api.Client, motorcycle.Id, NewPlate);
@@ -52,7 +52,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_change_of_plate_that_arrives_while_the_API_stores_a_rental_waits_and_is_refused()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var rentals = await StoppedRentals.StartAsync(api);
 
         var rental = api.Client.RentAsync(motorcycle.Id);
@@ -71,7 +71,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_change_of_plate_that_arrives_after_a_rental_read_the_motorcycle_and_before_it_is_stored_comes_first_and_both_are_done()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         Answer? change = null;
         await using var host = HostWith(new AnotherRequestBeforeTheSave(async () =>
         {
@@ -92,7 +92,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_rental_asked_while_the_plate_is_being_changed_waits_and_both_are_done()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         Task<Answer>? rental = null;
         await using var host = HostWith(new AnotherRequestBeforeTheSave(async () =>
         {
@@ -113,7 +113,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task In_sequence_the_plate_changes_before_and_after_a_rental_and_not_during_it()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
 
         AssertChanged(await ChangePlateAsync(api.Client, motorcycle.Id, NewPlate));
         var rental = await api.Client.RentAsync(motorcycle.Id);
@@ -142,7 +142,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using (await HeldTransaction.StartAsync(api, KeepTheMotorcyclesAsync))
         {
             (await api.Client.RentAsync(motorcycle.Id)).AssertRefused(MotorcycleChanged);
@@ -172,7 +172,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         var rentedByTheOther = await api.Client.RegisterMotorcycleAsync("ABC1D01", "MOTO-001");
         var toChange = await api.Client.RegisterMotorcycleAsync("ABC1D02", "MOTO-002");
         var toRent = await api.Client.RegisterMotorcycleAsync("ABC1D03", "MOTO-003");
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var plate = await HeldTransaction.StartAsync(api, async db =>
         {
             db.Motorcycles.Add(new Motorcycle("MOTO-004", 2030, "Model A", NewPlate, ApiFixture.Today));
@@ -194,7 +194,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task The_limit_of_the_waits_of_a_rental_does_not_stay_in_the_connection_that_the_next_request_uses()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var host = api.NewHost(b => b.UseSetting("ConnectionStrings:DefaultConnection", api.ConnectionString + ";Maximum Pool Size=1"));
         using var client = host.CreateClient();
 
@@ -210,7 +210,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_rental_with_an_idempotency_key_needs_one_connection()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(OldPlate);
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var host = api.NewHost(b => b.UseSetting("ConnectionStrings:DefaultConnection",
             api.ConnectionString + ";Maximum Pool Size=1;Timeout=3"));
         using var client = host.CreateClient();

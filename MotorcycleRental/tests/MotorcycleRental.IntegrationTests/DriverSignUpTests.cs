@@ -112,7 +112,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         const string company = "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0660\u0660\u0660\u0661\u0669\u0665";
         const string licence = "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660\u0661";
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id);
         rental.AssertCreated();
         // as it was stored before #208; the sign-up no longer accepts it

@@ -165,6 +165,7 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
     {
         var driver = new Driver(TestIssuer.Person(1), "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901",
             CNHType.A, ApiFixture.Today);
+        driver.UpdateCNHImage("cnh/photo.png");
         var motorcycle = new Motorcycle("MOTO-001", 2024, "Model A", OldPlate, ApiFixture.Today);
         await api.OnDatabaseAsync(async db =>
         {

@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.4, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.5, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -191,7 +191,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   2. The platform answers the data of the driver, with the address where the licence photo is read, when one was sent.
 - **Alternative flows:**
   - A1. The registration is asked for by the identifier, which is the id; a driver stored before #29 keeps the one that was chosen.
-  - A2. No photo was sent: the answer has none. A field that says whether it was received is planned (#57).
+  - A2. No photo was sent: the answer has none. The field `cnhImageReceived`, which every answer with a driver has, says that it was not received.
   - A3. The photo is asked for, at that address: the platform answers the image itself, to the driver and to an administrator. When none is stored: 404, "No photo of this driver is stored". No screen shows it: the prototype never shows it back.
 - **Exceptions:**
   - E1. No driver has the id or the identifier, it is of another driver, or the person is not registered as a driver: 404, "Driver not found".
@@ -252,7 +252,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Endpoint:** `POST /api/rentals`.
 - **Main flow:**
   1. The driver chooses a motorcycle and a plan, sees the total and confirms. The client sends the request with an `Idempotency-Key`.
-  2. The platform checks the fields, that who signed in is a driver, is of category A or AB and has no active rental, and that the motorcycle exists and has none.
+  2. The platform checks the fields, that who signed in is a driver, is of category A or AB, has no active rental and has sent the licence photo, and that the motorcycle exists and has none.
   3. The platform creates an active rental that starts on the next day, with the daily rate, the expected end and the total, and answers 201 with the rental and its address.
 - **Alternative flows:**
   - A1. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. One rental is stored ([ADR 0009](adr/0009-idempotency-key.md)).
@@ -268,12 +268,12 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E6. No motorcycle has the id: 404, "Motorcycle not found". Nothing is stored.
   - E7. The motorcycle is rented, also when two requests arrive together: 409, "Motorcycle is not available". No second rental is stored.
   - E8. Another request held the motorcycle for too long: 409, "The motorcycle was changed or deleted by another request. Read it again and repeat the operation". Nothing is stored.
-  - E9. The driver has not sent the licence photo: refused, planned (#57). No status or sentence was chosen, and #57 asks the owner to confirm the rule.
+  - E9. The driver has not sent the licence photo: 409, "The photo of your driving licence was not received. Send it before renting". Nothing is stored. It is told after the category and the active rental, and before what is wrong with the motorcycle.
   - E10. Repeated while the first request with the key is still running: 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One rental at most.
   - E11. The same key with another body: 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". Nothing new is stored.
   - E12. The process stopped after saving and before keeping the answer: a repeated request is answered 409, "The first request with this Idempotency-Key is still running. Try again in a moment", until the claim ends (60 seconds, a setting), and then 409, "Driver already has an active rental". One rental is stored, and SUC-13 shows it.
   - E13. The person is signed in and not registered as a driver: 409, "Register as a driver before renting". Nothing is stored. It is told before what is wrong with the motorcycle.
-- **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18. BR-18 is not applied today: planned (#57).
+- **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18.
 
 ### SUC-13 See one's own rentals
 
@@ -429,7 +429,6 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 |---|---|---|
 | Where the browser keeps the tokens | SUC-01 | decided in #32 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
-| The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
 | Where the payment state is read | SUC-16 | decided in #68 |
 | The monitoring panel | SUC-19 | decided in #41 and #43 |

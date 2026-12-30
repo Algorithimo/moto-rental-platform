@@ -35,6 +35,7 @@ public class ErrorKindTests
     private Driver StoredDriver(CNHType category = CNHType.A)
     {
         var driver = new Driver(Renting.Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", category, new DateTime(2030, 6, 10));
+        driver.UpdateCNHImage("cnh/photo.png");
         _unitOfWork.Drivers.Items.Add(driver);
         return driver;
     }

@@ -49,6 +49,23 @@ public static class Api
         string cnpj = "12345678000195", string cnhNumber = "12345678901") =>
         client.PostAsync("/api/drivers", new { name = "Driver One", cnpj, birthDate = "1990-05-15", cnhNumber, cnhType });
 
+    /// <summary>A driver who may rent: signs up and sends the photo of the licence. Answers the sign-up.</summary>
+    public static async Task<Answer> SignUpWithPhotoAsync(this HttpClient client, string cnhType = "A",
+        string cnpj = "12345678000195", string cnhNumber = "12345678901")
+    {
+        var driver = await client.SignUpDriverAsync(cnhType, cnpj, cnhNumber);
+        await client.SendPhotoAsync(driver.Id);
+        return driver;
+    }
+
+    /// <summary>Sends a licence photo that is accepted.</summary>
+    public static async Task SendPhotoAsync(this HttpClient client, Guid driver)
+    {
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "cnh.png" } };
+        using var sent = await client.PostAsync($"/api/drivers/{driver}/cnh-image", form, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+    }
+
     public static Task<Answer> RentAsync(this HttpClient client, Guid motorcycleId, string plan = "Days7") =>
         client.PostAsync("/api/rentals", new { motorcycleId, plan });
 }

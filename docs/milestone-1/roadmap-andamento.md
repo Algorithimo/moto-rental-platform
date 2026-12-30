@@ -107,7 +107,7 @@ Open points, each told below in this page:
 | T11 | #56 transactional outbox | in main; the issue stays open until the notification is seen at the public URL (needs the worker of T10) | +22 unit, +11 integration | PA-20, PA-21, PA-22, PA-23, PA-24, PA-25 |
 | T12 | #165 the worker under the architecture tests | done (brought forward: it touches only tests, built next to T6) | +3 unit | PA-7, PA-8 |
 | T13 | #166 alerts of the API and of the deploy | put off by the owner on 2026-12-26 until the sign-in of Milestone 2 is done; stops before Azure | | |
-| T14 | #57 licence photo required to rent | put off with T9, which it depends on | | |
+| T14 | #57 licence photo required to rent | done (2026-12-30), after T9; PR 333 | +2 unit, +9 integration | D239, D240, D241 |
 | T15 | #73 idempotency key | done | +23 unit, +31 integration | PA-26, PA-27, PA-28 |
 | T16 | #138 response time against 100 ms | done; the target is missed (PA-40) | +1 unit, +4 integration, +11 of the report | PA-36, PA-37, PA-38, PA-39, PA-40 |
 | T17 | #133 the API described in its OpenAPI document | done | +2 unit, +39 integration | PA-51 |

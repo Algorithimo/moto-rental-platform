@@ -106,7 +106,7 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
     public async Task A_rental_is_of_who_signed_in()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await _ana.SignUpDriverAsync();
+        var driver = await _ana.SignUpWithPhotoAsync();
 
         var rental = await _ana.PostAsync("/api/rentals", new { motorcycleId = motorcycle.Id, plan = "Days7" });
 
@@ -122,7 +122,7 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
     public async Task A_driver_id_that_is_sent_is_ignored(bool ofAnotherDriver)
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var ana = await _ana.SignUpDriverAsync();
+        var ana = await _ana.SignUpWithPhotoAsync();
         var bruno = await _bruno.SignUpDriverAsync(cnpj: CompanyOfBruno, cnhNumber: LicenceOfBruno);
 
         var rental = await _ana.PostAsync("/api/rentals",
@@ -175,7 +175,7 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         using var first = api.Person(5);
         using var second = api.Person(6);
-        var renting = await first.SignUpDriverAsync();
+        var renting = await first.SignUpWithPhotoAsync();
         var idle = await second.SignUpDriverAsync(cnpj: "11222333000181", cnhNumber: "11122233344");
         var rental = await first.RentAsync(motorcycle.Id);
         rental.AssertCreated();

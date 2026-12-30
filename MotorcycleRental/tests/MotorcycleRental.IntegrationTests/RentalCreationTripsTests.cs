@@ -41,7 +41,7 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
     {
         var rented = await api.Client.RegisterMotorcycleAsync();
         var free = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D24", identifier: "MOTO-002");
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var past = await api.Client.RentAsync(free.Id);
         await api.Client.PostAsync($"/api/rentals/{past.Id}/return", new { returnDate = "2030-06-18" });
         var active = await api.Client.RentAsync(rented.Id);
@@ -57,7 +57,7 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
     private async Task<IReadOnlyList<string>> TripsOfACreationAsync(string? key, int atLeast)
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var trips = new DatabaseTrips();
         await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(trips.Interceptors))));

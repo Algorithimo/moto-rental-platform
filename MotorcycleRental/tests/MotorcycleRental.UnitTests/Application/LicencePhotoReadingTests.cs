@@ -18,7 +18,7 @@ public class LicencePhotoReadingTests
 
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly RecordingStorage _storage = new();
-    private readonly Driver _driver = Renting.Driver();
+    private readonly Driver _driver = Renting.Driver(withPhoto: false);
 
     public LicencePhotoReadingTests() => _unitOfWork.Drivers.Items.Add(_driver);
 

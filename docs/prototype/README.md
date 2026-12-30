@@ -180,7 +180,7 @@ The motorcycle, the plan, the start, the expected end and the total. A refusal k
 | `confirm-motorcycle-gone` | error | SUC-12 E6 | "Motorcycle not found" (A), "Choose another motorcycle" (screen) |
 | `confirm-motorcycle-taken` | error | SUC-12 E7 | "Motorcycle is not available" (A), "Choose another motorcycle" (screen) |
 | `confirm-busy` | error | SUC-12 E8 | "The motorcycle was changed or deleted by another request. Read it again and repeat the operation" (A), "Try again" (screen) |
-| `confirm-no-photo` | error | SUC-12 E9 | "Send the photo of your licence before renting" (screen), "Send the photo" (screen). Not decided: #57, only the status and the sentence: that the photo is required is decided |
+| `confirm-no-photo` | error | SUC-12 E9 | "The photo of your driving licence was not received. Send it before renting" (A), "Send the photo" (screen). Decided: #57 |
 | `confirm-not-registered` | error | SUC-12 E13 | "Register as a driver before renting" (A), "Sign up" (screen) |
 | `confirm-no-answer` | error | SUC-12 A1, A3 | "No answer arrived. Try again: you will not rent twice" (screen) |
 | `confirm-still-running` | loading | SUC-12 E10, E12 | "Your first request is still being processed. Trying again in a moment" (screen) |

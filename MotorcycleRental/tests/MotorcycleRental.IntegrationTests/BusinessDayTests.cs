@@ -22,7 +22,7 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     private static async Task<Answer> RentForSevenDaysAsync(HttpClient client)
     {
         var motorcycle = await client.RegisterMotorcycleAsync(year: 2026);
-        var driver = await client.SignUpDriverAsync();
+        var driver = await client.SignUpWithPhotoAsync();
         var rental = await client.RentAsync(motorcycle.Id, "Days7");
         rental.AssertCreated();
         return rental;

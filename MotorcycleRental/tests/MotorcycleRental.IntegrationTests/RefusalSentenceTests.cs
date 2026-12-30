@@ -29,7 +29,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_photo_of_a_driver_removed_while_it_is_saved_is_told_that_the_driver_changed()
     {
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         // No endpoint removes a driver: the row is removed in the database, as a person with access to it would
         var other = new AnotherRequestBeforeTheSave(() => api.OnDatabaseAsync(db => db.Drivers.ExecuteDeleteAsync()));
 
@@ -43,7 +43,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_photo_sent_while_a_rental_of_the_driver_is_returned_is_stored()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id);
         var other = new AnotherRequestBeforeTheSave(() => ReturnAsync(rental.Id));
 
@@ -56,7 +56,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed()
     {
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var other = new AnotherRequestBeforeTheSave(async () => Assert.Equal(HttpStatusCode.OK, (await SendPhotoAsync(api.Client, driver.Id)).Status));
 
         var answer = await SendPhotoAsync(other, driver.Id);
@@ -70,7 +70,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_return_saved_while_a_photo_of_the_driver_is_stored_is_accepted()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id);
         var other = new AnotherRequestBeforeTheSave(async () => Assert.Equal(HttpStatusCode.OK, (await SendPhotoAsync(api.Client, driver.Id)).Status));
         await using var host = HostWith(other);
@@ -99,7 +99,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     public async Task A_new_plate_saved_while_another_plate_of_a_rented_before_motorcycle_is_saved_is_accepted()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id);
         await ReturnAsync(rental.Id);
         await using var other = await HeldTransaction.StartAsync(api, async db =>

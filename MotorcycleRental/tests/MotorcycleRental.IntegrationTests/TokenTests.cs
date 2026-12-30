@@ -71,7 +71,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
     {
         _client.SignIn(api.Issuer.Token(["admin", "driver"]));
         var motorcycle = await _client.RegisterMotorcycleAsync();
-        var driver = await _client.SignUpDriverAsync();
+        var driver = await _client.SignUpWithPhotoAsync();
 
         (await _client.RentAsync(motorcycle.Id)).AssertCreated();
     }
@@ -182,7 +182,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
     public async Task The_token_ends_while_the_request_runs()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var host = api.NewHost(b => b.ConfigureTestServices(services => services.AddSingleton(provider =>
             AuthenticationSettings.Read(provider.GetRequiredService<IConfiguration>()) with { ClockTolerance = TimeSpan.Zero })));
         using var client = host.CreateClient();

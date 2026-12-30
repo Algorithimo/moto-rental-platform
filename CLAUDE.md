@@ -37,9 +37,9 @@ Run from the repository root. Each command was run and worked on the date shown;
 | Purpose | Command | Checked |
 |---|---|---|
 | Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-24: 0 errors, 16 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
-| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-30: @UNIT@ unit and @INT@ integration pass |
+| Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own PostgreSQL and RabbitMQ containers and removes them | 2026-12-30: 678 unit and 679 integration pass |
 | See the checks of a pull request | `gh pr checks <number> --watch` | 2026-12-29: the six checks that `.github/rulesets/main.json` requires are listed and pass |
-| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-30: @UNIT@ pass |
+| Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-30: 678 pass |
 | Write the local passwords | `bash MotorcycleRental/init-env.sh` writes `MotorcycleRental/.env` (ignored by git) with a random password for each local service and test person, and the secrets of the payment simulator; in a file that exists it adds only what is missing. Every Compose command needs it, so run it again when one says so | 2026-12-30 |
 | Start everything in containers | `bash init-env.sh` and then `docker compose up -d --build --wait`, in `MotorcycleRental/`; the API answers on port 8080 as Production, with the migrations at start, Swagger and RabbitMQ turned on by settings in the Compose file, and Keycloak on port 8180 | 2026-12-29: exit 0 in about one minute with the images already there |
 | Get a token of a test person | `bash MotorcycleRental/get-token.sh admin` (or `driver`), with the stack up; `--claims` prints the content instead | 2026-12-29: `roles` is `["admin"]` and `["driver"]` |

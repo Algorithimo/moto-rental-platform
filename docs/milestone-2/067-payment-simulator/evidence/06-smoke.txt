@@ -1,0 +1,34 @@
+$ bash MotorcycleRental/smoke-test.sh   (a copy of the stack with names and volumes of its own, i67; the lines of its result)
+ok: the 8 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+exit code 0
+
+$ bash check-ports.sh
+ok: the 8 published ports have a loopback address
+
+$ bash smoke-test.sh   (the simulator put in the network client_agent_sandbox on purpose)
+.env already has every password, kept as it is
+ok: the 8 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+networks of both: client_agent_sandbox
+FAIL: the payment simulator shares a network with the client agent
+exit code 1
+
+$ docker build --progress plain -t i67-api .   (the default target, the API): how many lines name the simulator
+exit code 0, 0 lines with payment-simulator

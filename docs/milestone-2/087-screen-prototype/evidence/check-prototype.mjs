@@ -39,7 +39,11 @@ const readme = read(join(folder, 'README.md'));
 const cellsOf = (line) => line.split(' | ').map((cell) => cell.replace(/^\| | \|$/g, '').trim());
 const part = (from, to) => readme.split(from)[1]?.split(to)[0] ?? '';
 const namesIn = (text) => [...text.matchAll(/`([a-z0-9-]+)`/g)].map((match) => match[1]);
-const pointsIn = (text) => [...text.matchAll(/#\d+|PA-\d+/g)].map((match) => match[0]);
+const POINT = '#\\d+|PA-\\d+(?:, option [AB])?';
+const pointsIn = (text) => [...text.matchAll(new RegExp(POINT, 'g'))].map((match) => match[0]);
+/** What is said of a state, and in the same words of the title of its note. */
+const MARKS = ['Not decided', 'Decided', 'Planned'];
+const marksIn = (text) => Object.fromEntries(MARKS.map((mark) => [mark, pointsIn([...text.matchAll(new RegExp(`(?<![A-Za-z])${mark}: ([^.|]*)`, 'g'))].map((match) => match[1]).join(' '))]));
 const quotes = (text) => [...text.matchAll(/"([^"]+)"( \((A|screen)\))?/g)].map(([, sentence, , mark]) => ({ sentence, mark }));
 
 const rows = [];
@@ -50,7 +54,7 @@ for (const section of part('## Screens and states', '### Kinds a screen').split(
   everyState[screen] = pointsIn(prose.find((line) => line.startsWith('Not decided on every state:')) ?? '');
   for (const line of section.split('\n').filter((one) => one.startsWith('| `'))) {
     const [name, kind, flow, shows] = cellsOf(line);
-    rows.push({ name: name.replaceAll('`', ''), kind, flow, shows, screen, open: [...everyState[screen], ...pointsIn(shows.split('Not decided:')[1] ?? '')] });
+    rows.push({ name: name.replaceAll('`', ''), kind, flow, shows, screen, marks: { ...marksIn(shows), 'Not decided': [...everyState[screen], ...marksIn(shows)['Not decided']] } });
   }
 }
 const flowsIn = (text) => {
@@ -178,7 +182,7 @@ const DRAWN = `(() => {
   const fields = (el) => Object.fromEntries([...el.querySelectorAll('[data-field]')].map((one) => [one.dataset.field, flat(one.textContent)]));
   return {
     state: main.dataset.state, kind: main.dataset.kind, title: document.title, text: flat(main.innerText), html: main.innerHTML, texts, problems: [...new Set(problems)],
-    open: [...document.querySelectorAll('#notes li strong, #notes .switch h2')].flatMap((el) => el.textContent.match(/#\\d+|PA-\\d+/g)),
+    marks: [...document.querySelectorAll('#notes li strong, #notes .switch h2')].flatMap((el) => (el.textContent.match(/${POINT.replaceAll('\\', '\\')}/g) ?? ['nothing']).map((point) => [(el.closest('ul')?.previousElementSibling ?? el).textContent.split(':')[0], point])),
     fields: fields(main), plans: [...main.querySelectorAll('[data-plan]')].map((el) => ({ days: el.dataset.plan, ...fields(el) })),
   };
 })()`;
@@ -340,7 +344,11 @@ async function check(tab, row) {
   if (!page.texts) differ(`look: ${name} has no text`);
   for (const { sentence } of quotes(shows)) if (!page.text.includes(sentence)) differ(`text: ${name} does not show "${sentence}"`);
   if (screen === 'payment' && !page.text.includes('Simulated payment: no real money moves')) differ(`text: ${name} does not say that the payment is simulated`);
-  if (row.open.length || page.open.length) compare(`not decided in ${name}`, [...new Set(row.open), 'read'], [...new Set(page.open), 'read'], 'the README', 'the note');
+  for (const mark of MARKS) {
+    const noted = page.marks.filter(([title]) => title === mark).map(([, point]) => point);
+    if (row.marks[mark].length || noted.length) compare(`${mark.toLowerCase()} in ${name}`, [...new Set(row.marks[mark]), 'read'], [...new Set(noted), 'read'], 'the README', 'the note');
+  }
+  for (const [title, point] of page.marks) if (!MARKS.includes(title)) differ(`notes: ${point} of ${name} is under "${title}"`);
   return null;
 }
 

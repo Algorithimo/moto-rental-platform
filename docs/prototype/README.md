@@ -1,6 +1,6 @@
 # Prototype of the screens
 
-The screens of the administrator and of the driver, running in the browser with fake data, to be looked at and approved before the UI test cases (#88) and the Angular screens (#32 to #37, #70) are written from them. Derived from the [system use cases](../system-use-cases.md) and from section 2 of the [functional test cases](../functional-test-cases.md); planned in [#87](../milestone-2/087-screen-prototype/plan.md).
+The screens of the administrator and of the driver, running in the browser with fake data, for the UI test cases (#88) and the Angular screens (#32 to #37, #70) to be written from them. Version 1.0, approved by the owner on 2026-12-29. Derived from the [system use cases](../system-use-cases.md) and from section 2 of the [functional test cases](../functional-test-cases.md); planned in [#87](../milestone-2/087-screen-prototype/plan.md).
 
 ## How to open it
 
@@ -9,7 +9,7 @@ Double click `docs/prototype/index.html`. Nothing is installed or started, and n
 - The first page lists every screen and state. "Walk as administrator" and "Walk as driver" start at the sign-in; from there, press the main button of each screen.
 - The grey bar at the top is not part of the product. It says the day of the scene and has two lists, screen and state, that open any state.
 - Each state has an address: `index.html#fleet-empty`.
-- Below the white screen, outside it, are the notes: what is not decided, and what is only of the prototype.
+- Below the white screen, outside it, are the notes: what the owner decided, what is planned and the API does not do yet, what is not decided, and what is only of the prototype.
 - When a screen would wait for the platform, the walk waits 1 second. What arrives by itself (a notification, a payment) takes 3. A loading state opened by its address stays.
 
 ## What is fake
@@ -23,7 +23,7 @@ Double click `docs/prototype/index.html`. Nothing is installed or started, and n
 
 ## Words
 
-The prototype is in English (D199); the language of the real screens is PA-98. In the tables, a sentence between double quotes is on the screen as written:
+The prototype is in English (D199); the real screens of Milestone 2 are in English too, and Portuguese may come later (PA-98). In the tables, a sentence between double quotes is on the screen as written:
 
 - **(A)**: it is the sentence of the API, and exists in the code.
 - **(screen)**: it is of the screen, because the API has no sentence for it yet, or speaks there of the protocol (`Idempotency-Key`).
@@ -34,11 +34,11 @@ Each use case, with the states in the order in which the buttons lead to them.
 
 | Use case | States |
 |---|---|
-| SUC-01 | `signin-start` > `signin-provider` > `signin-loading` > `fleet-list`; `signin-start` > `signin-provider` > `signin-loading` > `signup-form` |
+| SUC-01 | `signin-start` > `signin-provider` > `signin-loading` > `fleet-list`; `signin-start` > `signin-provider` > `signin-loading` > `signup-form-b` |
 | SUC-02 | `fleet-list` > `fleet-page-2` |
 | SUC-03 | `fleet-list` > `new-form` > `new-loading` > `fleet-registered` |
 | SUC-04 | `fleet-registered` > `notifications-list` > `notifications-new` |
-| SUC-08 | `signup-form` > `signup-loading` > `photo-form`; `signup-form-b` > `signup-loading` > `photo-form` |
+| SUC-08 | `signup-form-b` > `signup-loading` > `photo-form`; `signup-form` > `signup-loading` > `photo-form` |
 | SUC-09 | `photo-done` > `registration-loading` > `registration-view` |
 | SUC-10 | `photo-form` > `photo-chosen` > `photo-loading` > `photo-done` |
 | SUC-11 | `registration-view` > `available-loading` > `available-list` |
@@ -110,21 +110,21 @@ When it was stored, plate, identifier, model and year, newest first.
 
 ### `signup`: sign up as a driver, driver
 
-Identifier (option A of PA-92 only), full name, company number (CNPJ), birth date, licence number (CNH) and category, with the hint "Only A or AB can rent" (screen). The success is `photo-form`.
+Full name, company number (CNPJ), birth date, licence number (CNH) and category, with the hint "Only A or AB can rent" (screen). The success is `photo-form`. The driver does not see an identifier (PA-92); how the API stops asking for it is decided in #29. The states other than `signup-form-b` were drawn with it, as the API asks today.
 
 Not decided on every state: #29.
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
-| `signup-form` | start | SUC-08 main, A2 | Option A: the driver types the identifier. The numbers have punctuation. "Two steps: your data, and then a photo of your licence." (screen). Not decided: PA-92 |
-| `signup-form-b` | start | SUC-08 main | Option B: the same form with no identifier. Not decided: PA-92 |
-| `signup-loading` | loading | SUC-08 main | "Signing you up" (screen), the form closed |
-| `signup-fields` | error | SUC-08 E1 | By field: "Identifier is required" (A), "Name is required" (A), "CNPJ is not valid" (A), "Driver must be at least 18 years old" (A), "CNH must have 11 digits" (A), "CNH type is required: A, B or AB" (A) |
-| `signup-cnpj-exists` | error | SUC-08 E2 | "CNPJ already exists" (A) |
-| `signup-cnh-exists` | error | SUC-08 E3 | "CNH already exists" (A) |
-| `signup-identifier-exists` | error | SUC-08 E4 | "Identifier already exists" (A). It exists in option A only. Not decided: PA-92 |
+| `signup-form` | start | SUC-08 main, A2 | Option A: the driver types the identifier. The numbers have punctuation. "Two steps: your data, and then a photo of your licence." (screen). Decided: PA-92, option B |
+| `signup-form-b` | start | SUC-08 main | Option B: the same form with no identifier. Decided: PA-92, option B |
+| `signup-loading` | loading | SUC-08 main | "Signing you up" (screen), the form closed. Decided: PA-92, option B |
+| `signup-fields` | error | SUC-08 E1 | By field: "Identifier is required" (A), "Name is required" (A), "CNPJ is not valid" (A), "Driver must be at least 18 years old" (A), "CNH must have 11 digits" (A), "CNH type is required: A, B or AB" (A). Decided: PA-92, option B |
+| `signup-cnpj-exists` | error | SUC-08 E2 | "CNPJ already exists" (A). Decided: PA-92, option B |
+| `signup-cnh-exists` | error | SUC-08 E3 | "CNH already exists" (A). Decided: PA-92, option B |
+| `signup-identifier-exists` | error | SUC-08 E4 | "Identifier already exists" (A). It exists in option A only. Decided: PA-92, option B |
 | `signup-already` | error | SUC-08 E5 | "You are already registered as a driver" (screen), and a button to the registration |
-| `signup-no-answer` | error | section 3 | "No answer arrived. You may be registered already: open My registration before sending again" (screen) |
+| `signup-no-answer` | error | section 3 | "No answer arrived. You may be registered already: open My registration before sending again" (screen). Decided: PA-92, option B |
 
 ### `photo`: licence photo, driver
 
@@ -138,7 +138,7 @@ Not decided on every state: #24.
 | `photo-done` | success | SUC-10 main | "Photo received" (screen), and buttons to rent and to the registration |
 | `photo-replace` | start | SUC-10 A1 | "We have a photo. A new one takes its place" (screen) |
 | `photo-no-file` | error | SUC-10 E1 | "File is required" (A) |
-| `photo-format` | error | SUC-10 E5 | `licence.jpg`: "Invalid image format. Only PNG and BMP are allowed" (A). Not decided: PA-99 |
+| `photo-format` | error | SUC-10 E5 | `licence.jpg`: "Invalid image format. Only PNG and BMP are allowed" (A). Planned: #24 |
 | `photo-too-large` | error | SUC-10 E3 | "The photo is larger than 5242880 bytes" (A) |
 | `photo-error` | error | section 3 | "No answer arrived. Send the photo again: it takes the place of the one before" (screen) |
 
@@ -151,8 +151,8 @@ Not decided on every state: #29.
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `registration-loading` | loading | SUC-09 main | "Loading your registration" (screen) |
-| `registration-view` | success | SUC-09 main | The data, "Licence photo: received" (screen). Not decided: PA-92 |
-| `registration-no-photo` | empty | SUC-09 A2 | The data, "Licence photo: not sent" (screen), "Send the photo" (screen). Not decided: PA-92 |
+| `registration-view` | success | SUC-09 main | The data, "Licence photo: received" (screen). Decided: PA-92, option B |
+| `registration-no-photo` | empty | SUC-09 A2 | The data, "Licence photo: not sent" (screen), "Send the photo" (screen). Decided: PA-92, option B |
 | `registration-none` | empty | SUC-09 E1 | "You are not registered as a driver yet" (screen), "Sign up" (screen) |
 | `registration-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
@@ -198,7 +198,7 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `rentals-loading` | loading | SUC-13 main | "Loading your rentals" (screen) |
-| `rentals-list` | success | SUC-13 main | R1 "Active" (screen), R0 "Completed" (screen). Not decided: PA-99 |
+| `rentals-list` | success | SUC-13 main | R1 "Active" (screen), R0 "Completed" (screen). Planned: #36 |
 | `rentals-empty` | empty | SUC-13 A2 | "You have no rental yet" (screen), "Choose a motorcycle" (screen) |
 | `rentals-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
@@ -207,8 +207,8 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `rental-loading` | loading | SUC-13 A1 | "Loading the rental" (screen) |
-| `rental-active` | success | SUC-13 A1 | R1: the dates, a day, the total of the plan, "Return this motorcycle" (screen). Not decided: PA-99 |
-| `rental-completed` | success | SUC-13 A1 | R1 returned on 14 June: penalty 24.00, extra days 0.00, charged "R$ 114.00" (screen), "Payment confirmed" (screen). Not decided: PA-99, #68 |
+| `rental-active` | success | SUC-13 A1 | R1: the dates, a day, the total of the plan, "Return this motorcycle" (screen). Planned: #36 |
+| `rental-completed` | success | SUC-13 A1 | R1 returned on 14 June: penalty 24.00, extra days 0.00, charged "R$ 114.00" (screen), "Payment confirmed" (screen). Planned: #36. Not decided: #68 |
 | `rental-not-found` | error | SUC-13 E1 | "Rental not found" (A), "See my rentals" (screen) |
 | `rental-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
@@ -233,8 +233,8 @@ Not decided on every state: #303.
 | `return-error` | error | section 3 | "An error occurred while processing your request" (A), "Nothing was stored" (screen), "Try again" (screen) |
 | `return-confirm` | start | SUC-15 main | "Return on 14 June 2030 for R$ 114.00? It cannot be undone" (screen), "Confirm the return" (screen), "Go back" (screen) |
 | `return-loading` | loading | SUC-15 main | "Registering the return" (screen) |
-| `return-done` | success | SUC-15 main, A1 | Option A: "Returned. R$ 114.00. The charge was asked for" (screen); it goes on to the payment by itself. Not decided: PA-93, PA-99 |
-| `return-done-b` | success | SUC-15 main | Option B: "Returned. R$ 114.00 to pay" (screen), "Pay now" (screen). Not decided: PA-93, PA-99 |
+| `return-done` | success | SUC-15 main, A1 | Option A: "Returned. R$ 114.00. The charge was asked for" (screen); it goes on to the payment by itself. Decided: PA-93, option A. Not decided: PA-99 |
+| `return-done-b` | success | SUC-15 main | Option B: "Returned. R$ 114.00 to pay" (screen), "Pay now" (screen). Decided: PA-93, option A. Not decided: PA-99 |
 | `return-not-active` | error | SUC-14 E3, SUC-15 E4 | "Rental is not active" (A), "See the rental" (screen) |
 | `return-before-today` | error | SUC-15 E6 | 12 June: "Return date cannot be before today. Send today's date" (A) |
 | `return-after-end` | error | SUC-15 E7 | 20 June: "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed" (A) |
@@ -251,8 +251,8 @@ All of it is planned (#66 to #70), and every state says "Simulated payment: no r
 | `payment-confirmed` | success | SUC-16 main, SUC-18 main | "Payment confirmed" (screen), with no reload |
 | `payment-reconnecting` | error | SUC-16 A1, SUC-18 A1 | "Live updates stopped. Reconnecting; the state will be read again" (screen) |
 | `payment-late` | error | SUC-16 E1 | "The confirmation has not arrived. The rental stays waiting for payment" (screen). Not decided: #66 |
-| `payment-asking-b` | loading | SUC-16 main | Option B only: "Asking for the charge" (screen). Not decided: PA-93 |
-| `payment-not-asked-b` | error | SUC-16 main | Option B only: "We do not know if the charge was asked for" (screen), "Try again" (screen). Not decided: PA-93 |
+| `payment-asking-b` | loading | SUC-16 main | Option B only: "Asking for the charge" (screen). Decided: PA-93, option A |
+| `payment-not-asked-b` | error | SUC-16 main | Option B only: "We do not know if the charge was asked for" (screen), "Try again" (screen). Decided: PA-93, option A |
 
 ### Kinds a screen does not have
 
@@ -274,16 +274,18 @@ All of it is planned (#66 to #70), and every state says "Simulated payment: no r
 - SUC-05, SUC-06, SUC-07 and SUC-17 have no screen in Milestone 2.
 - SUC-19 (follow a request across the parts) is left out: it belongs to the operator, and its panel is chosen in #41 and #43 (D201).
 
-## What is not decided
+## What was decided, and what is not
 
-Two points have both options drawn, with a switch below the screen. The others show the simplest reading, and a note below the screen says what is open and where it is decided.
+Two points have both options drawn, with a switch below the screen that says which one the owner chose on 2026-12-29. The walk follows the chosen one, and the other stays to be compared.
 
-| Point | Option A | Option B |
-|---|---|---|
-| PA-92, the identifier of the sign-up | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asks today | `signup-form-b`: the driver does not see it |
-| PA-93, who asks for the charge | `return-done`: the platform, when it registers the return | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
+| Point | Chosen | Option A | Option B |
+|---|---|---|---|
+| PA-92, the identifier of the sign-up | B | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asks today | `signup-form-b`: the driver does not see it |
+| PA-93, who asks for the charge | A | `return-done`: the platform, when it registers the return | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
 
-PA-98 (the language of the real screens) and PA-99 (the motorcycle of a rental, a photo in JPEG, and the days used of a registered return) are in the [progress page](../milestone-2/roadmap-andamento.md).
+Decided on the same day: the real screens of Milestone 2 are in English (PA-98), the answer of a rental gains the model and the plate (planned in #36), and a photo in JPEG is accepted too (planned in #24), both of PA-99. The days used of a registered return, the third item of PA-99, are open. Each point is in the [progress page](../milestone-2/roadmap-andamento.md).
+
+What is not decided shows the simplest reading, and a note below the screen says where it is decided.
 
 Open choices of the system use cases that change nothing on these screens: the tolerance of the clock at the end of a token (#28), where the browser keeps the tokens (#32), what the administrator may do with the data of a driver (#28, #29), what the list of rentals answers for an unknown driver (#29), how the caller joins the scope of the idempotency key (#29), and the kind of live channel and the answers to the payment provider (#66).
 

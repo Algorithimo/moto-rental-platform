@@ -41,6 +41,8 @@ const breaks = [
   ['switches', '(x) the option that is chosen not marked', [['states.js', 'aria-pressed="${at === name}"', 'aria-pressed="false"']], 'switch: it does not lead to signup-form-b, marked as chosen'],
   ['pages', '(y) a use case with no walk', [['README.md', /^\| SUC-09 \| `photo-done.*\n/m, '']], 'walks: SUC-09 is in the system use cases and not in the walks'],
   ['waits', '(z) a loading that goes on when opened by its address', [['app.js', /: \[\];\n  coming = null;/, ": name === 'new-loading' ? ['fleet-registered'] : [];\n  coming = null;"]], 'wait: a loading opened by its address went to fleet-registered'],
+  ['states:signup', '(aa) a decided point with the other option', [['states.js', "point: 'PA-92', chosen: 'B'", "point: 'PA-92', chosen: 'A'"]], 'decided in signup-form: PA-92, option B is in the README and not in the note'],
+  ['states:photo', '(bb) what is planned shown as not decided', [['states.js', '{ planned: [[\'#24\'', '{ open: [[\'#24\'']], 'planned in photo-format: #24 is in the README and not in the note'],
 ];
 
 const folder = mkdtempSync(join(tmpdir(), 'prototype-breaks-'));

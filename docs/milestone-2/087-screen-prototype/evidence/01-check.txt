@@ -2,5 +2,5 @@ screens 13, states 104 in the README, 104 in the prototype, 104 drawn
 walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
 flows: 111 in the 14 use cases, 81 in a state, 30 in the list of the ones with none
 sentences: 41 of the API, 111 of the screen; amounts: 5 plans, 5 returns
-look: 5708 texts measured at 360 and 1280 px; keyboard: 28 states, 54 stops of the focus; double click: 28 states; requests: 185, all to be of the folder
-24 seconds, 0 differences
+look: 5756 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 186, all to be of the folder
+25 seconds, 0 differences

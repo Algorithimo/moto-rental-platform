@@ -96,7 +96,7 @@ const SCREENS = {
 };
 
 const STATES = {};
-/** `more`: open (what is not decided, with its issue), say (a note about the prototype), day, live. */
+/** `more`: open (what is not decided, with its issue), decided (by the owner, with the option), planned (what the API does not do yet, with its issue), say (a note about the prototype), day, live. */
 function state(name, kind, render, more = {}) {
   const screen = name.split('-')[0];
   const { role, day = '10 June 2030', open = [] } = SCREENS[screen];
@@ -109,7 +109,7 @@ const signin = (content) => `${h1('Rent a motorcycle by the day')}${content}`;
 const signInButton = (label = 'Sign in') => actions(button(label, 'signin-provider'));
 const provider = (alert = '') => `<div class="stand-in">${h1('Identity provider')}
   <p>A stand-in of the page of the identity provider, which is not part of this application. The real one asks for the account and its password.</p>${alert}
-  ${actions(button('Continue as Admin One', 'signin-loading', 'fleet-list'), button('Continue as Driver One', 'signin-loading', 'signup-form'), second('Create an account', 'signin-loading', 'signup-form'))}
+  ${actions(button('Continue as Admin One', 'signin-loading', 'fleet-list'), button('Continue as Driver One', 'signin-loading', 'signup-form-b'), second('Create an account', 'signin-loading', 'signup-form-b'))}
   <p class="hint">Who creates an account gets the role driver.</p></div>`;
 
 state('signin-start', 'start', () => signin(`<p>Sign in to choose a motorcycle, follow your rentals or manage the fleet.</p>${signInButton()}`));
@@ -171,6 +171,7 @@ state('notifications-error', 'error', () => notifications(bad(FAILED) + actions(
 
 // ---- signup ----
 
+const drawnWithA = { decided: [['PA-92, option B', 'Drawn with the identifier of option A. The real screen does not have that field.']] };
 const CATEGORIES = ['A', 'B', 'AB'];
 const DRIVER = ['DRV-001', 'Driver One', '12.345.678/0001-95', '1990-05-15', '123.456.789-01', 'A'];
 const signup = ({ values = DRIVER, errors = [], off, top = '', b } = {}) => `${h1('Sign up as a driver')}${top || '<p>Two steps: your data, and then a photo of your licence.</p>'}<form>
@@ -184,16 +185,16 @@ const signup = ({ values = DRIVER, errors = [], off, top = '', b } = {}) => `${h
 
 state('signup-form', 'start', () => signup());
 state('signup-form-b', 'start', () => signup({ b: true }));
-state('signup-loading', 'loading', () => signup({ off: true, top: busy('Signing you up') }));
+state('signup-loading', 'loading', () => signup({ off: true, top: busy('Signing you up') }), drawnWithA);
 state('signup-fields', 'error', () => signup({
   values: ['', '', '12.345.678/0001-00', '2013-05-15', '123456', ''], top: bad('Correct the 6 fields below. Nothing was stored'),
   errors: ['Identifier is required', 'Name is required', 'CNPJ is not valid', 'Driver must be at least 18 years old', 'CNH must have 11 digits', 'CNH type is required: A, B or AB'],
-}));
-state('signup-cnpj-exists', 'error', () => signup({ top: bad('CNPJ already exists') }));
-state('signup-cnh-exists', 'error', () => signup({ top: bad('CNH already exists') }));
-state('signup-identifier-exists', 'error', () => signup({ top: bad('Identifier already exists') }), { open: [['PA-92', 'This refusal exists only if the driver types the identifier (option A).']] });
+}), drawnWithA);
+state('signup-cnpj-exists', 'error', () => signup({ top: bad('CNPJ already exists') }), drawnWithA);
+state('signup-cnh-exists', 'error', () => signup({ top: bad('CNH already exists') }), drawnWithA);
+state('signup-identifier-exists', 'error', () => signup({ top: bad('Identifier already exists') }), { decided: [['PA-92, option B', 'This refusal exists only if the driver types the identifier (option A), as the API asks today.']] });
 state('signup-already', 'error', () => `${h1('Sign up as a driver')}${bad('You are already registered as a driver')}${actions(button('Open my registration', 'registration-loading', 'registration-view'))}`, { open: [['#29', 'The sentence the API will answer to a second sign-up.']] });
-state('signup-no-answer', 'error', () => signup({ top: bad(`No answer arrived. You may be registered already: open My registration before sending again. ${link('My registration', 'registration-loading', 'registration-view')}`) }));
+state('signup-no-answer', 'error', () => signup({ top: bad(`No answer arrived. You may be registered already: open My registration before sending again. ${link('My registration', 'registration-loading', 'registration-view')}`) }), drawnWithA);
 
 // ---- photo ----
 
@@ -209,7 +210,7 @@ state('photo-loading', 'loading', () => photo(`${busy('Sending the photo')}${fil
 state('photo-done', 'success', () => photo(`${good('Photo received')}<p>You can rent now.</p>${actions(button('Choose a motorcycle', 'available-loading', 'available-list'), second('See my registration', 'registration-loading', 'registration-view'))}`));
 state('photo-replace', 'start', () => photo(`<p>We have a photo. A new one takes its place</p><div class="drop">${choose()}${HINT}</div>`));
 state('photo-no-file', 'error', () => photo(`${bad('File is required')}<div class="drop">${choose()}${HINT}</div>`));
-state('photo-format', 'error', () => photo(`${bad('Invalid image format. Only PNG and BMP are allowed')}${file('licence.jpg', '2.4 MB')}${HINT}${actions(choose('Choose another'))}`), { open: [['PA-99', 'The camera of a phone usually saves JPEG or HEIC, and both are refused today.']] });
+state('photo-format', 'error', () => photo(`${bad('Invalid image format. Only PNG and BMP are allowed')}${file('licence.jpg', '2.4 MB')}${HINT}${actions(choose('Choose another'))}`), { planned: [['#24', 'A photo in JPEG is accepted (PA-99). Today it is refused, as drawn here.']] });
 state('photo-too-large', 'error', () => photo(`${bad('The photo is larger than 5242880 bytes')}${file('licence.png', '7.8 MB')}${HINT}${actions(choose('Choose another'))}`));
 state('photo-error', 'error', () => photo(`${bad('No answer arrived. Send the photo again: it takes the place of the one before')}${file('licence.png', '1.2 MB')}${actions(send('Send again'))}`));
 
@@ -218,12 +219,12 @@ state('photo-error', 'error', () => photo(`${bad('No answer arrived. Send the ph
 const registration = (content) => `${h1('My registration')}${content}`;
 const driverFacts = (received) => facts([['Name', 'Driver One'], ['Identifier', 'DRV-001'], ['Company number (CNPJ)', '12.345.678/0001-95'], ['Birth date', '15 May 1990'], ['Licence number (CNH)', '12345678901'], ['Licence category', 'A']])
   + (received ? good('Licence photo: received') : message('warn', 'note', '!', 'Licence photo: not sent'));
-const identifierShown = { open: [['PA-92', 'The identifier is shown only if it stays in the sign-up.']] };
+const identifierShown = { decided: [['PA-92, option B', 'The driver does not see an identifier: the real screen does not have that line.']] };
 
 state('registration-loading', 'loading', () => registration(busy('Loading your registration')));
 state('registration-view', 'success', () => registration(driverFacts(true) + actions(button('Choose a motorcycle', 'available-loading', 'available-list'), second('Send another photo', 'photo-replace'))), identifierShown);
 state('registration-no-photo', 'empty', () => registration(driverFacts(false) + actions(button('Send the photo', 'photo-form'))), identifierShown);
-state('registration-none', 'empty', () => registration(nothing('You are not registered as a driver yet', button('Sign up', 'signup-form'))));
+state('registration-none', 'empty', () => registration(nothing('You are not registered as a driver yet', button('Sign up', 'signup-form-b'))));
 state('registration-error', 'error', () => registration(bad(FAILED) + actions(button('Try again', 'registration-loading', 'registration-view'))));
 
 // ---- available ----
@@ -262,13 +263,13 @@ state('confirm-motorcycle-gone', 'error', () => confirm(bad('Motorcycle not foun
 state('confirm-motorcycle-taken', 'error', () => confirm(`${bad('Motorcycle is not available')}<p>Someone rented it first. Nothing was charged.</p>`, another()));
 state('confirm-busy', 'error', () => confirm(bad('The motorcycle was changed or deleted by another request. Read it again and repeat the operation'), rent('Try again'), second('Choose another motorcycle', 'available-loading', 'available-list')));
 state('confirm-no-photo', 'error', () => confirm(bad('Send the photo of your licence before renting'), button('Send the photo', 'photo-form')), { open: [['#57', 'The status and the sentence. That the photo is required is decided.']] });
-state('confirm-not-registered', 'error', () => confirm(bad('Register as a driver before renting'), button('Sign up', 'signup-form')), { open: [['#29', 'The sentence the API will answer.']] });
+state('confirm-not-registered', 'error', () => confirm(bad('Register as a driver before renting'), button('Sign up', 'signup-form-b')), { open: [['#29', 'The sentence the API will answer.']] });
 state('confirm-no-answer', 'error', () => confirm(bad('No answer arrived. Try again: you will not rent twice'), rent('Try again')));
 state('confirm-still-running', 'loading', () => confirm(busy('Your first request is still being processed. Trying again in a moment'), '<button type="button" class="main" disabled>Confirm the rental</button>'));
 
 // ---- rentals and rental ----
 
-const answerHasNoBike = { open: [['PA-99', 'Model and plate: the API answers only the id of the motorcycle of a rental.']] };
+const answerHasNoBike = { planned: [['#36', 'The answer of a rental gains the model and the plate (PA-99). Today it has only the id of the motorcycle.']] };
 const rentals = (content) => `${h1('My rentals')}${content}`;
 const rentalCard = (name, status, rows, action = '') => `<li class="rental"><div class="bike">${plate(name)}<p><strong>Model A</strong><br><span class="status ${status.toLowerCase()}">${status}</span></p></div>${facts(rows)}${action}</li>`;
 
@@ -284,7 +285,7 @@ const bike = (status) => `<div class="bike">${plate('ABC1D23')}<p><strong>Model 
 
 state('rental-loading', 'loading', () => rental(busy('Loading the rental')));
 state('rental-active', 'success', () => rental(bike('Active') + facts([...R1, ['A day', 'R$ 30.00'], ['Total of the plan', 'R$ 210.00', 'final']]) + actions(button('Return this motorcycle', 'return-form'))), { ...answerHasNoBike, say: 'The scene moves to 14 June 2030, three days after the start.' });
-state('rental-completed', 'success', () => rental(bike('Completed') + facts([...R1, ['Returned', '14 June 2030'], ['Penalty', 'R$ 24.00'], ['Extra days', 'R$ 0.00'], ['Charged', 'R$ 114.00', 'final']]) + good('Payment confirmed') + actions(second('Back to my rentals', 'rentals-loading', 'rentals-list'))), { open: [...answerHasNoBike.open, ['#68', 'Where the state of the payment is read.']], say: 'The list of rentals is one fixed picture: it still shows this rental as active.' });
+state('rental-completed', 'success', () => rental(bike('Completed') + facts([...R1, ['Returned', '14 June 2030'], ['Penalty', 'R$ 24.00'], ['Extra days', 'R$ 0.00'], ['Charged', 'R$ 114.00', 'final']]) + good('Payment confirmed') + actions(second('Back to my rentals', 'rentals-loading', 'rentals-list'))), { ...answerHasNoBike, open: [['#68', 'Where the state of the payment is read.']], say: 'The list of rentals is one fixed picture: it still shows this rental as active.' });
 state('rental-not-found', 'error', () => rental(bad('Rental not found') + actions(myRentals())));
 state('rental-error', 'error', () => rental(bad(FAILED) + actions(button('Try again', 'rental-loading', 'rental-active'))));
 
@@ -337,7 +338,7 @@ state('return-still-running', 'loading', () => closing(busy('Your first request 
 // ---- payment ----
 
 const payment = (top, ...items) => `${h1('Payment of the rental')}${top}<p class="amount">R$ 114.00</p><p class="simulated">Simulated payment: no real money moves</p>${items.length ? actions(...items) : ''}`;
-const onlyB = { open: [['PA-93', 'This state exists only if the screen asks for the charge (option B).']] };
+const onlyB = { decided: [['PA-93, option A', 'This state exists only if the screen asks for the charge (option B), which was not chosen.']] };
 
 state('payment-waiting', 'loading', () => payment(busy('Waiting for payment')), { live: true, say: 'Reached from a return, the confirmation arrives by itself after 3 seconds.' });
 state('payment-confirmed', 'success', () => payment(good('Payment confirmed'), second('See the rental', 'rental-loading', 'rental-completed')));
@@ -361,24 +362,25 @@ const menuOf = ({ role, screen }) => {
 
 const SWITCHES = [
   {
-    point: 'PA-92', question: 'does the driver type an identifier?',
+    point: 'PA-92', chosen: 'B', question: 'Does the driver type an identifier?',
     options: [
       ['signup-form', 'A. The driver types it', 'As the API asks today. One more field, and one more refusal: an identifier that exists already.'],
-      ['signup-form-b', 'B. The driver does not see it', 'The screen makes one, or the API stops asking for it. In the second case the API changes.'],
+      ['signup-form-b', 'B. The driver does not see it', 'The API asks for one today. How it stops is decided in #29.'],
     ],
   },
   {
-    point: 'PA-93', question: 'who asks for the charge?',
+    point: 'PA-93', chosen: 'A', question: 'Who asks for the charge?',
     options: [
-      ['return-done', 'A. The platform', 'It asks when it registers the return (recommended to #66). The amount never comes from the browser.'],
+      ['return-done', 'A. The platform', 'It asks when it registers the return (planned, #66). The amount never comes from the browser.'],
       ['return-done-b', 'B. The screen', 'If the driver closes the page first, the rental is returned and no charge exists. And the request can fail.'],
     ],
   },
 ];
-const switchOf = (name) => SWITCHES.filter(({ options }) => options.some(([at]) => at === name)).map(({ point, question, options }) => `<section class="switch"><h2>Not decided: ${point}, ${question}</h2>
+const switchOf = (name) => SWITCHES.filter(({ options }) => options.some(([at]) => at === name)).map(({ point, chosen, question, options }) => `<section class="switch"><h2>Decided: ${point}, option ${chosen}</h2><p>${question}</p>
   ${options.map(([at, label, brings]) => `<div><button type="button" class="second" ${goTo(at)} aria-pressed="${at === name}">${label}</button><p>${brings}</p></div>`).join('')}</section>`).join('');
-const notesOf = (name, { open, say }) => switchOf(name)
-  + (open.length ? `<h2>Not decided</h2><ul>${open.map(([where, what]) => `<li><strong>${where}</strong> ${what}</li>`).join('')}</ul>` : '')
+const listOf = (title, points = []) => (points.length ? `<h2>${title}</h2><ul>${points.map(([where, what]) => `<li><strong>${where}</strong> ${what}</li>`).join('')}</ul>` : '');
+const notesOf = (name, { open, decided, planned, say }) => switchOf(name)
+  + listOf('Decided', decided) + listOf('Planned', planned) + listOf('Not decided', open)
   + (say ? `<h2>About the prototype</h2><p>${say}</p>` : '');
 
 const WHO = { both: 'Administrator and driver', admin: 'Administrator', driver: 'Driver' };

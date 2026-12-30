@@ -21,6 +21,7 @@ namespace MotorcycleRental.Api.Security
         {
             options.MetadataAddress = settings.MetadataAddress;
             options.RequireHttpsMetadata = settings.RequireHttpsMetadata;
+            options.BackchannelTimeout = settings.ProviderCallLimit;
             options.Audience = settings.Audience;
             options.TokenValidationParameters.ClockSkew = settings.ClockTolerance;
 
@@ -36,10 +37,10 @@ namespace MotorcycleRental.Api.Security
             options.MapInboundClaims = false;
             options.TokenValidationParameters.RoleClaimType = settings.RoleClaim;
 
-            options.Events = new JwtBearerEvents { OnMessageReceived = BeforeTheTokenIsRead };
+            options.Events = new JwtBearerEvents { OnMessageReceived = context => BeforeTheTokenIsReadAsync(context, settings.KeysWaitLimit) };
         }
 
-        private static async Task BeforeTheTokenIsRead(MessageReceivedContext context)
+        private static async Task BeforeTheTokenIsReadAsync(MessageReceivedContext context, TimeSpan keysWaitLimit)
         {
             // A public endpoint does not read the token: it answers also while the provider is down
             if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null)
@@ -52,7 +53,11 @@ namespace MotorcycleRental.Api.Security
 
             // Keys that cannot be read are a failure of ours and leave here as one: the library would answer 401, and
             // send a person with a good token to sign in again at a provider that is down. Once in memory, nobody waits
-            await context.Options.ConfigurationManager!.GetConfigurationAsync(context.HttpContext.RequestAborted);
+            // The limit is given twice: to who waits in line, which the library lets leave, and to the wait itself, because
+            // the library does not cancel a reading that began. That one ends by its own limit and serves the next request
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(context.HttpContext.RequestAborted);
+            limit.CancelAfter(keysWaitLimit);
+            await context.Options.ConfigurationManager!.GetConfigurationAsync(limit.Token).WaitAsync(limit.Token);
         }
     }
 }

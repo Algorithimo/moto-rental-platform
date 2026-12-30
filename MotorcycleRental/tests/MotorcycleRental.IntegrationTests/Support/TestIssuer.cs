@@ -25,12 +25,20 @@ public sealed class TestIssuer : HttpMessageHandler
     /// <summary>The addresses the API asked for, in order.</summary>
     public ConcurrentQueue<string> Calls { get; } = [];
 
+    /// <summary>The calls that have no answer yet.</summary>
+    public int Running => _running;
+
+    private int _running;
+
     /// <summary>What happens before a call is answered: a failure or a wait that the test wants, by the address asked for.</summary>
     public Func<string, CancellationToken, Task> Before { get; set; } = Works;
 
     public static Task Works(string address, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public static Task IsDown(string address, CancellationToken cancellationToken) => throw new HttpRequestException("the provider is down, on purpose");
+
+    /// <summary>Accepts the call and never answers.</summary>
+    public static Task IsSilent(string address, CancellationToken cancellationToken) => Task.Delay(Timeout.Infinite, cancellationToken);
 
     /// <summary>A key nobody publishes, for a token this provider did not sign.</summary>
     public static RsaSecurityKey NewKey() => new(RSA.Create(2048)) { KeyId = Guid.NewGuid().ToString("N") };
@@ -65,7 +73,15 @@ public sealed class TestIssuer : HttpMessageHandler
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Calls.Enqueue(request.RequestUri!.AbsolutePath);
-        await Before(request.RequestUri.AbsolutePath, cancellationToken);
+        Interlocked.Increment(ref _running);
+        try
+        {
+            await Before(request.RequestUri.AbsolutePath, cancellationToken);
+        }
+        finally
+        {
+            Interlocked.Decrement(ref _running);
+        }
 
         var parameters = _key.Rsa.ExportParameters(includePrivateParameters: false);
         object? answer = request.RequestUri.AbsolutePath switch

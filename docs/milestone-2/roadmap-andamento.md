@@ -133,12 +133,12 @@ If changed: the text of #24, #36 and #37, and those six states.
 State: OPEN
 Chosen: the page says which issue writes each case, and no issue is edited. Recommended, after the owner approves the page: one line in #32 to #37, #38 and #70, with its link and the names of the cases.
 Other options: only what each issue asks today, and the other cases with no test.
-Where: section 7 of `docs/ui-test-cases.md`. #32 asks tests of the guards and of the interceptor, #34 of the list and the empty state, and no issue names the list of rentals.
+Where: section 7 of `docs/ui-test-cases.md`. #32 asks tests of the guards and of the interceptor, #34 of the list and the empty state, and no issue names the list of rentals: #37 puts "Rental history beyond the current rental" out of its scope, and the end-to-end path goes through "My rentals". #70 extends the end-to-end test and comes before #38, which creates it, in the order of the roadmap.
 If changed: one line in each issue, or the column "Test" of the cases left out.
 
 ### PA-102 - The prototype draws no unexpected error on what writes
 State: OPEN
-Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation of a return draw "no answer" and no 500. Recommended: each screen issue shows the sentence of the API there, keeps what was typed and writes its test.
+Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation of a return draw "no answer" and no 500, so UT-068 and UT-097 leave open what is seen on a 500. Recommended: each screen issue shows the sentence of the API there, keeps what was typed and writes its test.
 Other options: draw the states in the prototype, each with its row and its case.
 Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.
 If changed: the prototype, its README and five cases.
@@ -161,3 +161,4 @@ If changed: the prototype, its README and five cases.
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
 | T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |
 | T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |
+| T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |

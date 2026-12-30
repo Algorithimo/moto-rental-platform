@@ -32,6 +32,7 @@ const breaks = [
   ['(o) a trace of an issue', [/(\| #34 \| UT-022, UT-023, )UT-025, /, '$1'], 'trace, component: #34 -> UT-025 is missing'],
   ['(p) a stated count', [/component: 99/, 'component: 98'], 'stated counts: component: 98 stated, 99 counted'],
   ['(q) an empty cell', inRow('UT-022', 'open the notifications', ''), 'fields: UT-022'],
+  ['(s) a functional case that answers another amount', inRow('UT-092', 'the answer for 14 June \\(rule: FT-089\\)', 'FT-089'), 'data: UT-092: its functional case answers 210.00'],
   ['(r) a broken link', [/\(test-plan\.md\)/, '(test-plans.md)'], 'links: not found: test-plans.md'],
 ];
 

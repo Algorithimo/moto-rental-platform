@@ -8,7 +8,7 @@ There is one case for each of the 104 states of the prototype, and one for the m
 
 - **State:** its name in the prototype; `index.html#name` opens it.
 - **Flow:** the label of the prototype's README, as in "SUC-12 E3". "section 3" is what any request can receive; the use case of the screen follows it.
-- **Data:** what the test arranges. "FT-024" means: make the API answer as in that case. "no answer", "500" and "slow" mean a request that receives nothing, an error nobody expected, and one still running.
+- **Data:** what the test arranges. "FT-024" means: make the API answer as in that case. "(rule: FT-012)" means: the values are the ones said before it, of the prototype; the functional case proves the rule with other values. "no answer", "500" and "slow" mean a request that receives nothing, an error nobody expected, and one still running.
 - **Steps:** what the person does. A state named in backticks is where they are before.
 - **The person sees:** a sentence between double quotes is on the screen as drawn. Where the product will differ from the drawing, the row says how.
 - **Test:**
@@ -22,6 +22,7 @@ There is one case for each of the 104 states of the prototype, and one for the m
 ## 2. Data the cases share
 
 - The motorcycles, the drivers, rental R1 and the day, 10 June 2030: section 2 of the [functional test cases](functional-test-cases.md).
+- `PQR2S34` is the motorcycle that the prototype registers: `MOTO-2024`, 2024, `Model A`. It is of the cutoff year, so a notification is stored for it.
 - What the lists and the amounts show (the seven motorcycles, the two notifications, rental R0 and rental R2, the five plans): [states.js](prototype/states.js). A component test answers with those values; the rules behind them are proved by the functional cases.
 - The lists of the prototype have 5 in a page, so that a second page exists. A component test answers with that size.
 - The day is 14 June 2030 in `rental`, `return` and `payment`, and 21 June in `return-no-penalty`.
@@ -34,13 +35,13 @@ There is one case for each of the 104 states of the prototype, and one for the m
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-001 | `signin-start` | SUC-01 main | FT-001 | open the application with no session | what the application is for, and one button, "Sign in" | component (#32); end to end (#38) |
+| UT-001 | `signin-start` | SUC-01 main | no session | open the application with no session | what the application is for, and one button, "Sign in" | component (#32); end to end (#38) |
 | UT-002 | `signin-provider` | SUC-01 main, A1 | FT-001, FT-002 | from `signin-start`, press "Sign in" | the page of the provider, where the account and its password are typed or an account is created; after it, the administrator is on the motorcycles and a new driver on the sign-up | end to end (#38) |
-| UT-003 | `signin-refused` | SUC-01 E1 | FT-006 | in `signin-provider`, type a wrong password | the page of the provider says that it did not accept what was typed; the person stays there | not automated: the page is of the identity provider, and FT-006 covers it |
+| UT-003 | `signin-refused` | SUC-01 E1 | FT-006 | in `signin-provider`, type a wrong password | the page of the provider says that it did not accept what was typed; the person stays there | not automated: the page is of the identity provider. FT-006 covers it only in part: no test types a wrong password in that page |
 | UT-004 | `signin-loading` | SUC-01 main | slow | from `signin-provider`, finish the sign-in | "Signing you in", and the button cannot be pressed | component (#32) |
 | UT-005 | `signin-unavailable` | SUC-01 E5 | FT-010 | from `signin-start`, press "Sign in" with the provider stopped | "Sign-in is unavailable now. Try again later" and "Try again"; the status behind it is decided in #28 | component (#32) |
 | UT-006 | `signin-ended` | SUC-01 E2 | FT-007 | with a session that cannot be renewed, do anything that asks the API | "Your session ended. Sign in again" and "Sign in" | component (#32) |
-| UT-007 | `signin-forbidden` | SUC-01 E3, E4 | FT-008, FT-009 | open a page of the other role | "Your account may not open this page" and "Sign in with another account"; nothing of that page | component (#32) |
+| UT-007 | `signin-forbidden` | SUC-01 E3, E4 | FT-008, FT-009 | open a page of the other role; and, as an administrator whose role was taken away, register a motorcycle after the token ends (FT-009) | "Your account may not open this page" and "Sign in with another account"; nothing of that page | component (#32) |
 | UT-008 | `signin-signed-out` | SUC-01 A2 | FT-003 | press "Sign out" in any screen | "You signed out" and "Sign in again"; nothing of the role | component (#32) |
 
 ### `fleet`: motorcycles, administrator
@@ -48,13 +49,13 @@ There is one case for each of the 104 states of the prototype, and one for the m
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-009 | `fleet-loading` | SUC-02 main | slow | open the motorcycles | "Loading the motorcycles" | component (#33) |
-| UT-010 | `fleet-list` | SUC-02 main | FT-012 | from `signin-loading`, wait for the list | plate, identifier, year and model, in the order of the plates; "Page 1 of 2, 7 motorcycles"; "Register a motorcycle" | component (#33); end to end (#38) |
-| UT-011 | `fleet-page-2` | SUC-02 A3 | FT-015 | from `fleet-list`, press "Next" | the last two, "Page 2 of 2, 7 motorcycles"; "Previous" goes back and "Next" cannot be pressed | component (#33) |
-| UT-012 | `fleet-filtered` | SUC-02 A1 | FT-013 | search `abc` | only `ABC1D23`, "1 motorcycle" and "Clear the search" | component (#33) |
-| UT-013 | `fleet-empty` | SUC-02 A2 | FT-014, no motorcycle | open the motorcycles | "No motorcycle registered yet" | component (#33) |
-| UT-014 | `fleet-no-match` | SUC-02 A2 | FT-014, no plate has it | search `zzz` | "No plate has “zzz”" and "Clear the search", which brings the whole list | component (#33) |
+| UT-010 | `fleet-list` | SUC-02 main | the seven motorcycles of the prototype (rule: FT-012) | from `signin-loading`, wait for the list | plate, identifier, year and model, in the order of the plates; "Page 1 of 2, 7 motorcycles"; "Register a motorcycle" | component (#33); end to end (#38) |
+| UT-011 | `fleet-page-2` | SUC-02 A3 | the second page of the prototype (rule: FT-015) | from `fleet-list`, press "Next" | the last two, "Page 2 of 2, 7 motorcycles"; "Previous" goes back and "Next" cannot be pressed | component (#33) |
+| UT-012 | `fleet-filtered` | SUC-02 A1 | only `ABC1D23` has `abc` (rule: FT-013) | search `abc` | only `ABC1D23`, "1 motorcycle" and "Clear the search" | component (#33) |
+| UT-013 | `fleet-empty` | SUC-02 A2 | no motorcycle stored: an empty list (rule: FT-014) | open the motorcycles | "No motorcycle registered yet" | component (#33) |
+| UT-014 | `fleet-no-match` | SUC-02 A2 | no plate has it: an empty list (rule: FT-014) | search `zzz` | "No plate has “zzz”" and "Clear the search", which brings the whole list | component (#33) |
 | UT-015 | `fleet-error` | section 3, SUC-02 | 500 | open the motorcycles | "An error occurred while processing your request" and "Try again", which reads the list again | component (#33) |
-| UT-016 | `fleet-registered` | SUC-03 main | FT-019 | from `new-loading`, wait for the answer | "Motorcycle PQR2S34 registered", its row marked in the list, "Page 2 of 2, 8 motorcycles", and "See the notifications" | component (#33); end to end (#38) |
+| UT-016 | `fleet-registered` | SUC-03 main | `PQR2S34`, of the cutoff year, is registered (rule: FT-022) | from `new-loading`, wait for the answer | "Motorcycle PQR2S34 registered", its row marked in the list, "Page 2 of 2, 8 motorcycles", and "See the notifications" | component (#33); end to end (#38) |
 
 ### `new`: register a motorcycle, administrator
 
@@ -62,7 +63,7 @@ There is one case for each of the 104 states of the prototype, and one for the m
 |---|---|---|---|---|---|---|
 | UT-017 | `new-form` | SUC-03 main | none | from `fleet-list`, press "Register a motorcycle" | identifier, year, model and plate, "ABC1234 or ABC1D23; kept in capitals", "Register" and "Cancel", which goes back to the list | component (#33); end to end (#38) |
 | UT-018 | `new-loading` | SUC-03 main | slow | from `new-form`, fill the form and press "Register" | "Registering"; the fields and the button are closed | component (#33) |
-| UT-019 | `new-fields` | SUC-03 E1 | FT-023 | send the form with no identifier, year 2032, no model and plate `PQR-234` | under each field: "Identifier is required", "Year must be between 1900 and 2031", "Model is required", "Plate must be in format ABC1234 or ABC1D23"; "Nothing was registered"; what was typed stays | component (#33) |
+| UT-019 | `new-fields` | SUC-03 E1 | the four mistakes (rule: FT-023) | send the form with no identifier, year 2032, no model and plate `PQR-234` | under each field: "Identifier is required", "Year must be between 1900 and 2031", "Model is required", "Plate must be in format ABC1234 or ABC1D23"; "Nothing was registered"; what was typed stays | component (#33) |
 | UT-020 | `new-plate-exists` | SUC-03 E2 | FT-024 | register a plate that exists | "Plate already exists", with the form as typed | component (#33) |
 | UT-021 | `new-no-answer` | section 3, SUC-03 | no answer | press "Register" and receive nothing | "No answer arrived. The motorcycle may have been registered: look for its plate before sending again." and "Open the list" | component (#33) |
 
@@ -71,10 +72,10 @@ There is one case for each of the 104 states of the prototype, and one for the m
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-022 | `notifications-loading` | SUC-04 main | slow | open the notifications | "Loading the notifications" | component (#34) |
-| UT-023 | `notifications-list` | SUC-04 main | FT-025 | from `fleet-registered`, press "See the notifications" | when it was stored, plate, identifier, model and year, newest first | component (#34); end to end (#38) |
-| UT-024 | `notifications-new` | SUC-04 A3, SUC-18 main, SUC-03 A3 | FT-028, FT-115 | stay on `notifications-list` while the notification of `MOTO-2024` is stored | "1 new notification" and the new row on top, with no reload | component (#70) |
+| UT-023 | `notifications-list` | SUC-04 main | the two notifications of the prototype (rule: FT-025) | from `fleet-registered`, press "See the notifications" | when it was stored, plate, identifier, model and year, newest first. On the end-to-end path, the row of the motorcycle registered before: it is stored later (FT-022), so in #38 the list is read again until it is there, as #34 asks it to appear after a refresh | component (#34); end to end (#38) |
+| UT-024 | `notifications-new` | SUC-04 A3, SUC-18 main, SUC-03 A3 | the notification of `PQR2S34` arrives (rule: FT-028, FT-115) | stay on `notifications-list` while the notification of `MOTO-2024` is stored | "1 new notification" and the new row on top, with no reload | component (#70) |
 | UT-025 | `notifications-empty` | SUC-04 A1 | FT-026 | open the notifications | "No notification yet. One is stored when a motorcycle of 2024 is registered" and "Register a motorcycle" | component (#34) |
-| UT-026 | `notifications-reconnecting` | SUC-18 A1 | FT-116, the live channel drops | stay on the notifications | the list stays, with "Live updates stopped. Reconnecting"; after it connects, the list is read again | component (#70) |
+| UT-026 | `notifications-reconnecting` | SUC-18 A1 | the live channel drops; no functional case is of this list (rule of reading again: FT-116) | stay on the notifications | the list stays, with "Live updates stopped. Reconnecting"; after it connects, the list is read again | component (#70) |
 | UT-027 | `notifications-error` | section 3, SUC-04 | 500 | open the notifications | "An error occurred while processing your request" and "Try again" | component (#34) |
 
 ### `signup`: sign up as a driver, driver
@@ -84,9 +85,9 @@ Decided: PA-92, option B. The driver neither types nor sees an identifier; the p
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-028 | `signup-form` | SUC-08 main, A2 | none | open the sign-up | the form with a field "Identifier". PA-92, option A, not chosen: the real screen has no such field | not automated: drawn for the option that was not chosen; UT-029 is the form |
-| UT-029 | `signup-form-b` | SUC-08 main | FT-029 | from `signin-loading`, as a new driver, wait | "Full name", "Company number (CNPJ)", "Birth date", "Licence number (CNH)", "Licence category", "Only A or AB can rent", "Sign up", and no identifier; a number typed with punctuation is accepted (FT-031) | component (#35); end to end (#38) |
+| UT-029 | `signup-form-b` | SUC-08 main | none; punctuation: FT-031 | from `signin-loading`, as a new driver, wait | "Full name", "Company number (CNPJ)", "Birth date", "Licence number (CNH)", "Licence category", "Only A or AB can rent", "Sign up", and no identifier; a number typed with punctuation is accepted (FT-031) | component (#35); end to end (#38) |
 | UT-030 | `signup-loading` | SUC-08 main | slow; PA-92 | from `signup-form-b`, fill the form and press "Sign up" | "Signing you up"; the form and the button are closed | component (#35) |
-| UT-031 | `signup-fields` | SUC-08 E1 | FT-032; PA-92 | send an empty name and category, a company number that is not valid, an age under 18 and a licence of 6 digits | under each of the five fields: "Name is required", "CNPJ is not valid", "Driver must be at least 18 years old", "CNH must have 11 digits", "CNH type is required: A, B or AB"; "Nothing was stored" | component (#35) |
+| UT-031 | `signup-fields` | SUC-08 E1 | the five mistakes (rule: FT-032); PA-92 | send an empty name and category, a company number that is not valid, an age under 18 and a licence of 6 digits | under each of the five fields: "Name is required", "CNPJ is not valid", "Driver must be at least 18 years old", "CNH must have 11 digits", "CNH type is required: A, B or AB"; "Nothing was stored" | component (#35) |
 | UT-032 | `signup-cnpj-exists` | SUC-08 E2 | FT-033; PA-92 | sign up with a company number that is registered | "CNPJ already exists", with the form as typed | component (#35) |
 | UT-033 | `signup-cnh-exists` | SUC-08 E3 | FT-034; PA-92 | sign up with a licence number that is registered | "CNH already exists", with the form as typed | component (#35) |
 | UT-034 | `signup-identifier-exists` | SUC-08 E4 | FT-035; PA-92 | none on the real screen | "Identifier already exists". It exists only if the driver types the identifier | not automated: a refusal of the option that was not chosen; FT-035 stays at the API |
@@ -104,7 +105,7 @@ The photo may also be a JPEG once #24 accepts it (PA-99): where the drawing says
 | UT-039 | `photo-loading` | SUC-10 main | slow | from `photo-chosen`, press "Send" | "Sending the photo", with its progress (#35 asks it, the drawing has none); the button is closed | component (#35) |
 | UT-040 | `photo-done` | SUC-10 main | FT-041 | from `photo-loading`, wait for the answer | "Photo received", "Choose a motorcycle" and "See my registration" | component (#35); end to end (#38) |
 | UT-041 | `photo-replace` | SUC-10 A1 | FT-042 | from `registration-view`, press "Send another photo" | "We have a photo. A new one takes its place" and "Choose the photo"; no photo is shown back (decided in #24) | component (#35) |
-| UT-042 | `photo-no-file` | SUC-10 E1 | FT-043 | send with no file | "File is required" | component (#35) |
+| UT-042 | `photo-no-file` | SUC-10 E1 | the answer of FT-043 | from `photo-chosen`, press "Send" with the API answering as in FT-043 | "File is required". The screen does not allow a send with no file, because "Send" is there only with a file chosen, as in `photo-chosen`: the case proves only that the refusal of the API is shown if it comes | component (#35) |
 | UT-043 | `photo-format` | SUC-10 E5 | FT-047; planned: #24 | choose a file that is not PNG, BMP or JPEG | a refusal that names the accepted formats, before anything is sent (#35); the drawing has "Invalid image format. Only PNG and BMP are allowed", and the sentence with JPEG is decided in #24 | component (#35) |
 | UT-044 | `photo-too-large` | SUC-10 E3 | FT-045 | choose a photo of more than 5 MB and send it | "The photo is larger than 5242880 bytes" and "Choose another" | component (#35) |
 | UT-045 | `photo-error` | section 3, SUC-10 | no answer | press "Send" and receive nothing | "No answer arrived. Send the photo again: it takes the place of the one before" and "Send again", with the same file | component (#35) |
@@ -128,11 +129,11 @@ Not decided on every state: #28.
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-051 | `available-loading` | SUC-11 main | slow | from `registration-view`, press "Choose a motorcycle" | "Loading motorcycles and plans" | component (#36) |
-| UT-052 | `available-list` | SUC-11 main | FT-049, FT-053; not decided: #36 | from `available-loading`, wait | "The rental starts tomorrow, 11 June 2030", the five plans with their prices and 7 days chosen, the free motorcycles with "Choose", "Page 1 of 2, 6 motorcycles". Where the start comes from is decided in #36 | component (#36); end to end (#38) |
-| UT-053 | `available-page-2` | SUC-11 A2 | FT-051; not decided: #36 | from `available-list`, press "Next" | `MNO5P67`, "Page 2 of 2, 6 motorcycles" | component (#36) |
+| UT-052 | `available-list` | SUC-11 main | the free motorcycles of the prototype (rule: FT-049, FT-053); not decided: #36 | from `available-loading`, wait | "The rental starts tomorrow, 11 June 2030", the five plans with their prices and 7 days chosen, the free motorcycles with "Choose", "Page 1 of 2, 6 motorcycles". Where the start comes from is decided in #36 | component (#36); end to end (#38) |
+| UT-053 | `available-page-2` | SUC-11 A2 | the second page of the prototype (rule: FT-051); not decided: #36 | from `available-list`, press "Next" | `MNO5P67`, "Page 2 of 2, 6 motorcycles" | component (#36) |
 | UT-054 | `available-empty` | SUC-11 A1 | FT-050; not decided: #36 | open Rent with no free motorcycle | "No motorcycle is free now", "Look again", and the plans | component (#36) |
-| UT-055 | `available-changed` | SUC-11 A3, SUC-18 main | FT-052, FT-115; not decided: #36 | stay on `available-list` while another driver rents `DEF4G56` | "DEF4G56 was just rented and left the list" and "Page 1 of 1, 5 motorcycles", with no reload | component (#70) |
-| UT-056 | `available-reconnecting` | SUC-18 A1 | FT-116, the live channel drops; not decided: #36 | stay on the list | the list stays, with "Live updates stopped. Reconnecting"; after it connects, the list is read again | component (#70) |
+| UT-055 | `available-changed` | SUC-11 A3, SUC-18 main | `DEF4G56` is rented (rule: FT-052, FT-115); not decided: #36 | stay on `available-list` while another driver rents `DEF4G56` | "DEF4G56 was just rented and left the list" and "Page 1 of 1, 5 motorcycles", with no reload | component (#70) |
+| UT-056 | `available-reconnecting` | SUC-18 A1 | the live channel drops (rule: FT-116); not decided: #36 | stay on the list | the list stays, with "Live updates stopped. Reconnecting"; after it connects, the list is read again | component (#70) |
 | UT-057 | `available-error` | section 3, SUC-11 | 500 | open Rent | "An error occurred while processing your request" and "Try again" | component (#36) |
 
 ### `confirm`: rent, step 2, driver
@@ -149,17 +150,17 @@ A refusal keeps the motorcycle, the plan, the dates and the total on the screen.
 | UT-063 | `confirm-motorcycle-gone` | SUC-12 E6 | FT-064 | confirm a motorcycle that was removed | "Motorcycle not found" and "Choose another motorcycle" | component (#36) |
 | UT-064 | `confirm-motorcycle-taken` | SUC-12 E7 | FT-065 | confirm a motorcycle that was just rented | "Motorcycle is not available", "Nothing was charged" and "Choose another motorcycle" | component (#36) |
 | UT-065 | `confirm-busy` | SUC-12 E8 | FT-066 | confirm while another request holds the motorcycle | "The motorcycle was changed or deleted by another request. Read it again and repeat the operation", "Try again" and "Choose another motorcycle" | component (#36) |
-| UT-066 | `confirm-no-photo` | SUC-12 E9 | FT-067; not decided: #57 | confirm with no photo sent | "Send the photo of your licence before renting" and "Send the photo"; the status and the sentence are decided in #57 | component (#36) |
+| UT-066 | `confirm-no-photo` | SUC-12 E9 | FT-067; not decided: #57 | confirm with no photo sent | "Send the photo of your licence before renting" and "Send the photo"; the status and the sentence are decided in #57. Until then the screen cannot tell this refusal from another: the test of #36 uses a supposed answer | component (#36) |
 | UT-067 | `confirm-not-registered` | SUC-12 E13 | FT-071; not decided: #29 | confirm, not registered | "Register as a driver before renting" and "Sign up"; the sentence is decided in #29 | component (#36) |
-| UT-068 | `confirm-no-answer` | SUC-12 A1, A3 | no answer, then FT-055; with a 500, FT-057 | from `confirm-form`, press "Confirm the rental", receive nothing, press "Try again" | "No answer arrived. Try again: you will not rent twice"; after trying again, one rental | component (#36) |
-| UT-069 | `confirm-still-running` | SUC-12 E10, E12 | FT-068, FT-070 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then the result with nothing pressed | component (#36) |
+| UT-068 | `confirm-no-answer` | SUC-12 A1, A3 | no answer, then FT-055; with a 500, FT-057 | from `confirm-form`, press "Confirm the rental", receive nothing, press "Try again" | when nothing arrived: "No answer arrived. Try again: you will not rent twice", and after trying again, one rental. What is seen on a 500 is open (PA-102); that trying again after it does not rent twice is in FT-057 | component (#36) |
+| UT-069 | `confirm-still-running` | SUC-12 E10, E12 | FT-068, FT-070 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then with nothing pressed: in E10, the answer of the first request, as `confirm-done`; in E12, after 60 seconds, the refusal "Driver already has an active rental", as `confirm-has-rental` (FT-070) | component (#36) |
 
 ### `rentals`: my rentals, driver
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-070 | `rentals-loading` | SUC-13 main | slow | from `confirm-done`, press "See my rentals" | "Loading your rentals" | component (#36) |
-| UT-071 | `rentals-list` | SUC-13 main | FT-072; planned: #36 | from `rentals-loading`, wait | a card for R1, "Active", and one for R0, "Completed" with "R$ 210.00" charged; model and plate on each (PA-99, #36); "Open this rental" | component (#36); end to end (#38) |
+| UT-071 | `rentals-list` | SUC-13 main | R0 and R1 of the prototype (rule: FT-072); planned: #36 | from `rentals-loading`, wait | a card for R1, "Active", and one for R0, "Completed" with "R$ 210.00" charged; model and plate on each (PA-99, #36); "Open this rental" | component (#36); end to end (#38) |
 | UT-072 | `rentals-empty` | SUC-13 A2 | FT-074 | open My rentals with none | "You have no rental yet" and "Choose a motorcycle" | component (#36) |
 | UT-073 | `rentals-error` | section 3, SUC-13 | 500 | open My rentals | "An error occurred while processing your request" and "Try again" | component (#36) |
 
@@ -168,8 +169,8 @@ A refusal keeps the motorcycle, the plan, the dates and the total on the screen.
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-074 | `rental-loading` | SUC-13 A1 | slow | from `rentals-list`, press "Open this rental" | "Loading the rental" | component (#36) |
-| UT-075 | `rental-active` | SUC-13 A1 | FT-073; planned: #36 | from `rental-loading`, wait | model and plate, "Active", plan, start and expected end, "R$ 30.00" a day, "R$ 210.00", "Return this motorcycle" | component (#36); end to end (#38) |
-| UT-076 | `rental-completed` | SUC-13 A1 | FT-073, FT-105; planned: #36; not decided: #68 | open R1 after it was returned and paid | "Completed", the day of the return, penalty "R$ 24.00", extra days "R$ 0.00", charged "R$ 114.00" and "Payment confirmed". Where the payment is read is decided in #68 | component (#37) |
+| UT-075 | `rental-active` | SUC-13 A1 | R1, active (rule: FT-073); planned: #36 | from `rental-loading`, wait | model and plate, "Active", plan, start and expected end, "R$ 30.00" a day, "R$ 210.00", "Return this motorcycle" | component (#36); end to end (#38) |
+| UT-076 | `rental-completed` | SUC-13 A1 | the answer for a return on 14 June, paid (rule: FT-073, FT-105); planned: #36; not decided: #68 | open R1 after it was returned and paid | with #37: "Completed", the day of the return, penalty "R$ 24.00", extra days "R$ 0.00", charged "R$ 114.00". #70 adds "Payment confirmed"; where the payment is read is decided in #68 | component (#37); component (#70) |
 | UT-077 | `rental-not-found` | SUC-13 E1 | FT-076 | open the address of a rental that does not exist | "Rental not found" and "See my rentals" | component (#36) |
 | UT-078 | `rental-error` | section 3, SUC-13 | 500 | open a rental | "An error occurred while processing your request" and "Try again" | component (#36) |
 
@@ -188,17 +189,17 @@ The screen says from which days a return can be made: "You can return the motorc
 | UT-085 | `return-no-penalty` | SUC-14 A2 | R2, of 30 days (rule: FT-080) | ask the amount of R2 for 21 June | 10 days used, "R$ 220.00", penalty "R$ 0.00", "Early return detected. No penalty will be applied; the days used are charged." | component (#37) |
 | UT-086 | `return-no-date` | SUC-14 E1, SUC-15 E2 | FT-084, FT-096 | press "See the amount" with no date | "Return date is required" | component (#37) |
 | UT-087 | `return-before-start` | SUC-14 E4, SUC-15 E5 | FT-087, FT-099 | ask for 10 June | "Return date cannot be before the rental start date" | component (#37) |
-| UT-088 | `return-too-far` | SUC-14 E5 | FT-088 | ask for 31 December 9999 | "Return date is too far in the future" | component (#37) |
+| UT-088 | `return-too-far` | SUC-14 E5 | a date too far ahead is refused (rule: FT-088) | ask for 31 December 9999 | "Return date is too far in the future" | component (#37) |
 | UT-089 | `return-error` | section 3, SUC-14 | 500 | from `return-form`, press "See the amount" | "An error occurred while processing your request", "Nothing was stored" and "Try again" | component (#37) |
 | UT-090 | `return-confirm` | SUC-15 main | none | from `return-early`, press "Return this motorcycle" | "Return on 14 June 2030 for R$ 114.00? It cannot be undone", "Confirm the return" and "Go back", which returns to the amount with nothing stored | component (#37); end to end (#38) |
 | UT-091 | `return-loading` | SUC-15 main | slow | from `return-confirm`, press "Confirm the return" | "Registering the return"; the button is closed | component (#37) |
-| UT-092 | `return-done` | SUC-15 main, A1 | FT-089; PA-93; not decided: PA-99 | from `return-loading`, wait for the answer | "Returned. R$ 114.00" and, once #320 asks for it, "The charge was asked for"; the screen goes on to the payment by itself. Whether it shows the days used is open (PA-99) | component (#37); end to end (#38) |
+| UT-092 | `return-done` | SUC-15 main, A1 | the answer for 14 June (rule: FT-089); PA-93; not decided: PA-99 | from `return-loading`, wait for the answer | with #37: "Returned. R$ 114.00" and the amounts; whether it shows the days used is open (PA-99). #70 adds, with #320 built, "The charge was asked for" and going on to the payment by itself | component (#37); component (#70); end to end (#38) |
 | UT-093 | `return-done-b` | SUC-15 main | PA-93; not decided: PA-99 | none on the real screen | "Returned. R$ 114.00 to pay" and "Pay now". The platform asks for the charge, not the screen | not automated: drawn for the option that was not chosen; UT-092 is the screen |
 | UT-094 | `return-not-active` | SUC-14 E3, SUC-15 E4 | FT-086, FT-098 | return a rental that is completed | "Rental is not active", "It was already returned." and "See the rental" | component (#37) |
-| UT-095 | `return-before-today` | SUC-15 E6 | FT-100 | confirm a date before today | "Return date cannot be before today. Send today's date" and "Choose the date again" | component (#37) |
-| UT-096 | `return-after-end` | SUC-15 E7 | FT-101 | confirm a date after the expected end | "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed" and "Choose the date again" | component (#37) |
-| UT-097 | `return-no-answer` | SUC-15 A2, A4 | no answer, then FT-091; with a 500, FT-093 | press "Confirm the return", receive nothing, press "Try again" | "No answer arrived. Try again: the motorcycle will not be returned twice"; after trying again, the return is done once | component (#37) |
-| UT-098 | `return-still-running` | SUC-15 E8, E10 | FT-102, FT-104 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then the result with nothing pressed | component (#37) |
+| UT-095 | `return-before-today` | SUC-15 E6 | a date before today is refused (rule: FT-100) | confirm a date before today | "Return date cannot be before today. Send today's date" and "Choose the date again" | component (#37) |
+| UT-096 | `return-after-end` | SUC-15 E7 | a date after the expected end is refused (rule: FT-101) | confirm a date after the expected end | "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed" and "Choose the date again" | component (#37) |
+| UT-097 | `return-no-answer` | SUC-15 A2, A4 | no answer, then FT-091; with a 500, FT-093 | press "Confirm the return", receive nothing, press "Try again" | when nothing arrived: "No answer arrived. Try again: the motorcycle will not be returned twice", and after trying again, the return is done once. What is seen on a 500 is open (PA-102); that trying again after it does not return twice is in FT-093 | component (#37) |
+| UT-098 | `return-still-running` | SUC-15 E8, E10 | FT-102, FT-104 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then with nothing pressed: in E8, the answer of the first request, as `return-done`; in E10, after 60 seconds, the refusal "Rental is not active", as `return-not-active` (FT-104) | component (#37) |
 
 ### `payment`: payment, driver
 
@@ -206,8 +207,8 @@ All of it is planned (#66 to #70, #320). Each state that stays says "Simulated p
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-099 | `payment-waiting` | SUC-16 main | FT-105 | from `return-done`, wait | "Waiting for payment", "R$ 114.00", "Simulated payment: no real money moves" | component (#70); end to end (#70) |
-| UT-100 | `payment-confirmed` | SUC-16 main, SUC-18 main | FT-105, FT-108 | stay on `payment-waiting` until the provider confirms | "Payment confirmed" with no reload, and "See the rental" | component (#70); end to end (#70) |
+| UT-099 | `payment-waiting` | SUC-16 main | R1 waits for payment, of the amount of 14 June (rule: FT-105) | from `return-done`, wait | "Waiting for payment", "R$ 114.00", "Simulated payment: no real money moves" | component (#70); end to end (#70) |
+| UT-100 | `payment-confirmed` | SUC-16 main, SUC-18 main | the provider confirms (rule: FT-105, FT-108) | stay on `payment-waiting` until the provider confirms | "Payment confirmed" with no reload, and "See the rental" | component (#70); end to end (#70) |
 | UT-101 | `payment-reconnecting` | SUC-16 A1, SUC-18 A1 | FT-106 | the live channel drops while waiting | "Live updates stopped. Reconnecting; the state will be read again"; after it connects, the state of now | component (#70) |
 | UT-102 | `payment-late` | SUC-16 E1 | FT-107; not decided: #66 | wait with no confirmation | "The confirmation has not arrived. The rental stays waiting for payment"; what happens after is decided in #66 | component (#70) |
 | UT-103 | `payment-asking-b` | SUC-16 main | PA-93 | none on the real screen | "Asking for the charge". The platform asks, not the screen | not automated: drawn for the option that was not chosen |
@@ -219,8 +220,8 @@ The links that no state leads to.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-105 | menu, administrator | SUC-01 main | FT-001 | sign in as administrator and press each link | "Admin One", "Motorcycles" to the list, "Notifications" to the notifications, the open one marked, "Sign out"; no link of the driver | component (#32) |
-| UT-106 | menu, driver | SUC-01 main | FT-001 | sign in as driver and press each link | "Driver One", "Rent" to the motorcycles to rent, "My rentals", "My registration", the open one marked, "Sign out"; no link of the administrator | component (#32) |
+| UT-105 | menu, administrator | SUC-01 main | FT-001 | sign in as administrator and press each link | "Admin One", "Motorcycles" and "Notifications", each to the address of its screen (the screens are of #33 and #34), the open one marked, "Sign out"; no link of the driver | component (#32) |
+| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screens are of #35 and #36), the open one marked, "Sign out"; no link of the administrator | component (#32) |
 
 ## 5. The end-to-end path
 
@@ -245,9 +246,15 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | Other browsers and screen sizes | The end-to-end test runs in one engine (D204); no case is repeated on a phone or a tablet |
 | Visual regression | Out of #38. No case compares images |
 | Too many requests (429) | It can happen in any screen and is not drawn: its sentence takes the place of the one of an `error` state |
-| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer" (PA-102) |
+| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer". UT-068 and UT-097 leave what is seen open (PA-102) |
+| A reading that gets no answer | The states of a list or of one record that could not be read are of the 500 |
 | A late return that was registered, and the return button on a day other than 14 June | Not drawn: the README of the prototype says that a late one looks as `return-done`, with the extra days |
-| What the person does not see: SUC-01 A3, A4, E6; SUC-12 A2, A4; SUC-15 A3, A5 and the flows of requests the screens do not make | The table "Flows with no state" of the README of the prototype |
+| The pages of the notifications (SUC-04 A2) and of the rentals (SUC-13 A3) | The person sees them, and no state draws them: the README of the prototype says that the pager is the one of `fleet-page-2`. #34 asks paging |
+| SUC-10 E6, the photo refused because the driver changed meanwhile | The person would see it. It is not drawn: the flow is known to be wrong and is corrected with #24 |
+| The second refusal of SUC-10 E3, "The request body is too large" | Only the sentence of the photo is drawn (UT-044) |
+| The wrong password in the page of the identity provider | The page is not of the application, and FT-006 sends the password from a script (UT-003) |
+| SUC-03 A1, A2 and SUC-08 A1 | They look as the main flow, and have no case of their own |
+| SUC-01 A3, A4, E6; SUC-12 A2, A4; SUC-15 A3, A5; SUC-02 A4, E1; SUC-09 A1 and the flows of requests the screens do not make | The person sees nothing, or the screen never asks: the table "Flows with no state" of the README of the prototype |
 | SUC-05, SUC-06, SUC-07 and SUC-17 | No screen in Milestone 2 |
 | SUC-19, follow a request across the parts | Its panel is chosen in #41 and #43 (D201) |
 | Time on the screens | No requirement states one |
@@ -300,7 +307,7 @@ The text of #32 asks tests of the guards and of the interceptor, that of #34 of 
 | #36 | UT-051 to UT-054, UT-057 to UT-075, UT-077, UT-078 | none |
 | #37 | UT-076, UT-079 to UT-092, UT-094 to UT-098 | none |
 | #38 | none | UT-001, UT-002, UT-010, UT-016, UT-017, UT-023, UT-029, UT-037, UT-038, UT-040, UT-052, UT-058, UT-060, UT-071, UT-075, UT-079, UT-081, UT-090, UT-092 |
-| #70 | UT-024, UT-026, UT-055, UT-056, UT-099 to UT-102 | UT-099, UT-100 |
+| #70 | UT-024, UT-026, UT-055, UT-056, UT-076, UT-092, UT-099 to UT-102 | UT-099, UT-100 |
 | not automated | UT-003, UT-028, UT-034, UT-093, UT-103, UT-104 | |
 
 Counts by identifier: UT 106

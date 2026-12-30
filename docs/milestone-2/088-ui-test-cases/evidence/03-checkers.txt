@@ -42,6 +42,11 @@ docs/requirements-specification.md: 30 references, 0 broken
 160 references, 0 broken
 exit 0
 
+$ node docs/issues/001-diagnosis/check-references.mjs CLAUDE.md
+
+0 references, 0 broken
+exit 0
+
 $ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
 business use cases in the source: 15, functional requirements: 34
 endpoints of the controllers: 17, health addresses: 3
@@ -104,18 +109,18 @@ addressed: 4, planned: 10, open: 2; planned issues mentioned: 52
 exit 0
 
 $ bash -c git ls-files -z '*.test.mjs' | xargs -0 node --test
-✔ a run with no part or with no statement while idle is incomplete (0.4517ms)
-✔ each endpoint has its samples, both percentiles, the target and the verdict (2.9419ms)
-✔ an endpoint over the target says missed, and only that one (0.4795ms)
-✔ an endpoint with no samples is an error and not met (0.8133ms)
-✔ fewer samples than iterations is an error (1.0898ms)
-✔ a failed request of the check is an error (0.2761ms)
-✔ the cold start is stated only when there was no replica before the first request (0.4246ms)
-✔ the report states the date, the commit and the conditions (0.2791ms)
-✔ the times of the first iteration are reported apart and never in the table (0.3451ms)
-✔ an endpoint the first iteration did not get an answer from says so (0.544ms)
-✔ a summary with no time of the first iteration says so, and is not an error (0.2764ms)
-✔ the conditions name the iteration that is not sampled (0.1676ms)
+✔ a run with no part or with no statement while idle is incomplete (0.2694ms)
+✔ each endpoint has its samples, both percentiles, the target and the verdict (5.6926ms)
+✔ an endpoint over the target says missed, and only that one (0.4803ms)
+✔ an endpoint with no samples is an error and not met (0.3063ms)
+✔ fewer samples than iterations is an error (0.2542ms)
+✔ a failed request of the check is an error (0.2442ms)
+✔ the cold start is stated only when there was no replica before the first request (0.757ms)
+✔ the report states the date, the commit and the conditions (0.1798ms)
+✔ the times of the first iteration are reported apart and never in the table (0.3396ms)
+✔ an endpoint the first iteration did not get an answer from says so (0.4663ms)
+✔ a summary with no time of the first iteration says so, and is not an error (0.338ms)
+✔ the conditions name the iteration that is not sampled (0.2293ms)
 ℹ tests 95
 ℹ suites 0
 ℹ pass 95
@@ -123,6 +128,6 @@ $ bash -c git ls-files -z '*.test.mjs' | xargs -0 node --test
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3023.8931
+ℹ duration_ms 3638.7788
 exit 0
 

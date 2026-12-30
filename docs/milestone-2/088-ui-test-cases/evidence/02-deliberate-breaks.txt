@@ -49,10 +49,13 @@
 (q) an empty cell
   exit 1, named, 1 differences
   DIFFERENCE fields: UT-022 has not seven filled cells
+(s) a functional case that answers another amount
+  exit 1, named, 1 differences
+  DIFFERENCE data: UT-092: its functional case answers 210.00, 210.00, and the row expects 114.00
 (r) a broken link
   exit 1, named, 1 differences
   DIFFERENCE links: not found: test-plans.md
 the untouched page, after them
   exit 0, 0 differences
-18 breaks, 0 not as expected
+19 breaks, 0 not as expected
 exit 0

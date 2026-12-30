@@ -56,7 +56,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 | 413 | "The request body is too large" | Body over the limit of size |
 | 415 | "This type of content is not accepted: …" | Another type of content |
 | 429 | "Too many requests. Try again in … seconds" | Over the limit of requests |
-| 500 | "An error occurred while processing your request" | Nobody expected it; the keys of the identity provider could not be read, so a token could not be checked (D199) |
+| 500 | "An error occurred while processing your request" | Nobody expected it; the keys of the identity provider could not be read, so a token could not be checked (D202) |
 | no answer | none | The connection was lost, and the operation may have been done. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15). Repeating the registration of a motorcycle that was stored is refused with "Plate already exists" (SUC-03 E2), and repeating a sign-up that was stored with "CNPJ already exists" (SUC-08 E2). A photo sent again is accepted and takes the place of the one before (SUC-10 A1) |
 
 **With the sign-in.** Only a signed-in person registers as a driver, once and for themself (D181). Who creates an account gets the role driver by itself, and nobody becomes administrator by signing up (D183). Today the request says who the driver is (`driverId` in the body or in the address); with the sign-in it comes from the token, planned (#29).
@@ -85,7 +85,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E1. The provider does not accept what the person typed: the provider says so and no token is given.
   - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored.
   - E3. A token whose role may not do the action: 403, nothing is stored.
-  - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403. The end has a tolerance of 30 seconds between clocks (D199).
+  - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403. The end has a tolerance of 30 seconds between clocks (D202).
   - E5. The provider is down: nobody can sign in or renew. When the API has no key and cannot read them, a request with a token is answered 500 in 10 seconds at most, and nothing is stored.
   - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored.
 - **Rules:** BR-22: the role of each endpoint is applied; that a driver acts only on their own data is planned (#29).
@@ -163,7 +163,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** signed in with the role driver. That the person is not yet registered as a driver is planned (#29).
 - **Endpoint:** `POST /api/drivers`.
 - **Main flow:**
-  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers.
+  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers. That the driver does not see it (PA-92, decided by the owner on 2026-12-29) is planned (#29, #35): the platform makes the code itself, and the sign-up stops asking for it.
   2. The platform checks the fields, and that no driver has the company number, the licence number or the identifier.
   3. The platform records the driver and answers 201 with the driver and its address.
   4. The driver goes on to send the licence photo (SUC-10).
@@ -205,7 +205,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
 - **Endpoint:** `POST /api/drivers/{id}/cnh-image`.
 - **Main flow:**
-  1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting).
+  1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting). A JPEG file is accepted too, planned (#24): today it is refused as in E5.
   2. The platform checks that there is a file, its size, that the driver exists and the extension of the name. Checking the content is planned (#24).
   3. The platform keeps the file under a name of its own, links it to the driver and answers the driver with where the photo was stored.
 - **Alternative flows:**
@@ -284,7 +284,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Endpoint:** `GET /api/rentals/{id}`, `GET /api/rentals/driver/{driverId}`.
 - **Main flow:**
   1. The driver asks for their rentals.
-  2. The platform answers a page of them, active or completed, newest first, with the total.
+  2. The platform answers a page of them, active or completed, newest first, with the total. Each rental, here and in A1, brings the model and the plate of its motorcycle, planned (#36): today it has only the id of the motorcycle.
 - **Alternative flows:**
   - A1. One rental is asked for by its id: status, dates and, after the return, what was charged.
   - A2. The driver has no rental, or no driver has the id: an empty list, not 404.
@@ -331,7 +331,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   1. The driver informs the return date and confirms. The client sends the request with an `Idempotency-Key`.
   2. The platform accepts a date from today up to the expected end of the rental or, when that has passed, today only, and never before the start. So a rental created today cannot be returned today, and a late amount that was simulated for any day is registered only on that day.
   3. The platform charges as the simulation of the same day does, records the end date, completes the rental and answers it. The motorcycle is free again. It cannot be undone.
-  4. The charge is asked to the payment provider, planned (#70). Who asks for it is decided in #66 (SUC-16).
+  4. The platform asks the payment provider for the charge when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#320), and the screen only follows it (SUC-16).
 - **Alternative flows:**
   - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. What a return registered before its day charges is decided in #303.
   - A2. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. The rental is returned once ([ADR 0009](adr/0009-idempotency-key.md)).
@@ -360,7 +360,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver, planned (#29).
 - **Endpoint:** none yet. The charge and the reading of the payment state are planned (#67, #68). Where the state is read is decided in #68.
 - **Main flow:**
-  1. After the return, the charge is asked to the payment provider, a simulator where no real money moves, planned (#67, #70). Who asks is decided in #66.
+  1. When it registers the return, the platform asks the payment provider for the charge (PA-93, decided by the owner on 2026-12-29), planned (#320). The provider is a simulator where no real money moves, planned (#67).
   2. The screen shows "waiting for payment", planned (#70).
   3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
 - **Alternative flows:**
@@ -431,12 +431,11 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 | What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
 | What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |
 | How the caller joins the scope of the idempotency key | SUC-12, SUC-15 | decided in #29 |
-| Whether the identifier of the sign-up is typed, made by the screen or dropped (PA-92); the page follows the code, the driver types it | SUC-08 | decided in #29 and #35 |
+| The format of the code that the platform makes for a driver at the sign-up, planned (#29) (PA-92); today the driver types it | SUC-08 | decided in #29 |
 | Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
-| Who asks for the charge: the platform or the screen (PA-93) | SUC-15, SUC-16 | decided in #66 |
 | The statuses of the answers to the payment provider, the tolerance, and what happens when a confirmation never arrives | SUC-16, SUC-17 | decided in #66 |
 | Where the payment state is read | SUC-16 | decided in #68 |
 | The kind of live channel | SUC-18 | decided in #66 |

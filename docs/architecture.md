@@ -36,7 +36,7 @@ flowchart TB
 
   front["Angular front end<br/>planned (#31)"]
   storage["Storage of the photos<br/>planned (#24)"]
-  payment["Payment simulator<br/>planned (#67)<br/>who asks it for a charge is not decided"]
+  payment["Payment simulator<br/>planned (#67)<br/>the platform asks it for a charge, planned (#320)"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
 
   client -->|"requests"| api
@@ -74,7 +74,7 @@ flowchart TB
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
 | Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end: planned (#31) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
 | Angular front end | Screens of the administrator and the driver | API and Keycloak | – | planned (#31) |
-| Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. Who sends that request is not decided | API: the signed events | – | planned (#67), received by the API: planned (#68) |
+| Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The platform sends that request when it registers a return, planned (#320) | API: the signed events | – | planned (#67), received by the API: planned (#68) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
 | Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |
 | Redis | Cache | – | – | deferred (#39), see section 8 |
@@ -209,7 +209,7 @@ The payment of a rental (DR-05) has no table yet: planned (#68).
 
 ## 5. Endpoints
 
-The API believes a token signed by the identity provider and reads the role in it (#28, D198 to D200). "Today" is who may call: "administrator" and "driver" are roles, and any driver, not only the one of the record. "Intended" is the actor of the [business use cases](business-use-cases.md); each driver is limited to what is theirs when that arrives, planned (#29). Without a good token the answer is 401, and with another role 403. An endpoint with no mark asks for a signed-in caller, and `AuthorizationMatrixTests` fails while it has no row in its table.
+The API believes a token signed by the identity provider and reads the role in it (#28, D198, D202 and D203). "Today" is who may call: "administrator" and "driver" are roles, and any driver, not only the one of the record. "Intended" is the actor of the [business use cases](business-use-cases.md); each driver is limited to what is theirs when that arrives, planned (#29). Without a good token the answer is 401, and with another role 403. An endpoint with no mark asks for a signed-in caller, and `AuthorizationMatrixTests` fails while it has no row in its table.
 
 | Method | Path | What it does | Today | Intended | Requirement |
 |---|---|---|---|---|---|

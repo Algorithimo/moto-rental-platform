@@ -255,7 +255,7 @@ Keycloak is in `MotorcycleRental/docker-compose.yml`. The passwords of the test 
 
 ## What #28 found (2026-12-29)
 
-The API reads the token since #28 ([result](../milestone-2/028-api-authorization/result.md)). What was left to it above is now decided (D198 to D200), and what was read in the source of the library was seen in tests:
+The API reads the token since #28 ([result](../milestone-2/028-api-authorization/result.md)). What was left to it above is now decided (D198, D202 and D203), and what was read in the source of the library was seen in tests:
 
 - **Status when the keys cannot be read: 500**, the recommended option. The event of the library that comes before the token is read asks for the keys, and its exception leaves the event; with 401 the person would be told to sign in again at a provider that is down.
 - **How long a request waits:** 5 seconds for each call to the provider and 10 for the request, the line included. The library obeys a cancellation only while a request is in line, so the wait is also cut from outside; without the limit in line, the test of ten requests against a silent provider counted 11 calls and not 3, because each request that had left still made its own. The first requests after a start with the provider silent still wait those 10 seconds.

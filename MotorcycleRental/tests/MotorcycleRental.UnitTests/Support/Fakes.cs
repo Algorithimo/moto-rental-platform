@@ -128,6 +128,8 @@ internal sealed class FakeOutbox : FakeRepository<OutboxMessage>, IOutboxReposit
     }
 }
 
+internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository;
+
 internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public FakeMotorcycles Motorcycles { get; } = new();
@@ -135,6 +137,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     public FakeRentals Rentals { get; }
     public FakeMotorcycleEvents MotorcycleEvents { get; } = new();
     public FakeOutbox Outbox { get; } = new();
+    public FakePayments Payments { get; } = new();
 
     public FakeUnitOfWork() => Rentals = new FakeRentals(Drivers, Motorcycles);
 
@@ -149,6 +152,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     IRentalRepository IUnitOfWork.Rentals => Rentals;
     IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => MotorcycleEvents;
     IOutboxRepository IUnitOfWork.Outbox => Outbox;
+    IPaymentRepository IUnitOfWork.Payments => Payments;
 
     public Task<int> CommitAsync()
     {
@@ -162,7 +166,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     {
         foreach (var repository in Repositories) repository.Discard();
     }
-    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox];
+    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox, Payments];
     public void Dispose() { }
 }
 
@@ -174,6 +178,7 @@ internal sealed class FailingUnitOfWork(Exception failure) : IUnitOfWork
     public IRentalRepository Rentals => throw failure;
     public IMotorcycleEventRepository MotorcycleEvents => throw failure;
     public IOutboxRepository Outbox => throw failure;
+    public IPaymentRepository Payments => throw failure;
     public Task<int> CommitAsync() => throw failure;
     public void DiscardChanges() { }
     public void Dispose() { }

@@ -98,6 +98,7 @@ public class EachOperationRefusalTests
     [InlineData("simulation", Invalid, ErrorKind.Refusal, null, "Cannot simulate return: {Reason}", false)]
     [InlineData("return", Invalid, ErrorKind.Refusal, null, "Cannot process return: {Reason}", false)]
     [InlineData("return", Conflict, ErrorKind.Refusal, "Rental is not active", "Rental returned by another request at the same moment", true)]
+    [InlineData("return", Rule, ErrorKind.Refusal, null, "Rental returned by another request at the same moment", true)]
     public async Task An_expected_refusal_keeps_its_kind_its_sentence_and_its_entry(
         string operation, string thrown, ErrorKind kind, string? sentence, string template, bool keepsTheException)
     {
@@ -146,7 +147,6 @@ public class EachOperationRefusalTests
     [InlineData("simulation", Rule)]
     [InlineData("simulation", Conflict)]
     [InlineData("simulation", NotFound)]
-    [InlineData("return", Rule)]
     [InlineData("return", NotFound)]
     public async Task An_exception_the_operation_does_not_expect_leaves_it_and_writes_nothing(string operation, string thrown)
     {

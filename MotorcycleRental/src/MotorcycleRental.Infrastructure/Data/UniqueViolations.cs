@@ -9,6 +9,7 @@ namespace MotorcycleRental.Infrastructure.Data
         public const string ActiveRentalPerMotorcycle = "UX_Rentals_ActiveMotorcycle";
         public const string ActiveRentalPerDriver = "UX_Rentals_ActiveDriver";
         public const string NotificationPerEvent = "UX_MotorcycleEvents_SourceEventId";
+        public const string PaymentPerRental = "UX_Payments_RentalId";
 
         private static readonly Dictionary<string, (string Code, string Message)> Refusals = new()
         {
@@ -21,6 +22,8 @@ namespace MotorcycleRental.Infrastructure.Data
             // The platform makes the identifier since #29, so no client meets this one
             ["IX_Drivers_Identifier"] = ("DRIVER_IDENTIFIER_EXISTS", "Identifier already exists"),
             [NotificationPerEvent] = ("EVENT_ALREADY_HANDLED", "Event already handled"),
+            // The first of two returns stored the payment: the rental was returned
+            [PaymentPerRental] = ("RENTAL_NOT_ACTIVE", "Rental is not active"),
         };
 
         public static bool TryGetRefusal(string? index, out (string Code, string Message) refusal) =>

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -93,6 +94,76 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
         Assert.Equal(accepted.Single().Amount("finalAmount"), stored.FinalAmount);
         Assert.All(answers.Where(a => a.Status != HttpStatusCode.OK), a => a.AssertRefused("Rental is not active"));
+        var payment = await api.OnDatabaseAsync(db => db.Payments.AsNoTracking().SingleAsync());
+        Assert.Equal((stored.Id, stored.FinalAmount * 100), (payment.RentalId, payment.AmountInCents));
+    }
+
+    /// <summary>
+    /// The return of the only rental on 14 June (114.00), written with a connection of its own and not committed. With its
+    /// payment, as the application stores it, another return waits in the index of the payments; without it, in the row of
+    /// the rental, whose version then refuses it.
+    /// </summary>
+    private Task<HeldTransaction> OfAReturnAsync(bool withPayment) => HeldTransaction.StartAsync(api, async db =>
+    {
+        var held = await db.Rentals.SingleAsync();
+        held.ProcessReturn(new DateTime(2030, 6, 14), ApiFixture.Today);
+        if (withPayment) db.Payments.Add(Payment.For(held));
+        await db.SaveChangesAsync();
+    });
+
+    private async Task<Guid> RentedAsync()
+    {
+        await DriversAsync(1);
+        return (await api.Client.RentAsync((await MotorcyclesAsync(1)).Single())).Id;
+    }
+
+    private static Task<Answer> ReturnOnThe18thAsync(HttpClient client, Guid rental) =>
+        client.PostAsync($"/api/rentals/{rental}/return", new { returnDate = "2030-06-18" });
+
+    private Task<List<long>> AmountsToChargeAsync() => api.OnDatabaseAsync(db => db.Payments.Select(p => p.AmountInCents).ToListAsync());
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task A_return_that_waits_for_another_answers_as_if_it_had_come_after(bool withPayment, bool firstIsConfirmed)
+    {
+        var rental = await RentedAsync();
+        Task<Answer> second;
+        await using (var first = await OfAReturnAsync(withPayment))
+        {
+            second = ReturnOnThe18thAsync(api.Client, rental);
+            await api.UntilWaitingForALockAsync();
+            if (firstIsConfirmed) await first.CommitAsync();
+        }
+
+        if (firstIsConfirmed) (await second).AssertRefused("Rental is not active");
+        else Assert.Equal((HttpStatusCode.OK, 210m), ((await second).Status, (await second).Amount("finalAmount")));
+        Assert.Equal(!firstIsConfirmed ? [21000L] : withPayment ? [11400L] : [], await AmountsToChargeAsync());
+        await api.AssertNothingLeftOpenAsync();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_return_that_waits_for_one_that_never_ends_stores_nothing_and_can_be_repeated(bool firstIsConfirmed)
+    {
+        var rental = await RentedAsync();
+        await using var host = api.NewHost(b => b.UseSetting("ConnectionStrings:DefaultConnection", api.ConnectionString + ";Command Timeout=1"));
+        using var client = host.CreateClient();
+
+        await using (var first = await OfAReturnAsync(withPayment: true))
+        {
+            (await ReturnOnThe18thAsync(client, rental)).AssertProblem(HttpStatusCode.InternalServerError, "An error occurred while processing your request");
+            Assert.Empty(await AmountsToChargeAsync());
+            if (firstIsConfirmed) await first.CommitAsync();
+        }
+
+        var repeated = await ReturnOnThe18thAsync(client, rental);
+        if (firstIsConfirmed) repeated.AssertRefused("Rental is not active");
+        else Assert.Equal(HttpStatusCode.OK, repeated.Status);
+        Assert.Equal([firstIsConfirmed ? 11400L : 21000L], await AmountsToChargeAsync());
     }
 
     [Fact]

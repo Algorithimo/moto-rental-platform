@@ -14,6 +14,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
         private IRentalRepository? _rentals;
         private IMotorcycleEventRepository? _motorcycleEvents;
         private IOutboxRepository? _outbox;
+        private IPaymentRepository? _payments;
 
         public UnitOfWork(AppDbContext context)
         {
@@ -34,6 +35,9 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         public IOutboxRepository Outbox =>
             _outbox ??= new OutboxRepository(_context);
+
+        public IPaymentRepository Payments =>
+            _payments ??= new PaymentRepository(_context);
 
         public async Task<int> CommitAsync()
         {

@@ -388,6 +388,8 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         AssertReplayOf(first, repeated);
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
         Assert.Equal((RentalStatus.Completed, repeated.Answer.Amount("finalAmount")), (stored.Status, stored.FinalAmount));
+        var payment = await api.OnDatabaseAsync(db => db.Payments.AsNoTracking().SingleAsync());
+        Assert.Equal((stored.Id, 21000L), (payment.RentalId, payment.AmountInCents));
     }
 
     [Fact]

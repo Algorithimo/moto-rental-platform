@@ -1,0 +1,25 @@
+## Break 1: the index of the payments has no sentence (the line of UniqueViolations removed)
+
+[xUnit.net 00:00:14.88]     MotorcycleRental.IntegrationTests.ConcurrencyTests.A_return_that_waits_for_another_answers_as_if_it_had_come_after(withPayment: True, firstIsConfirmed: True) [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ConcurrencyTests.A_return_that_waits_for_another_answers_as_if_it_had_come_after(withPayment: True, firstIsConfirmed: True) [211 ms]
+  Error Message:
+   409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-873e52a6eeb939bd49ffeb78e98cd721-ee9da6563f668313-02"}
+[xUnit.net 00:00:15.61]     MotorcycleRental.IntegrationTests.ConcurrencyTests.One_rental_returned_many_times_at_the_same_moment_is_completed_exactly_once [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ConcurrencyTests.One_rental_returned_many_times_at_the_same_moment_is_completed_exactly_once [147 ms]
+  Error Message:
+   Assert.All() Failure: 3 out of 11 items in the collection did not pass.
+[0]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-48b8c6cb3adc50dae024e5776576f0bd-cc268bf1a0155bb4-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-48b8c6cb3adc50dae024e5776576f0bd-cc268bf1a0155bb4-02"}
+[7]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-fe40c1065d2f11f8f4728abc1f33ea31-1ceb66ea24d6224f-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-fe40c1065d2f11f8f4728abc1f33ea31-1ceb66ea24d6224f-02"}
+[10]: Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-cebab6ec6ef37337c78a83722354b222-76c311bd618d2f63-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-cebab6ec6ef37337c78a83722354b222-76c311bd618d2f63-02"}
+Failed!  - Failed:     2, Passed:    12, Skipped:     0, Total:    14, Duration: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Break 2: the rental without the check of its version (the warning of a pending migration off during the break)
+
+[xUnit.net 00:00:13.27]     MotorcycleRental.IntegrationTests.ConcurrencyTests.A_return_that_waits_for_another_answers_as_if_it_had_come_after(withPayment: False, firstIsConfirmed: True) [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ConcurrencyTests.A_return_that_waits_for_another_answers_as_if_it_had_come_after(withPayment: False, firstIsConfirmed: True) [190 ms]
+  Error Message:
+   409 expected: 200 application/json {"success":true,"data":{"id":"cc37350d-4cd9-4052-819d-b363bd27be3e","motorcycleId":"ce8a99ff-ab1e-4939-b46c-d4a502a40299","driverId":"8eeaaf57-ab17-46ad-bb3e-9b4f1ab683d1","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":"2030-06-18T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2030-06-18T00:0
+Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)

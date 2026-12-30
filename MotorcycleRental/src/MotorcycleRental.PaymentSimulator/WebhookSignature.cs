@@ -11,8 +11,15 @@ namespace MotorcycleRental.PaymentSimulator
     {
         private const string Prefix = "whsec_";
 
-        /// <summary>Reads the secret: the prefix and then the key in base64.</summary>
-        public static WebhookSignature From(string secret) => new(Convert.FromBase64String(secret[Prefix.Length..]));
+        /// <summary>Reads the secret, "whsec_" and then 24 to 64 bytes in base64; null when it is something else.</summary>
+        public static WebhookSignature? From(string secret)
+        {
+            var key = new byte[64];
+            return secret.StartsWith(Prefix, StringComparison.Ordinal)
+                && Convert.TryFromBase64String(secret[Prefix.Length..], key, out var length) && length >= 24
+                ? new WebhookSignature(key[..length])
+                : null;
+        }
 
         /// <summary>The value of the header "webhook-signature", over the bytes that are sent.</summary>
         public string Sign(string id, long timestamp, byte[] body)

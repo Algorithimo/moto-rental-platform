@@ -1,8 +1,8 @@
-# In web/, 2026-12-30
+# The front end after the corrections of the review, in web/, 2026-12-30
 
 $ npm ci
 
-added 558 packages, and audited 559 packages in 47s
+added 558 packages, and audited 559 packages in 41s
 
 147 packages are looking for funding
   run `npm fund` for details
@@ -30,13 +30,13 @@ $ npm test
 ❯ Building...
 ✔ Building...
 Initial chunk files               | Names                          |  Raw size
-chunk-XHIYVW25.js                 | -                              |  27.47 kB | 
-spec-app-auth-oidc-provider.js    | spec-app-auth-oidc-provider    |  14.84 kB | 
-spec-app-auth-auth.interceptor.js | spec-app-auth-auth.interceptor |   8.39 kB | 
-spec-app-auth-session.js          | spec-app-auth-session          |   5.75 kB | 
-spec-app-signin-sign-in.js        | spec-app-signin-sign-in        |   5.27 kB | 
+chunk-JU2AADK4.js                 | -                              |  28.09 kB | 
+spec-app-auth-oidc-provider.js    | spec-app-auth-oidc-provider    |  15.12 kB | 
+spec-app-auth-auth.interceptor.js | spec-app-auth-auth.interceptor |   8.40 kB | 
+spec-app-auth-session.js          | spec-app-auth-session          |   6.13 kB | 
+spec-app-signin-sign-in.js        | spec-app-signin-sign-in        |   5.69 kB | 
+spec-app-auth-guards.js           | spec-app-auth-guards           |   5.02 kB | 
 chunk-RSTWSNOR.js                 | -                              |   4.75 kB | 
-spec-app-auth-guards.js           | spec-app-auth-guards           |   3.92 kB | 
 chunk-7VKPSJOB.js                 | -                              |   3.59 kB | 
 spec-app-shell-shell.js           | spec-app-shell-shell           |   3.06 kB | 
 spec-app-api-api-client.js        | spec-app-api-api-client        |   2.66 kB | 
@@ -54,18 +54,18 @@ vitest-mock-patch.js              | vitest-mock-patch              | 974 bytes |
 chunk-TKPDWAHU.js                 | -                              | 767 bytes | 
 styles.css                        | styles                         | 156 bytes | 
 
-                                  | Initial total                  |  99.25 kB
+                                  | Initial total                  | 102.06 kB
 
-Application bundle generation complete. [3.710 seconds] - 2026-12-30T19:36:28.496Z
+Application bundle generation complete. [4.183 seconds] - 2026-12-30T21:05:07.136Z
 
 
  RUN  v4.1.12 <repo>/web
 
 
  Test Files  15 passed (15)
-      Tests  134 passed (134)
-   Start at  16:36:29
-   Duration  11.78s (transform 1.46s, setup 21.40s, import 4.39s, tests 2.87s, environment 125.18s)
+      Tests  144 passed (144)
+   Start at  18:05:08
+   Duration  12.44s (transform 1.26s, setup 21.65s, import 4.80s, tests 3.66s, environment 132.00s)
 
 exit 0
 
@@ -77,12 +77,12 @@ $ npm run build
 ❯ Building...
 ✔ Building...
 Initial chunk files | Names         |  Raw size | Estimated transfer size
-main-7GTD2GGK.js    | main          | 324.75 kB |                84.13 kB
+main-SAHCA37V.js    | main          | 325.09 kB |                84.13 kB
 styles-Q47MPOFP.css | styles        |  79 bytes |                79 bytes
 
-                    | Initial total | 324.82 kB |                84.21 kB
+                    | Initial total | 325.17 kB |                84.21 kB
 
-Application bundle generation complete. [3.544 seconds] - 2026-12-30T19:36:48.142Z
+Application bundle generation complete. [3.815 seconds] - 2026-12-30T21:05:28.059Z
 
 Output location: <repo>\web\dist\web
 

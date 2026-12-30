@@ -20,6 +20,18 @@ ok   "Sign in with another account" ends the session: the provider asks for the 
 B9. "Sign in" and then Back
 ok   the button can be pressed
 
+Review 1. /signin/forbidden in a new tab, with no session
+ok   the administrator lands on the first screen of the role: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles This screen is not built yet Asking the API Ask the API again
+
+Review 2. Sign out, sign in again, Back twice
+     the ID token was in the address of the sign-out; it is in the history of the tab: false
+ok   the API refuses that ID token as the token of a request: 401
+     Back, one: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles This screen is not built
+     Back, two: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles This screen is not built
+ok   no page says "You signed out": /motorcycles
+ok   /signed-out typed with a session open leads to the first screen: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorc
+ok   /signin/ended typed with a session open leads to the first screen: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorc
+
 B5. The token of five minutes ends (331 seconds)
 ok   401, one call to the token endpoint, 200: ["GET /api/admin/motorcycles 401","GET /.well-known/openid-configuration 200","POST /protocol/openid-connect/token 200","GET /api/admin/motorcycles 200"]
 
@@ -30,6 +42,7 @@ ok   "Sign in again" asks for the password
 ok   the first, after the end of its token: UT-006: Rent a motorcycle by the day Your session ended. Sign in again Sign in
 
 B6. Somebody else signs in in the second tab
+     the ID token is in the history of the tab at this page: true
 ok   the page of the provider asks, and shows nothing of the administrator: MOTO RENTAL (LOCAL, TEST ACCOUNTS) Logging out Do you want to log out?
 ok   after the yes, back at /signed-out: /signed-out
 ok   and the session of the other person is over: Rent a motorcycle by the day Your session ended. Sign in again Sign in
@@ -46,7 +59,7 @@ ok   after the end of the token: UT-005 (FT-010): ["GET /api/admin/motorcycles 4
 ok   started again, "Try again" signs in: /registration
 
 B10. The console of every tab, in every step
-ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":140,"others":[]}
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":208,"others":[]}
 ok   no error thrown in a page: []
      the header, read with no browser: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental/
 

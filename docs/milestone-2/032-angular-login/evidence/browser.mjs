@@ -3,6 +3,7 @@
 //   folder=$(bash docs/milestone-2/028-api-authorization/evidence/local-copy.sh make)
 //   node docs/milestone-2/032-angular-login/evidence/browser.mjs "$(cygpath -m "$folder")" [folder of the screenshots]
 //   the same with "b12" at the end runs B12 alone: "npm start" and the API by the SDK, of this checkout, on 4200 and 5067
+//   and with "review" the checks of the review alone: the addresses that say a session is over, and the hint of the sign-out
 //   bash docs/milestone-2/028-api-authorization/evidence/local-copy.sh remove "$folder"
 // It writes the ".env" of the copy, with passwords made here at random; it reads none and prints none.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -66,6 +67,7 @@ class Tab {
   send(method, params) { return send(method, params, this.id); }
   heard(method, params) {
     if (method === 'Network.requestWillBeSent') this.asked = { ...this.asked, [params.requestId]: params.request.method };
+    if (method === 'Network.requestWillBeSent') this.hint = new URL(params.request.url).searchParams.get('id_token_hint') ?? this.hint;
     if (method === 'Network.responseReceived' && params.type !== 'Preflight') {
       const { pathname, origin } = new URL(params.response.url);
       // the script that the antivirus of the machine adds to the page calls an address of its own
@@ -109,6 +111,8 @@ class Tab {
     const { data } = await this.send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(join(pictures, `32-${name}.png`), Buffer.from(data, 'base64'));
   }
+  /** Whether an address of the history of this tab has the ID token. */
+  async hintInHistory() { return (await this.send('Page.getNavigationHistory')).entries.some(({ url }) => url.includes('id_token_hint')); }
   stored() { return this.run('JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } })'); }
 }
 const person = async () => (await send('Target.createBrowserContext')).browserContextId; // cookies of its own, as another computer
@@ -141,6 +145,28 @@ function start(...services) {
   run(bash, ['init-env.sh']);
   run('docker', ['compose', 'down', '--volumes']);
   run('docker', ['compose', 'up', '--detach', '--build', '--wait', ...services]);
+}
+
+/** What the review of #32 found: an address that speaks of a session is opened when the session is not as it says. */
+async function review() {
+  console.log('\nReview 1. /signin/forbidden in a new tab, with no session');
+  const r = await Tab.open(await person());
+  await r.go('/signin/forbidden'); await r.press('Sign in'); await r.type('admin'); await r.shows('Test Administrator').catch(() => undefined);
+  check('the administrator lands on the first screen of the role', (await r.url()) === '/motorcycles', `${await r.url()}: ${await r.text()}`);
+
+  console.log('\nReview 2. Sign out, sign in again, Back twice');
+  await r.go('/'); await r.press('Sign out').catch(() => r.press('Sign in with another account'));
+  await until('the way back from the provider', async () => r.hint && (await r.url()) === '/signed-out'); await sleep(1500);
+  console.log(`     the ID token was in the address of the sign-out; it is in the history of the tab: ${await r.hintInHistory()}`);
+  const status = (await fetch(`${API[0]}/api/admin/motorcycles`, { headers: { authorization: `Bearer ${r.hint}` } })).status;
+  check('the API refuses that ID token as the token of a request', status === 401, status);
+  await r.press('Sign in again'); await r.type('admin'); await r.shows('Test Administrator');
+  for (const step of ['one', 'two']) { await r.run('history.back()'); await sleep(3000); console.log(`     Back, ${step}: ${(await r.url()).split('/').slice(0, 7).join('/')}: ${(await r.text()).slice(0, 90)}`); }
+  check('no page says "You signed out"', (await r.text()).startsWith('Test Administrator') && (await r.url()) === '/motorcycles', await r.url());
+  for (const url of ['/signed-out', '/signin/ended']) {
+    await r.go('/notifications'); await r.shows('The API answered 200'); await r.go(url); await sleep(3000);
+    check(`${url} typed with a session open leads to the first screen`, (await r.url()) === '/motorcycles' && (await r.text()).startsWith('Test Administrator'), `${await r.url()}: ${(await r.text()).slice(0, 60)}`);
+  }
 }
 
 async function checks() {
@@ -184,6 +210,8 @@ async function checks() {
   await d.run('history.back()'); await d.shows('Sign in to choose');
   check('the button can be pressed', await d.run('!document.querySelector("button").disabled'));
 
+  await review();
+
   console.log('\nB5. The token of five minutes ends (331 seconds)');
   await a.signIn('admin').catch(async () => { await a.go('/motorcycles'); await a.shows('The API answered 200'); });
   a.calls.length = 0;
@@ -217,6 +245,7 @@ async function checks() {
   await first.press('Sign out');
   await until('the question of the provider', async () => (await first.url()).startsWith(PROVIDER));
   await until('the button of the question', () => first.run('Boolean(document.querySelector("#kc-logout"))'));
+  console.log(`     the ID token is in the history of the tab at this page: ${await first.hintInHistory()}`);
   const question = await first.text(); await first.picture('b6-the-provider-asks');
   check('the page of the provider asks, and shows nothing of the administrator', /log ?out/i.test(question) && !question.includes('Administrator'), question);
   await first.run('document.querySelector("#kc-logout").click()'); await first.shows('You signed out');
@@ -294,7 +323,7 @@ async function b12() {
   }
 }
 
-try { if (part === 'b12') await b12(); else { await checks(); await b11(); } } catch (error) { failures += 1; console.log(`FAIL stopped: ${error.message.split('\n')[0]}`); } finally {
+try { if (part === 'b12') await b12(); else if (part === 'review') { start('api', 'keycloak', 'web'); await review(); } else { await checks(); await b11(); } } catch (error) { failures += 1; console.log(`FAIL stopped: ${error.message.split('\n')[0]}`); } finally {
   browser.kill(); await sleep(1000);
   try { rmSync(profile, { recursive: true, force: true }); } catch { /* the browser still holds a file */ }
 }

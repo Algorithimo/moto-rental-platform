@@ -38,8 +38,8 @@ web/src/app/
 |---|---|---|
 | `/` | UT-001; who is signed in goes to their first screen | anyone |
 | `/signin/callback` | UT-004, while the code is exchanged | the provider sends here |
-| `/signin/unavailable`, `/signin/ended`, `/signed-out` | UT-005, UT-006, UT-008 | anyone |
-| `/signin/forbidden` | UT-007, with no menu, as drawn | signed in |
+| `/signin/unavailable`, `/signin/ended`, `/signed-out` | UT-005, UT-006, UT-008 | anyone (corrected in the review: the last two, only who has no session; else, as the start) |
+| `/signin/forbidden` | UT-007, with no menu, as drawn | signed in (corrected in the review: else, as the start, and this address is not one to come back to) |
 | `/motorcycles`, `/notifications` | the area of the administrator | role `admin` |
 | `/rent`, `/rentals`, `/registration` | the area of the driver | role `driver` |
 | `/status` | what `/` shows today: whether the API answers | anyone |
@@ -85,7 +85,7 @@ Under the standing instruction; they enter the table of `docs/milestones.md`.
 | A cookie that no script reads, kept by a server of ours | Nobody in the page | Nothing happens | no: the strongest, and it needs a server between the page and the API, which today is nginx with files. To be looked at in #30 |
 | A hidden frame of the provider | As in memory | No visible trip | no: the policy refuses frames, and browsers block the cookie of another site, which the published provider will be |
 
-**What answers TM-46**, piece by piece: a stolen code is useless without the PKCE proof, which never leaves the tab; a code that this tab did not ask for is refused by its `state`; a token lasts 5 minutes and is in no storage, address or log; the policy of #31 runs only our files; signing out ends the session at the provider, so the refresh token ends too. **What is left** is a script or an extension inside the open page, and a person at a computer left open: RK-68.
+**What answers TM-46**, piece by piece: a stolen code is useless without the PKCE proof, which never leaves the tab; a code that this tab did not ask for is refused by its `state`; a token lasts 5 minutes and is in no storage, and the ones that open something, the access token and the refresh token, are in no address (corrected in the review: this said that no token is in an address, and the ID token goes in the one of the sign-out, `id_token_hint`); the policy of #31 runs only our files; signing out ends the session at the provider, so the refresh token ends too. **What is left** is a script or an extension inside the open page, and a person at a computer left open: RK-68.
 
 ## Alternatives considered
 

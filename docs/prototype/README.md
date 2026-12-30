@@ -280,7 +280,7 @@ Decided on the same day: the real screens of Milestone 2 are in English (PA-98),
 
 What is not decided shows the simplest reading, and a note below the screen says where it is decided.
 
-Where the browser keeps the tokens changes nothing on these screens: in the memory of the page (D236, #32). One sentence of the product is not drawn here: after a sign-out that the provider did not hear, the page also says that the session there may still be open (PA-119).
+Where the browser keeps the tokens changes nothing on these screens: in the memory of the page, and in no storage (D236, #32). One sentence of the product is not drawn here: after a sign-out that the provider did not hear, the page also says that the session there may still be open (PA-119).
 
 ## How it is checked
 

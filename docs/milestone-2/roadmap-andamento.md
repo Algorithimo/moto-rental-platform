@@ -247,9 +247,10 @@ If changed: two lines in the realm file, which a stack that exists does not read
 ### PA-119 - What is said when the person signs out and the provider does not answer
 State: OPEN
 Chosen: "You signed out", as drawn, and below it "The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser". Recommended: without it "Sign in again" could let the next person in with no password, and nothing would have said so.
-Other options: only what is drawn.
+Part of the same question: with the token ended and the provider down, the person cannot sign out at all. Every area leads to "Sign-in is unavailable now. Try again later", which as drawn (UT-005) has no "Sign out", and the refresh token stays in the memory of the page until the tab is closed or the provider answers. Built: as drawn. Recommended: "Sign out" on that screen too, when there is a person in the page, which clears the page and says the sentence above.
+Other options: only what is drawn, in both.
 Where: `web/src/app/signin/sign-in.ts`; the prototype has no such state.
-If changed: that sentence and its test.
+If changed: that sentence and its test; for the second part, a button on UT-005, the prototype, the UI test case and a test.
 
 ## Reviewer observations for the end of the milestone
 

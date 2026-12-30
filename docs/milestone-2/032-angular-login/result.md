@@ -33,12 +33,13 @@ A person signs in and out in the front end, through Keycloak (code flow with PKC
 | B7 | The role taken away: the token of before works; after its end, 401, renewal, 403, UT-007 |
 | B8 | The provider stopped: UT-005; the API still answers a valid token; a sign-out says that the session there may still be open; after the end of the token, UT-005; started again, "Try again" signs in |
 | B9 | After Back the button can be pressed |
+| Review | `/signin/forbidden` in a new tab, then the sign-in: the first screen of the role. Signed out, signed in again and Back twice, or `/signed-out` and `/signin/ended` typed with a session open: the first screen, and nothing says that the session is over. The four failed [on the commit refused](evidence/review-before.txt) |
 | B10 | No violation of the policy but the ones of the antivirus of the machine; no error thrown |
 | B11 | `OIDC_ISSUER` absent: nginx stops with `unknown "oidc_issuer" variable`; empty: unhealthy. `up --wait` ends with an error in both |
 | B12 | `npm start` with the API run by the SDK: signed in, 200 ([output](evidence/b12.txt)) |
-| Front end | 134 tests pass (25 before), lint, build (324.82 kB, 84.21 kB sent) and `npm audit --omit=dev` (0) ([output](evidence/web-verification.txt)) |
+| Front end | 144 tests pass (25 before), lint, build (325.17 kB, 84.21 kB sent) and `npm audit --omit=dev` (0) ([output](evidence/web-verification.txt)) |
 | .NET | 752 unit and 755 integration pass, as before; with #57 merged from `main`, 754 and 764, the numbers of `main` ([output](evidence/dotnet-test.txt)) |
-| #57, merged after the checks | The smoke test passes again, and a driver with no licence photo sees the three areas as before: they read the available motorcycles, which do not ask for the photo ([output](evidence/after-merge-57.txt)). B1 to B12 were not run again: no file of `web/` changed |
+| #57, merged after the checks | The smoke test passes again, and a driver with no licence photo sees the three areas as before: they read the available motorcycles, which do not ask for the photo ([output](evidence/after-merge-57.txt)). B1 to B12 were not run again then: no file of `web/` changed. B1 to B11 were, after the review |
 | Pages | Every checker with 0 problems ([output](evidence/checkers.txt)) |
 
 What the plan left to confirm: the audit finds nothing; `crypto.subtle` exists in Vitest; the ID token has `name`; the provider ends the session after the yes (B6).
@@ -57,12 +58,21 @@ What the plan left to confirm: the audit finds nothing; `crypto.subtle` exists i
 - **The card of SUC-01 keeps the word "planned" after "Screen:"**, because `check-prototype.mjs` (#87) finds the cards with a screen by it, and that script is not among the files of this plan. It is in the [progress page](../roadmap-andamento.md).
 - **The deliberate breaks of the three checkers:** six were added and all are named. Nine older ones (six of #86, one of #88, two of #89) change a text that the pages lost with #24, #28 and #29; they were already so on `main` and were left.
 
+## What the review changed
+
+- **The refusal is not an address to come back to.** `/signin/forbidden` kept itself as the return address, so an administrator who opened it with no session signed in and read that their account may not open the page. Its guard is now `refused`: with nobody signed in, it leads to the start. It had no test, against criterion 2; without the guard two tests are red now.
+- **`/signed-out` and `/signin/ended` are said only where they are true.** One rule serves both, the guard `signedOut`: with a session, or in a tab that has one to resume, they are as the start. The plan let anyone open them. The browser may bring back a page it kept, and then no guard runs, so the page looks again when it is shown.
+- **The end of a session drops the refresh token too.** After a second 401 the page forgot the person and the adapter did not. The sign-out still has the ID token, which the provider needs.
+- **The plan said that no token is in an address, and it was wrong.** The sign-out puts the ID token in the address of the provider (`id_token_hint`), as the library and the protocol do. After a usual sign-out the history of the tab does not have it; when the provider stops to ask "Do you want to log out?", it does ([browser.txt](evidence/browser.txt)). A log of the provider was not looked at. The API refuses that token with 401. The sentence was corrected in the plan, RK-68, TM-46, TB-7, D236, ADR 0003, the architecture, `CLAUDE.md`, the README and the comments.
+
+Each correction has its test, [seen red first](evidence/review-red-green.txt).
+
 ## What was not checked
 
 - Another browser than Edge, or a machine without the antivirus that adds content to the pages.
 - A provider at another address or by https: it is of #30.
 - The accessibility with a screen reader. The states have `role="status"` or `role="alert"`, and the linter has its rules.
-- **Known limit:** with the token ended and the provider down, the person cannot sign out: each area asks the API, and leads to "Sign-in is unavailable now", which as drawn (UT-005) has no "Sign out". The page keeps a token that is worth nothing and a refresh token, in its memory, until the tab is closed or the provider is back. Found by B8.
+- **Known limit:** with the token ended and the provider down, the person cannot sign out: each area asks the API, and leads to "Sign-in is unavailable now", which as drawn (UT-005) has no "Sign out". The page keeps a token that is worth nothing and a refresh token, in its memory, until the tab is closed or the provider is back. Found by B8, and part of PA-119.
 - What a person sees when the provider stops between the question and the trip: the error page of the browser, a known limit of the plan.
 
 ## Risks and open points

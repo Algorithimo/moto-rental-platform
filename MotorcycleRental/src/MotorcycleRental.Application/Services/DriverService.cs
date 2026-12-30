@@ -95,6 +95,19 @@ namespace MotorcycleRental.Application.Services
             });
         }
 
+        /// <summary>The registration of who asks.</summary>
+        public async Task<ApiResponse<DriverResponse>> GetOwnAsync(Caller caller)
+        {
+            var driver = await _unitOfWork.Drivers.GetBySubjectAsync(caller.Subject);
+
+            if (driver == null)
+            {
+                return ApiResponse<DriverResponse>.NotFound("Driver not found");
+            }
+
+            return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
+        }
+
         public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id)
         {
             var driver = await _unitOfWork.Drivers.GetByIdAsync(id);

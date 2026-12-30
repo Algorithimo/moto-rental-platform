@@ -9,6 +9,7 @@ namespace MotorcycleRental.Domain.Interfaces
         Task<bool> ExistsBySubjectAsync(string subject);
         Task<bool> ExistsByCNPJAsync(string cnpj);
         Task<bool> ExistsByCNHAsync(string cnhNumber);
+        Task<Driver?> GetBySubjectAsync(string subject);
         Task<Driver?> GetByIdentifierAsync(string identifier);
     }
 }

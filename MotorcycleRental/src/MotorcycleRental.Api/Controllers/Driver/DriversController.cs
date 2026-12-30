@@ -23,6 +23,20 @@ namespace MotorcycleRental.Api.Controllers.Driver
             _limits = limits;
         }
 
+        /// <summary>Read your own registration</summary>
+        /// <remarks>The driver who signed in, found with the sign-in alone: no id is asked for. The answer has the id the other operations ask for.</remarks>
+        /// <response code="200">The driver who signed in.</response>
+        /// <response code="404">Who signed in is not registered as a driver.</response>
+        [HttpGet("me")]
+        [Authorize(Policies.Driver)]
+        [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetOwn()
+        {
+            var result = await _driverService.GetOwnAsync(User.Caller());
+            return HandleResponse(result);
+        }
+
         /// <summary>Read a driver by the id</summary>
         /// <remarks>The data of one driver, with where the photo of the licence is stored, when one was sent.</remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>

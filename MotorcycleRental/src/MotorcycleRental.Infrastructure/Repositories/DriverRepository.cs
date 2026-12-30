@@ -34,6 +34,12 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .AnyAsync(d => d.CNH.Number == cleanCnh);
         }
 
+        public async Task<Driver?> GetBySubjectAsync(string subject)
+        {
+            return await DbSet
+                .FirstOrDefaultAsync(d => d.Subject == subject);
+        }
+
         public async Task<Driver?> GetByIdentifierAsync(string identifier)
         {
             return await DbSet

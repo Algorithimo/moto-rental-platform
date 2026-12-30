@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A copy of the local stack that shares nothing with the one of this machine: names i28*; the database, pgAdmin and the broker on other ports,
-# project i28, its own ".env". The API stays on 8080 and Keycloak on 8180, which the realm file fixes, and the payment simulator on 8090 and 8091. Every check of #28 that starts a container runs in it.
+# project i28, its own ".env". The API stays on 8080 and Keycloak on 8180, which the realm file fixes, the front end on 4200, and the payment simulator on 8090 and 8091. Every check of #28 that starts a container runs in it.
 # Run from the repository root:
 #   folder=$(bash <this file> make [commit])     a new temporary folder with that commit (HEAD); prints it
 #   bash <this file> change <folder> [commit]    puts another commit in the same folder and keeps its ".env"
@@ -17,7 +17,8 @@ others() {
 }
 
 unpack() { # <folder> <commit>
-  git archive "$2" MotorcycleRental | tar -x -C "$1"
+  # "web" is there since #31: an older commit has no such folder
+  git archive "$2" MotorcycleRental $(git ls-tree -d --name-only "$2" web) | tar -x -C "$1"
   cd "$1/MotorcycleRental"
   sed -i -E -e '1i name: i28' -e 's/container_name: motorcycle_rental_/container_name: i28_/' \
     -e 's/image: motorcycle-rental-/image: i28-/' \
@@ -32,7 +33,7 @@ case "${1:-}" in
     [ -z "$(mine)" ] || die "there are containers of i28 already"
     [ -z "$(docker ps -a --format '{{.Names}}' | grep '^i28')" ] || die "a container named i28 exists"
     [ -z "$(docker volume ls -q | grep '^i28_')" ] || die "a volume of i28 exists"
-    for port in 25432 25050 25672 35672 30000 8080 8180 8090 8091; do
+    for port in 25432 25050 25672 35672 30000 4200 8080 8180 8090 8091; do
       ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null || die "the port $port is taken"
     done
     folder=$(mktemp -d); others > "$folder/before"
@@ -41,7 +42,7 @@ case "${1:-}" in
   change) (unpack "$2" "${3:-HEAD}") ;;
   remove)
     docker compose -p i28 --profile client-agent down --volumes --remove-orphans 2>/dev/null
-    docker rmi i28-api i28-worker i28-payment-simulator i28-client-agent i28-egress-proxy >/dev/null 2>&1 || true
+    docker rmi i28-api i28-worker i28-payment-simulator i28-web i28-client-agent i28-egress-proxy >/dev/null 2>&1 || true
     [ -z "$(docker ps -a --format '{{.Names}}' | grep '^i28')$(docker volume ls -q | grep '^i28')$(docker network ls --format '{{.Name}}' | grep '^i28')$(docker images -q 'i28*')" ] || die "something of i28 is left"
     echo "nothing of i28 is left"
     others | diff "$2/before" - && echo "the containers, volumes, networks and images of others are the same"

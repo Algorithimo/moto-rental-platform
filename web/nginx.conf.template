@@ -1,0 +1,27 @@
+server {
+    listen 8080;
+    server_tokens off;
+    root /usr/share/nginx/html;
+
+    # Every answer carries them, the 404 too ("always"). Written once, here: a block below with an add_header of its
+    # own would lose them all.
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' ${API_URL}" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    # Ask again each time: after a new image the page must not come from the cache
+    expires -1;
+
+    # Read by the page before Angular starts, so one image serves any environment (NFR-07)
+    location = /config.json {
+        default_type application/json;
+        return 200 '{"apiUrl":"${API_URL}"}';
+    }
+
+    # the address of a screen is the page; a file that is not there is not
+    location / {
+        try_files $uri /index.html;
+    }
+    location ~ \.[^/]*$ {
+        try_files $uri =404;
+    }
+}

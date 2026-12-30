@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Smoke test of the image: is the stack usable after "docker compose up"?
-# Builds the images, starts the API, the worker, the payment simulator and the identity provider with their database, broker and storage, and fails when:
+# Builds the images, starts the API, the worker, the payment simulator, the identity provider and the front end with
+# their database, broker and storage, and fails when:
 #   - a port of the Compose file is published on the network and not on the loopback address (check-ports.sh);
 #   - the realm file holds a mistake that Keycloak accepts in silence (check-realm.sh);
 #   - GET /health or /health/ready does not answer 200 with no token (the second asks the database and the broker);
-#   - the process of the API, of the worker or of the payment simulator runs as root;
+#   - the process of the API, of the worker, of the payment simulator or of the front end runs as root;
 #   - the payment simulator shares a network with the client agent, takes a charge with no secret, does not take one with
 #     it and say that it is simulated, or has its controls at the address of the charges;
 #   - a test person gets no token, or one with another role, audience, issuer or life, or with no id;
@@ -14,6 +15,10 @@
 #     the event from the outbox, or did not handle it);
 #   - a licence photo sent by the test driver is not read back with the same bytes, or is given with no token
 #     (the API does not reach the storage);
+#   - the front end does not serve its page at its root and at the address of a screen, or serves it for a file that is
+#     not there; does not send its headers, or its policy lets the page call another address than itself and the API;
+#     does not give the address of the API of its setting in /config.json;
+#   - the API accepts another origin than the one of the page, or does not accept that one;
 #   - the identity provider tells another issuer, or an address of the keys that is not internal, inside the network;
 #   - the API or the worker is no longer running a little later (the worker stops by itself when it cannot reach the broker).
 # It uses its own Compose project, so its volumes are not the ones of the development stack, and removes
@@ -35,6 +40,8 @@ finish() {
     compose logs --tail 40 keycloak keycloak-db || true
     echo "--- last lines of the log of the payment simulator ---"
     compose logs --tail 40 payment-simulator || true
+    echo "--- last lines of the log of the front end ---"
+    compose logs --tail 40 web || true
   fi
   rm -rf "${photo:-}"
   compose down --volumes --remove-orphans >/dev/null 2>&1 || true
@@ -57,7 +64,7 @@ docker compose --profile '*' config --format json | node -e '
 ' || fail "the payment simulator shares a network with the client agent"
 echo "ok: the payment simulator is in no network of the client agent"
 
-compose up --detach --build --wait api worker keycloak payment-simulator
+compose up --detach --build --wait api worker keycloak payment-simulator web
 
 status=000
 for _ in $(seq 1 30); do
@@ -79,6 +86,56 @@ echo "ok: the worker runs as user $uid, not root"
 uid=$(compose exec -T payment-simulator id -u | tr -d '\r')
 [ "$uid" != "0" ] || fail "the payment simulator runs as root"
 echo "ok: the payment simulator runs as user $uid, not root"
+uid=$(compose exec -T web id -u | tr -d '\r')
+[ "$uid" != "0" ] || fail "the front end runs as root"
+echo "ok: the front end runs as user $uid, not root"
+
+# The front end (#31). "localhost" and "127.0.0.1" are two origins to a browser: the page is at the first.
+page="http://localhost:4200"
+asked() { curl --silent --write-out '\n%{http_code}' "$page$1" || true; }
+home=$(asked /)
+case "$home" in *'<app-root>'*200) ;; *) fail "GET / of the front end answered ${home##*$'\n'}, or not the page" ;; esac
+[ "$(asked /any/screen)" = "$home" ] || fail "the address of a screen does not answer the page"
+missing=$(asked /missing.js)
+[ "${missing##*$'\n'}" = "404" ] || fail "a file that does not exist answered ${missing##*$'\n'}, and not 404"
+case "$missing" in *'<app-root>'*) fail "a file that does not exist answered the page" ;; esac
+echo "ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there"
+
+config=$(curl --silent --fail "$page/config.json") || fail "the front end has no /config.json"
+api=$(node -e 'console.log(JSON.parse(process.argv[1]).apiUrl)' "$config") || fail "/config.json is not JSON"
+for path in / /config.json /missing.js; do
+  headers=$(curl --silent --dump-header - --output /dev/null "$page$path" | tr -d '\r')
+  policy=$(printf '%s\n' "$headers" | sed -n 's/^Content-Security-Policy: //Ip')
+  case "; $policy;" in
+    *"; default-src 'none';"*"; connect-src 'self' $api;"*) ;;
+    *) fail "the policy of $path is not the expected one: ${policy:-none}" ;;
+  esac
+  printf '%s\n' "$headers" | grep -qix 'X-Content-Type-Options: nosniff' || fail "$path has no nosniff"
+  printf '%s\n' "$headers" | grep -qix 'X-Frame-Options: DENY' || fail "$path may be put in a frame"
+done
+echo "ok: the page, /config.json and a 404 carry the headers, and the page may call itself and $api only"
+
+# The file that "ng serve" reads has another address: this fails when nginx gives the file and not its setting.
+[ "$api" = "http://localhost:8080" ] || fail "/config.json has the address $api, and not the one of the setting"
+echo "ok: /config.json has the address of the API of the setting"
+
+# The origin that the API says it accepts, with the address the page was given: empty when it accepts none.
+allowed() { # <origin> [preflight]
+  if [ -z "${2:-}" ]; then set -- "$api/health" --header "Origin: $1"
+  else set -- "$api/api/motorcycles/available" --request OPTIONS --header "Origin: $1" \
+    --header 'Access-Control-Request-Method: GET' --header 'Access-Control-Request-Headers: authorization'; fi
+  headers=$(curl --silent --dump-header - --output /dev/null --retry 10 --retry-delay 1 --retry-all-errors "$@" | tr -d '\r') || fail "the API does not answer"
+  printf '%s\n' "$headers" | sed -n 's/^Access-Control-Allow-Origin: //Ip'
+}
+for preflight in "" preflight; do
+  given=$(allowed "$page" $preflight)
+  [ "$given" = "$page" ] || fail "the API does not accept the origin of the page ${preflight:+in a preflight} (answered '$given')"
+  for other in https://evil.example http://127.0.0.1:4200; do
+    given=$(allowed "$other" $preflight)
+    [ -z "$given" ] || fail "the API accepts the origin $other ${preflight:+in a preflight} (answered '$given')"
+  done
+done
+echo "ok: the API accepts the origin of the page and no other"
 
 # The secret goes to curl by the standard input: it is in no command line. Its container is started, not healthy: it may still not listen.
 charge_secret=$(sed -n 's/^PAYMENT_CHARGE_SECRET=//p' .env)

@@ -127,9 +127,9 @@ namespace MotorcycleRental.PaymentSimulator
             {
                 answer = await _client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stopping);
             }
-            catch (HttpRequestException)
+            catch (Exception lost) when (lost is HttpRequestException || (lost is OperationCanceledException && !stopping.IsCancellationRequested))
             {
-                // Nobody listens, or the connection was lost: no answer
+                // Nobody listens, the connection was lost, or the time is over: no answer
             }
 
             using (answer)

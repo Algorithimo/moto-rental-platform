@@ -1,0 +1,4 @@
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs --page <copy with "decided in #66" back in SUC-17 E1>
+DIFFERENCE planned issues: #66 is closed
+1 differences
+exit 1

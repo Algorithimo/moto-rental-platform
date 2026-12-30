@@ -214,7 +214,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 |---|---|---|---|---|---|---|
 | FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#67, #320, #68, #69, #70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
-| FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment. What happens after that is decided in #66 | planned (#68) |
+| FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | planned (#68, #320) |
 
 ### SUC-17 Receive the confirmation of a payment
 
@@ -224,9 +224,9 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 | FT-109 | SUC-17 A1 | FR-28 | the event of R1 applied; or R1 waiting for payment | the same event arrives again; twice at the same moment | both are acknowledged, and R1 is marked as paid once | planned (#68) |
 | FT-110 | SUC-17 A2 | FR-28 | R1 already paid | another event says that R1 was paid | R1 is not changed again | planned (#68) |
 | FT-111 | SUC-17 A3 | FR-28 | R1 waiting for payment, and a receiver that fails; that takes too long | the provider sends the event | it sends the event again, waiting longer each time, and stops when it is acknowledged | planned (#67) |
-| FT-112 | SUC-17 E1 | FR-28 | R1 waiting for payment | an event of R1 with a signature that is not valid | rejected, and R1 is still waiting for payment. The status is decided in #66 | planned (#68) |
-| FT-113 | SUC-17 E2 | FR-28 | R1 waiting for payment | an event of R1 with a valid signature, older than the tolerance | rejected, and R1 is still waiting for payment. The tolerance and the status are decided in #66 | planned (#68) |
-| FT-114 | SUC-17 E3 | FR-28 | no rental has the unknown id | a signed event says that it was paid | nothing is changed, and the provider stops sending it. The status is decided in #66 | planned (#68) |
+| FT-112 | SUC-17 E1 | FR-28 | R1 waiting for payment | an event of R1 with a signature that is not valid | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | planned (#68) |
+| FT-113 | SUC-17 E2 | FR-28 | R1 waiting for payment | an event of R1 with a valid signature, older than the tolerance of 5 minutes | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | planned (#68) |
+| FT-114 | SUC-17 E3 | FR-28 | no rental has the unknown id | a signed event says that it was paid | 204, nothing is changed, and the provider stops sending it | planned (#68) |
 
 ### SUC-18 See changes without refreshing
 
@@ -383,9 +383,8 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | #37 | FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
 | #57 | FT-039, FT-067 | Asks for the photo before the rental |
-| #66 | FT-107, FT-112 to FT-114 | They wait for its decision |
 | #67 | FT-105, FT-108, FT-111 | Brings the payment simulator |
-| #320 | FT-089, FT-105 | Asks for the charge when a return is registered |
+| #320 | FT-089, FT-105, FT-107 | Asks for the charge when a return is registered |
 | #68 | FT-105, FT-107 to FT-110, FT-112 to FT-114 | Receives the confirmation of the payment |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |

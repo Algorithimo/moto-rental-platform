@@ -105,8 +105,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         var photo = document["POST /api/drivers/{id}/cnh-image"];
         var file = PublishedDocument.TextOf(photo.Body!.Value.GetProperty("content").GetProperty("multipart/form-data")
             .GetProperty("schema").GetProperty("properties").GetProperty("file"), "description");
-        Expect("BR-11 in the upload", photo.Description, "PNG, BMP or JPEG", "3 MiB");
-        Expect("BR-11 in the file", file, "PNG, BMP or JPEG", "3 MiB");
+        Expect("BR-11 in the upload", photo.Description, "PNG, BMP or JPEG", "3 MB");
+        Expect("BR-11 in the file", file, "PNG, BMP or JPEG", "3 MB");
 
         var rent = document["POST /api/rentals"].Description;
         Expect("BR-12", rent, "category A or AB");
@@ -157,7 +157,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Expect("The last day of the date of the return", PublishedDocument.TextOf(returnRequest.GetProperty("properties").GetProperty("returnDate"), "description"), lastDay);
         Assert.DoesNotContain(lastDay, document["POST /api/rentals/{id}/simulate-return"].Json.GetRawText(), StringComparison.OrdinalIgnoreCase);
 
-        Expect("The size of a JSON body", document.Overview, "48 KiB");
+        Expect("The size of a JSON body", document.Overview, "48 KB");
         foreach (var step in new[]
         {
             "POST /api/admin/motorcycles", "POST /api/drivers", "POST /api/drivers/{id}/cnh-image", "GET /api/motorcycles/available",

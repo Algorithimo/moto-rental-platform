@@ -339,7 +339,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
         using var response = await UploadAsync(driverId, bytes, lengthDeclared);
 
         (await Answer.FromAsync(response)).AssertProblem(HttpStatusCode.RequestEntityTooLarge,
-            bytes == MaxPhotoBytes + 1 ? $"The photo is larger than {MaxPhotoBytes} bytes" : "The request body is too large");
+            bytes == MaxPhotoBytes + 1 ? "The photo is larger than 5 MB" : "The request body is too large");
         Assert.False(Directory.Exists(folderOfTheDriver), "no file was written");
         var driver = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
         Assert.Null(driver.CNHImageUrl);

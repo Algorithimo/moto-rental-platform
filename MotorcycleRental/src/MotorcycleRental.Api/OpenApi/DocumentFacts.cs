@@ -23,8 +23,8 @@ namespace MotorcycleRental.Api.OpenApi
         {
             ["plans"] = string.Join("\n", RentalPlanCatalog.All.Select(Line)),
             ["photoFormats"] = LicencePhotoFormats.Listed("or"),
-            ["maxPhotoSize"] = Size(limits.MaxPhotoBytes),
-            ["maxJsonSize"] = Size(limits.MaxJsonBodyBytes),
+            ["maxPhotoSize"] = ByteSize.InWords(limits.MaxPhotoBytes),
+            ["maxJsonSize"] = ByteSize.InWords(limits.MaxJsonBodyBytes),
             ["maxPageSize"] = PageRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture),
             ["notifiedYear"] = notifications.CutoffYear.ToString(CultureInfo.InvariantCulture),
             ["businessTimeZone"] = clock.LocalTimeZone.Id,
@@ -87,12 +87,5 @@ namespace MotorcycleRental.Api.OpenApi
             today.AddDays(1 + RentalPlanCatalog.All.Min(plan => plan.Days)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         private static string Reais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");
-
-        private static string Size(long bytes) => bytes switch
-        {
-            >= 1024 * 1024 when bytes % (1024 * 1024) == 0 => $"{bytes / (1024 * 1024)} MiB",
-            >= 1024 when bytes % 1024 == 0 => $"{bytes / 1024} KiB",
-            _ => $"{bytes} bytes"
-        };
     }
 }

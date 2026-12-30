@@ -123,7 +123,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
             if (file.Length > _limits.MaxPhotoBytes)
             {
                 return ErrorAnswer.Of(StatusCodes.Status413PayloadTooLarge,
-                    $"The photo is larger than {_limits.MaxPhotoBytes} bytes");
+                    $"The photo is larger than {ByteSize.InWords(_limits.MaxPhotoBytes)}");
             }
 
             using var stream = file.OpenReadStream();

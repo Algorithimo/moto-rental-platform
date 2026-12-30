@@ -19,7 +19,6 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
     private readonly HttpClient _ana = api.DriverNumber(1);
     private readonly HttpClient _bruno = api.DriverNumber(2);
 
-    private static string PhotosOf(Guid driver) => Path.Combine(Directory.GetCurrentDirectory(), "temp-storage", "cnh", driver.ToString());
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
@@ -92,7 +91,7 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
         foreach (var row in Rows.Select(row => row.Data).Where(row => row.Item1 == "POST"))
             await SendAsync(_ana, row.Item1, row.Item2, (IsAboutARental(row.Item2) ? stored.RentalOfBruno : stored.Bruno).ToString());
 
-        Assert.False(Directory.Exists(PhotosOf(stored.Bruno)), "a photo of Bruno was stored");
+        Assert.Empty(await api.PhotosOfAsync(stored.Bruno));
         Assert.Null((await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync(d => d.Id == stored.Bruno))).CNHImageUrl);
         var rental = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync(r => r.Id == stored.RentalOfBruno));
         Assert.Equal((RentalStatus.Active, null), (rental.Status, rental.FinalAmount));
@@ -120,19 +119,12 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal((HttpStatusCode.OK, 0), (none.Status, none.Data.GetProperty("total").GetInt32()));
         var rental = await _ana.RentAsync((await api.Client.RegisterMotorcycleAsync()).Id);
 
-        try
+        Assert.Equal(driver.Id, (await _ana.ReadAsync("/api/drivers/me")).Id);
+        // in the order of the rows, whose last one closes the rental
+        foreach (var row in Rows.Select(row => row.Data))
         {
-            Assert.Equal(driver.Id, (await _ana.ReadAsync("/api/drivers/me")).Id);
-            // in the order of the rows, whose last one closes the rental
-            foreach (var row in Rows.Select(row => row.Data))
-            {
-                var answer = await SendAsync(_ana, row.Item1, PathOf(row.Item2, driver.Id, rental.Id), "");
-                Assert.True(answer.Status == HttpStatusCode.OK, $"{row.Item1} {row.Item2}: {answer}");
-            }
-        }
-        finally
-        {
-            if (Directory.Exists(PhotosOf(driver.Id))) Directory.Delete(PhotosOf(driver.Id), recursive: true);
+            var answer = await SendAsync(_ana, row.Item1, PathOf(row.Item2, driver.Id, rental.Id), "");
+            Assert.True(answer.Status == HttpStatusCode.OK, $"{row.Item1} {row.Item2}: {answer}");
         }
 
         Assert.Equal(RentalStatus.Completed, (await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync())).Status);

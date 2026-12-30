@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure.Storage.Blobs;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.ExternalServices;
@@ -62,7 +63,14 @@ namespace MotorcycleRental.Infrastructure
             switch (StorageProviderSetting.Read(configuration))
             {
                 case StorageProvider.AzureBlob:
-                    throw new NotSupportedException($"The provider of {StorageProviderSetting.Key} is not ready yet.");
+                    // one client for the process: it keeps the connections
+                    services.AddSingleton(BlobStorageService.ClientOptions());
+                    services.AddSingleton(provider => new BlobContainerClient(
+                        configuration[StorageProviderSetting.ConnectionStringKey],
+                        BlobStorageService.ContainerName,
+                        provider.GetRequiredService<BlobClientOptions>()));
+                    services.AddScoped<IStorageService, BlobStorageService>();
+                    break;
                 default:
                     services.AddScoped<IStorageService, TempStorageService>();
                     break;

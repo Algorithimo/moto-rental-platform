@@ -336,18 +336,10 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         ids["motorcycleId"] = (await SendTheExampleAsync("POST /api/admin/motorcycles")).Id;
         ids["driverId"] = (await SendTheExampleAsync("POST /api/drivers")).Id;
 
-        var folderOfTheDriver = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage", "cnh", ids["driverId"].ToString());
-        try
+        foreach (var (content, name) in new[] { (Photos.Png, "licence.png"), (Photos.Bmp, "licence.bmp"), (Photos.Jpeg, "licence.jpg"), (Photos.Jpeg, "licence.jpeg") })
         {
-            foreach (var (content, name) in new[] { (Photos.Png, "licence.png"), (Photos.Bmp, "licence.bmp"), (Photos.Jpeg, "licence.jpg"), (Photos.Jpeg, "licence.jpeg") })
-            {
-                using var photo = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
-                await SendAsync("POST /api/drivers/{id}/cnh-image", ids["driverId"], photo);
-            }
-        }
-        finally
-        {
-            if (Directory.Exists(folderOfTheDriver)) Directory.Delete(folderOfTheDriver, recursive: true);
+            using var photo = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
+            await SendAsync("POST /api/drivers/{id}/cnh-image", ids["driverId"], photo);
         }
 
         var rental = await SendTheExampleAsync("POST /api/rentals");

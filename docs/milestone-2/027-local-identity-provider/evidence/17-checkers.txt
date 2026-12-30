@@ -1,0 +1,28 @@
+Last lines of each command.
+$ node docs/tools/check-artifacts.mjs
+definitions: BR 22, DR 5, FR 34, NFR 16, RK 40, SUC 19, UC 15
+0 problems
+[exit 0]
+$ node docs/tools/check-roadmap.mjs
+141 listed issues, 57 tasks: 0 problems, 0 warnings
+[exit 0]
+$ node docs/issues/001-diagnosis/check-references.mjs
+docs/diagnosis.md: 99 references, 0 broken
+docs/process.md: 31 references, 0 broken
+docs/requirements-specification.md: 30 references, 0 broken
+160 references, 0 broken
+[exit 0]
+$ node docs/tools/check-plan.mjs docs/milestone-2/027-local-identity-provider/plan.md
+1 plans checked, 0 problems
+[exit 0]
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+ℹ tests 95
+ℹ pass 95
+ℹ fail 0
+
+The characterization (docs/issues/004-dotnet10/run.sh) was not run: it waits for a lock shared with other sessions of
+this machine, and three attempts to take it failed. No file under src/ changed. What it reads from the Compose file:
+$ grep -E '^ *image: postgres:' MotorcycleRental/docker-compose.yml
+    image: postgres:16-alpine
+$ grep -E '^ *image: rabbitmq:' MotorcycleRental/docker-compose.yml
+    image: rabbitmq:3-management-alpine

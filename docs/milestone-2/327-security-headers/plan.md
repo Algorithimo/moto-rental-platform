@@ -24,7 +24,7 @@ One middleware, the first of the pipeline, sets the headers before it calls the 
 - **Every answer:** `X-Content-Type-Options: nosniff`. First in the pipeline, so it is also on the answers that another middleware ends: preflight (CORS), 429 (limiter), 413 (size), 401 (authorisation), 500 (`ErrorHandlingMiddleware`), the HTTPS redirect, `/health` and the files of Swagger UI. No code of the API clears the headers: `ErrorAnswer.WriteAsync` sets the status and writes the body. The tests prove it for each of these answers.
 - **Addresses under `/swagger`:** also `X-Frame-Options: DENY` and `Content-Security-Policy`:
 
-  `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' <origin of Swagger:TokenUrl>; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
+  `default-src 'none'; script-src 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w='; img-src 'self' data:; connect-src 'self' <origin of Swagger:TokenUrl>; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
 
   With no sign-in settings, `connect-src 'self'` alone.
 
@@ -33,6 +33,7 @@ What the page of Swashbuckle.AspNetCore 10.3.1 (Swagger UI 5.33.3) loads, read f
 | Fact | What the policy does with it |
 |---|---|
 | `index.html` and `oauth2-redirect.html` have no inline script or style; their scripts and style sheets are files of the same origin | `script-src 'self'`, `style-src 'self'` |
+| The logo, drawn by the script, holds a `<style>` element (seen in the browser, not in the files read at first) | the hash of that text in `style-src` |
 | `swagger-ui.css` has images in `data:` addresses; the favicons are files | `img-src 'self' data:` |
 | The bundle reads `Function("return this")` only when the browser has no `globalThis` or `self`; `index.js` uses `eval` only with plugins, and there is none | no `unsafe-eval` |
 | The validator badge is turned off (`validatorUrl` is null) and the document names no other server | nothing of another origin |

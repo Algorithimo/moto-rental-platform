@@ -467,3 +467,23 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  16 passed (16)
 
+=== 26 S14 with 200 (starts green: the search was built for UT-016) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+
+=== S14 broken on purpose: page after page, no halving (exit 1): **/motorcycle-list.spec.ts
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 99 22ms
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 100 24ms
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 133 15ms
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 199 20ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 99
+AssertionError: expected 20 to be less than or equal to 7
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 100
+AssertionError: expected 21 to be less than or equal to 7
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 133
+AssertionError: expected 27 to be less than or equal to 7
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 199
+AssertionError: expected 40 to be less than or equal to 7
+ Test Files  1 failed (1)
+      Tests  4 failed | 19 passed (23)
+

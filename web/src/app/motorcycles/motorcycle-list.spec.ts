@@ -259,4 +259,28 @@ describe('the fleet', () => {
     await screen.press('See the notifications', 'a');
     expect(TestBed.inject(Router).url).toBe('/notifications');
   });
+
+  /** 200 motorcycles, 5 in a page, in the order of the plates. */
+  const MANY = Array.from({ length: 200 }, (_, i) => ({ ...REGISTERED, id: `${i}`, plate: `ABC${1000 + i}` }));
+  /** Answers each page that is asked for, and tells which were. */
+  const answerAll = (screen: Screen, all: Motorcycle[]) => {
+    const asked: number[] = [];
+    for (let requests = screen.http.match(() => true); requests.length; requests = screen.http.match(() => true)) {
+      const page = Number(requests[0].request.params.get('page'));
+      asked.push(page);
+      requests[0].flush(pageOf(all.slice((page - 1) * 5, page * 5), page, all.length));
+      screen.harness.detectChanges();
+    }
+    return asked;
+  };
+
+  it.each([0, 4, 5, 99, 100, 133, 199])('finds the new motorcycle among 200 in at most 7 reads: the one of place %i', async (place) => {
+    const screen = await openedAt('/motorcycles/new');
+    await registered(screen, MANY[place]);
+
+    const asked = answerAll(screen, MANY);
+
+    expect(asked.length).toBeLessThanOrEqual(7);
+    expect(screen.said('tbody tr.new .plate')).toEqual([MANY[place].plate]);
+  });
 });

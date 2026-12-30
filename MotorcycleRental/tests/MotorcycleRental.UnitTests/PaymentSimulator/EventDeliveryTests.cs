@@ -123,6 +123,28 @@ public class EventDeliveryTests
         Assert.All(_receiver.Received, r => Assert.Equal(_receiver.Received[0].Body, r.Body));
     }
 
+    [Theory]
+    [InlineData("30", 30)]
+    [InlineData("1", 5)]
+    [InlineData("315360000", 3600)] // ten years
+    [InlineData("Tue, 18 Jun 2030 14:01:32 GMT", 90)] // the first attempt is at 14:00:02
+    [InlineData("Tue, 18 Jun 2030 13:00:00 GMT", 5)]
+    [InlineData("later", 5)]
+    public async Task Retry_After_makes_the_wait_longer_and_never_shorter(string retryAfter, int seconds)
+    {
+        _receiver.Answer = () =>
+        {
+            if (_receiver.Received.Count > 1) return Status(204);
+            var refusal = Status(429);
+            refusal.Headers.TryAddWithoutValidation("Retry-After", retryAfter);
+            return refusal;
+        };
+
+        await ChargeAsync();
+
+        Assert.Equal(Seconds(2, seconds), _clock.Waits);
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {

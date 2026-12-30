@@ -42,11 +42,11 @@ Decision: **pending**.
 
 | Artifact | Version | State |
 |---|---|---|
-| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85, #86 and #88 |
-| [System use cases](system-use-cases.md) | 1.1 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84, #86 and #88 |
-| [Functional test cases](functional-test-cases.md) | 1.1 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85 and #88 |
-| [Prototype of the screens](prototype/README.md) | 1.0 | Approved by the owner on 2026-12-29 (#87), after seeing images of it and receiving the file to open; his answers are in PA-92, PA-93, PA-98 and PA-99 of the [progress page](milestone-2/roadmap-andamento.md) |
-| [UI test cases](ui-test-cases.md) | 1.0 | Written on 2026-12-29 (#88); approval of the owner pending, to be asked together with #84, #85 and #86 |
+| [Architecture overview](architecture.md) | 1.2 | Written on 2026-12-29 (#84); approved by the owner on 2026-12-30, with the other three. He answered a summary of the points left open, which was read back to him; #29 changed the page after it (1.3) |
+| [System use cases](system-use-cases.md) | 1.1 | Written on 2026-12-29 (#85); approved by the owner on 2026-12-30, with the other three. He answered a summary of the points left open, which was read back to him; #29 changed the page after it (1.2) |
+| [Functional test cases](functional-test-cases.md) | 1.1 | Written on 2026-12-29 (#86); approved by the owner on 2026-12-30, with the other three. He answered a summary of the points left open, which was read back to him; #29 changed the page after it (1.2) |
+| [Prototype of the screens](prototype/README.md) | 1.0 | Approved by the owner on 2026-12-29 (#87), after seeing images of it and receiving the file to open; his answers are in PA-92, PA-93, PA-98 and PA-99 of the [progress page](milestone-2/roadmap-andamento.md). Kept on 2026-12-30 |
+| [UI test cases](ui-test-cases.md) | 1.0 | Written on 2026-12-29 (#88); approved by the owner on 2026-12-30, with the other three. He answered a summary of the points left open, which was read back to him; #29 changed the page after it (1.1) |
 
 ## IOC: end of Construction
 

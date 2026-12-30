@@ -61,6 +61,7 @@ internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
     public Task<bool> ExistsBySubjectAsync(string subject) => Task.FromResult(Items.Any(d => d.Subject == subject));
     public Task<bool> ExistsByCNPJAsync(string cnpj) => Task.FromResult(Items.Any(d => d.CNPJ.Value == cnpj));
     public Task<bool> ExistsByCNHAsync(string cnhNumber) => Task.FromResult(Items.Any(d => d.CNH.Number == cnhNumber));
+    public Task<Driver?> GetBySubjectAsync(string subject) => Task.FromResult(Items.FirstOrDefault(d => d.Subject == subject));
     public Task<Driver?> GetByIdentifierAsync(string identifier) => Task.FromResult(Items.FirstOrDefault(d => d.Identifier == identifier));
 }
 
@@ -68,7 +69,7 @@ internal sealed class FakeRentals(FakeDrivers drivers, FakeMotorcycles motorcycl
 {
     public Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize) => throw new NotSupportedException();
     public async Task<T> WithPartiesAsync<T>(string subject, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work) =>
-        await work(drivers.Items.FirstOrDefault(d => d.Subject == subject), await motorcycles.GetByIdAsync(motorcycleId));
+        await work(await drivers.GetBySubjectAsync(subject), await motorcycles.GetByIdAsync(motorcycleId));
 }
 
 internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IMotorcycleEventRepository

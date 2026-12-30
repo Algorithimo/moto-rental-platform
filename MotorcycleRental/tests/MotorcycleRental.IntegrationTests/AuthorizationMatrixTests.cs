@@ -42,6 +42,7 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         { "GET", "/api/motorcycles/available", NotSignedIn, "200", "200" },
         { "POST", "/api/drivers", NotSignedIn, "400", WrongRole },
         { "POST", "/api/drivers/{id}/cnh-image", NotSignedIn, "400", WrongRole },
+        { "GET", "/api/drivers/me", NotSignedIn, "404", WrongRole },
         { "GET", "/api/drivers/{id}", NotSignedIn, "404", "404" },
         { "GET", "/api/drivers/by-identifier/{identifier}", NotSignedIn, "404", "404" },
         { "POST", "/api/rentals", NotSignedIn, "400", WrongRole },

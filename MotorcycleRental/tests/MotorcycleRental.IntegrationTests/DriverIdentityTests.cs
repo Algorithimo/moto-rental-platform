@@ -81,7 +81,7 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
 
         (await _ana.PostAsync("/api/drivers", SignUp())).AssertRefused(AlreadyRegistered);
 
-        Assert.Equal(lost.Id, (await _ana.ReadAsync($"/api/drivers/{lost.Id}")).Id);
+        Assert.Equal(lost.Id, (await _ana.ReadAsync("/api/drivers/me")).Id);
         Assert.Equal(1, await DriversAsync());
     }
 
@@ -94,6 +94,7 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
 
         (await _bruno.PostAsync("/api/drivers", SignUp(cnpj, cnhNumber))).AssertRefused(refusal);
 
+        (await _bruno.ReadAsync("/api/drivers/me")).AssertNotFound("Driver not found");
         Assert.Equal(1, await DriversAsync());
     }
 
@@ -144,5 +145,26 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
 
         refused.AssertRefused(RegisterFirst);
         Assert.Empty(await RentalsAsync());
+    }
+
+    [Fact]
+    public async Task A_driver_finds_their_registration_with_the_sign_in_alone()
+    {
+        await _bruno.SignUpDriverAsync(cnpj: CompanyOfBruno, cnhNumber: LicenceOfBruno);
+        var created = await _ana.SignUpDriverAsync();
+
+        var found = await _ana.ReadAsync("/api/drivers/me");
+
+        Assert.Equal(HttpStatusCode.OK, found.Status);
+        Assert.Equal((await _ana.ReadAsync($"/api/drivers/{created.Id}")).Data.GetRawText(), found.Data.GetRawText());
+        Assert.Equal(created.Id, found.Id);
+    }
+
+    [Fact]
+    public async Task Who_is_not_registered_finds_none()
+    {
+        (await _ana.SignUpDriverAsync()).AssertCreated();
+
+        (await _bruno.ReadAsync("/api/drivers/me")).AssertNotFound("Driver not found");
     }
 }

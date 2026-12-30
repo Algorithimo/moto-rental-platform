@@ -146,6 +146,7 @@ public class ErrorKindTests
         Func<Task>[] operations =
         [
             () => drivers.CreateAsync(new CreateDriverRequest("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person),
+            () => drivers.GetOwnAsync(Renting.Person),
             () => drivers.GetByIdAsync(id),
             () => drivers.GetByIdentifierAsync("DRV-001"),
             () => drivers.UpdateCNHImageAsync(id, Photo()),

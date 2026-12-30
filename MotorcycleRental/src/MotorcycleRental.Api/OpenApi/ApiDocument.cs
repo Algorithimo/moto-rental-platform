@@ -16,7 +16,7 @@ namespace MotorcycleRental.Api.OpenApi
 
             ## From the first motorcycle to the return
             1. `POST /api/admin/motorcycles` registers a motorcycle.
-            2. `POST /api/drivers` signs a driver up. The answer has the id of the driver.
+            2. `POST /api/drivers` signs up who signed in as a driver. The answer has the id of the driver; `GET /api/drivers/me` finds it again.
             3. `POST /api/drivers/{id}/cnh-image` sends the photo of the driving licence.
             4. `GET /api/motorcycles/available` lists the motorcycles that can be rented, and `GET /api/rentals/plans` the plans with their prices.
             5. `POST /api/rentals` rents a motorcycle, from the next day on. The answer has the id of the rental.

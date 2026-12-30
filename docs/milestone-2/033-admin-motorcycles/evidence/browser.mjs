@@ -2,7 +2,7 @@
 //   folder=$(bash docs/milestone-2/028-api-authorization/evidence/local-copy.sh make)
 //   node docs/milestone-2/033-admin-motorcycles/evidence/browser.mjs "$(cygpath -m "$folder")" [pictures] [pictures of the prototype]
 //   bash docs/milestone-2/028-api-authorization/evidence/local-copy.sh remove "$folder"
-// It takes about three minutes, two of them for tokens to end (C8 and C11). The copy gets a higher limit of requests: the 25
+// It takes about four minutes, three of them for tokens to end (C8 and C11). The copy gets a higher limit of requests: the 25
 // motorcycles of C4 are stored in a few seconds, and the limit of a minute is not what these checks are about.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -223,6 +223,18 @@ async function checks() {
   if (asked) await e.type('admin');
   await e.shows('Sign out');
   check('the provider back, "Try again" signs in anew', !(await e.text()).includes('signed out'), { passwordAsked: asked, url: await e.url() });
+
+  console.log('\nC11, second part. The screen that asked for the renewal is left while the provider is silent');
+  await e.press('Motorcycles'); await e.shows('Page 1 of 2');
+  run('docker', ['pause', 'i28_keycloak']); // it takes the request and answers nothing
+  await sleep(52_000);
+  e.calls.length = 0; await e.press('Search');
+  await until('the 401 of the list', async () => e.calls.includes(`${LIST} 401`));
+  await e.press('Register a motorcycle');
+  const left = await e.url();
+  await e.shows('You were signed out', 45);
+  check('left for the form, and put out from there', left === '/motorcycles/new' && (await e.url()) === '/signin/unavailable' && (await e.stored()) === '{"local":{},"session":{}}', { left, url: await e.url(), text: await e.text() });
+  run('docker', ['unpause', 'i28_keycloak']);
 
   console.log('\nC9. The console of every tab, in every step');
   browser.checkConsole();

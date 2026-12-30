@@ -1,9 +1,27 @@
 import { Routes } from '@angular/router';
 
+import { Area } from './area/area';
+import { AREAS } from './area/areas';
+import { has, refused, signedIn, signedOut, start } from './auth/guards';
 import { Home } from './home/home';
 import { NotFound } from './not-found/not-found';
+import { Shell } from './shell/shell';
+import { Callback } from './signin/callback';
+import { SignIn } from './signin/sign-in';
 
 export const routes: Routes = [
-  { path: '', component: Home },
+  { path: '', pathMatch: 'full', component: SignIn, canActivate: [start], data: { state: 'start' } },
+  { path: 'signin/callback', component: Callback },
+  { path: 'signin/unavailable', component: SignIn, data: { state: 'unavailable' } },
+  { path: 'signin/ended', component: SignIn, canActivate: [signedOut], data: { state: 'ended' } },
+  { path: 'signin/forbidden', component: SignIn, canActivate: [refused], data: { state: 'forbidden' } },
+  { path: 'signed-out', component: SignIn, canActivate: [signedOut], data: { state: 'signed-out' } },
+  { path: 'status', component: Home },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [signedIn],
+    children: AREAS.map((area) => ({ path: area.path, component: Area, canActivate: [has(area.role)], data: area })),
+  },
   { path: '**', component: NotFound },
 ];

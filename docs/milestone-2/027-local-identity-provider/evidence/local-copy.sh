@@ -25,6 +25,7 @@ unpack() { # <folder> <commit>
     -e 's/"127\.0\.0\.1:(4200|5432|5050|5672|8080|8180|8090|8091):/"127.0.0.1:2\1:/; s/"127\.0\.0\.1:15672:/"127.0.0.1:35672:/; s/"127\.0\.0\.1:10000:/"127.0.0.1:30000:/' \
     -e 's#KC_HOSTNAME: http://localhost:8180#KC_HOSTNAME: http://localhost:28180#' \
     -e 's#API_URL: http://localhost:8080#API_URL: http://localhost:28080#' \
+    -e 's#OIDC_ISSUER: http://localhost:8180#OIDC_ISSUER: http://localhost:28180#' \
     -e 's#(Cors__AllowedOrigins__0: http://localhost):4200#\1:24200#' docker-compose.yml
   sed -i -E 's/-p motorcycle-rental-smoke/-p i27/; s/localhost:(4200|8080|8180|8090)/localhost:2\1/; s/127\.0\.0\.1:4200/127.0.0.1:24200/' smoke-test.sh
   [ ! -f get-token.sh ] || sed -i 's/127\.0\.0\.1:8180/127.0.0.1:28180/' get-token.sh

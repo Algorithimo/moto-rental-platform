@@ -1,0 +1,109 @@
+## node docs/tools/check-artifacts.mjs
+23 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 45, SUC 19, UC 15, UT 106
+0 problems
+exit 0
+
+## node docs/tools/check-plan.mjs docs/milestone-2/032-angular-login/plan.md
+1 plans checked, 0 problems
+exit 0
+
+## node docs/tools/check-roadmap.mjs
+144 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+
+## node docs/issues/001-diagnosis/check-references.mjs
+docs/requirements-specification.md: 32 references, 0 broken
+
+
+167 references, 0 broken
+exit 0
+
+## node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+tables: 6 and 6; unique indexes: 9; foreign keys: 2
+services: 12; decision records: 11; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 38
+0 differences
+exit 0
+
+## node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+
+## node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+requirements: 29 with a case, 5 listed with none
+states: automated 64, partly automated 36, no test 2, planned 15, checked by a script 1, partly checked by a script 1
+tests pointed to: 142; sentences checked: 68; open issues named: 10; issues that receive cases: 12
+0 differences
+exit 0
+
+## node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+flows: 112 in the 14 use cases, 81 in a state, 31 in the list of the ones with none
+sentences: 43 of the API, 109 of the screen; amounts: 5 plans, 5 returns
+look: 5612 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 119, all to be of the folder
+20 seconds, 0 differences
+exit 0
+
+## node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+in the sources: states 104, walk steps compared 42, functional cases 119
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit 0
+
+## node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
+ports: 16; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 37 (#303 #320 #33 #41 #43 #57 #68 #69 #70)
+0 differences
+exit 0
+
+## the tests of the tools: git ls-files -z '*.test.mjs' | xargs -0 node --test
+ℹ tests 100
+ℹ pass 100
+ℹ fail 0
+
+## the breaks added for #32, 086-functional-test-cases/evidence/deliberate-breaks.mjs
+(s) a word of the title of a test of the front end changed (#32)
+  exit 1, named
+--
+(t) a test of the front end moved to another project (#32)
+  exit 1, named
+## the breaks added for #32, 088-ui-test-cases/evidence/deliberate-breaks.mjs
+(t) the file of a test that does not exist (#32)
+  exit 1, named, 1 differences
+--
+(u) a file with no test of the case (#32)
+  exit 1, named, 1 differences
+--
+(v) an open issue that names a file (#32)
+  exit 1, named, 2 differences
+## the breaks added for #32, 089-collaborations/evidence/deliberate-breaks.mjs
+(q) a file of the front end that does not exist (#32)
+  exit 1, named, 1 differences
+
+## Again after the merge of main with #57: exit code, script and last line
+0 docs/tools/check-artifacts.mjs: 0 problems
+0 docs/tools/check-roadmap.mjs: 144 listed issues, 57 tasks: 0 problems, 0 warnings
+0 docs/issues/001-diagnosis/check-references.mjs: 169 references, 0 broken
+0 docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs: 0 differences
+0 docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs: 0 differences
+0 docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs: 0 differences
+0 docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs: 0 differences
+0 docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs: 0 differences
+0 docs/tools/check-plan.mjs docs/milestone-2/032-angular-login/plan.md: 1 plans checked, 0 problems
+
+## Again after the review and the merge of main with #303: exit code, script and last line
+0 docs/tools/check-artifacts.mjs: 0 problems
+0 docs/tools/check-roadmap.mjs: 144 listed issues, 57 tasks: 0 problems, 0 warnings
+0 docs/issues/001-diagnosis/check-references.mjs: 169 references, 0 broken
+0 docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs: 0 differences
+0 docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs: 0 differences
+0 docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs: 0 differences
+0 docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs: 20 seconds, 0 differences
+0 docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs: 0 differences
+0 docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs: 0 differences
+0 docs/tools/check-plan.mjs docs/milestone-2/032-angular-login/plan.md: 1 plans checked, 0 problems

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, of, timeout } from 'rxjs';
 
@@ -22,5 +22,13 @@ export class ApiClient {
         timeout(5000),
         catchError(() => of('unavailable' as const)),
       );
+  }
+
+  /** The status of a read, 0 with no answer. For the areas that are not built yet: #33 to #36 remove it. */
+  statusOf(path: string): Observable<number> {
+    return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
+      map(({ status }) => status),
+      catchError(({ status }: HttpErrorResponse) => of(status)),
+    );
   }
 }

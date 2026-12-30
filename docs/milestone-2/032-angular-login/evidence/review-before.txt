@@ -1,0 +1,15 @@
+# browser.mjs with "review", against the commit refused (138bded), before the corrections
+
+Review 1. /signin/forbidden in a new tab, with no session
+FAIL the administrator lands on the first screen of the role: /signin/forbidden: Rent a motorcycle by the day Your account may not open this page Sign in with an account that may open it. Sign in with another account
+
+Review 2. Sign out, sign in again, Back twice
+     the ID token was in the address of the sign-out; it is in the history of the tab: false
+ok   the API refuses that ID token as the token of a request: 401
+     Back, one: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles This screen is not built
+     Back, two: /signed-out: Rent a motorcycle by the day You signed out Sign in again
+FAIL no page says "You signed out": /signed-out
+FAIL /signed-out typed with a session open leads to the first screen: /signed-out: Rent a motorcycle by the day You signed out Sign in again
+FAIL /signin/ended typed with a session open leads to the first screen: /signin/ended: Rent a motorcycle by the day Your session ended. Sign in aga
+
+4 FAILED

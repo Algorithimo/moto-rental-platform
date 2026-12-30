@@ -87,10 +87,17 @@ for (const name of new Set(ofState.map((c) => c.name))) if (ofState.filter((c) =
 compare('menus', Object.keys(MENUS).map((role) => `menu, ${role === 'admin' ? 'administrator' : role}`), cases.filter((c) => c.section === 'menu').map((c) => c.state));
 
 const byName = Object.fromEntries(ofState.map((c) => [c.name, c]));
-const TEST = /^(component \(#\d+\)(; component \(#\d+\))?(; end to end \(#\d+\))?|end to end \(#\d+\)|not automated: .+)$/;
+const COMPONENT = 'component \\(#\\d+\\)(?:, in `web/[\\w./-]+\\.spec\\.ts`)?';
+const TEST = new RegExp(`^(${COMPONENT}(; ${COMPONENT})?(; end to end \\(#\\d+\\))?|end to end \\(#\\d+\\)|not automated: .+)$`);
 for (const c of cases) {
   if (!TEST.test(c.test)) differ(`test: ${c.number}: "${c.test}"`);
-  for (const n of all(c.test, /\(#(\d+)\)/g).map((m) => +m[1])) if (!listed.includes(n) || closed.includes(n)) differ(`test: ${c.number}: #${n} is not an open issue`);
+  // A closed issue wrote its test: the row says the file, and one of its tests has the identifier of the case. An open one has no file.
+  for (const [, n, file] of all(c.test, /\(#(\d+)\)(?:, in `([^`]+)`)?/g)) {
+    if (!listed.includes(+n)) differ(`test: ${c.number}: #${n} is not in the roadmap`);
+    if (closed.includes(+n) !== Boolean(file)) differ(`test: ${c.number}: #${n} is ${file ? 'open and names a file' : 'closed and names no file'}`);
+    if (file && !existsSync(join(root, file))) differ(`test: ${c.number}: not found: ${file}`);
+    else if (file && !new RegExp(`\\bit\\(\\s*['"\`]${c.number} `).test(read(file))) differ(`test: ${c.number}: no test of ${file} has its identifier`);
+  }
   for (const [ft] of all(c.line, /FT-\d+/g)) if (!functional.includes(ft)) differ(`data: ${c.number}: ${ft} is not a functional test case`);
   const automated = !c.test.startsWith('not automated');
   const named = all(c.line, /`([\w-]+)`/g).map((m) => m[1]).filter((name) => drawn[name]);

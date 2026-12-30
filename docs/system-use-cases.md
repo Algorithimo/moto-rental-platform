@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.6, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.7, 2026-12-30 (1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -20,7 +20,7 @@ A use case here says how the platform, **as Milestone 2 leaves it**, answers eac
 
 | # | Name | Actor | Business use case | Screen | Detailed |
 |---|---|---|---|---|---|
-| SUC-01 | Sign in | Administrator, Driver | UC-13 | planned (#32) | yes |
+| SUC-01 | Sign in | Administrator, Driver | UC-13 | exists (#32) | yes |
 | SUC-02 | Consult the fleet | Administrator | UC-02 | planned (#33) | yes |
 | SUC-03 | Register a motorcycle | Administrator | UC-01 | planned (#33) | yes |
 | SUC-04 | Consult the notifications | Administrator | UC-05 | planned (#34) | yes |
@@ -68,18 +68,18 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Administrator, Driver.
 - **Business use case:** UC-13.
 - **Requirements:** FR-30, FR-31.
-- **Screen:** planned (#32).
-- **Precondition:** the person has an account at the identity provider. Today it runs on the local stack only and starts with a test administrator and a test driver.
-- **Endpoint:** none of the API. The sign-in happens at the identity provider, and the API checks the token it receives: signature, issuer, audience and expiry. Until the application exists, only the script `MotorcycleRental/get-token.sh` asks for a token, for the two test people.
+- **Screen:** planned by the prototype (`signin`) and built in `web/src/app/signin` (#32).
+- **Precondition:** the person has an account at the identity provider. Today it runs on the local stack only (the published one is planned (#30)) and starts with a test administrator and a test driver.
+- **Endpoint:** none of the API. The sign-in happens at the identity provider, and the API checks the token it receives: signature, issuer, audience and expiry. A script gets a token of a test person with `MotorcycleRental/get-token.sh`.
 - **Main flow:**
-  1. The person asks to sign in, and the application sends them to the identity provider, planned (#32).
+  1. The person asks to sign in, and the application sends them to the identity provider.
   2. The person proves who they are at the identity provider.
-  3. The provider sends the person back to the application, planned (#32), with what the application exchanges for a token. The token carries the role, `admin` or `driver`.
-  4. The application shows what the role may use and hides the rest, planned (#32). The API checks the token and the role at each request.
+  3. The provider sends the person back to the application, with what the application exchanges for a token. The token carries the role, `admin` or `driver`.
+  4. The application shows what the role may use and hides the rest. The areas of #33 to #37 are not built yet, and each says so. The API checks the token and the role at each request.
 - **Alternative flows:**
   - A1. The person has no account: they create one at the identity provider and get the role driver.
-  - A2. The person signs out, and nothing of their role is shown any more, planned (#32). A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
-  - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#32).
+  - A2. The person signs out, and nothing of their role is shown any more. The session at the provider ends too; when the provider does not answer, the application says that it may still be open. A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
+  - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it.
   - A4. The provider is down and the API already has its keys: requests with a token still valid are answered as usual.
 - **Exceptions:**
   - E1. The provider does not accept what the person typed: the provider says so and no token is given.
@@ -427,7 +427,6 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
-| Where the browser keeps the tokens | SUC-01 | decided in #32 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | Where the payment state is read | SUC-16 | decided in #68 |
 | The monitoring panel | SUC-19 | decided in #41 and #43 |

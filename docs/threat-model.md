@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67, and of the photos, with #24, these three on 2026-12-30; and the front end, with #31, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67, and of the photos, with #24, these three on 2026-12-30; and the front end, with #31, and its sign-in, with #32, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -55,7 +55,7 @@ Default: the published environment, turned off since 2026-12-29. Blue: only in t
 flowchart TB
   subgraph TB1["TB-1 Clients"]
     client["Browser or other client"]
-    angular["Angular front end (#31)"]
+    angular["Angular front end (#31, #32)"]
   end
 
   subgraph TB7["TB-7 Identity provider"]
@@ -163,7 +163,7 @@ flowchart TB
 | TB-4 | The API and the place of the photos | Licence photos | The name is made by the server and the content has to be of an accepted format (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs`). Locally the container of the photos has no public access, and the storage asks for a key of its own, random (`MotorcycleRental/init-env.sh`). Published: the photos are in the folder of the API, and the name must stay inside it (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`) |
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with its required checks green (`.github/rulesets/main.json`: seven since #31, "Front end" the seventh, applied right after its merge) |
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
-| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. Published: it does not exist yet |
+| TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. The page signs a person in with the code flow and PKCE, and keeps the tokens in its memory (`web/src/app/auth/oidc-provider.ts`, #32); the ID token alone also goes in the address of the sign-out, to the provider (`id_token_hint`). Published: it does not exist yet |
 | TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | The simulator asks for one secret to take a charge and for another, at a port apart, to change what it delivers (`MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`); its ports answer only to the machine itself, and it signs each event. The side that receives them does not exist yet (#68), nor does the live channel (#69) |
 | TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
 
@@ -262,7 +262,7 @@ The other categories have no row: the local stack holds invented data and serves
 |---|---|---|---|---|---|---|
 | TM-44 | TB-7 | Spoofing | The people made for tests, or a secret of the local provider, are versioned with a value that works somewhere else | treated | none | #27, D186: the versioned file has no password and no secret, and the ones of the machine are random. `MotorcycleRental/check-realm.sh`, run by `MotorcycleRental/smoke-test.sh` |
 | TM-45 | TB-7 | Elevation of privilege | The role of administrator is given to who should not have it, or is read from a place the person can change | treated | RK-01 | #27, #28. Who signs up gets `driver` alone, that role holds no other and no client sees another one (`MotorcycleRental/check-realm.sh`); the API reads the role only in the claim `roles` of a signed token (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TokenTests.cs`) |
-| TM-46 | TB-7 | Spoofing | A sign-in is taken from the browser of a person and used by another | open | none | #32 |
+| TM-46 | TB-7 | Spoofing | A sign-in is taken from the browser of a person and used by another | treated | RK-68 | #32, D236: a stolen code is useless without the PKCE proof, and a code that the tab did not ask for is refused; no token is in a storage of the browser, the ID token that goes in the address of the sign-out is refused by the API, and the sign-out ends the session at the provider (`web/src/app/auth/oidc-provider.spec.ts`, `web/src/app/auth/session.spec.ts`); the page runs only its own files (`web/nginx.conf.template`, read by `MotorcycleRental/smoke-test.sh`). What is left is RK-68 |
 | TM-47 | TB-7 | Spoofing | The people made for tests, or the settings made for development, reach the published environment | open | none | #30 |
 
 A token that was changed, or signed by somebody else, is refused (#28, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TokenTests.cs`). Repudiation is TM-05. Information disclosure and denial of service depend on the published provider, which is not chosen, and are looked at before the plan of #30.
@@ -321,6 +321,10 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 - Question 8, its part of #29: the administrator reads any driver and any rental, and changes none; who has both roles changes only their own.
 - Question 9: the `sub` enters the hash of the scope (D211). An answer stored before is given to nobody.
 
+**Answered by #32** ([result](milestone-2/032-angular-login/result.md)):
+
+- Question 10, how a sign-in ends: with "Sign out", which clears the page and ends the session at the provider, or when the provider refuses to renew it (30 minutes with no renewal, or 10 hours). The page renews a token only when the API answers 401, so nothing keeps alive the session of an absent person. A tab that is reloaded asks the provider again, with nothing typed. When the provider does not answer a sign-out, the page says that the session there may still be open (PA-119).
+
 ### Before anything is published again: the local sign-in
 
 | # | Question | Issue | Threats |
@@ -356,7 +360,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 **Threats whose risk is "none".** The register has no row for them, for one of these reasons:
 
 - they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-50, TM-52, TM-58;
-- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-46, TM-47, TM-51, TM-55, TM-56;
+- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-47, TM-51, TM-55, TM-56;
 - they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009, D211), TM-07 (D104, D198), TM-41 (#166).
 
 **Risks of the register with no threat here:**
@@ -402,11 +406,11 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 58 threats: 36 treated, 6 accepted and 16 open. 37 come from a risk of the register and 21 have none.
+There are 58 threats: 37 treated, 6 accepted and 15 open. 38 come from a risk of the register and 20 have none.
 
 **Threats by boundary:** TB-1 has 19, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 16 of the 44 risks have a threat; the other 28 are in section 7.
+**Risks to threats.** 17 of the 45 risks have a threat; the other 28 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|
@@ -418,6 +422,7 @@ There are 58 threats: 36 treated, 6 accepted and 16 open. 37 come from a risk of
 | RK-29 | Security | TM-19, TM-20, TM-21, TM-33 |
 | RK-34 | Security | TM-10 |
 | RK-41 | Security | TM-42 |
+| RK-68 | Security | TM-46 |
 | RK-05 | Product | TM-24, TM-26 |
 | RK-06 | Product | TM-16 |
 | RK-07 | Product | TM-16 |
@@ -427,7 +432,7 @@ There are 58 threats: 36 treated, 6 accepted and 16 open. 37 come from a risk of
 | RK-33 | Process | TM-34, TM-35 |
 | RK-35 | Product | TM-15 |
 
-The 8 security risks of the register each have at least one threat.
+The 9 security risks of the register each have at least one threat.
 
 **Open threats to issues:**
 
@@ -435,7 +440,6 @@ The 8 security risks of the register each have at least one threat.
 |---|---|
 | #23 | TM-26 (with #166), TM-27 |
 | #30 | TM-47 |
-| #32 | TM-46 |
 | #39 | TM-22 |
 | #40 | TM-23 |
 | #41 | TM-55 |

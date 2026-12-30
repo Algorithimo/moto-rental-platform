@@ -1,0 +1,61 @@
+# The corrections of the review of #32, each test seen red before its code (npm test, the lines of the result)
+
+## 1 and 3. /signin/forbidden: red, with the guard that kept its address
+FAIL   web  src/app/auth/guards.spec.ts > guards > with nobody signed in, the refusal leads to the sign-in, and the person then sees the first screen of their role
+AssertionError: expected '/signin/forbidden' to be '/motorcycles' // Object.is equality
+Expected: "/motorcycles"
+Received: "/signin/forbidden"
+FAIL   web  src/app/auth/guards.spec.ts > guards > after a reload, the refusal resumes the session, and the person comes back to the first screen of their role
+AssertionError: expected '/signin/forbidden' to be '/motorcycles' // Object.is equality
+Expected: "/motorcycles"
+Received: "/signin/forbidden"
+Tests  2 failed | 134 passed (136)
+
+## Red again with no guard at all on the route
+FAIL   web  src/app/auth/guards.spec.ts > guards > with nobody signed in, the refusal leads to the sign-in, and the person then sees the first screen of their role
+AssertionError: expected '/signin/forbidden' to be '/' // Object.is equality
+Expected: "/"
+Received: "/signin/forbidden"
+FAIL   web  src/app/auth/guards.spec.ts > guards > after a reload, the refusal resumes the session, and the person comes back to the first screen of their role
+AssertionError: expected [] to deeply equal [ 'resume' ]
+Tests  2 failed | 134 passed (136)
+
+## Green
+Tests  136 passed (136)
+
+## 2. /signed-out and /signin/ended with a session or the mark: red
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signed-out is not said to who is signed in: it leads to their first screen
+AssertionError: expected '/signed-out' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/signed-out"
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signin/ended is not said to who is signed in: it leads to their first screen
+AssertionError: expected '/signin/ended' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/signin/ended"
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signed-out is not said in a tab that was signed in: it resumes the session
+AssertionError: expected '/signed-out' not to be '/signed-out' // Object.is equality
+FAIL  |web| src/app/auth/guards.spec.ts > guards > /signin/ended is not said in a tab that was signed in: it resumes the session
+AssertionError: expected '/signin/ended' not to be '/signin/ended' // Object.is equality
+Tests  4 failed | 136 passed (140)
+
+## Green
+Tests  140 passed (140)
+
+## 2, when the browser keeps the page and brings it back, so no guard runs: red
+FAIL  |web| src/app/signin/sign-in.spec.ts > SignIn > /signed-out brought back by the browser after a new sign-in resumes the session
+FAIL  |web| src/app/signin/sign-in.spec.ts > SignIn > /signin/ended brought back by the browser after a new sign-in resumes the session
+AssertionError: expected [] to deeply equal [ 'resume' ]
+Tests  2 failed | 140 passed (142)
+
+## Green
+Tests  142 passed (142)
+
+## The refresh token after a second 401 (Session.end): red
+FAIL  |web| src/app/auth/oidc-provider.spec.ts > OidcProvider > forgets the refresh token when told that the session is over: a renewal sends nothing
+AssertionError: expected { …(2) } to be 'refused' // Object.is equality
+FAIL  |web| src/app/auth/session.spec.ts > Session > the end of the session drops the refresh token too, and a sign-out leaves that to the provider, which needs its hint
+AssertionError: expected [ 'complete' ] to deeply equal [ 'complete', 'forget' ]
+Tests  2 failed | 142 passed (144)
+
+## Green (the test of the second 401 in auth.interceptor.spec.ts asks for it too)
+Tests  144 passed (144)

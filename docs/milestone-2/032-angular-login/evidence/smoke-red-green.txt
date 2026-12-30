@@ -1,0 +1,155 @@
+# The smoke test in the disposable copy: each new check with one thing broken, then the whole (2026-12-30).
+# S3 first asked the document of the provider, which Keycloak gives to any origin: it passed with the origin of the page taken out of the realm. It asks the exchange of the code since then.
+=== S1 broken: the setting has another issuer
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+FAIL: /config.json has the issuer http://localhost:8180/realms/other, and the tokens have http://localhost:8180/realms/moto-rental
+exit code 1
+=== S2 broken: the policy without the slash
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+FAIL: the policy of / is not the expected one: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental
+exit code 1
+=== S3 broken: the provider does not know the origin of the page
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:8080 and http://localhost:8180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page read its document, and sends a person back to http://localhost:4200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+exit code 0
+=== S4 broken: the provider does not know the callback address
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:8080 and http://localhost:8180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+FAIL: the identity provider answered 400 to a sign-in that comes back to http://localhost:4200, and not 200
+exit code 1
+=== S4 broken: the provider takes 127.0.0.1 too
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:8080 and http://localhost:8180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+FAIL: the identity provider answered 200 to a sign-in that comes back to 127.0.0.1, and not 400
+exit code 1
+=== whole, as committed
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:8080 and http://localhost:8180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page read its document, and sends a person back to http://localhost:4200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+exit code 0
+=== S3 broken, with the question changed to the exchange of the code: the provider does not know the origin of the page
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:8080 and http://localhost:8180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+FAIL: the identity provider does not let the page exchange its code for tokens (answered '')
+exit code 1
+=== whole, with that change
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:8080 and http://localhost:8180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page exchange its code, and sends a person back to http://localhost:4200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+exit code 0

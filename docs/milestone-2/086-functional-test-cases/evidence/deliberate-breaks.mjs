@@ -34,6 +34,8 @@ const breaks = [
   ['(p) a case taken from the missing tests', () => page.replace('done twice | FT-070, FT-104 |', 'done twice | FT-070 |'), 'in the source and not in the page: FT-104'],
   ['(q) "partly" taken from a case checked by a script, whose flow is open in #28', inRow('FT-010', /partly checked by (`[^`]+`, by hand): .* \|$/, 'checked by $1 |'), 'FT-010 is checked by a script and SUC-01 E5 is open in #28'],
   ['(r) the script that checks a case renamed', inRow('FT-002', 'sign-up.mjs', 'sign-in.mjs'), 'not found: docs/milestone-2/027-local-identity-provider/evidence/sign-in.mjs'],
+  ['(s) a word of the title of a test of the front end changed (#32)', () => page.replace('`shell.spec.ts: UT-105 the menu of the administrator', '`shell.spec.ts: UT-105 the menu of an administrator'), 'not found in the web tests: shell.spec.ts: UT-105 the menu of an administrator'],
+  ['(t) a test of the front end moved to another project (#32)', () => page.replace(/(`shell\.spec\.ts: UT-105 [^`]+` \|) web/, '$1 unit'), 'not found in the unit tests: shell.spec.ts: UT-105'],
 ];
 
 const folder = mkdtempSync(join(tmpdir(), 'ft-breaks-'));

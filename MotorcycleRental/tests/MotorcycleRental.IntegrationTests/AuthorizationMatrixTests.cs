@@ -18,8 +18,9 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
 {
     private const string UnknownId = "11111111-1111-1111-1111-111111111111";
 
-    // what a caller receives: "yes" is what the endpoint answers to somebody with both roles
-    private const string Yes = "yes", NotSignedIn = "401", WrongRole = "403";
+    // The other statuses are of the endpoint itself: 404 for an id nobody has, 400 for a body with nothing in it.
+    // They are written here and not asked of the API, which would agree with itself when it refuses everybody
+    private const string NotSignedIn = "401", WrongRole = "403";
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
@@ -28,39 +29,37 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
     /// <summary>Method, address, no token, driver, administrator.</summary>
     public static TheoryData<string, string, string, string, string> Matrix => new()
     {
-        { "GET", "/health", Yes, Yes, Yes },
-        { "GET", "/health/ready", Yes, Yes, Yes },
-        { "GET", "/api/rentals/plans", Yes, Yes, Yes },
-        { "GET", "/health/outbox", NotSignedIn, WrongRole, Yes },
-        { "GET", "/api/admin/motorcycles", NotSignedIn, WrongRole, Yes },
-        { "GET", "/api/admin/motorcycles/{id}", NotSignedIn, WrongRole, Yes },
-        { "POST", "/api/admin/motorcycles", NotSignedIn, WrongRole, Yes },
-        { "PUT", "/api/admin/motorcycles/{id}/plate", NotSignedIn, WrongRole, Yes },
-        { "DELETE", "/api/admin/motorcycles/{id}", NotSignedIn, WrongRole, Yes },
-        { "GET", "/api/admin/notifications", NotSignedIn, WrongRole, Yes },
-        { "GET", "/api/motorcycles/available", NotSignedIn, Yes, Yes },
-        { "POST", "/api/drivers", NotSignedIn, Yes, WrongRole },
-        { "POST", "/api/drivers/{id}/cnh-image", NotSignedIn, Yes, WrongRole },
-        { "GET", "/api/drivers/{id}", NotSignedIn, Yes, Yes },
-        { "GET", "/api/drivers/by-identifier/{identifier}", NotSignedIn, Yes, Yes },
-        { "POST", "/api/rentals", NotSignedIn, Yes, WrongRole },
-        { "POST", "/api/rentals/{id}/simulate-return", NotSignedIn, Yes, WrongRole },
-        { "POST", "/api/rentals/{id}/return", NotSignedIn, Yes, WrongRole },
-        { "GET", "/api/rentals/{id}", NotSignedIn, Yes, Yes },
-        { "GET", "/api/rentals/driver/{driverId}", NotSignedIn, Yes, Yes },
+        { "GET", "/health", "200", "200", "200" },
+        { "GET", "/health/ready", "200", "200", "200" },
+        { "GET", "/api/rentals/plans", "200", "200", "200" },
+        { "GET", "/health/outbox", NotSignedIn, WrongRole, "200" },
+        { "GET", "/api/admin/motorcycles", NotSignedIn, WrongRole, "200" },
+        { "GET", "/api/admin/motorcycles/{id}", NotSignedIn, WrongRole, "404" },
+        { "POST", "/api/admin/motorcycles", NotSignedIn, WrongRole, "400" },
+        { "PUT", "/api/admin/motorcycles/{id}/plate", NotSignedIn, WrongRole, "400" },
+        { "DELETE", "/api/admin/motorcycles/{id}", NotSignedIn, WrongRole, "404" },
+        { "GET", "/api/admin/notifications", NotSignedIn, WrongRole, "200" },
+        { "GET", "/api/motorcycles/available", NotSignedIn, "200", "200" },
+        { "POST", "/api/drivers", NotSignedIn, "400", WrongRole },
+        { "POST", "/api/drivers/{id}/cnh-image", NotSignedIn, "400", WrongRole },
+        { "GET", "/api/drivers/{id}", NotSignedIn, "404", "404" },
+        { "GET", "/api/drivers/by-identifier/{identifier}", NotSignedIn, "404", "404" },
+        { "POST", "/api/rentals", NotSignedIn, "400", WrongRole },
+        { "POST", "/api/rentals/{id}/simulate-return", NotSignedIn, "400", WrongRole },
+        { "POST", "/api/rentals/{id}/return", NotSignedIn, "400", WrongRole },
+        { "GET", "/api/rentals/{id}", NotSignedIn, "404", "404" },
+        { "GET", "/api/rentals/driver/{driverId}", NotSignedIn, "200", "200" },
     };
 
     [Theory]
     [MemberData(nameof(Matrix))]
     public async Task Each_row(string method, string address, string noToken, string driver, string administrator)
     {
-        var expected = await StatusAsync(api.Client, method, address);
-
         foreach (var (who, roles, answer) in new[] { ("nobody", null, noToken), ("driver", new[] { "driver" }, driver), ("administrator", ["admin"], administrator) })
         {
             using var client = api.NewClient().SignIn(roles is null ? null : api.Issuer.Token(roles));
 
-            Assert.Equal((who, answer == Yes ? expected : answer), (who, await StatusAsync(client, method, address)));
+            Assert.Equal((who, answer), (who, await StatusAsync(client, method, address)));
         }
     }
 

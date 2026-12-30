@@ -442,7 +442,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         {
             var (_, _, noToken, driver, administrator) = rows[operation.Name];
             var statuses = operation.Responses.Select(r => r.Status).ToList();
-            if (noToken == "yes")
+            if (noToken != "401")
             {
                 Assert.False(operation.Json.TryGetProperty("security", out _), $"{operation.Name} is public and shows a lock");
                 Assert.DoesNotContain("Who may call it", operation.Description);
@@ -453,8 +453,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
             Assert.Equal("token", Assert.Single(Assert.Single(operation.Json.GetProperty("security").EnumerateArray()).EnumerateObject()).Name);
             var who = (driver, administrator) switch
             {
-                ("yes", "yes") => "a driver or the administrator (role `driver` or `admin`)",
-                ("yes", _) => "a driver (role `driver`)",
+                (not "403", not "403") => "a driver or the administrator (role `driver` or `admin`)",
+                (not "403", _) => "a driver (role `driver`)",
                 _ => "the administrator (role `admin`)"
             };
             Assert.EndsWith($"Who may call it: {who}.", operation.Description);

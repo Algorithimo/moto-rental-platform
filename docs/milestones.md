@@ -42,9 +42,10 @@ Decision: **pending**.
 
 | Artifact | Version | State |
 |---|---|---|
-| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85 to #88 after the prototype |
-| [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84 and #86 to #88 after the prototype |
-| [Functional test cases](functional-test-cases.md) | 1.0 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85, #87 and #88 after the prototype |
+| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85, #86 and #88 |
+| [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84, #86 and #88 |
+| [Functional test cases](functional-test-cases.md) | 1.0 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85 and #88 |
+| [Prototype of the screens](prototype/README.md) | 1.0 | Approved by the owner on 2026-12-29 (#87), after seeing images of it and receiving the file to open; his answers are in PA-92, PA-93, PA-98 and PA-99 of the [progress page](milestone-2/roadmap-andamento.md) |
 
 ## IOC: end of Construction
 
@@ -463,3 +464,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D195 | #86 | One functional test case for each flow of the 15 detailed system use cases: the main flow, each alternative and each exception. The shared refusals get no case; one table points each to the test that proves it | The criterion says one case per flow, and the exceptions are what the screens have to show. Not chosen: main and alternative flows only; the shared refusals repeated in each use case |
 | D196 | #86 | A case is one row at the level of the platform, what is answered and what is stored, with a state: automated, partly automated, no test or planned (#n), or checked by a script when no .NET test reaches it. What the screen shows is left to #88 | A test of a part of a flow is not proof of the flow; without "partly" the page would claim more than the tests do. Not chosen: automated or not |
 | D197 | #86 | The page lists the cases each open issue should receive and the missing tests of what is built, for the owner to approve. No issue is edited and no test is written | It is what the issue leaves out of its scope. Not chosen: edit the issues at once |
+| D199 | #87 | The prototype of the screens is in English and shows a sentence of the API as the API writes it; where that sentence speaks of the protocol, or none exists yet, the screen has words of its own, marked in its README. The language of the real screens is PA-98 | The repository, the artifacts and the refusals are in English, and a refusal has no code to translate by. Not chosen: Portuguese, which would show English refusals or invented translations |
+| D200 | #87 | The prototype is one page with plain scripts and no dependency, opened by a double click. Each state has a name and an address; what is typed is not read, the main button leads to the success and every other state is chosen in the bar of the prototype | #88 can point to a state by its name, and there is no rule to keep equal to the API. Not chosen: Angular with a fake backend, a page that applies the rules, one file for each screen |
+| D201 | #87 | PA-92 and PA-93 are shown with a switch between their options and neither is settled; the other open choices show the simplest reading, marked "Not decided". The panel of SUC-19 is not drawn | The owner answers while looking. SUC-19 belongs to the operator, and its panel is chosen in #41 and #43. Not chosen: drawing only the recommended option |

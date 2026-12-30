@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bar" role="region" aria-label="Prototype controls">
+  <p><strong>Prototype, fake data</strong> <span id="day"></span></p>
+  <a href="#">All screens</a>
+  <label>Screen <select id="pick-screen"></select></label>
+  <label>State <select id="pick-state"></select></label>
+</div>
+<div id="frame">
+  <header id="menu" hidden></header>
+  <main></main>
+</div>
+<aside id="notes" aria-label="Notes of the prototype"></aside>
+<script src="states.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

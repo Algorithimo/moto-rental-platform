@@ -17,7 +17,7 @@
 #     (the API does not reach the storage);
 #   - the front end does not serve its page at its root and at the address of a screen, or serves it for a file that is
 #     not there; does not send its headers, or its policy lets the page call another address than itself and the API;
-#     does not give the address of the API of its setting in /config.json;
+#     does not give the address of the API of its setting in /config.json, or its image holds the config.json of "ng serve";
 #   - the API accepts another origin than the one of the page, or does not accept that one;
 #   - the identity provider tells another issuer, or an address of the keys that is not internal, inside the network;
 #   - the API or the worker is no longer running a little later (the worker stops by itself when it cannot reach the broker).
@@ -115,7 +115,9 @@ for path in / /config.json /missing.js; do
 done
 echo "ok: the page, /config.json and a 404 carry the headers, and the page may call itself and $api only"
 
-# The file that "ng serve" reads has another address: this fails when nginx gives the file and not its setting.
+# The file that "ng serve" reads has another address. It must not be in the image: when nginx cannot write its
+# template, the default of the image would serve it, and the container would pass for healthy with that address.
+compose exec -T web sh -c '[ ! -e /usr/share/nginx/html/config.json ]' || fail "the image holds the config.json of ng serve"
 [ "$api" = "http://localhost:8080" ] || fail "/config.json has the address $api, and not the one of the setting"
 echo "ok: /config.json has the address of the API of the setting"
 

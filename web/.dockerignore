@@ -1,3 +1,5 @@
 node_modules
 dist
 .angular
+# For "ng serve" only: in the image nginx answers /config.json from API_URL, and nothing must answer in its place
+public/config.json

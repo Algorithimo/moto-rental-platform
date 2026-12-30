@@ -1,6 +1,6 @@
 $ node docs/tools/check-artifacts.mjs
 21 pages read
-definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 39, SUC 19, UC 15
+definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 40, SUC 19, UC 15
 0 problems
 exit 0
 
@@ -15,8 +15,8 @@ exit 0
 endpoints: 20 in the code, 20 in the page
 operations of the document tests: 17, the same
 tables: 6 and 6; unique indexes: 8; foreign keys: 2
-services: 7; decision records: 10; qualities: 16 and 16
-addressed: 4, planned: 10, open: 2; planned issues mentioned: 52
+services: 9; decision records: 10; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 50
 0 differences
 exit 0
 

@@ -1,10 +1,10 @@
 $ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
-in the sources: flows 118, requirements 34, risks 11, tests 569, sentences 511, issues 141
+in the sources: flows 118, requirements 34, risks 12, tests 569, sentences 511, issues 141
 flows with a case: 118 of 118 (main 15, alternative 45, exceptions 58)
 cases with a requirement of their card: 118 of 118
 requirements: 29 with a case, 5 listed with none
-states: automated 51, partly automated 35, no test 2, planned 30
-tests pointed to: 97; sentences checked: 62; open issues named: 16; issues that receive cases: 18
+states: automated 46, partly automated 40, no test 2, planned 26, checked by a script 1, partly checked by a script 3
+tests pointed to: 97; sentences checked: 62; open issues named: 15; issues that receive cases: 17
 0 differences
 exit 0
 

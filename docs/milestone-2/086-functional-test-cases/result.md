@@ -4,7 +4,7 @@
 
 ## What was done
 
-[`docs/functional-test-cases.md`](../../functional-test-cases.md), version 1.0: 118 cases, one for each flow of the 15 detailed system use cases, checked against the code at `ca4a5cc`. Of them 51 are automated, 35 in part, 2 have no test and 30 are planned by an open issue; 97 tests are pointed to. A [script](evidence/check-test-cases.mjs) compares the page with its sources. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
+[`docs/functional-test-cases.md`](../../functional-test-cases.md), version 1.0: 118 cases, one for each flow of the 15 detailed system use cases, checked against the code at `4e197fc`, with #27 in it. Of them 46 are automated, 40 in part, 2 have no test, 26 are planned by an open issue, 1 is checked by a script and 3 in part by a script; 97 tests are pointed to. A [script](evidence/check-test-cases.mjs) compares the page with its sources. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
 
 ## Acceptance criteria
 
@@ -21,7 +21,7 @@
 | Check | Result |
 |---|---|
 | V1 to V4 | 0 differences ([01](evidence/01-check.txt)) |
-| V5 | 16 deliberate breaks, the 14 of the plan and two more, each refused and named; the untouched page exits 0 ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
+| V5 | 18 deliberate breaks, the 14 of the plan and four more, each refused and named; the untouched page exits 0 ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
 | V6 | Table of the writer ([03](evidence/03-cases-against-tests.md)); to be checked by the reviewer |
 | V7 | For the reviewer |
 | V8 | The open choices named in the page: [05](evidence/05-open-choices.txt); to be read by the reviewer |
@@ -35,8 +35,17 @@
 
 - **SUC-10 A1 is partly automated**, and not with no test: the test of the examples of the document sends two photos to one driver.
 - **More cases are in part than the plan foresaw.** It listed the traps it had found. Reading each test against the whole row found others, mostly "nothing is stored" that no test reads. The table of V6 says each.
-- **Two breaks more** (o, p): the script also refuses a case that its screen does not receive and nobody lists, and a case in part that is not among the missing tests.
+- **Four breaks more** (o to r): the script also refuses a case that its screen does not receive and nobody lists, a case in part that is not among the missing tests, a case called checked whose flow is still open, and a script that does not exist.
+- **#27 entered `main` before this.** As the plan foresaw, FT-001, FT-002, FT-006 and FT-010 no longer wait for it and its row left section 9, so 17 issues receive cases. They are proved by scripts of #27 and not by .NET tests: three of them only in part, and three of them by a script that a person runs. The state "partly checked by" was not in the plan, which had only "checked by".
+- **RK-53, which the plan did not foresee**, came with #27: the medium and low risks of section 10 are 12 and not 11. Its case is FT-022, and the start of the stack itself is asked by the smoke test.
 - **Section 7 scrolls a little to the side** on a window of 1600 pixels, as section 8 does: the names of the tests are long and do not break. The tables of the cases fit.
+
+## What the review found
+
+The first version, `1f43975`, was refused for two reasons, both corrected here.
+
+- **Three cases called automated promised a field that no test reads**: FT-019, FT-029 and FT-054. The same mistake was searched in the others and found in FT-038 and FT-061. The table of V6 says what changed in each ([03](evidence/03-cases-against-tests.md)).
+- **PA-95 and PA-96 recommended something else than the plan, with no reason given.** They say again what the plan recommends; what was written before is one of the other options.
 
 ## Found in a source
 
@@ -49,7 +58,7 @@ SUC-10 E6 of the [system use cases](../../system-use-cases.md) says that a photo
 
 ## Open
 
-- PA-95: the missing tests of what exists. The first to write are FT-070 and FT-104, the process that stops after saving.
-- PA-96: which cases enter which issues.
+- PA-95: the missing tests of what exists. Recommended: one new issue for all of them, starting with FT-070 and FT-104, the process that stops after saving.
+- PA-96: which cases enter which issues. Recommended: one line in each issue, with the link of the page and the names of its cases.
 - The sentences of the answers 405 and 415 have no test (section 7).
 - When an issue of the page closes, the script fails on "planned (#n)" until the cases say what exists. That is meant.

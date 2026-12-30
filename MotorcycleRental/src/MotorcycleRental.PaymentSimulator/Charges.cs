@@ -17,11 +17,14 @@ namespace MotorcycleRental.PaymentSimulator
         public ChargeOutcome Ask(Guid rentalId, long amountInCents, bool refuse, out Charge? toSend)
         {
             toSend = null;
-            if (_byRental.TryGetValue(rentalId, out var known))
-                return known.AmountInCents == amountInCents ? ChargeOutcome.Repeated : ChargeOutcome.AnotherAmount;
+            lock (_byRental)
+            {
+                if (_byRental.TryGetValue(rentalId, out var known))
+                    return known.AmountInCents == amountInCents ? ChargeOutcome.Repeated : ChargeOutcome.AnotherAmount;
 
-            _byRental.Add(rentalId, toSend = new Charge(rentalId, amountInCents));
-            return ChargeOutcome.Created;
+                _byRental.Add(rentalId, toSend = new Charge(rentalId, amountInCents));
+                return ChargeOutcome.Created;
+            }
         }
     }
 }

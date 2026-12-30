@@ -8,11 +8,12 @@ namespace MotorcycleRental.Application.Payments
     {
         public const string SecretKey = "Payments:Webhook:Secret";
         public const string ToleranceKey = "Payments:Webhook:ToleranceSeconds";
+        public const int DefaultToleranceSeconds = 300;
 
         /// <summary>The bytes of the secret, which the provider signs with.</summary>
         public required byte[] Key { get; init; }
 
         /// <summary>How far the time of an event may be from the clock of the platform, before it and after it.</summary>
-        public int ToleranceSeconds { get; init; } = 300;
+        public int ToleranceSeconds { get; init; } = DefaultToleranceSeconds;
     }
 }

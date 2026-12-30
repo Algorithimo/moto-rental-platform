@@ -1,16 +1,29 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 
-import { ApiClient } from '../api/api-client';
+import { ApiClient, ApiStatus } from '../api/api-client';
 
 @Component({
   selector: 'app-home',
   template: `
     <h1>Motorcycle rental</h1>
-    <p role="status">Checking the API</p>
+    <p role="status">
+      @switch (status()) {
+        @case ('checking') {
+          Checking the API
+        }
+        @case ('available') {
+          The API is available
+        }
+      }
+    </p>
   `,
 })
 export class Home {
+  protected readonly status = signal<ApiStatus | 'checking'>('checking');
+
   constructor() {
-    inject(ApiClient).health().subscribe();
+    inject(ApiClient)
+      .health()
+      .subscribe((status) => this.status.set(status));
   }
 }

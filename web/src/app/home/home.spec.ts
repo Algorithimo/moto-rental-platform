@@ -40,4 +40,14 @@ describe('Home', () => {
     expect(home.button()).toBeNull();
     home.request();
   });
+
+  it('says that the API is available', () => {
+    const home = open();
+
+    home.request().flush('Healthy');
+    home.fixture.detectChanges();
+
+    expect(home.said()).toBe('The API is available');
+    expect(home.button()).toBeNull();
+  });
 });

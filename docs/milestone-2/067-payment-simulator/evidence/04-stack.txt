@@ -21,11 +21,11 @@ C6. Told to stop with an event that waits for its next attempt; then the same ch
 
 The log of the receiver
 delivery 1: evt_00000000000040008000000000000001, signature good, signed 0 s ago, - s after the one before, answered 204
-delivery 1: evt_00000000000040008000000000000002, signature good, signed 0 s ago, - s after the one before, answered 500
-delivery 2: evt_00000000000040008000000000000002, signature good, signed 0 s ago, 5 s after the one before, answered 500
-delivery 3: evt_00000000000040008000000000000002, signature good, signed 0 s ago, 10 s after the one before, answered 204
-delivery 1: evt_00000000000040008000000000000004, signature good, signed 1 s ago, - s after the one before, answered 204
-delivery 2: evt_00000000000040008000000000000004, signature good, signed 1 s ago, 0 s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000002, signature good, signed 1 s ago, - s after the one before, answered 500
+delivery 2: evt_00000000000040008000000000000002, signature good, signed 1 s ago, 5 s after the one before, answered 500
+delivery 3: evt_00000000000040008000000000000002, signature good, signed 1 s ago, 10 s after the one before, answered 204
+delivery 1: evt_00000000000040008000000000000004, signature good, signed 0 s ago, - s after the one before, answered 204
+delivery 2: evt_00000000000040008000000000000004, signature good, signed 0 s ago, 0 s after the one before, answered 204
 delivery 1: evt_00000000000040008000000000000006, signature good, signed 0 s ago, - s after the one before, answered 204
 delivery 2: evt_00000000000040008000000000000005, signature good, signed 0 s ago, 0 s after the one before, answered 204
 delivery 1: evt_00000000000040008000000000000007, signature bad, signed 1 s ago, - s after the one before, answered 400

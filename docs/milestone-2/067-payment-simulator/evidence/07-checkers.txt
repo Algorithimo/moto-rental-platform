@@ -45,7 +45,7 @@ $ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
 flows: 111 in the 14 use cases, 81 in a state, 30 in the list of the ones with none
 sentences: 43 of the API, 109 of the screen; amounts: 5 plans, 5 returns
 look: 5672 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
-23 seconds, 0 differences
+21 seconds, 0 differences
 exit code 0
 
 $ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs

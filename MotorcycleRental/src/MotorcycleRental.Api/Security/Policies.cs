@@ -13,6 +13,16 @@ namespace MotorcycleRental.Api.Security
         private const string AdministratorRole = "admin";
         private const string DriverRole = "driver";
 
+        /// <summary>The same rule in words, for the document of the API. A policy with no words stops the document.</summary>
+        public static string WhoMayCall(string? policy) => policy switch
+        {
+            Administrator => $"the administrator (role `{AdministratorRole}`)",
+            Driver => $"a driver (role `{DriverRole}`)",
+            DriverOrAdministrator => $"a driver or the administrator (role `{DriverRole}` or `{AdministratorRole}`)",
+            null => "anybody who signed in",
+            _ => throw new ArgumentOutOfRangeException(nameof(policy), policy, "This policy has no words for the document")
+        };
+
         public static IServiceCollection AddPolicies(this IServiceCollection services)
         {
             services.AddAuthorizationBuilder()

@@ -103,7 +103,12 @@ app.UseMiddleware<RequestSizeMiddleware>();
 if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        // Used when the document offers the page of the provider
+        options.OAuthClientId(SignInDocumentation.Client);
+        options.OAuthUsePkce();
+    });
 }
 
 app.UseAuthentication();

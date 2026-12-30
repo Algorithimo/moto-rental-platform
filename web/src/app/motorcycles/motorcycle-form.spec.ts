@@ -71,4 +71,18 @@ describe('the registration of a motorcycle', () => {
     screen.http.expectNone(API);
     vi.useRealTimers();
   });
+
+  it('UT-020 says that the plate exists, with the form as typed', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await register(screen, { ...TYPED, plate: 'ABC1D23' });
+
+    screen.http.expectOne(API).flush({ detail: 'Plate already exists' }, { status: 409, statusText: 'Conflict' });
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['Plate already exists']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+    expect(screen.input('Plate').value).toBe('ABC1D23');
+    expect(screen.input('Plate').disabled).toBe(false);
+    expect(screen.button('Register').disabled).toBe(false);
+  });
 });

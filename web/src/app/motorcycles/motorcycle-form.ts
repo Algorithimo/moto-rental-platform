@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient } from '../api/api-client';
+import { refusalOf } from '../api/refusal';
+
 
 import { check, Typed } from './motorcycle-rules';
 
@@ -90,7 +92,18 @@ export class MotorcycleForm {
       return;
     }
     this.sending.set(true);
-    this.api.registerMotorcycle({ ...typed, year: Number(typed.year) }).subscribe();
+    this.api.registerMotorcycle({ ...typed, year: Number(typed.year) }).subscribe({
+      error: (error: unknown) => this.failed(error),
+    });
+  }
+
+  private failed(error: unknown): void {
+    this.sending.set(false);
+    const refusal = refusalOf(error);
+    if (refusal.answered) {
+      this.tell(refusal.fields);
+      this.refused.set(refusal.sentence ?? this.refused());
+    }
   }
 
   private tell(mistakes: Partial<Typed>): void {

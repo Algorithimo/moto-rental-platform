@@ -320,3 +320,23 @@ AssertionError: expected [ [], [], [], …(1) ] to deeply equal [ Array(4) ]
  Test Files  1 passed (1)
       Tests  3 passed (3)
 
+=== red 21 UT-020 (exit 1): **/motorcycle-form.spec.ts
+     × UT-020 says that the plate exists, with the form as typed 27ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-020 says that the plate exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'Plate already exists' ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+HttpErrorResponse: Http failure response for http://api.test/api/admin/motorcycles: 409 Conflict
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 409, statusText: 'Conflict', url: 'http://api.test/api/admin/motorcycles', redirected: undefined, responseType: undefined, error: { detail: 'Plate already exists' } }
+This error originated in "src/app/motorcycles/motorcycle-form.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+     Errors  1 error
+
+=== green 21 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+

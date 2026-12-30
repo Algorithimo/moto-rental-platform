@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -20,6 +21,9 @@ public sealed class TestIssuer : HttpMessageHandler
     public const string Audience = "moto-rental-api";
 
     private RsaSecurityKey _key = NewKey();
+
+    /// <summary>The addresses the API asked for, in order.</summary>
+    public ConcurrentQueue<string> Calls { get; } = [];
 
     /// <summary>A key nobody publishes, for a token this provider did not sign.</summary>
     public static RsaSecurityKey NewKey() => new(RSA.Create(2048)) { KeyId = Guid.NewGuid().ToString("N") };
@@ -53,8 +57,9 @@ public sealed class TestIssuer : HttpMessageHandler
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        Calls.Enqueue(request.RequestUri!.AbsolutePath);
         var parameters = _key.Rsa.ExportParameters(includePrivateParameters: false);
-        object? answer = request.RequestUri!.AbsolutePath switch
+        object? answer = request.RequestUri.AbsolutePath switch
         {
             "/realms/suite/.well-known/openid-configuration" => new { issuer = Issuer, jwks_uri = $"{Issuer}/keys" },
             "/realms/suite/keys" => new

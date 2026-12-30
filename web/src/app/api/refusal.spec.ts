@@ -17,4 +17,11 @@ describe('refusalOf', () => {
       fields: { year: 'Year is required', plate: 'First' },
     });
   });
+
+  it('says the sentence of an unexpected error when the answer is not of the API', () => {
+    const unexpected = { answered: true, sentence: 'An error occurred while processing your request', fields: {} };
+
+    expect(refusalOf(answered(502, '<html><title>Bad gateway</title></html>'))).toEqual(unexpected);
+    expect(refusalOf(answered(500, null))).toEqual(unexpected);
+  });
 });

@@ -12,11 +12,11 @@ interface Problem {
   errors?: Record<string, string[]>;
 }
 
+/** The sentence of the API for what nobody expected, said too when what answered was not the API. */
+const UNEXPECTED = 'An error occurred while processing your request';
+
 export function refusalOf(error: unknown): Refusal {
-  const { detail, errors } = (error as HttpErrorResponse).error as Problem;
-  return {
-    answered: true,
-    sentence: detail,
-    fields: Object.fromEntries(Object.entries(errors ?? {}).map(([name, [first]]) => [name, first])),
-  };
+  const { detail, errors = {} } = ((error as HttpErrorResponse).error ?? {}) as Problem;
+  const fields = Object.fromEntries(Object.entries(errors).map(([name, [first]]) => [name, first]));
+  return { answered: true, sentence: detail ?? (Object.keys(fields).length ? undefined : UNEXPECTED), fields };
 }

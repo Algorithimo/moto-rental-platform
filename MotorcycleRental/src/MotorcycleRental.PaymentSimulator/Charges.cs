@@ -5,6 +5,9 @@ namespace MotorcycleRental.PaymentSimulator
         public Guid RentalId => rentalId;
         public long AmountInCents => amountInCents;
         public bool Refused => refused;
+
+        /// <summary>Made from the rental, so it is the same after a restart (D217). It has no full stop, which separates the signed parts.</summary>
+        public string EventId => $"evt_{rentalId:N}";
     }
 
     public enum ChargeOutcome { Created, Repeated, AnotherAmount, Refused }

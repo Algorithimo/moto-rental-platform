@@ -29,4 +29,12 @@ describe('loadConfig', () => {
   it('refuses an answer that is not 200', async () => {
     await expect(loadConfig(answer({ apiUrl: 'http://localhost:8080' }, 404), 1000)).rejects.toThrow();
   });
+
+  it('gives up on config.json when it does not answer in time', async () => {
+    // ends only when it is cancelled
+    const silent = ((_, init) =>
+      new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason)))) as typeof fetch;
+
+    await expect(loadConfig(silent, 10)).rejects.toThrow(/time/i);
+  }, 1000);
 });

@@ -3,7 +3,7 @@ export interface AppConfig {
 }
 
 export async function loadConfig(fetchFn: typeof fetch, timeoutMs: number): Promise<AppConfig> {
-  const response = await fetchFn('/config.json', {});
+  const response = await fetchFn('/config.json', { signal: AbortSignal.timeout(timeoutMs) });
   if (response.status !== 200) {
     throw new Error(`config.json answered ${response.status}`);
   }

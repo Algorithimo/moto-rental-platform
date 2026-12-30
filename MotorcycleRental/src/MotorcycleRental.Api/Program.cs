@@ -59,11 +59,11 @@ builder.Services.AddClientRateLimiter(limits);
 // How long the answer of a request with an Idempotency-Key is kept
 builder.Services.AddSingleton(IdempotencySettings.Read(builder.Configuration));
 
-// Which identity provider is believed. Read when first asked, and not here: a tool that only builds the API has no issuer
-builder.Services.AddSingleton(services => AuthenticationSettings.Read(services.GetRequiredService<IConfiguration>()));
-
 // The clock of the machine, read in the time zone of the business: "today" is the day there, wherever this runs
 builder.Services.AddSingleton<TimeProvider>(new BusinessClock(TimeProvider.System, BusinessTimeZoneSetting.Read(builder.Configuration)));
+
+// Who calls: a token of the identity provider. After the clock, because it brings the one of the system where none is registered
+builder.Services.AddTokenAuthentication();
 
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -97,6 +97,7 @@ app.UseWhen(CorsSettings.IsPreflight, preflight => preflight
 app.UseCors(CorsSettings.PolicyName);
 app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();
 

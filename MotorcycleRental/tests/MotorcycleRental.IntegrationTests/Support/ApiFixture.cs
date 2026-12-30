@@ -17,14 +17,20 @@ namespace MotorcycleRental.IntegrationTests.Support;
 public class ApiFixture : IAsyncLifetime
 {
     public static readonly DateTime Today = new(2030, 6, 10);
-    private const string Issuer = "https://issuer.test/realms/suite";
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
     private WebApplicationFactory<Program>? _factory;
 
     protected IServiceProvider Services => _factory!.Services;
 
+    /// <summary>The identity provider of every host of the suite.</summary>
+    public TestIssuer Issuer { get; } = new();
+
+    /// <summary>The client of the tests that are not about who calls: a person with both roles.</summary>
     public HttpClient Client { get; private set; } = null!;
+
+    /// <summary>Another client of the host of the suite, for a test that changes who is signed in.</summary>
+    public HttpClient NewClient() => _factory!.CreateClient();
 
     public string ConnectionString => _postgres.GetConnectionString();
 
@@ -36,11 +42,11 @@ public class ApiFixture : IAsyncLifetime
     /// test adds. The caller disposes it.
     /// </summary>
     public WebApplicationFactory<Program> NewHost(Action<IWebHostBuilder> configure) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        new SignedInClients(Issuer).WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
-            builder.UseSetting("Authentication:Issuer", Issuer);
+            Issuer.Serve(builder);
             builder.UseSetting("Messaging:Provider", "None");
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             configure(builder);
@@ -63,11 +69,11 @@ public class ApiFixture : IAsyncLifetime
     {
         await Task.WhenAll(_postgres.StartAsync(), StartBrokerAsync());
 
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        _factory = new SignedInClients(Issuer).WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
-            builder.UseSetting("Authentication:Issuer", Issuer);
+            Issuer.Serve(builder);
             // every test of the suite is the same client: the tests of the limiter have hosts of their own
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             builder.ConfigureTestServices(services =>

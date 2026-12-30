@@ -33,7 +33,7 @@ public class BusinessDayTests
         var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
             new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, clock);
 
-        var response = await service.CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
+        var response = await service.CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person);
 
         Assert.True(response.Success, string.Join("; ", response.Errors));
         return response.Data!;

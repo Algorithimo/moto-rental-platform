@@ -90,7 +90,7 @@ public class ExpectedRefusalLogTests
             case "rental":
                 var taken = Parties();
                 Rental.Create(Renting.Driver(), taken.Motorcycle, RentalPlan.Days7, Today);
-                Answer(await Rentals().CreateAsync(new CreateRentalRequest(taken.Driver.Id, taken.Motorcycle.Id, RentalPlan.Days7)));
+                Answer(await Rentals().CreateAsync(new CreateRentalRequest(taken.Motorcycle.Id, RentalPlan.Days7), Renting.Person));
                 break;
             case "simulation":
                 Answer(await Rentals().SimulateReturnAsync(Rented().Id, new SimulateReturnRequest(Today)));
@@ -142,7 +142,7 @@ public class ExpectedRefusalLogTests
                 await Motorcycles().DeleteAsync(motorcycle.Id);
                 break;
             case "rental":
-                await Rentals().CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
+                await Rentals().CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person);
                 break;
             default:
                 await Rentals().ProcessReturnAsync(rental!.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8)));

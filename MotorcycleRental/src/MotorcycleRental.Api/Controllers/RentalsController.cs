@@ -76,9 +76,10 @@ namespace MotorcycleRental.Api.Controllers
 
         /// <summary>Rent a motorcycle</summary>
         /// <remarks>
-        /// Creates an active rental of one motorcycle for one driver.
+        /// Creates an active rental of one motorcycle for the driver who signed in. A driverId that is sent is ignored.
         ///
         /// Who may rent:
+        /// - Only who is registered as a driver rents.
         /// - Only a driver with category A or AB rents.
         /// - A driver has at most one active rental.
         /// - A motorcycle with an active rental cannot be rented.
@@ -92,11 +93,11 @@ namespace MotorcycleRental.Api.Controllers
         ///
         /// {{plans}}
         /// </remarks>
-        /// <param name="request" example='{"driverId":"3fa85f64-5717-4562-b3fc-2c963f66afa6","motorcycleId":"7c9e6679-7425-40de-944b-e07fc1f90ae7","plan":"Days7"}'>The driver, the motorcycle and the plan.</param>
+        /// <param name="request" example='{"motorcycleId":"7c9e6679-7425-40de-944b-e07fc1f90ae7","plan":"Days7"}'>The motorcycle and the plan.</param>
         /// <response code="201">The rental was created. The header Location has its address.</response>
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
-        /// <response code="404">There is no driver or no motorcycle with this id.</response>
-        /// <response code="409">The driver has no category A or already has an active rental, or the motorcycle is already rented.</response>
+        /// <response code="404">There is no motorcycle with this id.</response>
+        /// <response code="409">Who signed in is not registered as a driver, has no category A or already has an active rental, or the motorcycle is already rented.</response>
         [HttpPost]
         [Authorize(Policies.Driver)]
         [Idempotent]
@@ -106,7 +107,7 @@ namespace MotorcycleRental.Api.Controllers
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Create([FromBody] CreateRentalRequest request)
         {
-            var result = await _rentalService.CreateAsync(request);
+            var result = await _rentalService.CreateAsync(request, User.Caller());
             return HandleCreation(result, created => created.Id);
         }
 

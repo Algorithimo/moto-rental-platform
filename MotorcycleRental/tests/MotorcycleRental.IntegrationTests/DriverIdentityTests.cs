@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -94,5 +95,54 @@ public class DriverIdentityTests(ApiFixture api) : IAsyncLifetime
         (await _bruno.PostAsync("/api/drivers", SignUp(cnpj, cnhNumber))).AssertRefused(refusal);
 
         Assert.Equal(1, await DriversAsync());
+    }
+
+    private const string RegisterFirst = "Register as a driver before renting";
+
+    private Task<List<Rental>> RentalsAsync() => api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().ToListAsync());
+
+    [Fact]
+    public async Task A_rental_is_of_who_signed_in()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await _ana.SignUpDriverAsync();
+
+        var rental = await _ana.PostAsync("/api/rentals", new { motorcycleId = motorcycle.Id, plan = "Days7" });
+
+        rental.AssertCreated();
+        Assert.Equal(driver.Id, rental.Data.GetProperty("driverId").GetGuid());
+        Assert.Equal(driver.Id, Assert.Single(await RentalsAsync()).DriverId);
+    }
+
+    /// <summary>What a client of before sends: the id of another driver, or something that is not even an id.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_driver_id_that_is_sent_is_ignored(bool ofAnotherDriver)
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var ana = await _ana.SignUpDriverAsync();
+        var bruno = await _bruno.SignUpDriverAsync(cnpj: CompanyOfBruno, cnhNumber: LicenceOfBruno);
+
+        var rental = await _ana.PostAsync("/api/rentals",
+            new { driverId = ofAnotherDriver ? bruno.Id.ToString() : "abc", motorcycleId = motorcycle.Id, plan = "Days7" });
+
+        rental.AssertCreated();
+        Assert.Equal(ana.Id, Assert.Single(await RentalsAsync()).DriverId);
+    }
+
+    /// <summary>The driver is told first, so the motorcycle may exist or not.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Who_is_not_a_driver_is_told_to_register_before_renting(bool motorcycleExists)
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        (await _ana.SignUpDriverAsync()).AssertCreated();
+
+        var refused = await _bruno.PostAsync("/api/rentals", new { motorcycleId = motorcycleExists ? motorcycle.Id : Guid.NewGuid(), plan = "Days7" });
+
+        refused.AssertRefused(RegisterFirst);
+        Assert.Empty(await RentalsAsync());
     }
 }

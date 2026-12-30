@@ -67,8 +67,8 @@ internal sealed class FakeDrivers : FakeRepository<Driver>, IDriverRepository
 internal sealed class FakeRentals(FakeDrivers drivers, FakeMotorcycles motorcycles) : FakeRepository<Rental>, IRentalRepository
 {
     public Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize) => throw new NotSupportedException();
-    public async Task<T> WithPartiesAsync<T>(Guid driverId, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work) =>
-        await work(await drivers.GetByIdAsync(driverId), await motorcycles.GetByIdAsync(motorcycleId));
+    public async Task<T> WithPartiesAsync<T>(string subject, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work) =>
+        await work(drivers.Items.FirstOrDefault(d => d.Subject == subject), await motorcycles.GetByIdAsync(motorcycleId));
 }
 
 internal sealed class FakeMotorcycleEvents : FakeRepository<MotorcycleEvent>, IMotorcycleEventRepository

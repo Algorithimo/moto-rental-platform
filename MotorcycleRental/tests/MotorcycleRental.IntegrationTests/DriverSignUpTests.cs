@@ -113,7 +113,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         const string licence = "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660\u0661";
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         rental.AssertCreated();
         // as it was stored before #208; the sign-up no longer accepts it
         await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNPJ" = {company}, "CNHNumber" = {licence}"""));
@@ -129,7 +129,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         var date = new { returnDate = "2030-06-18" };
         Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", date)).Status);
         Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", date)).Status);
-        (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await api.Client.RentAsync(motorcycle.Id)).AssertCreated();
     }
 
     [Theory]

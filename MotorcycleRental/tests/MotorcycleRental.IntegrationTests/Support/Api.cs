@@ -46,6 +46,6 @@ public static class Api
         string cnpj = "12345678000195", string cnhNumber = "12345678901") =>
         client.PostAsync("/api/drivers", new { name = "Driver One", cnpj, birthDate = "1990-05-15", cnhNumber, cnhType });
 
-    public static Task<Answer> RentAsync(this HttpClient client, Guid driverId, Guid motorcycleId, string plan = "Days7") =>
-        client.PostAsync("/api/rentals", new { driverId, motorcycleId, plan });
+    public static Task<Answer> RentAsync(this HttpClient client, Guid motorcycleId, string plan = "Days7") =>
+        client.PostAsync("/api/rentals", new { motorcycleId, plan });
 }

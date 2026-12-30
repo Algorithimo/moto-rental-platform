@@ -58,7 +58,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
         (await PostAsync("/api/admin/motorcycles", "{}")).AssertInvalid(
             ("identifier", "Identifier is required"), ("year", "Year is required"), ("model", "Model is required"), ("plate", "Plate is required"));
         (await PostAsync("/api/rentals", "{}")).AssertInvalid(
-            ("driverId", "Driver ID is required"), ("motorcycleId", "Motorcycle ID is required"),
+            ("motorcycleId", "Motorcycle ID is required"),
             ("plan", "Plan is required: Days7, Days15, Days30, Days45 or Days50"));
     }
 
@@ -92,7 +92,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [InlineData("true")]
     public async Task A_plan_that_is_not_one_of_the_documented_names_is_told_the_names(string plan)
     {
-        var answer = await PostAsync("/api/rentals", $$"""{"driverId":"{{AnId}}","motorcycleId":"{{AnId}}","plan":{{plan}}}""");
+        var answer = await PostAsync("/api/rentals", $$"""{"motorcycleId":"{{AnId}}","plan":{{plan}}}""");
 
         answer.AssertInvalid("plan", APlan);
     }
@@ -122,10 +122,10 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task An_id_of_zeros_is_not_called_missing_and_an_id_in_a_wrong_format_is_told_the_format()
     {
-        (await PostAsync("/api/rentals", $$"""{"driverId":"{{AnId}}","motorcycleId":"{{NoId}}","plan":"Days7"}"""))
+        (await PostAsync("/api/rentals", $$"""{"motorcycleId":"{{NoId}}","plan":"Days7"}"""))
             .AssertInvalid("motorcycleId", "Motorcycle ID cannot be all zeros");
-        (await PostAsync("/api/rentals", $$"""{"driverId":"{{NoId}}","motorcycleId":"abc","plan":"Days7"}"""))
-            .AssertInvalid(("driverId", "Driver ID cannot be all zeros"), ("motorcycleId", AnIdFormat));
+        (await PostAsync("/api/rentals", $$"""{"motorcycleId":"abc","plan":"Days7"}"""))
+            .AssertInvalid("motorcycleId", AnIdFormat);
     }
 
     [Theory]

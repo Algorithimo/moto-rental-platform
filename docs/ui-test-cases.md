@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.4, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
+Version 1.5, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
 
 ## 1. How to read this page
 
@@ -12,7 +12,7 @@ There is one case for each of the 104 states of the prototype, and one for the m
 - **Steps:** what the person does. A state named in backticks is where they are before.
 - **The person sees:** a sentence between double quotes is on the screen as drawn. Where the product will differ from the drawing, the row says how.
 - **Test:**
-  - `component (#n)`: the issue writes a component test of the screen, with the API replaced by the data of the row.
+  - `component (#n)`: the issue writes a component test of the screen, with the API replaced by the data of the row. When the issue is done, the file of the test comes after it, and the name of the test starts with the number of the case.
   - `end to end (#n)`: the state is on the path that runs in a browser against the whole stack (section 5).
   - `not automated: …`: no test of the real screens, for the reason given.
 - What is not decided says "decided in" and takes no side.
@@ -35,14 +35,14 @@ There is one case for each of the 104 states of the prototype, and one for the m
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-001 | `signin-start` | SUC-01 main | no session | open the application with no session | what the application is for, and one button, "Sign in" | component (#32); end to end (#38) |
+| UT-001 | `signin-start` | SUC-01 main | no session | open the application with no session | what the application is for, and one button, "Sign in" | component (#32), in `web/src/app/signin/sign-in.spec.ts`; end to end (#38) |
 | UT-002 | `signin-provider` | SUC-01 main, A1 | FT-001, FT-002 | from `signin-start`, press "Sign in" | the page of the provider, where the account and its password are typed or an account is created; after it, the administrator is on the motorcycles and a new driver on the sign-up | end to end (#38) |
 | UT-003 | `signin-refused` | SUC-01 E1 | FT-006 | in `signin-provider`, type a wrong password | the page of the provider says that it did not accept what was typed; the person stays there | not automated: the page is of the identity provider. FT-006 covers it only in part: no test types a wrong password in that page |
-| UT-004 | `signin-loading` | SUC-01 main | slow | from `signin-provider`, finish the sign-in | "Signing you in", and the button cannot be pressed | component (#32) |
-| UT-005 | `signin-unavailable` | SUC-01 E5 | FT-010 | from `signin-start`, press "Sign in" with the provider stopped | "Sign-in is unavailable now. Try again later" and "Try again". A request that reaches the API with no key read is answered 500 (#28, D202, FT-010) | component (#32) |
-| UT-006 | `signin-ended` | SUC-01 E2 | FT-007 | with a session that cannot be renewed, do anything that asks the API | "Your session ended. Sign in again" and "Sign in" | component (#32) |
-| UT-007 | `signin-forbidden` | SUC-01 E3, E4 | FT-008, FT-009 | open a page of the other role; and, as an administrator whose role was taken away, register a motorcycle more than 30 seconds after the token ends (#28, FT-009) | "Your account may not open this page" and "Sign in with another account"; nothing of that page | component (#32) |
-| UT-008 | `signin-signed-out` | SUC-01 A2 | FT-003 | press "Sign out" in any screen | "You signed out" and "Sign in again"; nothing of the role | component (#32) |
+| UT-004 | `signin-loading` | SUC-01 main | slow | from `signin-provider`, finish the sign-in | "Signing you in", and the button cannot be pressed | component (#32), in `web/src/app/signin/sign-in.spec.ts` |
+| UT-005 | `signin-unavailable` | SUC-01 E5 | FT-010 | from `signin-start`, press "Sign in" with the provider stopped | "Sign-in is unavailable now. Try again later" and "Try again". A request that reaches the API with no key read is answered 500 (#28, D202, FT-010) | component (#32), in `web/src/app/signin/sign-in.spec.ts` |
+| UT-006 | `signin-ended` | SUC-01 E2 | FT-007 | with a session that cannot be renewed, do anything that asks the API | "Your session ended. Sign in again" and "Sign in" | component (#32), in `web/src/app/signin/sign-in.spec.ts` |
+| UT-007 | `signin-forbidden` | SUC-01 E3, E4 | FT-008, FT-009 | open a page of the other role; and, as an administrator whose role was taken away, register a motorcycle more than 30 seconds after the token ends (#28, FT-009) | "Your account may not open this page" and "Sign in with another account"; nothing of that page | component (#32), in `web/src/app/signin/sign-in.spec.ts` |
+| UT-008 | `signin-signed-out` | SUC-01 A2 | FT-003 | press "Sign out" in any screen | "You signed out" and "Sign in again"; nothing of the role | component (#32), in `web/src/app/signin/sign-in.spec.ts` |
 
 ### `fleet`: motorcycles, administrator
 
@@ -220,8 +220,8 @@ The links that no state leads to.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-105 | menu, administrator | SUC-01 main | FT-001 | sign in as administrator and press each link | "Admin One", "Motorcycles" and "Notifications", each to the address of its screen (the screens are of #33 and #34), the open one marked, "Sign out"; no link of the driver | component (#32) |
-| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screens are of #35 and #36), the open one marked, "Sign out"; no link of the administrator | component (#32) |
+| UT-105 | menu, administrator | SUC-01 main | FT-001 | sign in as administrator and press each link | "Admin One", "Motorcycles" and "Notifications", each to the address of its screen (the screens are of #33 and #34), the open one marked, "Sign out"; no link of the driver | component (#32), in `web/src/app/shell/shell.spec.ts` |
+| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screens are of #35 and #36), the open one marked, "Sign out"; no link of the administrator | component (#32), in `web/src/app/shell/shell.spec.ts` |
 
 ## 5. The end-to-end path
 

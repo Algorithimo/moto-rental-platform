@@ -24,7 +24,7 @@ const breaks = [
   ['(g) a point of a screen taken out', [/ Not decided on every state: #24\./, ''], 'open points: section photo does not name #24'],
   ['(h) where a walk comes from taken out', inRow('UT-090', 'from `return-early`, ', ''), 'walks: UT-090 return-confirm does not say that it is reached from `return-early`'],
   ['(i) a functional case that does not exist', inRow('UT-010', 'FT-012', 'FT-999'), 'data: UT-010: FT-999 is not a functional test case'],
-  ['(j) a closed issue', inRow('UT-009', '#33', '#87'), 'test: UT-009: #87 is not an open issue'],
+  ['(j) a closed issue', inRow('UT-009', '#33', '#87'), 'test: UT-009: #87 is closed and names no file'],
   ['(k) a state of an option not chosen made a test', inRow('UT-093', 'not automated: [^|]*', 'component (#37) '), 'not chosen: UT-093'],
   ['(l) a state of the application left out of the tests', inRow('UT-012', 'component \\(#33\\)', 'not automated: later'), 'test: UT-012: fleet-filtered is not automated'],
   ['(m) a case out of the path table', [/(\| The driver rents \| #38 \| )UT-052, /, '$1'], 'end-to-end path: #38 UT-052 is missing in the page'],
@@ -33,6 +33,9 @@ const breaks = [
   ['(p) a stated count', [/component: 99/, 'component: 98'], 'stated counts: component: 98 stated, 99 counted'],
   ['(q) an empty cell', inRow('UT-022', 'open the notifications', ''), 'fields: UT-022'],
   ['(s) a functional case that answers another amount', inRow('UT-092', 'the answer for 14 June \\(rule: FT-089\\)', 'FT-089'), 'data: UT-092: its functional case answers 210.00'],
+  ['(t) the file of a test that does not exist (#32)', inRow('UT-006', 'signin/sign-in\\.spec', 'signin/none.spec'), 'test: UT-006: not found: web/src/app/signin/none.spec.ts'],
+  ['(u) a file with no test of the case (#32)', inRow('UT-006', 'signin/sign-in\\.spec', 'shell/shell.spec'), 'test: UT-006: no test of web/src/app/shell/shell.spec.ts has its identifier'],
+  ['(v) an open issue that names a file (#32)', inRow('UT-009', 'component \\(#33\\)', 'component (#33), in `web/src/app/signin/sign-in.spec.ts`'), 'test: UT-009: #33 is open and names a file'],
   ['(r) a broken link', [/\(test-plan\.md\)/, '(test-plans.md)'], 'links: not found: test-plans.md'],
 ];
 

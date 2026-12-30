@@ -113,6 +113,14 @@ for (const [project, folder] of [['unit', 'UnitTests'], ['integration', 'Integra
     }
   }
 }
+// The tests of the front end: "it('title', ...)", or "it.each(rows)('title', ...)", until the next one.
+for (const file of readdirSync(join(root, 'web/src/app'), { recursive: true }).map(String).filter((f) => f.endsWith('.spec.ts'))) {
+  for (const part of read(join('web/src/app', file)).split(/^(?= *it(?:\.each)?\()/m).slice(1)) {
+    const title = /^ *it(?:\.each\([\s\S]*?\))?\(\s*'((?:[^'\\]|\\.)*)'/.exec(part)?.[1];
+    if (title) tests[`web ${file.split(/[\\/]/).at(-1)}: ${title}`] = { own: part, text: part };
+    else differ(`tests: a test of ${file} with no title that can be read`);
+  }
+}
 
 const roadmap = read('docs/roadmap.html');
 const listed = all(/var ISSUES = (\[.*?\]);/.exec(roadmap)?.[1] ?? '', /"n":(\d+)/g).map((m) => +m[1]);
@@ -194,7 +202,7 @@ for (const n of openIssues(page)) {
 // Tests
 const pointers = {};
 const nameOf = (cell) => cell.replaceAll('`', '');
-const proofs = tableRows(section(8), /^`\w+\.\w+`$/);
+const proofs = tableRows(section(8), /^`(?:\w+\.\w+|[\w.-]+\.spec\.ts: [^`]+)`$/);
 for (const [test, project, serves] of proofs) {
   const key = `${project} ${nameOf(test)}`;
   if (!tests[key]) differ(`tests: not found in the ${project} tests: ${nameOf(test)}`);
@@ -302,7 +310,7 @@ if (process.argv.includes('--pointers')) {
     console.log(`\n${c.case} ${c.flow} [${c.state}]\n  given: ${c.given}\n  when:  ${c.when}\n  then:  ${c.then}`);
     for (const key of pointers[c.case] ?? []) {
       console.log(`  ${key}`);
-      for (const line of (tests[key]?.text ?? '').split('\n')) if (/\bAssert|\[InlineData/.test(line)) console.log(`      ${line.trim()}`);
+      for (const line of (tests[key]?.text ?? '').split('\n')) if (/\bAssert|\[InlineData|\bexpect\(/.test(line)) console.log(`      ${line.trim()}`);
     }
   }
   console.log();

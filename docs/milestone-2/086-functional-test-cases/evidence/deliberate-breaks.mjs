@@ -33,11 +33,13 @@ const breaks = [
   ['(n) a case taken from an issue in section 9', () => page.replace('| #320 | FT-089, FT-105, FT-107 |', '| #320 | FT-089, FT-107 |'), '#320 does not receive FT-105'],
   ['(o) a case taken from its screen in section 9', () => page.replace('| #34 | FT-025 to FT-028 |', '| #34 | FT-026 to FT-028 |'), 'FT-025 is neither received by its screen'],
   ['(p) a case with no test, and none in the missing tests', inRow('FT-104', /automated \|$/, 'no test: not written |'), 'in the source and not in the page: FT-104'],
-  ['(q) "partly" taken from a case checked by a script, whose flow is open in #32', inRow('FT-001', /partly checked by (`[^`]+`): .* \|$/, 'checked by $1 |'), 'FT-001 is checked by a script and SUC-01 main is open in #32'],
+  ['(q) a case partly automated said to be checked by a script, whose flow is open in #69', inRow('FT-028', /partly automated: .* \|$/, 'checked by `MotorcycleRental/smoke-test.sh` |'), 'FT-028 is checked by a script and SUC-04 A3 is open in #69'],
   ['(r) the script that checks a case renamed', inRow('FT-002', 'sign-up.mjs', 'sign-in.mjs'), 'not found: docs/milestone-2/027-local-identity-provider/evidence/sign-in.mjs'],
   ['(s) a script that does not exist, in a case with tests too', inRow('FT-010', 'sign-in.mjs', 'sign-out.mjs'), 'not found: docs/milestone-2/323-missing-tests/evidence/sign-out.mjs'],
-  ['(t) the tests taken from a case checked by a script too', () => page.replace(/^(\| `\w+\.\w+` \| \w+ \|.*)$/gm, (row) => row.replace(/ FT-010 \|$/, ' FT-009 |')), 'FT-010 is "automated and checked by a script" and has no test'],
+  ['(t) the tests taken from a case checked by a script too', () => page.replace(/^\| `[^`]+` \| \w+ \|.*$/gm, (row) => row.replace(/ FT-010 \|$/, ' FT-009 |')), 'FT-010 is "automated and checked by a script" and has no test'],
   ['(u) a wrong count of the cases with tests and a script', () => page.replace(/automated and checked by a script: \d+/, 'automated and checked by a script: 99'), 'automated and checked by a script: 99 stated'],
+  ['(v) a word of the title of a test of the front end changed (#32)', () => page.replace('`shell.spec.ts: UT-105 the menu of the administrator', '`shell.spec.ts: UT-105 the menu of an administrator'), 'not found in the web tests: shell.spec.ts: UT-105 the menu of an administrator'],
+  ['(w) a test of the front end moved to another project (#32)', () => page.replace(/(`shell\.spec\.ts: UT-105 [^`]+` \|) web/, '$1 unit'), 'not found in the unit tests: shell.spec.ts: UT-105'],
 ];
 
 const folder = mkdtempSync(join(tmpdir(), 'ft-breaks-'));

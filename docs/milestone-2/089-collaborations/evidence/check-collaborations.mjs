@@ -127,7 +127,7 @@ for (const [, id] of all(three, /^### (COL-\d+) /gm)) {
         if (state === 'exists' && parts[names[end]]?.startsWith('planned')) differ(`steps: ${id} ${n}: "exists" and ${names[end]} is planned`);
       }
     }
-    const files = all(where ?? '', /`((?:MotorcycleRental|docs)\/[^`]+)`/g).map((m) => m[1]);
+    const files = all(where ?? '', /`((?:MotorcycleRental|docs|web)\/[^`]+)`/g).map((m) => m[1]);
     if (state === 'exists' && files.length === 0) differ(`steps: ${id} ${range}: "exists" with no file`);
   }
   covered.forEach((times, i) => { if (times !== 1) differ(`steps: ${id}: message ${i + 1} is in ${times} ranges`); });
@@ -199,7 +199,7 @@ for (const [, target] of all(page, /\]\(([^)\s]+)\)/g)) {
   const file = target.split('#')[0];
   if (!/^https?:/.test(target) && file && !existsSync(join(root, 'docs', file))) differ(`links: not found: ${target}`);
 }
-for (const [, path] of all(page, /`((?:MotorcycleRental|docs|infra|\.github)\/[^`]+)`/g)) {
+for (const [, path] of all(page, /`((?:MotorcycleRental|docs|web|infra|\.github)\/[^`]+)`/g)) {
   if (!existsSync(join(root, path))) differ(`paths: not found: ${path}`);
 }
 const counts = {

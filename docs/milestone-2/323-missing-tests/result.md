@@ -32,7 +32,7 @@ No request can show a change on the local stack, because no behaviour changed.
 - In FT-043, FT-044 and FT-060 the break is a line added and not a rule removed: no code that writes runs before those refusals.
 - FT-073: the fields of the reading are broken in `RentalService.GetByIdAsync` and not in the mapping, where an older assertion about another answer fails first. FT-037 and FT-041 have a break for each field, and not only for the name; the one of the id of FT-041 is in the answer of the service, because in the mapping it breaks the sign-up that comes before.
 - The scripts are one file and not two: `sign-in.mjs` also prepares and restores, so `sign-in.sh` had nothing left to do. The passwords come from the environment (`node --env-file`).
-- FT-090 came to `main` as `automated` with #303, so the counts are 94 automated and 5 partly automated.
+- FT-090 came to `main` as `automated` with #303, and FT-001, FT-003 and FT-004 with #32, so the counts are 97 automated, 4 partly automated, 14 planned and none partly checked by a script.
 - Of what the plan did not confirm, the statements of the key and of the return go through the interceptor as it says.
 
 ## Also in this pull request: four corrections of the pages of #303
@@ -48,4 +48,4 @@ Asked by its reviewer; each was read against the code before.
 
 - A break has to be as narrow as the assertion: one constant in a mapping used by several answers stops an older assertion first, and proves nothing about the new one.
 - "Stores nothing" is asserted before the status. After it, the break of the status hides whether something was stored.
-- `deliberate-breaks.mjs` of #86 had seven breaks that no longer named anything, because the cases they changed were built since. They now use cases that wait for #68, #320 and #32, and will need another when those are done.
+- `deliberate-breaks.mjs` of #86 had seven breaks that no longer named anything, because the cases they changed were built since. They now use cases that wait for #68, #320 and #69, and will need another when those are done. The one that used #32 went stale before this pull request entered, and was changed.

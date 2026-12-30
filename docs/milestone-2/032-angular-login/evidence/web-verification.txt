@@ -1,0 +1,93 @@
+# The front end after the corrections of the review, in web/, 2026-12-30
+
+$ npm ci
+
+added 558 packages, and audited 559 packages in 41s
+
+147 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+exit 0
+
+$ npm run lint
+
+> web@0.0.0 lint
+> ng lint
+
+
+Linting "web"...
+
+All files pass linting.
+
+exit 0
+
+$ npm test
+
+> web@0.0.0 test
+> ng test --no-watch
+
+❯ Building...
+✔ Building...
+Initial chunk files               | Names                          |  Raw size
+chunk-JU2AADK4.js                 | -                              |  28.09 kB | 
+spec-app-auth-oidc-provider.js    | spec-app-auth-oidc-provider    |  15.12 kB | 
+spec-app-auth-auth.interceptor.js | spec-app-auth-auth.interceptor |   8.40 kB | 
+spec-app-auth-session.js          | spec-app-auth-session          |   6.13 kB | 
+spec-app-signin-sign-in.js        | spec-app-signin-sign-in        |   5.69 kB | 
+spec-app-auth-guards.js           | spec-app-auth-guards           |   5.02 kB | 
+chunk-RSTWSNOR.js                 | -                              |   4.75 kB | 
+chunk-7VKPSJOB.js                 | -                              |   3.59 kB | 
+spec-app-shell-shell.js           | spec-app-shell-shell           |   3.06 kB | 
+spec-app-api-api-client.js        | spec-app-api-api-client        |   2.66 kB | 
+spec-app-signin-callback.js       | spec-app-signin-callback       |   2.61 kB | 
+spec-app-home-home.js             | spec-app-home-home             |   2.60 kB | 
+spec-app-area-area.js             | spec-app-area-area             |   2.27 kB | 
+spec-app-config-app-config.js     | spec-app-config-app-config     |   2.25 kB | 
+spec-app-app.js                   | spec-app-app                   |   1.50 kB | 
+chunk-HXHXDVKX.js                 | -                              |   1.46 kB | 
+spec-app-app.routes.js            | spec-app-app.routes            |   1.42 kB | 
+init-testbed.js                   | init-testbed                   |   1.21 kB | 
+spec-app-auth-claims.js           | spec-app-auth-claims           |   1.16 kB | 
+spec-app-config-start-failure.js  | spec-app-config-start-failure  |   1.16 kB | 
+vitest-mock-patch.js              | vitest-mock-patch              | 974 bytes | 
+chunk-TKPDWAHU.js                 | -                              | 767 bytes | 
+styles.css                        | styles                         | 156 bytes | 
+
+                                  | Initial total                  | 102.06 kB
+
+Application bundle generation complete. [4.183 seconds] - 2026-12-30T21:05:07.136Z
+
+
+ RUN  v4.1.12 <repo>/web
+
+
+ Test Files  15 passed (15)
+      Tests  144 passed (144)
+   Start at  18:05:08
+   Duration  12.44s (transform 1.26s, setup 21.65s, import 4.80s, tests 3.66s, environment 132.00s)
+
+exit 0
+
+$ npm run build
+
+> web@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-SAHCA37V.js    | main          | 325.09 kB |                84.13 kB
+styles-Q47MPOFP.css | styles        |  79 bytes |                79 bytes
+
+                    | Initial total | 325.17 kB |                84.21 kB
+
+Application bundle generation complete. [3.815 seconds] - 2026-12-30T21:05:28.059Z
+
+Output location: <repo>\web\dist\web
+
+exit 0
+
+$ npm audit --omit=dev
+found 0 vulnerabilities
+exit 0

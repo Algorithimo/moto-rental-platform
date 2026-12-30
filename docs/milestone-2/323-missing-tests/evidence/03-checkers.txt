@@ -1,22 +1,22 @@
 $ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
-in the sources: flows 119, requirements 34, risks 15, tests 790, sentences 667, issues 144
+in the sources: flows 119, requirements 34, risks 16, tests 895, sentences 667, issues 144
 flows with a case: 119 of 119 (main 15, alternative 46, exceptions 58)
 cases with a requirement of their card: 119 of 119
 requirements: 29 with a case, 5 listed with none
-states: automated 94, automated and checked by a script 2, partly automated 5, no test 0, planned 15, checked by a script 2, partly checked by a script 1
-tests pointed to: 157; sentences checked: 69; open issues named: 9; issues that receive cases: 11
+states: automated 97, automated and checked by a script 2, partly automated 4, no test 0, planned 14, checked by a script 2, partly checked by a script 0
+tests pointed to: 168; sentences checked: 69; open issues named: 8; issues that receive cases: 10
 0 differences
 [exit 0]
 
 $ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
 the untouched page, after them
   exit 0, 0 differences
-21 breaks, 0 not as expected
+23 breaks, 0 not as expected
 [exit 0]
 
 $ node docs/tools/check-artifacts.mjs
 23 pages read
-definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 44, SUC 19, UC 15, UT 106
+definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 45, SUC 19, UC 15, UT 106
 0 problems
 [exit 0]
 
@@ -48,7 +48,7 @@ $ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
 $ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
 participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
 ports: 16; states: 3 of a rental, 3 of a payment; failures cited: 29
-planned or decided issues mentioned: 36 (#32 #320 #41 #43 #68 #69 #70)
+planned or decided issues mentioned: 33 (#320 #33 #41 #43 #68 #69 #70)
 0 differences
 [exit 0]
 

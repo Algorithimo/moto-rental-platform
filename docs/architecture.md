@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.8, 2026-12-30 (1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24 and #31. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.9, 2026-12-30 (1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31 and #32. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -36,11 +36,12 @@ flowchart TB
   idp["Keycloak"]
   payment["Payment simulator<br/>nobody asks it for a charge until #320"]
 
-  front["Angular front end<br/>one page: is the API available"]
+  front["Angular front end<br/>sign-in and an area for each role"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
 
   client -->|"requests"| api
-  front -->|"GET /health, from the browser"| api
+  front -->|"requests with a token, from the browser"| api
+  front -->|"sign-in, renewal and sign-out"| idp
   api -->|"rows, events, idempotency keys"| db
   api -->|"licence photos"| photos
   api -->|"connection check of /health/ready only"| broker
@@ -51,8 +52,6 @@ flowchart TB
   agent -->|"calls its model provider"| proxy
   idp -->|"accounts, roles, keys"| db
 
-  front -.->|"requests with a token (#32)"| api
-  front -.->|"sign-in (#32)"| idp
   api -.->|"keys that check a token"| idp
   payment -.->|"signed confirmation (#68)"| api
   api -.->|"live events (#69)"| front
@@ -72,8 +71,8 @@ flowchart TB
 | Storage of the photos | Keeps the licence photos in a container of blobs with no public access; only the API has the key. With `Storage:Provider` absent, a folder beside the API takes its place | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` | exists, an emulator on the local stack; the managed one is planned (#308) |
 | pgAdmin | Page to look at the local database | PostgreSQL | `MotorcycleRental/docker-compose.yml` | exists |
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
-| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end, planned (#32) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
-| Angular front end | One page that says whether the API answers. The screens of the administrator and the driver are planned (#33 to #37) | The API, from the browser: `GET /health`. The sign-in at Keycloak is planned (#32). Its files and `/config.json` are served by nginx | `web` | exists, on the local stack only (#31) |
+| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end (`web/src/app/auth/oidc-provider.ts`, #32) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
+| Angular front end | Signs people in and shows the areas of their role, each with one request to the API; `/status` says whether the API answers. The screens of the areas are planned (#33 to #37) | The API and Keycloak, from the browser. The tokens stay in the memory of the page (D236), but for the ID token, which goes in the address of the sign-out. Its files and `/config.json` are served by nginx | `web` | exists, on the local stack only (#31, #32) |
 | Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The platform sends that request when it registers a return, planned (#320) | Whatever address it is given: the signed events. In the Compose file that is the API, which does not receive them yet: planned (#68) | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator` | exists, on the local stack only (#67) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
 | Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |

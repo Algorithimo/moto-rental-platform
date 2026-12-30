@@ -1,0 +1,341 @@
+# The unit tests of web/: the lines of each run, red before green (npm test). The number is the one of the plan.
+=== red 1 (the rule removed on purpose), 2 and 3
+     × reads the address of the API and the address of the provider from config.json
+     × removes the slash at the end of each address
+     × refuses a configuration with no usable provider: absent
+     × refuses a configuration with no usable provider: empty
+     × refuses a configuration with no usable provider: a path
+     × refuses a configuration with no usable provider: another protocol
+     × says unavailable for another 2xx with the body Healthy: 202
+     × says unavailable for another 2xx with the body Healthy: 206
+AssertionError: expected [ 'available' ] to deeply equal [ 'unavailable' ]
+AssertionError: expected { apiUrl: 'http://localhost:8080' } to deeply equal { …(2) }
+AssertionError: promise resolved "{ apiUrl: 'http://localhost:8080' }" instead of rejecting
+ Test Files  2 failed (2)
+      Tests  8 failed | 14 passed (22)
+=== green 1 to 3
+ Test Files  6 passed (6)
+      Tests  31 passed (31)
+=== red 4 and 5
+     × reads the name, also with accents, and the roles
+     × gives no role for a token with none, or that cannot be read: none
+     × gives no role for a token with none, or that cannot be read: one that is not of the application
+     × gives no role for a token with none, or that cannot be read: a text and not a list
+     × gives no role for a token with none, or that cannot be read: a content that is not an object
+     × gives no role for a token with none, or that cannot be read: a content that cannot be read
+     × gives no role for a token with none, or that cannot be read: an empty text
+AssertionError: expected 'eyJhbGciOiJub25lIn0.eyJuYW1lIjoiSm_Do…' to be 'João Conceição ÿ?>' // Object.is equality
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ 'a.b.c' ] to deeply equal []
+AssertionError: expected [ '' ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+=== green 4 and 5
+ Test Files  7 passed (7)
+      Tests  38 passed (38)
+=== red 6 to 16 (a session that does nothing)
+     × after the sign-in it knows the name and the roles, and no storage of the browser holds a token
+     × several renewals asked together are one
+     × a renewal brings the new roles
+     × a renewal that the provider refuses ends the session
+     × a renewal with no answer keeps the session, so a later one may work
+     × a renewal that arrives after the sign-out does not bring the person back
+     × signing out clears the person, the mark and the return address before the provider is asked, once
+     × signing out with the provider silent still signs out of the page, and says that the provider was not told
+     × resumes only in a tab that was signed in
+     × a resume that the provider refuses ends the session and is not tried again
+     × after the sign-in the person goes back to the address they asked for, or to the first screen of their role
+AssertionError: expected 'not-asked' to be 'signed-in' // Object.is equality
+AssertionError: expected [ 'complete', 'renew', 'renew', …(1) ] to deeply equal [ 'complete', 'renew' ]
+AssertionError: expected undefined to deeply equal [ 'driver' ]
+AssertionError: expected 'renewed' to be 'refused' // Object.is equality
+AssertionError: expected 'renewed' to be 'no-answer' // Object.is equality
+AssertionError: expected 'renewed' to be 'signed-out' // Object.is equality
+AssertionError: expected [ Array(4) ] to deeply equal [ Array(4) ]
+AssertionError: expected 'closed' to be 'maybe-open' // Object.is equality
+AssertionError: expected false to be true // Object.is equality
+AssertionError: expected 'not-asked' to be 'refused' // Object.is equality
+AssertionError: expected '' to be '/notifications?page=2' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  11 failed (11)
+=== green 6 to 16
+ Test Files  8 passed (8)
+      Tests  49 passed (49)
+=== red 17 to 29 (a provider that does nothing)
+     × sends the person to the provider with the code flow, a PKCE challenge S256 and the callback address
+     × a resume asks the provider to show no page
+     × does not leave the page when the provider does not answer: a network error
+     × does not leave the page when the provider does not answer: an error 500
+     × does not leave the page when the provider does not answer: a page
+     × does not leave the page when the provider does not answer: 5 seconds of silence
+     × does not leave the page when the provider does not answer: a body that never ends
+     × asks again each time whether the provider answers
+     × exchanges the code with its proof, and leaves nothing of the flow stored
+     × refuses a code that this tab did not ask for, and exchanges nothing
+     × tells a refusal of the provider from a provider that does not answer: login_required is a refusal
+     × tells a refusal of the provider from a provider that does not answer: interaction_required is a refusal
+     × tells a refusal of the provider from a provider that does not answer: access_denied is a refusal
+     × tells a refusal of the provider from a provider that does not answer: invalid_grant is a refusal
+     × tells a refusal of the provider from a provider that does not answer: temporarily_unavailable is not
+     × tells a refusal of the provider from a provider that does not answer: an error 500 in JSON is not
+     × tells a refusal of the provider from a provider that does not answer: an error 502 with a page is not
+     × tells a refusal of the provider from a provider that does not answer: a network error is not
+     × tells a refusal of the provider from a provider that does not answer: 10 seconds of silence is not
+     × tells a refusal of the provider from a provider that does not answer: a body that never ends is not
+     × renews with the refresh token, and opens no frame
+     × a renewal is refused, or gets no answer: invalid_grant is a refusal
+     × a renewal that arrives after the limit is dropped, and the next one asks with the same refresh token
+     × with no refresh token a renewal is refused, nothing is sent and no frame is opened
+     × signs out at the provider with the ID token as the hint and the address to come back to
+     × does not leave the page to sign out when the provider does not answer, and forgets the person all the same
+     × a renewal that arrives after the sign-out does not bring the person back
+     × keeps no token in localStorage or sessionStorage, at any step
+AssertionError: expected [] to have a length of 1 but got +0
+TypeError: Cannot read properties of undefined (reading 'searchParams')
+AssertionError: expected true to be false // Object.is equality
+AssertionError: expected +0 to be 1 // Object.is equality
+AssertionError: expected 'not-asked' to be 'refused' // Object.is equality
+AssertionError: expected 'not-asked' to be 'no-answer' // Object.is equality
+AssertionError: expected 'no-answer' to deeply equal { …(2) }
+AssertionError: expected 'no-answer' to be 'refused' // Object.is equality
+AssertionError: expected undefined to be 'eyJhbGciOiJub25lIn0.eyJyZWZyZXNoIjoxf…' // Object.is equality
+AssertionError: expected [] to have a length of 2 but got +0
+ Test Files  1 failed (1)
+      Tests  28 failed | 5 passed (33)
+=== green 17 to 29
+ Test Files  9 passed (9)
+      Tests  82 passed (82)
+=== broken on purpose: the library keeps the person in sessionStorage
+     × exchanges the code with its proof, and leaves nothing of the flow stored
+     × keeps no token in localStorage or sessionStorage, at any step
+AssertionError: expected Storage{ …(1), [Symbol(impl)]: StorageImpl{ …(6), [Symbol(wrapper)]: Storage[Circular] } } to have a length of +0 but got 1
+AssertionError: expected '[["oidc.95200000775c4148bfb35d2581f82…' not to contain 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJwZXJzb…'
+ Test Files  1 failed (1)
+      Tests  2 failed | 31 passed (33)
+=== broken on purpose: no limit of time around the exchange
+     × tells a refusal of the provider from a provider that does not answer: 10 seconds of silence is not
+     × tells a refusal of the provider from a provider that does not answer: a body that never ends is not
+     × a renewal is refused, or gets no answer: 10 seconds of silence is no answer
+     × a renewal is refused, or gets no answer: a body that never ends is no answer
+     × a renewal that arrives after the limit is dropped, and the next one asks with the same refresh token
+AssertionError: expected 'still waiting' to be 'no-answer' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  5 failed | 28 passed (33)
+=== broken on purpose: what arrives after the sign-out is kept
+     × a renewal that arrives after the sign-out does not bring the person back
+Error: Test timed out in 5000ms.
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+=== broken on purpose: a renewal with no refresh token goes to the library
+     × with no refresh token a renewal is refused, nothing is sent and no frame is opened
+     × signs out at the provider with the ID token as the hint and the address to come back to
+     × does not leave the page to sign out when the provider does not answer, and forgets the person all the same
+     × a renewal that arrives after the sign-out does not bring the person back
+     × keeps no token in localStorage or sessionStorage, at any step
+Error: Test timed out in 5000ms.
+AssertionError: expected <iframe …(3)></iframe> to be null
+ Test Files  1 failed (1)
+      Tests  5 failed | 28 passed (33)
+=== broken on purpose: every ErrorResponse is a refusal
+     × tells a refusal of the provider from a provider that does not answer: temporarily_unavailable is not
+     × tells a refusal of the provider from a provider that does not answer: an error 500 in JSON is not
+     × a renewal is refused, or gets no answer: an error 500 in JSON is no answer
+AssertionError: expected 'refused' to be 'no-answer' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed | 30 passed (33)
+=== red 30 to 40 (an interceptor that does nothing)
+     × sends the token to the API
+     × on a 401 renews the token and repeats the same request once
+     × gives the answer of the repeated request to who asked, on the same screen
+     × several 401 together make one renewal, and each request is repeated
+     × a 401 that arrives after another request renewed repeats with the new token, and does not renew again
+     × a second 401 ends the session and is not repeated
+     × a refused renewal shows that the session ended, and gives the 401 to who asked
+     × a renewal with no answer shows that the sign-in is unavailable, and gives the 401 to who asked
+     × a screen that is left while it waits cancels its own request and not the renewal of the others
+     × on a 403 shows that the account may not, and repeats nothing
+     × a 403 after a renewal shows that the account may not, because the role was taken away
+     × a 401 that arrives after the sign-out changes no screen
+     × a 403 that arrives after the sign-out changes no screen
+     × any other answer reaches who asked as it came: 404
+     × any other answer reaches who asked as it came: 409
+     × any other answer reaches who asked as it came: 500
+     × any other answer reaches who asked as it came: no answer
+AssertionError: expected null to be 'Bearer eyJhbGciOiJub25lIn0.eyJyb2xlcy…' // Object.is equality
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles", found none.
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1", found none.
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=2.
+Error: Expected no open requests, found 1: GET http://api.test/api/admin/motorcycles?page=2
+Error: Cannot configure the test module when the test module has already been instantiated. Make sure you are not using `inject` before `TestBed.configureTestingModule`.
+ Test Files  1 failed (1)
+      Tests  17 failed | 5 passed (22)
+=== green 30 to 40
+ Test Files  10 passed (10)
+      Tests  104 passed (104)
+=== broken on purpose: a 403 after the sign-out changes the screen
+     × a 403 that arrives after the sign-out changes no screen
+AssertionError: expected '/signin/forbidden' to be '/signed-out' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+=== broken on purpose: a 403 shows nothing
+     × on a 403 shows that the account may not, and repeats nothing
+     × a 403 after a renewal shows that the account may not, because the role was taken away
+AssertionError: expected '/motorcycles' to be '/signin/forbidden' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+=== broken on purpose: any error renews
+     × any other answer reaches who asked as it came: 404
+     × any other answer reaches who asked as it came: 409
+     × any other answer reaches who asked as it came: 500
+     × any other answer reaches who asked as it came: no answer
+AssertionError: expected '/signin/ended' to be '/motorcycles' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  4 failed | 18 passed (22)
+=== broken on purpose: a second 401 ends nothing
+     × a second 401 ends the session and is not repeated
+AssertionError: expected { name: 'Admin One', …(1) } to be null
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+=== broken on purpose: refused and no answer show the same screen
+     × a renewal with no answer shows that the sign-in is unavailable, and gives the 401 to who asked
+AssertionError: expected '/signin/ended' to be '/signin/unavailable' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+=== broken on purpose: a 401 after the sign-out shows a screen
+     × a 401 that arrives after the sign-out changes no screen
+AssertionError: expected '/signin/unavailable' to be '/signed-out' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+=== broken on purpose: each 401 renews
+     × a 401 that arrives after another request renewed repeats with the new token, and does not renew again
+AssertionError: expected [ 'renew', 'renew' ] to deeply equal [ 'renew' ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 21 passed (22)
+=== broken on purpose: several renewals at a time
+     × several renewals asked together are one
+     × several 401 together make one renewal, and each request is repeated
+     × a screen that is left while it waits cancels its own request and not the renewal of the others
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=2", found none.
+AssertionError: expected [ 'renewed', 'signed-out', …(1) ] to deeply equal [ 'renewed', 'renewed', 'renewed' ]
+ Test Files  2 failed (2)
+      Tests  3 failed | 30 passed (33)
+=== broken on purpose: the address is compared by its start only
+     × sends no token anywhere else: http://api.test/health
+     × sends no token anywhere else: http://api.test.evil/api/admin/motorcycles
+AssertionError: expected 'Bearer eyJhbGciOiJub25lIn0.eyJyb2xlcy…' to be null
+ Test Files  1 failed (1)
+      Tests  2 failed | 20 passed (22)
+=== red 41 to 46 (guards that let everybody in)
+     × with nobody signed in, an area leads to the sign-in and its address is kept
+     × after a reload, an area resumes the session, and the person comes back to it
+     × after a reload with the provider silent, an area leads to "unavailable" and its address is kept
+     × an administrator opens each address of the administrator, and none of the driver
+     × a driver opens each address of the driver, and none of the administrator
+     × who has no role opens no area
+     × the start leads who is signed in to the first screen of their role
+     × the start resumes a tab that was signed in, and stays for who was not
+AssertionError: expected '/motorcycles?page=2' to be '/' // Object.is equality
+AssertionError: expected [] to deeply equal [ 'resume' ]
+AssertionError: expected '/notifications' to be '/signin/unavailable' // Object.is equality
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/motorcycles', …(4) ]
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/signin/forbidden', …(4) ]
+AssertionError: expected '/' to be '/motorcycles' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  8 failed | 1 passed (9)
+=== green 41 to 46
+     × shows the home page at the root
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 112 passed (113)
+=== green 41 to 46, and 60 in part: the state of the API moved to /status
+ Test Files  11 passed (11)
+      Tests  113 passed (113)
+=== red 47 to 54 and 60 (an empty screen)
+     × shows the sign-in at the root
+     × UT-001 says what the application is for and has one button
+     × UT-004 says "Signing you in" and the button cannot be pressed
+     × UT-005 says that the sign-in is unavailable, and "Try again" asks again
+     × UT-006 says that the session ended and offers to sign in
+     × UT-007 says that the account may not open the page, and shows nothing of it
+     × UT-007 "Sign in with another account" signs out first
+     × UT-008 says that the person signed out, and shows nothing of the role
+     × after a sign-out that the provider did not hear, says that the session there may still be open
+     × the button is ready again when the browser brings the page back
+AssertionError: expected undefined to be 'Rent a motorcycle by the day' // Object.is equality
+TypeError: Cannot read properties of undefined (reading 'click')
+AssertionError: expected undefined to be 'Your session ended. Sign in again' // Object.is equality
+AssertionError: expected undefined to be 'Your account may not open this page' // Object.is equality
+AssertionError: expected undefined to be 'You signed out' // Object.is equality
+TypeError: Cannot read properties of undefined (reading 'disabled')
+ Test Files  2 failed (2)
+      Tests  10 failed | 2 passed (12)
+=== green 47 to 54 and 60
+ Test Files  12 passed (12)
+      Tests  123 passed (123)
+=== red 55 and 56, and 48 in the callback (an empty screen)
+     × UT-004 says "Signing you in" while the code is exchanged, and the button cannot be pressed
+     × the callback leads to the address asked for, and its own does not stay in the history
+     × with no address asked for, leads to the first screen of the role
+     × the callback opened with no code, or a second time, leads to the start
+     × when the exchange is refused, leads to /signin/ended
+     × when the exchange is no-answer, leads to /signin/unavailable
+AssertionError: expected undefined to be 'Signing you in' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/notifications' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/motorcycles' // Object.is equality
+AssertionError: expected '/signin/callback' to be '/' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/signin/ended' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/signin/unavailable' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+=== green 55 and 56, and 48 in the callback
+ Test Files  13 passed (13)
+      Tests  129 passed (129)
+=== red 57 and 58 (a shell with no menu)
+     × UT-105 the menu of the administrator
+     × UT-106 the menu of the driver
+     × "Sign out" shows at once that the person signed out, with nothing of the role
+AssertionError: expected '' to contain 'Admin One'
+AssertionError: expected '' to contain 'Driver One'
+AssertionError: expected '/motorcycles' to be '/signed-out' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+=== green 57 and 58
+ Test Files  14 passed (14)
+      Tests  132 passed (132)
+=== red 59 (an empty area)
+     × an area asks the API when it opens and when asked again, and says what it was answered
+     × cancels its request when it is left
+AssertionError: expected undefined to be 'Motorcycles' // Object.is equality
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?pageSize=1", found none.
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+=== green 18 and 59
+ Test Files  15 passed (15)
+      Tests  134 passed (134)
+=== broken on purpose: a resume leaves the page in the history
+     × a resume asks the provider to show no page, and leaves no empty page in the history
+AssertionError: expected [ 'assign' ] to deeply equal [ 'replace' ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+=== broken on purpose: a resume shows the page of the provider
+     × a resume asks the provider to show no page, and leaves no empty page in the history
+AssertionError: expected null to be 'none' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+=== broken on purpose: the button waits for nobody when the page comes back
+     × the button is ready again when the browser brings the page back
+AssertionError: expected true to be false // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+=== broken on purpose: the address of the callback stays in the history
+     × the callback leads to the address asked for, and its own does not stay in the history
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/status' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+=== broken on purpose: a new area with no role
+     × an administrator opens each address of the administrator, and none of the driver
+     × a driver opens each address of the driver, and none of the administrator
+     × who has no role opens no area
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/motorcycles', …(4) ]
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/signin/forbidden', …(4) ]
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)

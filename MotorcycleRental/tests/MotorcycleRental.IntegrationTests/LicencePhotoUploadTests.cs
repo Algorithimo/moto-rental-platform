@@ -26,6 +26,7 @@ public sealed class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
 {
     private const string DriverChanged = "The driver was changed or deleted by another request. Read it again and repeat the operation";
     private const string Failed = "An error occurred while processing your request";
+    private const string NoPhoto = "The photo of your driving licence was not received. Send it before renting";
 
     private readonly StorageDoor _door = new();
     private readonly RecordedLog _log = new();
@@ -210,6 +211,38 @@ public sealed class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
 
         Assert.True(sent.Data.GetProperty("cnhImageReceived").GetBoolean(), sent.ToString());
         await AssertReadingsAsync(received: true);
+    }
+
+    [Fact]
+    public async Task A_photo_that_was_not_stored_does_not_let_the_driver_rent()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await DriverWithAsync();
+        await using var host = Host();
+        using var client = host.CreateClient();
+        _door.Fail(StorageCall.Upload, StorageFailure.Refused);
+
+        (await SendAsync(client, driver, Photos.Png)).AssertProblem(HttpStatusCode.InternalServerError, Failed);
+
+        Assert.False((await api.Client.ReadAsync("/api/drivers/me")).Data.GetProperty("cnhImageReceived").GetBoolean());
+        (await api.Client.RentAsync(motorcycle.Id)).AssertRefused(NoPhoto);
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+    }
+
+    [Fact]
+    public async Task A_photo_whose_answer_was_lost_lets_the_driver_rent()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await DriverWithAsync();
+        var lost = new SaveOfAPhotoDrops(afterTheSave: true);
+        await using var host = Host(lost);
+        using var client = host.CreateClient();
+
+        (await SendAsync(client, driver, Photos.Png)).AssertProblem(HttpStatusCode.InternalServerError, Failed);
+
+        Assert.True(lost.Dropped, "The failure was not injected");
+        Assert.True((await api.Client.ReadAsync("/api/drivers/me")).Data.GetProperty("cnhImageReceived").GetBoolean());
+        (await api.Client.RentAsync(motorcycle.Id)).AssertCreated();
     }
 
     // Failures of the storage

@@ -565,6 +565,27 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         (await SendAsync(bruno, Rentals, body, key: "a new one")).Answer.AssertCreated();
     }
 
+    /// <summary>Also what a client that lost the answer finds: the same refusal with the key, and judged again with none.</summary>
+    [Fact]
+    public async Task A_refusal_for_the_missing_photo_is_kept_under_its_key()
+    {
+        const string noPhoto = "The photo of your driving licence was not received. Send it before renting";
+        var driver = await api.Client.SignUpDriverAsync();
+        var body = new { motorcycleId = (await api.Client.RegisterMotorcycleAsync()).Id, plan = "Days7" };
+        var first = await SendAsync(api.Client, Rentals, body);
+        first.Answer.AssertRefused(noPhoto);
+        AssertReplayOf(first, await SendAsync(api.Client, Rentals, body));
+        var withNoKey = await SendAsync(api.Client, Rentals, body, key: null);
+        withNoKey.Answer.AssertRefused(noPhoto);
+        Assert.Null(withNoKey.Replayed);
+        await api.Client.SendPhotoAsync(driver.Id);
+
+        AssertReplayOf(first, await SendAsync(api.Client, Rentals, body));
+        Assert.Equal(0, await RentalsAsync());
+        (await SendAsync(api.Client, Rentals, body, key: "a new one")).Answer.AssertCreated();
+        Assert.Equal(1, await RentalsAsync());
+    }
+
     /// <summary>On the real web server: the one of the tests in memory drops an empty header.</summary>
     [Theory]
     [InlineData("")]

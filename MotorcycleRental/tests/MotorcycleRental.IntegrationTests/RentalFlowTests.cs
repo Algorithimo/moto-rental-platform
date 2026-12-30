@@ -67,6 +67,54 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }
 
+    private const string NoPhoto = "The photo of your driving licence was not received. Send it before renting";
+
+    private Task<int> RentalsAsync() => api.OnDatabaseAsync(db => db.Rentals.CountAsync());
+
+    /// <summary>The reference cleared, as the migration of #24 left the drivers of before it.</summary>
+    private Task ClearPhotoAsync(Guid driver) => api.OnDatabaseAsync(db => db.Database
+        .ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNHImageUrl" = NULL WHERE "Id" = {driver}"""));
+
+    [Fact]
+    public async Task A_driver_with_no_photo_is_refused_and_rents_after_sending_it()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+
+        (await api.Client.RentAsync(motorcycle.Id)).AssertRefused(NoPhoto);
+
+        Assert.Equal(0, await RentalsAsync());
+        var available = await api.Client.ReadAsync("/api/motorcycles/available");
+        Assert.Equal(motorcycle.Id, Assert.Single(available.Data.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
+
+        using var notAnImage = new MultipartFormDataContent { { new StringContent("only text"), "file", "cnh.png" } };
+        using var refused = await api.Client.PostAsync($"/api/drivers/{driver.Id}/cnh-image", notAnImage, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+        (await api.Client.RentAsync(motorcycle.Id)).AssertRefused(NoPhoto);
+
+        await api.Client.SendPhotoAsync(driver.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
+
+        rental.AssertCreated();
+        Assert.Equal($"/api/rentals/{rental.Id}", rental.Location);
+        Assert.Equal(1, await RentalsAsync());
+    }
+
+    [Fact]
+    public async Task An_active_rental_of_a_driver_with_no_photo_is_returned_and_the_next_one_refused()
+    {
+        var rental = await RentForSevenDaysAsync();
+        await ClearPhotoAsync(rental.Data.GetProperty("driverId").GetGuid());
+        var body = new { returnDate = "2030-06-18" };
+
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.ReadAsync($"/api/rentals/{rental.Id}")).Status);
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", body)).Status);
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", body)).Status);
+        (await api.Client.RentAsync(rental.Data.GetProperty("motorcycleId").GetGuid())).AssertRefused(NoPhoto);
+
+        Assert.Equal(RentalStatus.Completed, (await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync())).Status);
+    }
+
     [Fact]
     public async Task With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle()
     {
@@ -77,7 +125,11 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         using var personWhoIsFree = api.Person(3);
         var categoryB = await personOfCategoryB.SignUpDriverAsync("B", "98765432000110", "10987654321");
         var free = await personWhoIsFree.SignUpWithPhotoAsync("A", "11222333000181", "11122233344");
+        using var personWithNoPhoto = api.Person(5);
+        (await personWithNoPhoto.SignUpDriverAsync("A", "22333444000181", "22233344455")).AssertCreated();
         var unknown = Guid.NewGuid();
+        // the active rental is told before the missing photo
+        await ClearPhotoAsync(renting.Id);
 
         using var personWhoIsNotADriver = api.Person(4);
         (await personWhoIsNotADriver.RentAsync(unknown)).AssertRefused("Register as a driver before renting");
@@ -85,6 +137,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         {
             (await personOfCategoryB.RentAsync(motorcycle)).AssertRefused("Driver cannot rent. Only drivers with CNH type A or AB are allowed");
             (await api.Client.RentAsync(motorcycle)).AssertRefused("Driver already has an active rental");
+            (await personWithNoPhoto.RentAsync(motorcycle)).AssertRefused(NoPhoto);
         }
         (await personWhoIsFree.RentAsync(unknown)).AssertNotFound("Motorcycle not found");
         (await personWhoIsFree.RentAsync(rented.Id)).AssertRefused("Motorcycle is not available");

@@ -90,12 +90,22 @@ public class RentalCreationTests
     }
 
     [Fact]
+    public void The_category_is_told_before_the_photo()
+    {
+        var driver = Renting.Driver(CNHType.B, withPhoto: false);
+
+        AssertRefused("DRIVER_CANNOT_RENT", CategoryRefusal, () => Rent(driver, Renting.Motorcycle()));
+    }
+
+    [Fact]
     public void With_several_rules_broken_the_refusal_is_about_the_driver()
     {
         var motorcycle = Renting.Motorcycle();
         Rent(Renting.Driver(), motorcycle);
 
         AssertRefused("DRIVER_CANNOT_RENT", CategoryRefusal, () => Rent(Renting.Driver(CNHType.B), motorcycle));
+        AssertRefused("DRIVER_HAS_NO_PHOTO", "The photo of your driving licence was not received. Send it before renting",
+            () => Rent(Renting.Driver(withPhoto: false), motorcycle));
     }
 
     [Fact]

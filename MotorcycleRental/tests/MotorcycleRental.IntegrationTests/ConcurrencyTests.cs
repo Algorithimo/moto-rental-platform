@@ -246,6 +246,68 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         await api.AssertNothingLeftOpenAsync();
     }
 
+    private const string NoPhoto = "The photo of your driving licence was not received. Send it before renting";
+
+    /// <summary>The photo of the only driver, written as the repository saves it and not committed yet.</summary>
+    private Task<HeldTransaction> OfAPhotoAsync(string name) => HeldTransaction.StartAsync(api, async db =>
+    {
+        var driver = await db.Drivers.SingleAsync();
+        driver.UpdateCNHImage(name);
+        db.Drivers.Update(driver);
+        await db.SaveChangesAsync();
+    });
+
+    // shorter than the three seconds a request waits for a lock: a rental that waited would not be in time
+    private static Task<Answer> WithoutWaitingAsync(Task<Answer> renting) =>
+        renting.WaitAsync(TimeSpan.FromSeconds(2.5), TestContext.Current.CancellationToken);
+
+    [Fact]
+    public async Task A_rental_asked_while_the_first_photo_is_being_saved_is_refused_and_accepted_afterwards()
+    {
+        var motorcycle = (await MotorcyclesAsync(1)).Single();
+        (await api.Client.SignUpDriverAsync()).AssertCreated();
+        // the first requests of the host take longer than a lock would
+        await api.Client.ReadAsync("/api/motorcycles/available");
+
+        await using (var photo = await OfAPhotoAsync("cnh/photo.png"))
+        {
+            (await WithoutWaitingAsync(api.Client.RentAsync(motorcycle))).AssertRefused(NoPhoto);
+            await photo.CommitAsync();
+        }
+
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+        (await api.Client.RentAsync(motorcycle)).AssertCreated();
+    }
+
+    [Fact]
+    public async Task A_rental_does_not_wait_for_a_photo_being_replaced()
+    {
+        var motorcycle = (await MotorcyclesAsync(1)).Single();
+        (await api.Client.SignUpWithPhotoAsync()).AssertCreated();
+
+        await using (var photo = await OfAPhotoAsync("cnh/another.png"))
+        {
+            (await WithoutWaitingAsync(api.Client.RentAsync(motorcycle))).AssertCreated();
+            await photo.CommitAsync();
+        }
+
+        Assert.Equal("cnh/another.png", (await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync())).CNHImageUrl);
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+        await api.AssertNothingLeftOpenAsync();
+    }
+
+    [Fact]
+    public async Task Requests_together_with_no_photo_are_all_refused()
+    {
+        var motorcycles = await MotorcyclesAsync(Requests);
+        (await api.Client.SignUpDriverAsync()).AssertCreated();
+
+        var answers = await Together.RunAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => api.Client.RentAsync(motorcycle))));
+
+        Assert.All(answers, a => a.AssertRefused(NoPhoto));
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
+    }
+
     private WebApplicationFactory<Program> HostWith(OrderOfTheSaves order) => api.NewHost(b => b.ConfigureTestServices(services =>
         services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(order.Interceptors))));
 

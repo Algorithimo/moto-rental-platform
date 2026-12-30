@@ -54,10 +54,16 @@ public static class Api
         string cnpj = "12345678000195", string cnhNumber = "12345678901")
     {
         var driver = await client.SignUpDriverAsync(cnhType, cnpj, cnhNumber);
-        using var form = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "cnh.png" } };
-        using var sent = await client.PostAsync($"/api/drivers/{driver.Id}/cnh-image", form, TestContext.Current.CancellationToken);
-        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+        await client.SendPhotoAsync(driver.Id);
         return driver;
+    }
+
+    /// <summary>Sends a licence photo that is accepted.</summary>
+    public static async Task SendPhotoAsync(this HttpClient client, Guid driver)
+    {
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "cnh.png" } };
+        using var sent = await client.PostAsync($"/api/drivers/{driver}/cnh-image", form, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
     }
 
     public static Task<Answer> RentAsync(this HttpClient client, Guid motorcycleId, string plan = "Days7") =>

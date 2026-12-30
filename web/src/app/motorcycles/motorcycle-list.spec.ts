@@ -28,4 +28,23 @@ describe('the fleet', () => {
     expect(screen.link('Register a motorcycle').getAttribute('href')).toBe('/motorcycles/new');
     expect(screen.said('[role="status"]')).toEqual([]);
   });
+
+  it('UT-011 shows the second page and goes back', async () => {
+    const screen = await openedAt('/motorcycles');
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+
+    await screen.press('Next');
+    screen.http.expectOne(`${API}?page=2`).flush(pageOf(FLEET.slice(5), 2, 7));
+    screen.harness.detectChanges();
+
+    expect(screen.said('tbody .plate')).toEqual(['MNO5P67', 'XYZ9K87']);
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 2 of 2, 7 motorcycles']);
+    expect(screen.button('Next').disabled).toBe(true);
+
+    await screen.press('Previous');
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 7 motorcycles']);
+  });
 });

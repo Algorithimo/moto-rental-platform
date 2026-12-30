@@ -36,9 +36,9 @@ import { ApiClient, Motorcycle, Page } from '../api/api-client';
         </tbody>
       </table>
       <nav class="pager" aria-label="Pages">
-        <button type="button" class="second" [disabled]="page.page === 1">Previous</button>
+        <button type="button" class="second" [disabled]="page.page === 1" (click)="read(page.page - 1)">Previous</button>
         <p>Page {{ page.page }} of {{ pages() }}, {{ page.total }} motorcycles</p>
-        <button type="button" class="second" [disabled]="page.page === pages()">Next</button>
+        <button type="button" class="second" [disabled]="page.page === pages()" (click)="read(page.page + 1)">Next</button>
       </nav>
     } @else {
       <div class="message busy" role="status">
@@ -56,9 +56,14 @@ export class MotorcycleList {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    this.read(1);
+  }
+
+  protected read(page: number): void {
+    this.page.set(undefined);
     this.api
-      .motorcycles(1)
+      .motorcycles(page)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((page) => this.page.set(page));
+      .subscribe((answer) => this.page.set(answer));
   }
 }

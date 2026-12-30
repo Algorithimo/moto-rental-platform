@@ -3,8 +3,12 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Text;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -136,6 +140,33 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
         using var client = host.CreateClient();
 
         (await client.SignIn(api.Issuer.Token(["admin"])).RegisterMotorcycleAsync()).AssertCreated();
+    }
+
+    /// <summary>A rental waits in the database behind another one, which is given up only after the token ended.</summary>
+    [Fact]
+    public async Task The_token_ends_while_the_request_runs()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+        await using var host = api.NewHost(b => b.ConfigureTestServices(services => services.AddSingleton(provider =>
+            AuthenticationSettings.Read(provider.GetRequiredService<IConfiguration>()) with { ClockTolerance = TimeSpan.Zero })));
+        using var client = host.CreateClient();
+        Assert.Equal(HttpStatusCode.OK, (await client.ReadAsync("/api/motorcycles/available")).Status); // the keys are in memory
+
+        Task<Answer> renting;
+        await using (await HeldTransaction.OfARentalAsync(api, driver.Id, motorcycle.Id))
+        {
+            // shorter than the three seconds a request waits for a lock
+            var ends = DateTime.UtcNow.AddSeconds(2);
+            client.SignIn(api.Issuer.Token(["driver"], t => t.Expires = ends));
+            renting = client.RentAsync(driver.Id, motorcycle.Id);
+            await api.UntilWaitingForALockAsync();
+            await Eventually.TrueAsync(() => Task.FromResult(DateTime.UtcNow > ends), "the token ends");
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.ReadAsync("/api/motorcycles/available")).Status);
+        }
+
+        (await renting).AssertCreated();
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }
 
     /// <summary>The address of the document may point to another realm by mistake: the people of that realm are not believed.</summary>

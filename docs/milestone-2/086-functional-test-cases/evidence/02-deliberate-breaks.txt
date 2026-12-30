@@ -5,13 +5,14 @@ $ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
   DIFFERENCE tests: ErrorStatusTests.A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404 serves FT-061, which does not exist
   DIFFERENCE tests: RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle serves FT-061, which does not exist
   DIFFERENCE section 7: FT-061 does not exist
+  DIFFERENCE section 9, missing tests: in the page and not in the source: FT-061
   DIFFERENCE section 10, use cases: in the page and not in the source: SUC-12 -> FT-061
   DIFFERENCE section 10, requirements: in the page and not in the source: FR-17 -> FT-061
   DIFFERENCE stated counts: cases: 118 stated, 117 counted
   DIFFERENCE stated counts: exceptions: 58 stated, 57 counted
-  DIFFERENCE stated counts: automated: 51 stated, 50 counted
+  DIFFERENCE stated counts: partly automated: 40 stated, 39 counted
   DIFFERENCE stated counts: Counts by identifier
-  10 differences
+  11 differences
 (b) a case that points to SUC-12 E99
   exit 1, named
   DIFFERENCE flows: in the source and not in the page: SUC-12 E3
@@ -31,14 +32,14 @@ $ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
   DIFFERENCE tests: RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle serves FT-061, which does not exist
   DIFFERENCE tests: FT-060: no test of it has the sentence: Driver not found
   DIFFERENCE section 7: FT-061 does not exist
-  DIFFERENCE section 9, missing tests: in the page and not in the source: FT-060
+  DIFFERENCE section 9, missing tests: in the page and not in the source: FT-061
   DIFFERENCE section 10, use cases: in the page and not in the source: SUC-12 -> FT-061
   DIFFERENCE section 10, requirements: in the source and not in the page: FR-17 -> FT-060
   DIFFERENCE section 10, requirements: in the page and not in the source: FR-17 -> FT-061
   DIFFERENCE section 10, requirements: in the page and not in the source: FR-19 -> FT-060
   DIFFERENCE stated counts: cases: 118 stated, 117 counted
   DIFFERENCE stated counts: exceptions: 58 stated, 57 counted
-  DIFFERENCE stated counts: partly automated: 35 stated, 34 counted
+  DIFFERENCE stated counts: partly automated: 40 stated, 39 counted
   DIFFERENCE stated counts: Counts by identifier
   15 differences
 (e) a letter of a test name changed
@@ -61,8 +62,8 @@ $ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
   DIFFERENCE states: FT-036 is automated and SUC-08 E5 is open in #29
   DIFFERENCE tests: FT-036 is "automated" and has no test
   DIFFERENCE section 9: #29 receives FT-036, which does not name it, and it is not its screen
-  DIFFERENCE stated counts: automated: 51 stated, 52 counted
-  DIFFERENCE stated counts: planned: 30 stated, 29 counted
+  DIFFERENCE stated counts: automated: 46 stated, 47 counted
+  DIFFERENCE stated counts: planned: 26 stated, 25 counted
   6 differences
 (i) a status 401 written in SUC-17 E1
   exit 1, named
@@ -101,8 +102,19 @@ $ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
   exit 1, named
   DIFFERENCE section 9, missing tests: in the source and not in the page: FT-104
   1 differences
+(q) "partly" taken from a case checked by a script, whose flow is open in #28
+  exit 1, named
+  DIFFERENCE states: FT-010 is checked by a script and SUC-01 E5 is open in #28
+  DIFFERENCE section 9, missing tests: in the page and not in the source: FT-010
+  DIFFERENCE stated counts: checked by a script: 1 stated, 2 counted
+  DIFFERENCE stated counts: partly checked by a script: 3 stated, 2 counted
+  4 differences
+(r) the script that checks a case renamed
+  exit 1, named
+  DIFFERENCE paths: not found: docs/milestone-2/027-local-identity-provider/evidence/sign-in.mjs
+  1 differences
 the untouched page, after them
   exit 0, 0 differences
-16 breaks, 0 not as expected
+18 breaks, 0 not as expected
 exit 0
 

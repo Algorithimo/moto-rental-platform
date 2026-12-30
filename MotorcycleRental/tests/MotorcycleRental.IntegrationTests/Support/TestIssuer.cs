@@ -25,6 +25,13 @@ public sealed class TestIssuer : HttpMessageHandler
     /// <summary>The addresses the API asked for, in order.</summary>
     public ConcurrentQueue<string> Calls { get; } = [];
 
+    /// <summary>What happens before a call is answered: a failure or a wait that the test wants, by the address asked for.</summary>
+    public Func<string, CancellationToken, Task> Before { get; set; } = Works;
+
+    public static Task Works(string address, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public static Task IsDown(string address, CancellationToken cancellationToken) => throw new HttpRequestException("the provider is down, on purpose");
+
     /// <summary>A key nobody publishes, for a token this provider did not sign.</summary>
     public static RsaSecurityKey NewKey() => new(RSA.Create(2048)) { KeyId = Guid.NewGuid().ToString("N") };
 
@@ -55,9 +62,11 @@ public sealed class TestIssuer : HttpMessageHandler
             JwtBearerDefaults.AuthenticationScheme, options => options.BackchannelHttpHandler = this));
     }
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Calls.Enqueue(request.RequestUri!.AbsolutePath);
+        await Before(request.RequestUri.AbsolutePath, cancellationToken);
+
         var parameters = _key.Rsa.ExportParameters(includePrivateParameters: false);
         object? answer = request.RequestUri.AbsolutePath switch
         {
@@ -75,8 +84,8 @@ public sealed class TestIssuer : HttpMessageHandler
             },
             _ => null
         };
-        return Task.FromResult(answer is null
+        return answer is null
             ? new HttpResponseMessage(HttpStatusCode.NotFound)
-            : new HttpResponseMessage { Content = new StringContent(JsonSerializer.Serialize(answer)) });
+            : new HttpResponseMessage { Content = new StringContent(JsonSerializer.Serialize(answer)) };
     }
 }

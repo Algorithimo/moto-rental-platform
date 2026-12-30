@@ -209,4 +209,23 @@ describe('the registration of a motorcycle', () => {
     const expected = where === 'the title' ? screen.page().querySelector('h1') : screen.input(where);
     expect(document.activeElement).toBe(expected);
   });
+
+  it('a 401 or a 403 shows no error of the form: the page of each takes its place', async () => {
+    for (const [status, address, sentence] of [
+      [403, '/signin/forbidden', 'Your account may not open this page'],
+      [401, '/signin/ended', 'Your session ended. Sign in again'],
+    ] as const) {
+      TestBed.resetTestingModule();
+      const screen = await openedAt('/motorcycles/new');
+      await register(screen);
+
+      // the provider of the test refuses the renewal of the token
+      answer(screen, status, {});
+      await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe(address));
+      screen.harness.detectChanges();
+
+      expect(screen.said('[role="alert"], [role="alert"] p')).toEqual([sentence]);
+      expect(screen.all('form')).toEqual([]);
+    }
+  });
 });

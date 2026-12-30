@@ -423,3 +423,16 @@ AssertionError: expected <body>…(1)</body> to be <input type="text" …(5)></i
  Test Files  1 passed (1)
       Tests  13 passed (13)
 
+=== 24 (starts green: the interceptor of #32 leads to each page) (exit 1): **/motorcycle-form.spec.ts
+     × a 401 or a 403 shows no error of the form: the page of each takes its place 31ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > a 401 or a 403 shows no error of the form: the page of each takes its place
+AssertionError: expected '/motorcycles/new' to be '/signin/ended' // Object.is equality
+Expected: "/signin/ended"
+Received: "/motorcycles/new"
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+
+=== 24 (starts green: the interceptor of #32 leads to each page) (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+

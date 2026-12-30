@@ -1,0 +1,58 @@
+(a) a case removed
+  exit 1, named, 102 differences
+  DIFFERENCE states (prototype): fleet-empty is missing in the page
+(b) a case of a state that does not exist
+  exit 1, named, 5 differences
+  DIFFERENCE states (prototype): fleet-none is in the page and not in the source
+(c) a flow changed
+  exit 1, named, 1 differences
+  DIFFERENCE flows: UT-063: "SUC-12 E7" and the README has "SUC-12 E6"
+(d) a word of a sentence
+  exit 1, named, 1 differences
+  DIFFERENCE sentences: UT-020: `new-plate-exists` does not draw "Plate already taken"
+(e) an amount
+  exit 1, named, 2 differences
+  DIFFERENCE amounts: UT-083: `return-late` does not draw R$ 311.00
+(f) an open point taken out of a row
+  exit 1, named, 1 differences
+  DIFFERENCE open points: UT-066 does not name #57 of confirm-no-photo
+(g) a point of a screen taken out
+  exit 1, named, 1 differences
+  DIFFERENCE open points: section photo does not name #24
+(h) where a walk comes from taken out
+  exit 1, named, 2 differences
+  DIFFERENCE walks: UT-090 return-confirm does not say that it is reached from `return-early`
+(i) a functional case that does not exist
+  exit 1, named, 1 differences
+  DIFFERENCE data: UT-010: FT-999 is not a functional test case
+(j) a closed issue
+  exit 1, named, 3 differences
+  DIFFERENCE test: UT-009: #87 is not an open issue
+(k) a state of an option not chosen made a test
+  exit 1, named, 5 differences
+  DIFFERENCE not chosen: UT-093: return-done-b is of an option that was not chosen and is "component (#37)"
+(l) a state of the application left out of the tests
+  exit 1, named, 5 differences
+  DIFFERENCE test: UT-012: fleet-filtered is not automated and is of the application
+(m) a case out of the path table
+  exit 1, named, 1 differences
+  DIFFERENCE end-to-end path: #38 UT-052 is missing in the page
+(n) a trace of a screen
+  exit 1, named, 1 differences
+  DIFFERENCE trace, screens: `fleet` -> UT-016 is missing in the page
+(o) a trace of an issue
+  exit 1, named, 1 differences
+  DIFFERENCE trace, component: #34 -> UT-025 is missing in the page
+(p) a stated count
+  exit 1, named, 1 differences
+  DIFFERENCE stated counts: component: 98 stated, 99 counted
+(q) an empty cell
+  exit 1, named, 1 differences
+  DIFFERENCE fields: UT-022 has not seven filled cells
+(r) a broken link
+  exit 1, named, 1 differences
+  DIFFERENCE links: not found: test-plans.md
+the untouched page, after them
+  exit 0, 0 differences
+18 breaks, 0 not as expected
+exit 0

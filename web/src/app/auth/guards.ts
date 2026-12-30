@@ -1,0 +1,37 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, UrlTree } from '@angular/router';
+
+import { Role } from './claims';
+import { Session } from './session';
+
+// The guards choose what to show. Who may do what is decided by the API, at each request.
+
+/** Who is not signed in goes to the sign-in, and comes back to this address. */
+export const signedIn: CanActivateFn = (_, { url }) => {
+  const session = inject(Session);
+  if (session.person()) {
+    return true;
+  }
+  session.keepAddress(url);
+  return session.wasSignedIn() ? resume(session, inject(Router)) : inject(Router).parseUrl('/');
+};
+
+/** The page of the sign-in is for who has no session. */
+export const start: CanActivateFn = () => {
+  const session = inject(Session);
+  const router = inject(Router);
+  if (session.person()) {
+    return router.parseUrl(session.firstScreen());
+  }
+  return session.wasSignedIn() ? resume(session, router) : true;
+};
+
+export const has =
+  (role: Role): CanActivateFn =>
+  () =>
+    inject(Session).person()?.roles.includes(role) || inject(Router).parseUrl('/signin/forbidden');
+
+/** The browser is leaving the page, so there is nothing to show; or the provider does not answer. */
+async function resume(session: Session, router: Router): Promise<false | UrlTree> {
+  return (await session.signIn()) ? false : router.parseUrl('/signin/unavailable');
+}

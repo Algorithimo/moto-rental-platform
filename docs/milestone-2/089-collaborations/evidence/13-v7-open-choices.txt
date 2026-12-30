@@ -1,0 +1,38 @@
+$ grep -noE "decided in #[0-9]+|planned \(#[0-9, #]+\)" docs/collaborations.md
+41:planned (#320)
+76:planned (#32)
+76:planned (#31)
+78:planned (#32)
+127:planned (#69)
+151:planned (#24)
+209:planned (#69)
+209:decided in #69
+212:planned (#57)
+221:planned (#57)
+261:planned (#320)
+262:planned (#69)
+264:planned (#320)
+264:decided in #320
+306:planned (#68)
+307:planned (#68)
+308:planned (#69)
+309:planned (#68)
+350:planned (#69, #70)
+351:planned (#70)
+352:planned (#69)
+353:planned (#70)
+355:planned (#70)
+404:planned (#320, #68)
+424:planned (#31)
+439:planned (#68)
+441:planned (#320)
+453:decided in #68
+454:decided in #320
+455:decided in #69
+456:decided in #32
+457:decided in #57
+458:decided in #303
+459:decided in #24
+512:planned (#41, #43)
+
+Read against the issues #24, #320, #68, #69, #70 and #303: each open choice is in section 6 with its issue; no address is given to #68 or #69; how the charge is stored is said to be a recommendation.

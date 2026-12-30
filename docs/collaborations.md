@@ -454,6 +454,7 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 | How the charge is stored | COL-05 | decided in #320 |
 | How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
 | Where the browser keeps the tokens | COL-01 | decided in #32 |
+| Whether the licence photo is required before a rental, and the sentence of the refusal | COL-04 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | COL-05 | decided in #303 |
 | How the licence photo is stored and read back | COL-03 | decided in #24 |
 

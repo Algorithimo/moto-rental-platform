@@ -32,7 +32,7 @@ Here the client is the repository owner, one assistant plays every other role, a
 | Elaboration | 22–23 | User interfaces (executable prototype) | Dev | Every screen and state, executable without a backend | Administrator and driver screens in static HTML with fake data | Missing | #87 |
 | Elaboration | 24–25 | UI test cases | Test | Cases per screen and state, derived from the prototype | One case per screen and state | Missing on 2026-12-22; written on 2026-12-29: [ui-test-cases.md](ui-test-cases.md) | #88 |
 | Elaboration | 26 | Gate: start of Construction (LCA) | Gate | Go or no-go by the client | Go or no-go by the owner, at the start of Milestone 2 | Pending | – |
-| Construction | 27–28 | Collaborations specification | Dev | Structure and behaviour of the solution | Modules, ports and a sequence diagram per collaboration that crosses components | Missing | #89 |
+| Construction | 27–28 | Collaborations specification | Dev | Structure and behaviour of the solution | Modules, ports and a sequence diagram per collaboration that crosses components | Missing on 2026-12-22; written on 2026-12-30, with the approval of the owner pending: [collaborations.md](collaborations.md) | #89 |
 | Construction | 29 | Coding | Dev | Everything contracted | The issues of the backlog, one pull request each, with `plan.md` as the execution plan | Backlog ready; no issue of code started | Milestones 0 to 2 |
 | Construction | 30 | Test execution | Test | Execution of the planned cases, with reports | The whole suite on every pull request | Rule exists in [CLAUDE.md](../CLAUDE.md); no suite yet | #5 to #9 |
 | Construction | 31–32 | Test evaluation and risk mitigation | Test | Evaluation by the test lead; risks re-rated | At the end of each GitHub milestone: results per requirement and the risk register re-rated; a defect updates the register in its pull request | Rule exists in [CLAUDE.md](../CLAUDE.md) | – |
@@ -73,4 +73,4 @@ The backlog is organised in GitHub milestones that were defined before the metho
 
 ## Format and language
 
-Artifacts are Markdown pages in English under `docs/`, because the repository is public, written in English, and GitHub renders Markdown and its diagrams. Identifiers carry a prefix per kind so one artifact can point to another: `P` process, `BR-` business rule, `UC-` business use case, `FR-`, `NFR-` and `DR-` requirements, `RK-` risk, `SUC-` system use case, `FT-` and `UT-` test cases.
+Artifacts are Markdown pages in English under `docs/`, because the repository is public, written in English, and GitHub renders Markdown and its diagrams. Identifiers carry a prefix per kind so one artifact can point to another: `P` process, `BR-` business rule, `UC-` business use case, `FR-`, `NFR-` and `DR-` requirements, `RK-` risk, `SUC-` system use case, `FT-` and `UT-` test cases, `COL-` collaboration.

@@ -52,6 +52,10 @@ Decision: **pending**.
 
 Decision: **pending**.
 
+| Artifact | Version | State |
+|---|---|---|
+| [Collaborations](collaborations.md) | 1.0 | Written on 2026-12-30 (#89); approval of the owner pending |
+
 ### To evaluate before a beta version
 
 Asked by the owner on 2026-12-23, in #18: before a beta version is launched, the security of the path to the database is evaluated. It is RK-29 in the [risk analysis](risk-analysis.md). What is known today:
@@ -490,3 +494,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D220 | #29, #67 | Chosen by the owner on 2026-12-30: the drivers stored before the sign-in stay with no person, seen only by the administrator (PA-103). For now nothing checks that the company number and the licence of a sign-up are of who sends it, looked at again before real people use the platform (PA-106). The payment simulator forgets its charges when it restarts (PA-107) | Nothing more is built. Not chosen: an endpoint that ties or returns for such a driver; an approval of each driver by the administrator, or an outside check of the number; a file or a database for the charges |
 | D224 | #327 | `X-Content-Type-Options: nosniff` on every answer; `X-Frame-Options: DENY` and a `Content-Security-Policy` only on the addresses under `/swagger`, the one page a browser renders | Not chosen: the policy on every answer (an answer in JSON runs nothing, and the issue asks it for the page); a package of security headers |
 | D225 | #327 | The policy of that page: its own files, images in `data:` too, the one style written inside it (the colours of the logo of Swagger UI, by its hash) and a call to the origin of `Swagger:TokenUrl`, where the sign-in asks for the token; nothing else, with no `unsafe-inline` and no `unsafe-eval` | Loosened only for a violation seen in a browser: the logo was the one (#327). Not chosen: `unsafe-inline`, which would allow any style; leaving the logo without its colours. A new version of Swagger UI that changes that text needs the new hash |
+| D227 | #89 | A collaboration enters when a part other than the API and PostgreSQL takes part in it, now or in Milestone 2: seven of them, and ten use cases stay out, each with its reason. The registration of a motorcycle and the start of a rental are two collaborations, and the return with its payment and its live update is three, cut where one process stops and another starts by itself | Only the registration stores an event today, and one drawing of the whole return would have hidden the points where the work waits. Not chosen: the three of the issue as they are named; one for each use case |
+| D228 | #89 | The items are `COL-01` to `COL-07`, a kind of `check-artifacts.mjs` that must trace to a `SUC-`. The page describes the platform as Milestone 2 leaves it, and each range of steps says `exists`, with its file, or `planned`, with its issue | The pipeline keeps the first criterion of the issue. Not chosen: no identifier, which leaves nothing for #320, #68 and #69 to point to |
+| D229 | #89 | The page of the collaborations is the home of the ports, of the order of the calls and of the states of a rental. The states of a payment and the error contract are there in the shortest form, and their home stays ADR 0012 and ADR 0007 | Nothing is written twice as if it were two sources, and a script compares what is repeated with its home |

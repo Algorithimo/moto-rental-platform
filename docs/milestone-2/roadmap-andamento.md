@@ -168,17 +168,17 @@ Where: "Known hurdles" of the [testing guide](../guide/testing.md); `Drivers.Sub
 If changed: an endpoint, its rule and its tests.
 
 ### PA-104 - What the business does with a rental that is never paid, or refused
-State: OPEN
+State: DECIDED by the owner on 2026-12-30, in the project conversation ("1. sim"): nothing blocks in Milestone 2, and who never paid can rent again
 Chosen: nothing in Milestone 2; the driver sees the state, the operator sees the charge (#320), and the driver can rent again.
 Other options: refuse a new rental while one is unpaid (a new rule, with its own issue); tell an administrator, who today has no screen for it.
 Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md); #320.
 If changed: a rule of the business, its cases and an issue.
 
 ### PA-105 - The live channel is more than anything measured asks for
-State: OPEN
+State: DECIDED by the owner on 2026-12-30, in the project conversation ("faça os 2"): the live channel stays, with the exception to D91 accepted, in two steps of #70, each measured. First the screens read the state from time to time; then the channel enters, it is measured again, and the reading stays as a reserve, more spaced. The 5 s and the 60 s of the issues are choices of who wrote the plan, not of the owner, and were not measured
 Chosen: SignalR, because the story, #69 and #70 were written for it and learning it is a goal. Choosing it also accepts an exception to D91: each instance of the API reads the table of changes in the background while somebody is connected. Polling avoids it.
 Other options: polling every few seconds, which meets the three stories with no channel, no table of changes and almost nothing of #69, and could be replaced later.
-Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md), D210.
+Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md), its change of 2026-12-30; D210 and D215; #69 and #70.
 If changed: D210, #69, #70, SUC-18.
 
 ### PA-106 - Nothing shows that a document belongs to who sends it

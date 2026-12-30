@@ -8,6 +8,8 @@
 |---|---|---|
 | Tests prove that the access to the record of another driver answers 404, the same answer of an id that does not exist | Met | `CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist`: one row for each of the seven addresses that take an id, comparing the whole answer but the id of the request. `An_attempt_on_another_driver_changes_nothing` reads the photo, the folder and the rental after it. An address to come with no row turns `Every_address_a_driver_calls_with_an_id_has_a_row` red ([breaks](evidence/02-deliberate-breaks.txt)). The same addresses by `curl`, with a token of Keycloak: [03](evidence/03-local-stack.txt) |
 | Creating a rental uses the driver of the token | Met | `DriverIdentityTests.A_rental_is_of_who_signed_in`, and `A_driver_id_that_is_sent_is_ignored` with the id of another driver and with a text that is not an id |
+| The key of repetition (`Idempotency-Key`) counts for one person (TM-06, D211; not a criterion written in the issue) | Met | `IdempotencyTests.A_key_gives_the_answer_of_another_person_to_nobody`; an answer kept before this issue, `IdempotencyTests.An_answer_kept_with_no_person_is_not_replayed_and_the_rule_refuses_the_repetition` |
+| The functional cases of the note of 2026-12-30: FT-029, FT-036, FT-037, FT-071, FT-077 | Met in part: FT-029 and FT-037 lack what is left to #323 | The next section |
 
 ## The functional cases that waited for this issue
 
@@ -36,7 +38,7 @@ On the way, three cases that #323 lists are now proved whole and left the list o
 
 - **The characterization of #4 (`docs/issues/004-dotnet10/run.sh`) still has to be run.** The plan asked for a run on `main` and one on the branch, with the difference read line by line. It was not run on either, by order: it uses fixed ports and a lock that does not open in this kind of session. `scenario.mjs` was changed (a person for each sign-up, neither old field, three new steps) and only its syntax was checked. It had not been run since #28 either. Until somebody runs it, it is not a reference.
 - The smoke test of the image: it needs the development stack stopped, and that stack is not of this work. The pipeline runs it on the pull request.
-- `docs/milestone-1/162-migration-identity/local-transition-test.sh`: only its number of migrations changed, from 9 to 10.
+- `docs/milestone-1/162-migration-identity/local-transition-test.sh`: only its number of migrations changed, from 9 to 10, and it was not run in the work. The reviewer of #29 reports that it passed in the review; its output is not in the folder.
 - The published environment, which is off.
 
 ## What differs from the plan

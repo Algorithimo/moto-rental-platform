@@ -36,7 +36,7 @@ FT-111 is automated. FT-105 and FT-108 have only the part of the provider, and s
 | 5 | A body over the limit arrives as `BadHttpRequestException` with status 413 (test 17) |
 | 6 | A build of the default target does not name a stage of the simulator (06-smoke.txt) |
 | 7 | Compose read the secret of the events as it is: the signature was good on the other side, which reads the same file (C3) |
-| 8 | The scanner: the gate of the pull request |
+| 8 | The scanner found nothing in `init-env.sh` nor in the tests. It took for a key the id of a rental in 02-red.txt (.NET writes `Key: <id>` when a dictionary refuses a repeated one) |
 
 ## What changed from the plan
 
@@ -44,6 +44,7 @@ FT-111 is automated. FT-105 and FT-108 have only the part of the provider, and s
 - The settings in seconds are also refused above one hour. The plan bounds the wait to one hour, whoever asks for it.
 - More tests than the plan lists: the log carries no secret, signature or body; a stop ends a delivery with no error; a charge with a mistake stores nothing.
 - `local-copy.sh` of #27 has the same two ports and image as the one of #28. The plan names only the one of #28, and both would break in the same way.
+- `.gitleaks.toml`, which is not in the list of files of the plan, has one exception for that id, in that file only. Every commit is scanned, so taking the line away would not be enough.
 - Test 18 was green when written, because test 7 had asked for the same code. It was seen red by a deliberate change (the delivery waited for in the request).
 - #29 entered `main` in the middle, so the counts of the pages are over it.
 

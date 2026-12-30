@@ -84,7 +84,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     /// <summary>The request of person number <paramref name="number"/>, who signs up for it.</summary>
     private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A")
     {
-        (await api.Person(number).SignUpDriverAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).AssertCreated();
+        (await api.Person(number).SignUpWithPhotoAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).AssertCreated();
         return new
         {
             motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
@@ -559,7 +559,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         var body = new { motorcycleId = (await api.Client.RegisterMotorcycleAsync()).Id, plan = "Days7" };
         var first = await SendAsync(bruno, Rentals, body);
         first.Answer.AssertRefused("Register as a driver before renting");
-        (await bruno.SignUpDriverAsync()).AssertCreated();
+        (await bruno.SignUpWithPhotoAsync()).AssertCreated();
 
         AssertReplayOf(first, await SendAsync(bruno, Rentals, body));
         (await SendAsync(bruno, Rentals, body, key: "a new one")).Answer.AssertCreated();

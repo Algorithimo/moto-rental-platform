@@ -76,7 +76,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_rental_of_an_unknown_motorcycle_still_answers_404()
     {
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
 
         var noMotorcycle = await api.Client.RentAsync(Guid.Parse(UnknownId));
 

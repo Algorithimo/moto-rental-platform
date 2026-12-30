@@ -53,6 +53,7 @@ public class ServicesUseTheClockTests
         var today = new DateTime(2030, 6, 10);
         var unitOfWork = new FakeUnitOfWork();
         var driver = new Driver(Renting.Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, today);
+        driver.UpdateCNHImage("cnh/photo.png");
         var motorcycle = new Motorcycle("MOTO-001", 2030, "Model A", "ABC1D23", today);
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);

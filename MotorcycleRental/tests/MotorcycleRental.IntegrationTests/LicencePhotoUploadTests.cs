@@ -322,11 +322,11 @@ public sealed class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
     public async Task With_the_storage_down_the_rest_of_the_API_starts_and_answers_as_before()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        (await api.Client.SignUpWithPhotoAsync()).AssertCreated();
         _door.Fail(StorageFailure.Refused);
         await using var host = Host();
         using var client = host.CreateClient();
 
-        (await client.SignUpDriverAsync()).AssertCreated();
         (await client.RentAsync(motorcycle.Id)).AssertCreated();
         using var ready = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
 

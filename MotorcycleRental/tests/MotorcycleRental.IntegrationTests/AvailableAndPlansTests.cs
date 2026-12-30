@@ -43,7 +43,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
     {
         var rented = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
         await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-002");
-        var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
+        var driver = await api.Client.SignUpWithPhotoAsync(cnhType: "A");
         var rental = await api.Client.RentAsync(rented.Id);
         rental.AssertCreated();
 
@@ -57,7 +57,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
     public async Task A_motorcycle_whose_rental_was_returned_is_listed_again()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
-        var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
+        var driver = await api.Client.SignUpWithPhotoAsync(cnhType: "A");
         var rental = await api.Client.RentAsync(motorcycle.Id);
         Assert.Empty(Plates(await api.Client.ReadAsync("/api/motorcycles/available")));
 
@@ -104,7 +104,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
     {
         var plans = (await api.Client.ReadAsync("/api/rentals/plans")).Data.EnumerateArray().ToArray();
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
+        var driver = await api.Client.SignUpWithPhotoAsync(cnhType: "A");
 
         var shown = plans.Single(p => p.GetProperty("plan").GetString() == "Days15");
         var rental = await api.Client.RentAsync(motorcycle.Id, "Days15");

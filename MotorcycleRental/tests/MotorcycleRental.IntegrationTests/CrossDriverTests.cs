@@ -44,8 +44,8 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
     /// <summary>Ana and Bruno, both registered, the active rental of each, and the photo of Bruno.</summary>
     private async Task<(Guid Ana, Guid RentalOfAna, Guid Bruno, Guid RentalOfBruno, string PhotoOfBruno)> StoreAsync()
     {
-        var ana = await _ana.SignUpDriverAsync();
-        var bruno = await _bruno.SignUpDriverAsync(cnpj: "98765432000110", cnhNumber: "10987654321");
+        var ana = await _ana.SignUpWithPhotoAsync();
+        var bruno = await _bruno.SignUpWithPhotoAsync(cnpj: "98765432000110", cnhNumber: "10987654321");
         var rentalOfAna = await _ana.RentAsync((await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K88", identifier: "MOTO-002")).Id);
         var rentalOfBruno = await _bruno.RentAsync((await api.Client.RegisterMotorcycleAsync()).Id);
         rentalOfAna.AssertCreated();
@@ -114,7 +114,7 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_driver_reaches_everything_that_is_theirs()
     {
-        var driver = await _ana.SignUpDriverAsync();
+        var driver = await _ana.SignUpWithPhotoAsync();
         var none = await _ana.ReadAsync($"/api/rentals/driver/{driver.Id}");
         Assert.Equal((HttpStatusCode.OK, 0), (none.Status, none.Data.GetProperty("total").GetInt32()));
         var rental = await _ana.RentAsync((await api.Client.RegisterMotorcycleAsync()).Id);
@@ -154,7 +154,7 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
     {
         var stored = await StoreAsync();
         using var duda = api.Person(4, roles: ["admin", "driver"]);
-        var driver = await duda.SignUpDriverAsync(cnpj: "11222333000181", cnhNumber: "11122233344");
+        var driver = await duda.SignUpWithPhotoAsync(cnpj: "11222333000181", cnhNumber: "11122233344");
 
         foreach (var row in Rows.Select(row => row.Data))
         {
@@ -171,8 +171,9 @@ public class CrossDriverTests(ApiFixture api) : IAsyncLifetime
 
     private async Task AssertOnlyPhotoAsync(string photo)
     {
-        Assert.Equal([photo], await api.OnDatabaseAsync(db => db.Drivers.Where(d => d.CNHImageUrl != null).Select(d => d.CNHImageUrl!).ToListAsync()));
-        Assert.Equal([photo], await api.PhotosOfAsync(Guid.Parse(photo.Split('/')[1])));
+        var driver = Guid.Parse(photo.Split('/')[1]);
+        Assert.Equal(photo, await api.OnDatabaseAsync(db => db.Drivers.Where(d => d.Id == driver).Select(d => d.CNHImageUrl).SingleAsync()));
+        Assert.Equal([photo], await api.PhotosOfAsync(driver));
     }
 
     private async Task AssertBrunoIsAsBeforeAsync(Guid rental, string photo)

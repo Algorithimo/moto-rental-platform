@@ -35,7 +35,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         for (var i = 0; i < count; i++)
         {
             var client = api.Person(i + 1, host);
-            drivers.Add((client, (await client.SignUpDriverAsync(cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}")).Id));
+            drivers.Add((client, (await client.SignUpWithPhotoAsync(cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}")).Id));
         }
         return drivers;
     }

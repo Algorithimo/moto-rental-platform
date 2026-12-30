@@ -19,7 +19,7 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
     public async Task A_motorcycle_rented_while_it_is_deleted_is_kept_and_the_delete_is_refused_as_the_check_does()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var rental = await HeldTransaction.OfARentalAsync(api, driver.Id, motorcycle.Id);
 
         var delete = api.Client.DeleteAsync($"/api/admin/motorcycles/{motorcycle.Id}", TestContext.Current.CancellationToken);
@@ -37,7 +37,7 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
     public async Task A_rental_of_what_is_deleted_while_it_is_saved_answers_404_as_the_check_does(string table, string message)
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         await using var delete = await HeldTransaction.StartAsync(api, db =>
             table == "Motorcycles" ? db.Motorcycles.ExecuteDeleteAsync() : db.Drivers.ExecuteDeleteAsync());
 

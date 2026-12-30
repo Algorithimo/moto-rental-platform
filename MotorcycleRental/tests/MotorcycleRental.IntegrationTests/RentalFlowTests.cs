@@ -18,7 +18,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     private async Task<Answer> RentAsync(string plan)
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
+        var driver = await api.Client.SignUpWithPhotoAsync(cnhType: "A");
         return await api.Client.RentAsync(motorcycle.Id, plan);
     }
 
@@ -44,7 +44,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     public async Task Each_creation_gives_the_address_where_its_record_is_read()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        var driver = await api.Client.SignUpDriverAsync();
+        var driver = await api.Client.SignUpWithPhotoAsync();
         var rental = await api.Client.RentAsync(motorcycle.Id);
 
         foreach (var created in new[] { motorcycle, driver, rental })
@@ -71,12 +71,12 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     public async Task With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle()
     {
         var rented = await api.Client.RegisterMotorcycleAsync();
-        var renting = await api.Client.SignUpDriverAsync();
+        var renting = await api.Client.SignUpWithPhotoAsync();
         (await api.Client.RentAsync(rented.Id)).AssertCreated();
         using var personOfCategoryB = api.Person(2);
         using var personWhoIsFree = api.Person(3);
         var categoryB = await personOfCategoryB.SignUpDriverAsync("B", "98765432000110", "10987654321");
-        var free = await personWhoIsFree.SignUpDriverAsync("A", "11222333000181", "11122233344");
+        var free = await personWhoIsFree.SignUpWithPhotoAsync("A", "11222333000181", "11122233344");
         var unknown = Guid.NewGuid();
 
         using var personWhoIsNotADriver = api.Person(4);

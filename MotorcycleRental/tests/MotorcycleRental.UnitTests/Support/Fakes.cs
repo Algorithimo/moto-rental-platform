@@ -188,6 +188,9 @@ internal sealed class RunOnce : IRetryService
 internal sealed class NoStorage : IStorageService
 {
     public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType) => throw new NotSupportedException();
+    public Task<IReadOnlyList<string>> ListAsync(string folder) => throw new NotSupportedException();
+    public Task<byte[]?> ReadAsync(string fileName) => throw new NotSupportedException();
+    public Task TryRemoveAsync(IEnumerable<string> fileNames) => throw new NotSupportedException();
 }
 
 /// <summary>A storage in memory that records what it was asked to write.</summary>
@@ -201,6 +204,18 @@ internal sealed class RecordingStorage : IStorageService
         using var content = new MemoryStream();
         fileStream.CopyTo(content);
         Stored.Add((fileName, contentType, content.ToArray()));
-        return Task.FromResult($"/temp-storage/{fileName}");
+        return Task.FromResult(fileName);
+    }
+
+    public Task<IReadOnlyList<string>> ListAsync(string folder) =>
+        Task.FromResult<IReadOnlyList<string>>([.. Uploaded.Where(name => name.StartsWith($"{folder}/", StringComparison.Ordinal))]);
+
+    public Task<byte[]?> ReadAsync(string fileName) =>
+        Task.FromResult(Stored.Where(photo => photo.Name == fileName).Select(photo => photo.Content).SingleOrDefault());
+
+    public Task TryRemoveAsync(IEnumerable<string> fileNames)
+    {
+        foreach (var name in fileNames.ToList()) Stored.RemoveAll(photo => photo.Name == name);
+        return Task.CompletedTask;
     }
 }

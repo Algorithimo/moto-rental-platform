@@ -58,9 +58,16 @@ namespace MotorcycleRental.Infrastructure
                 services.AddSingleton<RabbitMQConnectionProbe>();
             }
 
-            // Storage (temporário)
-            services.AddScoped<IStorageService, TempStorageService>();
-            
+            // The provider is chosen by the setting "Storage:Provider" (Folder or AzureBlob)
+            switch (StorageProviderSetting.Read(configuration))
+            {
+                case StorageProvider.AzureBlob:
+                    throw new NotSupportedException($"The provider of {StorageProviderSetting.Key} is not ready yet.");
+                default:
+                    services.AddScoped<IStorageService, TempStorageService>();
+                    break;
+            }
+
             // Retry Pollicy
             services.AddScoped<IRetryService, RetryService>();
 

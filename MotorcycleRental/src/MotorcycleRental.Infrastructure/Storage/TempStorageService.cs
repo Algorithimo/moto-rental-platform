@@ -4,8 +4,8 @@ using MotorcycleRental.Application.ExternalServices;
 namespace MotorcycleRental.Infrastructure.Storage
 {
     /// <summary>
-    /// Implementação temporária do storage. 
-    /// Será substituída por storage real (local/S3/MinIO) na próxima fase.
+    /// A folder of the machine, the provider "Folder": for a run with no emulator. In a container it lives as long as the
+    /// container does.
     /// </summary>
     public class TempStorageService : IStorageService
     {
@@ -44,10 +44,42 @@ namespace MotorcycleRental.Infrastructure.Storage
                 await fileStream.CopyToAsync(fileOutputStream);
             }
 
-            _logger.LogInformation("File uploaded (TEMP): {FileName}", fileName);
+            _logger.LogInformation("File uploaded: {FileName}", fileName);
 
-            // Retornar URL fictícia
-            return $"/temp-storage/{fileName}";
+            return fileName;
+        }
+
+        public Task<IReadOnlyList<string>> ListAsync(string folder)
+        {
+            var path = PathInsideTheBaseFolder(folder);
+
+            return Task.FromResult<IReadOnlyList<string>>(Directory.Exists(path)
+                ? [.. Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
+                    .Select(file => Path.GetRelativePath(_basePath, file).Replace(Path.DirectorySeparatorChar, '/'))]
+                : []);
+        }
+
+        public async Task<byte[]?> ReadAsync(string fileName)
+        {
+            var filePath = PathInsideTheBaseFolder(fileName);
+            return File.Exists(filePath) ? await File.ReadAllBytesAsync(filePath) : null;
+        }
+
+        public Task TryRemoveAsync(IEnumerable<string> fileNames)
+        {
+            try
+            {
+                foreach (var filePath in fileNames.Select(PathInsideTheBaseFolder).Where(File.Exists))
+                {
+                    File.Delete(filePath);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Files that are no longer used were not removed");
+            }
+
+            return Task.CompletedTask;
         }
 
         /// <summary>

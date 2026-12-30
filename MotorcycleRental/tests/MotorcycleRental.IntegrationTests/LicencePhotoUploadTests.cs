@@ -43,7 +43,7 @@ public class LicencePhotoUploadTests(ApiFixture api) : IAsyncLifetime
 
             Assert.Equal(HttpStatusCode.OK, answer.Status);
             var url = answer.Data.GetProperty("cnhImageUrl").GetString()!;
-            Assert.Matches($"^/temp-storage/cnh/{driverId}/[0-9a-f]{{32}}\\.png$", url);
+            Assert.Matches($"^cnh/{driverId}/[0-9a-f]{{32}}\\.png$", url);
 
             var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
             Assert.Equal(url, stored.CNHImageUrl);

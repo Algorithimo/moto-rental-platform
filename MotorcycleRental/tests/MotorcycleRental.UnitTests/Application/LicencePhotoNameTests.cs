@@ -67,7 +67,7 @@ public class LicencePhotoNameTests
         var madeName = Path.GetFileNameWithoutExtension(storedName);
         Assert.True(Guid.TryParseExact(madeName, "N", out _), $"stored as {storedName}");
         Assert.DoesNotContain("cnh.png", storedName);
-        Assert.Equal($"/temp-storage/{storedName}", response.Data!.CNHImageUrl);
+        Assert.Equal(storedName, response.Data!.CNHImageUrl);
         Assert.Equal(response.Data.CNHImageUrl, _driver.CNHImageUrl);
     }
 

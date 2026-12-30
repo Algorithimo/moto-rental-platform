@@ -40,7 +40,7 @@ class Tab extends browser.Tab {
     if (method === 'Fetch.requestPaused') { if (params.request.method === 'OPTIONS') void this.send('Fetch.continueRequest', { requestId: params.requestId }); else this.onPaused(params); return; }
     super.heard(method, params);
   }
-  async hold(requestStage, onPaused) { this.onPaused = onPaused; await this.send('Fetch.enable', { patterns: [{ urlPattern: `${API[0]}/api/admin/motorcycles*`, requestStage }] }); }
+  async hold(requestStage, onPaused) { this.held = undefined; this.onPaused = onPaused; await this.send('Fetch.enable', { patterns: [{ urlPattern: `${API[0]}/api/admin/motorcycles*`, requestStage }] }); }
   release() { return this.send('Fetch.disable'); }
   picture(name) { return pictureOf(this, pictures, name); }
   /** Waits for the screen to be at rest: nothing is being loaded or sent. */
@@ -166,7 +166,7 @@ async function checks() {
   run('docker', ['start', 'i28_db']);
   await until('the database and the API', async () => (await api('GET', '?page=1')).status === 200, 60);
   await a.hold('Request', (params) => { a.held = params; });
-  await a.press('Register'); await a.shows('Registering'); await a.picture('new-loading');
+  await a.press('Register'); await a.shows('Registering'); await until('the request held', async () => a.held); await a.picture('new-loading');
   await a.send('Fetch.continueRequest', { requestId: a.held.requestId }); await a.release();
   await a.shows('Motorcycle NEW1A23 registered'); await a.settled();
   check('started again, it is registered', stored('NEW1A23') === 1, `${stored('NEW1A23')} row`);

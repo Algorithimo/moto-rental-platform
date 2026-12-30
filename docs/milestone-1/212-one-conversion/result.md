@@ -41,7 +41,7 @@ bytes. Local numbers, never a result of NFR-16.
 
 ## At the public URL
 
-After the deploy of 6403bf7, a motorcycle with `year` 2024 then `"abc"` and no `plate` was answered 400 with `year` and
+After the deploy of 310e646, a motorcycle with `year` 2024 then `"abc"` and no `plate` was answered 400 with `year` and
 `plate`, and nothing was stored (`evidence/07-public-url.txt`).
 
 ## Risk register

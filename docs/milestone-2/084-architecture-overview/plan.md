@@ -77,7 +77,7 @@ Header: version 1.0 and its date; the commit it was checked at; "written under t
 
 ### Facts already read, to start from
 
-Read in the code on aa3d0ac. The files win over this list.
+Read in the code on d9d301f. The files win over this list.
 
 - **Parts today:** API, worker, PostgreSQL, RabbitMQ, the folder of the licence photos inside the container of the API (`TempStorageService`). Tools: pgAdmin, the client agent and its proxy, both on demand. The worker sends the events of the outbox and consumes them. The API sends no event, but **does** open a connection to the broker when `/health/ready` is asked (`BrokerHealthCheck`): the drawing shows it, with that label.
 - **Parts planned locally:** Keycloak (#27), checked by the API (#28); storage of the photos (#24); Angular front end (#31); payment simulator (#67) and its webhook (#68); live channel (#69); traces, metrics and their view (#41 to #43). Redis (#39) is **deferred** (D184): in the table, not in the drawing. The index of #312 is no part: it goes in sections 7 and 8.

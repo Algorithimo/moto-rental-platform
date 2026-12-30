@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const before = process.argv[2] ?? 'a3e25e2';
+const before = process.argv[2] ?? 'e704cfe';
 const pages = ['CLAUDE.md', 'docs/guide/cloud.md', 'docs/guide/testing.md', 'docs/guide/pages.md'];
 const sections = ['Commands', 'Patterns', 'Known hurdles'];
 const limit = 32 * 1024;

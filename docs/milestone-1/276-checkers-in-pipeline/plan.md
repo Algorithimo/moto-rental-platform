@@ -6,7 +6,7 @@ Approach: tdd
 
 TDD, with Node's own test runner, as the other checkers. The new checker is code with logic and no business scenario, so there is no BDD section. Its logic is functions that take the text of the pages and the answers of GitHub; only a thin command line touches the disk and the network. The steps of the pipeline cannot be unit tested: each one is seen failing once, in a sample pull request that is closed and never merged.
 
-How it is today, read at adb7ff9:
+How it is today, read at f3b42a7:
 
 - `ci.yml` runs `check-plan.test.mjs`, `planner-guard.test.mjs` and the form of the plans a pull request adds. It does not run `check-artifacts.mjs`, its test, `check-references.mjs` or `perf/outbox-baseline.test.mjs`. `perf/report.test.mjs` runs only in `response-time.yml`.
 - `check-references.mjs` has no test, and reads one page at a time.

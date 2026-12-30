@@ -54,7 +54,7 @@ ADR 0012 was read again after its change of 2026-12-30. It is about the screens 
 
 ## Refused by the reviewer, and corrected
 
-The review of 725d9dc found two things. The red of both is at the end of [02-red.txt](evidence/02-red.txt).
+The review of 4d6da00 found two things. The red of both is at the end of [02-red.txt](evidence/02-red.txt).
 
 | Found | Cause | Correction |
 |---|---|---|

@@ -27,7 +27,7 @@ number of this folder is a result of NFR-16**; that one comes from `response-tim
 
 ## Where the time goes
 
-On `main` (55d194f), warm: seven trips, about 5 ms of work of the application on a whole processor, and nothing else.
+On `main` (f416901), warm: seven trips, about 5 ms of work of the application on a whole processor, and nothing else.
 With 14 ms added to each trip the same request takes 118 ms at the median: the trips alone are above the target. Nothing is
 read twice, there is no N+1, and the log, the binding and the mapping of the answer are below 2 ms together. What is
 waste is in `evidence/01`: two trips for a savepoint, one for the lock, one for the commit, a second read that could

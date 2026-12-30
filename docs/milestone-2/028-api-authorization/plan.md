@@ -380,7 +380,7 @@ Before a commit, the evidence is searched for tokens, passwords, and paths of th
 
 ## Records, in the same pull request
 
-The branch has `main` at `bdd6d2a`, with #86. Its numbers follow the ones of #86 and, after the merge of #87, which took D199 to D201, PA-98 and PA-99, are: D198, D202 and D203, PA-97 and PA-100, RK-57, T64. The changes of the pages are small.
+The branch has `main` at `ed69e36`, with #86. Its numbers follow the ones of #86 and, after the merge of #87, which took D199 to D201, PA-98 and PA-99, are: D198, D202 and D203, PA-97 and PA-100, RK-57, T64. The changes of the pages are small.
 
 | Page | Change |
 |---|---|

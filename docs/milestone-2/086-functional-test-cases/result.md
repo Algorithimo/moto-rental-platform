@@ -4,7 +4,7 @@
 
 ## What was done
 
-[`docs/functional-test-cases.md`](../../functional-test-cases.md), version 1.0: 118 cases, one for each flow of the 15 detailed system use cases, checked against the code at `4e197fc`, with #27 in it. Of them 46 are automated, 40 in part, 2 have no test, 26 are planned by an open issue, 1 is checked by a script and 3 in part by a script; 97 tests are pointed to. A [script](evidence/check-test-cases.mjs) compares the page with its sources. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
+[`docs/functional-test-cases.md`](../../functional-test-cases.md), version 1.0: 118 cases, one for each flow of the 15 detailed system use cases, checked against the code at `1c825c5`, with #27 in it. Of them 46 are automated, 40 in part, 2 have no test, 26 are planned by an open issue, 1 is checked by a script and 3 in part by a script; 97 tests are pointed to. A [script](evidence/check-test-cases.mjs) compares the page with its sources. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
 
 ## Acceptance criteria
 
@@ -42,7 +42,7 @@
 
 ## What the review found
 
-The first version, `1f43975`, was refused for two reasons, both corrected here.
+The first version, `8aaff7a`, was refused for two reasons, both corrected here.
 
 - **Three cases called automated promised a field that no test reads**: FT-019, FT-029 and FT-054. The same mistake was searched in the others and found in FT-038 and FT-061. The table of V6 says what changed in each ([03](evidence/03-cases-against-tests.md)).
 - **PA-95 and PA-96 recommended something else than the plan, with no reason given.** They say again what the plan recommends; what was written before is one of the other options.

@@ -4,7 +4,7 @@ Approach of the issue: **bdd+tdd**. Practice: specification by example (the scen
 
 ## How it is today, and after
 
-| | Today (`main` at `f351fce`) | After, when the request carries `Idempotency-Key` |
+| | Today (`main` at `716568f`) | After, when the request carries `Idempotency-Key` |
 |---|---|---|
 | The answer of a rental is lost and the client sends it again | 409 "Driver already has an active rental", for an operation that succeeded | 201, the same body, and `Idempotency-Replayed: true` |
 | The answer of a return is lost and the client sends it again | 409 "Rental is not active"; the client does not learn the amount | 200, the same settlement |

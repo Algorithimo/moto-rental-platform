@@ -20,10 +20,10 @@ The third notification was not a duplicate. It was the event registered by the t
 |---|---|---|
 | `wt-231`, whole suite (integration only, before) | 439 integration pass, twice | 498 unit and 440 integration pass |
 | `wt-day-rules` | 438 pass and 1 fails, in both runs | 498 unit pass; 440 integration pass, twice, in the same order (the new test came in 8th, after the seven that already ran there) |
-| Main checkout, whole suite | - | 498 unit and 440 integration pass, at 842f0aa |
-| Pipeline of pull request #241 | - | all checks pass, at 842f0aa |
+| Main checkout, whole suite | - | 498 unit and 440 integration pass, at 1313d11 |
+| Pipeline of pull request #241 | - | all checks pass, at 1313d11 |
 
-The runs of the main checkout and of the pipeline are in [08](evidence/08-main-checkout-and-pipeline.txt). The commits after 842f0aa change only text.
+The runs of the main checkout and of the pipeline are in [08](evidence/08-main-checkout-and-pipeline.txt). The commits after 1313d11 change only text.
 
 After the change ([05](evidence/05-after.txt)): each case of the group immediately before the target, and each case that stops the broker before each case that counts every notification, pass; they ran once each (56 pairs), and seven of them also ran five times each and passed: six after a test that stops the broker and one after the new one. The one pair that was red before had failed 1 time in 5, so 5 green runs of it are a weak proof by themselves; the proof that does not depend on luck is the new test.
 

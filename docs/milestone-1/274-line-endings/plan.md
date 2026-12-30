@@ -25,7 +25,7 @@ Recommended and taken: the verification list, as the issue says.
 
 ## Verification list
 
-"Before" is `origin/main` at 5f374f7. Outputs in `evidence/`.
+"Before" is `origin/main` at 680e860. Outputs in `evidence/`.
 
 | # | Criterion | Command | Expected |
 |---|---|---|---|

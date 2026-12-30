@@ -4,7 +4,7 @@ Approach of the issue: **bdd+tdd**. Practice: specification by example (the scen
 
 ## How it is today, and after
 
-| | Today (`main` at `0eae9cf`) | After |
+| | Today (`main` at `291129e`) | After |
 |---|---|---|
 | Registering a motorcycle | Saves the motorcycle, then publishes the event to the broker, inside the request | Saves the motorcycle and the event, in one transaction, and answers |
 | Broker stopped | 500, the motorcycle stays saved, the event never exists, and a second try is refused by the plate | 201; the event waits in the table `OutboxMessages` |

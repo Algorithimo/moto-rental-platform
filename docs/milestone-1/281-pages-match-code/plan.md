@@ -222,7 +222,7 @@ Each page changed gets its version and date in the same commit, where it has the
 | Where | Correction |
 |---|---|
 | Section T55 of `roadmap-andamento.md` | Pull request #296 and its merge commit (read by `git log --merges`); no .NET test added; no return of the review; the recorded `new-*` run is earlier than #278, and #280 ran the script over `main` with it |
-| Section T56 | Pull request #298, merge `e59b4b8`; +39 unit, +2 integration; one return of the review, about the status of an exception that is not listed; `04-suite.txt` is of `238d67c`, after which only texts and a comment changed, and the pipeline ran on the last commit |
+| Section T56 | Pull request #298, merge `eb998b7`; +39 unit, +2 integration; one return of the review, about the status of an exception that is not listed; `04-suite.txt` is of `7fc5e29`, after which only texts and a comment changed, and the pipeline ran on the last commit |
 | `CLAUDE.md` | C2 |
 
 The folders of #277 and #280 are not touched.
@@ -241,7 +241,7 @@ A section "Handover to Milestone 2" at the start of `docs/roadmap-andamento.md`,
 | 6. For #39 | The change of a plate makes the cache stale (D150) |
 | 7. For the prototype, #87 | It is a stop. Doubts: the photo is not served; a rental gives only `motorcycleId`; "none registered" and "all rented" look the same; refusals have no stable code to translate; JPEG and HEIC are refused; the search by identifier gives personal data without sign-in |
 | 8. Stops | Link to `CLAUDE.md`. The permission of 2026-12-29 to change `.github/` was for #276 and #279 only |
-| 9. Audit | The last whole security audit was at `edebdd6`; what came after was reviewed task by task. `git log` confirms from which issue on |
+| 9. Audit | The last whole security audit was at `2d79269`; what came after was reviewed task by task. `git log` confirms from which issue on |
 | 10. What changed in the way of working | One line and a link each: line endings, checkers and restore in the pipeline, characterization with own containers, refusals in one place, proof at the public URL as a comment |
 | 11. To be confirmed by the owner | One list: every decision of `milestones.md` with no confirmation and every open point of the file. Built by reading the two pages, not from memory; replaced decisions stay out |
 
@@ -298,5 +298,5 @@ None of them stops the work; the plan goes on with the recommended one.
 2. That a change of plate with the database stopped is answered 500 after exactly two warnings, and how long it takes: it depends on Npgsql counting a refused connection as passing. Step 18 measures it.
 3. The status and body of `POST` with no file (step 7), and whether the sentence is "File is required".
 4. The tables missing in the diagram of the README (R8).
-5. The last whole audit at `edebdd6` and the issues after it: read from the pages, not from git.
+5. The last whole audit at `2d79269` and the issues after it: read from the pages, not from git.
 6. The state on GitHub of the issues in item 4 of the handover.

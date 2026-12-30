@@ -1,6 +1,6 @@
 # Result of #274: one line ending for text files
 
-`.gitattributes` states LF for text, in the repository and in every working tree; the evidence folders are `-text`, so git converts nothing there. 14 files were normalized in `8a8ac42`, which holds nothing else and is listed in `.git-blame-ignore-revs`.
+`.gitattributes` states LF for text, in the repository and in every working tree; the evidence folders are `-text`, so git converts nothing there. 14 files were normalized in `1ea36b8`, which holds nothing else and is listed in `.git-blame-ignore-revs`.
 
 | Acceptance criterion | State | Proof |
 |---|---|---|

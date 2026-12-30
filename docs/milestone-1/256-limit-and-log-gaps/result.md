@@ -6,7 +6,7 @@
 - The document and its page are registered after the whole pipeline (`Program.cs`): they are logged, limited and have the identifier and time headers.
 - Seven expected refusals are logged by their message, without the exception. Every other `catch` keeps it.
 
-Unit tests: 498 to 512. Integration tests: 467 to 483. With `main` 693b257 (#257) merged: 533 unit and 489 integration (`main` alone has 519 and 473), 0 failures.
+Unit tests: 498 to 512. Integration tests: 467 to 483. With `main` abffc90 (#257) merged: 533 unit and 489 integration (`main` alone has 519 and 473), 0 failures.
 
 ## Acceptance criteria
 
@@ -28,7 +28,7 @@ Unit tests: 498 to 512. Integration tests: 467 to 483. With `main` 693b257 (#257
 
 2026-12-28, on the criterion of the conflict: a refusal caught by the unique index is logged by its message only, like the one of the check; the owner confirmed it (PA-58).
 
-The deliberate breaks are in `evidence/02-deliberate-breaks.txt`, and the characterization, identical to `main` 09bb0c8, in `evidence/05-characterization.txt`; not repeated after the merge of #257, which changed no code of #256.
+The deliberate breaks are in `evidence/02-deliberate-breaks.txt`, and the characterization, identical to `main` 1c06adc, in `evidence/05-characterization.txt`; not repeated after the merge of #257, which changed no code of #256.
 
 ## What the plan had not confirmed
 

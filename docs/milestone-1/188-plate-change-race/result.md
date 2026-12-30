@@ -4,7 +4,7 @@
 
 - The change of plate, the delete of a motorcycle and the creation of a rental read the motorcycle with a lock of its row (`SELECT ... FOR UPDATE`) inside one transaction that covers the read, the check and the save: `IMotorcycleRepository.WithLockedAsync`. The check of BR-05 then runs on what the other request committed and answers the sequential refusal by itself.
 - A wait for a lock ends after 3 seconds (`SET LOCAL lock_timeout`) and answers 409, "changed or deleted by another request. Read it again and repeat the operation"; before, a held row ended in 500 after retries of 30 seconds.
-- The defect is there since the first commit of the code (d5503d0, `evidence/01-origin.txt`); #64 did not list this rule. In `main` the change of plate waited at its `UPDATE` for the rental being inserted and then saved with the check it had made before.
+- The defect is there since the first commit of the code (db8dadf, `evidence/01-origin.txt`); #64 did not list this rule. In `main` the change of plate waited at its `UPDATE` for the rental being inserted and then saved with the check it had made before.
 - The decision is ADR 0011 (ADR 0006 is not edited after its acceptance).
 
 ## Answers that changed

@@ -1,6 +1,6 @@
 # Do the lists of motorcycles need a cache? Measured before #39
 
-Measured on 2026-12-29 at commit `2c44680`, before any work on [#39](https://github.com/Algorithimo/moto-rental-platform/issues/39). Nothing of the application was changed. After reading it, the owner deferred #39 and had [#312](https://github.com/Algorithimo/moto-rental-platform/issues/312) created for the index and the simpler total (D184, in [milestones.md](../../milestones.md)).
+Measured on 2026-12-29 at commit `5451d82`, before any work on [#39](https://github.com/Algorithimo/moto-rental-platform/issues/39). Nothing of the application was changed. After reading it, the owner deferred #39 and had [#312](https://github.com/Algorithimo/moto-rental-platform/issues/312) created for the index and the simpler total (D184, in [milestones.md](../../milestones.md)).
 
 ## Answer
 

@@ -27,7 +27,7 @@ The other checks of the plan: services [04](evidence/04-compose-services.txt), p
 - V11 was to be seen with no sign-in: the browser of Playwright had a session of GitHub open, and only read the public pages. The screenshots are cut to the drawings.
 - The first view of the parts drawing, after scrolling, showed its lower node cut off; a fresh load shows it whole.
 
-## Second round, after the review of 43c8f9a
+## Second round, after the review of aac5dc2
 
 - The screenshot of the data model was blank: it was cut from a full page capture without being opened. Taken again and opened, with the other two.
 - Section 5 gained the planned reading of the licence photo (#24), says that `/health` stays anonymous (#28), marks what is missing of FR-13, FR-14 (#24) and FR-20 (#57), and leaves the reading of rentals by the administrator to #28 and #29. The states of the other requirements cited in sections 4 and 5 were compared with the specification.

@@ -16,7 +16,7 @@ For the session that starts Milestone 2. Only what no other page says; the rest 
 6. **For #39.** A change of plate also invalidates the cache (D150).
 7. **For the prototype, #87.** It is a stop. Doubts of the design with no answer: the photo of the licence is not served; a rental gives only `motorcycleId`; "no motorcycle registered" and "all rented" look the same; a refusal has no stable code to translate; a JPEG or HEIC photo is refused; the search of a driver by identifier gives personal data with no sign-in.
 8. **Stops.** Those of [`CLAUDE.md`](../../CLAUDE.md). The permission of 2026-12-29 to change `.github/` was for #276 and #279 only.
-9. **Audit.** The last whole security audit was at `edebdd6` ([milestones](../milestones.md)); what came after, from #266 on, was reviewed task by task only.
+9. **Audit.** The last whole security audit was at `2d79269` ([milestones](../milestones.md)); what came after, from #266 on, was reviewed task by task only.
 10. **What changed in the way of working.** Line endings are LF ([known hurdles](../../CLAUDE.md#known-hurdles)). The pipeline fails on the checkers and on a vulnerable package ([pages](../guide/pages.md), [cloud](../guide/cloud.md)). The characterization has containers of its own (`issues/004-dotnet10/run.sh`). Refusals are in one place ([patterns](../../CLAUDE.md#patterns)). The proof at the public URL is a comment on the issue ([loop](../../CLAUDE.md#working-in-a-loop)).
 
 ### Confirmed by the owner on 2026-12-29
@@ -154,21 +154,21 @@ Open points, each told below in this page:
 
 ## T1 - #158
 
-Entered: pull request #168 (merge d68143a). Review: by the orchestrator (whole suite, a deliberate break that failed 8 tests, characterization with the one intended difference); verified at the public URL (`milestone-1/158-photo-name/evidence/04-public-url.txt`).
+Entered: pull request #168 (merge 6676492). Review: by the orchestrator (whole suite, a deliberate break that failed 8 tests, characterization with the one intended difference); verified at the public URL (`milestone-1/158-photo-name/evidence/04-public-url.txt`).
 Learned: the scenario of the characterization uploads a photo, so a change in the upload shows there. After the machine shut down, `bin/` and a git index were corrupt (recorded in the known hurdles).
 Changed in the plan: nothing.
 Open points: none.
 
 ## T2 - #159
 
-Entered: pull request #169 (merge 61412bf). Review: by the orchestrator (whole suite, characterization identical); verified at the public URL (`milestone-1/159-cors/evidence/04-public-url.txt`).
+Entered: pull request #169 (merge 583238e). Review: by the orchestrator (whole suite, characterization identical); verified at the public URL (`milestone-1/159-cors/evidence/04-public-url.txt`).
 Learned: nothing that changes the next tasks.
 Changed in the plan: nothing.
 Open points: none.
 
 ## T3 - #160
 
-Entered: pull request #171 (merge 5745e5e). Review: REJECTED once, for a half-written evidence file left when the coding agent was stopped (no code); the orchestrator wrote it at the integration. Four fixes reverted on purpose by the reviewer, each caught. Verified at the public URL (`milestone-1/160-retry/evidence/07-public-url.txt`).
+Entered: pull request #171 (merge 73e2607). Review: REJECTED once, for a half-written evidence file left when the coding agent was stopped (no code); the orchestrator wrote it at the integration. Four fixes reverted on purpose by the reviewer, each caught. Verified at the public URL (`milestone-1/160-retry/evidence/07-public-url.txt`).
 Learned: a commit message that starts with `#` breaks a rebase; a random value in an answer must be masked in the scenario of the characterization (both in the known hurdles).
 Changed in the plan: nothing.
 
@@ -645,7 +645,7 @@ If changed: one sentence.
 
 ## T17 - #133
 
-Entered: pull request #213 (merge ab6c2d3). Review: rejected once (a sentence said that numbers were filled in from the code, and they were not), then approved. Verified at the public URL (`milestone-1/133-openapi-document/evidence/17-public-url.txt`).
+Entered: pull request #213 (merge 4c42488). Review: rejected once (a sentence said that numbers were filled in from the code, and they were not), then approved. Verified at the public URL (`milestone-1/133-openapi-document/evidence/17-public-url.txt`).
 Learned: the test that looks for a rule in the document knows only the rules listed in it; a session of the client agent found statements the API does not keep, which the tests did not. One of its findings became #206.
 Changed in the plan: the seven issues of the security audit enter before #25.
 
@@ -658,31 +658,31 @@ If changed: the comments that state them; nothing depends on it.
 
 ## T34 - #208
 
-Entered: pull request #218 (merge b26b17a). Review: approved with no return. Verified at the public URL (`milestone-1/208-ascii-digits/evidence/08-public-url.txt`).
+Entered: pull request #218 (merge c3efc0e). Review: approved with no return. Verified at the public URL (`milestone-1/208-ascii-digits/evidence/08-public-url.txt`).
 Learned: EF Core runs the public constructor of a value object when it reads a row, so a stricter rule there also decides which stored rows can be read.
 Changed in the plan: #208 went before #207, because the two share no code.
 
 ## T30 - #206
 
-Entered: pull request #216 (merge bddf49d). Verified at the public URL (`milestone-1/206-return-date-floor/evidence/07-public-url.txt`), with a rental of an older check that had started the day before.
+Entered: pull request #216 (merge f944fb2). Verified at the public URL (`milestone-1/206-return-date-floor/evidence/07-public-url.txt`), with a rental of an older check that had started the day before.
 Learned: the order of two refusals inside the entity is not observable through the API when the service asks the simulation first.
 Changed in the plan: the check at the public URL waited for the calendar, and #206 and #207 close together, the last two issues of the audit.
 
 ## T31 - #209
 
-Entered: pull request #215 (merge 9c9d861). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`milestone-1/209-health-limit/evidence/05-public-url.txt`).
+Entered: pull request #215 (merge c947c79). Review: rejected once (a sentence said that only `/health` was outside the limit, and the page of Swagger is too), then approved. Verified at the public URL (`milestone-1/209-health-limit/evidence/05-public-url.txt`).
 Learned: a sentence with "only" is a claim about everything else, and it is checked against everything else.
 Changed in the plan: nothing.
 
 ## T32 - #210
 
-Entered: pull request #220 (merge 5ab700a). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`milestone-1/210-log-bound/evidence/05-public-url.txt`).
+Entered: pull request #220 (merge b3b2462). Review: rejected once (no test proved that the start of the API marks the request that passed the limit), then approved. Verified at the public URL (`milestone-1/210-log-bound/evidence/05-public-url.txt`).
 Learned: the case the plan had missed, a client that leaves before the limit answers, came from the research of its doubts, not from its tests. This task ran as a chain of agents in one script (research, code, review), with the orchestrator only at its end.
 Changed in the plan: nothing. A CORS preflight is answered before the limit; it asks for an issue of its own, created on 2026-12-28 as #232.
 
 ## T36 - #212
 
-Entered: pull request #223 (merge 6403bf7). Review: approved with no return. Verified at the public URL (`milestone-1/212-one-conversion/evidence/07-public-url.txt`). Skills and tools: the coder used `superpowers:test-driven-development` and `simplify`; the reviewer used no skill, and Microsoft Learn.
+Entered: pull request #223 (merge 310e646). Review: approved with no return. Verified at the public URL (`milestone-1/212-one-conversion/evidence/07-public-url.txt`). Skills and tools: the coder used `superpowers:test-driven-development` and `simplify`; the reviewer used no skill, and Microsoft Learn.
 Learned: the cost of a repeated field was in the values that cannot be read; with readable values it did not pass the rule written before measuring.
 Changed in the plan: #212 went before #207 and #211.
 
@@ -702,19 +702,19 @@ If changed: that line and one test; nothing depends on it.
 
 ## T29 - #204
 
-Entered: pull request #234 (merge 0b6ce0d) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: a first one, before #234 was opened, found ways through the gate, which were corrected (`milestone-1/204-merge-security-gate/evidence/01-local.txt`, "Found by the review and corrected"); #234 was then approved. Verified by the sample pull requests and by the attempts against a temporary branch (`milestone-1/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
+Entered: pull request #234 (merge d02bd88) with the gate, and a second one with the proofs under the rules and the roadmap pages. Review: a first one, before #234 was opened, found ways through the gate, which were corrected (`milestone-1/204-merge-security-gate/evidence/01-local.txt`, "Found by the review and corrected"); #234 was then approved. Verified by the sample pull requests and by the attempts against a temporary branch (`milestone-1/204-merge-security-gate/`); nothing of it shows at the public URL, where only the deploy of the merge is followed. Skills and tools: in #234, no skill.
 Learned: in `milestone-1/204-merge-security-gate/result.md`, "What was learned about the practice".
 Changed in the plan: in the same file.
 
 ## T33 - #207
 
-Entered: pull request #226 (merge 7e39e71). Review: returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds), then merged with that answered. Verified at the public URL (`milestone-1/207-list-pages/evidence/08-public-url.txt`). Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
+Entered: pull request #226 (merge e2468be). Review: returned once (three line numbers written as "line N" in `diagnosis.md` were not moved, and a test built a service that its class already builds), then merged with that answered. Verified at the public URL (`milestone-1/207-list-pages/evidence/08-public-url.txt`). Skills and tools: the work was done by two coders, one after the other; the second used `simplify`, without its agents.
 Learned: the characterization changes only in the form of the three answers, and a test on the texts of the statements is what shows that none reads rows without a limit.
 Changed in the plan: one test more, for the newest rentals first.
 
 ## T35 - #211
 
-Entered: pull request #225 (merge ad7a956). Review: approved with no return. Verified by the pipeline; at the public URL, only that the API still answers after the deploy, because no worker is published until #23. Skills and tools: in the second part of the work, no skill (`simplify` launches agents, so the cleaning was done by hand on the diff).
+Entered: pull request #225 (merge a9f9cc1). Review: approved with no return. Verified by the pipeline; at the public URL, only that the API still answers after the deploy, because no worker is published until #23. Skills and tools: in the second part of the work, no skill (`simplify` launches agents, so the cleaning was done by hand on the diff).
 Learned: a delivery of the broker is read before the first `await`, or it holds the bytes of another message; a limit of one event in the broker is not one at a time when the connection drops.
 Changed in the plan: nothing in the order of work.
 
@@ -727,7 +727,7 @@ If changed: before #23, where the worker signs in to the database with a token, 
 
 ## T38 - #228
 
-Entered: pull request #229 (merge 550abe3). Review: #229 approved with no return; the pull request of the records was returned once, for a sentence of the evidence that said the address had changed since the earlier checks, which had not been compared with the logs of the deploys. Verified at the public URL (`milestone-1/228-read-only-property/evidence/05-public-url.txt`). Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and Microsoft Learn; the reviewer used no skill.
+Entered: pull request #229 (merge bd871db). Review: #229 approved with no return; the pull request of the records was returned once, for a sentence of the evidence that said the address had changed since the earlier checks, which had not been compared with the logs of the deploys. Verified at the public URL (`milestone-1/228-read-only-property/evidence/05-public-url.txt`). Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and Microsoft Learn; the reviewer used no skill.
 Learned: a setter that is null says more than "read-only": a property filled only by the constructor, or with a `private set`, is ignored by the same line. The public address of today is read in the log of the last deploy, not in an old evidence.
 Changed in the plan: nothing.
 
@@ -739,7 +739,7 @@ Changed in the plan: nothing in the order of work; the risk register gained RK-3
 
 ## T40 - #232
 
-Entered: pull request #242 (merge 5db5570), approved by the reviewer at b97d9e8 with nothing sent back, and a second one with the proof at the public URL, the characterization and the roadmap pages. In the merged tree 498 unit and 453 integration tests pass; the CI of `main` (run 52331905723) and the deploy (run 52332429585) succeeded. Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and `simplify` (by hand, without its agents) and read the source of ASP.NET Core 10 with `gh api`; the reviewer used no skill, and Bash, `gh` and Microsoft Learn.
+Entered: pull request #242 (merge ac817bd), approved by the reviewer at 59ad5fd with nothing sent back, and a second one with the proof at the public URL, the characterization and the roadmap pages. In the merged tree 498 unit and 453 integration tests pass; the CI of `main` (run 52331905723) and the deploy (run 52332429585) succeeded. Skills and tools: the coder used `bdd-tdd`, `superpowers:test-driven-development` and `simplify` (by hand, without its agents) and read the source of ASP.NET Core 10 with `gh api`; the reviewer used no skill, and Bash, `gh` and Microsoft Learn.
 Learned: the CORS middleware answers a preflight and calls nothing after it, so whatever counts requests has to run before it; `/health` matches an `OPTIONS` too; and a deliberate break proves a criterion only when the red is at its assertion, not in the setup.
 Changed in the plan: nothing.
 
@@ -781,7 +781,7 @@ Learned: `UseKestrel(int)` has no effect on a host of `WithWebHostBuilder` (Mvc.
 
 ## T45 - #264
 
-The review of Milestone 1 as a whole ran at `e214c73` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/milestone-1/264-false-statements/`.
+The review of Milestone 1 as a whole ran at `8a04891` and gave rise to this task: seven statements of the README, the process model and the risk register that the code no longer keeps. Only pages changed. Proofs in `docs/milestone-1/264-false-statements/`.
 
 ## T46 - #266
 
@@ -857,7 +857,7 @@ A selection of the non-blocking observations of the reviewers of the tasks alrea
 | T48 #268 | `docs/milestone-1/268-expired-rows/evidence` | The reviewer checked the characterization, the transition of the migrations, the measure and the `EXPLAIN` by the evidence only. |
 | T49 #273 | `docs/milestone-1/roadmap-andamento.md` | Proposal 4 of the final review, the repeated pieces, still has no issue. |
 | T48 #268 | `docs/milestone-1/roadmap-andamento.md` | The count of tests of #268 (+8 unit, +23 integration) was not checked by the reviewer. |
-| T50 #274 | `.git-blame-ignore-revs` | 305 blank lines are still attributed to 8a8ac42 by `git blame`, a limit of git. |
+| T50 #274 | `.git-blame-ignore-revs` | 305 blank lines are still attributed to 1ea36b8 by `git blame`, a limit of git. |
 | T50 #274 | `docs/milestones.md` | The review of Milestone 1 still gives #274 as open, in its introduction and in "Still open": it is a dated record. |
 | T50 #274 | `docs/milestone-1/274-line-endings/evidence/08-characterization.txt` | It keeps the summary only, not the files compared. |
 | T52 #275 | `tests/MotorcycleRental.UnitTests/Support/Fakes.cs` | The fake `ExistsByPlateAsync` compares the plate as it is given. |
@@ -890,8 +890,8 @@ Each was checked against the branch of #273. Where an issue of 2026-12-29 covers
 #274 to #282 were created on 2026-12-29. The owner asked for them, and for his decisions of that day other than D145 to D147, to be registered in the roadmap pages and in this one by the first pull request after #273; it was not a decision to postpone them. Session of #273: pull requests #283 and #284, no unit test and one integration test added (548 and 524), refused once by the review, 73 minutes.
 
 Done: the review of Milestone 1, the tests per requirement, the risks rated again, the versions listed, and the sentence of the refusal. Proofs in `docs/milestone-1/273-milestone-1-end/`. The decision to close the milestone and to start Milestone 2 is the owner's and is pending.
-Review: refused once (the list of issues, the reason of RK-30, requirements missing from the table of tests), approved at 5baec8c. Cause: issues created after the commit of the record, and two checks of the record that were incomplete.
-Public URL: the new sentence was answered with 409 on 2026-12-29, after the deploy of c1c510b (`evidence/07-public-url.txt`); a rental already late does not exist there yet, so that case is proved by the tests only.
+Review: refused once (the list of issues, the reason of RK-30, requirements missing from the table of tests), approved at cf769f4. Cause: issues created after the commit of the record, and two checks of the record that were incomplete.
+Public URL: the new sentence was answered with 409 on 2026-12-29, after the deploy of 2b2ac5a (`evidence/07-public-url.txt`); a rental already late does not exist there yet, so that case is proved by the tests only.
 After: the owner approved Milestone 1 and ordered Milestone 2 to start on 2026-12-29.
 Changed in the general plan: nothing.
 
@@ -940,9 +940,9 @@ Order: #274, alone; then #275, #276 and #277; then #278 and #279; then #280; the
 ## T50 - #274
 
 Done: `.gitattributes` states LF for text, the evidence folders are not converted, 14 files were normalized in a commit of their own, listed in `.git-blame-ignore-revs`. Proofs in `docs/milestone-1/274-line-endings/`.
-Entered: pull request #285 (merge adb7ff9).
+Entered: pull request #285 (merge f3b42a7).
 Session of #274: no test added (548 and 524), refused once by the review. Its observation, a false sentence about published costs in `milestone-1/274-line-endings/result.md`, was corrected by the pull request of #275.
-Review: refused once at c37b257, for the records only; the part of the line endings was approved.
+Review: refused once at a2be18f, for the records only; the part of the line endings was approved.
 Changed in the general plan: nothing.
 
 ## T51 - #276
@@ -977,15 +977,15 @@ If changed: two rules and their tests.
 ## T52 - #275
 
 Done: the registration asks the rule of the plate of the domain, the check of a repeated plate trims as the domain keeps the plate, and both requests describe it in the same way. Proofs in `docs/milestone-1/275-plate-case/`. The check at the public URL comes after the merge, as a comment on the issue.
-Learned: the two paths differed since the first commit with code (d5503d0); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
-Entered: pull request #289 (merge e022f5d). Session of #275: +11 unit and +14 integration (559 and 538), never sent back.
+Learned: the two paths differed since the first commit with code (db8dadf); a plate with spaces reached the unique index, or the refusal of a rented motorcycle, before the check of a repeated plate saw it. The index did not cover two cases: the rented motorcycle, and a change to the own plate written with spaces, which was answered 200.
+Entered: pull request #289 (merge 6cbf92a). Session of #275: +11 unit and +14 integration (559 and 538), never sent back.
 Changed in the general plan: nothing.
 
 ## T53 - #279
 
 Done: the restore of "Build and test" fails on a package with a known vulnerability, direct or brought by another, and when the advisories cannot be read; the way out is in the cloud guide. Proofs in `docs/milestone-1/279-vulnerable-restore/`.
 Learned: SDK 10 already audited transitive packages; what was missing was only that the warning failed something.
-Entered: pull request #295 (merge 647e804). Session of #279: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #278.
+Entered: pull request #295 (merge 366e47f). Session of #279: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #278.
 Changed in the general plan: nothing.
 
 ### PA-76 - The .NET tools and the base images are not audited
@@ -1000,14 +1000,14 @@ Issue: #302, created on 2026-12-29 (#282).
 
 Done: the members of the interfaces that nothing called, the factory of a result of kind failure and the four registrations of repositories are gone. Proofs in `docs/milestone-1/278-unused-members/`.
 Learned: none had gained a caller since the issue was written. The API and the worker start as Development, which checks every registration, so a removed registration that something asked for would have stopped the start.
-Entered: pull request #297 (merge d59f911). Session of #278: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #280.
+Entered: pull request #297 (merge 5d595ff). Session of #278: +0 tests (559 and 538), never sent back. The observations left on it were corrected by the pull request of #280.
 Noted and not changed: nobody creates the value `Failure` of `ErrorKind` any more, so the last branch of `ErrorAnswer.From<T>` has no test (D164, to confirm); `evidence/03-characterization.txt` of #278 keeps only the summary of the comparison.
 Changed in the general plan: nothing.
 
 ## T55 - #277
 
 Done: `docs/issues/004-dotnet10/run.sh` starts a database and a broker for the run, on free ports of `127.0.0.1` with passwords made up for it, removes them at the end, and records nothing when it fails. The four files are the same as with the script before. Proofs in `docs/milestone-1/277-characterization-containers/`.
-Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch. Merged as `a523bca`. No .NET test was added. The recorded `new-*` run of the characterization is earlier than #278; #280 ran the script over `main` with it.
+Entered: pull request #296. Review: approved the first time, with nothing sent back; after that `main`, with #278, was merged into the branch. Merged as `d648a0f`. No .NET test was added. The recorded `new-*` run of the characterization is earlier than #278; #280 ran the script over `main` with it.
 Changed in the general plan: nothing.
 
 ### PA-74 - Two moments of the characterization were not seen live
@@ -1022,7 +1022,7 @@ If changed: two runs, no change of code.
 
 Done: the fourteen `catch` blocks of the three services are one, in `ExpectedRefusal`; each operation lists what it expects. No answer and no log entry changed. Proofs in `docs/milestone-1/280-expected-refusals/`.
 Learned: a record deleted during a rental is answered 404 also with its entry removed from the list, because the error middleware translates the exception the same way; only the log entry, and the storing of the answer under the key, tell the difference.
-Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540). Merged as `e59b4b8`. The output of the suite, `04-suite.txt`, is of the commit `238d67c`: after it only texts and a comment changed, and the pipeline ran on the last commit.
+Entered: pull request #298. Review: sent back once, for a false statement in the texts, that what is not in the list is answered 500 (cause: the plan, a statement not checked in `ErrorAnswer`); no change of code. Session of #280: +39 unit and +2 integration (598 and 540). Merged as `eb998b7`. The output of the suite, `04-suite.txt`, is of the commit `7fc5e29`: after it only texts and a comment changed, and the pipeline ran on the last commit.
 Changed in the general plan: nothing.
 
 ## T57 - #281

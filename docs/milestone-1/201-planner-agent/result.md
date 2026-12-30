@@ -41,7 +41,7 @@ The three ran on `claude-fable-5-2`, the model the agent asks for.
 
 ## Checks
 
-Pull request #202, commit 98f617d: "Build and test", "Container smoke test" and CodeQL pass. `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` run again on 2026-12-27 while this result was read against the transcripts of the three runs: 21 pass. The numbers of `evidence/planner-runs.txt` agree with the transcripts.
+Pull request #202, commit 101277e: "Build and test", "Container smoke test" and CodeQL pass. `node --test docs/tools/check-plan.test.mjs .claude/hooks/planner-guard.test.mjs` run again on 2026-12-27 while this result was read against the transcripts of the three runs: 21 pass. The numbers of `evidence/planner-runs.txt` agree with the transcripts.
 
 ## Open
 

@@ -5,7 +5,7 @@
 - The day of the business comes from the setting `Business:TimeZone` (IANA name, `America/Sao_Paulo` in the versioned settings), not from the machine. `BusinessClock` is a `TimeProvider` whose local zone is the zone of the business; the API registers it at its start, and `Today()` stays the one place that asks the day. An unknown or empty zone stops the start with a message that names the setting.
 - A second place had the same defect and was not in the issue: a date sent with an offset (`...T22:00:00-03:00`) was converted by the framework to the zone of the machine, so in a container a return at 22:00 of the last day was charged as late. A date with an offset is now read as its day in the zone of the business (`Api/Requests/SentDateConverter.cs`). A date ending in `Z` is the day as written; a date with no hour is itself.
 - The characterization counts its dates in the day of the business (`docs/issues/004-dotnet10/business-day.mjs`).
-- The cause: commit 3a50f0a (#6) put "today" in one place and kept the local day of the machine, which was right while the API ran only in Brasilia. Recorded in the risk register as RK-22, a foreseen risk that happened.
+- The cause: commit 59f0da2 (#6) put "today" in one place and kept the local day of the machine, which was right while the API ran only in Brasilia. Recorded in the risk register as RK-22, a foreseen risk that happened.
 
 ## Proof
 

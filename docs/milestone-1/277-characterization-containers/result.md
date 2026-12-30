@@ -48,4 +48,4 @@ Testing an interruption from a driver can lie. Cases started with `&` had SIGINT
 
 ## Tests
 
-No .NET test is added. Before the change, `main` at ba79e02: 548 unit and 524 integration. Final run, after the merge of `main` with #275: 559 unit and 538 integration, 0 failures; 94 Node tests pass.
+No .NET test is added. Before the change, `main` at eb1387e: 548 unit and 524 integration. Final run, after the merge of `main` with #275: 559 unit and 538 integration, 0 failures; 94 Node tests pass.

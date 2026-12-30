@@ -6,7 +6,7 @@ Approach: verification
 
 Verification: a setting of the pipeline, proven by seeing it fail and pass, first locally with the exact command and then on sample pull requests that are never merged. There is no logic to unit test and no behaviour a client of the API perceives.
 
-How it is today, read at e022f5d: the restore of `ci.yml` prints `NU1901` to `NU1904` as warnings and passes; SDK 10 already audits transitive packages (`NuGetAuditMode` is `all` for `net10.0`), and the level reported is `low`, the lowest. The gate (`gate.yml`) sees only the direct packages a change adds (RK-21).
+How it is today, read at 6cbf92a: the restore of `ci.yml` prints `NU1901` to `NU1904` as warnings and passes; SDK 10 already audits transitive packages (`NuGetAuditMode` is `all` for `net10.0`), and the level reported is `low`, the lowest. The gate (`gate.yml`) sees only the direct packages a change adds (RK-21).
 
 ## Alternatives considered
 

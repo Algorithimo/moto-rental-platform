@@ -51,8 +51,8 @@ No request to the public URL can show this change: only texts change. The deploy
 
 ## After the delivery
 
-- The guides of the areas had not been read whole before the first push. Read after it, one sentence of [the pages guide](../../guide/pages.md) told of a check that the repository does not have, and was corrected (commit `37ac915`).
-- The review refused the branch at `37ac915`, for the list of what the owner has not confirmed: decisions and open points that mix a confirmed part with a pending one were classified by their first words. The rows and the states were read whole, D106, D108, D121, PA-28 and PA-45 entered, D47 left, and the cut lines were written in full.
+- The guides of the areas had not been read whole before the first push. Read after it, one sentence of [the pages guide](../../guide/pages.md) told of a check that the repository does not have, and was corrected (commit `1e21bd9`).
+- The review refused the branch at `1e21bd9`, for the list of what the owner has not confirmed: decisions and open points that mix a confirmed part with a pending one were classified by their first words. The rows and the states were read whole, D106, D108, D121, PA-28 and PA-45 entered, D47 left, and the cut lines were written in full.
 - The reason of D171 was false as written and was rewritten.
 
 ## Not confirmed

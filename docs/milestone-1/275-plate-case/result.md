@@ -9,9 +9,9 @@
 - Both requests describe the plate in the same words in the document of the API.
 - Decision D155 (both paths accept), to confirm by the owner. RK-30 updated, register 1.31.
 
-The two paths differed since `d5503d0` (2025-08-13), the first commit with the code of the API: the registration had a
+The two paths differed since `db8dadf` (2025-08-13), the first commit with the code of the API: the registration had a
 regular expression of its own, and the change of plate went to the entity, which puts the plate in capital letters.
-`3493157` gave the change of plate a validator that asks the domain, and kept the behaviour. Proof: `git bisect` with a
+`e02577f` gave the change of plate a validator that asks the domain, and kept the behaviour. Proof: `git bisect` with a
 probe that runs on the old commits ([evidence/02-bisect.txt](evidence/02-bisect.txt)).
 
 ## Acceptance criteria

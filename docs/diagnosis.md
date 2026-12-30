@@ -1,6 +1,6 @@
 # Diagnosis: the code against the happy path
 
-Written on 2026-12-22 for issue #1, from commit `ccf9cc6`. It is a record of the code of that day, with later notes; what the code does today is in [process.md](process.md).
+Written on 2026-12-22 for issue #1, from commit `3dd2bc3`. It is a record of the code of that day, with later notes; what the code does today is in [process.md](process.md).
 
 The product scenario (an administrator registering motorcycles, drivers renting them) is portfolio fiction. The code described here is real. This page states what the code does today against the six steps of the goal in [roadmap.md](roadmap.md); it fixes nothing.
 

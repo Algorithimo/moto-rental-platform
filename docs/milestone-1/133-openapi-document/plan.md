@@ -20,7 +20,7 @@ with logic, so each was asked for by a test seen failing first.
 
 ## How it is today, and after
 
-| | Today (`main` at `fc23eb7`) | After |
+| | Today (`main` at `60cdcbe`) | After |
 |---|---|---|
 | Descriptions | Comments in the code that never reach the document | The same comments, published |
 | Required fields | None marked; every field nullable | Asked of the validators |

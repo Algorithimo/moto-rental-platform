@@ -125,7 +125,7 @@ If the page changes before the merge, the script counts what it finds; 118 is no
 
 ## Traps already found
 
-Read in the tests on ca4a5cc; the files win over this list. A pointer by name alone would have been wrong in each.
+Read in the tests on 1fa26b1; the files win over this list. A pointer by name alone would have been wrong in each.
 
 | Flow | The test that looks right | What it does not prove |
 |---|---|---|

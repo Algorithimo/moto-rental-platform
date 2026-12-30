@@ -1,6 +1,6 @@
 # Result of #264: seven statements that Milestone 1 left false
 
-All seven were confirmed against the code at `e214c73` and corrected. No file of the product changed.
+All seven were confirmed against the code at `8a04891` and corrected. No file of the product changed.
 
 | # | Page | What it says now | Proof |
 |---|---|---|---|

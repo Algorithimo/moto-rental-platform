@@ -1,0 +1,48 @@
+$ git diff --name-only origin/main...HEAD
+CLAUDE.md
+docs/architecture.md
+docs/collaborations.md
+docs/guide/testing.md
+docs/milestone-2/089-collaborations/evidence/01-check.txt
+docs/milestone-2/089-collaborations/evidence/02-deliberate-breaks.txt
+docs/milestone-2/089-collaborations/evidence/03-v9-col-01.png
+docs/milestone-2/089-collaborations/evidence/04-v9-col-02.png
+docs/milestone-2/089-collaborations/evidence/05-v9-col-03.png
+docs/milestone-2/089-collaborations/evidence/06-v9-col-04.png
+docs/milestone-2/089-collaborations/evidence/07-v9-col-05.png
+docs/milestone-2/089-collaborations/evidence/08-v9-col-06.png
+docs/milestone-2/089-collaborations/evidence/09-v9-col-07.png
+docs/milestone-2/089-collaborations/evidence/10-v9-state-rental.png
+docs/milestone-2/089-collaborations/evidence/11-v9-state-payment.png
+docs/milestone-2/089-collaborations/evidence/12-checkers.txt
+docs/milestone-2/089-collaborations/evidence/13-v7-open-choices.txt
+docs/milestone-2/089-collaborations/evidence/14-v8-numbers.txt
+docs/milestone-2/089-collaborations/evidence/15-v6-order-against-code.md
+docs/milestone-2/089-collaborations/evidence/16-v13-files.txt
+docs/milestone-2/089-collaborations/evidence/17-v12-approval.md
+docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+docs/milestone-2/089-collaborations/evidence/deliberate-breaks.mjs
+docs/milestone-2/089-collaborations/plan.md
+docs/milestone-2/089-collaborations/result.md
+docs/milestone-2/roadmap-andamento.md
+docs/milestones.md
+docs/roadmap.html
+docs/roadmap.md
+docs/scope.md
+docs/tools/check-artifacts.mjs
+exit 0
+
+$ iconv -f utf-8 -t utf-8 on each changed text file
+done
+
+$ paths of the machine in the evidence: drive letters and user folders
+none
+
+$ git log --format='%ae %ce' origin/main..HEAD | sort | uniq -c
+      9 86740920+Algorithimo@users.noreply.github.com 86740920+Algorithimo@users.noreply.github.com
+exit 0
+
+$ git config user.email
+86740920+Algorithimo@users.noreply.github.com
+exit 0
+

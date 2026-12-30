@@ -1,4 +1,4 @@
 Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
 1 arquivos de teste no total corresponderam ao padrão especificado.
 
-Aprovado!  – Com falha:     0, Aprovado:   755, Ignorado:     0, Total:   755, Duração: 3 m 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   755, Ignorado:     0, Total:   755, Duração: 3 m 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)

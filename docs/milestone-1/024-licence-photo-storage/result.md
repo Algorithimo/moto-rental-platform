@@ -36,6 +36,7 @@ The development database was not touched: the volumes and the containers of the 
 - Reading has a limit of its own, 12 s. The client of Azure opens again, up to five times whatever its options say, a content that stops in the middle, and no option bounds the whole.
 - The other request of the test of a removal that fails changes the driver, and does not send a photo: the removal of the second photo would have deleted the refused one, and hidden what the test asks.
 - Files outside the plan: `FixedPortTests.cs`, whose expression refused the address of the emulator; `IdempotencyTests.cs`, where one class became internal to be used again; `Support/Api.cs`, because an answer may now be an image; `docs/diagnosis.md`, whose references moved; and the two `local-copy.sh` of #27 and #28, commands of the [testing guide](../../guide/testing.md) that did not know the port of the storage and would have met the one of the development stack.
+- `docs/collaborations.md` entered `main` with #89 after the plan was written: COL-03 has now the order of the calls of this issue, and reading the photo back (SUC-09) is in it, because the storage takes part. Its check ends with 0 differences.
 - The threat model has one row more than planned, TM-57. TM-29 was two threats: the content is treated, and the photos of the published environment still go to the disk of its container (PA-108, #308).
 - `X-Content-Type-Options: nosniff` came from #327. A test of the reading asks for it, because the bytes are the ones a client sent.
 

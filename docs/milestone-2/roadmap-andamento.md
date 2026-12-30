@@ -23,7 +23,8 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
 | T69 | #67 payment provider simulator | done | 680 integration, 679 unit | PA-107 decided |
 | T70 | #327 standard security response headers | done | 690 integration, 679 unit | none |
-| T71 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
+| T71 | #89 collaborations specification | done | none (a document); script of the evidence folder | PA-91; approved by the owner on 2026-12-30; PA-112 decided |
+| T72 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
 
 ## Open points
 
@@ -82,7 +83,7 @@ If changed: the page, in its own pull request.
 State: OPEN
 Chosen: the script of #84 is run by command, and the testing guide says when.
 Other options: move it to `docs/tools/`, with its tests, and add a step to the pipeline.
-Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs` (and for the UI test cases), `.github/workflows/ci.yml`.
+Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs` (and for the UI test cases), `docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs` (and for the collaborations), `.github/workflows/ci.yml`.
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
@@ -212,6 +213,13 @@ Other options: a lock of the row of the driver, with which both are answered 200
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, D222, [ADR 0006](../adr/0006-concurrency.md).
 If changed: the service, a method of the repository and the tests of the photo sent at the same moment.
 
+### PA-112 - The gate LCA is still pending
+State: DECIDED by the owner on 2026-12-30: go
+Chosen: the go of LCA is asked in the same message that asks for the approval of the [collaborations](../collaborations.md) (#89). The five artifacts of Elaboration are approved and the gate has no decision, while its step comes before this one in [scope](../scope.md). No page says that LCA was given before he gives it.
+Other options: leave it for the end of the milestone, with IOC.
+Where: `docs/milestones.md`, "LCA: end of Elaboration".
+If changed: that line, with the decision and its date.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -246,3 +254,4 @@ If changed: the service, a method of the repository and the tests of the photo s
 | T64 #28 | The test of the matrix passed with an API that refuses everybody | The expected status came from the API under test. |
 | T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |
 | T69 #67 | In the mode `outOfOrder`, a charge that came while the one that waited its minute was being sent again was not held; and no test saw a redirect being followed | The place of the held event was left only when all its attempts ended, and the test asked for the second charge after that. The unit test of the 302 has a network made for the test, which never follows one. |
+| T71 #89 | Three lines of the failure and step tables: a read said to exist that no controller has, a failure at a step the event never reaches, and a refusal said to store nothing | The script compares names, steps and references, and not what each line states; that is read by a person against the code and the records. |

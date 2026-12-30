@@ -38,7 +38,9 @@ What the phase established: 15 business use cases (5 exist in the code, 5 partly
 
 ## LCA: end of Elaboration
 
-Decision: **pending**.
+Decision: **go**, given by the owner on 2026-12-30.
+
+The go was asked by message, in the same question that asked for the approval of the [collaborations](collaborations.md) (#89); the question and the answer are in the [evidence of #89](milestone-2/089-collaborations/evidence/17-v12-approval.md). Whether he opened the prototype, or saw only the images, is still not known (PA-90 of the [progress page](milestone-2/roadmap-andamento.md)). The question listed no decision taken under the standing instruction, so this go confirms none: those confirmed in another record stay confirmed, and the others are still to be confirmed.
 
 | Artifact | Version | State |
 |---|---|---|
@@ -51,6 +53,10 @@ Decision: **pending**.
 ## IOC: end of Construction
 
 Decision: **pending**.
+
+| Artifact | Version | State |
+|---|---|---|
+| [Collaborations](collaborations.md) | 1.0 | Written on 2026-12-30 (#89); approved by the owner on 2026-12-30, after a summary with the seven sequence drawings and images of the nine drawings; he was told that three small corrections of text would follow; #24 changed COL-03 and the port of the storage after it (1.1) |
 
 ### To evaluate before a beta version
 
@@ -493,3 +499,6 @@ The decisions listed under "Confirmed by the owner" in the [progress page of Mil
 | D223 | #24 | The first bytes have to be of the format of the extension: PNG, BMP or JPEG. The database keeps the name of the photo, and the API answers the address of its own endpoint, which reads the photo for the driver and for the administrator. The links to the temporary folder become null in the migration. A size is written in MB or KB | The storage stays private and the check of #29 decides at each reading. Not chosen: a signed address of the storage, which whoever has it reads until it expires |
 | D224 | #327 | `X-Content-Type-Options: nosniff` on every answer; `X-Frame-Options: DENY` and a `Content-Security-Policy` only on the addresses under `/swagger`, the one page a browser renders | Not chosen: the policy on every answer (an answer in JSON runs nothing, and the issue asks it for the page); a package of security headers |
 | D225 | #327 | The policy of that page: its own files, images in `data:` too, the one style written inside it (the colours of the logo of Swagger UI, by its hash) and a call to the origin of `Swagger:TokenUrl`, where the sign-in asks for the token; nothing else, with no `unsafe-inline` and no `unsafe-eval` | Loosened only for a violation seen in a browser: the logo was the one (#327). Not chosen: `unsafe-inline`, which would allow any style; leaving the logo without its colours. A new version of Swagger UI that changes that text needs the new hash |
+| D227 | #89 | A collaboration enters when a part other than the API and PostgreSQL takes part in it, now or in Milestone 2: seven of them, and ten use cases stay out, each with its reason. The registration of a motorcycle and the start of a rental are two collaborations, and the return with its payment and its live update is three, cut where one process stops and another starts by itself | Only the registration stores an event today, and one drawing of the whole return would have hidden the points where the work waits. Not chosen: the three of the issue as they are named; one for each use case |
+| D228 | #89 | The items are `COL-01` to `COL-07`, a kind of `check-artifacts.mjs` that must trace to a `SUC-`. The page describes the platform as Milestone 2 leaves it, and each range of steps says `exists`, with its file, or `planned`, with its issue | The pipeline keeps the first criterion of the issue. Not chosen: no identifier, which leaves nothing for #320, #68 and #69 to point to |
+| D229 | #89 | The page of the collaborations is the home of the ports, of the order of the calls and of the states of a rental. The states of a payment and the error contract are there in the shortest form, and their home stays ADR 0012 and ADR 0007 | Nothing is written twice as if it were two sources, and a script compares what is repeated with its home |

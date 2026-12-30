@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.5, 2026-12-30 (1.5 has the storage of the photos and the endpoint that reads one, #24; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67 and #24. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.6, 2026-12-30 (1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67 and #24. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -11,6 +11,7 @@ Derived from the code, the [requirements specification](requirements-specificati
 | Fact | Home |
 |---|---|
 | Running parts, local deployment, tables, endpoints, how each quality is addressed | this page |
+| Ports, the order of the calls between the parts, and the states of a rental | [collaborations.md](collaborations.md) |
 | Layers of the code and their dependencies; the Azure environment as its templates have it, turned off; its identities | [architecture-review.md](architecture-review.md) (in Portuguese) |
 | The published environment as it should be in Milestone 5 | [architecture-target.md](architecture-target.md) (in Portuguese) |
 | Threats and boundaries of trust | [threat-model.md](threat-model.md) |

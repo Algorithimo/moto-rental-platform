@@ -1,0 +1,54 @@
+(a) the use case of COL-03 removed
+  exit 1, named, 5 differences
+  DIFFERENCE use cases: COL-03 names none
+(b) SUC-05 out of the list left out
+  exit 1, named, 2 differences
+  DIFFERENCE system use cases: in the source and not in the page: SUC-05
+(c) a participant that is no part
+  exit 1, named, 2 differences
+  DIFFERENCE participants: COL-02: not a part nor an actor: Redis cache
+(d) a step of the live channel marked exists
+  exit 1, named, 5 differences
+  DIFFERENCE steps: COL-07 4: "exists" and Live channel is planned
+(e) a range that skips a step
+  exit 1, named, 1 differences
+  DIFFERENCE steps: COL-02: message 9 is in 0 ranges
+(f) a port removed
+  exit 1, named, 2 differences
+  DIFFERENCE ports: in the source and not in the page: IStorageService
+(g) an invented port
+  exit 1, named, 2 differences
+  DIFFERENCE ports: in the page and not in the source: IInventedPort
+(h) Cancelled removed
+  exit 1, named, 2 differences
+  DIFFERENCE states of a rental: in the source and not in the page: Cancelled
+(i) a payment state renamed
+  exit 1, named, 2 differences
+  DIFFERENCE states of a payment: in the source and not in the page: Paid
+(j) 422 removed from section 5
+  exit 1, named, 1 differences
+  DIFFERENCE statuses of section 5: in the source and not in the page: 422
+(k) F14 removed
+  exit 1, named, 2 differences
+  DIFFERENCE failures of ADR 0012: in the source and not in the page: F14
+(l) a label of no card
+  exit 1, named, 1 differences
+  DIFFERENCE labels: not in the cards: SUC-12 E99
+(m) an invented endpoint
+  exit 1, named, 1 differences
+  DIFFERENCE addresses: not in the architecture overview: POST /api/invented
+(n) a closed issue
+  exit 1, named, 1 differences
+  DIFFERENCE planned issues: #67 is closed
+(o) a stated count changed
+  exit 1, named, 1 differences
+  DIFFERENCE stated counts: ports: 15 stated, 16 counted
+(p) a broken link
+  exit 1, named, 1 differences
+  DIFFERENCE links: not found: architecture-reviews.md
+the untouched page, after them
+  exit 0, 0 differences
+check-artifacts.mjs, COL-03 with no system use case
+  exit 1, named
+  PROBLEM: <temporary folder>\collaborations.md: COL-03 has no trace to SUC
+17 breaks, 0 wrong

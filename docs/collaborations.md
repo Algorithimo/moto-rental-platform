@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.0, 2026-12-30. Checked against the code at commit `0dfed68`. **Approval of the owner pending.** Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.0, 2026-12-30. Checked against the code at commit `0dfed68`. **Approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -182,8 +182,8 @@ sequenceDiagram
 | 4 | the writing does not end: it has no limit of its own, and the client waits with no answer | no link; part of the file may stay | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` |
 | 4 | the writing fails at once, such as a full disk: 500. Read in the code, not run | no link; part of the file may stay | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`, `MotorcycleRental/src/MotorcycleRental.Api/Errors/ErrorAnswer.cs` |
 | 5 | the file is written and the link is not: a refusal or a 500 | the photo of before; the new file stays with no owner | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs` |
-| 6 | the 200 is lost: a repeat takes the place of the one before | a second file and one link | the driver | SUC-10 A1 |
 | 5 | two photos sent together: both can be answered 200 | the last link stays | – | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`, which has no version of the row |
+| 6 | the 200 is lost: a repeat takes the place of the one before | a second file and one link | the driver | SUC-10 A1 |
 
 ### COL-04 Rent a motorcycle
 
@@ -284,6 +284,7 @@ sequenceDiagram
 | 10 | answered. The provider is down or refuses the secret; or it never answers, and the worker gives up at 10 s | attempts, last error, next attempt; no transaction was open | the worker, with no end | F4, F5 |
 | 11 | answered. The provider accepted and its answer was lost | one charge at the provider | the worker asks again and gets 200 | F6 |
 | 11 | answered. The provider refuses for good | `Refused`; the rental stays completed | nothing is asked again | F9 |
+| 12 | answered. The provider answered and the worker cannot record the answer | the charge waits; one charge at the provider | the worker asks again: 200 for a charge that was accepted; the simulator answers a refused one 422 again, while it has not restarted | F6, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Charges.cs` |
 
 ### COL-06 Receive the confirmation of a payment
 
@@ -318,15 +319,15 @@ sequenceDiagram
 |---|---|---|---|---|
 | 1 | too many events from one address: 429 | nothing | the simulator waits and sends again | F20 |
 | 1 | the provider never confirms: nothing is sent to the platform | `Waiting`; one charge | the worker asks again each hour; the driver reads "waiting for payment", with no end | F19 |
+| 1 | all the attempts end with the platform out | `Waiting` | within an hour the platform asks for the charge again, and the event comes again | F18 |
 | 2 | forged, changed, old or out of time: 400 | nothing | the simulator sends its own again, signed again | F11, F12, SUC-17 E1, SUC-17 E2 |
 | 3 | no rental matches: 204 | nothing | nobody | SUC-17 E3 |
-| 3 | a good event with another amount than the one due: 204 | nothing; the rental still waits; an Error in the log | nobody | [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
+| 3 | a good event with another amount than the one due: 204 | nothing; the rental still waits; an Error in the log | the worker, which asks for the charge again each hour, as with no confirmation | [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
 | 3 | the row is held by another transaction: the event waits; past 10 s the simulator leaves and sends again | nothing, or paid once | the simulator | F17 |
 | 3 | the database is down or fails half way: 500 | nothing: the state and the id are one commit | the simulator | F15 |
 | 3 | the confirmation arrives before the worker recorded that the charge was accepted: 204 | `Paid`; the worker writes only its own columns | the worker stops asking | F10 |
 | 3 | a copy inside the tolerance, or two deliveries at the same moment: 204 to each | one change, one id | – | F13, F14 |
 | 5 | the platform takes too long, or the 204 is lost after the commit | `Paid`, once | the simulator sends again and gets 204 | F16 |
-| 1 | all the attempts end with the platform out | `Waiting` | within an hour the platform asks for the charge again, and the event comes again | F18 |
 
 ### COL-07 Tell the screens what changed
 

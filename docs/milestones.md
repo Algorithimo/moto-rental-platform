@@ -38,7 +38,9 @@ What the phase established: 15 business use cases (5 exist in the code, 5 partly
 
 ## LCA: end of Elaboration
 
-Decision: **pending**.
+Decision: **go**, given by the owner on 2026-12-30.
+
+The go was asked by message, in the same question that asked for the approval of the [collaborations](collaborations.md) (#89); the question and the answer are in the [evidence of #89](milestone-2/089-collaborations/evidence/17-v12-approval.md). Whether he opened the prototype, or saw only the images, is still not known (PA-90 of the [progress page](milestone-2/roadmap-andamento.md)). The question listed no decision taken under the standing instruction, so this go confirms none: those confirmed in another record stay confirmed, and the others are still to be confirmed.
 
 | Artifact | Version | State |
 |---|---|---|
@@ -54,7 +56,7 @@ Decision: **pending**.
 
 | Artifact | Version | State |
 |---|---|---|
-| [Collaborations](collaborations.md) | 1.0 | Written on 2026-12-30 (#89); approval of the owner pending |
+| [Collaborations](collaborations.md) | 1.0 | Written on 2026-12-30 (#89); approved by the owner on 2026-12-30, after a summary with the seven sequence drawings and images of the nine drawings; he was told that three small corrections of text would follow |
 
 ### To evaluate before a beta version
 

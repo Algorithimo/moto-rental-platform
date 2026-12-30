@@ -23,7 +23,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
 | T69 | #67 payment provider simulator | done | 680 integration, 679 unit | PA-107 decided |
 | T70 | #327 standard security response headers | done | 690 integration, 679 unit | none |
-| T71 | #89 collaborations specification | done | none (a document); script of the evidence folder | PA-91, PA-112; the approval of the owner is pending |
+| T71 | #89 collaborations specification | done | none (a document); script of the evidence folder | PA-91; approved by the owner on 2026-12-30; PA-112 decided |
 
 ## Open points
 
@@ -199,7 +199,7 @@ Where: D218; `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Charges.cs`
 If changed: that class, a volume and the reading of it at the start.
 
 ### PA-112 - The gate LCA is still pending
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: go
 Chosen: the go of LCA is asked in the same message that asks for the approval of the [collaborations](../collaborations.md) (#89). The five artifacts of Elaboration are approved and the gate has no decision, while its step comes before this one in [scope](../scope.md). No page says that LCA was given before he gives it.
 Other options: leave it for the end of the milestone, with IOC.
 Where: `docs/milestones.md`, "LCA: end of Elaboration".

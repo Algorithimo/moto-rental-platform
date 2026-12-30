@@ -14,7 +14,7 @@
 | 2 | Every component named exists in the architecture overview | Met | The participants of the seven sequence drawings ([01](evidence/01-check.txt)) |
 | 3 | The document ends with a traceability table, and the counts match the content | Met | Section 7 ([01](evidence/01-check.txt)) |
 | 4 | No invented usage number | Met | The numbers with a unit are limits of the code or choices of a record ([14](evidence/14-v8-numbers.txt)), said in section 1 |
-| 5 | The owner approved the document, recorded in `docs/milestones.md` | Not met: pending | The row under IOC says that the approval is pending |
+| 5 | The owner approved the document, recorded in `docs/milestones.md` | Met | The row under IOC; the question and the answer in [17](evidence/17-v12-approval.md) |
 
 The drawings were seen on GitHub, on the branch ([03](evidence/03-v9-col-01.png) to [11](evidence/11-v9-state-payment.png)). The order of the calls against the code is in [15](evidence/15-v6-order-against-code.md), the open choices in [13](evidence/13-v7-open-choices.txt) and the other checkers in [12](evidence/12-checkers.txt).
 
@@ -37,6 +37,8 @@ The first version was refused for three lines that did not hold against the code
 - COL-04 said that the refusal for a missing photo stores nothing; an answer below 500 is stored under the key ([ADR 0009](../../adr/0009-idempotency-key.md)).
 
 In the same round: the column is "At step", with its sense said in section 1, and the rows were read again by it (the provider that never confirms moved to step 1 of COL-06); the refusals with 409 say that they stay under the key; rows were added for a commit whose answer is lost (COL-02) and a photo that fails to be written (COL-03), both read in the code and not run, and for a good event with another amount (COL-06).
+
+A second round followed the approval: the worker goes on asking after an event with another amount, a row was added for an answer of the provider that the worker cannot record (COL-05, step 12), and two rows went to the order of their steps.
 
 ## What was learned about the practice
 

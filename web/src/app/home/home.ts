@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { ApiClient, ApiStatus } from '../api/api-client';
 
@@ -29,12 +30,17 @@ export class Home {
 
   private readonly api = inject(ApiClient);
 
+  private readonly destroyRef = inject(DestroyRef);
+
   constructor() {
     this.check();
   }
 
   protected check(): void {
     this.status.set('checking');
-    this.api.health().subscribe((status) => this.status.set(status));
+    this.api
+      .health()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((status) => this.status.set(status));
   }
 }

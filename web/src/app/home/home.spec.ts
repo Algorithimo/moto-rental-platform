@@ -75,4 +75,13 @@ describe('Home', () => {
     home.fixture.detectChanges();
     expect(home.said()).toBe('The API is available');
   });
+
+  it('cancels the request when the page is left', () => {
+    const home = open();
+    const request = home.request();
+
+    home.fixture.destroy();
+
+    expect(request.cancelled).toBe(true);
+  });
 });

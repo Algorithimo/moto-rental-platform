@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
@@ -282,5 +283,90 @@ describe('the fleet', () => {
 
     expect(asked.length).toBeLessThanOrEqual(7);
     expect(screen.said('tbody tr.new .plate')).toEqual([MANY[place].plate]);
+  });
+
+  it('a new motorcycle that is gone ends the search, with its place shown and nothing marked', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await registered(screen);
+    const without = [...MANY.slice(0, 7), ...FLEET];
+
+    const asked = answerAll(screen, without.sort((a, b) => (a.plate < b.plate ? -1 : 1)));
+
+    expect(asked.length).toBeLessThanOrEqual(3);
+    expect(screen.all('tbody tr')).not.toHaveLength(0);
+    expect(screen.all('tbody tr.new')).toEqual([]);
+    expect(screen.said('.good p')).toEqual(['Motorcycle PQR2S34 registered. See the notifications']);
+  });
+
+  it.each(['a 500', 'no answer'])('keeps the registration said when the list fails with %s, and looks for the page again', async (failure) => {
+    const screen = await openedAt('/motorcycles/new');
+    await registered(screen);
+    const request = screen.http.expectOne(`${API}?page=1`);
+    if (failure === 'a 500') {
+      request.flush(FAILED, { status: 500, statusText: 'Server Error' });
+    } else {
+      request.error(new ProgressEvent('error'));
+    }
+    screen.harness.detectChanges();
+
+    expect(screen.said('.good p')).toEqual(['Motorcycle PQR2S34 registered. See the notifications']);
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+
+    await screen.press('Try again');
+    read(screen, 1, pageOf(ALL.slice(0, 5), 1, 8));
+    read(screen, 2, pageOf(ALL.slice(5), 2, 8));
+    expect(screen.said('tbody tr.new .plate')).toEqual(['PQR2S34']);
+    // nothing is registered again
+    screen.http.verify();
+  });
+
+  /** The registration done and its page on the screen. */
+  async function foundAfterRegistration() {
+    const screen = await openedAt('/motorcycles/new');
+    await registered(screen);
+    read(screen, 1, pageOf(ALL.slice(0, 5), 1, 8));
+    read(screen, 2, pageOf(ALL.slice(5), 2, 8));
+    return screen;
+  }
+
+  it.each(['Previous', 'Search'])('says the registration once: not after "%s"', async (action) => {
+    const screen = await foundAfterRegistration();
+
+    await screen.press(action);
+    read(screen, 1, pageOf(ALL.slice(0, 5), 1, 8));
+
+    expect(screen.all('.good')).toEqual([]);
+    expect(screen.all('tr.new')).toEqual([]);
+    screen.http.verify();
+  });
+
+  it('says the registration once: not to who leaves and comes back with Back', async () => {
+    const screen = await foundAfterRegistration();
+    await screen.press('See the notifications', 'a');
+    screen.http.match(() => true);
+
+    // the router of a test does not listen to Back by itself
+    TestBed.inject(Router).setUpLocationChangeListener();
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/motorcycles'));
+    screen.harness.detectChanges();
+    read(screen, 1, pageOf(ALL.slice(0, 5), 1, 8));
+
+    expect(screen.all('.good')).toEqual([]);
+    expect(screen.all('tr.new')).toEqual([]);
+    screen.http.verify();
+  });
+
+  it('cancels the search for the page when the person searches meanwhile', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await registered(screen);
+    const looking = screen.http.expectOne(`${API}?page=1`);
+
+    await screen.press('Search');
+
+    expect(looking.cancelled).toBe(true);
+    read(screen, 1, pageOf(ALL.slice(0, 5), 1, 8));
+    expect(screen.all('.good')).toEqual([]);
+    screen.http.verify();
   });
 });

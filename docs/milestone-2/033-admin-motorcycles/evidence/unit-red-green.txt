@@ -487,3 +487,41 @@ AssertionError: expected 40 to be less than or equal to 7
  Test Files  1 failed (1)
       Tests  4 failed | 19 passed (23)
 
+=== 26 S15, S16, S17 (start green: built for UT-016) (exit 1): **/motorcycle-list.spec.ts
+     × says the registration once: not to who leaves and comes back with Back 1042ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not to who leaves and comes back with Back
+AssertionError: expected '/notifications' to be '/motorcycles' // Object.is equality
+Expected: "/motorcycles"
+Received: "/notifications"
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+
+=== 26 S15, S16, S17 (start green: built for UT-016) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+
+=== S15, S17 broken on purpose: Back says it again, a search or a page keeps it, a motorcycle that is gone takes the sentence with it (exit 1): **/motorcycle-list.spec.ts
+     × a new motorcycle that is gone ends the search, with its place shown and nothing marked 38ms
+     × says the registration once: not after "Previous" 31ms
+     × says the registration once: not after "Search" 30ms
+     × says the registration once: not to who leaves and comes back with Back 77ms
+     × cancels the search for the page when the person searches meanwhile 30ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a new motorcycle that is gone ends the search, with its place shown and nothing marked
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not after "Previous"
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not after "Search"
+AssertionError: expected [ <div role="status" …(1)>…(2)</div> ] to deeply equal []
+- Expected
++ Received
+
+=== S16 broken on purpose: "Try again" forgets the registration (exit 1): **/motorcycle-list.spec.ts
+     × keeps the registration said when the list fails with a 500, and looks for the page again 36ms
+     × keeps the registration said when the list fails with no answer, and looks for the page again 24ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > keeps the registration said when the list fails with a 500, and looks for the page again
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > keeps the registration said when the list fails with no answer, and looks for the page again
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=2", found none.
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+

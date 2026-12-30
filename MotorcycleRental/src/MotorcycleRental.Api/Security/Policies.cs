@@ -6,7 +6,6 @@ namespace MotorcycleRental.Api.Security
     public static class Policies
     {
         public const string Administrator = nameof(Administrator);
-
         public const string Driver = nameof(Driver);
         public const string DriverOrAdministrator = nameof(DriverOrAdministrator);
 

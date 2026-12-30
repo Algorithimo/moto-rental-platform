@@ -1,4 +1,12 @@
-import { ErrorResponse, InMemoryWebStorage, OidcMetadata, User, UserManager, WebStorageStateStore } from 'oidc-client-ts';
+import {
+  ErrorResponse,
+  InMemoryWebStorage,
+  OidcMetadata,
+  RedirectParams,
+  User,
+  UserManager,
+  WebStorageStateStore,
+} from 'oidc-client-ts';
 
 import { Failure, IdentityProvider, Tokens } from './identity-provider';
 
@@ -18,8 +26,8 @@ export class OidcProvider implements IdentityProvider {
   constructor(
     private readonly issuer: string,
     private readonly origin: string,
-    /** Leaves the page. */
-    private readonly go: (url: string) => void,
+    /** Leaves the page, which stays in the history of the browser or not. */
+    private readonly go: (url: string, how: 'assign' | 'replace') => void,
   ) {}
 
   signIn(): Promise<boolean> {
@@ -27,7 +35,8 @@ export class OidcProvider implements IdentityProvider {
   }
 
   resume(): Promise<boolean> {
-    return this.leave((manager) => manager.signinRedirect({ prompt: 'none' }));
+    // The page that is left has nothing on it: Back must not stop there
+    return this.leave((manager) => manager.signinRedirect({ prompt: 'none', redirectMethod: 'replace' }));
   }
 
   async complete(url: string): Promise<Tokens | Failure | 'not-asked'> {
@@ -108,9 +117,9 @@ export class OidcProvider implements IdentityProvider {
       },
       {
         // The navigator of the library waits for the browser to bring the page back; this one only leaves
-        prepare: async () => ({
+        prepare: async (params) => ({
           navigate: async ({ url }) => {
-            this.go(url);
+            this.go(url, (params as RedirectParams).redirectMethod ?? 'assign');
             return { url };
           },
           close: () => undefined,

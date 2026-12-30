@@ -301,3 +301,41 @@ AssertionError: expected '/motorcycles' to be '/signed-out' // Object.is equalit
 === green 57 and 58
  Test Files  14 passed (14)
       Tests  132 passed (132)
+=== red 59 (an empty area)
+     × an area asks the API when it opens and when asked again, and says what it was answered
+     × cancels its request when it is left
+AssertionError: expected undefined to be 'Motorcycles' // Object.is equality
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?pageSize=1", found none.
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+=== green 18 and 59
+ Test Files  15 passed (15)
+      Tests  134 passed (134)
+=== broken on purpose: a resume leaves the page in the history
+     × a resume asks the provider to show no page, and leaves no empty page in the history
+AssertionError: expected [ 'assign' ] to deeply equal [ 'replace' ]
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+=== broken on purpose: a resume shows the page of the provider
+     × a resume asks the provider to show no page, and leaves no empty page in the history
+AssertionError: expected null to be 'none' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 32 passed (33)
+=== broken on purpose: the button waits for nobody when the page comes back
+     × the button is ready again when the browser brings the page back
+AssertionError: expected true to be false // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+=== broken on purpose: the address of the callback stays in the history
+     × the callback leads to the address asked for, and its own does not stay in the history
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/status' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+=== broken on purpose: a new area with no role
+     × an administrator opens each address of the administrator, and none of the driver
+     × a driver opens each address of the driver, and none of the administrator
+     × who has no role opens no area
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/motorcycles', …(4) ]
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/signin/forbidden', …(4) ]
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)

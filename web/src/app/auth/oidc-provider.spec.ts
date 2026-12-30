@@ -46,6 +46,7 @@ describe('OidcProvider', () => {
   let onToken: Answer;
   let sent: { url: string; form: Record<string, string> }[];
   let trips: URL[];
+  let left: ('assign' | 'replace')[];
   let provider: OidcProvider;
 
   beforeEach(() => {
@@ -55,6 +56,7 @@ describe('OidcProvider', () => {
     onToken = json(given(1));
     sent = [];
     trips = [];
+    left = [];
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
       if (url.endsWith('/.well-known/openid-configuration')) {
         return onDocument();
@@ -62,7 +64,10 @@ describe('OidcProvider', () => {
       sent.push({ url, form: Object.fromEntries(init?.body as URLSearchParams) });
       return onToken();
     });
-    provider = new OidcProvider(issuer, 'http://page.test', (url) => trips.push(new URL(url)));
+    provider = new OidcProvider(issuer, 'http://page.test', (url, how) => {
+      trips.push(new URL(url));
+      left.push(how);
+    });
   });
 
   afterEach(() => {
@@ -93,6 +98,7 @@ describe('OidcProvider', () => {
     expect(await provider.signIn()).toBe(true);
 
     expect(trips).toHaveLength(1);
+    expect(left).toEqual(['assign']);
     expect(trips[0].origin + trips[0].pathname).toBe(document.authorization_endpoint);
     expect(Object.fromEntries(trips[0].searchParams)).toEqual({
       client_id: 'moto-rental-web',
@@ -105,9 +111,10 @@ describe('OidcProvider', () => {
     });
   });
 
-  it('a resume asks the provider to show no page', async () => {
+  it('a resume asks the provider to show no page, and leaves no empty page in the history', async () => {
     expect(await provider.resume()).toBe(true);
 
+    expect(left).toEqual(['replace']);
     expect(trips[0].searchParams.get('prompt')).toBe('none');
     expect(trips[0].searchParams.get('code_challenge_method')).toBe('S256');
   });

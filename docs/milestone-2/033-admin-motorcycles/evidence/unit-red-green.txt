@@ -383,3 +383,23 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
 + Received
     125|     answer(screen, 400, { errors: { year: ['Year must be between 1900 …
 
+=== red 23 S11 (exit 1): **/motorcycle-form.spec.ts
+ERROR TypeError: Cannot read properties of undefined (reading 'trim')
+    at executeListenerWithErrorHandling (file:///<repo>/web/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8247:12)
+     × one press sends one registration, also with a second one before the screen changes 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > one press sends one registration, also with a second one before the screen changes
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles", found 2 requests.
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+TypeError: Cannot read properties of undefined (reading 'trim')
+ ❯ executeListenerWithErrorHandling node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8247:12
+This error originated in "src/app/motorcycles/motorcycle-form.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "one press sends one registration, also with a second one before the screen changes". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+=== green 23 S11 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+

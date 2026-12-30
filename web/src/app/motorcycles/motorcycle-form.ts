@@ -101,6 +101,11 @@ export class MotorcycleForm {
 
   protected register(event: Event): void {
     event.preventDefault();
+    // one registration for each press: a second one may come before the button is closed
+    if (this.sending()) {
+      return;
+    }
+
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
     this.lost.set(false);
     this.tell(check(typed, new Date()));

@@ -179,4 +179,20 @@ describe('the registration of a motorcycle', () => {
     expect(request.cancelled).toBe(true);
     expect(TestBed.inject(Router).url).toBe('/notifications');
   });
+
+  it('one press sends one registration, also with a second one before the screen changes', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    fill(screen);
+
+    screen.button('Register').click();
+    screen.button('Register').click();
+    screen.harness.detectChanges();
+    // Enter in a field, while it runs
+    screen.page().querySelector('form')!.dispatchEvent(new Event('submit'));
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="status"]')).toEqual(['Registering']);
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    screen.http.expectOne(API);
+  });
 });

@@ -35,6 +35,15 @@ Nothing was corrected.
 - A state with a name and an address made the derivation checkable: the script reads the drawing itself and not only the list of states.
 - Comparing each walk with the steps of the cases made "each navigation" something to verify, with no case for each button.
 
+## What changed because of #28
+
+#28 was merged into `main` before this pull request, and `main` was merged into the branch.
+
+- UT-005 says the status that was open: 500 when the API cannot read the keys of the provider (D202).
+- UT-007 says the tolerance of 30 seconds after the end of a token.
+- The section of `available` says that the plans are public and the motorcycles ask for a sign-in (D198).
+- The prototype: only its notes and its README, in eight states, mark as decided what #28 decided, and two choices it closed left the list of the open ones. No screen that is drawn changed, and the script of #87 did not change.
+
 ## Open
 
 PA-90 (approval), PA-101 and PA-102, in the [progress page](../roadmap-andamento.md).

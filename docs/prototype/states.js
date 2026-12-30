@@ -87,7 +87,7 @@ const SCREENS = {
   signup: { title: 'Sign up as a driver', role: 'driver', open: [['#29', 'What shows that the document belongs to who sends it.']] },
   photo: { title: 'Licence photo', role: 'driver', open: [['#24', 'Whether the photo can be seen again after it is sent. Here it is never shown back.']] },
   registration: { title: 'My registration', role: 'driver', open: [['#29', 'How the screen finds the registration of who signed in.']] },
-  available: { title: 'Rent, step 1', role: 'driver', open: [['#28', 'Whether this page can be seen with no sign-in. Here the driver is signed in.']] },
+  available: { title: 'Rent, step 1', role: 'driver' },
   confirm: { title: 'Rent, step 2', role: 'driver' },
   rentals: { title: 'My rentals', role: 'driver' },
   rental: { title: 'One rental', role: 'driver', day: '14 June 2030' },
@@ -116,7 +116,7 @@ state('signin-start', 'start', () => signin(`<p>Sign in to choose a motorcycle, 
 state('signin-provider', 'start', () => provider());
 state('signin-refused', 'error', () => provider(bad('The provider did not accept what was typed')));
 state('signin-loading', 'loading', () => signin(`${busy('Signing you in')}${actions('<button type="button" class="main" disabled>Sign in</button>')}`));
-state('signin-unavailable', 'error', () => signin(`${bad('Sign-in is unavailable now. Try again later')}${signInButton('Try again')}`), { open: [['#28', 'The status of the answer when the keys of the provider cannot be read.']] });
+state('signin-unavailable', 'error', () => signin(`${bad('Sign-in is unavailable now. Try again later')}${signInButton('Try again')}`), { decided: [['#28', 'A request that reaches the API when it cannot read the keys of the provider is answered 500.']] });
 state('signin-ended', 'error', () => signin(`${bad('Your session ended. Sign in again')}${signInButton()}`));
 state('signin-forbidden', 'error', () => signin(`${bad('Your account may not open this page')}<p>Sign in with an account that may open it.</p>${signInButton('Sign in with another account')}`));
 state('signin-signed-out', 'success', () => signin(`${good('You signed out')}${signInButton('Sign in again')}`));
@@ -235,16 +235,17 @@ const plans = () => `<fieldset class="plans"><legend>1. Plan</legend>${PLANS.map
 const available = (list, top = '') => `${h1('Choose a plan and a motorcycle')}<p>The rental starts tomorrow, 11 June 2030.</p>${top}${plans()}<h2>2. Motorcycle</h2>${list}`;
 const cards = (...plates) => `<ul class="cards">${bikes(...plates).map(([name, , year, model]) => `<li>${plate(name)}<p><strong>${model}</strong><br>${year}</p><button type="button" class="second" ${goTo('confirm-form')} aria-label="Choose ${model}, ${name}">Choose</button></li>`).join('')}</ul>`;
 const PAGE_1 = ['ABC1D23', 'DEF4G56', 'XYZ9K87', 'BRA2E19', 'JKL1234'];
-const startNotGiven = { open: [['#36', 'Where the day the rental starts comes from before the rental exists: no answer of the API brings it.']] };
+const signedIn = { decided: [['#28', 'The plans are public and the motorcycles ask for a sign-in: the driver is signed in here.']] };
+const startNotGiven = { ...signedIn, open: [['#36', 'Where the day the rental starts comes from before the rental exists: no answer of the API brings it.']] };
 const chooseNote = { ...startNotGiven, say: 'Whatever is chosen, the walk goes on with ABC1D23 for 7 days.' };
 
-state('available-loading', 'loading', () => `${h1('Choose a plan and a motorcycle')}${busy('Loading motorcycles and plans')}`);
+state('available-loading', 'loading', () => `${h1('Choose a plan and a motorcycle')}${busy('Loading motorcycles and plans')}`, signedIn);
 state('available-list', 'success', () => available(cards(...PAGE_1) + pager(1, 2, 6, null, 'available-page-2')), chooseNote);
 state('available-page-2', 'success', () => available(cards('MNO5P67') + pager(2, 2, 6, 'available-list', null)), chooseNote);
 state('available-empty', 'empty', () => available(nothing('No motorcycle is free now', second('Look again', 'available-loading', 'available-list'))), startNotGiven);
 state('available-changed', 'success', () => available(cards('ABC1D23', 'XYZ9K87', 'BRA2E19', 'JKL1234', 'MNO5P67') + pager(1, 1, 5, null, null), news('DEF4G56 was just rented and left the list')), chooseNote);
 state('available-reconnecting', 'error', () => available(cards(...PAGE_1) + pager(1, 2, 6, null, 'available-page-2'), bad('Live updates stopped. Reconnecting')), chooseNote);
-state('available-error', 'error', () => `${h1('Choose a plan and a motorcycle')}${bad(FAILED)}${actions(button('Try again', 'available-loading', 'available-list'))}`);
+state('available-error', 'error', () => `${h1('Choose a plan and a motorcycle')}${bad(FAILED)}${actions(button('Try again', 'available-loading', 'available-list'))}`, signedIn);
 
 // ---- confirm ----
 

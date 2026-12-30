@@ -7,7 +7,7 @@ exit 0
 
 $ node docs/tools/check-artifacts.mjs
 22 pages read
-definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 40, SUC 19, UC 15, UT 106
+definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 41, SUC 19, UC 15, UT 106
 0 problems
 exit 0
 
@@ -17,6 +17,10 @@ exit 0
 
 $ node docs/tools/check-roadmap.mjs
 142 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+
+$ node docs/tools/check-roadmap.mjs --against-github --base <roadmap.html of main> --pull 321
+compared 142 listed issues: 0 problems, 0 warnings
 exit 0
 
 $ node docs/issues/001-diagnosis/check-references.mjs
@@ -39,54 +43,7 @@ MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.
 docs/requirements-specification.md: 30 references, 0 broken
 
 
-160 references, 0 broken
-exit 0
-
-$ node docs/issues/001-diagnosis/check-references.mjs CLAUDE.md
-
-0 references, 0 broken
-exit 0
-
-$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
-business use cases in the source: 15, functional requirements: 34
-endpoints of the controllers: 17, health addresses: 3
-system use cases: 19 (15 detailed, 4 not)
-business use cases: 15 of 15
-requirements: 34 of 34 (29 detailed, 5 only not detailed, 0 not covered)
-endpoints: 17 of 17, 3 with no use case
-sentences checked: 59; planned or decided issues mentioned: 150
-recount for the use case points (main flow steps + alternative flows + exceptions of its system use cases):
-  UC-01 (SUC-03): 3 + 3 + 2 = 8, weight 15
-  UC-02 (SUC-02): 2 + 4 + 2 = 8, weight 15
-  UC-05 (SUC-04, SUC-18): 5 + 4 + 2 = 11, weight 15
-  UC-06 (SUC-08, SUC-09): 6 + 4 + 6 = 16, weight 15
-  UC-07 (SUC-10): 3 + 1 + 6 = 10, weight 15
-  UC-08 (SUC-11, SUC-18): 6 + 5 + 2 = 13, weight 15
-  UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
-  UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
-  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
-  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
-  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
-0 differences
-exit 0
-
-$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
-in the sources: flows 118, requirements 34, risks 12, tests 569, sentences 511, issues 142
-flows with a case: 118 of 118 (main 15, alternative 45, exceptions 58)
-cases with a requirement of their card: 118 of 118
-requirements: 29 with a case, 5 listed with none
-states: automated 46, partly automated 40, no test 2, planned 26, checked by a script 1, partly checked by a script 3
-tests pointed to: 97; sentences checked: 62; open issues named: 17; issues that receive cases: 18
-0 differences
-exit 0
-
-$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
-screens 13, states 104 in the README, 104 in the prototype, 104 drawn
-walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
-flows: 111 in the 14 use cases, 81 in a state, 30 in the list of the ones with none
-sentences: 41 of the API, 111 of the screen; amounts: 5 plans, 5 returns
-look: 5756 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
-21 seconds, 0 differences
+161 references, 0 broken
 exit 0
 
 $ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
@@ -104,30 +61,95 @@ endpoints: 20 in the code, 20 in the page
 operations of the document tests: 17, the same
 tables: 6 and 6; unique indexes: 8; foreign keys: 2
 services: 9; decision records: 10; qualities: 16 and 16
-addressed: 4, planned: 10, open: 2; planned issues mentioned: 52
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 50
 0 differences
 exit 0
 
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+business use cases in the source: 15, functional requirements: 34
+endpoints of the controllers: 17, health addresses: 3
+system use cases: 19 (15 detailed, 4 not)
+business use cases: 15 of 15
+requirements: 34 of 34 (29 detailed, 5 only not detailed, 0 not covered)
+endpoints: 17 of 17, 3 with no use case
+sentences checked: 61; planned or decided issues mentioned: 127
+recount for the use case points (main flow steps + alternative flows + exceptions of its system use cases):
+  UC-01 (SUC-03): 3 + 3 + 2 = 8, weight 15
+  UC-02 (SUC-02): 2 + 4 + 2 = 8, weight 15
+  UC-05 (SUC-04, SUC-18): 5 + 4 + 2 = 11, weight 15
+  UC-06 (SUC-08, SUC-09): 6 + 4 + 6 = 16, weight 15
+  UC-07 (SUC-10): 3 + 1 + 6 = 10, weight 15
+  UC-08 (SUC-11, SUC-18): 6 + 5 + 2 = 13, weight 15
+  UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
+  UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+in the sources: flows 118, requirements 34, risks 13, tests 617, sentences 548, issues 142
+flows with a case: 118 of 118 (main 15, alternative 45, exceptions 58)
+cases with a requirement of their card: 118 of 118
+requirements: 29 with a case, 5 listed with none
+states: automated 50, partly automated 43, no test 2, planned 20, checked by a script 1, partly checked by a script 2
+tests pointed to: 104; sentences checked: 64; open issues named: 16; issues that receive cases: 17
+0 differences
+exit 0
+
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+screens 13, states 104 in the README, 104 in the prototype, 104 drawn
+walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
+flows: 111 in the 14 use cases, 81 in a state, 30 in the list of the ones with none
+sentences: 41 of the API, 111 of the screen; amounts: 5 plans, 5 returns
+look: 5766 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
+21 seconds, 0 differences
+exit 0
+
+$ node docs/milestone-2/087-screen-prototype/evidence/deliberate-breaks.mjs
+  --only index: exit 1, named, 2 differences
+  DIFFERENCE unknown address: #nope-nope draws "This state does not exist See all the screens nope-nope"
+(x) the option that is chosen not marked
+  --only switches: exit 1, named, 4 differences
+  DIFFERENCE switch: it does not lead to signup-form-b, marked as chosen
+(y) a use case with no walk
+  --only pages: exit 1, named, 1 differences
+  DIFFERENCE walks: SUC-09 is in the system use cases and not in the walks
+(z) a loading that goes on when opened by its address
+  --only waits: exit 1, named, 1 differences
+  DIFFERENCE wait: a loading opened by its address went to fleet-registered
+(aa) a decided point with the other option
+  --only states:signup: exit 1, named, 4 differences
+  DIFFERENCE decided in signup-form: PA-92, option B is in the README and not in the note
+(bb) what is planned shown as not decided
+  --only states:photo: exit 1, named, 1 differences
+  DIFFERENCE planned in photo-format: #24 is in the README and not in the note
+the untouched folder, whole, after them
+  exit 0, 21 seconds, 0 differences
+28 breaks, 0 not as expected, 69 seconds
+exit 0
+
 $ bash -c git ls-files -z '*.test.mjs' | xargs -0 node --test
-✔ a run with no part or with no statement while idle is incomplete (0.2694ms)
-✔ each endpoint has its samples, both percentiles, the target and the verdict (5.6926ms)
-✔ an endpoint over the target says missed, and only that one (0.4803ms)
-✔ an endpoint with no samples is an error and not met (0.3063ms)
-✔ fewer samples than iterations is an error (0.2542ms)
-✔ a failed request of the check is an error (0.2442ms)
-✔ the cold start is stated only when there was no replica before the first request (0.757ms)
-✔ the report states the date, the commit and the conditions (0.1798ms)
-✔ the times of the first iteration are reported apart and never in the table (0.3396ms)
-✔ an endpoint the first iteration did not get an answer from says so (0.4663ms)
-✔ a summary with no time of the first iteration says so, and is not an error (0.338ms)
-✔ the conditions name the iteration that is not sampled (0.2293ms)
-ℹ tests 95
+✔ a run with no part or with no statement while idle is incomplete (0.3233ms)
+✔ each endpoint has its samples, both percentiles, the target and the verdict (3.5485ms)
+✔ an endpoint over the target says missed, and only that one (0.4612ms)
+✔ an endpoint with no samples is an error and not met (0.3151ms)
+✔ fewer samples than iterations is an error (0.399ms)
+✔ a failed request of the check is an error (0.635ms)
+✔ the cold start is stated only when there was no replica before the first request (0.543ms)
+✔ the report states the date, the commit and the conditions (0.3115ms)
+✔ the times of the first iteration are reported apart and never in the table (0.5239ms)
+✔ an endpoint the first iteration did not get an answer from says so (0.2668ms)
+✔ a summary with no time of the first iteration says so, and is not an error (0.5182ms)
+✔ the conditions name the iteration that is not sampled (0.5085ms)
+ℹ tests 99
 ℹ suites 0
-ℹ pass 95
+ℹ pass 99
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3638.7788
+ℹ duration_ms 2718.4559
 exit 0
 

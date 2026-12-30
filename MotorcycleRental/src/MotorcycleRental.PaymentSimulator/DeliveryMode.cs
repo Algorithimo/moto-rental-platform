@@ -22,7 +22,7 @@ namespace MotorcycleRental.PaymentSimulator
         OldEvent
     }
 
-    /// <summary>The mode in use: one at a time, for every charge, until it is changed (D218).</summary>
+    /// <summary>The mode in use: one at a time, for every charge, until it is changed (D219).</summary>
     public sealed class ModeInUse
     {
         private volatile DeliveryMode _current;

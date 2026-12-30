@@ -21,12 +21,12 @@ All take the recommended option. The numbers go to [milestones.md](../../milesto
 
 | # | Choice | Taken | Left, and the cost of each |
 |---|---|---|---|
-| D215 | Where it lives and where its tests run | A sixth project, `MotorcycleRental.PaymentSimulator`, that references no other project and that no project of `src/` references; a new target of the same Dockerfile. Tests in the two test projects that exist | A Node program: another language for the retries, and outside the suite and its coverage. Endpoints inside the API: a sender controlled from inside, against the "Why" of the issue. A test project of its own: one more step in `ci.yml`, a guarded path |
-| D216 | Controls at an address apart | Two web servers in one process, each with its port and its secret: 8080 for the charges, 8081 for the controls (8090 and 8091 on `127.0.0.1` of the machine) | One server with two paths: whoever reaches the charges reaches the controls. One server on two ports, told apart by `RequireHost`: the header `Host` is written by the caller. A second program: the two have to share the state |
-| D217 | Charges after a restart | **Kept in memory only. The id of the event is made from the id of the rental** (`evt_` and its 32 hexadecimal digits), so it is the same after a restart | A file for each charge in a volume: a volume, permissions, a file half written, reading at the start. A database: a schema and a migration. Both only save a wait of up to one hour in a simulator |
-| D218 | How a test chooses a delivery | One mode at a time, for all charges, until it is changed: `PUT /mode` | A switch for each behaviour: combinations nobody asked for. A mode for one rental or amount: refused by the record. A mode that ends after one use: two charges together compete for it |
+| D216 | Where it lives and where its tests run | A sixth project, `MotorcycleRental.PaymentSimulator`, that references no other project and that no project of `src/` references; a new target of the same Dockerfile. Tests in the two test projects that exist | A Node program: another language for the retries, and outside the suite and its coverage. Endpoints inside the API: a sender controlled from inside, against the "Why" of the issue. A test project of its own: one more step in `ci.yml`, a guarded path |
+| D217 | Controls at an address apart | Two web servers in one process, each with its port and its secret: 8080 for the charges, 8081 for the controls (8090 and 8091 on `127.0.0.1` of the machine) | One server with two paths: whoever reaches the charges reaches the controls. One server on two ports, told apart by `RequireHost`: the header `Host` is written by the caller. A second program: the two have to share the state |
+| D218 | Charges after a restart | **Kept in memory only. The id of the event is made from the id of the rental** (`evt_` and its 32 hexadecimal digits), so it is the same after a restart | A file for each charge in a volume: a volume, permissions, a file half written, reading at the start. A database: a schema and a migration. Both only save a wait of up to one hour in a simulator |
+| D219 | How a test chooses a delivery | One mode at a time, for all charges, until it is changed: `PUT /mode` | A switch for each behaviour: combinations nobody asked for. A mode for one rental or amount: refused by the record. A mode that ends after one use: two charges together compete for it |
 
-**What D217 does to F6 and F18.** They still hold. The rental identifies the charge, so there is never a second one. What changes after a restart:
+**What D218 does to F6 and F18.** They still hold. The rental identifies the charge, so there is never a second one. What changes after a restart:
 
 - The repeated request is answered 201 and not 200. The platform does the same with both.
 - An event that was on its way is lost, and comes back with the next request of the platform (each hour). The rental waits until then.
@@ -208,7 +208,7 @@ Each status and each mode is seen failing by a deliberate change (evidence `02-r
 | `README.md` (Portuguese) | A section "Simulador de pagamento" that says no real money moves: addresses, how to ask for a charge, modes, settings, what a restart loses. Rows of Docker and Compose, the tree, the paragraph of `init-env.sh`, the smoke test |
 | `CLAUDE.md` | Six projects, the state, the rows of the tests and of the passwords, one pattern |
 | `docs/adr/0005-architecture-principles.md` | Principle 9 |
-| `docs/adr/0012-payment-events-and-live-updates.md` | "Nothing of this record is built yet" becomes "the simulator is built (#67)", with a link to D217. No decision changes |
+| `docs/adr/0012-payment-events-and-live-updates.md` | "Nothing of this record is built yet" becomes "the simulator is built (#67)", with a link to D218. No decision changes |
 | `docs/architecture.md` | Drawing, parts, services (10), six projects, "decided, not built", no `planned (#67)` left. The addresses of the simulator go in the text of section 2: in the table of section 5 the script would compare them with the API |
 | `docs/architecture-review.md` | Section 1, the sixth project |
 | `docs/system-use-cases.md` | SUC-16 and SUC-17: no `planned (#67)`; the precondition of SUC-17 waits for #320 |
@@ -217,8 +217,8 @@ Each status and each mode is seen failing by a deliberate change (evidence `02-r
 | `docs/process.md` | Line of the actors |
 | `docs/ui-test-cases.md`, `docs/prototype/README.md` | "All of it is planned (#67 to #70, #320)" becomes "#68 to #70, #320" |
 | `docs/guide/testing.md` | The hurdle of the `.env`, and what else cost time |
-| `docs/milestones.md` | D215 to D218 |
-| `docs/milestone-2/roadmap-andamento.md` | T69; PA-107, the charges in memory (D217) |
+| `docs/milestones.md` | D216 to D219 |
+| `docs/milestone-2/roadmap-andamento.md` | T69; PA-107, the charges in memory (D218) |
 | `docs/roadmap.html`, `docs/roadmap.md` | #67 closed |
 | `docs/milestone-2/028-api-authorization/evidence/local-copy.sh` | The ports 8090 and 8091 and the image `i28-payment-simulator`, or its `remove` ends with an error |
 

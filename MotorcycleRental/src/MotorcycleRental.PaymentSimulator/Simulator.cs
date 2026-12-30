@@ -10,7 +10,7 @@ namespace MotorcycleRental.PaymentSimulator
 
     /// <summary>
     /// A payment provider that moves no money. It is two web servers in one process: one takes the charges, the other
-    /// the controls of a test, each with its address and its secret (D216).
+    /// the controls of a test, each with its address and its secret (D217).
     /// </summary>
     public sealed class Simulator : IAsyncDisposable
     {

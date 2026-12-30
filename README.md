@@ -9,7 +9,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ## Estado atual
 
 - Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API e do worker e os inicia com o banco e o broker. A API foi publicada no Azure, e o ambiente está desligado desde 2026-12-29 até a migração para o Azure ([roadmap](docs/roadmap.md), Milestone 5): hoje nada responde numa URL pública. O worker e o broker nunca foram publicados (veja [Nuvem (Azure)](#nuvem-azure)).
-- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). A API pede um token do provedor de identidade (o Keycloak do Compose, com duas pessoas de teste) e cada operação aceita um papel (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs`); falta limitar cada entregador ao que é dele (#29). Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). A API pede um token do provedor de identidade (o Keycloak do Compose, com duas pessoas de teste) e cada operação aceita um papel (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs`), e cada entregador só alcança o que é dele (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs`). Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -85,7 +85,7 @@ bash get-token.sh admin --claims      # o conteúdo do token; o papel está em "
 TOKEN=$(bash get-token.sh driver)     # o token de acesso, que vale 5 minutos
 ```
 
-Só `/health`, `/health/ready`, os planos de locação e o documento da API respondem sem token. O resto pede o cabeçalho `Authorization: Bearer <token>`, e cada operação aceita um papel: o administrador cuida das motos, lê as notificações e a fila de eventos; o entregador se cadastra, envia a foto, aluga e devolve; os dois leem as motos disponíveis, os entregadores e as locações (`MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs`). Sem token válido a resposta é 401, e com outro papel, 403. Um entregador ainda enxerga e altera o registro de outro (#29).
+Só `/health`, `/health/ready`, os planos de locação e o documento da API respondem sem token. O resto pede o cabeçalho `Authorization: Bearer <token>`, e cada operação aceita um papel: o administrador cuida das motos, lê as notificações e a fila de eventos; o entregador se cadastra, envia a foto, aluga e devolve; os dois leem as motos disponíveis, e o administrador lê qualquer entregador e qualquer locação (`MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs`). Sem token válido a resposta é 401, e com outro papel, 403. O entregador é a pessoa do token: só enxerga e altera o que é dele, e o registro de outro responde 404, como um id que não existe (`MotorcycleRental/src/MotorcycleRental.Application/Common/Caller.cs`). Quem entrou e ainda não se cadastrou recebe 409 ao tentar alugar.
 
 ```bash
 curl -H "Authorization: Bearer $(bash get-token.sh admin)" http://127.0.0.1:8080/api/admin/motorcycles
@@ -287,13 +287,14 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | DELETE | `/api/admin/motorcycles/{id}` | Remove moto |
 | GET | `/api/drivers/{id}` | Busca entregador |
 | GET | `/api/drivers/by-identifier/{identifier}` | Busca entregador pelo identificador |
-| POST | `/api/drivers` | Cadastra entregador |
+| GET | `/api/drivers/me` | O cadastro de quem entrou; 404 se a pessoa ainda não se cadastrou |
+| POST | `/api/drivers` | Cadastra quem entrou como entregador, uma vez; o identificador é criado pela plataforma |
 | POST | `/api/drivers/{id}/cnh-image` | Envia a foto da CNH |
 | GET | `/api/motorcycles/available` | Motos sem locação ativa, em páginas |
 | GET | `/api/rentals/plans` | Planos: dias, diária, total, multa da devolução antecipada e valor do dia extra |
 | GET | `/api/rentals/{id}` | Busca locação |
 | GET | `/api/rentals/driver/{driverId}` | Locações de um entregador, da mais nova para a mais antiga, em páginas |
-| POST | `/api/rentals` | Cria locação |
+| POST | `/api/rentals` | Cria uma locação de quem entrou |
 | POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
@@ -344,7 +345,7 @@ Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/test
 
 - Uma recusa (4xx) também é repetida: depois de corrigir a causa, use uma chave nova. Uma resposta 5xx não é guardada, e a mesma chave executa de novo.
 - Mesma chave com outro corpo: 422. Mesma chave enquanto a primeira ainda está em andamento: 409 com `Retry-After`. Chave malformada: 400.
-- A chave vale para o método e o endereço. Como ainda não há autenticação, ela não distingue quem chama.
+- A chave vale para uma pessoa, um método e um endereço: duas pessoas com a mesma chave não veem a resposta uma da outra.
 - A resposta fica 24 horas na tabela `IdempotencyKeys`; as linhas vencidas não valem mais e são apagadas 24 horas depois de vencidas (`Idempotency:RemoveAfterHours`) pela própria API, localmente e no ambiente publicado, depois de responder a uma requisição que usou uma chave nova; sem requisições com chave nova, as últimas vencidas ficam (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs`). Quem decide qual requisição é a primeira é um índice único do banco (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Idempotency/IdempotencyStore.cs`), porque a API pode ter mais de uma réplica.
 
 Sem o cabeçalho nada muda. Outro endpoint passa a aceitar a chave com o atributo `[Idempotent]` na action. As opções e os custos estão no [ADR 0009](docs/adr/0009-idempotency-key.md).
@@ -366,7 +367,6 @@ A placa segue o formato `ABC1234` ou `ABC1D23`, aceito também em minúsculas ou
 ```json
 POST /api/drivers
 {
-  "identifier": "DRIVER-001",
   "name": "Nome de Exemplo",
   "cnpj": "12345678000195",
   "birthDate": "1990-05-15",
@@ -378,7 +378,6 @@ POST /api/drivers
 ```json
 POST /api/rentals
 {
-  "driverId": "00000000-0000-0000-0000-000000000000",
   "motorcycleId": "00000000-0000-0000-0000-000000000000",
   "plan": "Days7"
 }
@@ -390,7 +389,7 @@ Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Applic
 
 ![Modelo do banco](MotorcycleRental/docs/database_model_diagram.svg)
 
-Seis tabelas: `Motorcycles`, `Drivers`, `Rentals`, `MotorcycleEvents`, `OutboxMessages` (os eventos à espera de envio e os já enviados) e `IdempotencyKeys` (as chaves das requisições e a primeira resposta de cada uma). As duas últimas ainda não estão na imagem. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
+Seis tabelas: `Motorcycles`, `Drivers`, `Rentals`, `MotorcycleEvents`, `OutboxMessages` (os eventos à espera de envio e os já enviados) e `IdempotencyKeys` (as chaves das requisições e a primeira resposta de cada uma). As duas últimas e a coluna `Subject` de `Drivers` (a pessoa do provedor de identidade) ainda não estão na imagem. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
 
 ## Comandos
 

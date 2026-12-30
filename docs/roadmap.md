@@ -135,4 +135,5 @@ Dated entries of what was actually done, oldest first. Add an entry when a miles
 | 2026-12-29 | Issue #320 created in Milestone 2, between #67 and #68: the platform asks the payment provider for the charge when it registers a return (PA-93), which no issue built. Backlog: 142 issues. |
 | 2026-12-29 | Issue #28 closed: the API believes only a token of the identity provider, is closed by default, and each endpoint says which role may call it. Which driver owns which record is #29. |
 | 2026-12-30 | Issue #66 closed: [ADR 0012](adr/0012-payment-events-and-live-updates.md) decides the contract of the simulated payment, the states of a payment and the live channel (SignalR). Nothing of it is built. |
+| 2026-12-30 | Issue #29 closed: a driver is the person who signed in, reaches only what is theirs, and the record of another answers as one that does not exist. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.0, 2026-12-29 (#88). Written under the standing instruction; approval of the owner pending. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
+Version 1.1, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built). Written under the standing instruction; approval of the owner pending. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
 
 ## 1. How to read this page
 
@@ -80,7 +80,7 @@ There is one case for each of the 104 states of the prototype, and one for the m
 
 ### `signup`: sign up as a driver, driver
 
-Decided: PA-92, option B. The driver neither types nor sees an identifier; the platform makes the code itself (#29). Only `signup-form-b` was drawn without it: in the other states the expected screen is the one of `signup-form-b` with what the row says. Not decided on every state: #29.
+Decided: PA-92, option B. The driver neither types nor sees an identifier; the platform makes the code itself (#29). Only `signup-form-b` was drawn without it: in the other states the expected screen is the one of `signup-form-b` with what the row says.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
@@ -90,8 +90,8 @@ Decided: PA-92, option B. The driver neither types nor sees an identifier; the p
 | UT-031 | `signup-fields` | SUC-08 E1 | the five mistakes (rule: FT-032); PA-92 | send an empty name and category, a company number that is not valid, an age under 18 and a licence of 6 digits | under each of the five fields: "Name is required", "CNPJ is not valid", "Driver must be at least 18 years old", "CNH must have 11 digits", "CNH type is required: A, B or AB"; "Nothing was stored" | component (#35) |
 | UT-032 | `signup-cnpj-exists` | SUC-08 E2 | FT-033; PA-92 | sign up with a company number that is registered | "CNPJ already exists", with the form as typed | component (#35) |
 | UT-033 | `signup-cnh-exists` | SUC-08 E3 | FT-034; PA-92 | sign up with a licence number that is registered | "CNH already exists", with the form as typed | component (#35) |
-| UT-034 | `signup-identifier-exists` | SUC-08 E4 | FT-035; PA-92 | none on the real screen | "Identifier already exists". It exists only if the driver types the identifier | not automated: a refusal of the option that was not chosen; FT-035 stays at the API |
-| UT-035 | `signup-already` | SUC-08 E5 | FT-036 | open the sign-up, being registered | "You are already registered as a driver" and "Open my registration"; the sentence of the API is decided in #29 | component (#35) |
+| UT-034 | `signup-identifier-exists` | SUC-08 E4 | FT-035; PA-92 | none on the real screen | "Identifier already exists". It exists only if the driver types the identifier | not automated: a refusal of the option that was not chosen; the API ignores an identifier that is sent (FT-035) |
+| UT-035 | `signup-already` | SUC-08 E5 | FT-036 | open the sign-up, being registered | "You are already registered as a driver" and "Open my registration" | component (#35) |
 | UT-036 | `signup-no-answer` | section 3, SUC-08 | no answer; PA-92 | from `signup-form-b`, press "Sign up" and receive nothing | "No answer arrived. You may be registered already: open My registration before sending again." and "My registration" | component (#35) |
 
 ### `photo`: licence photo, driver
@@ -112,7 +112,7 @@ The photo may also be a JPEG once #24 accepts it (PA-99): where the drawing says
 
 ### `registration`: my registration, driver
 
-Decided: PA-92, option B: no line of an identifier, which the drawing still has. Not decided on every state: #29.
+Decided: PA-92, option B: no line of an identifier, which the drawing still has.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
@@ -151,7 +151,7 @@ A refusal keeps the motorcycle, the plan, the dates and the total on the screen.
 | UT-064 | `confirm-motorcycle-taken` | SUC-12 E7 | FT-065 | confirm a motorcycle that was just rented | "Motorcycle is not available", "Nothing was charged" and "Choose another motorcycle" | component (#36) |
 | UT-065 | `confirm-busy` | SUC-12 E8 | FT-066 | confirm while another request holds the motorcycle | "The motorcycle was changed or deleted by another request. Read it again and repeat the operation", "Try again" and "Choose another motorcycle" | component (#36) |
 | UT-066 | `confirm-no-photo` | SUC-12 E9 | FT-067; not decided: #57 | confirm with no photo sent | "Send the photo of your licence before renting" and "Send the photo"; the status and the sentence are decided in #57. Until then the screen cannot tell this refusal from another: the test of #36 uses a supposed answer | component (#36) |
-| UT-067 | `confirm-not-registered` | SUC-12 E13 | FT-071; not decided: #29 | confirm, not registered | "Register as a driver before renting" and "Sign up"; the sentence is decided in #29 | component (#36) |
+| UT-067 | `confirm-not-registered` | SUC-12 E13 | FT-071 | confirm, not registered | "Register as a driver before renting" and "Sign up" | component (#36) |
 | UT-068 | `confirm-no-answer` | SUC-12 A1, A3 | no answer, then FT-055; with a 500, FT-057 | from `confirm-form`, press "Confirm the rental", receive nothing, press "Try again" | when nothing arrived: "No answer arrived. Try again: you will not rent twice", and after trying again, one rental. What is seen on a 500 is open (PA-102); that trying again after it does not rent twice is in FT-057 | component (#36) |
 | UT-069 | `confirm-still-running` | SUC-12 E10, E12 | FT-068, FT-070 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then with nothing pressed: in E10, the answer of the first request, as `confirm-done`; in E12, after 60 seconds, the refusal "Driver already has an active rental", as `confirm-has-rental` (FT-070) | component (#36) |
 

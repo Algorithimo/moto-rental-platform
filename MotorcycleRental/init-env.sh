@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes in the file ".env", which the Compose file reads, a random password for each local service and test person,
-# and the three secrets of the payment simulator.
+# the three secrets of the payment simulator and the key of the storage of the photos.
 # In a file that exists it adds only what is missing or empty, so the passwords of a database that already has data are kept.
 # Usage: bash MotorcycleRental/init-env.sh
 set -euo pipefail
@@ -9,6 +9,8 @@ cd "$(dirname "$0")"
 random() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 # The form of Standard Webhooks (ADR 0012). 24 bytes need no "=" at the end.
 event_secret() { printf 'whsec_%s' "$(head -c 24 /dev/urandom | base64)"; }
+# The key of a storage account is in base64, of 64 bytes.
+storage_key() { head -c 64 /dev/urandom | base64 | tr -d '\n'; }
 
 # The new file is made beside the old one and takes its place at the end: an interrupted run leaves the old one whole.
 umask 077
@@ -25,12 +27,16 @@ fi
 added=
 for name in POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD \
   KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD \
-  PAYMENT_CHARGE_SECRET PAYMENT_CONTROL_SECRET PAYMENT_WEBHOOK_SECRET; do
+  PAYMENT_CHARGE_SECRET PAYMENT_CONTROL_SECRET PAYMENT_WEBHOOK_SECRET STORAGE_KEY; do
   # also in the other forms Compose reads: spaces around the name, "export", quotes
   key="^[[:space:]]*(export[[:space:]]+)?$name[[:space:]]*="
   if ! grep -Eq "$key[[:space:]]*[\"']?[^\"'[:space:]]" "$new"; then
     sed -i -E "/$key/d" "$new"
-    if [ "$name" = PAYMENT_WEBHOOK_SECRET ]; then value=$(event_secret); else value=$(random); fi
+    case "$name" in
+      PAYMENT_WEBHOOK_SECRET) value=$(event_secret) ;;
+      STORAGE_KEY) value=$(storage_key) ;;
+      *) value=$(random) ;;
+    esac
     echo "$name=$value" >> "$new"
     added="$added $name"
   fi

@@ -1,0 +1,113 @@
+# The disposable stack (compose.disposable.yml, project i24). Names read from its resolved configuration before it started:
+api | i24_api | i24-api | 127.0.0.1:28080 | volumes:  | networks: i24_client_agent_sandbox i24_motorcycle_rental_network
+keycloak | i24_keycloak | quay.io/keycloak/keycloak:26.8.4 | 127.0.0.1:28180 | volumes:  | networks: i24_client_agent_sandbox i24_motorcycle_rental_network
+keycloak-db | i24_keycloak_db | postgres:16-alpine |  | volumes:  | networks: i24_motorcycle_rental_network
+payment-simulator | i24_payment_simulator | i24-payment-simulator | 127.0.0.1:28090 127.0.0.1:28091 | volumes:  | networks: i24_motorcycle_rental_network
+pgadmin | i24_pgadmin | dpage/pgadmin4:latest | 127.0.0.1:25050 | volumes:  | networks: i24_motorcycle_rental_network
+postgres | i24_db | postgres:16-alpine | 127.0.0.1:25432 | volumes: i24_postgres_data | networks: i24_motorcycle_rental_network
+rabbitmq | i24_rabbitmq | rabbitmq:3-management-alpine | 127.0.0.1:25672 127.0.0.1:35672 | volumes: i24_rabbitmq_data | networks: i24_motorcycle_rental_network
+storage | i24_storage | mcr.microsoft.com/azure-storage/azurite:3.38.0 | 127.0.0.1:30000 | volumes: i24_storage_data | networks: i24_motorcycle_rental_network
+worker | i24_worker | i24-worker |  | volumes:  | networks: i24_motorcycle_rental_network
+
+== health
+200
+
+== sign up
+driver 60926ae4-45af-4338-bb14-5c825cf635e8
+
+== the format of the name and of the content do not agree
+{"title":"Bad Request","status":400,"errors":{"file":["Invalid image format. Only PNG, BMP and JPEG are allowed"]},"traceId":"00-2ce2e03e42071fa15c4c9c292d233a2a-42dc66788f917fc7-02"}
+400
+
+== send a PNG
+{"success":true,"data":{"id":"60926ae4-45af-4338-bb14-5c825cf635e8","identifier":"60926ae4-45af-4338-bb14-5c825cf635e8","name":"Test Driver","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":"/api/drivers/60926ae4-45af-4338-bb14-5c825cf635e8/cnh-image","createdAt":"2026-12-30T16:20:38.145109Z","updatedAt":"2026-12-30T16:20:39.6477107Z"},"message":"CNH image updated successfully","errors":[]}
+200
+
+== what the container has
+account motorental: 200
+public access: none
+photos: 1
+cnh/60926ae4-45af-4338-bb14-5c825cf635e8/8a808a82b7c7428492c5d80d76438206.png
+
+== the reference in the database
+cnh/60926ae4-45af-4338-bb14-5c825cf635e8/8a808a82b7c7428492c5d80d76438206.png
+
+== the blob with no signature
+403
+0
+
+== the default account of the emulator
+account devstoreaccount1: 404 ResourceNotFound
+exit 1
+
+== send a BMP: the PNG goes
+200
+account motorental: 200
+public access: none
+photos: 1
+cnh/60926ae4-45af-4338-bb14-5c825cf635e8/166acd60180647969ecf0a76290a0567.bmp
+cnh/60926ae4-45af-4338-bb14-5c825cf635e8/166acd60180647969ecf0a76290a0567.bmp
+
+== read as driver
+200 image/bmp
+same bytes
+
+== read as admin
+200 image/bmp
+same bytes
+
+== read with no token
+401
+
+== new containers of the storage and of the API
+7
+000
+same bytes
+
+== storage stopped: send, read, health
+{"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-b488df9f7f68e8e2b3e172d013e02fe1-b64cf47b65a6674e-02"}
+500 in 11.323934 s
+500
+200
+
+== storage back: the previous photo
+200
+same bytes
+account motorental: 200
+public access: none
+photos: 1
+cnh/60926ae4-45af-4338-bb14-5c825cf635e8/166acd60180647969ecf0a76290a0567.bmp
+
+== log of the API about the storage
+0
+
+== new containers of the storage and of the API, again: the first time the read was sent before the API listened (000), and the file compared was the one read before
+up exit 0
+health 200
+200 image/bmp
+same bytes
+
+== what the default account gets where it is on: an emulator of its own, with no AZURITE_ACCOUNTS
+account devstoreaccount1: 404 ContainerNotFound
+== and in the stack of the check
+account devstoreaccount1: 404 ResourceNotFound
+
+== i24 down --volumes: only what is of the check
+ Container i24_payment_simulator  Removed
+ Container i24_worker  Removed
+ Container i24_api  Removed
+ Container i24_storage  Removed
+ Container i24_keycloak  Removed
+ Container i24_keycloak_db  Removed
+ Container i24_pgadmin  Removed
+ Container i24_rabbitmq  Removed
+ Container i24_db  Removed
+ Volume i24_storage_data  Removed
+ Volume i24_postgres_data  Removed
+ Volume i24_rabbitmq_data  Removed
+ Network i24_client_agent_sandbox  Removed
+ Network i24_motorcycle_rental_network  Removed
+images of the check removed
+no difference, 19 volumes
+containers, before and after:
+no difference

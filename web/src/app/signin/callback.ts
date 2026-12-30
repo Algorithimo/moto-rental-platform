@@ -9,7 +9,7 @@ import { Session } from '../auth/session';
   template: `
     <main>
       <h1>Rent a motorcycle by the day</h1>
-      <p role="status">Signing you in</p>
+      <p class="message busy" role="status">Signing you in</p>
       <button type="button" class="main" disabled>Sign in</button>
     </main>
   `,

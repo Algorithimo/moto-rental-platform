@@ -19,32 +19,32 @@ const BUTTONS = {
     <main>
       <h1>Rent a motorcycle by the day</h1>
       @if (leaving()) {
-        <p role="status">Signing you in</p>
+        <p class="message busy" role="status">Signing you in</p>
       } @else {
         @switch (state) {
           @case ('start') {
             <p>Sign in to choose a motorcycle, follow your rentals or manage the fleet.</p>
           }
           @case ('unavailable') {
-            <p role="alert">Sign-in is unavailable now. Try again later</p>
+            <p class="message bad" role="alert">Sign-in is unavailable now. Try again later</p>
             @if (session.putOut()) {
               <p role="status">You were signed out</p>
             }
           }
           @case ('ended') {
-            <p role="alert">Your session ended. Sign in again</p>
+            <p class="message bad" role="alert">Your session ended. Sign in again</p>
           }
           @case ('forbidden') {
-            <p role="alert">Your account may not open this page</p>
+            <p class="message bad" role="alert">Your account may not open this page</p>
             <p>Sign in with an account that may open it.</p>
           }
           @case ('signed-out') {
-            <p role="status">You signed out</p>
+            <p class="message good" role="status">You signed out</p>
           }
         }
       }
       @if (state === 'signed-out' ? session.atProvider() === 'maybe-open' : state === 'unavailable' && session.putOut()) {
-        <p role="alert">
+        <p class="message warn" role="alert">
           The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser
         </p>
       }

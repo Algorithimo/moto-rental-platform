@@ -2,7 +2,7 @@
    band of a plate; the plate is how a person recognizes a motorcycle, so it is the one thing that is drawn. */
 :root {
   --ink: #16202c; --soft: #4b5867; --line: #cdd5de; --wash: #f3f6f9; --plate: #0b4a9e;
-  --bad: #a31621; --bad-wash: #fdf1f1; --good: #17633a; --good-wash: #eff8f2;
+  --bad: #a31621; --bad-wash: #fdf1f1; --good: #17633a; --good-wash: #eff8f2; --warn: #7a4b00; --warn-wash: #fdf6e7;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #e4e9ee; color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
@@ -44,21 +44,31 @@ button.main:hover, a.button.main:hover { background: #083a7d; }
 button.second, a.button.second { background: #fff; color: var(--plate); }
 button.second:hover, a.button.second:hover { background: var(--wash); }
 button.link { border: 0; padding-inline: 0; background: none; color: var(--plate); font-weight: 400; text-decoration: underline; }
+button:active:not(:disabled), a.button:active { transform: translateY(1px); }
 button:disabled, button:disabled:hover { background: #e3e8ed; color: var(--soft); border-color: #e3e8ed; cursor: default; }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 
 .message { display: flex; gap: .75rem; align-items: flex-start; padding: .875rem 1rem; border-radius: 6px; border: 1px solid; }
-.message p { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.message p, p.message { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
 .message a { color: inherit; }
-.mark { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; line-height: 1; color: #fff; }
+/* a paragraph that is a message, as the ones of the sign-in are, has its mark drawn from the class alone; the empty text
+   after the slash keeps it from being read aloud */
+p.message::before { content: '!'; content: '!' / ''; }
+p.good::before { content: '✓'; content: '✓' / ''; }
+p.busy::before { content: ''; }
+.mark, p.message::before { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; line-height: 1; color: #fff; }
 .bad { color: var(--bad); background: var(--bad-wash); }
 .good { color: var(--good); background: var(--good-wash); }
 .busy { color: var(--ink); background: var(--wash); border-color: var(--line); }
-.bad .mark { background: var(--bad); }
-.good .mark { background: var(--good); }
-.busy .mark { border: 3px solid var(--line); border-top-color: var(--plate); animation: turn 1s linear infinite; }
+.warn { color: var(--warn); background: var(--warn-wash); }
+.bad .mark, p.bad::before { background: var(--bad); }
+.good .mark, p.good::before { background: var(--good); }
+.warn .mark, p.warn::before { background: var(--warn); }
+.busy .mark, p.busy::before { border: 3px solid var(--line); border-top-color: var(--plate); animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) { .busy .mark { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .busy .mark, p.busy::before { animation: none; } }
+/* the button of the sign-in is as wide as its words, as the prototype draws it */
+app-sign-in main > button, app-callback main > button { justify-self: start; }
 .nothing { display: grid; gap: 1rem; justify-items: center; text-align: center; padding: 2.5rem 1rem; background: var(--wash); border-radius: 6px; }
 .nothing > p { font-size: 1.125rem; max-width: 26rem; }
 
@@ -76,22 +86,27 @@ form.narrow { max-width: 30rem; }
 .search .field { flex: 0 1 18rem; }
 
 /* The plate */
-.plate { display: inline-block; flex: none; min-width: 7rem; text-align: center; padding: .125rem .5rem .1875rem; border: 2px solid var(--ink); border-top: 7px solid var(--plate); border-radius: 5px; background: #fff; font-weight: 700; font-size: 1.0625rem; line-height: 1.25; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.plate { display: inline-block; flex: none; white-space: nowrap; min-width: 7rem; text-align: center; padding: .125rem .5rem .1875rem; border: 2px solid var(--ink); border-top: 7px solid var(--plate); border-radius: 5px; background: #fff; font-weight: 700; font-size: 1.0625rem; line-height: 1.25; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
 
 /* Tables of the administrator: cards on a narrow window */
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; color: var(--soft); font-size: .875rem; padding-bottom: .5rem; }
 th { font-size: .875rem; color: var(--soft); text-align: left; }
 tr.new { background: var(--good-wash); }
+/* an identifier or a model with no space wraps and does not widen the page; the year never breaks */
+td { overflow-wrap: anywhere; }
+td[data-head='Year'] { white-space: nowrap; }
 @media (min-width: 48rem) {
   th, td { padding: .75rem 1rem; border-bottom: 1px solid var(--line); }
   tr.new td:first-child { box-shadow: inset 4px 0 var(--good); }
 }
 @media (max-width: 47.99rem) {
-  table, caption, tbody, tr, td { display: block; }
+  table, caption, tbody { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  tr { padding: .75rem; border: 1px solid var(--line); border-radius: 6px; margin-bottom: .75rem; }
-  td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .25rem 0; }
+  /* two by two, in the order they are written: a page of 20 is half as long to go through */
+  tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .25rem .75rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px; margin-bottom: .75rem; }
+  tr.new { border-color: var(--good); }
+  td { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 0 .5rem; min-width: 0; }
   td::before { content: attr(data-head); color: var(--soft); font-size: .875rem; }
 }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }

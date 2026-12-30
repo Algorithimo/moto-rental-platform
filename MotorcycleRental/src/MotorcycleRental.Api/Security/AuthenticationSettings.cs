@@ -11,6 +11,12 @@ namespace MotorcycleRental.Api.Security
         /// <summary>How far the clocks of the API and of the provider may be from each other. Only a test changes it.</summary>
         public TimeSpan ClockTolerance { get; init; } = TimeSpan.FromSeconds(30);
 
+        /// <summary>How long one call to the provider may take. Only a test changes it.</summary>
+        public TimeSpan ProviderCallLimit { get; init; } = TimeSpan.FromSeconds(5);
+
+        /// <summary>How long a request waits for the keys, the line behind other requests included. Only a test changes it.</summary>
+        public TimeSpan KeysWaitLimit { get; init; } = TimeSpan.FromSeconds(10);
+
         /// <summary>Reads the settings; with no issuer nobody could be believed, so its absence stops the start.</summary>
         public static AuthenticationSettings Read(IConfiguration configuration)
         {

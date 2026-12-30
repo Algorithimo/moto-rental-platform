@@ -52,4 +52,12 @@ describe('ApiClient.health', () => {
 
     expect(answers).toEqual(['unavailable']);
   });
+
+  it('says unavailable for a 200 that is not of the API', () => {
+    ask();
+
+    http.expectOne('http://api.test/health').flush('<!doctype html><title>Another program</title>');
+
+    expect(answers).toEqual(['unavailable']);
+  });
 });

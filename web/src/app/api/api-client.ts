@@ -14,9 +14,11 @@ export class ApiClient {
 
   health(): Observable<ApiStatus> {
     return this.http
-      .get(`${this.config.apiUrl}/health`, { responseType: 'text' })
+      .get(`${this.config.apiUrl}/health`, { observe: 'response', responseType: 'text' })
       .pipe(
-        map(() => 'available' as const),
+        map(({ status, body }): ApiStatus =>
+          status === 200 && body === 'Healthy' ? 'available' : 'unavailable',
+        ),
         catchError(() => of('unavailable' as const)),
       );
   }

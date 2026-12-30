@@ -38,9 +38,9 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request, Caller caller)
+        public async Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request, Caller caller)
         {
-            return ExpectedRefusal.HandledAsync(_logger,
+            var response = await ExpectedRefusal.HandledAsync(_logger,
             [
                 ExpectedRefusal.Rule<BusinessRuleException>(),
             ], async () =>
@@ -93,6 +93,12 @@ namespace MotorcycleRental.Application.Services
                     "Driver created successfully"
                 );
             });
+
+            // Two sign-ups of one person together break several indexes, and the database names one of them. Nothing may be
+            // saved after this: the refused driver is still in the context
+            return response.Kind == ErrorKind.Refusal && await _unitOfWork.Drivers.ExistsBySubjectAsync(caller.Subject)
+                ? ApiResponse<DriverResponse>.Refusal(AlreadyRegistered)
+                : response;
         }
 
         /// <summary>The registration of who asks.</summary>

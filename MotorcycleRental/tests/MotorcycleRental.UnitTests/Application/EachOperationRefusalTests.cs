@@ -47,6 +47,10 @@ public class EachOperationRefusalTests
         _ => new EntityNotFoundException("Motorcycle", Guid.Empty),
     };
 
+    /// <summary>After a refusal the sign-up asks the database one more question, so for it only the save fails.</summary>
+    private static IUnitOfWork DatabaseThatRefuses(string operation, Exception failure) =>
+        operation == "sign-up" ? new FakeUnitOfWork { NextCommitFailsWith = failure } : new FailingUnitOfWork(failure);
+
     private async Task<(ErrorKind Kind, IEnumerable<string> Errors)> RunAsync(string operation, IUnitOfWork database)
     {
         var drivers = new DriverService(database, new RecordingStorage(), new CreateDriverRequestValidator(Clock), _driverLog, Clock);
@@ -99,7 +103,7 @@ public class EachOperationRefusalTests
     {
         var failure = Failure(thrown);
 
-        var answer = await RunAsync(operation, new FailingUnitOfWork(failure));
+        var answer = await RunAsync(operation, DatabaseThatRefuses(operation, failure));
 
         var entry = Assert.Single(Entries);
         Assert.Equal(LogLevel.Warning, entry.Level);
@@ -108,6 +112,22 @@ public class EachOperationRefusalTests
         Assert.Same(keepsTheException ? failure : null, entry.Exception);
         Assert.Equal(kind, answer.Kind);
         Assert.Equal(sentence ?? failure.Message, Assert.Single(answer.Errors));
+    }
+
+    /// <summary>
+    /// Two sign-ups of one person with the same documents break three indexes, and the database names one of them: the
+    /// refused request is told what it would be told if it had come later.
+    /// </summary>
+    [Fact]
+    public async Task A_sign_up_refused_while_the_person_became_a_driver_is_told_that_the_person_is_one()
+    {
+        var database = new FakeUnitOfWork { NextCommitFailsWith = Failure(Rule) };
+        database.BeforeTheCommit = () => database.Drivers.Items.Add(Renting.Driver());
+
+        var answer = await RunAsync("sign-up", database);
+
+        Assert.Equal(ErrorKind.Refusal, answer.Kind);
+        Assert.Equal("You are already registered as a driver", Assert.Single(answer.Errors));
     }
 
     [Theory]
@@ -132,7 +152,7 @@ public class EachOperationRefusalTests
     {
         var failure = Failure(thrown);
 
-        var left = await Assert.ThrowsAnyAsync<Exception>(() => RunAsync(operation, new FailingUnitOfWork(failure)));
+        var left = await Assert.ThrowsAnyAsync<Exception>(() => RunAsync(operation, DatabaseThatRefuses(operation, failure)));
 
         Assert.Same(failure, left);
         Assert.Empty(Entries);

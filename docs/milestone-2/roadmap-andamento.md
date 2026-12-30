@@ -98,16 +98,16 @@ If changed: small, in those files and in the Compose file, but it reaches only a
 
 ### PA-95 - Some flows that exist have no test, or a test of a part of them
 State: OPEN
-Chosen: the [functional test cases](../functional-test-cases.md) list them in section 9, by group, and no test is written. Recommended: one issue for the group of the process that stops after saving (FT-070 and FT-104), where a rental or a return could be done twice; the others with the issue that changes each flow.
-Other options: one issue for all of them, before the screens; leave them as they are.
+Chosen: the [functional test cases](../functional-test-cases.md) list them in section 9, by group, and no test is written. Recommended: one new issue that writes all the missing tests, starting with FT-070 and FT-104 (the process that stops after saving), because they are about an effect done twice.
+Other options: each screen issue writes the ones of its flows; one issue for FT-070 and FT-104 alone, and the others with the issue that changes each flow; leave them.
 Where: section 9 of `docs/functional-test-cases.md`.
 If changed: new issues, and the state of each case when its test exists.
 
 ### PA-96 - Which cases enter which issues as acceptance criteria
 State: OPEN
-Chosen: the list is section 9 of the [functional test cases](../functional-test-cases.md), and no issue was edited. The cases of the API that a screen cannot meet are listed apart.
-Other options: each issue cites the whole use case and not the cases.
-Where: section 9 of `docs/functional-test-cases.md`; the 18 issues it lists.
+Chosen: the list is section 9 of the [functional test cases](../functional-test-cases.md), and no issue was edited. Recommended: one line in each issue that links the page and names its cases, so that each case has one home. The cases of the API that a screen cannot meet are listed apart.
+Other options: copy the text of the cases into the issues; nothing, and the plan of each issue reads the page; each issue cites the whole use case and not the cases.
+Where: section 9 of `docs/functional-test-cases.md`; the 17 issues it lists.
 If changed: the text of those issues.
 
 ## Reviewer observations for the end of the milestone

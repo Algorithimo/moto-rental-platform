@@ -29,6 +29,7 @@ Links of the record, each opened on 2026-12-30: HTTP answer after redirects, the
 200 https://www.postgresql.org/docs/16/sql-notify.html
 200 https://www.rfc-editor.org/rfc/rfc9110.html
 200 https://www.rfc-editor.org/rfc/rfc9421.html
+200 https://learn.microsoft.com/azure/azure-signalr/signalr-howto-emulator
 
 Sentences searched in the text of the pages the claims about a cloud service come from (found, same day):
 - billing: "By default, replicas are charged at an active rate"; "Configured with a minimum replica count greater than zero"; "The first 180,000 vCPU-seconds"
@@ -40,4 +41,5 @@ Sentences searched in the text of the pages the claims about a cloud service com
 - messages and connections: "each application server starts with five initial connections per hub"
 - ingress overview: "Request time out is 240 seconds", and nothing that says whether it covers a WebSocket
 - scaling: no mention of WebSocket found
+- local emulator: "The emulator works only for serverless scenarios"
 A first run gave no answer (000, time out) for three pages of learn.microsoft.com; each answered 200 when asked again.

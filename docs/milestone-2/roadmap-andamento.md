@@ -168,7 +168,7 @@ If changed: a rule of the business, its cases and an issue.
 
 ### PA-105 - The live channel is more than anything measured asks for
 State: OPEN
-Chosen: SignalR, because the story, #69 and #70 were written for it and learning it is a goal.
+Chosen: SignalR, because the story, #69 and #70 were written for it and learning it is a goal. Choosing it also accepts an exception to D91: each instance of the API reads the table of changes in the background while somebody is connected. Polling avoids it.
 Other options: polling every few seconds, which meets the three stories with no channel, no table of changes and almost nothing of #69, and could be replaced later.
 Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md), D210.
 If changed: D210, #69, #70, SUC-18.

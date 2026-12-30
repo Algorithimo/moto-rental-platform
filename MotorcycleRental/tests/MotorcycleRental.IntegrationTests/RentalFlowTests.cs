@@ -190,6 +190,57 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(new DateTime(2030, 6, 20), stored.Period.EndDate);
     }
 
+    private async Task<Answer> RentedAndReturnedOn18JuneAsync()
+    {
+        var rental = await RentForSevenDaysAsync();
+        Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" })).Status);
+        return rental;
+    }
+
+    private async Task AssertReturnedOn18JuneAsync()
+    {
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal((RentalStatus.Completed, new DateTime(2030, 6, 18), 210m), (stored.Status, stored.ReturnDate, stored.FinalAmount));
+    }
+
+    [Fact]
+    public async Task The_simulation_of_a_returned_rental_is_refused()
+    {
+        var rental = await RentedAndReturnedOn18JuneAsync();
+
+        var simulation = await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = "2030-06-20" });
+
+        simulation.AssertRefused("Rental is not active");
+        await AssertReturnedOn18JuneAsync();
+    }
+
+    /// <summary>The answer of the first was lost, and it had no key.</summary>
+    [Fact]
+    public async Task A_return_repeated_with_no_key_is_refused_and_the_list_shows_the_rental_completed()
+    {
+        var rental = await RentedAndReturnedOn18JuneAsync();
+
+        var repeated = await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });
+
+        repeated.AssertRefused("Rental is not active");
+        var listed = await api.Client.OnlyRentalOfAsync(rental.Data.GetProperty("driverId").GetGuid());
+        Assert.Equal((rental.Id, "Completed", 210m),
+            (listed.GetProperty("id").GetGuid(), listed.GetProperty("status").GetString(), listed.GetProperty("finalAmount").GetDecimal()));
+    }
+
+    [Fact]
+    public async Task A_second_return_on_another_day_is_refused_and_the_first_amount_stays()
+    {
+        var rental = await RentedAndReturnedOn18JuneAsync();
+        await using var host = api.HostAt("2030-06-20T12:00:00Z");
+        using var client = host.CreateClient();
+
+        var second = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-20" });
+
+        await AssertReturnedOn18JuneAsync();
+        second.AssertRefused("Rental is not active");
+    }
+
     [Theory]
     [InlineData("2030-06-15", 120)]
     [InlineData("2030-06-18", 210)]

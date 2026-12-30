@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { Failure, IDENTITY_PROVIDER, Tokens } from './identity-provider';
 import { Session } from './session';
@@ -11,7 +12,7 @@ describe('Session', () => {
   beforeEach(() => {
     sessionStorage.clear();
     provider = new FakeProvider();
-    TestBed.configureTestingModule({ providers: [{ provide: IDENTITY_PROVIDER, useValue: provider }] });
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }]), { provide: IDENTITY_PROVIDER, useValue: provider }] });
     session = TestBed.inject(Session);
   });
 

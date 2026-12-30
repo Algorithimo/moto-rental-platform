@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.3, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.4, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -185,13 +185,14 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-12, FR-33.
 - **Screen:** planned (#35).
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
-- **Endpoint:** `GET /api/drivers/me`, `GET /api/drivers/{id}`, `GET /api/drivers/by-identifier/{identifier}`.
+- **Endpoint:** `GET /api/drivers/me`, `GET /api/drivers/{id}`, `GET /api/drivers/by-identifier/{identifier}`, `GET /api/drivers/{id}/cnh-image`.
 - **Main flow:**
   1. The driver asks for their registration, with the sign-in alone, or by the id of the sign-up.
-  2. The platform answers the data of the driver, with where the licence photo is stored, when one was sent.
+  2. The platform answers the data of the driver, with the address where the licence photo is read, when one was sent.
 - **Alternative flows:**
   - A1. The registration is asked for by the identifier, which is the id; a driver stored before #29 keeps the one that was chosen.
   - A2. No photo was sent: the answer has none. A field that says whether it was received is planned (#57).
+  - A3. The photo is asked for, at that address: the platform answers the image itself, to the driver and to an administrator. When none is stored: 404, "No photo of this driver is stored". No screen shows it: the prototype never shows it back.
 - **Exceptions:**
   - E1. No driver has the id or the identifier, it is of another driver, or the person is not registered as a driver: 404, "Driver not found".
 - **Rules:** none, no numbered rule applies to reading a registration.
@@ -205,18 +206,18 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
 - **Endpoint:** `POST /api/drivers/{id}/cnh-image`.
 - **Main flow:**
-  1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting). A JPEG file is accepted too, planned (#24): today it is refused as in E5.
-  2. The platform checks that there is a file, its size, that the driver exists and the extension of the name. Checking the content is planned (#24).
-  3. The platform keeps the file under a name of its own, links it to the driver and answers the driver with where the photo was stored.
+  1. The driver sends a PNG, BMP or JPEG file of the licence, of at most 5 MB (a setting).
+  2. The platform checks that there is a file, its size, that the driver exists, and that the extension of the name and the content are of the same accepted format.
+  3. The platform keeps the file under a name of its own, links it to the driver and answers the driver with the address where it is read (SUC-09 A3).
 - **Alternative flows:**
-  - A1. A new photo is sent: it takes the place of the one before. Removing the replaced file is planned (#24).
+  - A1. A new photo is sent: it takes the place of the one before, which is removed.
 - **Exceptions:**
   - E1. No file: 400, "File is required". Nothing is stored.
   - E2. The body is not a form that can be read: 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored.
-  - E3. The photo is larger than the limit: 413, "The photo is larger than … bytes" or "The request body is too large". Nothing is stored.
+  - E3. The photo is larger than the limit: 413, "The photo is larger than …", with the size in words, or "The request body is too large". Nothing is stored.
   - E4. No driver has the id, or it is of another driver: 404, "Driver not found". Nothing is stored.
-  - E5. Another format: 400, "Invalid image format. Only …". Nothing is stored.
-  - E6. Another request changed the driver at the same moment: 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The link to the photo is not stored.
+  - E5. Another format, by the name or by the content: 400, "Invalid image format. Only …". Nothing is stored.
+  - E6. Another request changed the driver at the same moment: 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The photo is not kept, and the driver has the one of the other request.
 - **Rules:** BR-11.
 
 ## 7. Rental and payment
@@ -427,7 +428,6 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
 | Where the browser keeps the tokens | SUC-01 | decided in #32 |
-| Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | SUC-14, SUC-15 | decided in #303 |
@@ -438,7 +438,7 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 
 Counts by identifier: SUC 19
 
-Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 18; health addresses with no use case: 3.
+Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 19; health addresses with no use case: 3.
 
 Requirements not covered: none.
 
@@ -517,6 +517,7 @@ A requirement under a use case of section 8 only is covered and not detailed.
 | `GET /api/drivers/{id}` | SUC-09 |
 | `GET /api/drivers/by-identifier/{identifier}` | SUC-09 |
 | `GET /api/drivers/me` | SUC-09 |
+| `GET /api/drivers/{id}/cnh-image` | SUC-09 |
 | `POST /api/drivers/{id}/cnh-image` | SUC-10 |
 | `GET /api/motorcycles/available` | SUC-11 |
 | `GET /api/rentals/plans` | SUC-11 |

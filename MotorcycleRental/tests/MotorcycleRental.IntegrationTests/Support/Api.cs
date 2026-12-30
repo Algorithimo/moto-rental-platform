@@ -11,7 +11,10 @@ public sealed record Answer(HttpStatusCode Status, string? MediaType, string? Lo
         response.StatusCode,
         response.Content.Headers.ContentType?.MediaType,
         response.Headers.Location?.OriginalString,
-        await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        // a photo has no JSON to read, and its body stays undefined
+        response.Content.Headers.ContentType?.MediaType is { } type && type.EndsWith("json", StringComparison.Ordinal)
+            ? await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken)
+            : default);
 
     public override string ToString() => $"{(int)Status} {MediaType} {Body}";
 

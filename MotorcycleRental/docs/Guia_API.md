@@ -327,7 +327,7 @@ O CNPJ ou a CNH de outro entregador também são recusados com 409: `CNPJ alread
 
 ### Foto da CNH
 
-PNG ou BMP, no campo `file`. O servidor dá o nome ao arquivo e o grava em `temp-storage/`, na pasta em que a API roda. `file=<nome>` abaixo indica o arquivo enviado.
+PNG, BMP ou JPEG de até 5 MB, no campo `file`. O formato é conferido pela extensão do nome e pelo conteúdo, e os dois têm de dizer o mesmo. O servidor dá o nome ao arquivo e o guarda no armazenamento configurado (`Storage:Provider`: na pilha local, o emulador do Azure Blob Storage). Uma foto nova toma o lugar da anterior. `file=<nome>` abaixo indica o arquivo enviado.
 
 ```http
 POST /api/drivers/{entregadorId}/cnh-image
@@ -339,14 +339,14 @@ file=cnh.png
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
 ```
 
 ```http
 POST /api/drivers/{entregadorId}/cnh-image
 Content-Type: multipart/form-data
 
-file=cnh.jpg
+file=cnh.gif
 ```
 
 ```http
@@ -357,7 +357,7 @@ HTTP 400
   "status": 400,
   "errors": {
     "file": [
-      "Invalid image format. Only PNG and BMP are allowed"
+      "Invalid image format. Only PNG, BMP and JPEG are allowed"
     ]
   },
   "traceId": "..."
@@ -426,6 +426,17 @@ HTTP 404
 }
 ```
 
+O endereço de `cnhImageUrl` é desta API e devolve a foto, com o mesmo login. Só o próprio entregador e o administrador a leem; sem foto, a resposta é 404 com `No photo of this driver is stored`.
+
+```http
+GET /api/drivers/{entregadorId}/cnh-image
+```
+
+```http
+HTTP 200
+Content-Type: image/png
+```
+
 ### Consulta
 
 Um entregador só alcança o próprio registro e as próprias locações. O id de outro recebe a mesma resposta de um id que não existe. O administrador consulta os de qualquer um, e não envia foto, não aluga e não devolve por ninguém. Quem entrou encontra o próprio registro sem saber o id:
@@ -437,7 +448,7 @@ GET /api/drivers/me
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ```http
@@ -447,7 +458,7 @@ GET /api/drivers/{entregadorId}
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ```http
@@ -457,7 +468,7 @@ GET /api/drivers/by-identifier/{entregadorId}
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "/api/drivers/{entregadorId}/cnh-image", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ## Locação

@@ -1,0 +1,106 @@
+# Cycle 4, red: the adapter has its operations and none is written
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:09.84]     MotorcycleRental.IntegrationTests.BlobStorageTests.With_nobody_listening_each_operation_throws_and_a_removal_only_warns [FAIL]
+[xUnit.net 00:00:09.86]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_photo_is_read_whole_and_one_that_is_not_there_is_null [FAIL]
+[xUnit.net 00:00:09.86]     MotorcycleRental.IntegrationTests.BlobStorageTests.An_upload_whose_answer_was_lost_is_tried_again_over_the_same_name [FAIL]
+[xUnit.net 00:00:09.86]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_that_fails_does_not_throw_warns_once_and_leaves_the_rest(failure: Refused, logged: typeof(System.AggregateException)) [FAIL]
+[xUnit.net 00:00:09.86]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_that_fails_does_not_throw_warns_once_and_leaves_the_rest(failure: Silent, logged: typeof(System.AggregateException)) [FAIL]
+[xUnit.net 00:00:09.86]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_that_fails_does_not_throw_warns_once_and_leaves_the_rest(failure: Unavailable, logged: typeof(Azure.RequestFailedException)) [FAIL]
+[xUnit.net 00:00:09.87]     MotorcycleRental.IntegrationTests.BlobStorageTests.Two_first_uploads_together_make_the_container_once_and_both_are_stored [FAIL]
+[xUnit.net 00:00:09.88]     MotorcycleRental.IntegrationTests.BlobStorageTests.The_list_has_the_names_of_one_folder_only [FAIL]
+[xUnit.net 00:00:09.88]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_storage_that_never_answers_is_given_up_after_two_tries(call: List) [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.With_nobody_listening_each_operation_throws_and_a_removal_only_warns [75 ms]
+  Mensagem de erro:
+   Assert.Throws() Failure: Exception type was not an exact match
+Expected: typeof(System.AggregateException)
+Actual:   typeof(System.NotImplementedException)
+---- System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_photo_is_read_whole_and_one_that_is_not_there_is_null [2 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.An_upload_whose_answer_was_lost_is_tried_again_over_the_same_name [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_that_fails_does_not_throw_warns_once_and_leaves_the_rest(failure: Refused, logged: typeof(System.AggregateException)) [2 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_that_fails_does_not_throw_warns_once_and_leaves_the_rest(failure: Silent, logged: typeof(System.AggregateException)) [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_that_fails_does_not_throw_warns_once_and_leaves_the_rest(failure: Unavailable, logged: typeof(Azure.RequestFailedException)) [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.Two_first_uploads_together_make_the_container_once_and_both_are_stored [7 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.The_list_has_the_names_of_one_folder_only [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_storage_that_never_answers_is_given_up_after_two_tries(call: List) [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:09.89]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_storage_that_never_answers_is_given_up_after_two_tries(call: Upload) [FAIL]
+[xUnit.net 00:00:09.89]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_storage_that_never_answers_is_given_up_after_two_tries(call: Read) [FAIL]
+[xUnit.net 00:00:09.89]     MotorcycleRental.IntegrationTests.BlobStorageTests.Before_the_first_upload_there_is_nothing_and_nothing_fails [FAIL]
+[xUnit.net 00:00:09.89]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_takes_the_names_given_and_one_already_removed_is_no_failure [FAIL]
+[xUnit.net 00:00:09.90]     MotorcycleRental.IntegrationTests.BlobStorageTests.The_product_waits_five_seconds_for_each_of_two_tries_and_twelve_for_a_whole_reading [FAIL]
+[xUnit.net 00:00:09.91]     MotorcycleRental.IntegrationTests.BlobStorageTests.The_first_upload_makes_a_private_container_and_stores_the_photo_with_its_content_type [FAIL]
+[xUnit.net 00:00:09.91]     MotorcycleRental.IntegrationTests.BlobStorageTests.A_reading_that_stops_in_the_middle_ends_at_the_limit_of_the_whole_reading [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_storage_that_never_answers_is_given_up_after_two_tries(call: Upload) [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_storage_that_never_answers_is_given_up_after_two_tries(call: Read) [< 1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.Before_the_first_upload_there_is_nothing_and_nothing_fails [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_removal_takes_the_names_given_and_one_already_removed_is_no_failure [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.The_product_waits_five_seconds_for_each_of_two_tries_and_twelve_for_a_whole_reading [6 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (00:00:05, 1)
+Actual:   Tuple (00:01:40, 5)
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.The_first_upload_makes_a_private_container_and_stores_the_photo_with_its_content_type [13 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.BlobStorageTests.A_reading_that_stops_in_the_middle_ends_at_the_limit_of_the_whole_reading [1 ms]
+  Mensagem de erro:
+   System.NotImplementedException : The method or operation is not implemented.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:    16, Aprovado:     0, Ignorado:     0, Total:    16, Duração: 189 ms - MotorcycleRental.IntegrationTests.dll (net10.0)

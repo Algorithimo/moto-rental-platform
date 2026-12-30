@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Smoke test of the image: is the stack usable after "docker compose up"?
-# Builds the images, starts the API, the worker, the payment simulator and the identity provider with their database and broker, and fails when:
+# Builds the images, starts the API, the worker, the payment simulator and the identity provider with their database, broker and storage, and fails when:
 #   - a port of the Compose file is published on the network and not on the loopback address (check-ports.sh);
 #   - the realm file holds a mistake that Keycloak accepts in silence (check-realm.sh);
 #   - GET /health or /health/ready does not answer 200 with no token (the second asks the database and the broker);
@@ -12,6 +12,8 @@
 #     from the administrator (the API does not believe the provider, or does not reach the database);
 #   - no notification is stored for that motorcycle, which is of the cutoff year (the worker did not send
 #     the event from the outbox, or did not handle it);
+#   - a licence photo sent by the test driver is not read back with the same bytes, or is given with no token
+#     (the API does not reach the storage);
 #   - the identity provider tells another issuer, or an address of the keys that is not internal, inside the network;
 #   - the API or the worker is no longer running a little later (the worker stops by itself when it cannot reach the broker).
 # It uses its own Compose project, so its volumes are not the ones of the development stack, and removes
@@ -34,6 +36,7 @@ finish() {
     echo "--- last lines of the log of the payment simulator ---"
     compose logs --tail 40 payment-simulator || true
   fi
+  rm -rf "${photo:-}"
   compose down --volumes --remove-orphans >/dev/null 2>&1 || true
   exit "$code"
 }
@@ -128,6 +131,22 @@ for _ in $(seq 1 30); do
 done
 [ "$stored" = "1" ] || { compose logs --tail 40 worker || true; fail "notifications stored for the motorcycle of the cutoff year: ${stored:-none}"; }
 echo "ok: the worker sent the event and stored the notification of the motorcycle"
+
+# The file has the signature of a PNG and nothing else: what is compared is that the bytes come back as they went.
+photo=$(mktemp -d ./.smoke-photo.XXXXXX)
+printf '\x89PNG\r\n\x1a\nsmoke test' > "$photo/sent.png"
+as_driver() { printf 'Authorization: Bearer %s' "$(bash get-token.sh driver)" | curl --silent --show-error --header @- "$@"; }
+driver=$(as_driver --header 'Content-Type: application/json' --data '{"name":"Smoke Test","cnpj":"12345678000195","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}' "$url/api/drivers" \
+  | node -e 'console.log(JSON.parse(require("fs").readFileSync(0, "utf8")).data.id)') || fail "the test driver does not sign up"
+address="$url/api/drivers/$driver/cnh-image"
+status=$(as_driver --output /dev/null --write-out '%{http_code}' --form "file=@$photo/sent.png" "$address" || true)
+[ "$status" = "200" ] || fail "sending a licence photo answered $status, and not 200"
+status=$(as_driver --output "$photo/read.png" --write-out '%{http_code}' "$address" || true)
+[ "$status" = "200" ] || fail "reading the licence photo answered $status, and not 200"
+cmp "$photo/sent.png" "$photo/read.png" || fail "the licence photo read is not the one sent"
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$address" || true)
+[ "$status" = "401" ] || fail "reading the licence photo with no token answered $status, and not 401"
+echo "ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token"
 
 settings=$(compose exec -T postgres wget -q -O - http://keycloak:8080/realms/moto-rental/.well-known/openid-configuration) || fail "the identity provider does not answer inside the network"
 node -e '

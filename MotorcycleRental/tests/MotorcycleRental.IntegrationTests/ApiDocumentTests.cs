@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Domain.Pricing;
-using MotorcycleRental.Domain.ValueObjects;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -106,8 +105,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         var photo = document["POST /api/drivers/{id}/cnh-image"];
         var file = PublishedDocument.TextOf(photo.Body!.Value.GetProperty("content").GetProperty("multipart/form-data")
             .GetProperty("schema").GetProperty("properties").GetProperty("file"), "description");
-        Expect("BR-11 in the upload", photo.Description, [.. LicencePhotoFormats.Names, "3 MiB"]);
-        Expect("BR-11 in the file", file, [.. LicencePhotoFormats.Names, "3 MiB"]);
+        Expect("BR-11 in the upload", photo.Description, "PNG, BMP or JPEG", "3 MB");
+        Expect("BR-11 in the file", file, "PNG, BMP or JPEG", "3 MB");
 
         var rent = document["POST /api/rentals"].Description;
         Expect("BR-12", rent, "category A or AB");
@@ -158,7 +157,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Expect("The last day of the date of the return", PublishedDocument.TextOf(returnRequest.GetProperty("properties").GetProperty("returnDate"), "description"), lastDay);
         Assert.DoesNotContain(lastDay, document["POST /api/rentals/{id}/simulate-return"].Json.GetRawText(), StringComparison.OrdinalIgnoreCase);
 
-        Expect("The size of a JSON body", document.Overview, "48 KiB");
+        Expect("The size of a JSON body", document.Overview, "48 KB");
         foreach (var step in new[]
         {
             "POST /api/admin/motorcycles", "POST /api/drivers", "POST /api/drivers/{id}/cnh-image", "GET /api/motorcycles/available",
@@ -188,6 +187,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     [InlineData("GET /api/drivers/by-identifier/{identifier}", "200", Driver)]
     [InlineData("POST /api/drivers", "201", Driver)]
     [InlineData("POST /api/drivers/{id}/cnh-image", "200", Driver)]
+    [InlineData("GET /api/drivers/{id}/cnh-image", "200", Photo)]
     [InlineData("GET /api/rentals/plans", "200", "array of plan,days,dailyRate,totalAmount,earlyReturnPenaltyPercent,extraDayCharge")]
     [InlineData("GET /api/rentals/{id}", "200", Rental)]
     [InlineData("GET /api/rentals/driver/{driverId}", "200", "items,page,pageSize,total")]
@@ -202,6 +202,13 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(status, success.Status);
         Assert.True(success.Json.TryGetProperty("content", out var content), "the success has no schema");
+        if (data == Photo)
+        {
+            // the bytes, with no envelope around them
+            Assert.Equal(["image/bmp", "image/jpeg", "image/png"], content.EnumerateObject().Select(c => c.Name).Order());
+            Assert.All(content.EnumerateObject(), c => Assert.Equal("binary", c.Value.GetProperty("schema").GetProperty("format").GetString()));
+            return;
+        }
         var schema = Assert.Single(content.EnumerateObject());
         Assert.Equal("application/json", schema.Name);
         Assert.Equal(data, Shape(document, document.Field(schema.Value.GetProperty("schema"), "data")));
@@ -217,6 +224,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(document.Operations.Select(o => o.Name).Order(StringComparer.Ordinal), listed.Order(StringComparer.Ordinal));
     }
 
+    private const string Photo = "a photo";
     private const string Motorcycle = "id,identifier,year,model,plate,createdAt,updatedAt";
     private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,createdAt,updatedAt";
     private const string Rental = "id,motorcycleId,driverId,plan,startDate,expectedEndDate,endDate,dailyRate,totalAmount,status,"
@@ -337,18 +345,10 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         ids["motorcycleId"] = (await SendTheExampleAsync("POST /api/admin/motorcycles")).Id;
         ids["driverId"] = (await SendTheExampleAsync("POST /api/drivers")).Id;
 
-        var folderOfTheDriver = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage", "cnh", ids["driverId"].ToString());
-        try
+        foreach (var (content, name) in new[] { (Photos.Png, "licence.png"), (Photos.Bmp, "licence.bmp"), (Photos.Jpeg, "licence.jpg"), (Photos.Jpeg, "licence.jpeg") })
         {
-            foreach (var format in LicencePhotoFormats.Names)
-            {
-                using var photo = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", $"licence.{format.ToLowerInvariant()}" } };
-                await SendAsync("POST /api/drivers/{id}/cnh-image", ids["driverId"], photo);
-            }
-        }
-        finally
-        {
-            if (Directory.Exists(folderOfTheDriver)) Directory.Delete(folderOfTheDriver, recursive: true);
+            using var photo = new MultipartFormDataContent { { new ByteArrayContent(content), "file", name } };
+            await SendAsync("POST /api/drivers/{id}/cnh-image", ids["driverId"], photo);
         }
 
         var rental = await SendTheExampleAsync("POST /api/rentals");

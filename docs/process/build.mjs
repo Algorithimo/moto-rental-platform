@@ -201,7 +201,7 @@ const models = [{
     { id: 'End_Duplicate', type: 'end', name: 'Rejected: already registered', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 3 },
     { id: 'Task_SaveDriver', type: 'service', name: 'Save driver', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 4 },
     { id: 'Task_SendPhoto', type: 'user', name: 'Send licence photo', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 6 },
-    { id: 'Gw_Format', type: 'gateway', name: 'File present and PNG or BMP?', labelLeft: true, pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 6 },
+    { id: 'Gw_Format', type: 'gateway', name: 'File present and PNG, BMP or JPEG?', labelLeft: true, pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 6 },
     { id: 'End_Format', type: 'end', name: 'Rejected: file missing or wrong format', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 6 },
     { id: 'Task_StoreFile', type: 'service', name: 'Store file in file storage', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 7 },
     { id: 'Task_SaveRef', type: 'service', name: 'Save file reference on the driver', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 8 },
@@ -217,7 +217,7 @@ const models = [{
     { target: 'Task_SendPhoto', x: 1140, y: 44, w: 360, text: 'Rule: the driver is the person who signed in, and sends a photo only for their own record (issue #29).' },
     { target: 'Task_ValidateDriver', x: 80, y: 284, w: 280, text: 'Rules: name with 3 or more characters, CNPJ with 14 digits, 18 years or older, licence with 11 digits, type A, B or AB.' },
     { target: 'Task_SaveDriver', x: 670, y: 284, w: 250, text: 'A driver with licence type B can register but cannot rent.' },
-    { target: 'Task_StoreFile', x: 1120, y: 284, w: 400, divergence: true, text: 'Divergence: only the extension is checked, and the file goes to local disk with a placeholder URL (issue #24). The server makes the file name (#158).' }]
+    { target: 'Task_StoreFile', x: 1120, y: 284, w: 400, text: 'The name and the content have to be of the same format. The server makes the file name (#158). A photo that takes the place of another removes it after the save (#24).' }]
 }, {
   key: 'rental_start',
   file: 'rental-start',

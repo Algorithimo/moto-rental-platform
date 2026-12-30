@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.5, 2026-12-29 (1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.6, 2026-12-30 (1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -20,7 +20,7 @@ A business use case says what an actor achieves, in the language of the business
 | UC-04 | Remove a motorcycle | Administrator | 1 | P1 | Exists |
 | UC-05 | Consult notifications | Administrator | 2 | P1 | Exists |
 | UC-06 | Sign up as a driver | Driver | 3 | P2 | Exists |
-| UC-07 | Send the licence photo | Driver | 3 | P2 | Partial |
+| UC-07 | Send the licence photo | Driver | 3 | P2 | Exists |
 | UC-08 | See available motorcycles and plans | Driver | 4 | P3 | Exists |
 | UC-09 | Rent a motorcycle | Driver | 4 | P3 | Partial |
 | UC-10 | Simulate a return | Driver | 5 | P4 | Exists |
@@ -135,12 +135,12 @@ A business use case says what an actor achieves, in the language of the business
 - **Goal:** Prove the licence, so the registration is complete.
 - **Main flow:**
   1. The driver sends a photo of the licence.
-  2. The platform checks that it is a PNG or BMP image.
+  2. The platform checks that it is a PNG, BMP or JPEG image.
   3. The platform keeps the file and links it to the driver; a new photo replaces the old one.
 - **Exceptions:**
   - File missing or in another format: refused.
 - **Rules:** BR-11
-- **Today:** Partial. #24 (real storage, content check)
+- **Today:** Exists. Since #24 the content is checked, the photo is kept in a storage of its own and the one before is removed
 
 ## Package C: rental
 
@@ -267,7 +267,7 @@ Processes to use cases:
 
 Counts by identifier: UC 15
 
-Counts: 15 use cases (10 exist, 2 partial, 3 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
+Counts: 15 use cases (11 exist, 1 partial, 3 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document
 

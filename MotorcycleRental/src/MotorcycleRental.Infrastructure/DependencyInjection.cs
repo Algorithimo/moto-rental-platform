@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Azure.Storage.Blobs;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.ExternalServices;
@@ -58,9 +59,23 @@ namespace MotorcycleRental.Infrastructure
                 services.AddSingleton<RabbitMQConnectionProbe>();
             }
 
-            // Storage (temporário)
-            services.AddScoped<IStorageService, TempStorageService>();
-            
+            // The provider is chosen by the setting "Storage:Provider" (Folder or AzureBlob)
+            switch (StorageProviderSetting.Read(configuration))
+            {
+                case StorageProvider.AzureBlob:
+                    // one client for the process: it keeps the connections
+                    services.AddSingleton(BlobStorageService.ClientOptions());
+                    services.AddSingleton(provider => new BlobContainerClient(
+                        configuration[StorageProviderSetting.ConnectionStringKey],
+                        BlobStorageService.ContainerName,
+                        provider.GetRequiredService<BlobClientOptions>()));
+                    services.AddScoped<IStorageService, BlobStorageService>();
+                    break;
+                default:
+                    services.AddScoped<IStorageService, TempStorageService>();
+                    break;
+            }
+
             // Retry Pollicy
             services.AddScoped<IRetryService, RetryService>();
 

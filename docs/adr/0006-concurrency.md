@@ -39,6 +39,10 @@ Creating a rental read the driver and the motorcycle, checked in memory that nei
 - Bad: the version works because PostgreSQL has `xmin`; another database would need a column.
 - What it costs: no money. Three migrations (two indexes; the version adds nothing to the schema).
 
+### Note of 2026-12-30 (#24)
+
+The driver has a version too, the same `xmin`. A photo that is saved removes the ones before it, so two photos of one driver saved together would let one remove the photo that the driver has. One is stored and the other is refused with the sentence that exists, "The driver was changed or deleted by another request. Read it again and repeat the operation". A return, or a rental, of that driver at the same moment does not meet it, because neither writes the row of the driver.
+
 ## Pros and cons of the options
 
 ### 1. Partial unique index

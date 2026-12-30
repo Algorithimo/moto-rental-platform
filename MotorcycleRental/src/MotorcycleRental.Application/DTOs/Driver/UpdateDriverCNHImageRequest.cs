@@ -4,6 +4,5 @@
     {
         public Stream ImageStream { get; init; } = null!;
         public string FileName { get; init; } = string.Empty;
-        public string ContentType { get; init; } = string.Empty;
     }
 }

@@ -1,6 +1,6 @@
 # Requirements specification
 
-Version 1.14, 2026-12-30 (1.14 says that FR-31 is met and, in DR-02, who a driver is and who makes the identifier, #29; 1.13 says in FR-30 and FR-31 what #28 did; 1.12 adds #320 to FR-28; 1.11 says that NFR-11 is deferred and that NFR-14 is no longer optional; 1.10 adds #308 to NFR-01; 1.9 dates the column State, adds #204 and #279 to NFR-06 and the list of a driver to FR-27 and dates the counts of the backlog, #281; 1.8 adds to FR-24 and FR-25 the last day a return accepts, #266; 1.7 says in FR-23 and FR-24 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64; 1.4 states the time zone of the day in FR-10, FR-18, FR-23 and FR-24 after #180; 1.5 names the issue that measures NFR-16 and its first result; 1.6 adds to FR-25 the return dated before the day it is registered, #206). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.15, 2026-12-30 (1.15 says that FR-13 and FR-14 are met, with JPEG accepted too, and what is left of NFR-09, #24; 1.14 says that FR-31 is met and, in DR-02, who a driver is and who makes the identifier, #29; 1.13 says in FR-30 and FR-31 what #28 did; 1.12 adds #320 to FR-28; 1.11 says that NFR-11 is deferred and that NFR-14 is no longer optional; 1.10 adds #308 to NFR-01; 1.9 dates the column State, adds #204 and #279 to NFR-06 and the list of a driver to FR-27 and dates the counts of the backlog, #281; 1.8 adds to FR-24 and FR-25 the last day a return accepts, #266; 1.7 says in FR-23 and FR-24 that at least one day is charged, #257; 1.0 accepted at the LCO gate; 1.1 adds NFR-16, the response-time target given by the owner at that gate; 1.2 updates the state of FR-18, FR-24 and FR-25 after #5; 1.3 updates FR-02, FR-21 and FR-26 after #64; 1.4 states the time zone of the day in FR-10, FR-18, FR-23 and FR-24 after #180; 1.5 names the issue that measures NFR-16 and its first result; 1.6 adds to FR-25 the return dated before the day it is registered, #206). Steps 9 and 10 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md) v1.0 and the business rules of the [process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## 1. Purpose and reading
 
@@ -9,7 +9,7 @@ This page is the one numbered list of what the product must do. A test, a risk a
 - **FR-** functional requirement: something the product does for an actor. Each comes from a business use case.
 - **NFR-** non-functional requirement: a quality or a constraint. Each says where it comes from.
 - **DR-** data requirement: what must be kept.
-- **State** compares the requirement with the code on 2026-12-29 (first read on 2026-12-22 from [diagnosis.md](diagnosis.md) and updated by the issues since): *Met* (with the place in the code), *Partial* (what exists and the issue that completes it) or *Planned* (the issues that deliver it).
+- **State** compares the requirement with the code on 2026-12-29, and FR-13 and FR-14 on 2026-12-30 (first read on 2026-12-22 from [diagnosis.md](diagnosis.md) and updated by the issues since): *Met* (with the place in the code), *Partial* (what exists and the issue that completes it) or *Planned* (the issues that deliver it).
 
 The product scenario is fiction; no requirement here carries a volume or a number of users, because none was measured or asked for. The one response-time target (NFR-16) was given by the owner; it is a target; the times measured so far are in the [result of #138](milestone-1/138-response-time/result.md).
 
@@ -29,8 +29,8 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | FR-10 | Sign up a driver with name, company number, birth date, licence number and category, refusing invalid data and anyone under 18 on the day of the business | UC-06 | BR-07, BR-10 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:85` |
 | FR-11 | Refuse a company number or a licence number that another driver has | UC-06 | BR-08, BR-09 | Met | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:64` |
 | FR-12 | Show a driver by its key or by its identifier | UC-06 | – | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:46` |
-| FR-13 | Receive the licence photo as PNG or BMP, checking the content and not only the name, and keep it in file storage under a name the platform chooses | UC-07 | BR-11 | Partial | Extension only (`MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:9`), local folder (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:42`). #24 |
-| FR-14 | Replace the licence photo when the driver sends a new one | UC-07 | BR-11 | Partial | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:54`; the old file is not removed. #24 |
+| FR-13 | Receive the licence photo as PNG, BMP or JPEG, checking the content and not only the name, and keep it in file storage under a name the platform chooses | UC-07 | BR-11 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:31`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs:30`. JPEG accepted by the owner (PA-99) |
+| FR-14 | Replace the licence photo when the driver sends a new one | UC-07 | BR-11 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:54`; the one before is removed after the new one is saved, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:203` |
 | FR-15 | List the motorcycles that have no active rental, in pages (#207) | UC-08 | BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/AvailableMotorcyclesController.cs:28` (#19); the screen is #36 |
 | FR-16 | List the plans with their daily rates | UC-08 | BR-15 | Met | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:31`, from `MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15` (#19); the screen is #36 |
 | FR-17 | Create a rental only for a driver of category A or AB who has no active rental, and only for a motorcycle that has none | UC-09 | BR-12, BR-13, BR-14 | Met | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:59` |
@@ -64,7 +64,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | NFR-06 | Dependencies and code are scanned for known vulnerabilities and for secrets | Public repository | #10, #204, #279 |
 | NFR-07 | The same image runs locally and in the cloud; configuration comes from the environment; the schema changes only by migrations applied by the pipeline | Diagnosis: startup depends on the Development environment | #11, #15, #18 |
 | NFR-08 | Messaging does not depend on one broker: RabbitMQ locally, a managed broker in the cloud, and the consumer in its own process | Scale to zero: the API wakes on HTTP, the consumer on messages | #21 and #22 done (the rule has no type of a broker; the consumer is the worker process); #23 |
-| NFR-09 | File storage does not depend on one provider: an emulator locally, managed storage in the cloud | Scale to zero: local files disappear | #24 |
+| NFR-09 | File storage does not depend on one provider: an emulator locally, managed storage in the cloud | Scale to zero: local files disappear | #24 done for the emulator (`Storage:Provider`); the managed storage, #308 |
 | NFR-10 | The direction of dependencies between layers is enforced by tests | Decision record of #58 | #58 |
 | NFR-11 | The most read queries are served from a cache whose invalidation is tested. Deferred by the owner on 2026-12-29 until the target of NFR-16 is missed even after #312 (D184) | Differentiator of the goal | #39, #40 |
 | NFR-12 | Public text states only what is real: no invented usage number, no claim without code, no name of the company that issued the challenge | Constraint of the owner | #3, #25, #50 |
@@ -78,7 +78,7 @@ The product scenario is fiction; no requirement here carries a volume or a numbe
 | # | What is kept | Comes from | State |
 |---|---|---|---|
 | DR-01 | Motorcycle: identifier, year, model, plate (unique) | BR-01, BR-02, BR-03 | Exists |
-| DR-02 | Driver: the person of the identity provider (unique; none in a driver stored before the sign-in), identifier (unique, made by the platform), name, company number (unique), birth date, licence number (unique), licence category, reference to the licence photo | BR-07, BR-08, BR-09, BR-10, BR-11 | Exists |
+| DR-02 | Driver: the person of the identity provider (unique; none in a driver stored before the sign-in), identifier (unique, made by the platform), name, company number (unique), birth date, licence number (unique), licence category, reference to the licence photo (the name of the file in the storage) | BR-07, BR-08, BR-09, BR-10, BR-11 | Exists |
 | DR-03 | Rental: motorcycle, driver, plan, daily rate, start, expected end, end, total, penalty, extra charge, final amount, status | BR-15, BR-17, BR-19, BR-20, BR-21 | Exists; the end is recorded since #5 |
 | DR-04 | Notification: motorcycle, year, when it was received, and the identifier of the event that caused it | BR-04 | Exists, with the event identifier since #21 |
 | DR-05 | Payment: rental, amount, status, and the identifier of the confirmation received | UC-12 | Planned (#68) |
@@ -107,6 +107,6 @@ Counts by identifier: FR 34, NFR 16, DR 5
 |---|---|---|
 | Business use cases | Functional requirements | 15 of 15 use cases have at least one requirement |
 | Functional requirements | Use cases | 34 of 34 trace to a use case |
-| Functional requirements | State | 24 met, 2 partial, 8 planned |
+| Functional requirements | State | 26 met, 0 partial, 8 planned |
 | Business rules | Requirements | 22 of 22 rules are cited by a functional or a data requirement |
 | Issues of the backlog | Requirements | 60 of 76 issues trace to a requirement; 16 are listed above with the reason |

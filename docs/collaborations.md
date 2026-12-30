@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.0, 2026-12-30. Checked against the code at commit `0dfed68`. **Approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.1, 2026-12-30 (1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -32,7 +32,7 @@ The four modules are `Domain`, `Application`, `Infrastructure` and `Api`; who de
 | `IIdempotencyStore` | Application | calls outside | `IdempotencyStore` | API | COL-04, COL-05 |
 | `IMessagePublisher` | Application | calls outside | `RabbitMQPublisher` | Worker | COL-02 |
 | `IRetryService` | Application | calls outside | `RetryService` | API | COL-02 |
-| `IStorageService` | Application | calls outside | `TempStorageService` | API | COL-03 |
+| `IStorageService` | Application | calls outside | `BlobStorageService` or `TempStorageService`, by the setting `Storage:Provider` | API | COL-03 |
 | `IUnitOfWork` | Domain | calls outside | `UnitOfWork` | API, Worker | COL-02 to COL-05 |
 | `IBaseRepository` | Domain | calls outside | `BaseRepository` | API, Worker | COL-02 to COL-05 |
 | `IDriverRepository` | Domain | calls outside | `DriverRepository` | API | COL-03 |
@@ -145,13 +145,13 @@ sequenceDiagram
 | 11 | already answered. A repeated delivery finds the id, and a unique index is the guard when two arrive together | one notification | – | [ADR 0008](adr/0008-transactional-outbox.md) |
 | 13 | already answered. Stored and not acknowledged | one notification | RabbitMQ delivers again, and the id is found | [ADR 0008](adr/0008-transactional-outbox.md) |
 
-### COL-03 Send the licence photo
+### COL-03 Send the licence photo and read it back
 
-**System use cases:** SUC-10.
+**System use cases:** SUC-09, SUC-10.
 
-**Starts when:** the driver sends the file. **Ends when:** the driver record holds the link to it.
+**Starts when:** the driver sends the file. **Ends when:** the driver record holds the name of the photo and the ones before are removed; and, each time somebody asks for it, when the image was answered.
 
-This is the path of today. What changes it is planned (#24): a JPEG accepted, the content checked, the file that was replaced removed, the storage of the photos and a way to read one back.
+The administrator reads the photo of any driver in the same way. With `Storage:Provider` absent, a folder beside the API takes the place of the storage of the photos, in the same order. No screen shows the photo.
 
 ```mermaid
 sequenceDiagram
@@ -159,18 +159,26 @@ sequenceDiagram
   actor P as Driver
   participant A as API
   participant D as PostgreSQL
-  participant S as Folder of the licence photos
+  participant S as Storage of the photos
   P->>A: POST /api/drivers/{id}/cnh-image
   A->>D: reads the driver, after it checked that there is a file of an accepted size
-  A->>A: checks the extension of the name
-  A->>S: writes the file under a name of its own
-  A->>D: stores the link to the file
-  A-->>P: 200 with the driver
+  A->>A: checks the extension of the name and the first bytes of the content
+  A->>S: lists the photos that the driver has there
+  A->>S: stores the file under a name of its own
+  A->>D: stores the name, guarded by the version of the row
+  A->>S: removes the photos of the list
+  A-->>P: 200 with the driver and the address of the photo
+  Note over P: later, each time it is asked
+  P->>A: GET /api/drivers/{id}/cnh-image
+  A->>D: reads the driver
+  A->>S: reads the photo of that name
+  A-->>P: 200 with the image itself
 ```
 
 | Steps | State | Where |
 |---|---|---|
-| 1 to 6 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` |
+| 1 to 8 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
+| 9 to 12 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
 
 **If it stops here**
 
@@ -178,12 +186,16 @@ sequenceDiagram
 |---|---|---|---|---|
 | 1 | no file or no form: 400. Too large: 413 | nothing | the driver | SUC-10 E1, SUC-10 E2, SUC-10 E3 |
 | 2 | no such driver, or another one: 404 | nothing | the driver | SUC-10 E4 |
-| 3 | another format: 400 | nothing | the driver | SUC-10 E5 |
-| 4 | the writing does not end: it has no limit of its own, and the client waits with no answer | no link; part of the file may stay | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` |
-| 4 | the writing fails at once, such as a full disk: 500. Read in the code, not run | no link; part of the file may stay | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`, `MotorcycleRental/src/MotorcycleRental.Api/Errors/ErrorAnswer.cs` |
-| 5 | the file is written and the link is not: a refusal or a 500 | the photo of before; the new file stays with no owner | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs` |
-| 5 | two photos sent together: both can be answered 200 | the last link stays | – | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`, which has no version of the row |
-| 6 | the 200 is lost: a repeat takes the place of the one before | a second file and one link | the driver | SUC-10 A1 |
+| 3 | another format, by the name or by the content: 400 | nothing | the driver | SUC-10 E5 |
+| 4 | the storage does not answer: 500, after two tries of at most 5 s each | the photo of before | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
+| 5 | the storage does not answer: 500, after two tries of at most 5 s each | the photo of before. The new file may be there with no owner, when only the answer was lost | the driver sends again, and the next photo accepted removes that file | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs` |
+| 6 | another request changed the driver at the same moment: 409 | the photo of the other request; the new file is removed | the driver reads again and repeats | SUC-10 E6 |
+| 6 | the commit fails, or its answer is lost: 500. It is not tried again, and no file is removed | the photo of before, or the new one when only the answer was lost; the other file stays with no owner | the driver sends again, and the next photo accepted removes that file | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs` |
+| 7 | the removal fails: 200 all the same, with a warning in the log | the new photo; the ones of before stay with no owner | the next photo accepted removes them | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
+| 8 | the 200 is lost: a repeat takes the place of the one before | one photo | the driver | SUC-10 A1 |
+| 10 | no such driver, or another one for who is not an administrator: 404 | nothing changes | – | SUC-09 E1 |
+| 11 | no photo was sent, or it is not in the storage when the driver and the photo are read a second time: 404 | nothing changes | the driver sends a photo | SUC-09 A3 |
+| 11 | the storage does not answer, or stops in the middle: 500, within 12 s | nothing changes | who asked repeats | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` |
 
 ### COL-04 Rent a motorcycle
 
@@ -384,7 +396,6 @@ Before the channel exists the screen asks from time to time, and after it goes o
 | SUC-05 | Only the API and PostgreSQL |
 | SUC-06 | Only the API and PostgreSQL |
 | SUC-08 | Only the API and PostgreSQL |
-| SUC-09 | Only the API and PostgreSQL |
 | SUC-11 | Only the API and PostgreSQL. A list that changes by itself is COL-07 |
 | SUC-13 | Only the API and PostgreSQL |
 | SUC-14 | Only the API and PostgreSQL |
@@ -463,19 +474,18 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 | Where the browser keeps the tokens | COL-01 | decided in #32 |
 | Whether the licence photo is required before a rental, and the sentence of the refusal | COL-04 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | COL-05 | decided in #303 |
-| How the licence photo is stored and read back | COL-03 | decided in #24 |
 
 ## 7. Traceability
 
 Counts by identifier: COL 7
 
-Counts: collaborations: 7; system use cases: 19; in a collaboration: 9; left out: 10; ports: 16; states of a rental: 3; states of a payment: 3; failures of ADR 0012 cited: 29.
+Counts: collaborations: 7; system use cases: 19; in a collaboration: 10; left out: 9; ports: 16; states of a rental: 3; states of a payment: 3; failures of ADR 0012 cited: 29.
 
 | Collaboration | System use cases | Records |
 |---|---|---|
 | COL-01 | SUC-01 | [0003](adr/0003-identity-provider.md) |
 | COL-02 | SUC-03, SUC-07 | [0006](adr/0006-concurrency.md), [0008](adr/0008-transactional-outbox.md), [0012](adr/0012-payment-events-and-live-updates.md) |
-| COL-03 | SUC-10 | [0007](adr/0007-error-shape-and-status-codes.md) |
+| COL-03 | SUC-09, SUC-10 | [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md) |
 | COL-04 | SUC-12 | [0006](adr/0006-concurrency.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md), [0012](adr/0012-payment-events-and-live-updates.md) |
 | COL-05 | SUC-15, SUC-16 | [0006](adr/0006-concurrency.md), [0009](adr/0009-idempotency-key.md), [0012](adr/0012-payment-events-and-live-updates.md) |
 | COL-06 | SUC-16, SUC-17 | [0012](adr/0012-payment-events-and-live-updates.md) |
@@ -491,7 +501,7 @@ Counts: collaborations: 7; system use cases: 19; in a collaboration: 9; left out
 | SUC-06 | left out: section 3 |
 | SUC-07 | COL-02 |
 | SUC-08 | left out: section 3 |
-| SUC-09 | left out: section 3 |
+| SUC-09 | COL-03 |
 | SUC-10 | COL-03 |
 | SUC-11 | left out: section 3 |
 | SUC-12 | COL-04 |
@@ -509,7 +519,7 @@ Counts: collaborations: 7; system use cases: 19; in a collaboration: 9; left out
 | Worker | COL-02, COL-05 |
 | PostgreSQL | COL-02, COL-03, COL-04, COL-05, COL-06, COL-07 |
 | RabbitMQ | COL-02 |
-| Folder of the licence photos | COL-03 |
+| Storage of the photos | COL-03 |
 | pgAdmin | none: a page to look at the database |
 | Client agent and egress proxy | none: an exploratory tester, outside the product |
 | Keycloak | COL-01 |

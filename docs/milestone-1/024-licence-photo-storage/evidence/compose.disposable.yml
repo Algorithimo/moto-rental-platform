@@ -1,0 +1,37 @@
+# The stack of the check of #24, beside the one of development and with nothing of it: containers, images, ports, and, by
+# the name of the project (-p i24), volumes and networks. How to run it is in the plan, "Verification".
+services:
+  postgres:
+    container_name: i24_db
+    ports: !override ["127.0.0.1:25432:5432"]
+  pgadmin:
+    container_name: i24_pgadmin
+    ports: !override ["127.0.0.1:25050:80"]
+  rabbitmq:
+    container_name: i24_rabbitmq
+    ports: !override ["127.0.0.1:25672:5672", "127.0.0.1:35672:15672"]
+  storage:
+    container_name: i24_storage
+    ports: !override ["127.0.0.1:30000:10000"]
+  api:
+    image: i24-api
+    container_name: i24_api
+    environment:
+      Swagger__AuthorizationUrl: http://localhost:28180/realms/moto-rental/protocol/openid-connect/auth
+      Swagger__TokenUrl: http://localhost:28180/realms/moto-rental/protocol/openid-connect/token
+      Authentication__Issuer: http://localhost:28180/realms/moto-rental
+    ports: !override ["127.0.0.1:28080:8080"]
+  worker:
+    image: i24-worker
+    container_name: i24_worker
+  keycloak-db:
+    container_name: i24_keycloak_db
+  keycloak:
+    container_name: i24_keycloak
+    environment:
+      KC_HOSTNAME: http://localhost:28180
+    ports: !override ["127.0.0.1:28180:8080"]
+  payment-simulator:
+    image: i24-payment-simulator
+    container_name: i24_payment_simulator
+    ports: !override ["127.0.0.1:28090:8080", "127.0.0.1:28091:8081"]

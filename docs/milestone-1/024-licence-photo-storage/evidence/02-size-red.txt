@@ -1,0 +1,63 @@
+# Cycle 2, red: ByteSize exists with the words of before (MiB, KiB), and the refusal gives the number of bytes
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.UnitTests\bin\Debug\net10.0\MotorcycleRental.UnitTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:01.74]     MotorcycleRental.UnitTests.Api.ByteSizeTests.A_size_is_written_in_the_largest_unit_that_is_exact(bytes: 5242880, words: "5 MB") [FAIL]
+[xUnit.net 00:00:01.75]     MotorcycleRental.UnitTests.Api.ByteSizeTests.A_size_is_written_in_the_largest_unit_that_is_exact(bytes: 1572864, words: "1536 KB") [FAIL]
+[xUnit.net 00:00:01.75]     MotorcycleRental.UnitTests.Api.ByteSizeTests.A_size_is_written_in_the_largest_unit_that_is_exact(bytes: 49152, words: "48 KB") [FAIL]
+  Com falha MotorcycleRental.UnitTests.Api.ByteSizeTests.A_size_is_written_in_the_largest_unit_that_is_exact(bytes: 5242880, words: "5 MB") [6 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+              ↓ (pos 3)
+Expected: "5 MB"
+Actual:   "5 MiB"
+              ↑ (pos 3)
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Api.ByteSizeTests.A_size_is_written_in_the_largest_unit_that_is_exact(bytes: 1572864, words: "1536 KB") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                 ↓ (pos 6)
+Expected: "1536 KB"
+Actual:   "1536 KiB"
+                 ↑ (pos 6)
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Api.ByteSizeTests.A_size_is_written_in_the_largest_unit_that_is_exact(bytes: 49152, words: "48 KB") [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+               ↓ (pos 4)
+Expected: "48 KB"
+Actual:   "48 KiB"
+               ↑ (pos 4)
+  Rastreamento de pilha:
+Com falha! – Com falha:     3, Aprovado:    17, Ignorado:     0, Total:    20, Duração: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:08.31]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: True) [FAIL]
+[xUnit.net 00:00:08.41]     MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: False) [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: True) [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                                     ↓ (pos 26)
+Expected: "The photo is larger than 5 MB"
+Actual:   "The photo is larger than 5242880 bytes"
+                                     ↑ (pos 26)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.RequestLimitTests.A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(bytes: 5242881, lengthDeclared: False) [91 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Strings differ
+                                     ↓ (pos 26)
+Expected: "The photo is larger than 5 MB"
+Actual:   "The photo is larger than 5242880 bytes"
+                                     ↑ (pos 26)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:13.78]     MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.ApiDocumentTests.Each_rule_is_stated_where_the_client_meets_it [188 ms]
+  Mensagem de erro:
+   3 not stated:
+BR-11 in the upload: "3 MB"
+BR-11 in the file: "3 MB"
+The size of a JSON body: "48 KB"
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     3, Aprovado:    37, Ignorado:     0, Total:    40, Duração: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)

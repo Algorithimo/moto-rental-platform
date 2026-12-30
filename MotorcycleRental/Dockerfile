@@ -67,7 +67,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 COPY --from=build /app/api .
 
-# The API writes its log files and, until #24, the licence photos under the folder it runs from.
+# The API writes its log files and, with the storage provider "Folder", the licence photos under the folder it runs from.
 # Only these two folders belong to the user of the application; the binaries stay read-only for it.
 RUN mkdir logs temp-storage && chown "$APP_UID" logs temp-storage
 

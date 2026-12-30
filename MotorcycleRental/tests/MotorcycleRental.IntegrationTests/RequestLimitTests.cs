@@ -29,8 +29,6 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     private const string Document = "/swagger/v1/swagger.json";
     private const string Page = "/swagger/index.html";
 
-    private static readonly string StorageFolder = Path.Combine(Directory.GetCurrentDirectory(), "temp-storage");
-
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
@@ -316,7 +314,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     private async Task<HttpResponseMessage> UploadAsync(Guid driverId, int bytes, bool lengthDeclared = true)
     {
         var photo = new byte[bytes];
-        new byte[] { 0x89, 0x50, 0x4E, 0x47 }.CopyTo(photo, 0);
+        Photos.Png.CopyTo(photo, 0);
         var file = new ByteArrayContent(photo);
         file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
         var form = new MultipartFormDataContent { { file, "file", "photo.png" } };
@@ -334,13 +332,12 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     public async Task A_photo_over_the_limit_is_answered_413_and_nothing_is_stored(int bytes, bool lengthDeclared)
     {
         var driverId = (await api.Client.SignUpDriverAsync()).Id;
-        var folderOfTheDriver = Path.Combine(StorageFolder, "cnh", driverId.ToString());
 
         using var response = await UploadAsync(driverId, bytes, lengthDeclared);
 
         (await Answer.FromAsync(response)).AssertProblem(HttpStatusCode.RequestEntityTooLarge,
-            bytes == MaxPhotoBytes + 1 ? $"The photo is larger than {MaxPhotoBytes} bytes" : "The request body is too large");
-        Assert.False(Directory.Exists(folderOfTheDriver), "no file was written");
+            bytes == MaxPhotoBytes + 1 ? "The photo is larger than 5 MB" : "The request body is too large");
+        Assert.Empty(await api.PhotosOfAsync(driverId));
         var driver = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
         Assert.Null(driver.CNHImageUrl);
     }
@@ -349,19 +346,13 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     public async Task A_photo_of_the_largest_size_is_accepted()
     {
         var driverId = (await api.Client.SignUpDriverAsync()).Id;
-        var folderOfTheDriver = Path.Combine(StorageFolder, "cnh", driverId.ToString());
-        try
-        {
-            using var response = await UploadAsync(driverId, MaxPhotoBytes);
 
-            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-            var file = Assert.Single(Directory.GetFiles(folderOfTheDriver));
-            Assert.Equal(MaxPhotoBytes, new FileInfo(file).Length);
-        }
-        finally
-        {
-            if (Directory.Exists(folderOfTheDriver)) Directory.Delete(folderOfTheDriver, recursive: true);
-        }
+        using var response = await UploadAsync(driverId, MaxPhotoBytes);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var name = Assert.Single(await api.PhotosOfAsync(driverId));
+        var stored = await api.Photos.GetBlobClient(name).GetPropertiesAsync(cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Equal(MaxPhotoBytes, stored.Value.ContentLength);
     }
 
     /// <summary>The same content sent without a Content-Length, as a client that streams would.</summary>

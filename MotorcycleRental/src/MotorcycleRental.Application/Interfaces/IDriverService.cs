@@ -12,5 +12,6 @@ namespace MotorcycleRental.Application.Interfaces
         Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id, Caller caller);
         Task<ApiResponse<DriverResponse>> GetByIdentifierAsync(string identifier, Caller caller);
         Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request, Caller caller);
+        Task<ApiResponse<DriverCNHImage>> GetCNHImageAsync(Guid id, Caller caller);
     }
 }

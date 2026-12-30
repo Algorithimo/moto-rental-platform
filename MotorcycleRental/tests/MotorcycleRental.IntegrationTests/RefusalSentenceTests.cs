@@ -54,6 +54,35 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed()
+    {
+        var driver = await api.Client.SignUpDriverAsync();
+        var other = new AnotherRequestBeforeTheSave(async () => Assert.Equal(HttpStatusCode.OK, (await SendPhotoAsync(api.Client, driver.Id)).Status));
+
+        var answer = await SendPhotoAsync(other, driver.Id);
+
+        Assert.True(other.Played, "The other request was not played");
+        answer.AssertRefused(DriverChanged);
+    }
+
+    /// <summary>The version of the driver does not reach the rentals.</summary>
+    [Fact]
+    public async Task A_return_saved_while_a_photo_of_the_driver_is_stored_is_accepted()
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        var driver = await api.Client.SignUpDriverAsync();
+        var rental = await api.Client.RentAsync(motorcycle.Id);
+        var other = new AnotherRequestBeforeTheSave(async () => Assert.Equal(HttpStatusCode.OK, (await SendPhotoAsync(api.Client, driver.Id)).Status));
+        await using var host = HostWith(other);
+        using var client = host.CreateClient();
+
+        var returned = await client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });
+
+        Assert.True(other.Played, "The other request was not played");
+        Assert.True(returned.Status == HttpStatusCode.OK, returned.ToString());
+    }
+
+    [Fact]
     public async Task A_new_plate_for_a_motorcycle_that_is_being_deleted_waits_and_is_told_that_it_is_not_found()
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
@@ -142,7 +171,12 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     {
         await using var host = HostWith(other);
         using var client = host.CreateClient();
-        using var form = new MultipartFormDataContent { { new ByteArrayContent([1, 2, 3]), "file", "cnh.png" } };
+        return await SendPhotoAsync(client, driverId);
+    }
+
+    private static async Task<Answer> SendPhotoAsync(HttpClient client, Guid driverId)
+    {
+        using var form = new MultipartFormDataContent { { new ByteArrayContent(Photos.Png), "file", "cnh.png" } };
 
         return await Answer.FromAsync(await client.PostAsync($"/api/drivers/{driverId}/cnh-image", form, TestContext.Current.CancellationToken));
     }

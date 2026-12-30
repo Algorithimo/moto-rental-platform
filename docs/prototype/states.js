@@ -85,7 +85,7 @@ const SCREENS = {
   new: { title: 'Register a motorcycle', role: 'admin' },
   notifications: { title: 'Notifications', role: 'admin' },
   signup: { title: 'Sign up as a driver', role: 'driver' },
-  photo: { title: 'Licence photo', role: 'driver', open: [['#24', 'Whether the photo can be seen again after it is sent. Here it is never shown back.']] },
+  photo: { title: 'Licence photo', role: 'driver' },
   registration: { title: 'My registration', role: 'driver' },
   available: { title: 'Rent, step 1', role: 'driver' },
   confirm: { title: 'Rent, step 2', role: 'driver' },
@@ -199,7 +199,7 @@ state('signup-no-answer', 'error', () => signup({ top: bad(`No answer arrived. Y
 // ---- photo ----
 
 const photo = (content) => `${h1('Photo of your licence')}${content}`;
-const HINT = '<p class="hint">PNG or BMP, up to 5 MB</p>';
+const HINT = '<p class="hint">PNG, BMP or JPEG, up to 5 MB</p>';
 const file = (name, size) => `<p class="file"><strong>${name}</strong> <span>${size}</span></p>`;
 const choose = (label = 'Choose the photo', look = 'main') => button(label, 'photo-chosen', '', look);
 const send = (label = 'Send') => button(label, 'photo-loading', 'photo-done');
@@ -210,8 +210,8 @@ state('photo-loading', 'loading', () => photo(`${busy('Sending the photo')}${fil
 state('photo-done', 'success', () => photo(`${good('Photo received')}<p>You can rent now.</p>${actions(button('Choose a motorcycle', 'available-loading', 'available-list'), second('See my registration', 'registration-loading', 'registration-view'))}`));
 state('photo-replace', 'start', () => photo(`<p>We have a photo. A new one takes its place</p><div class="drop">${choose()}${HINT}</div>`));
 state('photo-no-file', 'error', () => photo(`${bad('File is required')}<div class="drop">${choose()}${HINT}</div>`));
-state('photo-format', 'error', () => photo(`${bad('Invalid image format. Only PNG and BMP are allowed')}${file('licence.jpg', '2.4 MB')}${HINT}${actions(choose('Choose another'))}`), { planned: [['#24', 'A photo in JPEG is accepted (PA-99). Today it is refused, as drawn here.']] });
-state('photo-too-large', 'error', () => photo(`${bad('The photo is larger than 5242880 bytes')}${file('licence.png', '7.8 MB')}${HINT}${actions(choose('Choose another'))}`));
+state('photo-format', 'error', () => photo(`${bad('Invalid image format. Only PNG, BMP and JPEG are allowed')}${file('licence.pdf', '2.4 MB')}${HINT}${actions(choose('Choose another'))}`));
+state('photo-too-large', 'error', () => photo(`${bad('The photo is larger than 5 MB')}${file('licence.png', '7.8 MB')}${HINT}${actions(choose('Choose another'))}`));
 state('photo-error', 'error', () => photo(`${bad('No answer arrived. Send the photo again: it takes the place of the one before')}${file('licence.png', '1.2 MB')}${actions(send('Send again'))}`));
 
 // ---- registration ----

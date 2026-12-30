@@ -1,3 +1,7 @@
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -6,19 +10,32 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using MotorcycleRental.Infrastructure.Data;
+using MotorcycleRental.Infrastructure.Storage;
 using Testcontainers.PostgreSql;
 
 namespace MotorcycleRental.IntegrationTests.Support;
 
 /// <summary>
-/// The API in memory against a PostgreSQL container, started once for the suite. The database is created by the
-/// migrations; the broker and the clock are replaced.
+/// The API in memory against a PostgreSQL container and an emulator of the storage in another, started once for the
+/// suite. The database is created by the migrations; the broker and the clock are replaced.
 /// </summary>
 public class ApiFixture : IAsyncLifetime
 {
     public static readonly DateTime Today = new(2030, 6, 10);
 
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
+    // The account and the key live for one run. The emulator turns its public default account off when it is given another.
+    private const string StorageAccount = "suite";
+    private static readonly string StorageKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));
+
+    // the image of the Compose file
+    private readonly IContainer _storage = new ContainerBuilder("mcr.microsoft.com/azure-storage/azurite:3.38.0")
+        .WithCommand("azurite-blob", "--blobHost", "0.0.0.0", "--disableTelemetry")
+        .WithEnvironment("AZURITE_ACCOUNTS", $"{StorageAccount}:{StorageKey}")
+        .WithPortBinding(10000, assignRandomHostPort: true)
+        .WithWaitStrategy(Wait.ForUnixContainer().UntilInternalTcpPortIsAvailable(10000))
+        .Build();
+
     private WebApplicationFactory<Program>? _factory;
 
     protected IServiceProvider Services => _factory!.Services;
@@ -44,6 +61,33 @@ public class ApiFixture : IAsyncLifetime
 
     public string ConnectionString => _postgres.GetConnectionString();
 
+    /// <summary>The address has an IP and no name: with a name and a random port the client would not find the account in the path.</summary>
+    public string StorageConnectionString => $"DefaultEndpointsProtocol=http;AccountName={StorageAccount};AccountKey={StorageKey};"
+        + $"BlobEndpoint=http://{_storage.Hostname}:{_storage.GetMappedPublicPort(10000)}/{StorageAccount};";
+
+    /// <summary>The container of the photos as somebody beside the API sees it.</summary>
+    public BlobContainerClient Photos => new(StorageConnectionString, BlobStorageService.ContainerName);
+
+    /// <summary>The names stored under the folder of the driver, or of every driver.</summary>
+    public async Task<List<string>> PhotosOfAsync(Guid? driver = null)
+    {
+        if (!await Photos.ExistsAsync(TestContext.Current.CancellationToken)) return [];
+        return await Photos.GetBlobsAsync(BlobTraits.None, BlobStates.None, $"cnh/{driver}", TestContext.Current.CancellationToken)
+            .Select(blob => blob.Name).ToListAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Takes every photo out, for a test that looks at the whole container.</summary>
+    public async Task EmptyStorageAsync()
+    {
+        foreach (var name in await PhotosOfAsync()) await Photos.DeleteBlobAsync(name, cancellationToken: TestContext.Current.CancellationToken);
+    }
+
+    private void UseStorage(IWebHostBuilder builder)
+    {
+        builder.UseSetting("Storage:Provider", "AzureBlob");
+        builder.UseSetting("Storage:ConnectionString", StorageConnectionString);
+    }
+
     /// <summary>Reads something from the services of the host of the suite.</summary>
     public T OnHost<T>(Func<IServiceProvider, T> read) => read(Services);
 
@@ -56,6 +100,7 @@ public class ApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
+            UseStorage(builder);
             Issuer.Serve(builder);
             builder.UseSetting("Messaging:Provider", "None");
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
@@ -77,12 +122,13 @@ public class ApiFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await Task.WhenAll(_postgres.StartAsync(), StartBrokerAsync());
+        await Task.WhenAll(_postgres.StartAsync(), _storage.StartAsync(), StartBrokerAsync());
 
         _factory = new SignedInClients(Issuer).WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
+            UseStorage(builder);
             Issuer.Serve(builder);
             // every test of the suite is the same client: the tests of the limiter have hosts of their own
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
@@ -142,6 +188,7 @@ public class ApiFixture : IAsyncLifetime
         Client?.Dispose();
         if (_factory is not null) await _factory.DisposeAsync();
         await _postgres.DisposeAsync();
+        await _storage.DisposeAsync();
         await StopBrokerAsync();
         GC.SuppressFinalize(this);
     }

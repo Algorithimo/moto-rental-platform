@@ -10,7 +10,7 @@ namespace MotorcycleRental.Application.DTOs.Driver
     /// <param name="BirthDate">The date of birth; the time of day has no meaning.</param>
     /// <param name="CNHNumber">The number of the driving licence, digits only.</param>
     /// <param name="CNHType">The category of the driving licence.</param>
-    /// <param name="CNHImageUrl">Where the photo of the licence is stored; null until one is sent. The API does not serve the photo at this address.</param>
+    /// <param name="CNHImageUrl">The address of this API where the photo of the licence is read, with the same sign-in; null until one is sent.</param>
     /// <param name="CreatedAt">When the driver signed up, in UTC.</param>
     /// <param name="UpdatedAt">When the driver was last changed, in UTC.</param>
     public record DriverResponse(

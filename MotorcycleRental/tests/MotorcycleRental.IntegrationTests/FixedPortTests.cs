@@ -5,13 +5,14 @@ namespace MotorcycleRental.IntegrationTests;
 
 /// <summary>
 /// A test that names its port fails when another program holds it (#262). Read from the sources; a port kept in a
-/// variable is not followed. No collection: it needs no container.
+/// variable is not followed. The port inside a container is free to have a number when the one of the machine is random. No
+/// collection: it needs no container.
 /// </summary>
 public class FixedPortTests
 {
     private const string Helper = "Support/RealWebServer.cs";
 
-    private static readonly Regex Listens = new(@"UseKestrel\(|UseUrls\(|ListenLocalhost\(|ListenAnyIP\(|\.Listen\(|WithPortBinding\(|[""]urls[""]");
+    private static readonly Regex Listens = new(@"UseKestrel\(|UseUrls\(|ListenLocalhost\(|ListenAnyIP\(|\.Listen\(|WithPortBinding\((?!\d+, assignRandomHostPort: true\))|[""]urls[""]");
     private static readonly Regex FixedAddress = new(@"IPAddress\.\w+\s*,\s*[1-9]");
 
     [Fact]

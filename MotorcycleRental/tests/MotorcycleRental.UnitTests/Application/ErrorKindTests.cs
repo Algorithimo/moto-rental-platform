@@ -47,7 +47,7 @@ public class ErrorKindTests
     }
 
     private static UpdateDriverCNHImageRequest Photo(string fileName = "cnh.png") =>
-        new() { ImageStream = new MemoryStream([1, 2, 3]), FileName = fileName, ContentType = "image/png" };
+        new() { ImageStream = new MemoryStream(Photos.Png), FileName = fileName };
 
     [Fact]
     public async Task A_record_changed_by_another_request_is_a_refusal_with_the_message_of_the_operation()

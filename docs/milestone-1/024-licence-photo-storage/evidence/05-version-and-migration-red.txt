@@ -1,0 +1,20 @@
+# Cycle 5, red: a driver has no version and the links of the temporary folder stay
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:11.34]     MotorcycleRental.IntegrationTests.RefusalSentenceTests.A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.RefusalSentenceTests.A_photo_sent_while_another_photo_of_the_driver_is_saved_is_told_that_the_driver_changed [139 ms]
+  Mensagem de erro:
+   409 expected: 200 application/json {"success":true,"data":{"id":"6b902922-d2b3-4c02-b4f6-1a6cd69edd50","identifier":"6b902922-d2b3-4c02-b4f6-1a6cd69edd50","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":"cnh/6b902922-d2b3-4c02-b4f6-1a6cd69edd50/e1062c207915492ead20b9a5869ac26c.png","createdAt":"2026-12-30T16:00:11.630413Z","updatedAt":"2026-12-30T16:00:11.7207154Z"},"message":"CNH image updated successfully","errors":[]}
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:13.17]     MotorcycleRental.IntegrationTests.LicencePhotoMigrationTests.A_link_of_the_temporary_folder_becomes_null_and_nothing_else_changes [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.LicencePhotoMigrationTests.A_link_of_the_temporary_folder_becomes_null_and_nothing_else_changes [316 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                        ↓ (pos 0)
+Expected: ListSelectIterator<Row, Row> [Row { Identifier = DRV-1, CNHImageUrl = , Others = {"Id": "5918c994-53df-4c4b-bd24-4a7f799ac07c", "CNPJ": "12345678000195", "Name": "Driver One", "CNHType": "A", "Subject": "one", "BirthDate": "1990-05-15", "CNHNumber": "12345678901", "CreatedAt": "2026-12-30T16:00:13.494212+00:00", "UpdatedAt": "2026-12-30T16:00:13.494212+00:00", "Identifier": "DRV-1"} }, Row { Identifier = DRV-2, CNHImageUrl = , Others = {"Id": "5f6ac9d2-8304-43a0-ad4d-3feae994f187", "CNPJ": "11222333000181", "Name": "Driver Two", "CNHType": "B", "Subject": "two", "BirthDate": "1991-05-15", "CNHNumber": "10987654321", "CreatedAt": "2026-12-30T16:00:13.494212+00:00", "UpdatedAt": "2026-12-30T16:00:13.494212+00:00", "Identifier": "DRV-2"} }]
+Actual:   List<Row>                    [Row { Identifier = DRV-1, CNHImageUrl = /temp-storage/cnh/1/a.png, Others = {"Id": "5918c994-53df-4c4b-bd24-4a7f799ac07c", "CNPJ": "12345678000195", "Name": "Driver One", "CNHType": "A", "Subject": "one", "BirthDate": "1990-05-15", "CNHNumber": "12345678901", "CreatedAt": "2026-12-30T16:00:13.494212+00:00", "UpdatedAt": "2026-12-30T16:00:13.494212+00:00", "Identifier": "DRV-1"} }, Row { Identifier = DRV-2, CNHImageUrl = , Others = {"Id": "5f6ac9d2-8304-43a0-ad4d-3feae994f187", "CNPJ": "11222333000181", "Name": "Driver Two", "CNHType": "B", "Subject": "two", "BirthDate": "1991-05-15", "CNHNumber": "10987654321", "CreatedAt": "2026-12-30T16:00:13.494212+00:00", "UpdatedAt": "2026-12-30T16:00:13.494212+00:00", "Identifier": "DRV-2"} }]
+                                        ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     2, Aprovado:     9, Ignorado:     0, Total:    11, Duração: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)

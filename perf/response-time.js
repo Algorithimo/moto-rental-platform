@@ -7,6 +7,9 @@ import { Counter, Trend } from 'k6/metrics';
 
 const endpoints = JSON.parse(open('./endpoints.json'));
 
+// Since #28 the API asks who is calling: one token of each role, for the whole run
+const tokens = { admin: __ENV.ADMIN_TOKEN, driver: __ENV.DRIVER_TOKEN };
+
 const baseUrl = (__ENV.BASE_URL || '').replace(/\/+$/, '');
 const targetMs = Number(__ENV.TARGET_MS || 100);
 const iterations = Number(__ENV.ITERATIONS || 30);
@@ -38,6 +41,7 @@ export const options = {
 // The first request is timed apart: with no replica running it waits for one to start.
 export function setup() {
   if (!baseUrl) exec.test.abort('BASE_URL is required');
+  if (!tokens.admin || !tokens.driver) exec.test.abort('ADMIN_TOKEN and DRIVER_TOKEN are required, and must live longer than the run: see perf/README.md');
   if (!(targetMs > 0 && iterations > 0 && permitsPerMinute > 0)) exec.test.abort('TARGET_MS, ITERATIONS and PERMITS_PER_MINUTE must be numbers above zero');
   const started = Date.now();
   let status = 0;
@@ -63,7 +67,7 @@ export function setup() {
 function measured(key, path, body, warming) {
   const { status: expected } = endpoints.find(endpoint => endpoint.key === key);
   const response = http.post(baseUrl + path, JSON.stringify(body), {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokens[key === 'register_motorcycle' ? 'admin' : 'driver']}` },
     tags: { name: key },
   });
   const timing = /(?:^|,\s*)app;dur=(\d+(?:\.\d+)?)/.exec(response.headers['Server-Timing'] || '');

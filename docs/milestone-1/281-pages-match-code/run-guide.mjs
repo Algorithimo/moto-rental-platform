@@ -1,9 +1,9 @@
 // Reads the requests and the answers of the guide of the API, sends each request and compares.
-// usage: node run-guide.mjs <guide.md> <base url> <api log> <database container>
+// usage: node run-guide.mjs <guide.md> <base url> <api log> <database container> <address of docs/tools/test-issuer.mjs>
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const [guide, base, log, db] = process.argv.slice(2);
+const [guide, base, log, db, issuer] = process.argv.slice(2);
 const lines = readFileSync(guide, 'utf8').replace(/\r/g, '').split('\n');
 const steps = [];
 for (let i = 0; i < lines.length; i++) {
@@ -19,7 +19,8 @@ for (let i = 0; i < lines.length; i++) {
   else steps.push({ request: part });
 }
 
-const values = {};
+const token = async role => (await fetch(`${issuer}/token?role=${role}`)).text();
+const values = { tokenDoAdministrador: await token('admin'), tokenDoEntregador: await token('driver') };
 const day = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const fill = text => text.replace(/\{(\w+)(?:\+(\d+))?\}/g, (all, name, n) =>
   !(name in values) ? all : n ? day(values[name], +n) : values[name]);
@@ -43,7 +44,9 @@ function compare(expected, actual, path, out) {
 
 async function send(request) {
   const [method, path] = fill(request.first).split(' ');
-  const headers = Object.fromEntries(request.headers);
+  // as the guide says: every request takes the token of its section; the ones that show the header send what they show
+  const headers = { Authorization: `Bearer {${path.startsWith('/api/admin') ? 'tokenDoAdministrador' : 'tokenDoEntregador'}}`, ...Object.fromEntries(request.headers) };
+  headers.Authorization = fill(headers.Authorization);
   let body = request.body ? fill(request.body) : undefined;
   if (headers['Content-Type'] === 'multipart/form-data') {
     delete headers['Content-Type'];

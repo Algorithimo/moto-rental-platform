@@ -1,6 +1,8 @@
 ﻿using System.Net.Mime;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MotorcycleRental.Api.Idempotency;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Rental;
 using MotorcycleRental.Application.Interfaces;
@@ -27,6 +29,7 @@ namespace MotorcycleRental.Api.Controllers
         /// </remarks>
         /// <response code="200">The plans, from the shortest to the longest.</response>
         [HttpGet("plans")]
+        [AllowAnonymous]
         [ProducesResponseType<ApiResponse<IEnumerable<RentalPlanResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         public async Task<IActionResult> GetPlans()
         {
@@ -41,6 +44,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="400">The id is not in the format of an id.</response>
         /// <response code="404">There is no rental with this id.</response>
         [HttpGet("{id}")]
+        [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -58,6 +62,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="200">The page asked for, with the total of the driver; empty when the driver has none or does not exist, or the page is after the last one.</response>
         /// <response code="400">The id, the page or its size is not valid: "errors" tells each one.</response>
         [HttpGet("driver/{driverId}")]
+        [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<PagedResult<RentalResponse>>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<IActionResult> GetByDriverId(
@@ -93,6 +98,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="404">There is no driver or no motorcycle with this id.</response>
         /// <response code="409">The driver has no category A or already has an active rental, or the motorcycle is already rented.</response>
         [HttpPost]
+        [Authorize(Policies.Driver)]
         [Idempotent]
         [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -125,6 +131,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="404">There is no rental with this id.</response>
         /// <response code="409">The rental is not active, or the day is before its start date.</response>
         [HttpPost("{id}/simulate-return")]
+        [Authorize(Policies.Driver)]
         [ProducesResponseType<ApiResponse<RentalReturnSimulationResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -157,6 +164,7 @@ namespace MotorcycleRental.Api.Controllers
         /// <response code="404">There is no rental with this id.</response>
         /// <response code="409">The rental is not active, or the day is before its start date, before today, in the time zone {{businessTimeZone}}, or after the last day accepted.</response>
         [HttpPost("{id}/return")]
+        [Authorize(Policies.Driver)]
         [Idempotent]
         [ProducesResponseType<ApiResponse<RentalResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

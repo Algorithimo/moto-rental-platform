@@ -16,6 +16,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
+| T64 | #28 protect the API with tokens and roles | in review | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-101, PA-102 |
 
@@ -43,11 +44,11 @@ Where: `docs/adr/0003-identity-provider.md`, issue #30.
 If changed: a new record and the text of #30.
 
 ### PA-87 - A role that was taken away still works until the token ends
-State: OPEN
-Chosen: accept the delay: five minutes locally, plus the tolerance of the clock. The default tolerance of .NET is five minutes more; recommended to #28: 30 seconds.
+State: CONFIRMED by the owner on 2026-12-29 (the delay of about five minutes)
+Chosen: accept the delay: five minutes locally, plus the tolerance between clocks, 30 seconds. The 30 seconds were taken in #28 (D202) and the owner was not asked about them.
 Other options: ask the provider at each request, one more trip each time, against the target of 100 ms (NFR-16).
-Where: the validation of #28.
-If changed: the validation of #28.
+Where: `ClockTolerance` in `MotorcycleRental/src/MotorcycleRental.Api/Security/AuthenticationSettings.cs`.
+If changed: one number, and its tests.
 
 ### PA-88 - What happens to #39 if #312 meets the target
 State: OPEN
@@ -95,7 +96,7 @@ Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67, #70 and
 If changed: those two use cases.
 
 ### PA-94 - The third criterion of #27 is met in part
-State: OPEN, not answered by the owner
+State: OPEN. Told to the owner on 2026-12-29 that the passwords are random in `.env`; the owner asked for no change
 Chosen: in the work, by the option ADR 0003 recommends (D186): the versioned file has the test people, marked as such, and their random passwords stay outside the repository.
 Other options: the passwords in the realm file, as the criterion says. TM-44 would then be accepted by decision of the owner, and not treated.
 Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRental/init-env.sh`, `MotorcycleRental/get-token.sh`, `MotorcycleRental/check-realm.sh`.
@@ -115,6 +116,13 @@ Other options: copy the text of the cases into the issues; nothing, and the plan
 Where: section 9 of `docs/functional-test-cases.md`; the 17 issues it lists.
 If changed: the text of those issues.
 
+### PA-97 - The sign-up tells that a company number or a licence is registered
+State: OPEN
+Chosen: the 409 stays, now only for who signed in with the role `driver` (D198): a person who signed in can still learn it.
+Other options: one sentence for every refusal of the sign-up, which stops telling the person what to correct.
+Where: the sign-up of `DriverService`; #29 looks at it, because who is already a driver is then refused before that check.
+If changed: one sentence and its tests.
+
 ### PA-98 - The language of the real screens
 State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): English in the screens of Milestone 2; Portuguese may come later
 Chosen: the [prototype](../prototype/README.md) is in English (D199). Recommended for the screens of Milestone 2: English too, which costs nothing; Portuguese with a code can come later. The people who rent are Brazilian, and the API answers in English and gives no code by which to translate.
@@ -128,6 +136,13 @@ Chosen: the prototype shows the model and the plate of a rental, marked as plann
 Other options: the screens of a rental show no motorcycle; the photo stays PNG or BMP only; the answer of a return gains the days used.
 Where: `RentalResponse`, #24, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `photo-format`, `return-done` and `return-done-b`.
 If changed: the text of #24, #36 and #37, and those six states.
+
+### PA-100 - The measurement workflow has no token and the cloud template has no issuer
+State: OPEN
+Chosen: left to the migration (#30, #308): both files are guarded, and nothing runs there since the published environment is off. `.github/workflows/response-time.yml` would stop with a message that asks for the tokens. `infra/api.json` gives no `Authentication:Issuer`, so an image of today does not start in the cloud: it fails closed.
+Other options: change both now, with no provider to point to.
+Where: `.github/workflows/response-time.yml`, `infra/api.json`.
+If changed: the settings of the API in the template, and two secrets or a step that gets the tokens in the workflow.
 
 ### PA-101 - The screen issues do not ask for all the component tests of the UI test cases
 State: OPEN
@@ -147,12 +162,17 @@ If changed: the prototype, its README and five cases.
 
 | Task | File | Observation |
 |---|---|---|
-| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. Settled in D186; the criterion is met in part and waits for the owner (PA-94). |
+| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. Settled in D186; the criterion is met in part: told to the owner on 2026-12-29, who asked for no change (PA-94). |
 | T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
 | T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |
 | T62 #85 | `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` | The script does not check the order of the refusals, and skips the lines with "planned" or "decided in". |
 | T63 #86 | `docs/system-use-cases.md` | SUC-10 E6 says that a driver changed by another request refuses the photo. Only a driver that was removed does: `Driver` has no version of the row, so of two photos sent together the last one stays. To be corrected with #24, which works on the photo. |
+| T60 #27 | `MotorcycleRental/docker-compose.yml` | The worker stopped once with the files of `main`, with no output kept; the reviewer reproduced it 3 of 3 with RabbitMQ at 0.5 CPU. It is not of the sign-in. |
+| T60 #27 | `docs/milestone-2/027-local-identity-provider/evidence/15-console.jpg` | It shows the users of the realm `master` and not the test people. |
+| T63 #86 | `docs/milestone-2/086-functional-test-cases/evidence/03-cases-against-tests.md` | The part of `checks.sh` of #27 that serves FT-006 and FT-010 only prints its result and does not judge it; the page says "by hand", and not that the output must be read. |
+| T64 #28 | `docs/issues/004-dotnet10/run.sh`, `docs/issues/004-dotnet10/scenario.mjs` | The characterization of #4 changed and nobody has run it since: run it before using it as a reference. |
+| T64 #28 | `docs/milestone-2/028-api-authorization/evidence/07-swagger.png` | It shows the 200 and not the sign-in through Keycloak. The reviewer walked that path again, and it works. |
 
 ## Causes of refusal
 
@@ -161,4 +181,5 @@ If changed: the prototype, its README and five cases.
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
 | T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |
 | T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |
+| T64 #28 | The test of the matrix passed with an API that refuses everybody | The expected status came from the API under test. |
 | T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |

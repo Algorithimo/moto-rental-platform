@@ -1,0 +1,8 @@
+provider up, good token                                        200
+F1: provider stopped, keys in memory, good token               200
+F2: API restarted, no key: good token                          500
+F2: no token                                                   401
+F2: the plans, with the good token                             200
+F2: readiness                                                  200
+provider back, good token                                      200
+the API was not restarted in between

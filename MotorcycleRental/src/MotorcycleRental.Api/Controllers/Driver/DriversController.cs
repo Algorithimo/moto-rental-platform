@@ -1,7 +1,9 @@
 ﻿using System.Net.Mime;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Limits;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.Interfaces;
@@ -28,6 +30,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <response code="400">The id is not in the format of an id.</response>
         /// <response code="404">There is no driver with this id.</response>
         [HttpGet("{id}")]
+        [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -43,6 +46,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <response code="200">The driver.</response>
         /// <response code="404">There is no driver with this identifier.</response>
         [HttpGet("by-identifier/{identifier}")]
+        [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetByIdentifier(string identifier)
@@ -63,6 +67,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
         /// <response code="409">The identifier, the company number or the licence number already belongs to a driver.</response>
         [HttpPost]
+        [Authorize(Policies.Driver)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -85,6 +90,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <response code="409">Another request changed the driver at the same moment.</response>
         /// <response code="413">The photo is larger than {{maxPhotoSize}}.</response>
         [HttpPost("{id}/cnh-image")]
+        [Authorize(Policies.Driver)]
         [PhotoUpload]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]

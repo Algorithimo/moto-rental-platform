@@ -52,6 +52,10 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("Subject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -60,6 +64,10 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                     b.HasIndex("Identifier")
                         .IsUnique()
                         .HasDatabaseName("IX_Drivers_Identifier");
+
+                    b.HasIndex("Subject")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Drivers_Subject");
 
                     b.ToTable("Drivers", (string)null);
                 });

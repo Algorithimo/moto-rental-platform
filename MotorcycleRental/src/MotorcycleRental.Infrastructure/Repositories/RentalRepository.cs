@@ -30,7 +30,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .ToPageAsync(page, pageSize);
         }
 
-        public async Task<T> WithPartiesAsync<T>(Guid driverId, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work)
+        public async Task<T> WithPartiesAsync<T>(string subject, Guid motorcycleId, Func<Driver?, Motorcycle?, Task<T>> work)
         {
             // One connection from the read to the save, or the limit would stay in another one
             await Context.Database.OpenConnectionAsync();
@@ -44,7 +44,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 // that an index keeps to one: with all of them this would return each of one side with each of the other.
                 var parties = await Context.Drivers
                     .Include(d => d.Rentals.Where(r => r.Status == RentalStatus.Active))
-                    .Where(d => d.Id == driverId)
+                    .Where(d => d.Subject == subject)
                     .SelectMany(d => motorcycles.DefaultIfEmpty(), (driver, motorcycle) => new { driver, motorcycle })
                     .AsSingleQuery()
                     .FirstOrDefaultAsync();

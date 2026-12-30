@@ -197,7 +197,7 @@ const models = [{
     { id: 'Task_ValidateDriver', type: 'service', name: 'Validate driver data', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 1 },
     { id: 'Gw_DriverValid', type: 'gateway', name: 'Data valid?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 2 },
     { id: 'End_DriverInvalid', type: 'end', name: 'Rejected: validation errors', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 2 },
-    { id: 'Gw_Duplicate', type: 'gateway', name: 'CNPJ or licence already registered?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
+    { id: 'Gw_Duplicate', type: 'gateway', name: 'Person, CNPJ or licence already registered?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
     { id: 'End_Duplicate', type: 'end', name: 'Rejected: already registered', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 3 },
     { id: 'Task_SaveDriver', type: 'service', name: 'Save driver', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 4 },
     { id: 'Task_SendPhoto', type: 'user', name: 'Send licence photo', pool: 'Pool_Platform', lane: 'Lane_Driver', row: 'driver', col: 6 },
@@ -214,7 +214,7 @@ const models = [{
     { from: 'Gw_Format', to: 'End_Format', label: 'no' }, { from: 'Gw_Format', to: 'Task_StoreFile', label: 'yes' },
     { from: 'Task_StoreFile', to: 'Task_SaveRef' }, { from: 'Task_SaveRef', to: 'End_SignupDone' }],
   notes: [
-    { target: 'Task_SendPhoto', x: 1140, y: 44, w: 360, divergence: true, text: 'Divergence: no authentication. Any caller can send a photo for any driver id (issues #28 and #29).' },
+    { target: 'Task_SendPhoto', x: 1140, y: 44, w: 360, text: 'Rule: the driver is the person who signed in, and sends a photo only for their own record (issue #29).' },
     { target: 'Task_ValidateDriver', x: 80, y: 284, w: 280, text: 'Rules: name with 3 or more characters, CNPJ with 14 digits, 18 years or older, licence with 11 digits, type A, B or AB.' },
     { target: 'Task_SaveDriver', x: 670, y: 284, w: 250, text: 'A driver with licence type B can register but cannot rent.' },
     { target: 'Task_StoreFile', x: 1120, y: 284, w: 400, divergence: true, text: 'Divergence: only the extension is checked, and the file goes to local disk with a placeholder URL (issue #24). The server makes the file name (#158).' }]
@@ -233,8 +233,8 @@ const models = [{
     { id: 'Task_ValidateRental', type: 'service', name: 'Validate plan', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 1 },
     { id: 'Gw_RentalValid', type: 'gateway', name: 'Data valid?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 2 },
     { id: 'End_RentalInvalid', type: 'end', name: 'Rejected: validation errors', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 2 },
-    { id: 'Gw_DriverFound', type: 'gateway', name: 'Driver found?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
-    { id: 'End_NoDriver', type: 'end', name: 'Rejected: driver not found', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 3 },
+    { id: 'Gw_DriverFound', type: 'gateway', name: 'Registered as a driver?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 3 },
+    { id: 'End_NoDriver', type: 'end', name: 'Rejected: register as a driver first', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 3 },
     { id: 'Gw_Licence', type: 'gateway', name: 'Licence type A or AB?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 4 },
     { id: 'End_Licence', type: 'end', name: 'Rejected: licence type not allowed', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'apiX', col: 4 },
     { id: 'Gw_HasRental', type: 'gateway', name: 'Driver has an active rental?', pool: 'Pool_Platform', lane: 'Lane_Api', row: 'api', col: 5 },
@@ -252,7 +252,7 @@ const models = [{
     { from: 'Gw_Available', to: 'End_Unavailable', label: 'no' }, { from: 'Gw_Available', to: 'Task_Create', label: 'yes' },
     { from: 'Task_Create', to: 'End_Active' }],
   notes: [
-    { target: 'Task_Choose', x: 400, y: 44, w: 300, divergence: true, text: 'Divergence: no authentication. The driver id comes from the request (issues #28 and #29).' },
+    { target: 'Task_Choose', x: 400, y: 44, w: 300, text: 'Rule: the driver is the person who signed in. An id sent in the request is ignored (issue #29).' },
     { target: 'Task_Create', x: 1010, y: 44, w: 330, divergence: true, text: 'Divergence: the rental is created without checking that the licence photo was sent (issue #57).' },
     { target: 'Task_ValidateRental', x: 80, y: 284, w: 280, text: 'The rental starts on the day after it is created; the client does not choose the date.' },
     { target: 'Task_Create', x: 1130, y: 284, w: 290, text: 'Daily rates: 7 days R$30, 15 days R$28, 30 days R$22, 45 days R$20, 50 days R$18.' }]

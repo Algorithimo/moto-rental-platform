@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
@@ -80,12 +81,16 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(TimeSpan.FromSeconds(1), answer.RetryAfter);
     }
 
-    private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A") => new
+    /// <summary>The request of person number <paramref name="number"/>, who signs up for it.</summary>
+    private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A")
     {
-        driverId = (await api.Client.SignUpDriverAsync(cnhType, $"DRV-{number:000}", $"{10000000000000 + number}", $"{10000000000 + number}")).Id,
-        motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
-        plan = "Days7"
-    };
+        (await api.Person(number).SignUpDriverAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).AssertCreated();
+        return new
+        {
+            motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
+            plan = "Days7"
+        };
+    }
 
     private Task<int> RentalsAsync() => api.OnDatabaseAsync(db => db.Rentals.CountAsync());
 
@@ -484,14 +489,80 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     public async Task The_same_key_on_two_addresses_is_two_keys()
     {
         var one = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(1), key: null)).Answer.Id;
-        var two = (await SendAsync(api.Client, Rentals, await RentalRequestAsync(2), key: null)).Answer.Id;
+        var two = (await SendAsync(api.Person(2), Rentals, await RentalRequestAsync(2), key: null)).Answer.Id;
 
         var first = await SendAsync(api.Client, $"{Rentals}/{one}/return", new { returnDate = "2030-06-18" });
-        var second = await SendAsync(api.Client, $"{Rentals}/{two}/return", new { returnDate = "2030-06-18" });
+        var second = await SendAsync(api.Person(2), $"{Rentals}/{two}/return", new { returnDate = "2030-06-18" });
 
         Assert.Equal((HttpStatusCode.OK, one, null), (first.Status, first.Answer.Id, first.Replayed));
         Assert.Equal((HttpStatusCode.OK, two, null), (second.Status, second.Answer.Id, second.Replayed));
         Assert.Equal(2, (await KeysAsync()).Count);
+    }
+
+    /// <summary>Bruno returned his rental, and Ana sends the same request, with the same key, body and address.</summary>
+    [Fact]
+    public async Task A_key_gives_the_answer_of_another_person_to_nobody()
+    {
+        using var ana = api.DriverNumber(1);
+        using var bruno = api.DriverNumber(2);
+        var rental = (await SendAsync(bruno, Rentals, await RentalRequestAsync(2), key: null)).Answer.Id;
+        var path = $"{Rentals}/{rental}/return";
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(bruno, path, new { returnDate = "2030-06-18" })).Status);
+
+        var ofAna = await SendAsync(ana, path, new { returnDate = "2030-06-18" });
+
+        ofAna.Answer.AssertNotFound("Rental not found");
+        Assert.Null(ofAna.Replayed);
+    }
+
+    [Fact]
+    public async Task Two_people_rent_with_the_same_key()
+    {
+        var first = await SendAsync(api.Client, Rentals, await RentalRequestAsync(1));
+        var second = await SendAsync(api.Person(2), Rentals, await RentalRequestAsync(2));
+
+        first.Answer.AssertCreated();
+        second.Answer.AssertCreated();
+        Assert.Null(second.Replayed);
+        Assert.Equal(2, await RentalsAsync());
+    }
+
+    /// <summary>The scope of before #29 had the method and the address, and no person.</summary>
+    [Fact]
+    public async Task An_answer_kept_with_no_person_is_not_replayed_and_the_rule_refuses_the_repetition()
+    {
+        var body = await RentalRequestAsync();
+        var rental = await SendAsync(api.Client, Rentals, body);
+        rental.Answer.AssertCreated();
+        await KeepAsBeforeAsync($"POST {Rentals}");
+
+        (await SendAsync(api.Client, Rentals, body)).Answer.AssertRefused("Driver already has an active rental");
+
+        var path = $"{Rentals}/{rental.Answer.Id}/return";
+        Assert.Equal(HttpStatusCode.OK, (await SendAsync(api.Client, path, new { returnDate = "2030-06-18" }, key: "of the return")).Status);
+        await KeepAsBeforeAsync($"POST {path}", "of the return");
+
+        (await SendAsync(api.Client, path, new { returnDate = "2030-06-18" }, key: "of the return")).Answer.AssertRefused("Rental is not active");
+        Assert.Equal(1, await RentalsAsync());
+    }
+
+    private Task KeepAsBeforeAsync(string address, string key = Key)
+    {
+        var scope = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(address)));
+        return api.OnDatabaseAsync(db => db.IdempotencyKeys.Where(r => r.Key == key).ExecuteUpdateAsync(set => set.SetProperty(r => r.Scope, scope)));
+    }
+
+    [Fact]
+    public async Task A_refusal_for_not_being_registered_is_kept_under_its_key()
+    {
+        using var bruno = api.DriverNumber(2);
+        var body = new { motorcycleId = (await api.Client.RegisterMotorcycleAsync()).Id, plan = "Days7" };
+        var first = await SendAsync(bruno, Rentals, body);
+        first.Answer.AssertRefused("Register as a driver before renting");
+        (await bruno.SignUpDriverAsync()).AssertCreated();
+
+        AssertReplayOf(first, await SendAsync(bruno, Rentals, body));
+        (await SendAsync(bruno, Rentals, body, key: "a new one")).Answer.AssertCreated();
     }
 
     /// <summary>On the real web server: the one of the tests in memory drops an empty header.</summary>

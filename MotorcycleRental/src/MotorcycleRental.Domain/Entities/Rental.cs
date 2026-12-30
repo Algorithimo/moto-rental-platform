@@ -61,7 +61,7 @@ namespace MotorcycleRental.Domain.Entities
             driver.EnsureCanRent();
             motorcycle.EnsureAvailable();
 
-            var rental = new Rental(motorcycle.Id, driver.Id, plan, createdOn);
+            var rental = new Rental(motorcycle.Id, driver.Id, plan, createdOn) { Driver = driver };
             driver.AddRental(rental);
             motorcycle.AddRental(rental);
             return rental;

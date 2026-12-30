@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.1, 2026-12-29 (1.1 says what the API asks of who calls, #28), checked against the code at commit `6465db5` (#85) and, for the sign-in, with #28, with the local identity provider of #27. Written under the standing instruction; approval of the owner pending. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.2, 2026-12-30 (1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29), checked against the code at commit `6465db5` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -47,19 +47,19 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 | Status | Sentence | When |
 |---|---|---|
 | 400 | by field, in `errors`, all together | A field missing or in the wrong format, an id that is not an id, a page or a page size out of range (20 in a page by default, 100 at most) |
-| 401 | "Sign in to do this. If you had signed in, sign in again: your session may have ended." | No token, or one that is not accepted. Public, so never answered so: `GET /health`, `GET /health/ready`, the plans, and the document of the API where it is turned on (D198). An address that does not exist also answers this to who did not sign in |
+| 401 | "Sign in to do this. If you had signed in, sign in again: your session may have ended." | No token, or one that is not accepted, also because it does not say who the person is. Public, so never answered so: `GET /health`, `GET /health/ready`, the plans, and the document of the API where it is turned on (D198). An address that does not exist also answers this to who did not sign in |
 | 403 | "Your account is not allowed to do this. Use an account with the right role." | Signed in with another role |
 | 400 | "The request has no body: send a JSON object with the fields", "The body is not valid JSON: send a JSON object with the fields", "The body must be a JSON object, with the fields between { and }" or "The request could not be read", in `detail` | A body that cannot be read at all; for a form, SUC-10 E2 |
 | 404 | "There is nothing at this address" | No endpoint has the address |
 | 405 | "This address does not accept this method" | The address exists and not for this method |
-| 404 | the sentence of the use case | The record does not exist. The same answer for the record of another driver, planned (#29) |
+| 404 | the sentence of the use case | The record does not exist. The same answer for the record of another driver (D150) |
 | 413 | "The request body is too large" | Body over the limit of size |
 | 415 | "This type of content is not accepted: …" | Another type of content |
 | 429 | "Too many requests. Try again in … seconds" | Over the limit of requests |
 | 500 | "An error occurred while processing your request" | Nobody expected it; the keys of the identity provider could not be read, so a token could not be checked (D202) |
-| no answer | none | The connection was lost, and the operation may have been done. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15). Repeating the registration of a motorcycle that was stored is refused with "Plate already exists" (SUC-03 E2), and repeating a sign-up that was stored with "CNPJ already exists" (SUC-08 E2). A photo sent again is accepted and takes the place of the one before (SUC-10 A1) |
+| no answer | none | The connection was lost, and the operation may have been done. On a read, ask again. On a rental or a return, repeat with the same `Idempotency-Key` (SUC-12, SUC-15). Repeating the registration of a motorcycle that was stored is refused with "Plate already exists" (SUC-03 E2), and repeating a sign-up that was stored with "You are already registered as a driver" (SUC-08 E5). A photo sent again is accepted and takes the place of the one before (SUC-10 A1) |
 
-**With the sign-in.** Only a signed-in person registers as a driver, once and for themself (D181). Who creates an account gets the role driver by itself, and nobody becomes administrator by signing up (D183). Today the request says who the driver is (`driverId` in the body or in the address); with the sign-in it comes from the token, planned (#29).
+**With the sign-in.** Only a signed-in person registers as a driver, once and for themself (D181). Who creates an account gets the role driver by itself, and nobody becomes administrator by signing up (D183). Who the driver is comes from the token: a driver reads and changes only what is theirs, and an id of somebody else answers as one that does not exist. The administrator reads the record and the rentals of any driver and changes none; who has both roles reads any and changes only their own (D214).
 
 ## 4. Access
 
@@ -88,7 +88,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403. The end has a tolerance of 30 seconds between clocks (D202).
   - E5. The provider is down: nobody can sign in or renew. When the API has no key and cannot read them, a request with a token is answered 500 in 10 seconds at most, and nothing is stored.
   - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored.
-- **Rules:** BR-22: the role of each endpoint is applied; that a driver acts only on their own data is planned (#29).
+- **Rules:** BR-22.
 
 ## 5. Fleet
 
@@ -160,12 +160,12 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-06.
 - **Requirements:** FR-10, FR-11, FR-33.
 - **Screen:** planned (#35).
-- **Precondition:** signed in with the role driver. That the person is not yet registered as a driver is planned (#29).
+- **Precondition:** signed in with the role driver. Not yet registered as a driver.
 - **Endpoint:** `POST /api/drivers`.
 - **Main flow:**
-  1. The driver informs identifier, name, company number, birth date, licence number and category. The identifier is a code chosen by the client, unique among the drivers. That the driver does not see it (PA-92, decided by the owner on 2026-12-29) is planned (#29, #35): the platform makes the code itself, and the sign-up stops asking for it.
-  2. The platform checks the fields, and that no driver has the company number, the licence number or the identifier.
-  3. The platform records the driver and answers 201 with the driver and its address.
+  1. The driver informs name, company number, birth date, licence number and category.
+  2. The platform checks the fields, that the person is not a driver yet, and that no driver has the company number or the licence number.
+  3. The platform records the driver, tied to who signed in for good, makes their identifier (PA-92, decided by the owner on 2026-12-29; it is the id) and answers 201 with the driver and its address.
   4. The driver goes on to send the licence photo (SUC-10).
 - **Alternative flows:**
   - A1. The category is B: the sign-up is accepted, and this driver cannot rent (SUC-12).
@@ -174,8 +174,8 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E1. Fields missing or not valid: 400, all told together, among them "Driver must be at least 18 years old", "CNPJ is not valid" and "CNH must have 11 digits". Nothing is stored.
   - E2. The company number belongs to a driver: 409, "CNPJ already exists", also when two requests arrive together. Nothing is stored for the refused one.
   - E3. The licence number belongs to a driver: 409, "CNH already exists", also when two requests arrive together. Nothing is stored for the refused one.
-  - E4. The identifier belongs to a driver: 409, "Identifier already exists", also when two requests arrive together. Nothing is stored for the refused one.
-  - E5. The person is already a driver, also when two requests arrive together or when the answer of a first sign-up was lost and it is repeated: 409, one driver is stored, planned (#29).
+  - E4. A client of before sends an identifier: it is ignored, and the sign-up goes on. It refuses nothing, and it is kept here so that no label moves.
+  - E5. The person is already a driver, also when two requests arrive together or when the answer of a first sign-up was lost and it is repeated: 409, "You are already registered as a driver". One driver is stored.
 - **Rules:** BR-07, BR-08, BR-09, BR-10.
 
 ### SUC-09 See one's own registration
@@ -184,16 +184,16 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-06.
 - **Requirements:** FR-12, FR-33.
 - **Screen:** planned (#35).
-- **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
-- **Endpoint:** `GET /api/drivers/{id}`, `GET /api/drivers/by-identifier/{identifier}`.
+- **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
+- **Endpoint:** `GET /api/drivers/me`, `GET /api/drivers/{id}`, `GET /api/drivers/by-identifier/{identifier}`.
 - **Main flow:**
-  1. The driver asks for their registration, by the id of the sign-up. How the screen finds it from the sign-in alone is decided in #29: no endpoint does it today.
+  1. The driver asks for their registration, with the sign-in alone, or by the id of the sign-up.
   2. The platform answers the data of the driver, with where the licence photo is stored, when one was sent.
 - **Alternative flows:**
-  - A1. The registration is asked for by the identifier the client chose.
+  - A1. The registration is asked for by the identifier, which is the id; a driver stored before #29 keeps the one that was chosen.
   - A2. No photo was sent: the answer has none. A field that says whether it was received is planned (#57).
 - **Exceptions:**
-  - E1. No driver has the id or the identifier: 404, "Driver not found".
+  - E1. No driver has the id or the identifier, it is of another driver, or the person is not registered as a driver: 404, "Driver not found".
 - **Rules:** none, no numbered rule applies to reading a registration.
 
 ### SUC-10 Send the licence photo
@@ -202,7 +202,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-07.
 - **Requirements:** FR-13, FR-14, FR-33.
 - **Screen:** planned (#35).
-- **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
+- **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
 - **Endpoint:** `POST /api/drivers/{id}/cnh-image`.
 - **Main flow:**
   1. The driver sends a PNG or BMP file of the licence, of at most 5 MB (a setting). A JPEG file is accepted too, planned (#24): today it is refused as in E5.
@@ -214,7 +214,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E1. No file: 400, "File is required". Nothing is stored.
   - E2. The body is not a form that can be read: 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored.
   - E3. The photo is larger than the limit: 413, "The photo is larger than … bytes" or "The request body is too large". Nothing is stored.
-  - E4. No driver has the id: 404, "Driver not found". Nothing is stored.
+  - E4. No driver has the id, or it is of another driver: 404, "Driver not found". Nothing is stored.
   - E5. Another format: 400, "Invalid image format. Only …". Nothing is stored.
   - E6. Another request changed the driver at the same moment: 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". The link to the photo is not stored.
 - **Rules:** BR-11.
@@ -247,11 +247,11 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-09.
 - **Requirements:** FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-33.
 - **Screen:** planned (#36).
-- **Precondition:** registered as a driver (SUC-08), and a motorcycle and a plan chosen (SUC-11). Signed in as that driver, planned (#29).
+- **Precondition:** registered as a driver (SUC-08), and a motorcycle and a plan chosen (SUC-11). Signed in as that driver.
 - **Endpoint:** `POST /api/rentals`.
 - **Main flow:**
   1. The driver chooses a motorcycle and a plan, sees the total and confirms. The client sends the request with an `Idempotency-Key`.
-  2. The platform checks the fields, that the driver exists, is of category A or AB and has no active rental, and that the motorcycle exists and has none.
+  2. The platform checks the fields, that who signed in is a driver, is of category A or AB and has no active rental, and that the motorcycle exists and has none.
   3. The platform creates an active rental that starts on the next day, with the daily rate, the expected end and the total, and answers 201 with the rental and its address.
 - **Alternative flows:**
   - A1. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. One rental is stored ([ADR 0009](adr/0009-idempotency-key.md)).
@@ -261,7 +261,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Exceptions:**
   - E1. The key is not valid: 400, "The header Idempotency-Key must have one value of 1 to … characters, with no control character". Nothing is stored.
   - E2. Fields missing or not valid: 400, all told together, among them "Plan is required: Days7, Days15, Days30, Days45 or Days50". Nothing is stored.
-  - E3. No driver has the id: 404, "Driver not found". Nothing is stored.
+  - E3. A client of before sends a `driverId`: it is ignored, and the rental is of who signed in. It refuses nothing, and it is kept here so that no label moves.
   - E4. The driver has category B only: 409, "Driver cannot rent. Only drivers with CNH type A or AB are allowed". Nothing is stored.
   - E5. The driver has an active rental, also when two requests arrive together: 409, "Driver already has an active rental". No second rental is stored.
   - E6. No motorcycle has the id: 404, "Motorcycle not found". Nothing is stored.
@@ -271,7 +271,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E10. Repeated while the first request with the key is still running: 409, "The first request with this Idempotency-Key is still running. Try again in a moment", with `Retry-After`. One rental at most.
   - E11. The same key with another body: 422, "This Idempotency-Key was already used with another request. Use a new key for a new request". Nothing new is stored.
   - E12. The process stopped after saving and before keeping the answer: a repeated request is answered 409, "The first request with this Idempotency-Key is still running. Try again in a moment", until the claim ends (60 seconds, a setting), and then 409, "Driver already has an active rental". One rental is stored, and SUC-13 shows it.
-  - E13. The person is signed in and not registered as a driver: 409, which says to register first. Nothing is stored, planned (#29).
+  - E13. The person is signed in and not registered as a driver: 409, "Register as a driver before renting". Nothing is stored. It is told before what is wrong with the motorcycle.
 - **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18. BR-18 is not applied today: planned (#57).
 
 ### SUC-13 See one's own rentals
@@ -280,18 +280,18 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-09, UC-11.
 - **Requirements:** FR-27, FR-33.
 - **Screen:** planned (#36, #37).
-- **Precondition:** registered as a driver (SUC-08). Signed in as that driver, planned (#29).
+- **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
 - **Endpoint:** `GET /api/rentals/{id}`, `GET /api/rentals/driver/{driverId}`.
 - **Main flow:**
   1. The driver asks for their rentals.
   2. The platform answers a page of them, active or completed, newest first, with the total. Each rental, here and in A1, brings the model and the plate of its motorcycle, planned (#36): today it has only the id of the motorcycle.
 - **Alternative flows:**
   - A1. One rental is asked for by its id: status, dates and, after the return, what was charged.
-  - A2. The driver has no rental, or no driver has the id: an empty list, not 404.
+  - A2. The driver has no rental: an empty list, not 404.
   - A3. Another page or page size is asked for.
 - **Exceptions:**
-  - E1. No rental has the id: 404, "Rental not found".
-  - E2. The list of the rentals of another driver is asked for: 404, as for any record of another driver (D150), planned (#29). Today it is answered to anyone, and how this meets the empty list of A2 is decided in #29.
+  - E1. No rental has the id, or it is of another driver: 404, "Rental not found".
+  - E2. The list of the rentals of another driver, or of an id that no driver has, is asked for: 404, "Driver not found".
 - **Rules:** none, no numbered rule applies to reading a rental.
 
 ### SUC-14 Simulate a return
@@ -300,7 +300,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-10.
 - **Requirements:** FR-23, FR-25, FR-33.
 - **Screen:** planned (#37).
-- **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver, planned (#29).
+- **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver.
 - **Endpoint:** `POST /api/rentals/{id}/simulate-return`.
 - **Main flow:**
   1. The driver informs a return date, any day from the start of the rental.
@@ -313,7 +313,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - A5. On the start date: one day is charged as used.
 - **Exceptions:**
   - E1. No date: 400, "Return date is required".
-  - E2. No rental has the id: 404, "Rental not found".
+  - E2. No rental has the id, or it is of another driver: 404, "Rental not found".
   - E3. The rental is not active: 409, "Rental is not active".
   - E4. The date is before the start: 409, "Return date cannot be before the rental start date".
   - E5. The amount is larger than a rental can hold: 400, "Return date is too far in the future".
@@ -325,7 +325,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-11.
 - **Requirements:** FR-22, FR-24, FR-25, FR-26, FR-33.
 - **Screen:** planned (#37).
-- **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver, planned (#29).
+- **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver.
 - **Endpoint:** `POST /api/rentals/{id}/return`.
 - **Main flow:**
   1. The driver informs the return date and confirms. The client sends the request with an `Idempotency-Key`.
@@ -341,7 +341,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Exceptions:**
   - E1. The key is not valid: 400, "The header Idempotency-Key must have one value of 1 to … characters, with no control character". Nothing is stored.
   - E2. No date: 400, "Return date is required". Nothing is stored.
-  - E3. No rental has the id: 404, "Rental not found". Nothing is stored.
+  - E3. No rental has the id, or it is of another driver: 404, "Rental not found". Nothing is stored.
   - E4. The rental is not active, also when two returns arrive at the same moment: 409, "Rental is not active". No second return is stored.
   - E5. The date is before the start: 409, "Return date cannot be before the rental start date". Nothing is stored.
   - E6. The date is before today: 409, "Return date cannot be before today. Send today's date". Nothing is stored.
@@ -357,7 +357,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-12.
 - **Requirements:** FR-28, FR-29.
 - **Screen:** planned (#70).
-- **Precondition:** a rental just returned (SUC-15), by the signed-in driver, planned (#29).
+- **Precondition:** a rental just returned (SUC-15), by the signed-in driver.
 - **Endpoint:** none yet. The charge and the reading of the payment state are planned (#67, #68). Where the state is read is decided in #68.
 - **Main flow:**
   1. When it registers the return, the platform asks the payment provider for the charge (PA-93, decided by the owner on 2026-12-29), planned (#320). The provider is a simulator where no real money moves, planned (#67).
@@ -398,12 +398,12 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-05, UC-08, UC-12.
 - **Requirements:** FR-29.
 - **Screen:** planned (#70).
-- **Precondition:** signed in, planned (#29) for what belongs to one driver.
+- **Precondition:** signed in.
 - **Endpoint:** none yet. The live channel is SignalR over WebSocket ([ADR 0012](adr/0012-payment-events-and-live-updates.md)), planned (#69).
 - **Main flow:**
   1. After the sign-in, the application connects to the live channel with the token, planned (#69, #70).
   2. The platform sends each person what their role may see, planned (#69): to a driver, the confirmation of their own payment and the motorcycles that stopped or started being available; to an administrator, each new notification.
-  3. The screen that shows the list or the payment changes with no reload, planned (#70).
+  3. The screen that shows the list or the payment changes with no reload, planned (#70). It also reads the state again from time to time: alone at first, and then, more spaced, as a reserve for a notice that is lost, planned (#70).
 - **Alternative flows:**
   - A1. The connection drops: the application reconnects and reads the current state again, planned (#70).
 - **Exceptions:**
@@ -427,11 +427,6 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
 | Where the browser keeps the tokens | SUC-01 | decided in #32 |
-| How the screen finds the registration of who signed in | SUC-09, SUC-13 | decided in #29 |
-| What shows that the document of a sign-up belongs to who sends it | SUC-08 | decided in #29 |
-| What the list of rentals answers for an id that no driver has, once the list of another driver is 404 | SUC-13 | decided in #29 |
-| How the caller joins the scope of the idempotency key | SUC-12, SUC-15 | decided in #29 |
-| The format of the code that the platform makes for a driver at the sign-up, planned (#29) (PA-92); today the driver types it | SUC-08 | decided in #29 |
 | Reading the licence photo back: #24 plans it and no requirement asks for it | SUC-10 | decided in #24 |
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
 | The rule of the photo before a rental, and its sentence | SUC-12 | decided in #57 |
@@ -443,7 +438,7 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 
 Counts by identifier: SUC 19
 
-Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 17; health addresses with no use case: 3.
+Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 18; health addresses with no use case: 3.
 
 Requirements not covered: none.
 
@@ -521,6 +516,7 @@ A requirement under a use case of section 8 only is covered and not detailed.
 | `POST /api/drivers` | SUC-08 |
 | `GET /api/drivers/{id}` | SUC-09 |
 | `GET /api/drivers/by-identifier/{identifier}` | SUC-09 |
+| `GET /api/drivers/me` | SUC-09 |
 | `POST /api/drivers/{id}/cnh-image` | SUC-10 |
 | `GET /api/motorcycles/available` | SUC-11 |
 | `GET /api/rentals/plans` | SUC-11 |

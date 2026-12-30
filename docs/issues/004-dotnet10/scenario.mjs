@@ -3,8 +3,10 @@
 // Usage: node docs/issues/004-dotnet10/scenario.mjs [base URL] [address of docs/tools/test-issuer.mjs] > output.json   (the database must be empty)
 import { businessDay } from './business-day.mjs';
 const base = process.argv[2] || 'http://127.0.0.1:5067';
-const token = async role => (await fetch(`${process.argv[3] || 'http://127.0.0.1:5068'}/token?role=${role}`)).text();
-const tokens = { admin: await token('admin'), driver: await token('driver') };
+const token = async (role, person) => (await fetch(`${process.argv[3] || 'http://127.0.0.1:5068'}/token?role=${role}&sub=${person}`)).text();
+// since #29 one person is one driver: "driver" is the first one, and each other sign-up has its person
+const tokens = { admin: await token('admin', 'administrator'), driver: await token('driver', 'person-1') };
+for (const n of [2, 3, 4, 5]) tokens['driver' + n] = await token('driver', 'person-' + n);
 const ids = new Map();
 const mark = v => {
   if (typeof v === 'string') {
@@ -47,20 +49,20 @@ await call('motorcycle: get by id', 'GET', '/api/admin/motorcycles/' + id1);
 await call('motorcycle: get unknown', 'GET', '/api/admin/motorcycles/11111111-1111-1111-1111-111111111111');
 await call('motorcycle: change plate', 'PUT', '/api/admin/motorcycles/' + id2 + '/plate', { plate: 'DEF4G56' });
 await call('motorcycle: change plate to one in use', 'PUT', '/api/admin/motorcycles/' + id2 + '/plate', { plate: 'ABC1D23' });
-const d1 = await call('driver: sign up, licence A', 'POST', '/api/drivers', { identifier: 'DRV-001', name: 'Driver One', cnpj: '12345678000195', birthDate: '1990-05-15', cnhNumber: '12345678901', cnhType: 'A' });
-const d2 = await call('driver: sign up, licence B', 'POST', '/api/drivers', { identifier: 'DRV-002', name: 'Driver Two', cnpj: '98765432000110', birthDate: '1985-01-20', cnhNumber: '10987654321', cnhType: 'B' });
-await call('driver: same company number', 'POST', '/api/drivers', { identifier: 'DRV-003', name: 'Driver Three', cnpj: '12345678000195', birthDate: '1991-01-01', cnhNumber: '11122233344', cnhType: 'A' });
-await call('driver: under 18', 'POST', '/api/drivers', { identifier: 'DRV-004', name: 'Driver Four', cnpj: '11222333000144', birthDate: day(-365 * 10), cnhNumber: '55566677788', cnhType: 'A' });
-await call('driver: invalid licence type', 'POST', '/api/drivers', { identifier: 'DRV-005', name: 'Driver Five', cnpj: '22333444000155', birthDate: '1990-01-01', cnhNumber: '99988877766', cnhType: 'C' });
-const dr1 = d1?.data?.id, dr2 = d2?.data?.id;
+const d1 = await call('driver: sign up, licence A', 'POST', '/api/drivers', { name: 'Driver One', cnpj: '12345678000195', birthDate: '1990-05-15', cnhNumber: '12345678901', cnhType: 'A' });
+await call('driver: sign up, licence B', 'POST', '/api/drivers', { name: 'Driver Two', cnpj: '98765432000110', birthDate: '1985-01-20', cnhNumber: '10987654321', cnhType: 'B' }, undefined, 'driver2');
+await call('driver: same company number', 'POST', '/api/drivers', { name: 'Driver Three', cnpj: '12345678000195', birthDate: '1991-01-01', cnhNumber: '11122233344', cnhType: 'A' }, undefined, 'driver3');
+await call('driver: under 18', 'POST', '/api/drivers', { name: 'Driver Four', cnpj: '11222333000144', birthDate: day(-365 * 10), cnhNumber: '55566677788', cnhType: 'A' }, undefined, 'driver4');
+await call('driver: invalid licence type', 'POST', '/api/drivers', { name: 'Driver Five', cnpj: '22333444000155', birthDate: '1990-01-01', cnhNumber: '99988877766', cnhType: 'C' }, undefined, 'driver5');
+const dr1 = d1?.data?.id;
 await call('driver: get by id', 'GET', '/api/drivers/' + dr1);
-await call('driver: get by identifier', 'GET', '/api/drivers/by-identifier/DRV-001');
+await call('driver: get by identifier', 'GET', '/api/drivers/by-identifier/' + d1?.data?.identifier);
 await call('driver: licence photo, png', 'POST', '/api/drivers/' + dr1 + '/cnh-image', undefined, file(png, 'licence.png'));
 await call('driver: licence photo, text file', 'POST', '/api/drivers/' + dr1 + '/cnh-image', undefined, file(new Blob(['not an image'], { type: 'text/plain' }), 'licence.txt'));
-await call('rental: driver with licence B', 'POST', '/api/rentals', { driverId: dr2, motorcycleId: id1, plan: 'Days7', startDate: day(1) });
-await call('rental: invalid plan', 'POST', '/api/rentals', { driverId: dr1, motorcycleId: id1, plan: 'Days10', startDate: day(1) });
-const r1 = await call('rental: create, 7 days', 'POST', '/api/rentals', { driverId: dr1, motorcycleId: id1, plan: 'Days7', startDate: day(1) });
-await call('rental: same motorcycle again', 'POST', '/api/rentals', { driverId: dr1, motorcycleId: id1, plan: 'Days15', startDate: day(1) });
+await call('rental: driver with licence B', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days7', startDate: day(1) }, undefined, 'driver2');
+await call('rental: invalid plan', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days10', startDate: day(1) });
+const r1 = await call('rental: create, 7 days', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days7', startDate: day(1) });
+await call('rental: same motorcycle again', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days15', startDate: day(1) });
 const rid = r1?.data?.id;
 await call('rental: get by id', 'GET', '/api/rentals/' + rid);
 await call('rental: list of the driver', 'GET', '/api/rentals/driver/' + dr1);
@@ -74,12 +76,16 @@ await call('return: process, on the expected day', 'POST', '/api/rentals/' + rid
 await call('return: process again', 'POST', '/api/rentals/' + rid + '/return', { returnDate: day(8) });
 await call('motorcycle: delete one without rentals', 'DELETE', '/api/admin/motorcycles/' + id2);
 // steps added by #5: the start chosen by the client is ignored, a return before the start is refused, the end date is stored
-const r2 = await call('rental: create asking to start in 30 days', 'POST', '/api/rentals', { driverId: dr1, motorcycleId: id1, plan: 'Days15', startDate: day(30) });
+const r2 = await call('rental: create asking to start in 30 days', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days15', startDate: day(30) });
 const rid2 = r2?.data?.id;
 await call('return: simulate, before the start', 'POST', '/api/rentals/' + rid2 + '/simulate-return', { returnDate: day(0) });
 await call('return: process, before the start', 'POST', '/api/rentals/' + rid2 + '/return', { returnDate: day(0) });
 await call('rental: still active after the refusals', 'GET', '/api/rentals/' + rid2);
 await call('rental: the returned one, read again', 'GET', '/api/rentals/' + rid);
+// steps added by #29: one person is one driver, who finds their registration and reaches only what is theirs
+await call('driver: a second sign-up of one person', 'POST', '/api/drivers', { name: 'Driver One', cnpj: '22333444000155', birthDate: '1990-05-15', cnhNumber: '99988877766', cnhType: 'A' });
+await call('driver: their own registration', 'GET', '/api/drivers/me');
+await call('rental: the one of another driver', 'GET', '/api/rentals/' + rid, undefined, undefined, 'driver2');
 const sw = await fetch(base + '/swagger/v1/swagger.json'); let paths = [];
 try { const j = await sw.json(); paths = Object.entries(j.paths || {}).flatMap(([p, o]) => Object.keys(o).map(m => m.toUpperCase() + ' ' + p)).sort(); } catch {}
 out.push({ step: 'swagger: document', status: sw.status, operations: paths });

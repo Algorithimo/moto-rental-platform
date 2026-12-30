@@ -43,7 +43,7 @@
     <bpmn:endEvent id="End_DriverInvalid" name="Rejected: validation errors">
       <bpmn:incoming>Flow_driver_signup_4</bpmn:incoming>
     </bpmn:endEvent>
-    <bpmn:exclusiveGateway id="Gw_Duplicate" name="CNPJ or licence already registered?">
+    <bpmn:exclusiveGateway id="Gw_Duplicate" name="Person, CNPJ or licence already registered?">
       <bpmn:incoming>Flow_driver_signup_5</bpmn:incoming>
       <bpmn:outgoing>Flow_driver_signup_6</bpmn:outgoing>
       <bpmn:outgoing>Flow_driver_signup_7</bpmn:outgoing>
@@ -91,7 +91,7 @@
     <bpmn:sequenceFlow id="Flow_driver_signup_11" name="yes" sourceRef="Gw_Format" targetRef="Task_StoreFile" />
     <bpmn:sequenceFlow id="Flow_driver_signup_12" sourceRef="Task_StoreFile" targetRef="Task_SaveRef" />
     <bpmn:sequenceFlow id="Flow_driver_signup_13" sourceRef="Task_SaveRef" targetRef="End_SignupDone" />
-    <bpmn:textAnnotation id="Note_driver_signup_1"><bpmn:text>Divergence: no authentication. Any caller can send a photo for any driver id (issues #28 and #29).</bpmn:text></bpmn:textAnnotation>
+    <bpmn:textAnnotation id="Note_driver_signup_1"><bpmn:text>Rule: the driver is the person who signed in, and sends a photo only for their own record (issue #29).</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_driver_signup_1" sourceRef="Note_driver_signup_1" targetRef="Task_SendPhoto" />
     <bpmn:textAnnotation id="Note_driver_signup_2"><bpmn:text>Rules: name with 3 or more characters, CNPJ with 14 digits, 18 years or older, licence with 11 digits, type A, B or AB.</bpmn:text></bpmn:textAnnotation>
     <bpmn:association id="Assoc_driver_signup_2" sourceRef="Note_driver_signup_2" targetRef="Task_ValidateDriver" />

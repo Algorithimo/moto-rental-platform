@@ -11,7 +11,7 @@ public class CreateDriverRequestValidatorTests
     private static readonly FixedClock TenthOfJune2030 = FixedClock.On(2030, 6, 10);
 
     private static CreateDriverRequest BornOn(int year, int month, int day) =>
-        new("DRV-001", "Driver One", "12345678000195", new DateTime(year, month, day), "12345678901", CNHType.A);
+        new("Driver One", "12345678000195", new DateTime(year, month, day), "12345678901", CNHType.A);
 
     private static ValidationResult Validate(CreateDriverRequest request, TimeProvider? clock = null) =>
         new CreateDriverRequestValidator(clock ?? TenthOfJune2030).Validate(request);
@@ -47,14 +47,6 @@ public class CreateDriverRequestValidatorTests
     public void A_complete_request_is_accepted()
     {
         Assert.True(Validate(Valid()).IsValid);
-    }
-
-    [Fact]
-    public void The_identifier_is_required_and_has_at_most_50_characters()
-    {
-        Assert.Equal(["Identifier is required"], Errors(Valid() with { Identifier = "" }));
-        Assert.Empty(Errors(Valid() with { Identifier = new string('x', 50) }));
-        Assert.Equal(["Identifier must not exceed 50 characters"], Errors(Valid() with { Identifier = new string('x', 51) }));
     }
 
     [Fact]

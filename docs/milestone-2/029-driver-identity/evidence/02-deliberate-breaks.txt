@@ -1,0 +1,35 @@
+Each rule broken on purpose, the tests CrossDriverTests and DriverIdentityTests run, and the rule put back (2026-12-30).
+== administrator half removed
+exit 1
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.The_administrator_reads_any_driver_and_rental [75 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.Who_has_both_roles_reads_any_and_changes_only_their_own [70 ms]
+  Com falha MotorcycleRental.IntegrationTests.DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody [62 ms]
+Com falha! – Com falha:     3, Aprovado:    24, Ignorado:     0, Total:    27, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== the administrator may change too
+exit 1
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.Who_has_both_roles_reads_any_and_changes_only_their_own [96 ms]
+Com falha! – Com falha:     1, Aprovado:    26, Ignorado:     0, Total:    27, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== everybody owns every driver
+exit 1
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.An_attempt_on_another_driver_changes_nothing [105 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "GET", address: "/api/drivers/by-identifier/{identifier}", sentence: "Driver not found") [1
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "GET", address: "/api/drivers/{id}", sentence: "Driver not found") [88 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "GET", address: "/api/rentals/driver/{driverId}", sentence: "Driver not found") [136 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "GET", address: "/api/rentals/{id}", sentence: "Rental not found") [101 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "POST", address: "/api/drivers/{id}/cnh-image", sentence: "Driver not found") [122 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "POST", address: "/api/rentals/{id}/return", sentence: "Rental not found") [159 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.What_belongs_to_another_driver_answers_as_an_id_that_does_not_exist(method: "POST", address: "/api/rentals/{id}/simulate-return", sentence: "Rental not found") [93 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.Who_has_both_roles_reads_any_and_changes_only_their_own [100 ms]
+  Com falha MotorcycleRental.IntegrationTests.DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody [79 ms]
+Com falha! – Com falha:    10, Aprovado:    17, Ignorado:     0, Total:    27, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== nobody owns a driver
+exit 1
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.A_driver_reaches_everything_that_is_theirs [54 ms]
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.Who_has_both_roles_reads_any_and_changes_only_their_own [260 ms]
+  Com falha MotorcycleRental.IntegrationTests.DriverIdentityTests.A_driver_finds_their_registration_with_the_sign_in_alone [99 ms]
+  Com falha MotorcycleRental.IntegrationTests.DriverIdentityTests.An_identifier_that_is_sent_is_ignored [61 ms]
+Com falha! – Com falha:     4, Aprovado:    23, Ignorado:     0, Total:    27, Duração: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+== a row removed
+exit 1
+  Com falha MotorcycleRental.IntegrationTests.CrossDriverTests.Every_address_a_driver_calls_with_an_id_has_a_row [39 ms]
+Com falha! – Com falha:     1, Aprovado:    25, Ignorado:     0, Total:    26, Duração: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)

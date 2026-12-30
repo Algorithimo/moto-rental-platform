@@ -183,6 +183,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     [InlineData("DELETE /api/admin/motorcycles/{id}", "200", "boolean")]
     [InlineData("GET /api/admin/notifications", "200", "items,page,pageSize,total")]
     [InlineData("GET /api/motorcycles/available", "200", "items,page,pageSize,total")]
+    [InlineData("GET /api/drivers/me", "200", Driver)]
     [InlineData("GET /api/drivers/{id}", "200", Driver)]
     [InlineData("GET /api/drivers/by-identifier/{identifier}", "200", Driver)]
     [InlineData("POST /api/drivers", "201", Driver)]
@@ -238,14 +239,15 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
 
         foreach (var operation in document.Operations.Where(o => o.Body is not null))
         {
-            var driver = await api.Client.SignUpDriverAsync(identifier: $"DRV-{++requests}", cnpj: $"{requests:D3}45678000195", cnhNumber: $"{requests:D3}45678901");
+            using var person = api.Person(++requests);
+            var driver = await person.SignUpDriverAsync(cnpj: $"{requests:D3}45678000195", cnhNumber: $"{requests:D3}45678901");
             var content = operation.Body!.Value.GetProperty("content");
             var isForm = content.TryGetProperty("multipart/form-data", out var form);
             using HttpContent nothing = isForm
                 ? new MultipartFormDataContent { { new StringContent("x"), "other" } }
                 : new StringContent("{}", Encoding.UTF8, "application/json");
             using var request = new HttpRequestMessage(new HttpMethod(operation.Method), operation.Path.Replace("{id}", driver.Id.ToString())) { Content = nothing };
-            using var response = await api.Client.SendAsync(request, TestContext.Current.CancellationToken);
+            using var response = await person.SendAsync(request, TestContext.Current.CancellationToken);
             var refused = (await Answer.FromAsync(response)).FieldErrors().Select(e => e.Field).Order();
 
             var schema = document.Resolve((isForm ? form : content.GetProperty("application/json")).GetProperty("schema"));
@@ -415,7 +417,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         Assert.Equal(HttpStatusCode.Created, rental.Status);
 
         var document = await PublishedDocument.ReadAsync(api);

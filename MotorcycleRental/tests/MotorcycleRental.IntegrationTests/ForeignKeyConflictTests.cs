@@ -41,7 +41,7 @@ public class ForeignKeyConflictTests(ApiFixture api) : IAsyncLifetime
         await using var delete = await HeldTransaction.StartAsync(api, db =>
             table == "Motorcycles" ? db.Motorcycles.ExecuteDeleteAsync() : db.Drivers.ExecuteDeleteAsync());
 
-        var rental = api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = api.Client.RentAsync(motorcycle.Id);
         await api.UntilWaitingForALockAsync();
         await delete.CommitAsync();
         var answer = await rental;

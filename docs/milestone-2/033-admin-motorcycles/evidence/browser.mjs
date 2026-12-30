@@ -86,7 +86,7 @@ async function checks() {
   console.log('\nC1. No motorcycle stored; PQR2S34 is registered with the keyboard alone');
   const a = await Tab.open(await browser.person());
   await a.hold('Request', (params) => { a.held = params; });
-  await a.signIn('admin'); await a.shows('Loading the motorcycles'); await a.picture('fleet-loading');
+  await a.signIn('admin'); await a.shows('Loading the motorcycles'); await until('the read held', async () => a.held); await a.picture('fleet-loading');
   await a.send('Fetch.continueRequest', { requestId: a.held.requestId }); await a.release();
   await a.shows('No motorcycle registered yet');
   check('UT-013', stored() === 0, 'the screen says that none is registered, and the database has none');

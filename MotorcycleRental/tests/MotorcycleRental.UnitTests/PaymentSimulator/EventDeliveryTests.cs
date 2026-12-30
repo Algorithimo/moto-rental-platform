@@ -284,6 +284,22 @@ public class EventDeliveryTests
         Assert.Equal((SignatureOf(good), Start.AddSeconds(7)), (good.Signature, good.Time));
     }
 
+    [Fact]
+    public async Task A_held_event_with_no_other_goes_alone_after_a_minute()
+    {
+        _mode.Current = DeliveryMode.OutOfOrder;
+
+        await ChargeAsync();
+
+        Assert.Equal(Start.AddSeconds(62), Assert.Single(_receiver.Received).Time);
+        Assert.Equal(Seconds(2, 60), _clock.Waits);
+        Assert.Contains(EventId, Assert.Single(_log.Entries, e => e.Level == LogLevel.Warning).Text);
+
+        // It holds nobody after it: the next one is held in its turn, for its own minute
+        await ChargeAsync(Guid.NewGuid());
+        Assert.Equal(Seconds(2, 60, 2, 60), _clock.Waits);
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {

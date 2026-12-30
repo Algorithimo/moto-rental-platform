@@ -38,7 +38,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     {
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002", cnpj: "12345678000195", cnhNumber: "10987654321");
+        var second = await api.Person(2).SignUpDriverAsync(identifier: "DRV-002", cnpj: "12345678000195", cnhNumber: "10987654321");
 
         second.AssertRefused("CNPJ already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
@@ -100,7 +100,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
         var company = field == "cnpj";
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002",
+        var second = await api.Person(2).SignUpDriverAsync(identifier: "DRV-002",
             cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
 
         second.AssertInvalid(field, company ? "CNPJ must have 14 digits" : "CNH must have 11 digits");
@@ -148,7 +148,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal("12345678901", stored.CNH.Number);
         var company = field == "cnpj";
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002",
+        var second = await api.Person(2).SignUpDriverAsync(identifier: "DRV-002",
             cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
 
         second.AssertRefused(company ? "CNPJ already exists" : "CNH already exists");

@@ -32,6 +32,13 @@ public class ApiFixture : IAsyncLifetime
     /// <summary>Another client of the host of the suite, for a test that changes who is signed in.</summary>
     public HttpClient NewClient() => _factory!.CreateClient();
 
+    /// <summary>
+    /// A client of person number <paramref name="number"/>, with both roles, on the host of the suite or on another.
+    /// Person 1 is the one of <see cref="Client"/>. A test about a role or an owner asks for a token of one role.
+    /// </summary>
+    public HttpClient Person(int number, WebApplicationFactory<Program>? host = null) =>
+        (host ?? _factory!).CreateClient().SignIn(Issuer.Token(["admin", "driver"], subject: TestIssuer.Person(number)));
+
     public string ConnectionString => _postgres.GetConnectionString();
 
     /// <summary>Reads something from the services of the host of the suite.</summary>

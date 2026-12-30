@@ -1,4 +1,8 @@
-import { API, FLEET, openedAt, pageOf } from './testing';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+
+import { Motorcycle, Page } from '../api/api-client';
+import { API, FLEET, openedAt, pageOf, REGISTERED } from './testing';
 
 const FAILED = { detail: 'An error occurred while processing your request' };
 
@@ -8,6 +12,27 @@ async function fleetRead() {
   screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
   screen.harness.detectChanges();
   return screen;
+}
+
+/** The fleet after the registration, in the order of the plates: the new one is the seventh. */
+const ALL = [...FLEET, REGISTERED].sort((a, b) => (a.plate < b.plate ? -1 : 1));
+type Screen = Awaited<ReturnType<typeof openedAt>>;
+
+/** From the form to the list: the four fields typed, and the API answering 201. */
+async function registered(screen: Screen, motorcycle = REGISTERED) {
+  for (const [label, value] of [['Identifier', motorcycle.identifier], ['Year', `${motorcycle.year}`], ['Model', motorcycle.model], ['Plate', motorcycle.plate]]) {
+    screen.input(label).value = value;
+  }
+  await screen.press('Register');
+  screen.http.expectOne(API).flush(motorcycle, { status: 201, statusText: 'Created' });
+  await screen.harness.fixture.whenStable();
+  screen.harness.detectChanges();
+}
+
+/** Answers the read of one page. */
+function read(screen: Screen, page: number, answer: Page<Motorcycle>) {
+  screen.http.expectOne(`${API}?page=${page}`).flush(answer);
+  screen.harness.detectChanges();
 }
 
 describe('the fleet', () => {
@@ -216,5 +241,22 @@ describe('the fleet', () => {
     expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
     await screen.press('Try again');
     screen.http.expectOne(`${API}?page=1`);
+  });
+
+  it('UT-016 shows the new motorcycle in its page, marked, with the way to the notifications', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    await registered(screen);
+
+    // said at once, while the page of the new one is looked for
+    expect(screen.said('.good p')).toEqual(['Motorcycle PQR2S34 registered. See the notifications']);
+    read(screen, 1, pageOf(ALL.slice(0, 5), 1, 8));
+    read(screen, 2, pageOf(ALL.slice(5), 2, 8));
+
+    expect(screen.said('tbody tr.new .plate')).toEqual(['PQR2S34']);
+    expect(screen.said('.pager p')).toEqual(['Page 2 of 2, 8 motorcycles']);
+    screen.http.verify();
+
+    await screen.press('See the notifications', 'a');
+    expect(TestBed.inject(Router).url).toBe('/notifications');
   });
 });

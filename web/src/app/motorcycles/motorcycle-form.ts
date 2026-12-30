@@ -2,7 +2,8 @@ import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, s
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+
 
 import { ApiClient } from '../api/api-client';
 import { refusalOf } from '../api/refusal';
@@ -95,6 +96,7 @@ export class MotorcycleForm {
 
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
 
@@ -120,6 +122,8 @@ export class MotorcycleForm {
       .registerMotorcycle({ ...typed, year: Number(typed.year) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+        // the plate goes in the state of the navigation and not in the address, which would say it to whoever opens it (D250)
+        next: ({ plate }) => void this.router.navigateByUrl('/motorcycles', { state: { registered: plate } }),
         error: (error: unknown) => this.failed(error),
       });
   }

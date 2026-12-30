@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.8, 2026-12-30 (1.8 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.9, 2026-12-30 (1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -332,7 +332,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   1. The driver informs the return date and confirms. The client sends the request with an `Idempotency-Key`.
   2. The platform accepts a date from today up to the expected end of the rental or, when that has passed, today only, and never before the start. So a rental created today cannot be returned today, and a late amount that was simulated for any day is registered only on that day.
   3. The platform charges as the simulation of the same day does, records the end date, completes the rental and answers it. The motorcycle is free again. It cannot be undone.
-  4. The platform asks the payment provider for the charge when it registers the return (PA-93, decided by the owner on 2026-12-29), planned (#320), and the screen only follows it (SUC-16).
+  4. The platform stores the charge with the return, and asks the payment provider for it right after, by itself (PA-93, decided by the owner on 2026-12-29, #320). The answer of the return does not wait for it, and the screen only follows it (SUC-16).
 - **Alternative flows:**
   - A1. The return is early, on the day or late: the amounts of A1 to A5 of SUC-14, inside the dates of step 2. A return registered before its day charges the amount of the declared day, as the simulation does, and nothing checks that the motorcycle came back (D245, RK-32).
   - A2. The answer is lost and the request repeated with the same key and body: the first answer comes back, with `Idempotency-Replayed: true`. The rental is returned once ([ADR 0009](adr/0009-idempotency-key.md)).
@@ -361,13 +361,14 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver.
 - **Endpoint:** none yet. The reading of the payment state is planned (#68); the driver never asks for the charge. Where the state is read is decided in #68.
 - **Main flow:**
-  1. When it registers the return, the platform asks the payment provider for the charge (PA-93, decided by the owner on 2026-12-29), planned (#320). The provider is a simulator where no real money moves (#67).
+  1. After a return, the platform asks the payment provider for the charge of the final amount (PA-93, decided by the owner on 2026-12-29, #320). While the provider does not answer, it asks again, with a wait that grows. The provider is a simulator where no real money moves (#67).
   2. The screen shows "waiting for payment", planned (#70).
   3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
 - **Alternative flows:**
   - A1. The connection of the live channel dropped: on reconnecting, the screen reads the current state again, planned (#70).
 - **Exceptions:**
-  - E1. The confirmation does not arrive: the rental stays waiting for payment, planned (#68). The platform asks the provider for the same charge again each hour, planned (#320) ([ADR 0012](adr/0012-payment-events-and-live-updates.md)).
+  - E1. The confirmation does not arrive: the rental stays waiting for payment, planned (#68). The platform asks the provider for the same charge again each hour (#320, [ADR 0012](adr/0012-payment-events-and-live-updates.md)).
+  - E2. The provider refuses the charge for good: the payment is refused and nobody asks for it again. The rental stays completed, and the driver can rent again (#320).
 - **Rules:** none, no numbered rule applies to the payment yet.
 
 ### SUC-17 Receive the confirmation of a payment
@@ -376,7 +377,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-12.
 - **Requirements:** FR-28.
 - **Screen:** none: one system calls another.
-- **Precondition:** a charge was asked for a returned rental, planned (#320).
+- **Precondition:** a charge was asked for a returned rental (SUC-16).
 - **Endpoint:** none yet. The address that receives the events is planned (#68), with the contract of [ADR 0012](adr/0012-payment-events-and-live-updates.md).
 - **Main flow:**
   1. The provider sends a signed event that says the payment was confirmed (#67).
@@ -421,7 +422,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 | SUC-07 | Store a notification | none: the worker | BR-04 | FR-06, FR-07, FR-08 | Nobody asks for it and no screen shows it: the worker does it |
 | SUC-19 | Follow a request across the parts | none: a monitoring panel, planned (#41 to #43) | none | FR-34 | The panel is chosen in the issues that build it |
 
-The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox`, serve no use case: they are for whoever runs the platform.
+The health addresses, `GET /health`, `GET /health/ready`, `GET /health/outbox` and `GET /health/charges`, serve no use case: they are for whoever runs the platform.
 
 ## 9. What is not decided
 
@@ -435,7 +436,7 @@ The health addresses, `GET /health`, `GET /health/ready` and `GET /health/outbox
 
 Counts by identifier: SUC 19
 
-Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 19; health addresses with no use case: 3.
+Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 19; health addresses with no use case: 4.
 
 Requirements not covered: none.
 

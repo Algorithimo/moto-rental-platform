@@ -1,0 +1,77 @@
+## Test 11, before the refusals of the return knew the index of the payments: 11 of 12 answers are 500
+
+[xUnit.net 00:00:09.51]     MotorcycleRental.IntegrationTests.ConcurrencyTests.One_rental_returned_many_times_at_the_same_moment_is_completed_exactly_once [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ConcurrencyTests.One_rental_returned_many_times_at_the_same_moment_is_completed_exactly_once [1 s]
+  Error Message:
+   Assert.All() Failure: 11 out of 11 items in the collection did not pass.
+[0]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-caab77670e24f150db5460293fc57e15-8f6e6fdea015e393-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-caab77670e24f150db5460293fc57e15-8f6e6fdea015e393-02"}
+[1]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-74cec4b3ab833711f1f926c05a963aa7-9c95d488cf8b13a9-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-74cec4b3ab833711f1f926c05a963aa7-9c95d488cf8b13a9-02"}
+[2]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-85c8bd7f4dbd460be5ee4062dc1073a1-146afc9eed24bf16-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-85c8bd7f4dbd460be5ee4062dc1073a1-146afc9eed24bf16-02"}
+[3]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-afaca4b360784d5eda9b499c5768c985-b856e384a6c89589-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-afaca4b360784d5eda9b499c5768c985-b856e384a6c89589-02"}
+[4]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-96934f5e1e0c94896f0952207622cd5f-e57f6222706a9655-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-96934f5e1e0c94896f0952207622cd5f-e57f6222706a9655-02"}
+[5]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-ac0e2a4777f0643a57030e000181007f-7117a27b0ec7ea40-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-ac0e2a4777f0643a57030e000181007f-7117a27b0ec7ea40-02"}
+[6]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-4513cf666e80278fb1d7a9665b361efc-0405f50da54b1210-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-4513cf666e80278fb1d7a9665b361efc-0405f50da54b1210-02"}
+[7]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-d3e20cd38466a0b535afb8b3490a80f4-47143dddb11d503b-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-d3e20cd38466a0b535afb8b3490a80f4-47143dddb11d503b-02"}
+[8]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-a1d366f0f2a90c342dec3e0e9242a54e-68f624b9554b0ffb-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-a1d366f0f2a90c342dec3e0e9242a54e-68f624b9554b0ffb-02"}
+[9]:  Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-71bf24068f2185aa06fee7a941bbd194-e0c016a45695dd8b-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-71bf24068f2185aa06fee7a941bbd194-e0c016a45695dd8b-02"}
+[10]: Item:  500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-c86e68c05269d9ddb800cfbd639ba66a-19b1d91defbfd98c-02"}
+      Error: 409 expected: 500 application/problem+json {"title":"Internal Server Error","status":500,"detail":"An error occurred while processing your request","traceId":"00-c86e68c05269d9ddb800cfbd639ba66a-19b1d91defbfd98c-02"}
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Tests 26 and 27, before the adapter looked at the failures: a 503 already answered, a redirect is followed, an endless body holds
+
+[xUnit.net 00:00:02.44]     MotorcycleRental.IntegrationTests.ChargeContractTests.A_silent_provider_a_closed_port_a_503_and_a_redirect_are_failures [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ChargeContractTests.A_silent_provider_a_closed_port_a_503_and_a_redirect_are_failures [20 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: ChargeAnswer { Outcome = Failed, Detail = answered 307 }
+Actual:   ChargeAnswer { Outcome = Accepted, Detail = answered 200 }
+[xUnit.net 00:01:42.47]     MotorcycleRental.IntegrationTests.ChargeContractTests.A_body_that_never_ends_does_not_hold_the_answer [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ChargeContractTests.A_body_that_never_ends_does_not_hold_the_answer [1 m 40 s]
+  Error Message:
+   System.Threading.Tasks.TaskCanceledException : The request was canceled due to the configured HttpClient.Timeout of 100 seconds elapsing.
+---- System.TimeoutException : The operation was canceled.
+-------- System.Threading.Tasks.TaskCanceledException : The operation was canceled.
+------------ System.IO.IOException : Unable to read data from the transport connection: A operação de E/S foi anulada devido a uma saída de thread ou a uma requisição de aplicativo..
+---------------- System.Net.Sockets.SocketException : A operação de E/S foi anulada devido a uma saída de thread ou a uma requisição de aplicativo.
+Failed!  - Failed:     2, Passed:     3, Skipped:     0, Total:     5, Duration: 1 m 40 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Tests 28 to 32, against a loop that asks for one charge after the other and has no care for failures
+
+[xUnit.net 00:00:21.71]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.One_charge_with_no_answer_does_not_hold_the_others_of_its_round [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.One_charge_with_no_answer_does_not_hold_the_others_of_its_round [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:00:41.72]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.With_no_provider_it_warns_once_and_asks_for_nothing [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.With_no_provider_it_warns_once_and_asks_for_nothing [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:01.73]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.Told_to_stop_during_a_call_it_records_nothing_and_an_answer_already_received_is_recorded [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.Told_to_stop_during_a_call_it_records_nothing_and_an_answer_already_received_is_recorded [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:21.74]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.A_charge_that_cannot_be_recorded_does_not_stop_the_others [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.A_charge_that_cannot_be_recorded_does_not_stop_the_others [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:41.76]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_database_fails_the_loop_goes_on_and_then_asks [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_database_fails_the_loop_goes_on_and_then_asks [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:41.78]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_batches_are_full_the_next_one_is_asked_for_without_waiting [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_batches_are_full_the_next_one_is_asked_for_without_waiting [17 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+Failed!  - Failed:     6, Passed:     0, Skipped:     0, Total:     6, Duration: 1 m 40 s - MotorcycleRental.UnitTests.dll (net10.0)

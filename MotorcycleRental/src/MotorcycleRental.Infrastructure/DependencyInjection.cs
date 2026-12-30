@@ -5,10 +5,12 @@ using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Application.Outbox;
+using MotorcycleRental.Application.Payments;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Idempotency;
 using MotorcycleRental.Infrastructure.Messaging;
+using MotorcycleRental.Infrastructure.Payments;
 using MotorcycleRental.Infrastructure.Repositories;
 using MotorcycleRental.Infrastructure.Services;
 using MotorcycleRental.Infrastructure.Storage;
@@ -122,6 +124,27 @@ namespace MotorcycleRental.Infrastructure
             services.AddScoped<OutboxDispatcher>();
             services.AddHostedService<OutboxDispatcherService>();
             services.AddHostedService<SentEventsRemovalService>();
+
+            return services;
+        }
+
+        /// <summary>
+        /// What asks the payment provider for the charges of the returned rentals. Only the worker calls this. With no
+        /// provider configured the charges wait, and the worker says so.
+        /// </summary>
+        public static IServiceCollection AddChargeRequester(
+            this IServiceCollection services,
+            IConfiguration configuration)
+        {
+            var settings = PaymentSetting.Read(configuration);
+            services.AddSingleton(settings);
+            if (settings.Url is not null)
+            {
+                services.AddSingleton<IPaymentProvider, HttpPaymentProvider>();
+                services.AddScoped<ChargeRequester>();
+            }
+
+            services.AddHostedService<ChargeRequesterService>();
 
             return services;
         }

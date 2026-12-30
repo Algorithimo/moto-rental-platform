@@ -1,8 +1,9 @@
 $ node docs/tools/check-artifacts.mjs
 23 pages read
-definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 46, SUC 19, UC 15, UT 106
+definitions: BR 22, COL 7, DR 5, FR 34, FT 120, NFR 16, RK 48, SUC 19, UC 15, UT 106
 0 problems
 exit 0
+
 $ node docs/issues/001-diagnosis/check-references.mjs
 MotorcycleRental/docker-compose.yml:23  |  pgadmin:
 MotorcycleRental/docker-compose.yml:36  |  rabbitmq:
@@ -34,7 +35,7 @@ MotorcycleRental/src/MotorcycleRental.Api/Program.cs:116  |  app.UseAuthorizatio
 MotorcycleRental/src/MotorcycleRental.Api/Program.cs:120  |  app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting().AllowA
 MotorcycleRental/src/MotorcycleRental.Api/Program.cs:121  |  app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTa
 MotorcycleRental/src/MotorcycleRental.Api/Program.cs:123  |  app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).RequireAuthorization(Policies.Administra
-MotorcycleRental/src/MotorcycleRental.Api/Program.cs:127  |  if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:128  |  if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
 MotorcycleRental/src/MotorcycleRental.Api/Program.cs:32  |  .WriteTo.Console()
 MotorcycleRental/src/MotorcycleRental.Api/Program.cs:33  |  .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day, fileSizeLimitBytes: 10 * 10
 MotorcycleRental/src/MotorcycleRental.Api/Program.cs:75  |  var healthChecks = builder.Services.AddHealthChecks()
@@ -81,11 +82,11 @@ MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/Motorcy
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:100  |  builder.HasIndex(r => new { r.DriverId, r.Status })
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104  |  builder.HasIndex(r => r.MotorcycleId)
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:97  |  builder.HasIndex(r => new { r.MotorcycleId, r.Status })
-MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:112  |  switch (MessagingProviderSetting.Read(configuration))
-MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:48  |  services.AddSingleton(new MotorcycleNotificationSettings(
-MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:57  |  if (MessagingProviderSetting.Read(configuration) == MessagingProvider.RabbitMQ)
-MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:92  |  switch (MessagingProviderSetting.Read(configuration))
-MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:95  |  services.AddHostedService<MotorcycleEventConsumer>();
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:114  |  switch (MessagingProviderSetting.Read(configuration))
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:50  |  services.AddSingleton(new MotorcycleNotificationSettings(
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:59  |  if (MessagingProviderSetting.Read(configuration) == MessagingProvider.RabbitMQ)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:94  |  switch (MessagingProviderSetting.Read(configuration))
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:97  |  services.AddHostedService<MotorcycleEventConsumer>();
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:104  |  _channel!.BasicNack(delivery.DeliveryTag, multiple: false, requeue: true);
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:124  |  for (var attempt = 1; ; attempt++)
 MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:165  |  await Task.Delay(wait, stopping);
@@ -185,35 +186,40 @@ docs/requirements-specification.md: 33 references, 0 broken
 
 169 references, 0 broken
 exit 0
+
 $ node docs/tools/check-plan.mjs docs/milestone-2/033-admin-motorcycles/plan.md
 1 plans checked, 0 problems
 exit 0
+
 $ node docs/tools/check-roadmap.mjs
-144 listed issues, 57 tasks: 0 problems, 0 warnings
+145 listed issues, 57 tasks: 0 problems, 0 warnings
 exit 0
+
 $ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
-in the sources: states 104, walk steps compared 42, functional cases 119
+in the sources: states 104, walk steps compared 42, functional cases 120
 cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
 states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
 0 differences
 exit 0
+
 $ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
-in the sources: flows 119, requirements 34, risks 17, tests 941, sentences 667, issues 144
-flows with a case: 119 of 119 (main 15, alternative 46, exceptions 58)
-cases with a requirement of their card: 119 of 119
+in the sources: flows 120, requirements 34, risks 19, tests 989, sentences 713, issues 145
+flows with a case: 120 of 120 (main 15, alternative 46, exceptions 59)
+cases with a requirement of their card: 120 of 120
 requirements: 29 with a case, 5 listed with none
-states: automated 97, automated and checked by a script 2, partly automated 4, no test 0, planned 14, checked by a script 2, partly checked by a script 0
-tests pointed to: 168; sentences checked: 69; open issues named: 8; issues that receive cases: 9
+states: automated 99, automated and checked by a script 2, partly automated 3, no test 0, planned 14, checked by a script 2, partly checked by a script 0
+tests pointed to: 170; sentences checked: 69; open issues named: 7; issues that receive cases: 8
 0 differences
 exit 0
+
 $ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
 business use cases in the source: 15, functional requirements: 34
-endpoints of the controllers: 19, health addresses: 3
+endpoints of the controllers: 19, health addresses: 4
 system use cases: 19 (15 detailed, 4 not)
 business use cases: 15 of 15
 requirements: 34 of 34 (29 detailed, 5 only not detailed, 0 not covered)
-endpoints: 19 of 19, 3 with no use case
-sentences checked: 64; planned or decided issues mentioned: 71
+endpoints: 19 of 19, 4 with no use case
+sentences checked: 64; planned or decided issues mentioned: 67
 recount for the use case points (main flow steps + alternative flows + exceptions of its system use cases):
   UC-01 (SUC-03): 3 + 3 + 2 = 8, weight 15
   UC-02 (SUC-02): 2 + 4 + 2 = 8, weight 15
@@ -224,45 +230,50 @@ recount for the use case points (main flow steps + alternative flows + exception
   UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
   UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
   UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
-  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 7 = 22, weight 15
   UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
 0 differences
 exit 0
+
 $ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
 screens 13, states 104 in the README, 104 in the prototype, 104 drawn
 walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
-flows: 112 in the 14 use cases, 81 in a state, 31 in the list of the ones with none
+flows: 113 in the 14 use cases, 81 in a state, 32 in the list of the ones with none
 sentences: 44 of the API, 108 of the screen; amounts: 5 plans, 5 returns
 look: 5496 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 119, all to be of the folder
-20 seconds, 0 differences
+19 seconds, 0 differences
 exit 0
+
 $ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
-sources: parts 13, actors 5, system use cases 19, ports 16, states of a rental 3, states of a payment 3, failures of ADR 0012 29
+sources: parts 13, actors 5, system use cases 19, ports 18, states of a rental 3, states of a payment 3, failures of ADR 0012 29
 collaborations: 7
 system use cases: 19 (10 in a collaboration, 9 left out)
 participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
-ports: 16; states: 3 of a rental, 3 of a payment; failures cited: 29
-planned or decided issues mentioned: 34 (#320 #36 #37 #41 #43 #68 #69 #70)
+ports: 18; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 26 (#36 #37 #41 #43 #68 #69 #70)
 0 differences
 exit 0
+
 $ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
-endpoints in the code: 22 (19 of controllers, 3 of Program.cs)
-tables: 6, unique indexes: 9, foreign keys: 2
+endpoints in the code: 23 (19 of controllers, 4 of Program.cs)
+tables: 7, unique indexes: 10, foreign keys: 3
   Drivers: Id, BirthDate, CNHImageUrl, CNHType, CreatedAt, Identifier, Name, Subject, UpdatedAt, xmin, CNHNumber, CNPJ
   Motorcycles: Id, CreatedAt, Identifier, Model, UpdatedAt, Year, Plate
+  Payments: Id, AcceptedAt, AmountInCents, Attempts, CreatedAt, LastError, NextAttemptAt, RentalId, Status, UpdatedAt
   Rentals: Id, AdditionalAmount, CreatedAt, DailyRate, DriverId, FinalAmount, MotorcycleId, PenaltyAmount, Plan, ReturnDate, Status, TotalAmount, UpdatedAt, xmin, EndDate, ExpectedEndDate, StartDate
   MotorcycleEvents: Id, CreatedAt, EventData, EventType, MotorcycleId, ProcessedAt, SourceEventId, UpdatedAt, Year
   OutboxMessages: Id, Attempts, CreatedAt, LastError, OccurredAt, Payload, Position, SentAt, Type, UpdatedAt
   IdempotencyKeys: Id, Body, ClaimedAt, ContentType, ExpiresAt, Key, Location, RequestHash, Scope, Status
 services: 12 (postgres, pgadmin, rabbitmq, storage, api, worker, keycloak-db, keycloak, payment-simulator, web, client-agent, egress-proxy)
 decision records: 11, qualities: 16
-endpoints: 22 in the code, 22 in the page
+endpoints: 23 in the code, 23 in the page
 operations of the document tests: 19, the same
-tables: 6 and 6; unique indexes: 9; foreign keys: 2
+tables: 7 and 7; unique indexes: 10; foreign keys: 3
 services: 12; decision records: 11; qualities: 16 and 16
-addressed: 4, planned: 10, open: 2; planned issues mentioned: 36
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 35
 0 differences
 exit 0
+
 $ node docs/milestone-2/088-ui-test-cases/evidence/deliberate-breaks.mjs
 (a) a case removed
   exit 1, named, 102 differences
@@ -335,4 +346,3 @@ the untouched page, after them
 22 breaks, 1 not as expected
 exit 1
 
-Note: the break (g) of deliberate-breaks.mjs is not named, because the sentence it takes out of ui-test-cases.md is not in the page of main either (it left before this issue). The other 21 breaks are named; (j), (l) and (v) now use a case of #34.

@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.10, 2026-12-30 (1.10 has the screens of the fleet, #33; 1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31 and #32. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.11, 2026-12-30 (1.11 has the screens of the fleet, #33; 1.10 has the charge that the worker asks for: its table, the call to the simulator and the address of its state, #320; 1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31, #32 and #320. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -34,7 +34,7 @@ flowchart TB
   agent["Client agent"]
   proxy["Egress proxy"]
   idp["Keycloak"]
-  payment["Payment simulator<br/>nobody asks it for a charge until #320"]
+  payment["Payment simulator"]
 
   front["Angular front end<br/>sign-in and an area for each role"]
   telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
@@ -45,8 +45,9 @@ flowchart TB
   api -->|"rows, events, idempotency keys"| db
   api -->|"licence photos"| photos
   api -->|"connection check of /health/ready only"| broker
-  worker -->|"reads the outbox, stores notifications"| db
+  worker -->|"reads the outbox and the charges, stores notifications"| db
   worker -->|"sends and consumes events"| broker
+  worker -->|"asks for the charge of each return"| payment
   pgadmin -->|"queries"| db
   agent -->|"requests"| api
   agent -->|"calls its model provider"| proxy
@@ -65,7 +66,7 @@ flowchart TB
 | Part | What it does | Talks to, and for what | Where in the code | State |
 |---|---|---|---|---|
 | API | Answers the HTTP requests; stores each event with the fact it tells and sends none | PostgreSQL: rows, events, idempotency keys. Storage of the photos: writes, lists, reads and removes. RabbitMQ: only opens a connection when `/health/ready` is asked | `MotorcycleRental/src/MotorcycleRental.Api` | exists |
-| Worker | Sends the events of the outbox and consumes them; removes the sent ones after a time. No HTTP endpoint | PostgreSQL: outbox and notifications. RabbitMQ: publishes and consumes | `MotorcycleRental/src/MotorcycleRental.Worker` | exists |
+| Worker | Sends the events of the outbox and consumes them; removes the sent ones after a time; asks the payment provider for the charge of each return, when `Payments:Provider` names one. No HTTP endpoint | PostgreSQL: outbox, notifications and charges. RabbitMQ: publishes and consumes. Payment simulator: the charges | `MotorcycleRental/src/MotorcycleRental.Worker` | exists |
 | PostgreSQL | Keeps the data and, in a database apart, the accounts of Keycloak; keeps the rules that must hold under concurrent requests | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data` | exists |
 | RabbitMQ | Carries the events of the motorcycles | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | exists |
 | Storage of the photos | Keeps the licence photos in a container of blobs with no public access; only the API has the key. With `Storage:Provider` absent, a folder beside the API takes its place | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs` | exists, an emulator on the local stack; the managed one is planned (#308) |
@@ -73,7 +74,7 @@ flowchart TB
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
 | Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end (`web/src/app/auth/oidc-provider.ts`, #32) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
 | Angular front end | Signs people in and shows the areas of their role. The administrator lists and registers motorcycles (#33); the other areas make one request to the API; `/status` says whether the API answers. Those screens are planned (#34 to #37) | The API and Keycloak, from the browser. The tokens stay in the memory of the page (D236), but for the ID token, which goes in the address of the sign-out. Its files and `/config.json` are served by nginx | `web` | exists, on the local stack only (#31, #32) |
-| Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The platform sends that request when it registers a return, planned (#320) | Whatever address it is given: the signed events. In the Compose file that is the API, which does not receive them yet: planned (#68) | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator` | exists, on the local stack only (#67) |
+| Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The worker sends that request after each return (#320) | Whatever address it is given: the signed events. In the Compose file that is the API, which does not receive them yet: planned (#68) | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator` | exists, on the local stack only (#67) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
 | Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |
 | Redis | Cache | – | – | deferred (#39), see section 8 |
@@ -117,6 +118,7 @@ One database of the platform. The history of the migrations is one more table, w
 erDiagram
   Motorcycles ||--o{ Rentals : "MotorcycleId"
   Drivers ||--o{ Rentals : "DriverId"
+  Rentals ||--o{ Payments : "RentalId"
 
   Motorcycles {
     uuid Id PK
@@ -160,6 +162,18 @@ erDiagram
     timestamptz CreatedAt
     timestamptz UpdatedAt
   }
+  Payments {
+    uuid Id PK
+    uuid RentalId FK
+    bigint AmountInCents
+    string Status
+    int Attempts
+    string LastError
+    timestamptz NextAttemptAt
+    timestamptz AcceptedAt
+    timestamptz CreatedAt
+    timestamptz UpdatedAt
+  }
   MotorcycleEvents {
     uuid Id PK
     uuid MotorcycleId
@@ -197,18 +211,19 @@ erDiagram
   }
 ```
 
-`MotorcycleEvents` holds the id of a motorcycle with no foreign key. `xmin` is a column of PostgreSQL itself, used as the version of a rental and of a driver. `CNHImageUrl` has the name of the photo in the storage; the address the API answers is made from the id of the driver. The two indexes of `Rentals` are unique among the active rentals only; `IdempotencyKeys` has one unique index over `Scope` and `Key` together.
+`MotorcycleEvents` holds the id of a motorcycle with no foreign key. `xmin` is a column of PostgreSQL itself, used as the version of a rental and of a driver. `CNHImageUrl` has the name of the photo in the storage; the address the API answers is made from the id of the driver. The two indexes of `Rentals` are unique among the active rentals only; `IdempotencyKeys` has one unique index over `Scope` and `Key` together. The unique index of `Payments` allows one payment for each rental, although the drawing shows many.
 
 | Table | What it keeps | Columns | Unique indexes | Requirement |
 |---|---|---|---|---|
 | `Motorcycles` | The fleet | `Id`, `Identifier`, `Year`, `Model`, `Plate`, `CreatedAt`, `UpdatedAt` | `IX_Motorcycles_Plate` | DR-01 |
 | `Drivers` | The drivers and the reference to the licence photo | `Id`, `Identifier`, `Name`, `CNPJ`, `BirthDate`, `CNHNumber`, `CNHType`, `CNHImageUrl`, `Subject`, `xmin`, `CreatedAt`, `UpdatedAt` | `IX_Drivers_Identifier`, `IX_Drivers_CNPJ`, `IX_Drivers_CNH`, `IX_Drivers_Subject` | DR-02 |
 | `Rentals` | Each rental and its amounts | `Id`, `MotorcycleId`, `DriverId`, `Plan`, `DailyRate`, `StartDate`, `ExpectedEndDate`, `EndDate`, `ReturnDate`, `TotalAmount`, `PenaltyAmount`, `AdditionalAmount`, `FinalAmount`, `Status`, `xmin`, `CreatedAt`, `UpdatedAt` | `UX_Rentals_ActiveMotorcycle`, `UX_Rentals_ActiveDriver` | DR-03 |
+| `Payments` | The charge of each returned rental, written in the commit of the return | `Id`, `RentalId`, `AmountInCents`, `Status`, `Attempts`, `LastError`, `NextAttemptAt`, `AcceptedAt`, `CreatedAt`, `UpdatedAt` | `UX_Payments_RentalId` | DR-05 |
 | `MotorcycleEvents` | The notifications | `Id`, `MotorcycleId`, `EventType`, `EventData`, `Year`, `SourceEventId`, `ProcessedAt`, `CreatedAt`, `UpdatedAt` | `UX_MotorcycleEvents_SourceEventId` | DR-04 |
 | `OutboxMessages` | Events waiting to be sent, and the sent ones for a time | `Id`, `Position`, `Type`, `Payload`, `OccurredAt`, `SentAt`, `Attempts`, `LastError`, `CreatedAt`, `UpdatedAt` | – | FR-06 |
 | `IdempotencyKeys` | The first answer to a request, to repeat it | `Id`, `Scope`, `Key`, `RequestHash`, `Status`, `Body`, `ContentType`, `Location`, `ClaimedAt`, `ExpiresAt` | `UX_IdempotencyKeys_Scope_Key` | FR-22 |
 
-The payment of a rental (DR-05) has no table yet: planned (#68).
+A rental returned before #320 has no payment. The state `Paid` and the identifier of the confirmation (DR-05) are planned (#68).
 
 ## 5. Endpoints
 
@@ -238,6 +253,7 @@ The API believes a token signed by the identity provider and reads the role in i
 | GET | `/health` | Says that the process answers | anyone | anyone | – |
 | GET | `/health/ready` | Asks the database and the configured broker | anyone | anyone | – |
 | GET | `/health/outbox` | Tells how late the outbox is, in numbers only | administrator | administrator | – |
+| GET | `/health/charges` | Tells how many charges wait and how many were refused, in numbers only | administrator | administrator | – |
 
 With `Swagger:Enabled` on, the API also serves its document and the page of it, to anyone.
 
@@ -258,7 +274,7 @@ With `Swagger:Enabled` on, the API also serves its document and the page of it, 
 - [0009](adr/0009-idempotency-key.md): a repeated request with the same key gets the first answer.
 - [0010](adr/0010-response-time-measurement.md): the response time is measured by k6.
 - [0011](adr/0011-motorcycle-row-lock.md): a rule about a motorcycle and its rentals is kept by a lock of its row.
-- [0012](adr/0012-payment-events-and-live-updates.md): a payment is confirmed by a signed event of a simulator, and the screens are told over SignalR; of it, only the simulator is built.
+- [0012](adr/0012-payment-events-and-live-updates.md): a payment is confirmed by a signed event of a simulator, and the screens are told over SignalR; of it, the simulator (#67) and the request of the charge (#320) are built.
 
 ## 7. Qualities
 
@@ -311,7 +327,8 @@ From the simple to the complex. A part costs something, so it needs a limitation
 - A driver with no person, stored before the sign-in or whose account was erased, cannot act, and nobody can return their rental through the API (RK-60).
 - With the identity provider down, nobody signs in; an API that already read its keys goes on serving, and one that has just started answers 500 to a request with a token (RK-57).
 - The photo and its reference are in two places, and one can be lost without the other: the reading answers 404, and the driver sends the photo again (RK-63).
-- Without a worker, events wait in the outbox and no notification appears.
+- Without a worker, events wait in the outbox and no notification appears; charges wait too.
+- A charge that is never accepted, or that is refused for good, tells nobody: it is seen at `/health/charges` and in the log (RK-73).
 - Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.
 - Nothing runs in the cloud today, so nothing here says how the published environment behaves now.
 
@@ -323,8 +340,8 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 |---|---|---|
 | 2. Parts | `MotorcycleRental/src`, `web`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
 | 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 12 |
-| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 9, foreign keys: 2 |
-| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 22, endpoints of controllers: 19 |
+| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 7, unique indexes: 10, foreign keys: 3 |
+| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 23, endpoints of controllers: 19 |
 | 6. Decisions | `docs/adr` | decision records: 11 |
 | 7. Qualities | non-functional requirements | qualities: 16, addressed: 4, planned: 10, open: 2 |
 | 8. Why each part is here | the evidence and the records each row links | – |

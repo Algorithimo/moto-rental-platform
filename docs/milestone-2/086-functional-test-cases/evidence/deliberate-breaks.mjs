@@ -30,7 +30,7 @@ const breaks = [
   ['(k) one word of a sentence changed', inRow('FT-024', 'Plate already exists', 'Plate already exist'), 'not in the flow or in the code: Plate already exist'],
   ['(l) a stated count changed', () => page.replace(/; no test: \d+/, '; no test: 99'), 'no test: 99 stated'],
   ['(m) an empty "then"', () => page.replace(rowOf('FT-061'), rowOf('FT-061').split(' | ').with(5, ' ').join(' | ')), 'FT-061 has no then'],
-  ['(n) a case taken from an issue in section 9', () => page.replace('| #320 | FT-089, FT-105, FT-107 |', '| #320 | FT-089, FT-107 |'), '#320 does not receive FT-105'],
+  ['(n) a case taken from an issue in section 9', () => page.replace('| #68 | FT-105, FT-107 to FT-110', '| #68 | FT-107 to FT-110'), '#68 does not receive FT-105'],
   ['(o) a case taken from its screen in section 9', () => page.replace('| #34 | FT-025 to FT-028 |', '| #34 | FT-026 to FT-028 |'), 'FT-025 is neither received by its screen'],
   ['(p) a case with no test, and none in the missing tests', inRow('FT-104', /automated \|$/, 'no test: not written |'), 'in the source and not in the page: FT-104'],
   ['(q) a case partly automated said to be checked by a script, whose flow is open in #69', inRow('FT-028', /partly automated: .* \|$/, 'checked by `MotorcycleRental/smoke-test.sh` |'), 'FT-028 is checked by a script and SUC-04 A3 is open in #69'],

@@ -128,6 +128,52 @@ internal sealed class FakeOutbox : FakeRepository<OutboxMessage>, IOutboxReposit
     }
 }
 
+/// <summary>
+/// The charges, with each claim and record noted as it was asked for. What they do to the rows is SQL, and is tested
+/// on the real database (PaymentClaimTests).
+/// </summary>
+internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository
+{
+    /// <summary>What each of the next claims takes; after them, nothing is due.</summary>
+    public Queue<ClaimedCharge[]> Due { get; } = new();
+
+    /// <summary>Set to make the next claims fail, as when the database does not answer.</summary>
+    public Queue<Exception> NextClaimsFailWith { get; } = new();
+
+    /// <summary>Set to make the record of the charge of this rental fail.</summary>
+    public Guid RecordFailsFor { get; set; }
+
+    public List<(DateTime Now, DateTime ClaimedUntil, int Max)> Claims { get; } = [];
+    public List<(string What, Guid RentalId, string? Error, DateTime? At, DateTime? NextAttemptAt)> Recorded { get; } = [];
+
+    public Task<IReadOnlyList<ClaimedCharge>> ClaimDueAsync(DateTime now, DateTime claimedUntil, int max, CancellationToken cancellationToken = default)
+    {
+        if (NextClaimsFailWith.TryDequeue(out var failure)) throw failure;
+        Claims.Add((now, claimedUntil, max));
+        return Task.FromResult<IReadOnlyList<ClaimedCharge>>(Due.TryDequeue(out var due) ? due : []);
+    }
+
+    public Task RecordAcceptedAsync(ClaimedCharge claim, DateTime acceptedAt, DateTime nextAttemptAt) =>
+        RecordAsync(("accepted", claim.RentalId, null, acceptedAt, nextAttemptAt));
+
+    public Task RecordRefusedAsync(ClaimedCharge claim, string error) =>
+        RecordAsync(("refused", claim.RentalId, error, null, null));
+
+    public Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt) =>
+        RecordAsync(("failed", claim.RentalId, error, null, nextAttemptAt));
+
+    public PaymentLine Line { get; set; } = new(0, null, 0, 0);
+
+    public Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default) => Task.FromResult(Line);
+
+    private Task RecordAsync((string, Guid RentalId, string?, DateTime?, DateTime?) record)
+    {
+        if (record.RentalId == RecordFailsFor) return Task.FromException(new TimeoutException("The database did not answer"));
+        lock (Recorded) Recorded.Add(record);
+        return Task.CompletedTask;
+    }
+}
+
 internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public FakeMotorcycles Motorcycles { get; } = new();
@@ -135,6 +181,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     public FakeRentals Rentals { get; }
     public FakeMotorcycleEvents MotorcycleEvents { get; } = new();
     public FakeOutbox Outbox { get; } = new();
+    public FakePayments Payments { get; } = new();
 
     public FakeUnitOfWork() => Rentals = new FakeRentals(Drivers, Motorcycles);
 
@@ -149,6 +196,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     IRentalRepository IUnitOfWork.Rentals => Rentals;
     IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => MotorcycleEvents;
     IOutboxRepository IUnitOfWork.Outbox => Outbox;
+    IPaymentRepository IUnitOfWork.Payments => Payments;
 
     public Task<int> CommitAsync()
     {
@@ -162,7 +210,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     {
         foreach (var repository in Repositories) repository.Discard();
     }
-    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox];
+    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox, Payments];
     public void Dispose() { }
 }
 
@@ -174,6 +222,7 @@ internal sealed class FailingUnitOfWork(Exception failure) : IUnitOfWork
     public IRentalRepository Rentals => throw failure;
     public IMotorcycleEventRepository MotorcycleEvents => throw failure;
     public IOutboxRepository Outbox => throw failure;
+    public IPaymentRepository Payments => throw failure;
     public Task<int> CommitAsync() => throw failure;
     public void DiscardChanges() { }
     public void Dispose() { }

@@ -196,6 +196,8 @@ namespace MotorcycleRental.Application.Services
             [
                 ExpectedRefusal.Rule<InvalidDomainOperationException>("Cannot process return: {Reason}"),
                 // Another request returned this rental between our read and our save.
+                // The database finds it in the payment, of which a rental has one, or in the version of the rental.
+                ExpectedRefusal.LastGuard("Rental returned by another request at the same moment"),
                 ExpectedRefusal.Conflict("Rental is not active", "Rental returned by another request at the same moment"),
             ], async () =>
             {
@@ -218,6 +220,8 @@ namespace MotorcycleRental.Application.Services
                 rental.ProcessReturn(request.ReturnDate!.Value, _clock.Today());
 
                 await _unitOfWork.Rentals.UpdateAsync(rental);
+                // Only stored here, in the commit of the return: the worker asks the provider for it (ADR 0012)
+                await _unitOfWork.Payments.AddAsync(Payment.For(rental));
                 await _unitOfWork.CommitAsync();
 
                 _logger.LogInformation("Rental returned: {RentalId}", rental.Id);

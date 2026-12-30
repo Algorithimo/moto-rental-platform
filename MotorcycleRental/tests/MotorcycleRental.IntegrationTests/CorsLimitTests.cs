@@ -75,6 +75,7 @@ public class CorsLimitTests(ApiFixture api)
     [InlineData("/api/admin/motorcycles")]
     [InlineData("/health/ready")]
     [InlineData("/health/outbox")]
+    [InlineData("/health/charges")]
     [InlineData("/health")]
     [InlineData("/nothing-here")]
     public async Task A_preflight_over_the_limit_is_refused_at_every_address_health_included(string path)

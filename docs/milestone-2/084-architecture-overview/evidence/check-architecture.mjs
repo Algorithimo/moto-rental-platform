@@ -34,8 +34,8 @@ for (const file of readdirSync(join(root, api, 'Controllers'), { recursive: true
 const mapped = [];
 for (const [, call, argument] of all(read(`${api}/Program.cs`), /\bapp\.(Map\w*)\(\s*("[^"]*"|[\w.]*)/g)) {
   if (call === 'MapHealthChecks') mapped.push(`GET ${argument.slice(1, -1)}`);
-  else if (call === 'MapGet' && argument === 'OutboxStateEndpoint.Path') {
-    mapped.push(`GET ${/Path = "([^"]+)"/.exec(read(`${api}/Health/OutboxStateEndpoint.cs`))?.[1]}`);
+  else if (call === 'MapGet' && /^\w+StateEndpoint\.Path$/.test(argument)) {
+    mapped.push(`GET ${/Path = "([^"]+)"/.exec(read(`${api}/Health/${argument.slice(0, -'.Path'.length)}.cs`))?.[1]}`);
   } else if (call !== 'MapControllers') differ(`endpoints: a call of Program.cs that this script does not know: ${call}(${argument})`);
 }
 const endpoints = [...controllers, ...mapped];

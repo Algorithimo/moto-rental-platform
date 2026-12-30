@@ -62,8 +62,8 @@ for (const file of sources.filter((f) => /[\\/]Controllers[\\/]/.test(f))) {
 const health = [];
 const program = read(`${src}/MotorcycleRental.Api/Program.cs`);
 for (const [, path] of all(program, /\bapp\.MapHealthChecks\(\s*"([^"]+)"/g)) health.push(`GET ${path}`);
-if (/\bapp\.MapGet\(\s*OutboxStateEndpoint\.Path/.test(program)) {
-  health.push(`GET ${/Path = "([^"]+)"/.exec(read(`${src}/MotorcycleRental.Api/Health/OutboxStateEndpoint.cs`))?.[1]}`);
+for (const [, name] of all(program, /\bapp\.MapGet\(\s*(\w+StateEndpoint)\.Path/g)) {
+  health.push(`GET ${/Path = "([^"]+)"/.exec(read(`${src}/MotorcycleRental.Api/Health/${name}.cs`))?.[1]}`);
 }
 const literals = unique(sources.flatMap((f) => read(join(src, f)).split('\n')
   .flatMap((line) => all(line, /"((?:[^"\\]|\\.)*)"/g).map((m) => m[1].replaceAll('{IdempotencyKey.Header}', 'Idempotency-Key')))));

@@ -1,0 +1,44 @@
+$ node docs/tools/check-plan.mjs docs/milestone-2/320-charge-request/plan.md
+1 plans checked, 0 problems
+[exit 0]
+
+$ node docs/tools/check-artifacts.mjs
+0 problems
+[exit 0]
+
+$ node docs/tools/check-roadmap.mjs
+145 listed issues, 57 tasks: 0 problems, 0 warnings
+[exit 0]
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+169 references, 0 broken
+[exit 0]
+
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs
+23 breaks, 0 not as expected
+[exit 0]
+
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+21 seconds, 0 differences
+[exit 0]
+
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+0 differences
+[exit 0]
+
+$ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+0 differences
+[exit 0]
+

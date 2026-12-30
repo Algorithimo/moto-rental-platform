@@ -111,7 +111,7 @@ Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh
 
 #### Simulador de pagamento
 
-**É um simulador: nenhum dinheiro real se move, e não existe dado de cartão nem de banco.** Ele faz o papel do provedor de pagamento: recebe a cobrança de uma locação e, 2 segundos depois, envia um evento assinado que diz que ela foi paga. O contrato é o [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md); o código, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator`. A plataforma ainda não pede a cobrança (#320) nem recebe o evento (#68): numa pilha recém-iniciada ele não envia nada, e o evento de uma cobrança feita à mão não encontra quem o receba.
+**É um simulador: nenhum dinheiro real se move, e não existe dado de cartão nem de banco.** Ele faz o papel do provedor de pagamento: recebe a cobrança de uma locação e, 2 segundos depois, envia um evento assinado que diz que ela foi paga. O contrato é o [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md); o código, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator`. A plataforma pede a ele a cobrança de cada devolução (veja [Cobrança da devolução](#cobrança-da-devolução)), mas ainda não recebe o evento (#68): a API recusa cada um, e o simulador desiste depois de 8 tentativas.
 
 São dois endereços, cada um com o seu segredo, gravado no `.env`:
 
@@ -255,6 +255,12 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Outbox:BatchSize` | Só no worker: quantos eventos são enviados em cada transação | `20` | `20` |
 | `Outbox:MaxRetryDelaySeconds` | Só no worker: maior espera entre tentativas quando o envio falha. A espera começa no intervalo de busca e dobra a cada falha | `60` | `60` |
 | `Outbox:RemoveSentAfterDays` | Só no worker: depois de quantos dias do envio um evento é apagado da tabela; maior que zero | `7` | `7` |
+| `Payments:Provider` | Só no worker: a quem as cobranças são pedidas. `None`, a ninguém: elas esperam, e o worker avisa no log ao subir; `Http`, a um provedor que fala o contrato do [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md); outro valor impede a partida. O Compose usa `Http`, com o simulador | `None` | `None` |
+| `Payments:Url`, `Payments:Secret` | Só no worker: o endereço do provedor e o segredo com que ele reconhece a plataforma, obrigatórios com `Http`; sem um deles o worker não sobe | Vazios | Vazios |
+| `Payments:PollingIntervalSeconds`, `Payments:BatchSize` | Só no worker: segundos entre duas buscas por cobranças a pedir, e quantas são pedidas ao mesmo tempo | `1`, `10` | `1`, `10` |
+| `Payments:AttemptTimeoutSeconds` | Só no worker: quanto espera a resposta de um pedido | `10` | `10` |
+| `Payments:FirstRetryDelaySeconds`, `Payments:MaxRetryDelaySeconds` | Só no worker: espera depois da primeira falha, que dobra a cada nova falha, e a maior espera | `5`, `300` | `5`, `300` |
+| `Payments:AskAgainAfterSeconds` | Só no worker: depois de quanto tempo uma cobrança aceita é pedida de novo, enquanto a confirmação não chega | `3600` | `3600` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Swagger:AuthorizationUrl`, `Swagger:TokenUrl` | Endereços do provedor de identidade que o navegador abre; com os dois, a página do Swagger oferece a tela de entrada dele. Sem eles, recebe só um token colado | Vazios | O Keycloak local |
 | `Authentication:Issuer` | Emissor dos tokens em que a API acredita, comparado letra por letra. Obrigatório: sem ele a API não sobe, e não existe configuração que desligue a proteção | Vazio | `http://localhost:8180/realms/moto-rental` |
@@ -262,7 +268,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Authentication:Audience`, `Authentication:RoleClaim` | Para quem o token precisa ter sido emitido, e o campo dele que traz os papéis | `moto-rental-api`, `roles` | Os mesmos |
 | `Authentication:RequireHttpsMetadata` | `true`, `false`: `false` aceita ler as chaves por http, só para a máquina local | `true` | `false` |
 | `Cors:AllowedOrigins` | Lista de origens de onde um navegador pode chamar a API (`Cors__AllowedOrigins__0=https://...`); as outras não recebem `Access-Control-Allow-Origin`. O navegador pode guardar por 10 minutos a resposta do preflight de uma origem permitida (`Access-Control-Max-Age`, em `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`) | Vazia: nenhuma origem | `http://localhost:4200` (o front-end local, #31; no Compose, a variável `Cors__AllowedOrigins__0` do serviço `api`) |
-| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. Dos endereços de saúde, só `/health` não conta; `/health/ready` e `/health/outbox` contam como os demais endereços. O documento da API (`/swagger/v1/swagger.json`) e cada arquivo da sua página contam como os demais endereços. O preflight de CORS (`OPTIONS` com `Origin` e `Access-Control-Request-Method`) conta no mesmo limite, em qualquer endereço, `/health` incluído. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
+| `RateLimit:PermitsPerMinute` | Requisições que cada endereço de cliente pode fazer numa janela de um minuto; acima disso a resposta é 429 com `Retry-After`. O endereço é o mais à direita de `X-Forwarded-For` (o que a entrada da plataforma acrescenta) ou, sem o cabeçalho, o da conexão. Dos endereços de saúde, só `/health` não conta; `/health/ready`, `/health/outbox` e `/health/charges` contam como os demais endereços. O documento da API (`/swagger/v1/swagger.json`) e cada arquivo da sua página contam como os demais endereços. O preflight de CORS (`OPTIONS` com `Origin` e `Access-Control-Request-Method`) conta no mesmo limite, em qualquer endereço, `/health` incluído. 0 ou menos desliga o limite. `RateLimit:WindowSeconds` (padrão 60) muda a janela, para os testes | `100` | `100` |
 | `RequestLimits:MaxJsonBodyBytes` | Maior corpo de uma requisição, em bytes; acima disso a resposta é 413 e nada é gravado | `65536` | `65536` |
 | `RequestLimits:MaxPhotoBytes` | Maior foto da CNH, em bytes; acima disso a resposta é 413 e nada é gravado | `5242880` | `5242880` |
 | `Idempotency:KeyLifetimeHours` | Por quantas horas, a partir da primeira requisição, a resposta de uma `Idempotency-Key` é guardada; maior que zero | `24` | `24` |
@@ -271,7 +277,7 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Database:MigrateOnStartup` | `true`, `false` | `false` | `true` |
 | `Database:Authentication` | `Password` (a senha vem na conexão), `ManagedIdentity` (a conexão não traz senha: cada conexão nova entra com um token do Microsoft Entra da identidade gerenciada, a de `AZURE_CLIENT_ID` quando definida); outro valor impede a partida | `Password` | `Password` |
 
-As quatro chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`). As três `Idempotency` também, ou a API não sobe (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencySettings.cs`).
+As quatro chaves `Outbox` precisam ser maiores que zero, ou o worker não sobe (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/OutboxSetting.cs`). As seis de tempo e quantidade de `Payments` também (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/PaymentSetting.cs`). As três `Idempotency` também, ou a API não sobe (`MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencySettings.cs`).
 
 Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabled=true`.
 
@@ -295,6 +301,7 @@ As regras de negócio, numeradas e com arquivo e linha, estão em [docs/process.
 - Só aluga quem já enviou a foto da CNH: sem ela, a locação recebe 409 ("The photo of your driving licence was not received. Send it before renting") e nada é gravado (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`). O cadastro diz em `cnhImageReceived` se a foto foi recebida.
 - A locação começa no dia seguinte ao da criação, contado no fuso do negócio (`Business:TimeZone`, Brasília); o cliente não escolhe a data.
 - Simula e processa a devolução. Antes do previsto: multa de 20% (plano de 7 dias) ou 40% (plano de 15 dias) sobre as diárias não usadas. Uma devolução no próprio dia do início cobra uma diária, e a multa, quando o plano tem, incide sobre as restantes. Depois do previsto: R$ 50 por dia adicional. Uma data de devolução anterior ao início é recusada. A devolução também recusa uma data anterior ao dia em que é registrada, contado em Brasília, e uma data posterior ao fim previsto, a não ser que seja o próprio dia do registro: a locação já atrasada só aceita a data de hoje. A moto entregue num dia e registrada no seguinte é cobrada pelo dia seguinte. A simulação aceita qualquer data a partir do início, menos uma tão distante que o valor passe do maior que uma locação guarda, recusada com 400.
+- A devolução grava junto a cobrança do valor final, e a resposta dela não espera o provedor de pagamento (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs`).
 
 ### O que diverge do enunciado
 
@@ -342,7 +349,24 @@ Como ler:
 
 O despachante grava o que fez no fim de cada rodada: durante uma rodada longa (broker que não responde), os eventos já enviados ainda contam e a tentativa em curso não aparece. A resposta não traz conteúdo, identificador nem texto de erro de evento, e não há alerta nem limite definido. O worker também registra no log, a cada rodada em que há evento à espera, a idade e as tentativas do mais antigo.
 
-A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-outbox.md). Quanto um evento demora do cadastro até a notificação, numa carga pequena e local, está em [docs/outbox-baseline.md](docs/outbox-baseline.md) (em inglês), para comparar com uma mudança futura.
+A decisão e as alternativas do outbox estão no [ADR 0008](docs/adr/0008-transactional-outbox.md). Quanto um evento demora do cadastro até a notificação, numa carga pequena e local, está em [docs/outbox-baseline.md](docs/outbox-baseline.md) (em inglês), para comparar com uma mudança futura.
+
+## Cobrança da devolução
+
+A devolução grava, na mesma transação, a cobrança do valor final na tabela `Payments`: uma por locação, em centavos. O worker (`MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`) pede cada uma ao provedor de pagamento, que hoje é o [simulador](#simulador-de-pagamento): nenhum dinheiro real se move. A cobrança tem o identificador da locação, então pedir de novo é pedir a mesma.
+
+- Se o provedor não responde, ou responde um erro, a cobrança guarda as tentativas e o último erro e é pedida de novo, sem limite de vezes, com uma espera que dobra de 5 segundos a 5 minutos. As outras cobranças e as notificações das motos não esperam por ela.
+- Se ele recusa de vez (422), a cobrança fica `Refused` e não é pedida de novo. A locação continua concluída, e o entregador pode alugar outra vez.
+- Aceita não quer dizer paga: a confirmação do pagamento ainda não é recebida (#68), e enquanto isso a mesma cobrança é pedida de novo a cada hora.
+- Uma locação devolvida antes da #320 não tem cobrança.
+
+`GET /health/charges`, só para o administrador (`MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs`), mostra como elas estão:
+
+```json
+{ "waiting": 1, "oldestAgeSeconds": 24, "mostAttempts": 3, "refused": 0 }
+```
+
+`waiting` conta as que o provedor nunca aceitou. Antigas e com 0 tentativas: não há worker em execução, ou ele não tem provedor (`Payments:Provider`). Com muitas tentativas: o provedor não responde ou recusa o segredo, e o motivo está em `LastError` da linha e no log do worker. `refused` são as recusadas de vez. Não há alerta.
 
 ## Novas tentativas
 
@@ -374,6 +398,7 @@ A decisão e as alternativas estão no [ADR 0008](docs/adr/0008-transactional-ou
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 | GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário; 429 acima do limite de requisições do endereço |
 | GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde; 429 acima do limite de requisições do endereço. Não entra no `/health/ready` |
+| GET | `/health/charges` | Cobranças que o provedor ainda não aceitou, há quantos segundos a mais antiga espera, o maior número de tentativas entre elas e quantas foram recusadas de vez; 503 e 429 como em `/health/outbox`. Não entra no `/health/ready` |
 
 As listas de motos, de motos disponíveis e de locações de um entregador, e a de notificações, respondem uma página em `data`: `items`, `page`, `pageSize` e `total` (o da lista inteira). Sem parâmetros vem a primeira página, com 20 itens; `pageSize` vai até 100; uma página depois do fim vem vazia, com o total; página ou tamanho fora do intervalo recebe 400 com o campo.
 
@@ -411,7 +436,7 @@ Uma resposta de sucesso tem o envelope `success`, `data`, `message` e `errors` (
 }
 ```
 
-Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs`). `/health` e `/health/ready` respondem em texto; `/health/outbox` responde um JSON sem o envelope.
+Um teste percorre todos os endpoints e confere o formato (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EveryEndpointTests.cs`). `/health` e `/health/ready` respondem em texto; `/health/outbox` e `/health/charges` respondem um JSON sem o envelope.
 
 ### Repetir uma requisição sem repetir o efeito
 

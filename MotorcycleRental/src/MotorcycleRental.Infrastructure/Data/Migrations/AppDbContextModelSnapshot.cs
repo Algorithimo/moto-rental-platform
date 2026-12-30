@@ -110,6 +110,54 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                     b.ToTable("Motorcycles", (string)null);
                 });
 
+            modelBuilder.Entity("MotorcycleRental.Domain.Entities.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("AmountInCents")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RentalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("IX_Payments_NextAttemptAt")
+                        .HasFilter("\"Status\" = 'Waiting'");
+
+                    b.HasIndex("RentalId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Payments_RentalId");
+
+                    b.ToTable("Payments", (string)null);
+                });
+
             modelBuilder.Entity("MotorcycleRental.Domain.Entities.Rental", b =>
                 {
                     b.Property<Guid>("Id")
@@ -418,6 +466,15 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                         });
 
                     b.Navigation("Plate")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("MotorcycleRental.Domain.Entities.Payment", b =>
+                {
+                    b.HasOne("MotorcycleRental.Domain.Entities.Rental", null)
+                        .WithMany()
+                        .HasForeignKey("RentalId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

@@ -18,8 +18,9 @@ using RabbitMQ.Client.Exceptions;
 namespace MotorcycleRental.IntegrationTests.Support;
 
 /// <summary>
-/// A worker that only consumes, with the queues of a virtual host made for one test and a door between it and the
-/// database. The worker of the suite does not see these events.
+/// A worker that consumes and does not send, with the queues of a virtual host made for one test and a door between it
+/// and the database. The worker of the suite does not see these events. It asks for the charges when the settings of
+/// the test name a provider.
 /// </summary>
 internal sealed class WorkerOfItsOwn : IAsyncDisposable
 {
@@ -27,11 +28,13 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
 
     private readonly RabbitMQOptions _broker;
     private readonly string _connectionString;
+    private readonly (string Key, string Value)[] _settings;
     private IHost? _host;
 
-    public WorkerOfItsOwn(string connectionString, RabbitMQOptions broker)
+    public WorkerOfItsOwn(string connectionString, RabbitMQOptions broker, (string Key, string Value)[] settings)
     {
         _broker = broker;
+        _settings = settings;
         var database = new NpgsqlConnectionStringBuilder(connectionString);
         Door = new DatabaseDoor(database.Host!, database.Port);
         // Short limits, so that a database that never answers is noticed soon
@@ -45,13 +48,17 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
 
     public RecordingLogger Log { get; } = new();
 
+    /// <summary>What the rest of the worker writes.</summary>
+    public RecordedLog EveryLog { get; } = new();
+
     public async Task StartAsync()
     {
         var builder = WorkerHost.CreateBuilder([], settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:DefaultConnection"] = _connectionString,
             ["Messaging:Provider"] = "RabbitMQ",
-        }));
+        }).AddInMemoryCollection(_settings.ToDictionary(s => s.Key, s => (string?)s.Value)));
+        builder.Services.AddSingleton<ILoggerFactory>(EveryLog);
         builder.Services.AddSingleton(Options.Create(_broker));
         builder.Services.AddSingleton<ILogger<MotorcycleEventConsumer>>(Log);
         builder.Services.AddScoped<MotorcycleCreatedHandler>();

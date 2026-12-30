@@ -1,0 +1,13 @@
+$ docker compose down --volumes  [exit 0]
+container i27_keycloak is unhealthy
+$ docker compose up -d --wait   [exit 1, 211 s]
+realms stored: master 
+-- corrected, and the container that runs is left alone
+container i27_keycloak is unhealthy
+$ docker compose up -d --wait   [exit 1, 3 s]
+-- docker compose restart keycloak
+$ docker compose up -d --wait   [exit 0, 16 s]
+admin: sub 6984629c-9264-428d-b62e-f549e32ffbe0, roles ["admin"]
+driver: sub 0858ba00-d41c-4e94-a4c6-35d5e4a2456e, roles ["driver"]
+the administrator of the console signs in: 200
+a new person signed up, back at the address of Swagger: roles ["driver"], aud "moto-rental-api"; origin allowed to the front end: http://localhost:4200

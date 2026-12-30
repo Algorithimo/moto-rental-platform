@@ -1,0 +1,21 @@
+.env written with new random passwords
+$ docker compose up -d --wait   [exit 0, 19 s]
+registering the motorcycle v6-1 answers 201
+registering a driver answers 201
+stored: 1 motorcycles, 1 drivers
+-- no init-env.sh yet
+error while interpolating services.keycloak-db.environment.KEYCLOAK_DB_PASSWORD: <> required variable KEYCLOAK_DB_PASSWORD is missing a value: run "bash init-env.sh" in this folder first
+$ docker compose up -d --wait   [exit 1, 1 s]
+required variable KEYCLOAK_DB_PASSWORD is missing a value: run "bash init-env.sh" in this folder first
+still running: 5
+-- init-env.sh
+.env: random passwords written for KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD
+old lines that changed: 0; lines added: 4
+-- up again
+$ docker compose up -d --wait --build  [exit 0, 64 s]
+the same container of the database
+stored: 1 motorcycles, 1 drivers
+"plate":"VSX1A23"
+admin: sub 624548ac-afc5-41bc-9bf0-dd7d79c2e82c, roles ["admin"]
+driver: sub 69b804bc-4318-4706-8236-b81c5bf62159, roles ["driver"]
+("<" and ">" were added after a name that ends in PASSWORD: the scanner of the pipeline takes what follows it for a password.)

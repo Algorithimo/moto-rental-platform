@@ -1,0 +1,18 @@
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+endpoints in the code: 20 (17 of controllers, 3 of Program.cs)
+tables: 6, unique indexes: 8, foreign keys: 2
+  Drivers: Id, BirthDate, CNHImageUrl, CNHType, CreatedAt, Identifier, Name, UpdatedAt, CNHNumber, CNPJ
+  Motorcycles: Id, CreatedAt, Identifier, Model, UpdatedAt, Year, Plate
+  Rentals: Id, AdditionalAmount, CreatedAt, DailyRate, DriverId, FinalAmount, MotorcycleId, PenaltyAmount, Plan, ReturnDate, Status, TotalAmount, UpdatedAt, xmin, EndDate, ExpectedEndDate, StartDate
+  MotorcycleEvents: Id, CreatedAt, EventData, EventType, MotorcycleId, ProcessedAt, SourceEventId, UpdatedAt, Year
+  OutboxMessages: Id, Attempts, CreatedAt, LastError, OccurredAt, Payload, Position, SentAt, Type, UpdatedAt
+  IdempotencyKeys: Id, Body, ClaimedAt, ContentType, ExpiresAt, Key, Location, RequestHash, Scope, Status
+services: 9 (postgres, pgadmin, rabbitmq, api, worker, keycloak-db, keycloak, client-agent, egress-proxy)
+decision records: 10, qualities: 16
+endpoints: 20 in the code, 20 in the page
+operations of the document tests: 17, the same
+tables: 6 and 6; unique indexes: 8; foreign keys: 2
+services: 9; decision records: 10; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 50
+0 differences
+[exit 0]

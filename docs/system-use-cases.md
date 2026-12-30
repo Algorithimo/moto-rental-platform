@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.0, 2026-12-29, checked against the code at commit `6465db5` (#85). Written under the standing instruction; approval of the owner pending. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.0, 2026-12-29, checked against the code at commit `6465db5` (#85), with the local identity provider of #27. Written under the standing instruction; approval of the owner pending. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -68,24 +68,24 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Business use case:** UC-13.
 - **Requirements:** FR-30, FR-31.
 - **Screen:** planned (#32).
-- **Precondition:** the person has an account at the identity provider, planned (#27).
-- **Endpoint:** none of the API. The sign-in happens at the identity provider, planned (#27), and the API checks the token it receives, planned (#28).
+- **Precondition:** the person has an account at the identity provider. Today it runs on the local stack only and starts with a test administrator and a test driver.
+- **Endpoint:** none of the API. The sign-in happens at the identity provider, and the API checks the token it receives, planned (#28). Until the application exists, only the script `MotorcycleRental/get-token.sh` asks for a token, for the two test people.
 - **Main flow:**
   1. The person asks to sign in, and the application sends them to the identity provider, planned (#32).
-  2. The person proves who they are at the identity provider, planned (#27).
-  3. The provider sends the person back with a token that carries the role, `admin` or `driver`, planned (#27, #32).
+  2. The person proves who they are at the identity provider.
+  3. The provider sends the person back to the application, planned (#32), with what the application exchanges for a token. The token carries the role, `admin` or `driver`.
   4. The application shows what the role may use and hides the rest, planned (#32). The API checks the token and the role at each request, planned (#28).
 - **Alternative flows:**
-  - A1. The person has no account: they create one at the identity provider and get the role driver, planned (#27).
+  - A1. The person has no account: they create one at the identity provider and get the role driver.
   - A2. The person signs out, and nothing of their role is shown any more, planned (#32). A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
   - A3. The token ends, after five minutes locally: the request is answered 401, and the application renews the token and repeats it, planned (#28, #32).
   - A4. The provider is down and the API already has its keys: requests with a token still valid are answered as usual, planned (#28).
 - **Exceptions:**
-  - E1. The provider does not accept what the person typed: the provider says so and no token is given, planned (#27).
+  - E1. The provider does not accept what the person typed: the provider says so and no token is given.
   - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored, planned (#28).
   - E3. A token whose role may not do the action: 403, nothing is stored, planned (#28).
   - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403, planned (#28). The tolerance of the clock at that end is decided in #28.
-  - E5. The provider is down: nobody can sign in or renew, planned (#27). The status of a request when the API cannot read the keys of the provider is decided in #28.
+  - E5. The provider is down: nobody can sign in or renew. The status of a request when the API cannot read the keys of the provider is decided in #28.
   - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored, planned (#28).
 - **Rules:** BR-22, not applied today: planned (#28, #29).
 

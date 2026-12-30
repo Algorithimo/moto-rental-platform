@@ -9,7 +9,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 ## Estado atual
 
 - Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API e do worker e os inicia com o banco e o broker. A API foi publicada no Azure, e o ambiente está desligado desde 2026-12-29 até a migração para o Azure ([roadmap](docs/roadmap.md), Milestone 5): hoje nada responde numa URL pública. O worker e o broker nunca foram publicados (veja [Nuvem (Azure)](#nuvem-azure)).
-- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
+- Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). Não tem autenticação: a API não pergunta quem chama. O provedor de identidade local já existe no Compose, com duas pessoas de teste, e a API ainda não o usa. Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
 ## Tecnologias
@@ -22,8 +22,9 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | FluentValidation | Validação das requisições | `MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs` |
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
+| Keycloak 26.8.4 | Provedor de identidade local, com os papéis `admin` e `driver`. A API ainda não o usa | `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRental/docker-compose.yml` |
 | Docker | Imagens da API e do worker, do mesmo Dockerfile, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
-| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin e o RabbitMQ locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
+| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin, o RabbitMQ e o Keycloak locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
 ## Estrutura
 
@@ -39,8 +40,11 @@ MotorcycleRental/
 ├── tests/                                testes unitários e de integração
 ├── Dockerfile
 ├── docker-compose.yml
+├── keycloak/                             o provedor de identidade local: pessoas de teste, papéis e banco
 ├── init-env.sh                           grava as senhas locais em .env
+├── get-token.sh                          mostra um token de uma das pessoas de teste
 ├── check-ports.sh                        confere se o Compose publica as portas só na própria máquina
+├── check-realm.sh                        confere o arquivo do provedor de identidade
 └── smoke-test.sh
 ```
 
@@ -61,17 +65,31 @@ bash init-env.sh
 docker compose up -d --build --wait
 ```
 
-O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local. O arquivo não é versionado, e o script não mexe nele se já existir.
+O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local e para cada pessoa de teste. O arquivo não é versionado. Se ele já existir, o script só acrescenta as senhas que faltam e deixa as outras linhas como estão: quem já tinha a pilha roda o script de novo antes do próximo `docker compose`, que sem isso para com a mensagem `run "bash init-env.sh" in this folder first`.
 
 - API: http://localhost:8080/health/ready e http://localhost:8080/swagger
 - Painel do RabbitMQ: http://localhost:15672
 - pgAdmin: http://localhost:5050
+- Console do Keycloak: http://localhost:8180/admin, usuário `admin`, senha `KEYCLOAK_ADMIN_PASSWORD` do `.env`
 
 A pilha responde só na própria máquina: cada porta é publicada em `127.0.0.1` (`MotorcycleRental/docker-compose.yml`), e nenhuma outra máquina da rede a alcança. No Linux isso pede Docker Engine 28.0.0 ou mais novo: antes dele, máquinas do mesmo segmento de rede alcançavam portas publicadas no loopback ([documentação do Docker](https://docs.docker.com/engine/network/port-publishing/)). Uma pilha que já está de pé mantém as portas antigas até os contêineres serem recriados (`docker compose up -d`, com os mesmos serviços).
 
-A API do Compose roda como na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`.
+A API do Compose roda como na nuvem (ambiente Production); as migrations na partida, o Swagger e o RabbitMQ são ligados por variáveis de ambiente no `docker-compose.yml` (veja "Configuração"). Para parar e apagar os dados: `docker compose down --volumes`, que apaga juntos os entregadores e as contas do Keycloak, porque os dois ficam no mesmo PostgreSQL.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`), constrói as imagens, sobe a API e o worker com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que os dois processos não rodam como root, cadastra uma moto do ano de corte, espera o worker gravar a notificação e remove tudo. Além do Docker, o script precisa do Node na máquina (a conferência das portas). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
+#### Token de uma pessoa de teste
+
+O Keycloak sobe com duas contas de teste, inventadas: `admin@example.test`, com o papel `admin`, e `driver@example.test`, com o papel `driver` (`MotorcycleRental/keycloak/import/moto-rental-realm.json`). As senhas são aleatórias e ficam no `.env` da máquina. Na pasta `MotorcycleRental`, num shell bash (no Windows, o Git Bash):
+
+```bash
+bash get-token.sh admin --claims      # o conteúdo do token; o papel está em "roles"
+TOKEN=$(bash get-token.sh driver)     # o token de acesso, que vale 5 minutos
+```
+
+A API ainda não lê o token: isso é a issue #28. As contas são criadas na primeira partida, e daí em diante ficam no banco: apagar o `.env` e gravar outro não muda a senha das pessoas nem a do console, e uma mudança no arquivo do realm não chega a uma pilha que já existe. Nos dois casos o caminho é `docker compose down --volumes`, que também apaga os entregadores.
+
+O Keycloak pede perto de 600 MB de memória (o limite do contêiner é 1 GB), uma imagem de 751 MB e cerca de um minuto na primeira partida.
+
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker e o Keycloak com banco e broker em um projeto do Compose separado, consulta `/health/ready`, confere que os dois processos não rodam como root, cadastra uma moto do ano de corte, espera o worker gravar a notificação, pega um token de cada pessoa de teste e confere o papel nele, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-22 ([docs/issues/011-dockerfile](docs/issues/011-dockerfile/result.md)).
 
 ### API pelo SDK, dependências no Compose
 
@@ -84,6 +102,8 @@ cd moto-rental-platform/MotorcycleRental
 # Senhas locais (arquivo .env) e PostgreSQL, pgAdmin e RabbitMQ, sem o contêiner da API
 bash init-env.sh
 docker compose up -d --wait postgres pgadmin rabbitmq
+# Opcional: o provedor de identidade, que a API ainda não usa
+# docker compose up -d --wait keycloak
 
 # As credenciais não estão nos arquivos de configuração: entram por variáveis de ambiente
 set -a; . ./.env; set +a

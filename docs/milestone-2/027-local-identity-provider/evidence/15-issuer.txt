@@ -1,0 +1,13 @@
+localhost
+  issuer http://localhost:28180/realms/moto-rental
+  jwks_uri http://localhost:28180/realms/moto-rental/protocol/openid-connect/certs
+  authorization_endpoint http://localhost:28180/realms/moto-rental/protocol/openid-connect/auth
+127.0.0.1
+  issuer http://localhost:28180/realms/moto-rental
+  jwks_uri http://127.0.0.1:28180/realms/moto-rental/protocol/openid-connect/certs
+  authorization_endpoint http://localhost:28180/realms/moto-rental/protocol/openid-connect/auth
+inside the network
+  issuer http://localhost:28180/realms/moto-rental
+  jwks_uri http://keycloak:8080/realms/moto-rental/protocol/openid-connect/certs
+  authorization_endpoint http://localhost:28180/realms/moto-rental/protocol/openid-connect/auth
+keys read inside the network: 2

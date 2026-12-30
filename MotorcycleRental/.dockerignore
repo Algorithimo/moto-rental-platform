@@ -12,6 +12,10 @@ Dockerfile
 docker-compose.yml
 smoke-test.sh
 init-env.sh
+get-token.sh
+check-ports.sh
+check-realm.sh
+keycloak/
 .env
 .env.example
 client-agent/

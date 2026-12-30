@@ -12,6 +12,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 |---|---|---|---|---|
 | T58 | #282 put the threat model of the system in the repository | done | none (a document) | PA-84, PA-85 |
 | T59 | #26 ADR 0003, identity provider | done | none (a document) | PA-86, PA-87 |
+| T60 | #27 local identity provider in Compose | done | none new (the smoke test of the image gained checks) | PA-89, PA-94 |
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 
@@ -52,6 +53,13 @@ Other options: close #39 then, or do it as a study of Redis, said as such.
 Where: #39, #40 (which depends on it), NFR-11.
 If changed: the state of those issues and the text of NFR-11.
 
+### PA-89 - A change of the realm file does not reach a stack that exists
+State: OPEN
+Chosen: say so in the README. The way is `docker compose down --volumes`, which erases the drivers too.
+Other options: apply the file at each start, which would undo what was changed by hand in the console.
+Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRental/docker-compose.yml`.
+If changed: one more service, or a script, that applies the file.
+
 ### PA-90 - The approval of the architecture overview is pending
 State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
@@ -80,11 +88,18 @@ Other options: recommended to #66: the platform asks for the charge when it regi
 Where: SUC-15 and SUC-16 of `docs/system-use-cases.md`, issues #66, #67 and #70.
 If changed: those two use cases.
 
+### PA-94 - The third criterion of #27 is met in part
+State: OPEN, not answered by the owner
+Chosen: in the work, by the option ADR 0003 recommends (D186): the versioned file has the test people, marked as such, and their random passwords stay outside the repository.
+Other options: the passwords in the realm file, as the criterion says. TM-44 would then be accepted by decision of the owner, and not treated.
+Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRental/init-env.sh`, `MotorcycleRental/get-token.sh`, `MotorcycleRental/check-realm.sh`.
+If changed: small, in those files and in the Compose file, but it reaches only a stack whose data was erased (PA-89).
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
 |---|---|---|
-| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. |
+| T58 #282 | `docs/threat-model.md` | #27 has a criterion that versions the test credentials, and question 12 of the page asks that none be versioned: to settle in the plan of #27. Settled in D186; the criterion is met in part and waits for the owner (PA-94). |
 | T58 #282 | `docs/threat-model.md` | TM-15 and TM-42 have leftovers already said in RK-35 and RK-41 and stayed one row each, against "a threat treated in part is two rows". |
 | T58 #282 | `docs/threat-model.md` | TM-24 cites #56, still open. |
 | T59 #26 | `docs/adr/0003-identity-provider.md` | No command proves that a linked page says the sentence that cites it: a figure is searched in its page by hand. |

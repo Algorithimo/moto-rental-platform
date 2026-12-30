@@ -9,7 +9,7 @@ $ node docs/tools/check-plan.mjs docs/milestone-2/087-screen-prototype/plan.md
 exit 0
 
 $ node docs/tools/check-roadmap.mjs
-141 listed issues, 57 tasks: 0 problems, 0 warnings
+142 listed issues, 57 tasks: 0 problems, 0 warnings
 exit 0
 
 $ node docs/issues/001-diagnosis/check-references.mjs
@@ -47,3 +47,58 @@ $ bash -c ! grep -rnI "Users" docs/prototype docs/milestone-2/087-screen-prototy
 no path of a user folder
 exit 0
 
+$ node docs/tools/check-roadmap.mjs --against-github --base <roadmap.html of main> --pull 318
+compared 142 listed issues: 0 problems, 0 warnings
+exit 0
+
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+endpoints in the code: 20 (17 of controllers, 3 of Program.cs)
+tables: 6, unique indexes: 8, foreign keys: 2
+  Drivers: Id, BirthDate, CNHImageUrl, CNHType, CreatedAt, Identifier, Name, UpdatedAt, CNHNumber, CNPJ
+  Motorcycles: Id, CreatedAt, Identifier, Model, UpdatedAt, Year, Plate
+  Rentals: Id, AdditionalAmount, CreatedAt, DailyRate, DriverId, FinalAmount, MotorcycleId, PenaltyAmount, Plan, ReturnDate, Status, TotalAmount, UpdatedAt, xmin, EndDate, ExpectedEndDate, StartDate
+  MotorcycleEvents: Id, CreatedAt, EventData, EventType, MotorcycleId, ProcessedAt, SourceEventId, UpdatedAt, Year
+  OutboxMessages: Id, Attempts, CreatedAt, LastError, OccurredAt, Payload, Position, SentAt, Type, UpdatedAt
+  IdempotencyKeys: Id, Body, ClaimedAt, ContentType, ExpiresAt, Key, Location, RequestHash, Scope, Status
+services: 9 (postgres, pgadmin, rabbitmq, api, worker, keycloak-db, keycloak, client-agent, egress-proxy)
+decision records: 10, qualities: 16
+endpoints: 20 in the code, 20 in the page
+operations of the document tests: 17, the same
+tables: 6 and 6; unique indexes: 8; foreign keys: 2
+services: 9; decision records: 10; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 52
+0 differences
+exit 0
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+business use cases in the source: 15, functional requirements: 34
+endpoints of the controllers: 17, health addresses: 3
+system use cases: 19 (15 detailed, 4 not)
+business use cases: 15 of 15
+requirements: 34 of 34 (29 detailed, 5 only not detailed, 0 not covered)
+endpoints: 17 of 17, 3 with no use case
+sentences checked: 59; planned or decided issues mentioned: 150
+recount for the use case points (main flow steps + alternative flows + exceptions of its system use cases):
+  UC-01 (SUC-03): 3 + 3 + 2 = 8, weight 15
+  UC-02 (SUC-02): 2 + 4 + 2 = 8, weight 15
+  UC-05 (SUC-04, SUC-18): 5 + 4 + 2 = 11, weight 15
+  UC-06 (SUC-08, SUC-09): 6 + 4 + 6 = 16, weight 15
+  UC-07 (SUC-10): 3 + 1 + 6 = 10, weight 15
+  UC-08 (SUC-11, SUC-18): 6 + 5 + 2 = 13, weight 15
+  UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
+  UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+in the sources: flows 118, requirements 34, risks 12, tests 569, sentences 511, issues 142
+flows with a case: 118 of 118 (main 15, alternative 45, exceptions 58)
+cases with a requirement of their card: 118 of 118
+requirements: 29 with a case, 5 listed with none
+states: automated 46, partly automated 40, no test 2, planned 26, checked by a script 1, partly checked by a script 3
+tests pointed to: 97; sentences checked: 62; open issues named: 17; issues that receive cases: 18
+0 differences
+exit 0

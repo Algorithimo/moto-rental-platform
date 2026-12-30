@@ -116,7 +116,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-041 | SUC-10 main | FR-13, FR-33 | D1 registered | a PNG file named `../../../../escaped.png` is sent; a BMP file; a file of the largest size, 5 MB | the driver, with where the photo is stored: a name the platform made, in the folder of D1. The file is there and the driver has the link | partly automated: of the driver in the answer only the link is read; any bytes with the right extension are accepted, and checking the content is planned (#24) |
+| FT-041 | SUC-10 main | FR-13, FR-33 | D1 registered | a PNG file named `../../../../escaped.png` is sent; a BMP file; a file of the largest size, 5 MB | the driver, with where the photo is stored: a name the platform made, in the folder of D1. The file is there and the driver has the link | partly automated: of the driver in the answer only the link is read; any bytes with the right extension are accepted, and checking the content is planned (#24), as accepting a JPEG file is |
 | FT-042 | SUC-10 A1 | FR-14 | D1 with a PNG photo | a BMP photo is sent | it is accepted, the driver has the link to the second, and the file of the first is removed | partly automated: the second photo is accepted, and which one the driver has is not read; removing the first is planned (#24) |
 | FT-043 | SUC-10 E1 | FR-13 | D1 registered | a form with no file is sent | 400, and in the field `file`, "File is required". Nothing is stored | partly automated: the test sends it for an id that no driver has, and that nothing is stored is not read |
 | FT-044 | SUC-10 E2 | FR-13 | D1 registered | a body that says it is a form and is not one is sent | 400, "The form could not be read: send multipart/form-data with the file in the field …". Nothing is stored | partly automated: the test sends it for an id that no driver has, and that nothing is stored is not read |
@@ -164,7 +164,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-072 | SUC-13 main | FR-27, FR-33 | D1 with two rentals returned and then R1, active | the rentals of D1 are asked for | the three, newest first, with the total of 3, each with its status | partly automated: all the rentals of the tests were returned, and the status is not read |
+| FT-072 | SUC-13 main | FR-27, FR-33 | D1 with two rentals returned and then R1, active | the rentals of D1 are asked for | the three, newest first, with the total of 3, each with its status | partly automated: all the rentals of the tests were returned, and the status is not read; that each brings the model and the plate of its motorcycle is planned (#36) |
 | FT-073 | SUC-13 A1 | FR-27 | R1 active; R1 returned on 20 June 2030 | R1 is asked for by its id | active, from 11 to 18 June; completed, returned on 20 June, with 100.00 for the extra days and 310.00 in total | partly automated: only the start, the day of the return and the final amount are read by this address |
 | FT-074 | SUC-13 A2 | FR-27 | D1 with no rental; no driver with the unknown id | the rentals of each are asked for | an empty list with the total of 0, and not 404 | partly automated: the id that no driver has is not asked for |
 | FT-075 | SUC-13 A3 | FR-27 | D1 with five rentals | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each rental once, with the total of 5 in each page | automated |
@@ -191,7 +191,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the charge of 210.00 is asked to the payment provider. The platform asks for it, planned (#66) | partly automated: all but the charge, which is planned (#70) |
+| FT-089 | SUC-15 main | FR-24, FR-33 | R1 active, today is 18 June 2030 | D1 returns M1 on 18 June, with an `Idempotency-Key` | R1 completed, with the date of 18 June and 210.00; M1 is available again; the platform asks the payment provider for the charge of 210.00 | partly automated: all but the charge, which is planned (#320) |
 | FT-090 | SUC-15 A1 | FR-24 | R1 active | a return on 15 June, on that day; on 18 June; on 20 June, on that day; on 11 June, on that day | 138.00; 210.00; 310.00; 66.00, as in the simulation, and stored. What a return registered before its day charges is decided in #303 | partly automated: the amounts of today; the charge of a return before its day waits for the decision |
 | FT-091 | SUC-15 A2 | FR-22 | R1 returned with a key, its answer lost | the same request with the same key | the first answer, to the byte, with `Idempotency-Replayed: true`. The rental is returned once | automated |
 | FT-092 | SUC-15 A3 | FR-22 | a return of R1 on 20 June 2030 refused with a key, today being 10 June | R1 is returned on 18 June with a new key; then the first request is repeated with its key, and again 24 hours later | the first refusal, with `Idempotency-Replayed: true`, and nothing changes; after 24 hours the request runs again | partly automated: the end of the 24 hours is asked only of a rental |
@@ -212,7 +212,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms. The platform asks for the charge, planned (#66) | planned (#67, #68, #69, #70) |
+| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#67, #320, #68, #69, #70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
 | FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment. What happens after that is decided in #66 | planned (#68) |
 
@@ -365,7 +365,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 
 | Issue | Cases | Why |
 |---|---|---|
-| #24 | FT-041, FT-042 | Checks the content of the photo and removes the replaced one |
+| #24 | FT-041, FT-042 | Checks the content of the photo, accepts JPEG and removes the replaced one |
 | #28 | FT-001, FT-004, FT-005, FT-007 to FT-011 | Checks the token and the role |
 | #29 | FT-029, FT-036, FT-037, FT-071, FT-077 | Ties the driver to who signed in |
 | #32 | FT-001, FT-003, FT-004 | Signs in and out on the screen |
@@ -376,11 +376,12 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | #37 | FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
 | #57 | FT-039, FT-067 | Asks for the photo before the rental |
-| #66 | FT-089, FT-105, FT-107, FT-112 to FT-114 | They wait for its decision |
+| #66 | FT-107, FT-112 to FT-114 | They wait for its decision |
 | #67 | FT-105, FT-108, FT-111 | Brings the payment simulator |
+| #320 | FT-089, FT-105 | Asks for the charge when a return is registered |
 | #68 | FT-105, FT-107 to FT-110, FT-112 to FT-114 | Receives the confirmation of the payment |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
-| #70 | FT-028, FT-052, FT-089, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
+| #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
 | #303 | FT-090 | It waits for its decision |
 
 Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118

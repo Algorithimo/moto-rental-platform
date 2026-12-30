@@ -371,7 +371,7 @@ const SWITCHES = [
   {
     point: 'PA-93', chosen: 'A', question: 'Who asks for the charge?',
     options: [
-      ['return-done', 'A. The platform', 'It asks when it registers the return (planned, #66). The amount never comes from the browser.'],
+      ['return-done', 'A. The platform', 'It asks when it registers the return (planned, #320). The amount never comes from the browser.'],
       ['return-done-b', 'B. The screen', 'If the driver closes the page first, the rental is returned and no charge exists. And the request can fail.'],
     ],
   },

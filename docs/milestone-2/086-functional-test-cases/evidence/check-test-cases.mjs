@@ -165,7 +165,7 @@ for (const fr of detailed) if (cited[fr]?.length === 0) differ(`requirements: ${
 
 // States, open issues, statuses and sentences
 const STATES = { automated: /^automated$/, 'partly automated': /^partly automated: \S/, 'no test': /^no test: \S/,
-  planned: /^planned \(#\d+(, #\d+)*\)$/, 'checked by': /^checked by `[^`]+`$/ };
+  planned: /^planned \(#\d+(, #\d+)*\)$/, 'checked by a script': /^checked by `[^`]+`(, by hand)?$/, 'partly checked by a script': /^partly checked by `[^`]+`(, by hand)?: \S/ };
 const stateOf = (c) => Object.keys(STATES).find((name) => STATES[name].test(c.state));
 const served = (c) => ['automated', 'partly automated'].includes(stateOf(c));
 let sentences = 0;
@@ -177,7 +177,7 @@ for (const c of list) {
   const ofCase = openIssues(`${c.given} ${c.when} ${c.then} ${c.state}`);
   for (const n of ofFlow) if (!ofCase.includes(n)) differ(`open issues: ${c.case} does not name #${n} of ${c.flow}`);
   for (const n of ofCase) if (!ofFlow.includes(n)) differ(`open issues: ${c.case} names #${n}, which ${c.flow} does not`);
-  if (ofFlow.length > 0 && stateOf(c) === 'automated') differ(`states: ${c.case} is automated and ${c.flow} is open in ${ofFlow.map((n) => `#${n}`).join(', ')}`);
+  if (ofFlow.length > 0 && ['automated', 'checked by a script'].includes(stateOf(c))) differ(`states: ${c.case} is ${stateOf(c)} and ${c.flow} is open in ${ofFlow.map((n) => `#${n}`).join(', ')}`);
   const answers = ofFlow.length > 0 ? flow : `${flow}\n${cards[sucOf(c)].text}\n${useCases[3]}`;
   for (const status of statuses(c.then)) if (!statuses(answers).includes(status)) differ(`statuses: ${c.case}: ${status} is not in ${c.flow}`);
   for (const sentence of quotes(c.then)) {
@@ -253,9 +253,9 @@ for (const c of list) {
 
 // The missing tests: every case that is not proved whole is in one of the two lists
 const missing = section(9).split(/^### /m)[1] ?? '';
-const onlyPlanned = ids(/^Partly automated only because the rest is planned:(.*)$/m.exec(missing)?.[1], 'FT');
+const onlyPlanned = ids(/^Proved in part only because the rest is planned:(.*)$/m.exec(missing)?.[1], 'FT');
 const lacking = rows(missing).slice(1).flatMap((c) => ids(c[1], 'FT'));
-compare('section 9, missing tests', list.filter((c) => ['partly automated', 'no test'].includes(stateOf(c))).map((c) => c.case), [...lacking, ...onlyPlanned]);
+compare('section 9, missing tests', list.filter((c) => ['partly automated', 'no test', 'partly checked by a script'].includes(stateOf(c))).map((c) => c.case), [...lacking, ...onlyPlanned]);
 for (const id of onlyPlanned) if (lacking.includes(id) || openIssues(cases[id]?.state ?? '').length + openIssues(cases[id]?.then ?? '').length === 0) differ(`section 9: ${id} does not wait only for what is planned`);
 
 // Section 10
@@ -286,7 +286,7 @@ for (const name of unique(all(page, /`(\w+Tests)`/g).map((m) => m[1]))) {
   if (!Object.keys(tests).some((key) => key.includes(` ${name}.`))) differ(`tests: no class ${name}`);
 }
 const flowsOf = (pattern) => list.filter((c) => pattern.test(c.flow)).length;
-const states = Object.fromEntries(Object.keys(STATES).map((name) => [name, list.filter((c) => stateOf(c) === name).length]).filter(([name, n]) => n > 0 || name !== 'checked by'));
+const states = Object.fromEntries(Object.keys(STATES).map((name) => [name, list.filter((c) => stateOf(c) === name).length]));
 const counts = { cases: list.length, 'main flows': flowsOf(kinds[0][1]), 'alternative flows': flowsOf(kinds[1][1]), exceptions: flowsOf(kinds[2][1]),
   ...states, tests: proofs.length, 'requirements with a case': requirements.length - none.length, 'requirements with no case': none.length };
 for (const [what, number] of Object.entries(counts)) {

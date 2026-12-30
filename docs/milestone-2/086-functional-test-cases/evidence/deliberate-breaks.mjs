@@ -32,6 +32,8 @@ const breaks = [
   ['(n) a case taken from an issue in section 9', () => page.replace('| #24 | FT-041, FT-042 |', '| #24 | FT-041 |'), '#24 does not receive FT-042'],
   ['(o) a case taken from its screen in section 9', () => page.replace('| #34 | FT-025 to FT-028 |', '| #34 | FT-026 to FT-028 |'), 'FT-025 is neither received by its screen'],
   ['(p) a case taken from the missing tests', () => page.replace('done twice | FT-070, FT-104 |', 'done twice | FT-070 |'), 'in the source and not in the page: FT-104'],
+  ['(q) "partly" taken from a case checked by a script, whose flow is open in #28', inRow('FT-010', /partly checked by (`[^`]+`, by hand): .* \|$/, 'checked by $1 |'), 'FT-010 is checked by a script and SUC-01 E5 is open in #28'],
+  ['(r) the script that checks a case renamed', inRow('FT-002', 'sign-up.mjs', 'sign-in.mjs'), 'not found: docs/milestone-2/027-local-identity-provider/evidence/sign-in.mjs'],
 ];
 
 const folder = mkdtempSync(join(tmpdir(), 'ft-breaks-'));

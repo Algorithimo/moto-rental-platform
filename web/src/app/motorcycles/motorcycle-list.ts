@@ -21,6 +21,9 @@ import { ApiClient, Motorcycle, Page } from '../api/api-client';
       <button type="submit" class="second">Search</button>
     </form>
     @if (page(); as page) {
+      @if (page.total === 0) {
+        <div class="nothing"><p>No motorcycle registered yet</p></div>
+      } @else {
       <table role="table">
         <caption>Motorcycles in the order of the plates</caption>
         <thead role="rowgroup">
@@ -56,8 +59,10 @@ import { ApiClient, Motorcycle, Page } from '../api/api-client';
           <button type="button" class="second" (click)="box.value = ''; search('')">Clear the search</button>
         }
       </div>
+      }
     } @else {
-      <div class="message busy" role="status">
+      <div class="message busy"
+ role="status">
         <span class="mark" aria-hidden="true"></span>
         <p>Loading the motorcycles</p>
       </div>

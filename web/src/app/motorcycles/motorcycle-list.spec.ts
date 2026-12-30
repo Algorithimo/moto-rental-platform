@@ -70,4 +70,14 @@ describe('the fleet', () => {
     expect(screen.input('Part of the plate').value).toBe('');
     expect(screen.all('button').map((button) => button.textContent?.trim())).not.toContain('Clear the search');
   });
+
+  it('UT-013 says that no motorcycle is registered yet', async () => {
+    const screen = await openedAt('/motorcycles');
+
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf([]));
+    screen.harness.detectChanges();
+
+    expect(screen.said('.nothing p')).toEqual(['No motorcycle registered yet']);
+    expect(screen.all('table, .pager')).toEqual([]);
+  });
 });

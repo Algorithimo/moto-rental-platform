@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.2, 2026-12-30 (1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit aa3d0ac, with the changes of #27. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.3, 2026-12-30 (1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit aa3d0ac, with the changes of #27 and #29. Written under the owner's standing instruction; **approval of the owner pending** ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -135,6 +135,7 @@ erDiagram
     string CNHNumber UK
     string CNHType
     string CNHImageUrl
+    string Subject UK
     timestamptz CreatedAt
     timestamptz UpdatedAt
   }
@@ -199,7 +200,7 @@ erDiagram
 | Table | What it keeps | Columns | Unique indexes | Requirement |
 |---|---|---|---|---|
 | `Motorcycles` | The fleet | `Id`, `Identifier`, `Year`, `Model`, `Plate`, `CreatedAt`, `UpdatedAt` | `IX_Motorcycles_Plate` | DR-01 |
-| `Drivers` | The drivers and the reference to the licence photo | `Id`, `Identifier`, `Name`, `CNPJ`, `BirthDate`, `CNHNumber`, `CNHType`, `CNHImageUrl`, `CreatedAt`, `UpdatedAt` | `IX_Drivers_Identifier`, `IX_Drivers_CNPJ`, `IX_Drivers_CNH` | DR-02 |
+| `Drivers` | The drivers and the reference to the licence photo | `Id`, `Identifier`, `Name`, `CNPJ`, `BirthDate`, `CNHNumber`, `CNHType`, `CNHImageUrl`, `Subject`, `CreatedAt`, `UpdatedAt` | `IX_Drivers_Identifier`, `IX_Drivers_CNPJ`, `IX_Drivers_CNH`, `IX_Drivers_Subject` | DR-02 |
 | `Rentals` | Each rental and its amounts | `Id`, `MotorcycleId`, `DriverId`, `Plan`, `DailyRate`, `StartDate`, `ExpectedEndDate`, `EndDate`, `ReturnDate`, `TotalAmount`, `PenaltyAmount`, `AdditionalAmount`, `FinalAmount`, `Status`, `xmin`, `CreatedAt`, `UpdatedAt` | `UX_Rentals_ActiveMotorcycle`, `UX_Rentals_ActiveDriver` | DR-03 |
 | `MotorcycleEvents` | The notifications | `Id`, `MotorcycleId`, `EventType`, `EventData`, `Year`, `SourceEventId`, `ProcessedAt`, `CreatedAt`, `UpdatedAt` | `UX_MotorcycleEvents_SourceEventId` | DR-04 |
 | `OutboxMessages` | Events waiting to be sent, and the sent ones for a time | `Id`, `Position`, `Type`, `Payload`, `OccurredAt`, `SentAt`, `Attempts`, `LastError`, `CreatedAt`, `UpdatedAt` | – | FR-06 |
@@ -209,7 +210,7 @@ The payment of a rental (DR-05) has no table yet: planned (#68).
 
 ## 5. Endpoints
 
-The API believes a token signed by the identity provider and reads the role in it (#28, D198, D202 and D203). "Today" is who may call: "administrator" and "driver" are roles, and any driver, not only the one of the record. "Intended" is the actor of the [business use cases](business-use-cases.md); each driver is limited to what is theirs when that arrives, planned (#29). Without a good token the answer is 401, and with another role 403. An endpoint with no mark asks for a signed-in caller, and `AuthorizationMatrixTests` fails while it has no row in its table.
+The API believes a token signed by the identity provider and reads the role in it (#28, D198, D202 and D203). "Today" is who may call: "administrator" and "driver" are roles, and "the driver" is the one of the record, found by the person in the token (`Subject` of `Drivers`, #29, D207 and D214); the record of another driver answers 404, as an id that does not exist. "Intended" is the actor of the [business use cases](business-use-cases.md). Without a good token the answer is 401, and with another role 403. An endpoint with no mark asks for a signed-in caller, and `AuthorizationMatrixTests` fails while it has no row in its table.
 
 | Method | Path | What it does | Today | Intended | Requirement |
 |---|---|---|---|---|---|
@@ -220,16 +221,17 @@ The API believes a token signed by the identity provider and reads the role in i
 | DELETE | `/api/admin/motorcycles/{id}` | Removes a motorcycle never rented | administrator | administrator | FR-05 |
 | GET | `/api/admin/notifications` | Lists the notifications, newest first | administrator | administrator | FR-09 |
 | GET | `/api/motorcycles/available` | Lists the motorcycles with no active rental | driver or administrator | driver or administrator | FR-15 |
-| GET | `/api/drivers/{id}` | Shows a driver by key | driver or administrator | the driver themself, and the administrator | FR-12 |
-| GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | driver or administrator | the driver themself, and the administrator | FR-12 |
-| POST | `/api/drivers` | Signs up a driver | driver | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
-| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | driver | the driver | FR-13, FR-14; what is missing of them is planned (#24) |
+| GET | `/api/drivers/{id}` | Shows a driver by key | the driver themself, and the administrator | the driver themself, and the administrator | FR-12 |
+| GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | the driver themself, and the administrator | the driver themself, and the administrator | FR-12 |
+| GET | `/api/drivers/me` | Shows the driver who signed in | the driver themself | the driver themself | FR-12 |
+| POST | `/api/drivers` | Signs up a driver | a person with the role driver, once and for themself | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
+| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | the driver | the driver | FR-13, FR-14; what is missing of them is planned (#24) |
 | GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | anyone | FR-16 |
-| GET | `/api/rentals/{id}` | Shows a rental | driver or administrator | the driver themself, and the administrator | FR-27 |
-| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | driver or administrator | the driver themself, and the administrator | FR-27 |
-| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | driver | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
-| POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | driver | the driver | FR-23, FR-25 |
-| POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | driver | the driver | FR-24, FR-25, FR-22, FR-26 |
+| GET | `/api/rentals/{id}` | Shows a rental | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
+| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
+| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | the driver | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
+| POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | the driver | the driver | FR-23, FR-25 |
+| POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | the driver | the driver | FR-24, FR-25, FR-22, FR-26 |
 | GET | `/health` | Says that the process answers | anyone | anyone | – |
 | GET | `/health/ready` | Asks the database and the configured broker | anyone | anyone | – |
 | GET | `/health/outbox` | Tells how late the outbox is, in numbers only | administrator | administrator | – |
@@ -303,7 +305,8 @@ From the simple to the complex. A part costs something, so it needs a limitation
 
 ## 9. Limits and known threats
 
-- Any driver who signed in reads and changes the record and the rentals of another one: it is the largest open threat (RK-01), planned (#29).
+- Nothing shows that the document of a sign-up belongs to who sends it (RK-01, TM-02 of the [threat model](threat-model.md)).
+- A driver with no person, stored before the sign-in or whose account was erased, cannot act, and nobody can return their rental through the API (RK-60).
 - With the identity provider down, nobody signs in; an API that already read its keys goes on serving, and one that has just started answers 500 to a request with a token (RK-57).
 - The licence photo is accepted by its name alone and lost with the container (RK-03).
 - Without a worker, events wait in the outbox and no notification appears.
@@ -318,8 +321,8 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 |---|---|---|
 | 2. Parts | `MotorcycleRental/src`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
 | 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 9 |
-| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 8, foreign keys: 2 |
-| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 20, endpoints of controllers: 17 |
+| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 6, unique indexes: 9, foreign keys: 2 |
+| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 21, endpoints of controllers: 18 |
 | 6. Decisions | `docs/adr` | decision records: 11 |
 | 7. Qualities | non-functional requirements | qualities: 16, addressed: 4, planned: 10, open: 2 |
 | 8. Why each part is here | the evidence and the records each row links | – |

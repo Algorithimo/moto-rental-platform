@@ -110,9 +110,7 @@ When it was stored, plate, identifier, model and year, newest first.
 
 ### `signup`: sign up as a driver, driver
 
-Full name, company number (CNPJ), birth date, licence number (CNH) and category, with the hint "Only A or AB can rent" (screen). The success is `photo-form`. The driver does not see an identifier (PA-92); the platform will make the code itself, planned in #29. The states other than `signup-form-b` were drawn with it, as the API asks today.
-
-Not decided on every state: #29.
+Full name, company number (CNPJ), birth date, licence number (CNH) and category, with the hint "Only A or AB can rent" (screen). The success is `photo-form`. The driver does not see an identifier (PA-92); the platform makes the code itself (#29). The states other than `signup-form-b` were drawn with it, as the API asked before #29.
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
@@ -123,7 +121,7 @@ Not decided on every state: #29.
 | `signup-cnpj-exists` | error | SUC-08 E2 | "CNPJ already exists" (A). Decided: PA-92, option B |
 | `signup-cnh-exists` | error | SUC-08 E3 | "CNH already exists" (A). Decided: PA-92, option B |
 | `signup-identifier-exists` | error | SUC-08 E4 | "Identifier already exists" (A). It exists in option A only. Decided: PA-92, option B |
-| `signup-already` | error | SUC-08 E5 | "You are already registered as a driver" (screen), and a button to the registration |
+| `signup-already` | error | SUC-08 E5 | "You are already registered as a driver" (A), and a button to the registration |
 | `signup-no-answer` | error | section 3 | "No answer arrived. You may be registered already: open My registration before sending again" (screen). Decided: PA-92, option B |
 
 ### `photo`: licence photo, driver
@@ -145,8 +143,6 @@ Not decided on every state: #24.
 ### `registration`: my registration, driver
 
 Name, identifier, company number, birth date, licence number and category, and whether the photo was received.
-
-Not decided on every state: #29.
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
@@ -185,7 +181,7 @@ The motorcycle, the plan, the start, the expected end and the total. A refusal k
 | `confirm-motorcycle-taken` | error | SUC-12 E7 | "Motorcycle is not available" (A), "Choose another motorcycle" (screen) |
 | `confirm-busy` | error | SUC-12 E8 | "The motorcycle was changed or deleted by another request. Read it again and repeat the operation" (A), "Try again" (screen) |
 | `confirm-no-photo` | error | SUC-12 E9 | "Send the photo of your licence before renting" (screen), "Send the photo" (screen). Not decided: #57, only the status and the sentence: that the photo is required is decided |
-| `confirm-not-registered` | error | SUC-12 E13 | "Register as a driver before renting" (screen), "Sign up" (screen). Not decided: #29 |
+| `confirm-not-registered` | error | SUC-12 E13 | "Register as a driver before renting" (A), "Sign up" (screen) |
 | `confirm-no-answer` | error | SUC-12 A1, A3 | "No answer arrived. Try again: you will not rent twice" (screen) |
 | `confirm-still-running` | loading | SUC-12 E10, E12 | "Your first request is still being processed. Trying again in a moment" (screen) |
 
@@ -278,14 +274,14 @@ Two points have both options drawn, with a switch below the screen that says whi
 
 | Point | Chosen | Option A | Option B |
 |---|---|---|---|
-| PA-92, the identifier of the sign-up | B | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asks today | `signup-form-b`: the driver does not see it |
+| PA-92, the identifier of the sign-up | B | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asked before #29 | `signup-form-b`: the driver does not see it |
 | PA-93, who asks for the charge | A | `return-done`: the platform, when it registers the return, planned in #320 | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
 
 Decided on the same day: the real screens of Milestone 2 are in English (PA-98), the answer of a rental gains the model and the plate (planned in #36), and a photo in JPEG is accepted too (planned in #24), both of PA-99. The days used of a registered return, the third item of PA-99, are open. Each point is in the [progress page](../milestone-2/roadmap-andamento.md).
 
 What is not decided shows the simplest reading, and a note below the screen says where it is decided.
 
-Open choices of the system use cases that change nothing on these screens: where the browser keeps the tokens (#32), what the list of rentals answers for an unknown driver (#29) and how the caller joins the scope of the idempotency key (#29).
+Open choice of the system use cases that changes nothing on these screens: where the browser keeps the tokens (#32).
 
 ## How it is checked
 

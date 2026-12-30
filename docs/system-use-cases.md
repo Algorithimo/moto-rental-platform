@@ -516,6 +516,7 @@ A requirement under a use case of section 8 only is covered and not detailed.
 | `POST /api/drivers` | SUC-08 |
 | `GET /api/drivers/{id}` | SUC-09 |
 | `GET /api/drivers/by-identifier/{identifier}` | SUC-09 |
+| `GET /api/drivers/me` | SUC-09 |
 | `POST /api/drivers/{id}/cnh-image` | SUC-10 |
 | `GET /api/motorcycles/available` | SUC-11 |
 | `GET /api/rentals/plans` | SUC-11 |

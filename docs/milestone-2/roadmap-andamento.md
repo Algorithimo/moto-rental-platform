@@ -1,6 +1,6 @@
 # Progress: Milestone 2, full stack and differentiators
 
-Mode: recommended &nbsp; Baseline: 598 unit and 540 integration tests &nbsp; Issues: [the list of the milestone](README.md)
+Mode: recommended &nbsp; Baseline: 616 unit and 657 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
 The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
 
@@ -16,9 +16,10 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T61 | #84 architecture overview | done | none (a document); script of the evidence folder | PA-90, PA-91 |
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
-| T64 | #28 protect the API with tokens and roles | in review | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
+| T64 | #28 protect the API with tokens and roles | done (PR 319) | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-101, PA-102 |
+| T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97, PA-103, PA-106; PA-92 built |
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104, PA-105 |
 
 ## Open points
@@ -82,7 +83,7 @@ Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.m
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
-State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the driver does not see an identifier (option B of the prototype)
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype): the driver does not see an identifier (option B of the prototype). Built by #29 on 2026-12-30 (D212)
 How the API changes, chosen on the facts of a code survey, as the owner asked: the platform makes the code itself and the sign-up stops asking for it, in #29, which may still choose its format. The value can be the `Id` that already exists (36 characters, the column takes 50), so there is no new query, retry or migration; the drivers already stored keep their code, and the lookup by identifier keeps working (FR-12); a client that still sends the field is not refused, because `RequestBodyFormatter` ignores unknown fields, and its value is not kept. Not taken: removing the identifier from the API and the database, which erases stored codes, changes FR-12 and DR-02 and departs from the text of the challenge, which lists it.
 Chosen: the [system use cases](../system-use-cases.md) follow the code: the driver types it (`CreateDriverRequest` requires it, unique among the drivers), while UC-06, FR-10 and #35 do not list it.
 Other options: the screen makes one and does not show it; the API stops asking for it, now that a person is known by the sign-in.
@@ -119,9 +120,9 @@ If changed: the text of those issues.
 
 ### PA-97 - The sign-up tells that a company number or a licence is registered
 State: OPEN
-Chosen: the 409 stays, now only for who signed in with the role `driver` (D198): a person who signed in can still learn it.
+Chosen: the 409 stays, now only for who signed in with the role `driver` (D198) and is not a driver yet (#29): a registered person is told that they are one before the numbers are looked at. Who signed in and is not registered can still learn it.
 Other options: one sentence for every refusal of the sign-up, which stops telling the person what to correct.
-Where: the sign-up of `DriverService`; #29 looks at it, because who is already a driver is then refused before that check.
+Where: the sign-up of `DriverService`.
 If changed: one sentence and its tests.
 
 ### PA-98 - The language of the real screens
@@ -159,6 +160,13 @@ Other options: draw the states in the prototype, each with its row and its case.
 Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.
 If changed: the prototype, its README and five cases.
 
+### PA-103 - What to do with the drivers that have no person
+State: OPEN
+Chosen: leave them, with a documented command that writes the person in the row, by who runs the stack. They are the ones stored before #29 and the ones whose account was erased and made again at the provider. Nobody acts for them, and the motorcycle of an active rental of one stays rented (RK-60). Only invented local data exists.
+Other options: the person claims the driver by sending the same documents, which gives a record to whoever knows two numbers; an endpoint for the administrator to tie or to return, an issue of its own; erase them, which loses rentals.
+Where: "Known hurdles" of the [testing guide](../guide/testing.md); `Drivers.Subject`.
+If changed: an endpoint, its rule and its tests.
+
 ### PA-104 - What the business does with a rental that is never paid, or refused
 State: OPEN
 Chosen: nothing in Milestone 2; the driver sees the state, the operator sees the charge (#320), and the driver can rent again.
@@ -172,6 +180,13 @@ Chosen: SignalR, because the story, #69 and #70 were written for it and learning
 Other options: polling every few seconds, which meets the three stories with no channel, no table of changes and almost nothing of #69, and could be replaced later.
 Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md), D210.
 If changed: D210, #69, #70, SUC-18.
+
+### PA-106 - Nothing shows that a document belongs to who sends it
+State: OPEN
+Chosen: nothing is built, and TM-02 stays open until the answer. Somebody with an account can register with the numbers of another person, who is then refused. Recommended: accept it while the people are invented, and look at it again before real people use the platform.
+Other options: the administrator approves each driver before the first rental, an issue of its own after #24 and #57; an outside service checks the number, with a cost, a contract and personal data sent out.
+Where: TM-02 of the [threat model](../threat-model.md), RK-01.
+If changed: the state of TM-02 in the threat model, or a new issue.
 
 ## Reviewer observations for the end of the milestone
 

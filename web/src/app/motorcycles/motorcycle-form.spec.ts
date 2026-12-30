@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
+import { Session } from '../auth/session';
+import { FakeProvider } from '../auth/testing';
 import { API, openedAt } from './testing';
 
 const TYPED = { identifier: 'MOTO-2024', year: '2024', model: 'Model A', plate: 'PQR2S34' };
@@ -84,6 +86,21 @@ describe('the registration of a motorcycle', () => {
     expect(screen.input('Plate').value).toBe('ABC1D23');
     expect(screen.input('Plate').disabled).toBe(false);
     expect(screen.button('Register').disabled).toBe(false);
+  });
+
+  it('with the provider down and a token that works, a refusal keeps the person and what was typed (PA-119)', async () => {
+    const provider = new FakeProvider();
+    const screen = await openedAt('/motorcycles/new', provider);
+    provider.answers = false;
+    provider.renewal = 'no-answer';
+    await register(screen);
+
+    screen.http.expectOne(API).flush({ detail: 'Plate already exists' }, { status: 409, statusText: 'Conflict' });
+    screen.harness.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/motorcycles/new');
+    expect(TestBed.inject(Session).person()?.name).toBe('Admin One');
+    expect(screen.input('Plate').value).toBe('PQR2S34');
   });
 
   it('UT-021 says that no answer arrived, and leads to the list', async () => {

@@ -30,9 +30,9 @@ export const pageOf = (items: Motorcycle[], page = 1, total = items.length): Pag
 export const ok = <T>(data: T) => ({ success: true, data, message: null, errors: [] });
 
 /** The application with the administrator signed in, on this address, and what a person does there. */
-export async function openedAt(url: string) {
+export async function openedAt(url: string, provider = new FakeProvider()) {
   sessionStorage.clear();
-  TestBed.configureTestingModule({ providers: provideApp(new FakeProvider()) });
+  TestBed.configureTestingModule({ providers: provideApp(provider) });
   await TestBed.inject(Session).complete('/signin/callback');
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);

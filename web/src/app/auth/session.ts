@@ -18,6 +18,8 @@ export class Session {
   readonly person = signal<Person | null>(null);
   /** The session at the provider, after a sign-out of this page. */
   readonly atProvider = signal<'closed' | 'asking' | 'maybe-open'>('closed');
+  /** The person was put out of this page because the provider did not answer a renewal (PA-119). */
+  readonly putOut = signal(false);
 
   private readonly provider = inject(IDENTITY_PROVIDER);
   private tokens: Tokens | null = null;
@@ -109,10 +111,13 @@ export class Session {
     if (this.tokens !== before) {
       return 'signed-out';
     }
-    if (answer === 'refused') {
-      this.end();
-    }
     if (typeof answer === 'string') {
+      this.end();
+      // the token was refused already: with nobody to renew it, the page keeps nothing, and the provider was not told
+      if (answer === 'no-answer') {
+        this.putOut.set(true);
+        this.atProvider.set('maybe-open');
+      }
       return answer;
     }
     this.accept(answer);
@@ -121,6 +126,8 @@ export class Session {
 
   private accept(tokens: Tokens): void {
     this.tokens = tokens;
+    this.putOut.set(false);
+    this.atProvider.set('closed');
     this.person.set({ name: nameIn(tokens.idToken), roles: rolesIn(tokens.accessToken) });
     sessionStorage.setItem(MARK, 'yes');
   }

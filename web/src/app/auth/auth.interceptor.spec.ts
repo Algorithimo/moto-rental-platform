@@ -153,15 +153,33 @@ describe('authInterceptor', () => {
     expect(address()).toBe('/signin/ended');
   });
 
-  it('a renewal with no answer shows that the sign-in is unavailable, and gives the 401 to who asked', async () => {
+  it('a renewal with no answer puts the person out, once for the requests that wait, and gives each its 401', async () => {
     provider.renewal = 'no-answer';
-    get();
-    answer(401);
+    get(`${list}?page=1`);
+    get(`${list}?page=2`);
+    answer(401, `${list}?page=1`);
+    answer(401, `${list}?page=2`);
     await settled();
 
-    expect(answers).toEqual([401]);
+    expect(answers).toEqual([401, 401]);
     expect(address()).toBe('/signin/unavailable');
+    expect(session.person()).toBeNull();
+    expect(session.accessToken).toBeUndefined();
+    expect(session.wasSignedIn()).toBe(false);
+    expect(session.atProvider()).toBe('maybe-open');
+    expect(provider.asked).toEqual(['renew', 'forget']);
+  });
+
+  it.each([200, 409, 500])('with the provider down, a token that still works puts nobody out: %i', async (status) => {
+    provider.answers = false;
+    provider.renewal = 'no-answer';
+    get();
+    answer(status);
+    await settled();
+
     expect(session.person()?.name).toBe('Admin One');
+    expect(address()).toBe('/motorcycles');
+    expect(provider.asked).toEqual([]);
   });
 
   it('a screen that is left while it waits cancels its own request and not the renewal of the others', async () => {

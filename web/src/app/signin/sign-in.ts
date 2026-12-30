@@ -27,6 +27,9 @@ const BUTTONS = {
           }
           @case ('unavailable') {
             <p role="alert">Sign-in is unavailable now. Try again later</p>
+            @if (session.putOut()) {
+              <p role="status">You were signed out</p>
+            }
           }
           @case ('ended') {
             <p role="alert">Your session ended. Sign in again</p>
@@ -37,13 +40,13 @@ const BUTTONS = {
           }
           @case ('signed-out') {
             <p role="status">You signed out</p>
-            @if (session.atProvider() === 'maybe-open') {
-              <p role="alert">
-                The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser
-              </p>
-            }
           }
         }
+      }
+      @if (state === 'signed-out' ? session.atProvider() === 'maybe-open' : state === 'unavailable' && session.putOut()) {
+        <p role="alert">
+          The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser
+        </p>
       }
       <button type="button" class="main" [disabled]="leaving() || session.atProvider() === 'asking'" (click)="press()">
         {{ button }}

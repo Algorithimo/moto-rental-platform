@@ -77,14 +77,21 @@ describe('Session', () => {
     expect(provider.asked).toEqual(['complete', 'sign-out']);
   });
 
-  it('a renewal with no answer keeps the session, so a later one may work', async () => {
+  it('a renewal with no answer ends the session in the page, and the next sign-in starts clean', async () => {
     await signedIn();
+    provider.asked = [];
     provider.renewal = 'no-answer';
-    expect(await session.renew(ADMIN.accessToken)).toBe('no-answer');
-    expect(session.person()?.name).toBe('Admin One');
 
-    provider.renewal = tokensOf('Admin One', ['admin'], 2);
-    expect(await session.renew(ADMIN.accessToken)).toBe('renewed');
+    expect(await session.renew(ADMIN.accessToken)).toBe('no-answer');
+
+    expect(session.person()).toBeNull();
+    expect(session.accessToken).toBeUndefined();
+    expect(stored()).toBe('[{},{}]');
+    expect([session.putOut(), session.atProvider()]).toEqual([true, 'maybe-open']);
+    expect(provider.asked).toEqual(['renew', 'forget']);
+
+    await signedIn();
+    expect([session.putOut(), session.atProvider()]).toEqual([false, 'closed']);
   });
 
   it('a renewal that arrives after the sign-out does not bring the person back', async () => {

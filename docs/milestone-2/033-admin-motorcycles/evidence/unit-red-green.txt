@@ -574,3 +574,31 @@ AssertionError: expected [ { success: true, data: { …(5) } } ] to deeply equal
  Test Files  4 passed (4)
       Tests  85 passed (85)
 
+=== PA-119, put out when the renewal gets no answer (red) (exit 1): **/auth/*.spec.ts **/sign-in.spec.ts
+X [ERROR] TS2339: Property 'putOut' does not exist on type 'Session'. [plugin angular-compiler]
+X [ERROR] TS2339: Property 'putOut' does not exist on type 'Session'. [plugin angular-compiler]
+
+=== PA-119, put out when the renewal gets no answer (green) (exit 0): **/auth/*.spec.ts **/sign-in.spec.ts
+ Test Files  6 passed (6)
+      Tests  105 passed (105)
+
+=== PA-119, the tests against the behaviour of before (red) (exit 1): **/auth/*.spec.ts **/sign-in.spec.ts
+     × a renewal with no answer ends the session in the page, and the next sign-in starts clean 10ms
+     × who was put out because the provider did not answer is told so, and signs in anew with "Try again" 22ms
+     × a renewal with no answer puts the person out, once for the requests that wait, and gives each its 401 11ms
+ FAIL  |web| src/app/auth/auth.interceptor.spec.ts > authInterceptor > a renewal with no answer puts the person out, once for the requests that wait, and gives each its 401
+AssertionError: expected { name: 'Admin One', …(1) } to be null
+- Expected:
++ Received:
+ FAIL  |web| src/app/auth/session.spec.ts > Session > a renewal with no answer ends the session in the page, and the next sign-in starts clean
+AssertionError: expected { name: 'Admin One', …(1) } to be null
+- Expected:
++ Received:
+ FAIL  |web| src/app/signin/sign-in.spec.ts > SignIn > who was put out because the provider did not answer is told so, and signs in anew with "Try again"
+AssertionError: expected [ Array(1) ] to deeply equal [ …(3) ]
+- Expected
+
+=== PA-119, with the change (green) (exit 0): **/auth/*.spec.ts **/sign-in.spec.ts
+ Test Files  6 passed (6)
+      Tests  105 passed (105)
+

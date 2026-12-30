@@ -103,7 +103,7 @@ for (const [, id] of all(three, /^### (COL-\d+) /gm)) {
   const uses = found(/^\*\*System use cases:\*\*(.*)$/m.exec(text)?.[1], /SUC-\d+/g);
   if (uses.length === 0) differ(`use cases: ${id} names none`);
   for (const field of ['Starts when', 'Ends when']) if (!text.includes(`**${field}:**`)) differ(`form: ${id} has no "${field}"`);
-  if (!rows(text).some((c) => c[0] === 'After step')) differ(`form: ${id} has no table "If it stops here"`);
+  if (!rows(text).some((c) => c[0] === 'At step')) differ(`form: ${id} has no table "If it stops here"`);
   const drawing = /```mermaid\n(sequenceDiagram[\s\S]*?)```/.exec(text)?.[1] ?? '';
   if (!/^\s*autonumber$/m.test(drawing)) differ(`drawings: ${id} has no sequence with autonumber`);
   if (/[#;]/.test(drawing)) differ(`drawings: ${id} has a "#" or a ";"`);

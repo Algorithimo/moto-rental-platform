@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.0, 2026-12-30. Checked against the code at commit `0dfed68`. **Approval of the owner pending.** Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.0, 2026-12-30. Checked against the code at commit `0dfed68`. **Approval of the owner pending.** Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -15,6 +15,8 @@ A collaboration is here when a part other than the API and PostgreSQL takes part
 This page is the home of the ports, of the order of the calls and of the states of a rental. The other facts live elsewhere: parts, tables and endpoints in [architecture.md](architecture.md), layers in [architecture-review.md](architecture-review.md), flows and sentences of the refusals in [system-use-cases.md](system-use-cases.md), reasons in the [records](adr/README.md). Where a failure is told in one of them, this page points to it: "F5" is a failure of [ADR 0012](adr/0012-payment-events-and-live-updates.md), and "SUC-12 E10" a flow of a system use case.
 
 Every time, limit and interval on this page is written in the code, is a setting or is a choice of a record. None was measured.
+
+In the table "If it stops here", "At step" is the step of the drawing that does not complete: its message does not arrive, or is refused or lost, or the part that sends or receives it fails while doing it.
 
 ## 2. Modules and ports
 
@@ -79,7 +81,7 @@ sequenceDiagram
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 2 | Keycloak is down: no sign-in and no renewal | nothing | the person, later | SUC-01 E5 |
 | 3 | what was typed is refused by Keycloak: no token | nothing | the person | SUC-01 E1 |
@@ -129,11 +131,12 @@ sequenceDiagram
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | a field is refused: 400 | nothing | the administrator corrects it | SUC-03 E1 |
 | 2 | the plate is taken: 409, also when two registrations pass this step together, by the unique index | nothing of the refused one | the administrator | SUC-03 E2 |
 | 3 | the commit fails: 500, after up to three attempts when the failure can pass | neither motorcycle nor event | the administrator repeats | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` |
+| 3 | the commit enters and the answer of the database is lost, in a failure that can pass: the next attempt inserts again, meets a unique index and answers 409. Read in the code, not run | motorcycle and event, once | the worker; the administrator finds the motorcycle in the list | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` |
 | 4 | the 201 is lost: the repeat is 409 | motorcycle and event | the worker | SUC-03 E2 |
 | 5 | already answered. A second worker does not get the lock and sends nothing in that round | the event waits | the worker that holds the lock | [ADR 0008](adr/0008-transactional-outbox.md) |
 | 6 | already answered. RabbitMQ has 10 s for each confirmation, and the round keeps its transaction meanwhile | the event, with the attempt and the error; the next ones wait behind it | the worker, with a growing wait | [ADR 0008](adr/0008-transactional-outbox.md) |
@@ -171,14 +174,15 @@ sequenceDiagram
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | no file or no form: 400. Too large: 413 | nothing | the driver | SUC-10 E1, SUC-10 E2, SUC-10 E3 |
 | 2 | no such driver, or another one: 404 | nothing | the driver | SUC-10 E4 |
 | 3 | another format: 400 | nothing | the driver | SUC-10 E5 |
 | 4 | the writing does not end: it has no limit of its own, and the client waits with no answer | no link; part of the file may stay | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` |
-| 4 | the file is written and the link is not: a refusal or a 500 | the photo of before; the new file stays with no owner | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs` |
-| 5 | the 200 is lost: a repeat takes the place of the one before | a second file and one link | the driver | SUC-10 A1 |
+| 4 | the writing fails at once, such as a full disk: 500. Read in the code, not run | no link; part of the file may stay | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs`, `MotorcycleRental/src/MotorcycleRental.Api/Errors/ErrorAnswer.cs` |
+| 5 | the file is written and the link is not: a refusal or a 500 | the photo of before; the new file stays with no owner | the driver sends again | `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs` |
+| 6 | the 200 is lost: a repeat takes the place of the one before | a second file and one link | the driver | SUC-10 A1 |
 | 5 | two photos sent together: both can be answered 200 | the last link stays | – | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs`, which has no version of the row |
 
 ### COL-04 Rent a motorcycle
@@ -213,17 +217,17 @@ No event is stored. The licence photo asked before renting is planned (#57).
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | the key is not valid: 400 | nothing | the client | SUC-12 E1 |
 | 2 | the key is taken: a first request still running, 409; another body, 422; a kept answer, that answer again, refusals too | nothing new | the client | SUC-12 E10, SUC-12 E11, SUC-12 A1, SUC-12 A2 |
 | 3 | a field or a rule refuses: 400, 404 or 409 | the refusal, under the key | the driver, with a new key | SUC-12 E2, SUC-12 E4, SUC-12 E6, SUC-12 E13 |
-| 3 | the photo is missing: refused, planned (#57) | nothing | the driver | SUC-12 E9 |
-| 4 | another request held the motorcycle too long: 409 | no rental | the driver | SUC-12 E8 |
-| 4 | the driver or the motorcycle got a rental at the same moment: 409 | one rental | the driver | SUC-12 E5, SUC-12 E7 |
+| 3 | the photo is missing: refused, planned (#57) | the refusal, under the key | the driver, with a new key | SUC-12 E9 |
+| 4 | another request held the motorcycle too long: 409 | no rental; the refusal, under the key | the driver, with a new key | SUC-12 E8 |
+| 4 | the driver or the motorcycle got a rental at the same moment: 409 | one rental; the refusal, under the key | the driver, with a new key | SUC-12 E5, SUC-12 E7 |
 | 4 | the commit fails: 500, and the key is free again | no rental, or one at most after the repeat | the client repeats | SUC-12 A3 |
-| 4 | the process stops before the answer is kept: a repeat is 409 while the claim lasts, then 409 for the active rental | one rental | the client reads its rentals | SUC-12 E12 |
-| 6 | the answer is lost: with the key, the same answer again; with no key, 409 | one rental | the client | SUC-12 A1, SUC-12 A4 |
+| 6 | the process stops before the answer is kept: a repeat is 409 while the claim lasts, then 409 for the active rental | one rental | the client reads its rentals | SUC-12 E12 |
+| 7 | the answer is lost: with the key, the same answer again; with no key, 409 | one rental | the client | SUC-12 A1, SUC-12 A4 |
 
 ### COL-05 Return a motorcycle and ask for its charge
 
@@ -261,25 +265,25 @@ sequenceDiagram
 | 5 | planned (#320) | the payment waits from the commit of the return |
 | 6 | planned (#69) | the table of changes |
 | 7 to 8 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
-| 9 to 12 | planned (#320) | the simulator already answers step 11, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`. How the charge is stored is a recommendation of [ADR 0012](adr/0012-payment-events-and-live-updates.md) and is decided in #320 |
+| 9 to 11 | planned (#320) | the simulator already answers step 11, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`. How the charge is stored is a recommendation of [ADR 0012](adr/0012-payment-events-and-live-updates.md) and is decided in #320 |
+| 12 | planned (#320, #69) | the answer is recorded by #320; the row of a refusal goes to the table of changes, which #69 builds |
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | the key is not valid: 400 | nothing | the client | SUC-15 E1 |
 | 2 | the key is taken: 409 while the first runs, 422 for another body, or the kept answer, refusals too | nothing new | the client | SUC-15 E8, SUC-15 E9, SUC-15 A2, SUC-15 A3 |
 | 3 | the day or the rental is refused: 400, 404 or 409 | the refusal, under the key | the driver, with a new key | SUC-15 E2, SUC-15 E3, SUC-15 E5, SUC-15 E6, SUC-15 E7 |
-| 4 | two returns at the same moment: one gets 409 | one return | – | SUC-15 E4 |
+| 4 | two returns at the same moment: one gets 409 | one return; the refusal, under the key of the refused one | – | SUC-15 E4 |
 | 4 | the commit fails half way: 500 | neither the return nor the charge | the driver repeats | F1, SUC-15 A4 |
-| 4 | the process stops before the answer is kept | one return and its charge | the client reads its rentals; the worker asks | SUC-15 E10 |
-| 7 | the return is repeated, with its key or without | one return, one charge | the client | F2, SUC-15 A5 |
-| 8 | answered. The worker stops before it asks | the charge waits | the worker, when it is back | F3 |
-| 9 | answered. The worker dies before the call, or two workers run; one charge that keeps failing does not hold the others | each charge its own | the next attempt | F7, F8 |
+| 7 | the process stops before the answer is kept | one return and its charge | the client reads its rentals; the worker asks | SUC-15 E10 |
+| 8 | the return is repeated, with its key or without | one return, one charge | the client | F2, SUC-15 A5 |
+| 9 | answered. The worker stops before it asks | the charge waits | the worker, when it is back | F3 |
+| 10 | answered. The worker dies before the call, or two workers run; one charge that keeps failing does not hold the others | each charge its own | the next attempt | F7, F8 |
 | 10 | answered. The provider is down or refuses the secret; or it never answers, and the worker gives up at 10 s | attempts, last error, next attempt; no transaction was open | the worker, with no end | F4, F5 |
 | 11 | answered. The provider accepted and its answer was lost | one charge at the provider | the worker asks again and gets 200 | F6 |
 | 11 | answered. The provider refuses for good | `Refused`; the rental stays completed | nothing is asked again | F9 |
-| 12 | answered. The provider never confirms | `Waiting`, asked again each hour; one charge | the worker | F19 |
 
 ### COL-06 Receive the confirmation of a payment
 
@@ -310,17 +314,19 @@ sequenceDiagram
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | too many events from one address: 429 | nothing | the simulator waits and sends again | F20 |
+| 1 | the provider never confirms: nothing is sent to the platform | `Waiting`; one charge | the worker asks again each hour; the driver reads "waiting for payment", with no end | F19 |
 | 2 | forged, changed, old or out of time: 400 | nothing | the simulator sends its own again, signed again | F11, F12, SUC-17 E1, SUC-17 E2 |
-| 2 | no rental matches: 204 | nothing | nobody | SUC-17 E3 |
+| 3 | no rental matches: 204 | nothing | nobody | SUC-17 E3 |
+| 3 | a good event with another amount than the one due: 204 | nothing; the rental still waits; an Error in the log | nobody | [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
 | 3 | the row is held by another transaction: the event waits; past 10 s the simulator leaves and sends again | nothing, or paid once | the simulator | F17 |
 | 3 | the database is down or fails half way: 500 | nothing: the state and the id are one commit | the simulator | F15 |
 | 3 | the confirmation arrives before the worker recorded that the charge was accepted: 204 | `Paid`; the worker writes only its own columns | the worker stops asking | F10 |
 | 3 | a copy inside the tolerance, or two deliveries at the same moment: 204 to each | one change, one id | – | F13, F14 |
-| 4 | the platform takes too long, or the 204 is lost after the commit | `Paid`, once | the simulator sends again and gets 204 | F16 |
-| 5 | all the attempts end with the platform out | `Waiting` | within an hour the platform asks for the charge again, and the event comes again | F18 |
+| 5 | the platform takes too long, or the 204 is lost after the commit | `Paid`, once | the simulator sends again and gets 204 | F16 |
+| 1 | all the attempts end with the platform out | `Waiting` | within an hour the platform asks for the charge again, and the event comes again | F18 |
 
 ### COL-07 Tell the screens what changed
 
@@ -348,15 +354,15 @@ sequenceDiagram
 | Steps | State | Where |
 |---|---|---|
 | 1 | planned (#69, #70) | the channel is a part of the API, one address for each role |
-| 2 to 3 | planned (#70) | the API reads exist |
+| 2 to 3 | planned (#68, #70) | the API reads of the motorcycles and the notifications exist; the one of the state of a payment is planned (#68) |
 | 4 to 6 | planned (#69) | each instance of the API reads the table of changes itself |
-| 7 to 8 | planned (#70) | the screen reads again what the notice names |
+| 7 to 8 | planned (#68, #70) | the screen reads again what the notice names, with the same reads as in steps 2 to 3 |
 
 Before the channel exists the screen asks from time to time, and after it goes on asking, more spaced, as a reserve (planned (#70): [ADR 0012](adr/0012-payment-events-and-live-updates.md), "Changed on 2026-12-30").
 
 **If it stops here**
 
-| After step | The caller was answered | Stored | Who goes on | Source |
+| At step | The caller was answered | Stored | Who goes on | Source |
 |---|---|---|---|---|
 | 1 | no token, a token that ended, another role or another origin: refused | nothing | – | F21, SUC-18 E1, SUC-18 E2 |
 | 1 | the identity provider is down and the API has no keys: 500 | nothing | the screen tries again | F22 |
@@ -425,7 +431,7 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 
 | Answer | What it does |
 |---|---|
-| 400 | Corrects the fields that `errors` names, or the body, and sends again |
+| 400 | Corrects the fields that `errors` names, or the body, and sends again; a rental or a return goes with a new `Idempotency-Key`, because a corrected body with the same key is answered 422 |
 | 401 | Renews the token and repeats, or asks the person to sign in |
 | 403 | Says that the account has not the role. Nothing to repeat |
 | 404 | Reads again: the record does not exist, or is not of who asks |
@@ -450,7 +456,7 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 
 | Open choice | Collaborations | Where it is decided |
 |---|---|---|
-| The address that receives the event, and where the state of a payment is read | COL-06 | decided in #68 |
+| The address that receives the event, and where the state of a payment is read | COL-06, COL-07 | decided in #68 |
 | How the charge is stored | COL-05 | decided in #320 |
 | How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
 | Where the browser keeps the tokens | COL-01 | decided in #32 |

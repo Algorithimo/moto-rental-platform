@@ -11,7 +11,7 @@
 | # | Criterion | State | Proof |
 |---|---|---|---|
 | 1 | Every collaboration traces to a system use case | Met | [01](evidence/01-check.txt); the checker refuses one with none ([02](evidence/02-deliberate-breaks.txt)) |
-| 2 | Every component named exists in the architecture overview | Met | The participants of the nine drawings ([01](evidence/01-check.txt)) |
+| 2 | Every component named exists in the architecture overview | Met | The participants of the seven sequence drawings ([01](evidence/01-check.txt)) |
 | 3 | The document ends with a traceability table, and the counts match the content | Met | Section 7 ([01](evidence/01-check.txt)) |
 | 4 | No invented usage number | Met | The numbers with a unit are limits of the code or choices of a record ([14](evidence/14-v8-numbers.txt)), said in section 1 |
 | 5 | The owner approved the document, recorded in `docs/milestones.md` | Not met: pending | The row under IOC says that the approval is pending |
@@ -26,8 +26,19 @@ It proves that each collaboration names use cases and each use case is in one or
 
 - Section 6 has one line more, the rule of the photo before a rental (#57): the system use cases count it as not decided.
 - In COL-02 the year is looked at before the id of the event, as the code does it.
-- The script also checks that each range of steps and each "after step" of the failures is a message of the drawing, and that no label of a card is written without its use case.
+- The script also checks that each range of steps and each "at step" of the failures is a message of the drawing, and that no label of a card is written without its use case.
+
+## What the review changed
+
+The first version was refused for three lines that did not hold against the code or a record:
+
+- COL-07 said that the API reads exist; the read of the state of a payment does not, and is planned (#68).
+- COL-06 put the failure of the platform staying out after step 5; the event never passes step 1.
+- COL-04 said that the refusal for a missing photo stores nothing; an answer below 500 is stored under the key ([ADR 0009](../../adr/0009-idempotency-key.md)).
+
+In the same round: the column is "At step", with its sense said in section 1, and the rows were read again by it (the provider that never confirms moved to step 1 of COL-06); the refusals with 409 say that they stay under the key; rows were added for a commit whose answer is lost (COL-02) and a photo that fails to be written (COL-03), both read in the code and not run, and for a good event with another amount (COL-06).
 
 ## What was learned about the practice
 
+- The script compares names, steps and references, not what each line says: the three lines refused passed it with no difference.
 - A trace looked for in a whole section is satisfied by any identifier in it: the sources of the failure tables cite `SUC-`, so the break of `check-artifacts.mjs` had to take every one of the section out.

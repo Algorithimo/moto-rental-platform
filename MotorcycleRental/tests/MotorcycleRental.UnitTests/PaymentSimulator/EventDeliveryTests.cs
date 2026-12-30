@@ -19,20 +19,19 @@ public class EventDeliveryTests
     private readonly Receiver _receiver = new();
     private readonly RecordingLogger<EventDelivery> _log = new();
     private readonly Charges _charges = new();
+    private readonly SimulatorSettings _settings;
     private readonly EventDelivery _delivery;
 
-    public EventDeliveryTests() => _delivery = NewDelivery();
-
-    private EventDelivery NewDelivery()
+    public EventDeliveryTests()
     {
-        var settings = SimulatorSettings.Read(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        _settings = SimulatorSettings.Read(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Webhook:Url"] = "http://receiver.test/payments",
             ["Webhook:Secret"] = "whsec_" + Convert.ToBase64String(_key),
             ["Charges:Secret"] = "of the charges",
             ["Controls:Secret"] = "of the controls"
         }).Build());
-        return new EventDelivery(settings, _charges, _receiver, _clock, _log);
+        _delivery = new EventDelivery(_settings, _charges, _receiver, _clock, _log);
     }
 
     /// <summary>Asks for the charge, and waits for its event to be told or given up when there is one to send.</summary>
@@ -213,6 +212,21 @@ public class EventDeliveryTests
 
         Assert.Single(_receiver.Received);
         Assert.DoesNotContain(_log.Entries, e => e.Level >= LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task After_a_restart_the_same_charge_has_the_same_event_id()
+    {
+        await ChargeAsync();
+
+        // Nothing is kept: a new table of charges and a new sender, as after a restart
+        var after = new Charges();
+        Assert.Equal(ChargeOutcome.Created, after.Ask(Rental, 21000, refuse: false, out var toSend));
+        await new EventDelivery(_settings, after, _receiver, _clock, _log).DeliverAsync(toSend!, TestContext.Current.CancellationToken);
+
+        Assert.Equal([EventId, EventId], _receiver.Received.Select(r => r.Id));
+        // Confirmed again, at another time
+        Assert.NotEqual(_receiver.Received[0].Body, _receiver.Received[1].Body);
     }
 
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>

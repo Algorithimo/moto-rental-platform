@@ -1,0 +1,43 @@
+Lines of the verification list that are read and not run. A = docs/adr/0012-payment-events-and-live-updates.md.
+Read by who wrote the record; the reviewer reads them again.
+
+V2: "Options considered", "Pros and cons of the options" and the tables of "Decision"
+- The four kinds of channel: polling, server-sent events, plain WebSocket, SignalR: a good and a bad each.
+- The ways between processes: table of changes, LISTEN and NOTIFY, Redis, Azure SignalR Service, RabbitMQ, same instance: a good and a bad each.
+- The ways to learn of a payment: call inside the return, ask from time to time, webhook: a good and a bad each.
+- Each table of choices has what was left ("Left, and why"); D209 has a paragraph "Left".
+
+V6: each answer of 01-research.md beside the record
+Q1  form of the signature: link of Standard Webhooks
+Q2  5 minutes: called a choice, the default of Stripe; "Standard Webhooks asks for a tolerance and gives no number"
+Q3  RFC 9421: link
+Q4  tolerance, new signature at each attempt: link of Stripe
+Q5  senders that repeat: Stripe and Adyen; GitHub does not repeat by itself
+Q6  "may remove a key after 24 hours": link
+Q7  PUT: link of RFC 9110. The 401 is said of this API
+Q8  comparison in constant time: link
+Q9  client package and reconnection: link
+Q10 server-sent events in ASP.NET Core 10: link
+Q11 EventSource and the header: link. The limit of connections per browser: absent
+Q12 token in the address and the log: links; "read in the settings, not run"
+Q13 affinity: link
+Q14 Redis: link. "No official backplane for PostgreSQL": absent
+Q15 free tier and prices: links and dates; the connections of the servers written as not found
+Q16 delivery at commit, only to who listens: links
+Q17 "seen in the source code, not in the manual; the cost is not known"; the queue of rentals "by inference"
+Q18 written as not found, and kept in the questions for the migration
+Q19 active rate, minimum of replicas, 14.04 dollars "by arithmetic and not from a bill": links and dates
+Q20 the life of a WebSocket written as not found; the 240 s are asked in the questions for the migration
+Q21 Keepalive off by default: link. PgBouncer: absent
+Q22 "by the source", "by inference up to about 10 s"
+Q23 off by default: link
+Not confirmed, of the plan: Q18, Q20 and the server connections written as not found; the reconnection after a
+close by the server is not leaned on (the policy is ours); the time of NOTIFY written as not known; the row of a
+change in the command of the rental is for #69 to see; the empty list of origins is for #69 to test.
+
+V9: F1 to F29 are all in the record (checked by a loop), each with what is received, what is stored and an
+issue. Statuses in the rows: 200, 204, 400, 401, 403, 409, 422, 429, 500. 200 and 422 are answers of the
+provider; the others are of ADR 0007, or 204, 401 and 403.
+
+V11: the diff of the pages read beside the decisions of the record: the same statuses, sentence, 5 minutes,
+each hour, SignalR over WebSocket. No difference found.

@@ -1,0 +1,24 @@
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+decision records: 11, qualities: 16
+0 differences
+exit 0
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+0 differences
+exit 0
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+flows with a case: 118 of 118 (main 15, alternative 45, exceptions 58)
+0 differences
+exit 0
+
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+0 differences
+exit 0
+
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+screens 13, states 104 in the README, 104 in the prototype, 104 drawn
+23 seconds, 0 differences
+exit 0
+

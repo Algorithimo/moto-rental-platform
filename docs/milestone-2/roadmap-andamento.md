@@ -19,6 +19,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T64 | #28 protect the API with tokens and roles | in review | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-101, PA-102 |
+| T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104, PA-105 |
 
 ## Open points
 
@@ -157,6 +158,20 @@ Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation
 Other options: draw the states in the prototype, each with its row and its case.
 Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.
 If changed: the prototype, its README and five cases.
+
+### PA-104 - What the business does with a rental that is never paid, or refused
+State: OPEN
+Chosen: nothing in Milestone 2; the driver sees the state, the operator sees the charge (#320), and the driver can rent again.
+Other options: refuse a new rental while one is unpaid (a new rule, with its own issue); tell an administrator, who today has no screen for it.
+Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md); #320.
+If changed: a rule of the business, its cases and an issue.
+
+### PA-105 - The live channel is more than anything measured asks for
+State: OPEN
+Chosen: SignalR, because the story, #69 and #70 were written for it and learning it is a goal. Choosing it also accepts an exception to D91: each instance of the API reads the table of changes in the background while somebody is connected. Polling avoids it.
+Other options: polling every few seconds, which meets the three stories with no channel, no table of changes and almost nothing of #69, and could be replaced later.
+Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md), D210.
+If changed: D210, #69, #70, SUC-18.
 
 ## Reviewer observations for the end of the milestone
 

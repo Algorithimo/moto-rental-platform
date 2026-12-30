@@ -10,6 +10,7 @@ using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application;
 using MotorcycleRental.Application.Common;
 using MotorcycleRental.Infrastructure;
@@ -61,6 +62,10 @@ builder.Services.AddSingleton(IdempotencySettings.Read(builder.Configuration));
 // The clock of the machine, read in the time zone of the business: "today" is the day there, wherever this runs
 builder.Services.AddSingleton<TimeProvider>(new BusinessClock(TimeProvider.System, BusinessTimeZoneSetting.Read(builder.Configuration)));
 
+// Who calls: a token of the identity provider. After the clock, because it brings the one of the system where none is registered
+builder.Services.AddTokenAuthentication();
+builder.Services.AddPolicies();
+
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
@@ -76,6 +81,9 @@ if (MessagingProviderSetting.Read(builder.Configuration) == MessagingProvider.Ra
 
 var app = builder.Build();
 
+// With no issuer the API stops here, before the migrations touch a database
+app.Services.GetRequiredService<AuthenticationSettings>();
+
 // Middleware pipeline
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<ErrorHandlingMiddleware>();
@@ -90,21 +98,28 @@ app.UseWhen(CorsSettings.IsPreflight, preflight => preflight
 app.UseCors(CorsSettings.PolicyName);
 app.UseRateLimiter().Use(RequestLoggingMiddleware.MarkPastTheLimit); // the request log tells a refusal by it
 app.UseMiddleware<RequestSizeMiddleware>();
-app.UseAuthorization();
-app.UseMiddleware<IdempotencyMiddleware>();
 
-// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked
+// Swagger is a setting, not an environment: on in Development, off elsewhere unless asked. Before the sign-in, because it is public
 if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerUI(options =>
+    {
+        // Used when the document offers the page of the provider
+        options.OAuthClientId(SignInDocumentation.Client);
+        options.OAuthUsePkce();
+    });
 }
 
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseMiddleware<IdempotencyMiddleware>();
+
 app.MapControllers();
-app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting();
-app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) });
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting().AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).AllowAnonymous();
 // How late the outbox is: beside the health addresses, and no part of them
-app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).ExcludeFromDescription();
+app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).RequireAuthorization(Policies.Administrator).ExcludeFromDescription();
 
 // The schema comes from the migrations. They run here only when asked (local and Compose);
 // where a pipeline applies them, the setting stays off.

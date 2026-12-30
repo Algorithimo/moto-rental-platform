@@ -82,11 +82,13 @@ namespace MotorcycleRental.Api.Middleware
                 else if (!silent)
                 {
                     _logger.LogInformation(
-                        "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - RequestId: {RequestId}",
+                        "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - Caller: {Caller} - RequestId: {RequestId}",
                         LogValue.CleanAndCut(context.Request.Method),
                         LogValue.CleanAndCut(context.Request.Path.ToString()),
                         status,
                         stopwatch.ElapsedMilliseconds,
+                        // the id of the person in the provider, and nothing else of the token: no name and no e-mail
+                        LogValue.CleanAndCut(context.User.FindFirst("sub")?.Value ?? "anonymous"),
                         requestId
                     );
                 }

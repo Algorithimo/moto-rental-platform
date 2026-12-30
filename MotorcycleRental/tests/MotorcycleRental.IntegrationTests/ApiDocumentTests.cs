@@ -431,6 +431,67 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         Assert.Contains("One that ends in \"Z\" is read as the day written.", document.Overview);
     }
 
+    /// <summary>The matrix says who may call each operation, and its tests prove it of the API: the document says the same.</summary>
+    [Fact]
+    public async Task Each_protected_operation_shows_the_lock_and_who_may_call_it_and_the_public_ones_do_not()
+    {
+        var document = await PublishedDocument.ReadAsync(api);
+        var rows = AuthorizationMatrixTests.Matrix.Select(row => row.Data).ToDictionary(row => $"{row.Item1} {row.Item2}");
+
+        Assert.All(document.Operations, operation =>
+        {
+            var (_, _, noToken, driver, administrator) = rows[operation.Name];
+            var statuses = operation.Responses.Select(r => r.Status).ToList();
+            if (noToken != "401")
+            {
+                Assert.False(operation.Json.TryGetProperty("security", out _), $"{operation.Name} is public and shows a lock");
+                Assert.DoesNotContain("Who may call it", operation.Description);
+                Assert.DoesNotContain(statuses, status => status is "401" or "403");
+                return;
+            }
+
+            Assert.Equal("token", Assert.Single(Assert.Single(operation.Json.GetProperty("security").EnumerateArray()).EnumerateObject()).Name);
+            var who = (driver, administrator) switch
+            {
+                (not "403", not "403") => "a driver or the administrator (role `driver` or `admin`)",
+                (not "403", _) => "a driver (role `driver`)",
+                _ => "the administrator (role `admin`)"
+            };
+            Assert.EndsWith($"Who may call it: {who}.", operation.Description);
+            Assert.Contains("401", statuses);
+            Assert.Contains("403", statuses);
+        });
+    }
+
+    [Fact]
+    public async Task The_document_says_how_to_send_a_token()
+    {
+        var document = await PublishedDocument.ReadAsync(api);
+
+        var scheme = Assert.Single(document.Root.GetProperty("components").GetProperty("securitySchemes").EnumerateObject());
+        Assert.Equal(("token", "http", "bearer"), (scheme.Name, PublishedDocument.TextOf(scheme.Value, "type"), PublishedDocument.TextOf(scheme.Value, "scheme")));
+        Assert.Contains("`Authorization: Bearer <token>`", document.Overview);
+    }
+
+    /// <summary>They are the ones a browser opens, and the page of the provider sends the person back to the page of the document.</summary>
+    [Fact]
+    public async Task The_sign_in_of_the_provider_is_offered_only_when_its_addresses_are_set()
+    {
+        const string authorization = "https://id.example/authorize", token = "https://id.example/token";
+        await using var host = api.NewHost(b => b.UseSetting("Swagger:Enabled", "true")
+            .UseSetting("Swagger:AuthorizationUrl", authorization).UseSetting("Swagger:TokenUrl", token));
+        using var client = host.CreateClient();
+
+        var document = new PublishedDocument((await client.ReadAsync("/swagger/v1/swagger.json")).Body);
+        var page = await client.GetStringAsync("/swagger/index.js", TestContext.Current.CancellationToken);
+
+        var flow = document.Root.GetProperty("components").GetProperty("securitySchemes").GetProperty("sign-in").GetProperty("flows").GetProperty("authorizationCode");
+        Assert.Equal((authorization, token), (PublishedDocument.TextOf(flow, "authorizationUrl"), PublishedDocument.TextOf(flow, "tokenUrl")));
+        Assert.Equal(["token", "sign-in"], document["POST /api/rentals"].Json.GetProperty("security").EnumerateArray().Select(s => Assert.Single(s.EnumerateObject()).Name));
+        Assert.Contains("moto-rental-web", page);
+        Assert.Matches("(?i)usePkce[^,}]*true", page);
+    }
+
     private static HashSet<string> Members(Answer refusal) => [.. refusal.Body.EnumerateObject().Select(m => m.Name)];
 
     private static string Reais(decimal amount) => string.Create(CultureInfo.InvariantCulture, $"R$ {amount:F2}");

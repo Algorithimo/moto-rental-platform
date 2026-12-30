@@ -1,0 +1,344 @@
+## No fallback policy: an endpoint nobody marked would be open
+
+```diff
+23c23
+<                 .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+---
+>                 ;
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.An_endpoint_with_no_mark_asks_for_a_signed_in_caller
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "GET", address: "/api/nothing-here", type: null, driver: "404", administrator: "404")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "PATCH", address: "/api/admin/motorcycles", type: null, driver: "405", administrator: "405")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "PATCH", address: "/api/rentals", type: null, driver: "405", administrator: "405")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "POST", address: "/api/drivers/{id}/cnh-image", type: "application/json", driver: "415", administrato
+   Assert.Equal() Failure: Strings differ
+Actual:   "200"
+Actual:   "404"
+Actual:   "405"
+Actual:   "415"
+Expected: "401"
+Failed!  - Failed:     5, Passed:    25, Skipped:     0, Total:    30, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## A mark removed: the notifications for any signed-in caller
+
+```diff
+12d11
+<     [Authorize(Policies.Administrator)]
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/admin/notifications", noToken: "401", driver: "403", administrator: "yes")
+   Assert.Equal() Failure: Values differ
+Actual:   Tuple ("driver", "200")
+Expected: Tuple ("driver", "403")
+Failed!  - Failed:     1, Passed:    29, Skipped:     0, Total:    30, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## An endpoint with no row in the matrix
+
+```diff
+30a31
+>         [HttpGet("new")]
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Every_endpoint_has_a_row
+   Assert.Equal() Failure: Collections differ at index 4
+Actual:   "GET /api/admin/notifications/new"
+Expected: "GET /api/drivers/by-identifier/{identifier}"
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 125 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The document of the API after the sign-in, as it was
+
+```diff
+100a101,102
+> app.UseAuthentication();
+> app.UseAuthorization();
+109,110d110
+< app.UseAuthentication();
+< app.UseAuthorization();
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.PublicAddressesTests.A_public_address_answers_with_no_token_and_with_a_bad_one_and_does_not_ask_the_provider(address: "/swagger/index.html")
+  Failed MotorcycleRental.IntegrationTests.PublicAddressesTests.A_public_address_answers_with_no_token_and_with_a_bad_one_and_does_not_ask_the_provider(address: "/swagger/v1/swagger.json")
+   Assert.Equal() Failure: Values differ
+Actual:   Unauthorized
+Expected: OK
+Failed!  - Failed:     2, Passed:     4, Skipped:     0, Total:     6, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The sign-in before the CORS
+
+```diff
+97a98,99
+> app.UseAuthentication();
+> app.UseAuthorization();
+109,110d110
+< app.UseAuthentication();
+< app.UseAuthorization();
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.PublicAddressesTests.A_public_address_answers_with_no_token_and_with_a_bad_one_and_does_not_ask_the_provider(address: "/swagger/index.html")
+  Failed MotorcycleRental.IntegrationTests.PublicAddressesTests.A_public_address_answers_with_no_token_and_with_a_bad_one_and_does_not_ask_the_provider(address: "/swagger/v1/swagger.json")
+  Failed MotorcycleRental.IntegrationTests.PublicAddressesTests.The_browser_asks_permission_with_no_token_and_can_read_the_refusal
+   Assert.Equal() Failure: Values differ
+Actual:   Tuple (Unauthorized, Unauthorized)
+Actual:   Unauthorized
+Expected: OK
+Expected: Tuple (NoContent, Unauthorized)
+Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## Tolerance of 5 minutes, the default of the library
+
+```diff
+25c25
+<             options.TokenValidationParameters.ClockSkew = settings.ClockTolerance;
+---
+>             options.TokenValidationParameters.ClockSkew = TimeSpan.FromMinutes(5);
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "that expired 31 seconds ago")
+   401 expected: 201 application/json {"success":true,"data":{"id":"dafa74be-eac5-4e2f-82b1-be07caf95563","identifier":"MOTO-001","year":2024,"model":"Model A",
+Failed!  - Failed:     1, Passed:    48, Skipped:     0, Total:    49, Duration: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## Audience not checked
+
+```diff
+24c24
+<             options.Audience = settings.Audience;
+---
+> options.TokenValidationParameters.ValidateAudience = false;
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "for another audience, as an identity token of the "···)
+   401 expected: 201 application/json {"success":true,"data":{"id":"5b6c2e16-cb10-4f60-808a-22106e0ce6d3","identifier":"MOTO-001","year":2024,"model":"Model A",
+Failed!  - Failed:     1, Passed:    48, Skipped:     0, Total:    49, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The issuer checked by the library alone
+
+```diff
+28c28
+<             options.TokenValidationParameters.IssuerValidator = (issuer, _, _) => issuer == settings.Issuer
+---
+>             options.TokenValidationParameters.ValidIssuer = settings.Issuer; IssuerValidator unused = (issuer, _, _) => issuer == settings.Issuer
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.TokenTests.The_issuer_of_the_setting_decides_and_not_the_one_of_the_document
+   Assert.Equal() Failure: Values differ
+Actual:   Created
+Expected: Unauthorized
+Failed!  - Failed:     1, Passed:    48, Skipped:     0, Total:    49, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## MapInboundClaims on, with the claim of the role unchanged
+
+```diff
+36c36
+<             options.MapInboundClaims = false;
+---
+>             options.MapInboundClaims = true;
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "POST", address: "/api/admin/motorcycles", type: "text/plain", driver: "403", administrator: "415")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "POST", address: "/api/rentals", type: "text/plain", driver: "415", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_good_token_is_accepted
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_person_with_both_roles_does_what_each_role_may
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_role_taken_away_is_worth_until_the_next_token
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_expired_20_seconds_ago_is_accepted
+  Failed MotorcycleRental.IntegrationTests.TokenTests.The_day_of_the_business_does_not_decide_the_life_of_a_token
+  Failed MotorcycleRental.IntegrationTests.TokenTests.The_issuer_of_the_setting_decides_and_not_the_one_of_the_document
+  Failed MotorcycleRental.IntegrationTests.TokenTests.Two_Authorization_values_are_refused
+   201 expected: 403 application/problem+json {"title":"Forbidden","status":403,"detail":"Your account is not allowed to do this. Use an account with the right 
+   Assert.Equal() Failure: Strings differ
+   Assert.StartsWith() Failure: String start does not match
+Actual:   "403"
+Expected: "415"
+Failed!  - Failed:     9, Passed:    40, Skipped:     0, Total:    49, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The claim of the role not told to the library
+
+```diff
+37d36
+<             options.TokenValidationParameters.RoleClaimType = settings.RoleClaim;
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "POST", address: "/api/admin/motorcycles", type: "text/plain", driver: "403", administrator: "415")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.What_no_endpoint_takes_is_told_only_to_who_signed_in(method: "POST", address: "/api/rentals", type: "text/plain", driver: "415", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_good_token_is_accepted
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_person_with_both_roles_does_what_each_role_may
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_role_taken_away_is_worth_until_the_next_token
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_expired_20_seconds_ago_is_accepted
+  Failed MotorcycleRental.IntegrationTests.TokenTests.The_day_of_the_business_does_not_decide_the_life_of_a_token
+  Failed MotorcycleRental.IntegrationTests.TokenTests.The_issuer_of_the_setting_decides_and_not_the_one_of_the_document
+  Failed MotorcycleRental.IntegrationTests.TokenTests.Two_Authorization_values_are_refused
+   201 expected: 403 application/problem+json {"title":"Forbidden","status":403,"detail":"Your account is not allowed to do this. Use an account with the right 
+   Assert.Equal() Failure: Strings differ
+   Assert.StartsWith() Failure: String start does not match
+Actual:   "403"
+Expected: "415"
+Failed!  - Failed:     9, Passed:    40, Skipped:     0, Total:    49, Duration: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The library tells what was wrong with the token
+
+```diff
+33c33
+<             options.IncludeErrorDetails = false;
+---
+>             options.IncludeErrorDetails = true;
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_text_that_is_not_a_token_is_refused
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "for another audience, as an identity token of the "···)
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "not signed")
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "of another issuer")
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "signed by another key with the name of the good on"···)
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "signed by another key")
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "that expired 31 seconds ago")
+  Failed MotorcycleRental.IntegrationTests.TokenTests.A_token_that_is_not_good_is_refused(defect: "with no expiry")
+   Assert.Equal() Failure: Strings differ
+Actual:   "Bearer error="invalid_token""
+Actual:   "Bearer error="invalid_token", error_description="T"···
+Expected: "Bearer"
+Failed!  - Failed:     8, Passed:    41, Skipped:     0, Total:    49, Duration: 8 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The limit not given to who waits in line
+
+```diff
+60c60
+<             await context.Options.ConfigurationManager!.GetConfigurationAsync(limit.Token).WaitAsync(limit.Token);
+---
+>             await context.Options.ConfigurationManager!.GetConfigurationAsync(context.HttpContext.RequestAborted).WaitAsync(limit.Token);
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.ProviderFailureTests.Ten_requests_and_a_silent_provider
+   Assert.Equal() Failure: Values differ
+Actual:   11
+Expected: 3
+Failed!  - Failed:     1, Passed:     6, Skipped:     0, Total:     7, Duration: 9 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The wait itself with no limit
+
+```diff
+60c60
+<             await context.Options.ConfigurationManager!.GetConfigurationAsync(limit.Token).WaitAsync(limit.Token);
+---
+>             await context.Options.ConfigurationManager!.GetConfigurationAsync(limit.Token);
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.ProviderFailureTests.A_late_answer_of_the_provider_serves_the_next_request
+   500 expected: 201 application/json {"success":true,"data":{"id":"a05afedd-ccb4-4bc5-a2c2-c1e1b8797751","identifier":"MOTO-001","year":2024,"model":"Model A",
+Failed!  - Failed:     1, Passed:     6, Skipped:     0, Total:     7, Duration: 5 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The sign-in before the limits
+
+```diff
+98a99,100
+> app.UseAuthentication();
+> app.UseAuthorization();
+109,110d110
+< app.UseAuthentication();
+< app.UseAuthorization();
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.LimitsAndTokensTests.The_limits_of_requests_and_of_size_come_before_the_token
+   Assert.Equal() Failure: Values differ
+Actual:   Unauthorized
+Expected: RequestEntityTooLarge
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 385 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## The Idempotency-Key before the sign-in
+
+```diff
+108a109
+> app.UseMiddleware<IdempotencyMiddleware>();
+111d111
+< app.UseMiddleware<IdempotencyMiddleware>();
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.IdempotencyTests.A_401_is_not_kept_and_the_repetition_with_a_good_token_runs
+   Assert.Empty() Failure: Collection was not empty
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## Every policy closed to everybody, with "yes" read from the API itself: green, so the row did not prove who may
+
+```diff
+28,30c28,30
+<                 .AddPolicy(Administrator, policy => policy.RequireRole(AdministratorRole))
+<                 .AddPolicy(Driver, policy => policy.RequireRole(DriverRole))
+<                 .AddPolicy(DriverOrAdministrator, policy => policy.RequireRole(DriverRole, AdministratorRole))
+---
+>                 .AddPolicy(Administrator, policy => policy.RequireRole("nobody"))
+>                 .AddPolicy(Driver, policy => policy.RequireRole("nobody"))
+>                 .AddPolicy(DriverOrAdministrator, policy => policy.RequireRole("nobody"))
+```
+
+```
+Passed!  - Failed:     0, Passed:    20, Skipped:     0, Total:    20, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+
+## Every policy closed to everybody, with the status of each row written in the test
+
+```diff
+28,30c28,30
+<                 .AddPolicy(Administrator, policy => policy.RequireRole(AdministratorRole))
+<                 .AddPolicy(Driver, policy => policy.RequireRole(DriverRole))
+<                 .AddPolicy(DriverOrAdministrator, policy => policy.RequireRole(DriverRole, AdministratorRole))
+---
+>                 .AddPolicy(Administrator, policy => policy.RequireRole("nobody"))
+>                 .AddPolicy(Driver, policy => policy.RequireRole("nobody"))
+>                 .AddPolicy(DriverOrAdministrator, policy => policy.RequireRole("nobody"))
+```
+
+```
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "DELETE", address: "/api/admin/motorcycles/{id}", noToken: "401", driver: "403", administrator: "404")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/admin/motorcycles", noToken: "401", driver: "403", administrator: "200")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/admin/motorcycles/{id}", noToken: "401", driver: "403", administrator: "404")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/admin/notifications", noToken: "401", driver: "403", administrator: "200")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/drivers/by-identifier/{identifier}", noToken: "401", driver: "404", administrator: "404")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/drivers/{id}", noToken: "401", driver: "404", administrator: "404")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/motorcycles/available", noToken: "401", driver: "200", administrator: "200")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/rentals/driver/{driverId}", noToken: "401", driver: "200", administrator: "200")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/api/rentals/{id}", noToken: "401", driver: "404", administrator: "404")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "GET", address: "/health/outbox", noToken: "401", driver: "403", administrator: "200")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/admin/motorcycles", noToken: "401", driver: "403", administrator: "400")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/drivers", noToken: "401", driver: "400", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/drivers/{id}/cnh-image", noToken: "401", driver: "400", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/rentals", noToken: "401", driver: "400", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/rentals/{id}/return", noToken: "401", driver: "400", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "POST", address: "/api/rentals/{id}/simulate-return", noToken: "401", driver: "400", administrator: "403")
+  Failed MotorcycleRental.IntegrationTests.AuthorizationMatrixTests.Each_row(method: "PUT", address: "/api/admin/motorcycles/{id}/plate", noToken: "401", driver: "403", administrator: "400")
+   Assert.Equal() Failure: Values differ
+Actual:   Tuple ("administrator", "403")
+Actual:   Tuple ("driver", "403")
+Expected: Tuple ("administrator", "200")
+Expected: Tuple ("administrator", "400")
+Expected: Tuple ("administrator", "404")
+Failed!  - Failed:    17, Passed:     3, Skipped:     0, Total:    20, Duration: 954 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+```
+

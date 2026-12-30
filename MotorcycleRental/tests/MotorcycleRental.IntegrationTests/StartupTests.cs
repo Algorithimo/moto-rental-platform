@@ -49,6 +49,26 @@ public class StartupTests(ApiFixture api)
         Assert.Contains("Idempotency:RemoveAfterHours", error.Message);
     }
 
+    /// <summary>The database would be made by the migrations at start: that it does not exist after shows that they did not run.</summary>
+    [Fact]
+    public async Task The_api_does_not_start_with_no_issuer_and_does_not_touch_the_database()
+    {
+        var name = "untouched_" + Guid.NewGuid().ToString("N");
+        await using var host = api.NewHost(b =>
+        {
+            b.UseSetting("ConnectionStrings:DefaultConnection", new NpgsqlConnectionStringBuilder(api.ConnectionString) { Database = name }.ConnectionString);
+            b.UseSetting("Database:MigrateOnStartup", "true");
+            b.UseSetting("Authentication:Issuer", "");
+        });
+
+        var error = Assert.ThrowsAny<Exception>(() => host.CreateClient());
+
+        Assert.Contains("Authentication:Issuer", error.Message);
+        Assert.Equal(0, await api.OnDatabaseAsync(db => db.Database
+            .SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM pg_database WHERE datname = {name}")
+            .SingleAsync(TestContext.Current.CancellationToken)));
+    }
+
     [Fact]
     public async Task Ready_answers_503_when_a_configured_broker_is_unreachable()
     {

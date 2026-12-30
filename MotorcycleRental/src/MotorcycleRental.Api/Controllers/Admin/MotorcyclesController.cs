@@ -1,5 +1,7 @@
 ﻿using System.Net.Mime;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Motorcycle;
 using MotorcycleRental.Application.Interfaces;
@@ -7,6 +9,7 @@ using MotorcycleRental.Application.Interfaces;
 namespace MotorcycleRental.Api.Controllers.Admin
 {
     [Route("api/admin/motorcycles")]
+    [Authorize(Policies.Administrator)]
     public class MotorcyclesController : BaseController
     {
         private readonly IMotorcycleService _motorcycleService;

@@ -19,6 +19,7 @@ public class EventDeliveryTests
     private readonly Receiver _receiver = new();
     private readonly RecordingLogger<EventDelivery> _log = new();
     private readonly Charges _charges = new();
+    private readonly ModeInUse _mode = new();
     private readonly SimulatorSettings _settings;
     private readonly EventDelivery _delivery;
 
@@ -31,7 +32,7 @@ public class EventDeliveryTests
             ["Charges:Secret"] = "of the charges",
             ["Controls:Secret"] = "of the controls"
         }).Build());
-        _delivery = new EventDelivery(_settings, _charges, _receiver, _clock, _log);
+        _delivery = new EventDelivery(_settings, _charges, _mode, _receiver, _clock, _log);
     }
 
     /// <summary>Asks for the charge, and waits for its event to be told or given up when there is one to send.</summary>
@@ -222,11 +223,65 @@ public class EventDeliveryTests
         // Nothing is kept: a new table of charges and a new sender, as after a restart
         var after = new Charges();
         Assert.Equal(ChargeOutcome.Created, after.Ask(Rental, 21000, refuse: false, out var toSend));
-        await new EventDelivery(_settings, after, _receiver, _clock, _log).DeliverAsync(toSend!, TestContext.Current.CancellationToken);
+        await new EventDelivery(_settings, after, _mode, _receiver, _clock, _log).DeliverAsync(toSend!, TestContext.Current.CancellationToken);
 
         Assert.Equal([EventId, EventId], _receiver.Received.Select(r => r.Id));
         // Confirmed again, at another time
         Assert.NotEqual(_receiver.Received[0].Body, _receiver.Received[1].Body);
+    }
+
+    [Theory]
+    [InlineData(DeliveryMode.Normal, 1, true, 0)]
+    [InlineData(DeliveryMode.Twice, 2, true, 0)]
+    [InlineData(DeliveryMode.InvalidSignature, 1, false, 0)]
+    [InlineData(DeliveryMode.OldEvent, 1, true, -3600)]
+    public async Task Each_mode_makes_the_delivery_it_names(DeliveryMode mode, int deliveries, bool goodSignature, int secondsOff)
+    {
+        _mode.Current = mode;
+
+        await ChargeAsync();
+
+        Assert.Equal(deliveries, _receiver.Received.Count);
+        Assert.All(_receiver.Received, r =>
+        {
+            Assert.Equal(EventId, r.Id);
+            Assert.StartsWith("v1,", r.Signature);
+            Assert.Equal(goodSignature, r.Signature == SignatureOf(r));
+            Assert.Equal(Start.AddSeconds(2 + secondsOff), r.Time);
+            Assert.Equal(_receiver.Received[0].Body, r.Body);
+        });
+    }
+
+    [Fact]
+    public async Task The_second_copy_is_not_repeated()
+    {
+        _mode.Current = DeliveryMode.Twice;
+        _receiver.Answer = () => Status(_receiver.Received.Count == 2 ? 204 : 500);
+
+        await ChargeAsync();
+
+        // Refused, acknowledged, and the second copy, refused
+        Assert.Equal(3, _receiver.Received.Count);
+        Assert.Equal(Seconds(2, 5), _clock.Waits);
+    }
+
+    [Theory]
+    [InlineData(DeliveryMode.InvalidSignature)]
+    [InlineData(DeliveryMode.OldEvent)]
+    public async Task Back_to_normal_the_next_attempt_is_good(DeliveryMode mode)
+    {
+        _mode.Current = mode;
+        _receiver.Answer = () =>
+        {
+            _mode.Current = DeliveryMode.Normal;
+            return Status(_receiver.Received.Count < 2 ? 400 : 204);
+        };
+
+        await ChargeAsync();
+
+        Assert.Equal(2, _receiver.Received.Count);
+        var good = _receiver.Received[1];
+        Assert.Equal((SignatureOf(good), Start.AddSeconds(7)), (good.Signature, good.Time));
     }
 
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>

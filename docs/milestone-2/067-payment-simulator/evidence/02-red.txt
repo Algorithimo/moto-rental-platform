@@ -261,3 +261,30 @@ Actual:   "evt_2195ca01851c41f1a84f64cc27993b5f"
                ↑ (pos 4)
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 298 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 13, the modes
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_mode_makes_the_delivery_it_names(mode: OldEvent, deliveries: 1, goodSignature: True, secondsOff: -3600) [191 ms]
+  Error Message:
+   Assert.All() Failure: 1 out of 1 items in the collection did not pass.
+[0]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:02 +00:00, Signature = v1,iADYJxa3rs/59cCm/uzimZMvVK4FCBj6qx7KvtCycj0=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Values differ
+            Expected: 2030-06-18T13:00:02.0000000+00:00
+            Actual:   2030-06-18T14:00:02.0000000+00:00
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_mode_makes_the_delivery_it_names(mode: InvalidSignature, deliveries: 1, goodSignature: False, secondsOff: 0) [< 1 ms]
+  Error Message:
+   Assert.All() Failure: 1 out of 1 items in the collection did not pass.
+[0]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:02 +00:00, Signature = v1,HfalX7c1gnYhG8tnE2yYHpJVtom0xcRJgGcpSP6KA24=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Values differ
+            Expected: False
+            Actual:   True
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_mode_makes_the_delivery_it_names(mode: Twice, deliveries: 2, goodSignature: True, secondsOff: 0) [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.The_second_copy_is_not_repeated [1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+Failed!  - Failed:     4, Passed:     3, Skipped:     0, Total:     7, Duration: 250 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

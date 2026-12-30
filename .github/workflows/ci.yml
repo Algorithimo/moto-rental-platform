@@ -120,6 +120,36 @@ jobs:
           git fetch --no-tags --depth=1 origin "$BASE_REF"
           git diff -z --name-only --find-renames --diff-filter=A FETCH_HEAD HEAD -- ':(glob)docs/issues/*/plan.md' ':(glob)docs/milestone-*/*/plan.md' | xargs -0 node docs/tools/check-plan.mjs
 
+  # The front end (#31). No path filter: it is a required check, and a job that does not start blocks for ever.
+  front-end:
+    name: Front end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      # What reaches the browser. A vulnerable package of any kind is refused when it enters, by the gate.
+      - name: Audit of what reaches the browser
+        run: npm audit --omit=dev
+
+      - run: npm run lint
+
+      # A run that finds no test may end with 0: read the number of tests in the log, not only the colour.
+      - run: npm test
+
+      - run: npm run build
+
   # Is the image usable? Builds it, starts the API with its database and broker from the Compose file,
   # and fails when the health endpoint, the user of the process or a first registration is wrong.
   container-smoke-test:

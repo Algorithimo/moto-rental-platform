@@ -10,7 +10,7 @@ docs/requirements-specification.md: 30 references, 0 broken
 161 references, 0 broken
 [exit 0]
 $ node docs/tools/check-roadmap.mjs
-141 listed issues, 57 tasks: 0 problems, 0 warnings
+142 listed issues, 57 tasks: 0 problems, 0 warnings
 [exit 0]
 $ node docs/tools/check-plan.mjs docs/milestone-2/028-api-authorization/plan.md
 1 plans checked, 0 problems
@@ -18,7 +18,7 @@ $ node docs/tools/check-plan.mjs docs/milestone-2/028-api-authorization/plan.md
 $ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
 tables: 6 and 6; unique indexes: 8; foreign keys: 2
 services: 9; decision records: 10; qualities: 16 and 16
-addressed: 4, planned: 10, open: 2; planned issues mentioned: 48
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 50
 0 differences
 [exit 0]
 $ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
@@ -30,8 +30,14 @@ $ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
 $ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
 requirements: 29 with a case, 5 listed with none
 states: automated 50, partly automated 43, no test 2, planned 20, checked by a script 1, partly checked by a script 2
-tests pointed to: 104; sentences checked: 64; open issues named: 14; issues that receive cases: 16
+tests pointed to: 104; sentences checked: 64; open issues named: 16; issues that receive cases: 17
 0 differences
+[exit 0]
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+flows: 111 in the 14 use cases, 81 in a state, 30 in the list of the ones with none
+sentences: 41 of the API, 111 of the screen; amounts: 5 plans, 5 returns
+look: 5756 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 119, all to be of the folder
+21 seconds, 0 differences
 [exit 0]
 $ git ls-files -z '*.test.mjs' | xargs -0 node --test
 ℹ tests 99

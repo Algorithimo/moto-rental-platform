@@ -155,6 +155,8 @@ If changed: the settings of the API in the template, and two secrets or a step t
 | T60 #27 | `MotorcycleRental/docker-compose.yml` | The worker stopped once with the files of `main`, with no output kept; the reviewer reproduced it 3 of 3 with RabbitMQ at 0.5 CPU. It is not of the sign-in. |
 | T60 #27 | `docs/milestone-2/027-local-identity-provider/evidence/15-console.jpg` | It shows the users of the realm `master` and not the test people. |
 | T63 #86 | `docs/milestone-2/086-functional-test-cases/evidence/03-cases-against-tests.md` | The part of `checks.sh` of #27 that serves FT-006 and FT-010 only prints its result and does not judge it; the page says "by hand", and not that the output must be read. |
+| T64 #28 | `docs/issues/004-dotnet10/run.sh`, `docs/issues/004-dotnet10/scenario.mjs` | The characterization of #4 changed and nobody has run it since: run it before using it as a reference. |
+| T64 #28 | `docs/milestone-2/028-api-authorization/evidence/07-swagger.png` | It shows the 200 and not the sign-in through Keycloak. The reviewer walked that path again, and it works. |
 
 ## Causes of refusal
 
@@ -163,3 +165,4 @@ If changed: the settings of the API in the template, and two secrets or a step t
 | T58 #282 | Two arrows of the drawing | V5 looks for names and not for arrows. |
 | T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |
 | T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |
+| T64 #28 | The test of the matrix passed with an API that refuses everybody | The expected status came from the API under test. |

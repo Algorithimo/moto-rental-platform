@@ -14,6 +14,6 @@ One file per decision, in MADR format (context, options considered with the good
 | [0009](0009-idempotency-key.md) | A repeated request with the same key gets the first answer, kept in PostgreSQL | Accepted under the standing instruction; confirmed on 2026-12-29 | 2026-12-24 |
 | [0010](0010-response-time-measurement.md) | The response time is measured by k6, from the time the API states in each answer | Accepted under the standing instruction; confirmed on 2026-12-29 | 2026-12-26 |
 | [0011](0011-motorcycle-row-lock.md) | A rule about a motorcycle and its rentals is kept by a lock of its row | Accepted; changed on 2026-12-26 by #192, confirmed by the owner on 2026-12-29 | 2026-12-26 |
-| [0012](0012-payment-events-and-live-updates.md) | A payment is confirmed by a signed event, and the screens are told over SignalR; the payment provider is a simulator | Accepted under the standing instruction | 2026-12-30 |
+| [0012](0012-payment-events-and-live-updates.md) | A payment is confirmed by a signed event, and the screens are told over SignalR; the payment provider is a simulator | Accepted under the standing instruction; changed on 2026-12-30 by the owner: the screens ask first, and keep asking beside the channel | 2026-12-30 |
 
 Number 0004 is taken by the title of issue #44 (infrastructure as code).

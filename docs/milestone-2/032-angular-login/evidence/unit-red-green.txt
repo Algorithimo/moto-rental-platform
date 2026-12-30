@@ -16,3 +16,20 @@ AssertionError: promise resolved "{ apiUrl: 'http://localhost:8080' }" instead o
 === green 1 to 3
  Test Files  6 passed (6)
       Tests  31 passed (31)
+=== red 4 and 5
+     × reads the name, also with accents, and the roles
+     × gives no role for a token with none, or that cannot be read: none
+     × gives no role for a token with none, or that cannot be read: one that is not of the application
+     × gives no role for a token with none, or that cannot be read: a text and not a list
+     × gives no role for a token with none, or that cannot be read: a content that is not an object
+     × gives no role for a token with none, or that cannot be read: a content that cannot be read
+     × gives no role for a token with none, or that cannot be read: an empty text
+AssertionError: expected 'eyJhbGciOiJub25lIn0.eyJuYW1lIjoiSm_Do…' to be 'João Conceição ÿ?>' // Object.is equality
+AssertionError: expected [ Array(1) ] to deeply equal []
+AssertionError: expected [ 'a.b.c' ] to deeply equal []
+AssertionError: expected [ '' ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  7 failed (7)
+=== green 4 and 5
+ Test Files  7 passed (7)
+      Tests  38 passed (38)

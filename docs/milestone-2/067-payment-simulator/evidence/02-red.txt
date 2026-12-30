@@ -131,3 +131,11 @@ Collection:    [Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeate
 Match indices: 5, 7
 Failed!  - Failed:     2, Passed:     2, Skipped:     0, Total:     4, Duration: 132 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 5, a refused charge
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.A_refused_charge_stays_refused_after_the_mode_changed [4 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Refused
+Actual:   Created
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 7 s - MotorcycleRental.UnitTests.dll (net10.0)
+

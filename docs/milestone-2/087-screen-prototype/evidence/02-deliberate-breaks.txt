@@ -50,7 +50,7 @@
   --only states:payment: exit 1, named, 37 differences
   DIFFERENCE look: payment-waiting at 360 px: wider than the window: div Waiting for payment
 (r) the focus not drawn
-  --only keyboard: exit 1, named, 32 differences
+  --only keyboard: exit 1, named, 31 differences
   DIFFERENCE keyboard: the focus is not seen in A All screens
 (s) an error in the console
   --only states:fleet: exit 1, named, 1 differences
@@ -76,6 +76,12 @@
 (z) a loading that goes on when opened by its address
   --only waits: exit 1, named, 1 differences
   DIFFERENCE wait: a loading opened by its address went to fleet-registered
+(aa) a decided point with the other option
+  --only states:signup: exit 1, named, 4 differences
+  DIFFERENCE decided in signup-form: PA-92, option B is in the README and not in the note
+(bb) what is planned shown as not decided
+  --only states:photo: exit 1, named, 1 differences
+  DIFFERENCE planned in photo-format: #24 is in the README and not in the note
 the untouched folder, whole, after them
   exit 0, 21 seconds, 0 differences
-26 breaks, 0 not as expected, 69 seconds
+28 breaks, 0 not as expected, 72 seconds

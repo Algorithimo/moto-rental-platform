@@ -224,3 +224,16 @@ Actual:   List<TimeSpan> [00:00:02, 00:00:05]
                                     ↑ (pos 1)
 Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 419 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 10, asked again
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation(status: 204, attempts: 1) [220 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation(status: 500, attempts: 8) [7 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 9
+Actual:   8
+Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 319 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

@@ -32,7 +32,7 @@ public class EventDeliveryTests
             ["Charges:Secret"] = "of the charges",
             ["Controls:Secret"] = "of the controls"
         }).Build());
-        return new EventDelivery(settings, _receiver, _clock, _log);
+        return new EventDelivery(settings, _charges, _receiver, _clock, _log);
     }
 
     /// <summary>Asks for the charge, and waits for its event to be told or given up when there is one to send.</summary>
@@ -145,6 +145,48 @@ public class EventDeliveryTests
         Assert.Equal(Seconds(2, seconds), _clock.Waits);
     }
 
+    private bool AskedAgainItIsSent()
+    {
+        Assert.Equal(ChargeOutcome.Repeated, _charges.Ask(Rental, 21000, refuse: false, out var toSend));
+        return toSend is not null;
+    }
+
+    [Fact]
+    public async Task Asked_again_while_the_event_is_on_its_way_nothing_more_is_sent()
+    {
+        var sentAgain = new List<bool>();
+        _clock.OnWait = () => sentAgain.Add(AskedAgainItIsSent());
+        _receiver.Answer = () =>
+        {
+            sentAgain.Add(AskedAgainItIsSent());
+            return Status(_receiver.Received.Count < 2 ? 500 : 204);
+        };
+
+        await ChargeAsync();
+
+        // Waiting to confirm, in the first attempt, between attempts, in the second attempt
+        Assert.Equal([false, false, false, false], sentAgain);
+    }
+
+    [Theory]
+    [InlineData(500, 8)]
+    [InlineData(204, 1)]
+    public async Task Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation(int status, int attempts)
+    {
+        _receiver.Answer = () => Status(status);
+        await ChargeAsync();
+        Assert.Equal(attempts, _receiver.Received.Count);
+        _clock.Waits.Clear();
+
+        _receiver.Answer = () => Status(204);
+        await ChargeAsync();
+
+        Assert.Equal(attempts + 1, _receiver.Received.Count);
+        Assert.Equal((EventId, SignatureOf(_receiver.Received[^1])), (_receiver.Received[^1].Id, _receiver.Received[^1].Signature));
+        Assert.Equal(_receiver.Received[0].Body, _receiver.Received[^1].Body);
+        Assert.Empty(_clock.Waits);
+    }
+
     /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
     private string SignatureOf(Delivery received)
     {
@@ -182,11 +224,15 @@ public class EventDeliveryTests
 
         public List<TimeSpan> Waits { get; } = [];
 
+        /// <summary>What happens while the code waits.</summary>
+        public Action OnWait { get; set; } = () => { };
+
         public override DateTimeOffset GetUtcNow() => _now;
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
             Waits.Add(dueTime);
+            OnWait();
             _now += dueTime;
             return base.CreateTimer(callback, state, TimeSpan.Zero, period);
         }

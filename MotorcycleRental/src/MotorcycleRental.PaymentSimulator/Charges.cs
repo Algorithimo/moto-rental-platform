@@ -8,6 +8,12 @@ namespace MotorcycleRental.PaymentSimulator
 
         /// <summary>Made from the rental, so it is the same after a restart (D217). It has no full stop, which separates the signed parts.</summary>
         public string EventId => $"evt_{rentalId:N}";
+
+        /// <summary>The event as it is sent, once the charge is confirmed: every attempt sends these bytes.</summary>
+        public byte[]? Body { get; set; }
+
+        /// <summary>From the moment its event has to be sent until it was acknowledged or given up. Read and written under the lock of <see cref="Charges"/>.</summary>
+        internal bool OnItsWay { get; set; }
     }
 
     public enum ChargeOutcome { Created, Repeated, AnotherAmount, Refused }
@@ -31,13 +37,28 @@ namespace MotorcycleRental.PaymentSimulator
                     _byRental.Add(rentalId, charge = new Charge(rentalId, amountInCents, refuse));
                     if (refuse) return ChargeOutcome.Refused;
 
-                    toSend = charge;
+                    toSend = SetOnItsWay(charge);
                     return ChargeOutcome.Created;
                 }
 
                 if (charge.Refused) return ChargeOutcome.Refused;
-                return charge.AmountInCents == amountInCents ? ChargeOutcome.Repeated : ChargeOutcome.AnotherAmount;
+                if (charge.AmountInCents != amountInCents) return ChargeOutcome.AnotherAmount;
+
+                if (!charge.OnItsWay) toSend = SetOnItsWay(charge);
+                return ChargeOutcome.Repeated;
             }
+        }
+
+        /// <summary>The event is no longer on its way: the next request for its charge sends it again.</summary>
+        public void WayEnded(Charge charge)
+        {
+            lock (_byRental) charge.OnItsWay = false;
+        }
+
+        private static Charge SetOnItsWay(Charge charge)
+        {
+            charge.OnItsWay = true;
+            return charge;
         }
     }
 }

@@ -5,26 +5,33 @@ using System.Text.Json;
 namespace MotorcycleRental.PaymentSimulator
 {
     /// <summary>Tells the receiver that a charge was paid, as docs/adr/0012-payment-events-and-live-updates.md (D208) says.</summary>
-    public sealed class EventDelivery(SimulatorSettings settings, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log)
+    public sealed class EventDelivery(
+        SimulatorSettings settings, Charges charges, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log)
     {
         private readonly HttpClient _client = new(network) { Timeout = settings.Timeout };
 
         /// <summary>Confirms the charge, when it was not confirmed yet, and sends its event.</summary>
         public async Task DeliverAsync(Charge charge, CancellationToken stopping)
         {
-            await Task.Delay(settings.ConfirmAfter, clock, stopping);
-            var body = BodyOf(charge);
-            for (var attempt = 1; await AttemptAsync(charge, body, attempt, stopping) is { } asked; attempt++)
+            if (charge.Body is null)
+            {
+                await Task.Delay(settings.ConfirmAfter, clock, stopping);
+                charge.Body = BodyOf(charge);
+            }
+
+            for (var attempt = 1; await AttemptAsync(charge, charge.Body, attempt, stopping) is { } asked; attempt++)
             {
                 if (attempt == settings.Attempts)
                 {
                     log.LogWarning("The event {EventId} of the rental {RentalId} was not acknowledged in {Attempts} attempts: it is not sent again until its charge is asked for again",
                         charge.EventId, charge.RentalId, attempt);
-                    return;
+                    break;
                 }
 
                 await Task.Delay(WaitAfter(attempt, asked), clock, stopping);
             }
+
+            charges.WayEnded(charge);
         }
 
         // Doubles each time. What the receiver asks for makes it longer and never shorter.

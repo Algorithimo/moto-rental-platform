@@ -27,6 +27,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T72 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
 | T73 | #31 Angular skeleton | done | 25 of `web/`, 755 integration, 752 unit | PA-116 and PA-117 decided |
 | T75 | #303 decide who confirms a return | done | none (a decision) | none |
+| T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
 
 ## Open points
 
@@ -259,6 +260,7 @@ If changed: that line and the pages that count the checks.
 | T70 #327 | `docs/milestone-2/327-security-headers/result.md` | Nobody tried a browser without the antivirus of the machine between it and the API. |
 | T70 #327 | `MotorcycleRental/src/MotorcycleRental.Api/Middleware/SecurityHeadersMiddleware.cs` | A new version of Swashbuckle can change the style of the logo with no test turning red. Proposal: a test that computes the hash from `/swagger/swagger-ui-standalone-preset.js`. |
 | T70 #327 | `docs/milestone-2/327-security-headers/evidence/browse.mjs` | The script depends on a folder of the npx cache of the machine that ran it. |
+| T67 #29 | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyDocumentation.cs` | The document of the API does not say that an `Idempotency-Key` is worth only for the person who sent it. Left out of #323, which changes no code. |
 
 ## Causes of refusal
 

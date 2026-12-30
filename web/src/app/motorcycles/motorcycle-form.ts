@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
+import { ApiClient } from '../api/api-client';
 
 import { Typed } from './motorcycle-rules';
 
@@ -16,7 +18,13 @@ interface Field {
   imports: [RouterLink],
   template: `
     <h1>Register a motorcycle</h1>
-    <form class="narrow">
+    @if (sending()) {
+      <div class="message busy" role="status">
+        <span class="mark" aria-hidden="true"></span>
+        <p>Registering</p>
+      </div>
+    }
+    <form class="narrow" (submit)="register($event)">
       @for (field of fields; track field.name) {
         <div class="field">
           <label [for]="field.name">{{ field.label }}</label>
@@ -30,12 +38,15 @@ interface Field {
             [name]="field.name"
             [attr.inputmode]="field.numeric ? 'numeric' : null"
             [attr.aria-describedby]="field.hint ? field.name + '-hint' : null"
+            [disabled]="sending()"
           />
         </div>
       }
       <div class="actions">
-        <button type="submit" class="main">Register</button>
-        <a class="button second" routerLink="/motorcycles">Cancel</a>
+        <button type="submit" class="main" [disabled]="sending()">Register</button>
+        @if (!sending()) {
+          <a class="button second" routerLink="/motorcycles">Cancel</a>
+        }
       </div>
     </form>
   `,
@@ -47,4 +58,14 @@ export class MotorcycleForm {
     { name: 'model', label: 'Model' },
     { name: 'plate', label: 'Plate', hint: 'ABC1234 or ABC1D23; kept in capitals' },
   ];
+  protected readonly sending = signal(false);
+
+  private readonly api = inject(ApiClient);
+
+  protected register(event: Event): void {
+    event.preventDefault();
+    const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
+    this.sending.set(true);
+    this.api.registerMotorcycle({ ...typed, year: Number(typed.year) }).subscribe();
+  }
 }

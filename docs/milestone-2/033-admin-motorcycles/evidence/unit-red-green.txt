@@ -294,3 +294,16 @@ AssertionError: expected [] to deeply equal [ 'Identifier', 'Year', 'Model', …
  Test Files  1 passed (1)
       Tests  1 passed (1)
 
+=== red 19 UT-018 (exit 1): **/motorcycle-form.spec.ts
+     × UT-018 closes the fields and the button while it registers 23ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-018 closes the fields and the button while it registers
+AssertionError: expected [] to deeply equal [ 'Registering' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 19 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+

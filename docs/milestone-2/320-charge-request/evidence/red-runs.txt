@@ -45,3 +45,33 @@ Actual:   ChargeAnswer { Outcome = Accepted, Detail = answered 200 }
 ------------ System.IO.IOException : Unable to read data from the transport connection: A operação de E/S foi anulada devido a uma saída de thread ou a uma requisição de aplicativo..
 ---------------- System.Net.Sockets.SocketException : A operação de E/S foi anulada devido a uma saída de thread ou a uma requisição de aplicativo.
 Failed!  - Failed:     2, Passed:     3, Skipped:     0, Total:     5, Duration: 1 m 40 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Tests 28 to 32, against a loop that asks for one charge after the other and has no care for failures
+
+[xUnit.net 00:00:21.71]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.One_charge_with_no_answer_does_not_hold_the_others_of_its_round [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.One_charge_with_no_answer_does_not_hold_the_others_of_its_round [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:00:41.72]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.With_no_provider_it_warns_once_and_asks_for_nothing [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.With_no_provider_it_warns_once_and_asks_for_nothing [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:01.73]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.Told_to_stop_during_a_call_it_records_nothing_and_an_answer_already_received_is_recorded [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.Told_to_stop_during_a_call_it_records_nothing_and_an_answer_already_received_is_recorded [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:21.74]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.A_charge_that_cannot_be_recorded_does_not_stop_the_others [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.A_charge_that_cannot_be_recorded_does_not_stop_the_others [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:41.76]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_database_fails_the_loop_goes_on_and_then_asks [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_database_fails_the_loop_goes_on_and_then_asks [20 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+[xUnit.net 00:01:41.78]     MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_batches_are_full_the_next_one_is_asked_for_without_waiting [FAIL]
+  Failed MotorcycleRental.UnitTests.Infrastructure.ChargeRequesterServiceTests.While_the_batches_are_full_the_next_one_is_asked_for_without_waiting [17 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 0
+Actual:   1
+Failed!  - Failed:     6, Passed:     0, Skipped:     0, Total:     6, Duration: 1 m 40 s - MotorcycleRental.UnitTests.dll (net10.0)

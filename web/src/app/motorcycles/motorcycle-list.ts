@@ -22,7 +22,15 @@ import { ApiClient, Motorcycle, Page } from '../api/api-client';
     </form>
     @if (page(); as page) {
       @if (page.total === 0) {
-        <div class="nothing"><p>No motorcycle registered yet</p></div>
+        <div class="nothing">
+          @if (filter()) {
+            <p>No plate has “{{ filter() }}”</p>
+            <button type="button" class="second" (click)="box.value = ''; search('')">Clear the search</button>
+          } @else {
+            <p>No motorcycle registered yet</p>
+          }
+        </div>
+
       } @else {
       <table role="table">
         <caption>Motorcycles in the order of the plates</caption>

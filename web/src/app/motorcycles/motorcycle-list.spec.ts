@@ -80,4 +80,21 @@ describe('the fleet', () => {
     expect(screen.said('.nothing p')).toEqual(['No motorcycle registered yet']);
     expect(screen.all('table, .pager')).toEqual([]);
   });
+
+  it('UT-014 says that no plate has what was searched, and brings the whole list back', async () => {
+    const screen = await openedAt('/motorcycles');
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+    screen.input('Part of the plate').value = 'zzz';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1&plate=zzz`).flush(pageOf([]));
+    screen.harness.detectChanges();
+
+    expect(screen.said('.nothing p')).toEqual(['No plate has “zzz”']);
+
+    await screen.press('Clear the search');
+    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+    expect(screen.said('tbody .plate')).toHaveLength(5);
+  });
 });

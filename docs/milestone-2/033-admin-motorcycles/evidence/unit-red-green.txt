@@ -554,3 +554,23 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 passed (1)
       Tests  31 passed (31)
 
+=== the answers of the API are in "data", seen in the browser (red) (exit 1): **/api-client.spec.ts
+     × asks for a page of the motorcycles, with the part of the plate only when there is one 8ms
+     × registers a motorcycle with what was typed 4ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the motorcycles > asks for a page of the motorcycles, with the part of the plate only when there is one
+AssertionError: expected [ { success: true, …(3) } ] to deeply equal [ { items: [], page: 2, …(2) } ]
+- Expected
++ Received
++     "errors": [],
+    116|     whole.flush({ success: true, data: answer, message: null, errors: …
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the motorcycles > registers a motorcycle with what was typed
+AssertionError: expected [ { success: true, data: { …(5) } } ] to deeply equal [ { identifier: 'MOTO-2024', …(4) } ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+
+=== the answers of the API are in "data" (green) (exit 0): **/api-client.spec.ts **/motorcycle-*.spec.ts
+ Test Files  4 passed (4)
+      Tests  85 passed (85)
+

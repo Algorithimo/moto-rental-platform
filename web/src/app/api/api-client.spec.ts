@@ -112,20 +112,25 @@ describe('ApiClient, the motorcycles', () => {
 
     const whole = http.expectOne(`${url}?page=2`);
     expect(whole.request.method).toBe('GET');
-    whole.flush(answer);
-    http.expectOne(`${url}?page=1&plate=a%26b`).flush(answer);
+    // the shape of every success of the API: the result is in "data" (ADR 0007)
+    whole.flush({ success: true, data: answer, message: null, errors: [] });
+    http.expectOne(`${url}?page=1&plate=a%26b`).flush({ success: true, data: answer });
     expect(answers).toEqual([answer]);
   });
 
   it('registers a motorcycle with what was typed', () => {
     const typed = { identifier: 'MOTO-2024', year: 2024, model: 'Model A', plate: ' pqr2s34 ' };
 
-    api.registerMotorcycle(typed).subscribe();
+    const answers: unknown[] = [];
+    const stored = { ...typed, id: '1', plate: 'PQR2S34' };
+
+    api.registerMotorcycle(typed).subscribe((motorcycle) => answers.push(motorcycle));
 
     const request = http.expectOne(url);
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(typed);
-    request.flush({ ...typed, id: '1', plate: 'PQR2S34' }, { status: 201, statusText: 'Created' });
+    request.flush({ success: true, data: stored }, { status: 201, statusText: 'Created' });
+    expect(answers).toEqual([stored]);
   });
 
   it('gives up after 30 seconds and cancels the request', () => {

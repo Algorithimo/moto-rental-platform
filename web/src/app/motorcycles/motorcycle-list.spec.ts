@@ -3,14 +3,14 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { Motorcycle, Page } from '../api/api-client';
-import { API, FLEET, openedAt, pageOf, REGISTERED } from './testing';
+import { API, FLEET, ok, openedAt, pageOf, REGISTERED } from './testing';
 
 const FAILED = { detail: 'An error occurred while processing your request' };
 
 /** The screen with the first page of the fleet already read. */
 async function fleetRead() {
   const screen = await openedAt('/motorcycles');
-  screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+  screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
   screen.harness.detectChanges();
   return screen;
 }
@@ -25,14 +25,14 @@ async function registered(screen: Screen, motorcycle = REGISTERED) {
     screen.input(label).value = value;
   }
   await screen.press('Register');
-  screen.http.expectOne(API).flush(motorcycle, { status: 201, statusText: 'Created' });
+  screen.http.expectOne(API).flush(ok(motorcycle), { status: 201, statusText: 'Created' });
   await screen.harness.fixture.whenStable();
   screen.harness.detectChanges();
 }
 
 /** Answers the read of one page. */
 function read(screen: Screen, page: number, answer: Page<Motorcycle>) {
-  screen.http.expectOne(`${API}?page=${page}`).flush(answer);
+  screen.http.expectOne(`${API}?page=${page}`).flush(ok(answer));
   screen.harness.detectChanges();
 }
 
@@ -47,7 +47,7 @@ describe('the fleet', () => {
   it('UT-010 shows the first page of the fleet, in the order of the plates', async () => {
     const screen = await openedAt('/motorcycles');
 
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
 
     expect(screen.said('th')).toEqual(['Plate', 'Identifier', 'Year', 'Model']);
@@ -69,7 +69,7 @@ describe('the fleet', () => {
     const screen = await fleetRead();
 
     await screen.press('Next');
-    screen.http.expectOne(`${API}?page=2`).flush(pageOf(FLEET.slice(5), 2, 7));
+    screen.http.expectOne(`${API}?page=2`).flush(ok(pageOf(FLEET.slice(5), 2, 7)));
     screen.harness.detectChanges();
 
     expect(screen.said('tbody .plate')).toEqual(['MNO5P67', 'XYZ9K87']);
@@ -77,7 +77,7 @@ describe('the fleet', () => {
     expect(screen.button('Next').disabled).toBe(true);
 
     await screen.press('Previous');
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
     expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 7 motorcycles']);
   });
@@ -87,7 +87,7 @@ describe('the fleet', () => {
 
     screen.input('Part of the plate').value = 'abc';
     await screen.press('Search');
-    screen.http.expectOne(`${API}?page=1&plate=abc`).flush(pageOf(FLEET.slice(0, 1)));
+    screen.http.expectOne(`${API}?page=1&plate=abc`).flush(ok(pageOf(FLEET.slice(0, 1))));
     screen.harness.detectChanges();
 
     expect(screen.said('tbody .plate')).toEqual(['ABC1D23']);
@@ -95,7 +95,7 @@ describe('the fleet', () => {
     expect(screen.input('Part of the plate').value).toBe('abc');
 
     await screen.press('Clear the search');
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
 
     expect(screen.said('.pager p')).toEqual(['Page 1 of 2, 7 motorcycles']);
@@ -106,7 +106,7 @@ describe('the fleet', () => {
   it('UT-013 says that no motorcycle is registered yet', async () => {
     const screen = await openedAt('/motorcycles');
 
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf([]));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf([])));
     screen.harness.detectChanges();
 
     expect(screen.said('.nothing p')).toEqual(['No motorcycle registered yet']);
@@ -117,13 +117,13 @@ describe('the fleet', () => {
     const screen = await fleetRead();
     screen.input('Part of the plate').value = 'zzz';
     await screen.press('Search');
-    screen.http.expectOne(`${API}?page=1&plate=zzz`).flush(pageOf([]));
+    screen.http.expectOne(`${API}?page=1&plate=zzz`).flush(ok(pageOf([])));
     screen.harness.detectChanges();
 
     expect(screen.said('.nothing p')).toEqual(['No plate has “zzz”']);
 
     await screen.press('Clear the search');
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
     expect(screen.said('tbody .plate')).toHaveLength(5);
   });
@@ -139,7 +139,7 @@ describe('the fleet', () => {
 
     await screen.press('Try again');
     expect(screen.said('[role="status"]')).toEqual(['Loading the motorcycles']);
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
     expect(screen.said('[role="alert"]')).toEqual([]);
     expect(screen.said('tbody .plate')).toHaveLength(5);
@@ -161,11 +161,11 @@ describe('the fleet', () => {
     const screen = await fleetRead();
     screen.input('Part of the plate').value = 'a';
     await screen.press('Search');
-    screen.http.expectOne(`${API}?page=1&plate=a`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1&plate=a`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
 
     await screen.press('Next');
-    screen.http.expectOne(`${API}?page=2&plate=a`).flush(pageOf(FLEET.slice(5), 2, 7));
+    screen.http.expectOne(`${API}?page=2&plate=a`).flush(ok(pageOf(FLEET.slice(5), 2, 7)));
     screen.harness.detectChanges();
 
     expect(screen.said('.pager p')).toEqual(['Page 2 of 2, 7 motorcycles']);
@@ -178,7 +178,7 @@ describe('the fleet', () => {
 
     screen.input('Part of the plate').value = 'abc';
     await screen.press('Search');
-    screen.http.expectOne(`${API}?page=1&plate=abc`).flush(pageOf(FLEET.slice(0, 1)));
+    screen.http.expectOne(`${API}?page=1&plate=abc`).flush(ok(pageOf(FLEET.slice(0, 1))));
     screen.harness.detectChanges();
 
     expect(first.cancelled).toBe(true);
@@ -189,7 +189,7 @@ describe('the fleet', () => {
     const screen = await fleetRead();
     const turn = async (name: string, page: number) => {
       await screen.press(name);
-      screen.http.expectOne(`${API}?page=${page}`).flush(pageOf(FLEET.slice(5), page, 11));
+      screen.http.expectOne(`${API}?page=${page}`).flush(ok(pageOf(FLEET.slice(5), page, 11)));
       screen.harness.detectChanges();
     };
     if (which === 'Previous') {
@@ -199,9 +199,9 @@ describe('the fleet', () => {
 
     // other people removed motorcycles until 5 are left: page 1 is all there is
     await screen.press(which);
-    screen.http.expectOne(`${API}?page=2`).flush(pageOf([], 2, 5));
+    screen.http.expectOne(`${API}?page=2`).flush(ok(pageOf([], 2, 5)));
     screen.harness.detectChanges();
-    screen.http.expectOne(`${API}?page=1`).flush(pageOf(FLEET.slice(0, 5), 1, 5));
+    screen.http.expectOne(`${API}?page=1`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 5)));
     screen.harness.detectChanges();
 
     expect(screen.said('.pager p')).toEqual(['Page 1 of 1, 5 motorcycles']);
@@ -269,7 +269,7 @@ describe('the fleet', () => {
     for (let requests = screen.http.match(() => true); requests.length; requests = screen.http.match(() => true)) {
       const page = Number(requests[0].request.params.get('page'));
       asked.push(page);
-      requests[0].flush(pageOf(all.slice((page - 1) * 5, page * 5), page, all.length));
+      requests[0].flush(ok(pageOf(all.slice((page - 1) * 5, page * 5), page, all.length)));
       screen.harness.detectChanges();
     }
     return asked;
@@ -374,7 +374,7 @@ describe('the fleet', () => {
     const screen = await fleetRead();
     screen.input('Part of the plate').value = 'a';
     await screen.press('Search');
-    screen.http.expectOne(`${API}?page=1&plate=a`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.http.expectOne(`${API}?page=1&plate=a`).flush(ok(pageOf(FLEET.slice(0, 5), 1, 7)));
     screen.harness.detectChanges();
     await screen.press('Next');
     screen.http.expectOne(`${API}?page=2&plate=a`).flush(FAILED, { status: 500, statusText: 'Server Error' });
@@ -382,7 +382,7 @@ describe('the fleet', () => {
 
     await screen.press('Try again');
 
-    screen.http.expectOne(`${API}?page=2&plate=a`).flush(pageOf(FLEET.slice(5), 2, 7));
+    screen.http.expectOne(`${API}?page=2&plate=a`).flush(ok(pageOf(FLEET.slice(5), 2, 7)));
     screen.harness.detectChanges();
     expect(screen.said('.pager p')).toEqual(['Page 2 of 2, 7 motorcycles']);
   });

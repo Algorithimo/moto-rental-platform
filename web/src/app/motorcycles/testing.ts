@@ -26,6 +26,9 @@ export const REGISTERED = motorcycle('PQR2S34', 'MOTO-2024', 2024, 'Model A');
 /** A page as the API answers it, with 5 in a page as the prototype draws. */
 export const pageOf = (items: Motorcycle[], page = 1, total = items.length): Page<Motorcycle> => ({ items, page, pageSize: 5, total });
 
+/** A success as the API answers it (ADR 0007). */
+export const ok = <T>(data: T) => ({ success: true, data, message: null, errors: [] });
+
 /** The application with the administrator signed in, on this address, and what a person does there. */
 export async function openedAt(url: string) {
   sessionStorage.clear();

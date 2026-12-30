@@ -1,0 +1,69 @@
+Execução de teste para <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll (.NETCoreApp,Version=v10.0)
+1 arquivos de teste no total corresponderam ao padrão especificado.
+[xUnit.net 00:00:10.18]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token [FAIL]
+[xUnit.net 00:00:10.66]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/oauth2-redirect.html", status: OK) [FAIL]
+[xUnit.net 00:00:10.70]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger", status: MovedPermanently) [FAIL]
+[xUnit.net 00:00:10.74]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.html", status: OK) [FAIL]
+[xUnit.net 00:00:10.79]     MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.js", status: OK) [FAIL]
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token [313 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 55)
+Expected: ···" 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNq"···
+Actual:   ···" 'self'; style-src 'self'; img-src 'self' data:; c"···
+                                       ↑ (pos 55)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 138
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_policy_lets_the_page_ask_the_provider_for_a_token() in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 138
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/oauth2-redirect.html", status: OK) [65 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 55)
+Expected: ···" 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNq"···
+Actual:   ···" 'self'; style-src 'self'; img-src 'self' data:; c"···
+                                       ↑ (pos 55)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger", status: MovedPermanently) [42 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 55)
+Expected: ···" 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNq"···
+Actual:   ···" 'self'; style-src 'self'; img-src 'self' data:; c"···
+                                       ↑ (pos 55)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.html", status: OK) [38 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 55)
+Expected: ···" 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNq"···
+Actual:   ···" 'self'; style-src 'self'; img-src 'self' data:; c"···
+                                       ↑ (pos 55)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(address: "/swagger/index.js", status: OK) [44 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ at index 0
+                                       ↓ (pos 55)
+Expected: ···" 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNq"···
+Actual:   ···" 'self'; style-src 'self'; img-src 'self' data:; c"···
+                                       ↑ (pos 55)
+  Rastreamento de pilha:
+     at MotorcycleRental.IntegrationTests.SecurityHeadersTests.AssertProtectedPage(HttpResponseMessage answer, HttpStatusCode status, String policy) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 35
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+   at MotorcycleRental.IntegrationTests.SecurityHeadersTests.The_page_of_swagger_and_its_files_are_protected(String address, HttpStatusCode status) in <repo>\MotorcycleRental\tests\MotorcycleRental.IntegrationTests\SecurityHeadersTests.cs:line 122
+--- End of stack trace from previous location ---
+
+Com falha! – Com falha:     5, Aprovado:     5, Ignorado:     0, Total:    10, Duração: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

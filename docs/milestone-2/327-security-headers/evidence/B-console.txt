@@ -1,0 +1,20 @@
+response 200 GET http://localhost:5067/swagger/index.html
+response 200 GET http://localhost:5067/swagger/index.js
+response 200 GET http://localhost:5067/swagger/index.css
+response 200 GET http://localhost:5067/swagger/swagger-ui.css
+response 200 GET http://localhost:5067/swagger/swagger-ui-standalone-preset.js
+response 200 GET http://localhost:5067/swagger/swagger-ui-bundle.js
+response 200 GET http://localhost:5067/swagger/favicon-32x32.png
+response 200 GET http://localhost:5067/swagger/v1/swagger.json
+rendered: 18 operations, title "Motorcycle Rental API  v1  OAS 3.0"
+console[verbose] http://localhost:5067/swagger/index.html: [DOM] Password field is not contained in a form: (More info: https://www.chromium.org/developers/design-documents/create-amazing-password-forms) %o
+response 200 GET http://localhost:8180/realms/moto-rental/protocol/openid-connect/auth
+response 200 GET http://localhost:5067/swagger/oauth2-redirect.html
+response 200 GET http://localhost:5067/swagger/oauth2-redirect.js
+response 200 POST http://localhost:8180/realms/moto-rental/protocol/openid-connect/token
+signed in by the page of Keycloak; the dialog offers "Logout"
+response 200 GET http://localhost:5067/api/admin/motorcycles
+"Try it out" of GET /api/admin/motorcycles on the page answered 200
+violations of the policy: 0
+console[error] http://localhost:5067/swagger/index.html: Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w=' http://<antivirus-of-the-machine> ws://<antivirus-of-the-machine>'. Either the 'unsafe-inline' keyword, a hash ('sha256-8f935d27GvUutRyY9yWScUMiFUk4WTdZURISiYfPOeQ='), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The action has been blocked.
+control, a style set by markup on purpose after the count: 1 violation(s): style-src-attr blocked inline on http://localhost:5067/swagger/index.html

@@ -1,6 +1,6 @@
 # Progress: Milestone 2, full stack and differentiators
 
-Mode: recommended &nbsp; Baseline: 679 unit and 680 integration tests &nbsp; Issues: [the list of the milestone](README.md)
+Mode: recommended &nbsp; Baseline: 679 unit and 690 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
 The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
 
@@ -22,6 +22,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97; PA-103 and PA-106 decided; PA-92 built |
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
 | T69 | #67 payment provider simulator | done | 680 integration, 679 unit | PA-107 decided |
+| T70 | #327 standard security response headers | done | 690 integration, 679 unit | none |
 
 ## Open points
 
@@ -215,6 +216,10 @@ If changed: that class, a volume and the reading of it at the start.
 | T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/SimulatorSettings.cs` | A tiny `Webhook:TimeoutSeconds` stops the start with an error that does not name the setting. |
 | T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/SimulatorSettings.cs` | It is a record that holds the secrets, and a record writes all its values as text: never write it to a log. |
 | T69 #67 | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/EventDelivery.cs` | An event already held by `outOfOrder` waits up to 60 s even when the mode goes back to `normal`. |
+| T70 #327 | `docs/milestone-2/327-security-headers/result.md` | The API was not checked in the whole Compose stack: it ran with `dotnet run`, and the image is built by the pipeline. |
+| T70 #327 | `docs/milestone-2/327-security-headers/result.md` | Nobody tried a browser without the antivirus of the machine between it and the API. |
+| T70 #327 | `MotorcycleRental/src/MotorcycleRental.Api/Middleware/SecurityHeadersMiddleware.cs` | A new version of Swashbuckle can change the style of the logo with no test turning red. Proposal: a test that computes the hash from `/swagger/swagger-ui-standalone-preset.js`. |
+| T70 #327 | `docs/milestone-2/327-security-headers/evidence/browse.mjs` | The script depends on a folder of the npx cache of the machine that ran it. |
 
 ## Causes of refusal
 

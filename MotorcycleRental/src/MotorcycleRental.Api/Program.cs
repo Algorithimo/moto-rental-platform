@@ -85,6 +85,7 @@ var app = builder.Build();
 app.Services.GetRequiredService<AuthenticationSettings>();
 
 // Middleware pipeline
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseStatusCodePages(context => ErrorAnswer.From(context.HttpContext.Response.StatusCode).WriteAsync(context.HttpContext));

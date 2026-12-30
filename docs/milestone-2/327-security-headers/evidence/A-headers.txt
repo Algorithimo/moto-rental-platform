@@ -1,0 +1,39 @@
+$ curl -s -D - -o /dev/null http://127.0.0.1:5327/swagger/index.html
+HTTP/1.1 200 OK
+Content-Type: text/html;charset=utf-8
+Date: Wed, 30 Dec 2026 15:47:04 GMT
+Server: Kestrel
+Cache-Control: max-age=0, private
+ETag: "XpksuI7SK4ZUIzv9+JEi7bNIY14="
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'sha256-RL3ie0nH+Lzz2YNqQN83mnU0J1ot4QL7b99vMdIX99w='; img-src 'self' data:; connect-src 'self' http://localhost:8180; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+X-Request-ID: 85dad1b8-f19f-4735-9d01-47332678c23e
+x-swagger-ui-version: 5.33.3
+Server-Timing: app;dur=54.006
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:5327/health
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Date: Wed, 30 Dec 2026 15:47:04 GMT
+Server: Kestrel
+Cache-Control: no-store, no-cache
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+X-Request-ID: e3887dbc-d65a-4589-9f0b-be3ed76a2443
+Server-Timing: app;dur=9.681
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:5327/api/motorcycles/available
+HTTP/1.1 401 Unauthorized
+Content-Type: application/problem+json
+Date: Wed, 30 Dec 2026 15:47:04 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+WWW-Authenticate: Bearer
+X-Content-Type-Options: nosniff
+X-Request-ID: 579b2e0b-85e1-4182-ad25-4f27df27f489
+Server-Timing: app;dur=37.414
+

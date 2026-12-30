@@ -7,7 +7,7 @@ using MotorcycleRental.IntegrationTests.Support;
 namespace MotorcycleRental.IntegrationTests;
 
 /// <summary>
-/// A driver sees and changes only what is theirs (#29, D150 and D210). Ana is person 1 and Bruno is person 2, each with
+/// A driver sees and changes only what is theirs (#29, D150 and D214). Ana is person 1 and Bruno is person 2, each with
 /// the role of a driver; Carla administers; Duda has both roles.
 /// </summary>
 [Collection(ApiCollection.Name)]

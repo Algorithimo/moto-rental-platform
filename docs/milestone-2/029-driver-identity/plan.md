@@ -22,15 +22,15 @@ Another practice looked at: a table of permissions alone, as in #28. It is good 
 
 ### Decisions
 
-They follow the recommended option of each choice, under the standing instruction. They enter the table of `docs/milestones.md`.
+They follow the recommended option of each choice, under the standing instruction. They enter the table of `docs/milestones.md`. Three of them and the second open point were renumbered on 2026-12-30, after #66 had taken D208 to D210 and PA-104.
 
 | # | Decision | Why |
 |---|---|---|
 | D207 | **The tie.** `Drivers` gains the column `Subject`: the `sub` of the token, text of up to 255, nullable, with the unique index `IX_Drivers_Subject`. Only the constructor of `Driver` writes it, and no method or endpoint changes it. The issuer is not stored | The database keeps "once", as in ADR 0006. ADR 0003 says a person is the pair issuer and subject: the API believes one issuer only, so today the subject alone is the pair. If #30 changes the issuer, it has to look at this |
-| D208 | **The code of the driver** is the `Id` of the driver, as text, in the column `Identifier` that exists. `identifier` leaves the sign-up; one that is sent is ignored | It is unique with no new rule and the column has space for it (50). Stored drivers keep theirs, and the reading by identifier goes on |
-| D209 | **A driver finds their registration** at a new endpoint, `GET /api/drivers/me`, for the role `driver`. **The list of the rentals of an id that no driver has** answers 404, "Driver not found", to a driver and to the administrator | The token has no id of the driver, so a screen has nothing else to ask with. If the unknown id kept answering an empty list, a 404 would tell that the id belongs to somebody |
-| D210 | **Reading and changing are apart.** Who has the role `admin` reads any driver and any rental, also when they are a driver too. The photo, the rental, the simulation and the return are only for the driver themself, whatever other role they have | D198 already gave the administrator the reading and nothing more. Two roles add up, and none of them gives the right to act for somebody |
 | D211 | **The key of idempotency** counts for one person: the `sub` enters the text that becomes the scope. The table does not change, and answers stored before are given to nobody | ADR 0009 left this place for the caller |
+| D212 | **The code of the driver** is the `Id` of the driver, as text, in the column `Identifier` that exists. `identifier` leaves the sign-up; one that is sent is ignored | It is unique with no new rule and the column has space for it (50). Stored drivers keep theirs, and the reading by identifier goes on |
+| D213 | **A driver finds their registration** at a new endpoint, `GET /api/drivers/me`, for the role `driver`. **The list of the rentals of an id that no driver has** answers 404, "Driver not found", to a driver and to the administrator | The token has no id of the driver, so a screen has nothing else to ask with. If the unknown id kept answering an empty list, a 404 would tell that the id belongs to somebody |
+| D214 | **Reading and changing are apart.** Who has the role `admin` reads any driver and any rental, also when they are a driver too. The photo, the rental, the simulation and the return are only for the driver themself, whatever other role they have | D198 already gave the administrator the reading and nothing more. Two roles add up, and none of them gives the right to act for somebody |
 
 ### Every endpoint that touches a driver or a rental
 
@@ -168,7 +168,7 @@ They have no person, and nothing in them says who it is. They keep `Subject` nul
 
 **S12. Not registered.** Given Bruno with an account and no registration, when he rents ABC1D23, then 409, "Register as a driver before renting". No rental is stored. The same when the motorcycle does not exist, because the driver is told first.
 
-### Registering once (D181, D208)
+### Registering once (D181, D212)
 
 **S13. The first sign-up.** When Ana signs up with no identifier, then 201; the `identifier` of the answer is equal to its `id`; the driver is stored with the `sub` of Ana, which is not in the answer.
 
@@ -318,7 +318,7 @@ In a copy of the stack with its own project name, as #28 did, with the output in
 | `docs/ui-test-cases.md` | The notes of #29 leave, together with the ones of the prototype, because its checker compares the two: the introductions of the sign-up and of the registration (lines 83 and 115), UT-035 and UT-067 (lines 94 and 154), whose sentences are now the ones of the API. UT-034 stays not automated, and its note says that the API ignores the identifier. No case and no count changes |
 | `README.md`, `CLAUDE.md` | What the API does with who signed in; the migrations and tests counted again; a pattern: an endpoint that takes an id receives the `Caller` and has a row in `CrossDriverTests` |
 | `docs/guide/testing.md` | How a test gets a second person; the way out of PA-103, as a hurdle |
-| `docs/milestones.md`, `docs/roadmap.md`, `docs/roadmap.html`, `docs/milestone-2/README.md`, `docs/milestone-2/roadmap-andamento.md` | D207 to D211; #29 closed; T67; PA-92 done; PA-97 narrowed; PA-103 and PA-104. In `roadmap-andamento.md`, two lines left behind are also corrected: T64 (#28) is done (PR 319), and not in review; the baseline in the header is 606 unit and 616 integration, and not 598 and 540 |
+| `docs/milestones.md`, `docs/roadmap.md`, `docs/roadmap.html`, `docs/milestone-2/README.md`, `docs/milestone-2/roadmap-andamento.md` | D207, D211 to D214; #29 closed; T67; PA-92 done; PA-97 narrowed; PA-103 and PA-106. In `roadmap-andamento.md`, two lines left behind are also corrected: T64 (#28) is done (PR 319), and not in review; the baseline in the header is 606 unit and 616 integration, and not 598 and 540 |
 
 **Why no label moves.** SUC-08 E5 and SUC-12 E13 are cited by the functional cases, the prototype, the UI test cases and the records of #85 to #87. The checker of the use cases asks for labels with no gap, so removing E4 or E3 would move the ones after it. A label that moved would still exist and mean something else, and no checker sees that. So the two flows that end are rewritten in place, and say what happens now to a client that sends the old field. They sit among the exceptions and refuse nothing; the text says so.
 
@@ -339,7 +339,7 @@ None of them stops the work: the plan follows the recommended option.
 | An endpoint for the administrator to tie or to return | Works for real people | A new rule and a new power, and D198 says the administrator does not act for a driver. An issue of its own |
 | Erase them | Simple | Loses rentals, and erasing data is asked first |
 
-**PA-104. TM-02: nothing shows that a document belongs to who sends it.** Somebody with an account can register with the numbers of another person, who is then refused. It cannot be closed with what the platform has.
+**PA-106. TM-02: nothing shows that a document belongs to who sends it.** Somebody with an account can register with the numbers of another person, who is then refused. It cannot be closed with what the platform has.
 
 | Option | Good | Bad |
 |---|---|---|
@@ -347,7 +347,7 @@ None of them stops the work: the plan follows the recommended option.
 | The administrator approves each driver before the first rental | Somebody looks at the photo | A new state, a screen and work. An issue of its own, after #24 and #57 |
 | An outside service checks the number | The strongest | Cost, contract and personal data sent out |
 
-Until the answer, TM-02 stays "open" and points to PA-104.
+Until the answer, TM-02 stays "open" and points to PA-106.
 
 ## Not confirmed
 

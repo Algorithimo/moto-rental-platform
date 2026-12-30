@@ -423,7 +423,7 @@ AssertionError: expected <body>…(1)</body> to be <input type="text" …(5)></i
  Test Files  1 passed (1)
       Tests  13 passed (13)
 
-=== 24 (starts green: the interceptor of #32 leads to each page) (exit 1): **/motorcycle-form.spec.ts
+=== 24, first run: the test did not wait for the renewal of the token (exit 1): **/motorcycle-form.spec.ts
      × a 401 or a 403 shows no error of the form: the page of each takes its place 31ms
  FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > a 401 or a 403 shows no error of the form: the page of each takes its place
 AssertionError: expected '/motorcycles/new' to be '/signin/ended' // Object.is equality
@@ -454,7 +454,7 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
  Test Files  1 failed (1)
       Tests  1 failed | 15 passed (16)
 
-=== green 25 UT-016 (exit 1): **/motorcycle-list.spec.ts
+=== 25 UT-016, only the form changed, the list not yet (exit 1): **/motorcycle-list.spec.ts
      × UT-016 shows the new motorcycle in its page, marked, with the way to the notifications 27ms
  FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-016 shows the new motorcycle in its page, marked, with the way to the notifications
 AssertionError: expected [] to deeply equal [ Array(1) ]
@@ -487,7 +487,7 @@ AssertionError: expected 40 to be less than or equal to 7
  Test Files  1 failed (1)
       Tests  4 failed | 19 passed (23)
 
-=== 26 S15, S16, S17 (start green: built for UT-016) (exit 1): **/motorcycle-list.spec.ts
+=== 26, first run: the router of the test did not listen to Back (exit 1): **/motorcycle-list.spec.ts
      × says the registration once: not to who leaves and comes back with Back 1042ms
  FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not to who leaves and comes back with Back
 AssertionError: expected '/notifications' to be '/motorcycles' // Object.is equality

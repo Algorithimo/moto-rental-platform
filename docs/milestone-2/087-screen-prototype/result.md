@@ -1,0 +1,61 @@
+# Result of #87: executable prototype of the screens
+
+2026-12-29. Practice: executable prototype, used for the first time in the project, by the [plan](plan.md).
+
+## What was done
+
+[`docs/prototype/`](../../prototype/README.md): one page, opened by a double click, with 13 screens and 104 states of the administrator and of the driver, on fake data. A [script](evidence/check-prototype.mjs) opens every state in a browser with no window and compares it with the README of the prototype, the system use cases, the sentences of the API and the prices of the code. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
+
+## Acceptance criteria
+
+| # | Criterion | State | Proof |
+|---|---|---|---|
+| 1 | Every system use case with a screen can be walked through | Met for the administrator and the driver | 14 use cases of 14, 18 walks, by pressing what is on the screen ([01](evidence/01-check.txt)). SUC-19 is left out: it belongs to the operator, and its panel is chosen in #41 and #43 (D201) |
+| 2 | The list of screens and states in the README matches the prototype | Met | 104 in the README, 104 in the prototype, 104 drawn, 0 differences ([01](evidence/01-check.txt)) |
+| 3 | Screenshots of each screen are in `evidence/` | Met | 16 images in [screens](evidence/screens), one for each screen, and the second option of PA-92 and of PA-93; each was opened and looked at |
+| 4 | The owner approved the prototype running, recorded in `docs/milestones.md` | **Pending** | He has not seen it yet. There is no row in `docs/milestones.md`, and the pull request is not merged before his answer |
+
+## Verification list of the plan
+
+| Check | Result |
+|---|---|
+| V1, V2 | 0 differences, exit 0, in 44 seconds with the images ([01](evidence/01-check.txt)) |
+| V3 | 26 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; the untouched folder exits 0 ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
+| V4 | Driver at 390 px, administrator at 1280 px, scale 2. The other 88 states were looked at too, in images that were not kept |
+| V5 | The script opens the page by `file:` and follows the driver from the sign-in to the payment, 28 states; every request is to a file of the folder. Nobody opened it from the Explorer with the network off: that is left to whoever shows it to the owner |
+| V6 | The same 28 states with Tab, Enter, Space and one arrow; the outline is read at each stop of the focus ([01](evidence/01-check.txt)) |
+| V7, V8 | For the reviewer |
+| V9 | Every checker with 0 ([03](evidence/03-checkers.txt)) |
+| V10 | Only the files of the plan; the changed pages are valid UTF-8; no path of the machine in the evidence ([03](evidence/03-checkers.txt)) |
+| V11 | Pending |
+| V12 | The required checks of the pull request |
+
+## What differs from the plan
+
+- **The script serves the page with no port.** The plan said a local HTTP server. The antivirus of this machine writes a script of its own in each page that comes by HTTP, and that script calls its maker: the check that nothing leaves the folder failed for something that is not of the prototype. The files are now handed to the browser by its own protocol.
+- **16 images and not 15.** The plan counted 13 screens and two options, and `return` has both `return-early`, the amount, and `return-done`, the other side of PA-93.
+- **PA-99 is marked in two states more,** `rental-active` and `rental-completed`: they show the motorcycle too. The return and the payment show no motorcycle, only the plan and the dates.
+- **`return-done` has a button to the payment,** besides going on by itself, because a state opened by its address stays.
+- **`available-changed` does not arrive by itself** when the list is reached in a walk. The list would move under who is choosing. It is opened in the bar.
+- **Who chooses in the lists of the bar stays in them.** The plan sends the focus to the title after each change; with the arrows of the keyboard that would take the person out of the list at each step.
+- **Three payment states have no button.** The only state of a returned rental says "Payment confirmed", which would contradict them.
+- **The script checks more:** the keyboard, the height of 44 px on the screens of the driver, the two switches, and the amounts written in the README.
+
+## What the check found
+
+- The calendar button inside a date field had no outline when it received the focus: only the walk by keyboard showed it.
+
+## What the owner said
+
+Nothing yet. To ask, with the prototype open: does he approve it; PA-92; PA-93; PA-98 and PA-99.
+
+## What was learned about the practice
+
+- Drawing the refusals showed what the API does not give: the motorcycle of a rental, and a sentence that a customer understands. "The motorcycle was changed or deleted by another request. Read it again and repeat the operation" and "The photo is larger than 5242880 bytes" are correct and are not words for a driver. This belongs to PA-98.
+- A state with a name is what makes the page comparable: the list, the walks and the test cases to come (#88) point to the same thing.
+- The script proves that each sentence is on the screen, and not that the screen is good. That is what the owner looks at.
+
+## Open
+
+- The fourth criterion, and the points PA-92, PA-93, PA-98 and PA-99.
+- The script is run by command, as the ones of #84 to #86 (PA-91).

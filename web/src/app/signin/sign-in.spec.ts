@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Session } from '../auth/session';
-import { FakeProvider, provideApp } from '../auth/testing';
+import { ADMIN, FakeProvider, provideApp } from '../auth/testing';
 
 describe('SignIn', () => {
   let provider: FakeProvider;
@@ -64,12 +64,35 @@ describe('SignIn', () => {
     expect(TestBed.inject(Router).url).toBe('/signin/unavailable');
     expect(said('alert')).toBe('Sign-in is unavailable now. Try again later');
     expect(labels()).toEqual(['Try again']);
+    expect(page().textContent).not.toContain('signed out');
+    expect(page().textContent).not.toContain('may still be open');
 
     buttons()[0].click();
     await settled();
     expect(provider.asked).toEqual(['sign-in', 'sign-in']);
     expect(said('alert')).toBe('Sign-in is unavailable now. Try again later');
     expect(buttons()[0].disabled).toBe(false);
+  });
+
+  it('who was put out because the provider did not answer is told so, and signs in anew with "Try again"', async () => {
+    await signedIn();
+    provider.renewal = 'no-answer';
+    provider.answers = false;
+    await TestBed.inject(Session).renew(ADMIN.accessToken);
+    provider.asked = [];
+    await open('/signin/unavailable');
+
+    expect([...page().querySelectorAll('[role="alert"], [role="status"]')].map((told) => told.textContent?.trim())).toEqual([
+      'Sign-in is unavailable now. Try again later',
+      'You were signed out',
+      'The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser',
+    ]);
+    expect(buttons()[0].disabled).toBe(false);
+
+    provider.answers = true;
+    buttons()[0].click();
+    await settled();
+    expect(provider.asked).toEqual(['sign-in']);
   });
 
   it('UT-006 says that the session ended and offers to sign in', async () => {

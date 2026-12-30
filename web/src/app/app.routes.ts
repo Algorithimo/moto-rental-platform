@@ -4,6 +4,8 @@ import { Area } from './area/area';
 import { AREAS } from './area/areas';
 import { has, refused, signedIn, signedOut, start } from './auth/guards';
 import { Home } from './home/home';
+import { MotorcycleForm } from './motorcycles/motorcycle-form';
+import { MotorcycleList } from './motorcycles/motorcycle-list';
 import { NotFound } from './not-found/not-found';
 import { Shell } from './shell/shell';
 import { Callback } from './signin/callback';
@@ -21,7 +23,12 @@ export const routes: Routes = [
     path: '',
     component: Shell,
     canActivate: [signedIn],
-    children: AREAS.map((area) => ({ path: area.path, component: Area, canActivate: [has(area.role)], data: area })),
+    children: [
+      { path: 'motorcycles', component: MotorcycleList, canActivate: [has('admin')] },
+      { path: 'motorcycles/new', component: MotorcycleForm, canActivate: [has('admin')] },
+      // the areas whose screens are still to come
+      ...AREAS.filter(({ reads }) => reads).map((area) => ({ path: area.path, component: Area, canActivate: [has(area.role)], data: area })),
+    ],
   },
   { path: '**', component: NotFound },
 ];

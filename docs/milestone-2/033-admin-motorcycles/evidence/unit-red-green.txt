@@ -1,0 +1,604 @@
+=== red 1 (exit 1): **/refusal.spec.ts
+     × reads the sentence and the fields of a refusal of the API 9ms
+ FAIL  |web| src/app/api/refusal.spec.ts > refusalOf > reads the sentence and the fields of a refusal of the API
+AssertionError: expected HttpErrorResponse{ …(11) } to deeply equal { answered: true, …(2) }
+- Expected
++ Received
++ HttpErrorResponse {
++   "error": {
++   "name": "HttpErrorResponse",
++   "statusText": "Unknown Error",
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 1 (exit 0): **/refusal.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+=== red 2 (exit 1): **/refusal.spec.ts
+     × says the sentence of an unexpected error when the answer is not of the API 8ms
+ FAIL  |web| src/app/api/refusal.spec.ts > refusalOf > says the sentence of an unexpected error when the answer is not of the API
+AssertionError: expected { answered: true, …(2) } to deeply equal { answered: true, …(2) }
+- Expected
++ Received
+-   "sentence": "An error occurred while processing your request",
+     22|     const unexpected = { answered: true, sentence: 'An error occurred …
+     25|     expect(refusalOf(answered(500, null))).toEqual(unexpected);
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 2 (exit 0): **/refusal.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 3 (exit 1): **/refusal.spec.ts
+     × tells an answer that never arrived 7ms
+ FAIL  |web| src/app/api/refusal.spec.ts > refusalOf > tells an answer that never arrived
+AssertionError: expected { answered: true, …(2) } to deeply equal { answered: false }
+- Expected
++ Received
++   "sentence": "An error occurred while processing your request",
+     32|     expect(refusalOf(answered(0, new ProgressEvent('error')))).toEqual…
+     33|     expect(refusalOf(new TimeoutError())).toEqual(none);
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 3 (exit 0): **/refusal.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== red 4 (exit 1): **/api-client.spec.ts
+X [ERROR] TS2339: Property 'motorcycles' does not exist on type 'ApiClient'. [plugin angular-compiler]
+X [ERROR] TS7006: Parameter 'page' implicitly has an 'any' type. [plugin angular-compiler]
+X [ERROR] TS2339: Property 'motorcycles' does not exist on type 'ApiClient'. [plugin angular-compiler]
+
+=== green 4 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+=== red 5 (exit 1): **/api-client.spec.ts
+X [ERROR] TS2339: Property 'registerMotorcycle' does not exist on type 'ApiClient'. [plugin angular-compiler]
+
+=== green 5 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+=== red 6 (exit 1): **/api-client.spec.ts
+     × gives up after 30 seconds and cancels the request 7ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the motorcycles > gives up after 30 seconds and cancels the request
+AssertionError: expected [] to deeply equal [ 'list', 'register' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+
+=== green 6 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+
+=== red 7 (exit 1): **/motorcycle-rules.spec.ts
+     × of the identifier "" says Identifier is required 7ms
+     × of the identifier "   " says Identifier is required 1ms
+     × of the identifier "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" says Identifier must not exceed 50 characters 1ms
+     × of the year "" says Year is required 1ms
+     × of the year "  " says Year is required 0ms
+     × of the year "20a4" says Must be a whole number 0ms
+     × of the year "2024.5" says Must be a whole number 0ms
+     × of the year "1899" says Year must be between 1900 and 2031 0ms
+     × of the year "2032" says Year must be between 1900 and 2031 0ms
+     × of the model "" says Model is required 0ms
+     × of the model " " says Model is required 1ms
+     × of the model "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm" says Model must not exceed 100 characters 0ms
+     × of the plate "" says Plate is required 0ms
+     × of the plate "  " says Plate is required 0ms
+
+=== green 7 (exit 0): **/motorcycle-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  28 passed (28)
+
+=== red 8 (exit 1): **/guards.spec.ts
+     × an administrator opens each address of the administrator, and none of the driver 42ms
+     × a driver opens each address of the driver, and none of the administrator 13ms
+     × who has both roles opens every area 10ms
+ FAIL  |web| src/app/auth/guards.spec.ts > guards > an administrator opens each address of the administrator, and none of the driver
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/motorcycles', …(5) ]
+- Expected
++ Received
+ FAIL  |web| src/app/auth/guards.spec.ts > guards > a driver opens each address of the driver, and none of the administrator
+AssertionError: expected [ '/signin/forbidden', …(4) ] to deeply equal [ '/signin/forbidden', …(5) ]
+- Expected
++ Received
+ FAIL  |web| src/app/auth/guards.spec.ts > guards > who has both roles opens every area
+AssertionError: expected [ '/motorcycles', …(4) ] to deeply equal [ '/motorcycles', …(5) ]
+- Expected
+
+=== green 8 and 9 (the route of the form; area.spec on /notifications) (exit 0): **/guards.spec.ts **/area.spec.ts **/shell.spec.ts
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+
+=== red 10 UT-009 (exit 1): **/motorcycle-list.spec.ts
+     × UT-009 says that the motorcycles are being loaded 68ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-009 says that the motorcycles are being loaded
+AssertionError: expected [] to deeply equal [ 'Loading the motorcycles' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 10 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+=== red 11 UT-010 (exit 1): **/motorcycle-list.spec.ts
+     × UT-010 shows the first page of the fleet, in the order of the plates 21ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-010 shows the first page of the fleet, in the order of the plates
+AssertionError: expected [] to deeply equal [ 'Plate', 'Identifier', 'Year', …(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 11 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 12 UT-011 (exit 1): **/motorcycle-list.spec.ts
+     × UT-011 shows the second page and goes back 22ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-011 shows the second page and goes back
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=2", found none.
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 12 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== red 13 UT-012 (exit 1): **/motorcycle-list.spec.ts
+     × UT-012 shows only what the search finds, and clears it 30ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-012 shows only what the search finds, and clears it
+Error: No label "Part of the plate" on the screen
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+
+=== green 13 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+=== red 14 UT-013 (exit 1): **/motorcycle-list.spec.ts
+     × UT-013 says that no motorcycle is registered yet 28ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-013 says that no motorcycle is registered yet
+AssertionError: expected [] to deeply equal [ 'No motorcycle registered yet' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 14 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+=== red 15 UT-014 (exit 1): **/motorcycle-list.spec.ts
+     × UT-014 says that no plate has what was searched, and brings the whole list back 26ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-014 says that no plate has what was searched, and brings the whole list back
+AssertionError: expected [ 'No motorcycle registered yet' ] to deeply equal [ 'No plate has “zzz”' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+
+=== green 15 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+=== red 16 UT-015 (exit 1): **/motorcycle-list.spec.ts
+     × UT-015 shows the error of the API and reads the list again 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-015 shows the error of the API and reads the list again
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+-   "An error occurred while processing your request",
+    109|     expect(screen.said('[role="alert"] p')).toEqual(['An error occurre…
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+HttpErrorResponse: Http failure response for http://api.test/api/admin/motorcycles?page=1: 500 Server Error
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 500, statusText: 'Server Error', url: 'http://api.test/api/admin/motorcycles?page=1', redirected: undefined, responseType: undefined, error: { detail: 'An error occurred while processing your request' } }
+This error originated in "src/app/motorcycles/motorcycle-list.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+ Test Files  1 failed (1)
+
+=== green 16 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+=== red 17 S1 (exit 1): **/motorcycle-list.spec.ts
+     × the search ignores the spaces around it, and a blank one brings the whole list 22ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > the search ignores the spaces around it, and a blank one brings the whole list
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1&plate=abc", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1&plate=%20abc%20.
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+
+=== green 17 S1 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+=== red 17 S3 (S2 starts green) (exit 1): **/motorcycle-list.spec.ts
+     × only the last thing asked for is shown 40ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > only the last thing asked for is shown
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== S2 broken on purpose: the filter not sent (exit 1): **/motorcycle-list.spec.ts
+     × UT-012 shows only what the search finds, and clears it 36ms
+     × UT-014 says that no plate has what was searched, and brings the whole list back 15ms
+     × the search ignores the spaces around it, and a blank one brings the whole list 13ms
+     × a search with more than one page keeps the filter 15ms
+     × only the last thing asked for is shown 15ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-012 shows only what the search finds, and clears it
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1&plate=abc", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1.
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-014 says that no plate has what was searched, and brings the whole list back
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1&plate=zzz", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1.
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > the search ignores the spaces around it, and a blank one brings the whole list
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1&plate=abc", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1.
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a search with more than one page keeps the filter
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1&plate=a", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1.
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > only the last thing asked for is shown=== green 17 S3 and S2 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+=== red 17 S4 (exit 1): **/motorcycle-list.spec.ts
+     × a page that no longer exists, asked by "Next", gives the last one that does 21ms
+     × a page that no longer exists, asked by "Previous", gives the last one that does 40ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a page that no longer exists, asked by "Next", gives the last one that does
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a page that no longer exists, asked by "Previous", gives the last one that does
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=1", found none.
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+
+=== green 17 S4 (red above) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+
+=== 17 S5, S6, S7 (start green: the sentence of the API was read for UT-015) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+
+=== S5, S6, S7 broken on purpose: the sentence of the API not read (exit 1): **/motorcycle-list.spec.ts
+     × UT-015 shows the error of the API and reads the list again 18ms
+     × a search that the API refuses shows its sentence, with the search as typed 14ms
+     × too many requests are told with the sentence of the API 7ms
+     × a list that gets no answer is the screen of an error, and is read again 7ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-015 shows the error of the API and reads the list again
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+-   "An error occurred while processing your request",
+    111|     expect(screen.said('[role="alert"] p')).toEqual(['An error occurre…
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a search that the API refuses shows its sentence, with the search as typed
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+
+=== red 18 UT-017 (exit 1): **/motorcycle-form.spec.ts
+     × UT-017 asks for the four things of a motorcycle, and "Cancel" goes back to the list 85ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-017 asks for the four things of a motorcycle, and "Cancel" goes back to the list
+AssertionError: expected [] to deeply equal [ 'Identifier', 'Year', 'Model', …(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 18 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+=== red 19 UT-018 (exit 1): **/motorcycle-form.spec.ts
+     × UT-018 closes the fields and the button while it registers 23ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-018 closes the fields and the button while it registers
+AssertionError: expected [] to deeply equal [ 'Registering' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 19 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 20 UT-019 (exit 1): **/motorcycle-form.spec.ts
+     × UT-019 shows the four mistakes under their fields, and sends nothing 34ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-019 shows the four mistakes under their fields, and sends nothing
+AssertionError: expected [ [], [], [], …(1) ] to deeply equal [ Array(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 20 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== red 21 UT-020 (exit 1): **/motorcycle-form.spec.ts
+     × UT-020 says that the plate exists, with the form as typed 27ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-020 says that the plate exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'Plate already exists' ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+HttpErrorResponse: Http failure response for http://api.test/api/admin/motorcycles: 409 Conflict
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 409, statusText: 'Conflict', url: 'http://api.test/api/admin/motorcycles', redirected: undefined, responseType: undefined, error: { detail: 'Plate already exists' } }
+This error originated in "src/app/motorcycles/motorcycle-form.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+     Errors  1 error
+
+=== green 21 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+=== red 22 UT-021 (exit 1): **/motorcycle-form.spec.ts
+     × UT-021 says that no answer arrived, and leads to the list 20ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-021 says that no answer arrived, and leads to the list
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+     94|     screen.http.expectOne(API).error(new ProgressEvent('error'));
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 22 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+=== red 23 S13 (S9, S10, 429 and S12 start green: the refusals were built for UT-019 to UT-021) (exit 1): **/motorcycle-form.spec.ts
+     × who leaves while it registers stays where they went 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > who leaves while it registers stays where they went
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green 23 S13 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+=== S9, S10, 429, S12 broken on purpose: the refusal of the API not told (exit 1): **/motorcycle-form.spec.ts
+     × UT-020 says that the plate exists, with the form as typed 38ms
+     × a mistake that only the API sees is told under its field 18ms
+     × an unexpected error shows the sentence of the API and keeps what was typed (PA-102) 13ms
+     × too many requests are told with the sentence of the API, and what was typed stays 16ms
+     × a registration sent again after its answer was lost says that the plate exists 31ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-020 says that the plate exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'Plate already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > a mistake that only the API sees is told under its field
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+    125|     answer(screen, 400, { errors: { year: ['Year must be between 1900 …
+
+=== red 23 S11 (exit 1): **/motorcycle-form.spec.ts
+ERROR TypeError: Cannot read properties of undefined (reading 'trim')
+    at executeListenerWithErrorHandling (file:///<repo>/web/node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8247:12)
+     × one press sends one registration, also with a second one before the screen changes 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > one press sends one registration, also with a second one before the screen changes
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles", found 2 requests.
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+TypeError: Cannot read properties of undefined (reading 'trim')
+ ❯ executeListenerWithErrorHandling node_modules/@angular/core/fesm2022/_debug_node-chunk.mjs:8247:12
+This error originated in "src/app/motorcycles/motorcycle-form.spec.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "one press sends one registration, also with a second one before the screen changes". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+=== green 23 S11 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+=== red 23 S19 (exit 1): **/motorcycle-form.spec.ts
+     × after a refusal (409), the keyboard is where the correction is 37ms
+     × after a refusal (400), the keyboard is where the correction is 18ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > after a refusal (409), the keyboard is where the correction is
+AssertionError: expected <body>…(1)</body> to be <h1></h1> // Object.is equality
+- Expected
++ Received
+    209|     const expected = where === 'the title' ? screen.page().querySelect…
+    210|     expect(document.activeElement).toBe(expected);
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > after a refusal (400), the keyboard is where the correction is
+AssertionError: expected <body>…(1)</body> to be <input type="text" …(5)></input> // Object.is equality
+- Expected
++ Received
+                aria-describedby="model-error"
++               class="error"
+
+=== green 23 S19 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+
+=== 24, first run: the test did not wait for the renewal of the token (exit 1): **/motorcycle-form.spec.ts
+     × a 401 or a 403 shows no error of the form: the page of each takes its place 31ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > a 401 or a 403 shows no error of the form: the page of each takes its place
+AssertionError: expected '/motorcycles/new' to be '/signin/ended' // Object.is equality
+Expected: "/signin/ended"
+Received: "/motorcycles/new"
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+
+=== 24 (starts green: the interceptor of #32 leads to each page) (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+
+=== 24 broken on purpose: the interceptor leads nowhere (exit 1): **/motorcycle-form.spec.ts
+     × a 401 or a 403 shows no error of the form: the page of each takes its place 1033ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > a 401 or a 403 shows no error of the form: the page of each takes its place
+AssertionError: expected '/motorcycles/new' to be '/signin/forbidden' // Object.is equality
+Expected: "/signin/forbidden"
+Received: "/motorcycles/new"
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+
+=== red 25 UT-016 (exit 1): **/motorcycle-list.spec.ts
+     × UT-016 shows the new motorcycle in its page, marked, with the way to the notifications 37ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-016 shows the new motorcycle in its page, marked, with the way to the notifications
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+
+=== 25 UT-016, only the form changed, the list not yet (exit 1): **/motorcycle-list.spec.ts
+     × UT-016 shows the new motorcycle in its page, marked, with the way to the notifications 27ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-016 shows the new motorcycle in its page, marked, with the way to the notifications
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+
+=== green 25 UT-016 (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+
+=== 26 S14 with 200 (starts green: the search was built for UT-016) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+
+=== S14 broken on purpose: page after page, no halving (exit 1): **/motorcycle-list.spec.ts
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 99 22ms
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 100 24ms
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 133 15ms
+     × finds the new motorcycle among 200 in at most 7 reads: the one of place 199 20ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 99
+AssertionError: expected 20 to be less than or equal to 7
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 100
+AssertionError: expected 21 to be less than or equal to 7
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 133
+AssertionError: expected 27 to be less than or equal to 7
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > finds the new motorcycle among 200 in at most 7 reads: the one of place 199
+AssertionError: expected 40 to be less than or equal to 7
+ Test Files  1 failed (1)
+      Tests  4 failed | 19 passed (23)
+
+=== 26, first run: the router of the test did not listen to Back (exit 1): **/motorcycle-list.spec.ts
+     × says the registration once: not to who leaves and comes back with Back 1042ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not to who leaves and comes back with Back
+AssertionError: expected '/notifications' to be '/motorcycles' // Object.is equality
+Expected: "/motorcycles"
+Received: "/notifications"
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+
+=== 26 S15, S16, S17 (start green: built for UT-016) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+
+=== S15, S17 broken on purpose: Back says it again, a search or a page keeps it, a motorcycle that is gone takes the sentence with it (exit 1): **/motorcycle-list.spec.ts
+     × a new motorcycle that is gone ends the search, with its place shown and nothing marked 38ms
+     × says the registration once: not after "Previous" 31ms
+     × says the registration once: not after "Search" 30ms
+     × says the registration once: not to who leaves and comes back with Back 77ms
+     × cancels the search for the page when the person searches meanwhile 30ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a new motorcycle that is gone ends the search, with its place shown and nothing marked
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not after "Previous"
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > says the registration once: not after "Search"
+AssertionError: expected [ <div role="status" …(1)>…(2)</div> ] to deeply equal []
+- Expected
++ Received
+
+=== S16 broken on purpose: "Try again" forgets the registration (exit 1): **/motorcycle-list.spec.ts
+     × keeps the registration said when the list fails with a 500, and looks for the page again 36ms
+     × keeps the registration said when the list fails with no answer, and looks for the page again 24ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > keeps the registration said when the list fails with a 500, and looks for the page again
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > keeps the registration said when the list fails with no answer, and looks for the page again
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=2", found none.
+ Test Files  1 failed (1)
+      Tests  2 failed | 28 passed (30)
+
+=== one main at each address, the menu outside it (red) (exit 1): **/app.spec.ts
+     × has one main region at each address with nobody signed in 93ms
+     × has one main region at each address of who is signed in, with the menu outside it 39ms
+ FAIL  |web| src/app/app.spec.ts > App > has one main region at each address with nobody signed in
+AssertionError: expected [ [ '/', 1, +0 ], …(6) ] to deeply equal [ [ '/', 1, +0 ], …(6) ]
+- Expected
++ Received
+ FAIL  |web| src/app/app.spec.ts > App > has one main region at each address of who is signed in, with the menu outside it
+AssertionError: expected [ [ '/motorcycles', 1, 2 ], …(8) ] to deeply equal [ [ '/motorcycles', 1, +0 ], …(8) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+
+=== one main at each address, the menu outside it (green) (exit 0): **/app.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== "Try again" repeats what failed (red) (exit 1): **/motorcycle-list.spec.ts
+     × "Try again" asks again for the page and the search that failed 50ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > "Try again" asks again for the page and the search that failed
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/motorcycles?page=2&plate=a", found none. Requests received are: GET http://api.test/api/admin/motorcycles?page=1&plate=a.
+ Test Files  1 failed (1)
+      Tests  1 failed | 30 passed (31)
+
+=== "Try again" repeats what failed (green) (exit 0): **/motorcycle-list.spec.ts
+ Test Files  1 passed (1)
+      Tests  31 passed (31)
+
+=== the answers of the API are in "data", seen in the browser (red) (exit 1): **/api-client.spec.ts
+     × asks for a page of the motorcycles, with the part of the plate only when there is one 8ms
+     × registers a motorcycle with what was typed 4ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the motorcycles > asks for a page of the motorcycles, with the part of the plate only when there is one
+AssertionError: expected [ { success: true, …(3) } ] to deeply equal [ { items: [], page: 2, …(2) } ]
+- Expected
++ Received
++     "errors": [],
+    116|     whole.flush({ success: true, data: answer, message: null, errors: …
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the motorcycles > registers a motorcycle with what was typed
+AssertionError: expected [ { success: true, data: { …(5) } } ] to deeply equal [ { identifier: 'MOTO-2024', …(4) } ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+
+=== the answers of the API are in "data" (green) (exit 0): **/api-client.spec.ts **/motorcycle-*.spec.ts
+ Test Files  4 passed (4)
+      Tests  85 passed (85)
+
+=== PA-119, put out when the renewal gets no answer (red) (exit 1): **/auth/*.spec.ts **/sign-in.spec.ts
+X [ERROR] TS2339: Property 'putOut' does not exist on type 'Session'. [plugin angular-compiler]
+X [ERROR] TS2339: Property 'putOut' does not exist on type 'Session'. [plugin angular-compiler]
+
+=== PA-119, put out when the renewal gets no answer (green) (exit 0): **/auth/*.spec.ts **/sign-in.spec.ts
+ Test Files  6 passed (6)
+      Tests  105 passed (105)
+
+=== PA-119, the tests against the behaviour of before (red) (exit 1): **/auth/*.spec.ts **/sign-in.spec.ts
+     × a renewal with no answer ends the session in the page, and the next sign-in starts clean 10ms
+     × who was put out because the provider did not answer is told so, and signs in anew with "Try again" 22ms
+     × a renewal with no answer puts the person out, once for the requests that wait, and gives each its 401 11ms
+ FAIL  |web| src/app/auth/auth.interceptor.spec.ts > authInterceptor > a renewal with no answer puts the person out, once for the requests that wait, and gives each its 401
+AssertionError: expected { name: 'Admin One', …(1) } to be null
+- Expected:
++ Received:
+ FAIL  |web| src/app/auth/session.spec.ts > Session > a renewal with no answer ends the session in the page, and the next sign-in starts clean
+AssertionError: expected { name: 'Admin One', …(1) } to be null
+- Expected:
++ Received:
+ FAIL  |web| src/app/signin/sign-in.spec.ts > SignIn > who was put out because the provider did not answer is told so, and signs in anew with "Try again"
+AssertionError: expected [ Array(1) ] to deeply equal [ …(3) ]
+- Expected
+
+=== PA-119, with the change (green) (exit 0): **/auth/*.spec.ts **/sign-in.spec.ts
+ Test Files  6 passed (6)
+      Tests  105 passed (105)
+

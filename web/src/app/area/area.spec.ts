@@ -6,7 +6,7 @@ import { Session } from '../auth/session';
 import { FakeProvider, provideApp } from '../auth/testing';
 
 describe('Area', () => {
-  const read = 'http://api.test/api/admin/motorcycles?pageSize=1';
+  const read = 'http://api.test/api/admin/notifications?pageSize=1';
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
 
@@ -16,7 +16,7 @@ describe('Area', () => {
     http = TestBed.inject(HttpTestingController);
     await TestBed.inject(Session).complete('/signin/callback');
     harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/motorcycles');
+    await harness.navigateByUrl('/notifications');
     harness.detectChanges();
   });
 
@@ -25,7 +25,7 @@ describe('Area', () => {
   const again = () => [...page().querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Ask the API again');
 
   it('an area asks the API when it opens and when asked again, and says what it was answered', () => {
-    expect(page().querySelector('h1')?.textContent).toBe('Motorcycles');
+    expect(page().querySelector('h1')?.textContent).toBe('Notifications');
     expect(page().textContent).toContain('This screen is not built yet');
     expect(said()).toBe('Asking the API');
     http.expectOne(read).flush({ items: [] });
@@ -48,7 +48,7 @@ describe('Area', () => {
   it('cancels its request when it is left', async () => {
     const request = http.expectOne(read);
 
-    await harness.navigateByUrl('/notifications');
+    await harness.navigateByUrl('/motorcycles');
 
     expect(request.cancelled).toBe(true);
   });

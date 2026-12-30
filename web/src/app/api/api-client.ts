@@ -6,6 +6,33 @@ import { APP_CONFIG } from '../config/app-config';
 
 export type ApiStatus = 'available' | 'unavailable';
 
+export interface NewMotorcycle {
+  identifier: string;
+  year: number;
+  model: string;
+  plate: string;
+}
+
+export interface Motorcycle extends NewMotorcycle {
+  id: string;
+}
+
+/** A page of a list: "total" counts the whole list, and "pageSize" is how many a page holds. */
+export interface Page<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+/** For a whole call of a screen, the renewal of the token included: with none it would wait as long as the browser does. */
+const LIMIT = 30_000;
+
+/** What every success of the API answers: the result is in "data" (ADR 0007). */
+interface Success<T> {
+  data: T;
+}
+
 /** The operations of the API, one added by each issue that uses it, with its types written by hand (D233). */
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
@@ -24,7 +51,24 @@ export class ApiClient {
       );
   }
 
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #33 to #36 remove it. */
+  /** In the order of the plates. */
+  motorcycles(page: number, plate?: string): Observable<Page<Motorcycle>> {
+    return this.http
+      .get<Success<Page<Motorcycle>>>(`${this.config.apiUrl}/api/admin/motorcycles`, { params: plate ? { page, plate } : { page } })
+      .pipe(
+        map(({ data }) => data),
+        timeout(LIMIT),
+      );
+  }
+
+  registerMotorcycle(motorcycle: NewMotorcycle): Observable<Motorcycle> {
+    return this.http.post<Success<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, motorcycle).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The status of a read, 0 with no answer. For the areas that are not built yet: #34 to #36 remove it. */
   statusOf(path: string): Observable<number> {
     return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
       map(({ status }) => status),

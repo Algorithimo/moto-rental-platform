@@ -130,4 +130,32 @@ describe('the fleet', () => {
     await screen.press('Search');
     screen.http.expectOne(`${API}?page=1`);
   });
+
+  it('a search with more than one page keeps the filter', async () => {
+    const screen = await fleetRead();
+    screen.input('Part of the plate').value = 'a';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1&plate=a`).flush(pageOf(FLEET.slice(0, 5), 1, 7));
+    screen.harness.detectChanges();
+
+    await screen.press('Next');
+    screen.http.expectOne(`${API}?page=2&plate=a`).flush(pageOf(FLEET.slice(5), 2, 7));
+    screen.harness.detectChanges();
+
+    expect(screen.said('.pager p')).toEqual(['Page 2 of 2, 7 motorcycles']);
+    expect(screen.button('Clear the search')).toBeDefined();
+  });
+
+  it('only the last thing asked for is shown', async () => {
+    const screen = await openedAt('/motorcycles');
+    const first = screen.http.expectOne(`${API}?page=1`);
+
+    screen.input('Part of the plate').value = 'abc';
+    await screen.press('Search');
+    screen.http.expectOne(`${API}?page=1&plate=abc`).flush(pageOf(FLEET.slice(0, 1)));
+    screen.harness.detectChanges();
+
+    expect(first.cancelled).toBe(true);
+    expect(screen.said('tbody .plate')).toEqual(['ABC1D23']);
+  });
 });

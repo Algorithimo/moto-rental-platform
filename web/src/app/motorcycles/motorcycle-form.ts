@@ -33,6 +33,15 @@ interface Field {
         <p>{{ sentence }}</p>
       </div>
     }
+    @if (lost()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>
+          No answer arrived. The motorcycle may have been registered: look for its plate before sending again.
+          <a routerLink="/motorcycles">Open the list</a>
+        </p>
+      </div>
+    }
     <form class="narrow" (submit)="register($event)">
       @for (field of fields; track field.name) {
         <div class="field" [class.wrong]="errors()[field.name]">
@@ -78,6 +87,9 @@ export class MotorcycleForm {
   /** What is told on top of the form. */
   protected readonly refused = signal<string | undefined>(undefined);
 
+  /** No answer arrived, so the motorcycle may have been registered. */
+  protected readonly lost = signal(false);
+
   private readonly api = inject(ApiClient);
 
   protected about({ name, hint }: Field): string | null {
@@ -87,6 +99,7 @@ export class MotorcycleForm {
   protected register(event: Event): void {
     event.preventDefault();
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
+    this.lost.set(false);
     this.tell(check(typed, new Date()));
     if (this.refused()) {
       return;
@@ -103,7 +116,10 @@ export class MotorcycleForm {
     if (refusal.answered) {
       this.tell(refusal.fields);
       this.refused.set(refusal.sentence ?? this.refused());
+    } else {
+      this.lost.set(true);
     }
+
   }
 
   private tell(mistakes: Partial<Typed>): void {

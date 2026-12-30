@@ -85,4 +85,30 @@ describe('the registration of a motorcycle', () => {
     expect(screen.input('Plate').disabled).toBe(false);
     expect(screen.button('Register').disabled).toBe(false);
   });
+
+  it('UT-021 says that no answer arrived, and leads to the list', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    const sentence = 'No answer arrived. The motorcycle may have been registered: look for its plate before sending again. Open the list';
+
+    await register(screen);
+    screen.http.expectOne(API).error(new ProgressEvent('error'));
+    screen.harness.detectChanges();
+    expect(screen.said('[role="alert"] p')).toEqual([sentence]);
+    expect(screen.button('Register').disabled).toBe(false);
+    expect(screen.input('Plate').value).toBe('PQR2S34');
+
+    vi.useFakeTimers();
+    screen.button('Register').click();
+    screen.harness.detectChanges();
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    const request = screen.http.expectOne(API);
+    vi.advanceTimersByTime(30_000);
+    screen.harness.detectChanges();
+    vi.useRealTimers();
+    expect(request.cancelled).toBe(true);
+    expect(screen.said('[role="alert"] p')).toEqual([sentence]);
+
+    await screen.press('Open the list', 'a');
+    expect(TestBed.inject(Router).url).toBe('/motorcycles');
+  });
 });

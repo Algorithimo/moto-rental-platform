@@ -340,3 +340,17 @@ This error originated in "src/app/motorcycles/motorcycle-form.spec.ts" test file
  Test Files  1 passed (1)
       Tests  4 passed (4)
 
+=== red 22 UT-021 (exit 1): **/motorcycle-form.spec.ts
+     × UT-021 says that no answer arrived, and leads to the list 20ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-021 says that no answer arrived, and leads to the list
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+     94|     screen.http.expectOne(API).error(new ProgressEvent('error'));
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 22 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+

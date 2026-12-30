@@ -20,7 +20,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item, and the last part of PA-90; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-101 and PA-102 decided |
 | T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97, PA-103, PA-106; PA-92 built |
-| T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104, PA-105 |
+| T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
 | T69 | #67 payment provider simulator | in review | @INT@ integration, @UNIT@ unit | PA-107 |
 
 ## Open points

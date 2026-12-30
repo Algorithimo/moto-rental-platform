@@ -265,6 +265,16 @@ The API reads the token since #28 ([result](../milestone-2/028-api-authorization
 - **When keys are read again:** a token with an unknown key asks for a new reading, which happens the first time; the next forced one waits five minutes, counted also from an attempt that failed.
 - **`MapInboundClaims` and `RoleClaimType`** do go together: changing either alone refuses every role.
 
+## What #29 settled (2026-12-30)
+
+The questions 5 to 9 that were left to it above, answered in the [result](../milestone-2/029-driver-identity/result.md):
+
+- **One driver, one identity (D207).** The `sub` of the token is stored with the driver, written once at the sign-up, and a unique index keeps one driver for each person, also when two requests arrive together. The issuer is not stored, because the API believes only one. If #30 brings another provider, its `sub` values are others and the drivers of before are left with no person (RK-60).
+- **A driver sees and changes only what is theirs, and the administrator reads any (D214).** What belongs to another answers 404, as an id that does not exist. Who has both roles still changes only their own.
+- **A person who is not a driver** finds none at `/api/drivers/me` (404, D213) and is refused a rental with 409.
+- **The caller is in the scope of the idempotency key (D211)**, said in [ADR 0009](0009-idempotency-key.md).
+- **Whose is the document of a sign-up** is not answered: nothing the platform has can tell. It waits for the owner (PA-106).
+
 ## Sources
 
 All read on 2026-12-29. The questions and answers behind them are in the [research](../milestone-2/026-identity-provider/evidence/01-research.md), and the [list of links opened](../milestone-2/026-identity-provider/evidence/05-links-opened.txt) has the answer of each.

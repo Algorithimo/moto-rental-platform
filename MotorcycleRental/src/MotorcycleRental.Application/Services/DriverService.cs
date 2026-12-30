@@ -16,6 +16,8 @@ namespace MotorcycleRental.Application.Services
 {
     public class DriverService : IDriverService
     {
+        private const string AlreadyRegistered = "You are already registered as a driver";
+
         private readonly IUnitOfWork _unitOfWork;
         private readonly IStorageService _storageService;
         private readonly IValidator<CreateDriverRequest> _createValidator;
@@ -36,9 +38,9 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request)
+        public async Task<ApiResponse<DriverResponse>> CreateAsync(CreateDriverRequest request, Caller caller)
         {
-            return ExpectedRefusal.HandledAsync(_logger,
+            var response = await ExpectedRefusal.HandledAsync(_logger,
             [
                 ExpectedRefusal.Rule<BusinessRuleException>(),
             ], async () =>
@@ -50,6 +52,12 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<DriverResponse>.ValidationFailure(
                         validationResult.FieldErrors()
                     );
+                }
+
+                // Before the documents: who is a driver does not learn whose numbers exist
+                if (await _unitOfWork.Drivers.ExistsBySubjectAsync(caller.Subject))
+                {
+                    return ApiResponse<DriverResponse>.Refusal(AlreadyRegistered);
                 }
 
                 // Verificar se CNPJ já existe
@@ -66,7 +74,7 @@ namespace MotorcycleRental.Application.Services
 
                 // Criar entregador
                 var driver = new Driver(
-                    request.Identifier,
+                    caller.Subject,
                     request.Name,
                     request.CNPJ,
                     request.BirthDate!.Value,
@@ -85,13 +93,32 @@ namespace MotorcycleRental.Application.Services
                     "Driver created successfully"
                 );
             });
+
+            // Two sign-ups of one person together break several indexes, and the database names one of them. Nothing may be
+            // saved after this: the refused driver is still in the context
+            return response.Kind == ErrorKind.Refusal && await _unitOfWork.Drivers.ExistsBySubjectAsync(caller.Subject)
+                ? ApiResponse<DriverResponse>.Refusal(AlreadyRegistered)
+                : response;
         }
 
-        public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id)
+        /// <summary>The registration of who asks.</summary>
+        public async Task<ApiResponse<DriverResponse>> GetOwnAsync(Caller caller)
+        {
+            var driver = await _unitOfWork.Drivers.GetBySubjectAsync(caller.Subject);
+
+            if (driver == null)
+            {
+                return ApiResponse<DriverResponse>.NotFound("Driver not found");
+            }
+
+            return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
+        }
+
+        public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id, Caller caller)
         {
             var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
 
-            if (driver == null)
+            if (driver == null || !caller.MayRead(driver))
             {
                 return ApiResponse<DriverResponse>.NotFound("Driver not found");
             }
@@ -99,11 +126,11 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public async Task<ApiResponse<DriverResponse>> GetByIdentifierAsync(string identifier)
+        public async Task<ApiResponse<DriverResponse>> GetByIdentifierAsync(string identifier, Caller caller)
         {
             var driver = await _unitOfWork.Drivers.GetByIdentifierAsync(identifier);
 
-            if (driver == null)
+            if (driver == null || !caller.MayRead(driver))
             {
                 return ApiResponse<DriverResponse>.NotFound("Driver not found");
             }
@@ -111,7 +138,7 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request)
+        public Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request, Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -122,7 +149,7 @@ namespace MotorcycleRental.Application.Services
             {
                 var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
 
-                if (driver == null)
+                if (driver == null || !driver.BelongsTo(caller.Subject))
                 {
                     return ApiResponse<DriverResponse>.NotFound("Driver not found");
                 }

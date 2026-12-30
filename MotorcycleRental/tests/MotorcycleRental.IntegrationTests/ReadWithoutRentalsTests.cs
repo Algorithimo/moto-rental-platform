@@ -52,7 +52,7 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
         var answer = operation switch
         {
             "driver by id" => await client.ReadAsync($"/api/drivers/{driver}"),
-            "driver by identifier" => await client.ReadAsync("/api/drivers/by-identifier/DRV-001"),
+            "driver by identifier" => await client.ReadAsync($"/api/drivers/by-identifier/{driver}"),
             "motorcycle by id" => await client.ReadAsync($"/api/admin/motorcycles/{motorcycle}"),
             "licence photo" => await SendPhotoAsync(client, driver),
             "change of plate" => await ChangePlateAsync(client, motorcycle),
@@ -78,7 +78,7 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
         var answer = await client.ReadAsync(operation switch
         {
             "driver by id" => $"/api/drivers/{driver}",
-            "driver by identifier" => "/api/drivers/by-identifier/DRV-001",
+            "driver by identifier" => $"/api/drivers/by-identifier/{driver}",
             _ => $"/api/admin/motorcycles/{motorcycle}"
         });
 
@@ -163,7 +163,7 @@ public class ReadWithoutRentalsTests(ApiFixture api) : IAsyncLifetime
     /// <summary>One driver and one motorcycle, with rentals between them that were returned, and one that was not.</summary>
     private async Task<(Guid Driver, Guid Motorcycle)> StoreAsync(int finished, bool active = false)
     {
-        var driver = new Driver("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901",
+        var driver = new Driver(TestIssuer.Person(1), "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901",
             CNHType.A, ApiFixture.Today);
         var motorcycle = new Motorcycle("MOTO-001", 2024, "Model A", OldPlate, ApiFixture.Today);
         await api.OnDatabaseAsync(async db =>

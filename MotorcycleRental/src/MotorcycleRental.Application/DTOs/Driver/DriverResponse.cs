@@ -4,7 +4,7 @@ namespace MotorcycleRental.Application.DTOs.Driver
 {
     /// <summary>A driver, as stored.</summary>
     /// <param name="Id">The id of the driver, made by the API: the one the other operations ask for.</param>
-    /// <param name="Identifier">The code the client chose for this driver.</param>
+    /// <param name="Identifier">The code of the driver, made by the API: the id. A driver who signed up before the API made it keeps the one that was chosen.</param>
     /// <param name="Name">The full name.</param>
     /// <param name="CNPJ">The company number, digits only.</param>
     /// <param name="BirthDate">The date of birth; the time of day has no meaning.</param>

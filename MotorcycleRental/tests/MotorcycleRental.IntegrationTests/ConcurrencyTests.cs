@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
@@ -18,6 +19,7 @@ namespace MotorcycleRental.IntegrationTests;
 public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
 {
     private const int Requests = 12;
+    private const string AlreadyRegistered = "You are already registered as a driver";
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
@@ -26,12 +28,16 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     private static string Describe(Answer[] answers) =>
         string.Join(" | ", answers.GroupBy(a => $"{(int)a.Status} {a.Body}").Select(g => $"{g.Count()}x {g.Key}"));
 
-    private async Task<List<Guid>> DriversAsync(int count)
+    /// <summary>The client and the id of each driver; the first is person number 1.</summary>
+    private async Task<List<(HttpClient Client, Guid Id)>> DriversAsync(int count, WebApplicationFactory<Program>? host = null)
     {
-        var ids = new List<Guid>();
+        var drivers = new List<(HttpClient Client, Guid Id)>();
         for (var i = 0; i < count; i++)
-            ids.Add((await api.Client.SignUpDriverAsync(identifier: $"DRV-{i:000}", cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}")).Id);
-        return ids;
+        {
+            var client = api.Person(i + 1, host);
+            drivers.Add((client, (await client.SignUpDriverAsync(cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}")).Id));
+        }
+        return drivers;
     }
 
     private async Task<List<Guid>> MotorcyclesAsync(int count)
@@ -48,7 +54,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = (await MotorcyclesAsync(1)).Single();
         var drivers = await DriversAsync(Requests);
 
-        var answers = await Together.RunAsync(drivers.Select(driver => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
+        var answers = await Together.RunAsync(drivers.Select(driver => (Func<Task<Answer>>)(() => driver.Client.RentAsync(motorcycle))));
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.MotorcycleId == motorcycle && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one motorcycle. Answers: {Describe(answers)}");
@@ -62,9 +68,9 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var driver = (await DriversAsync(1)).Single();
         var motorcycles = await MotorcyclesAsync(Requests);
 
-        var answers = await Together.RunAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => api.Client.RentAsync(driver, motorcycle))));
+        var answers = await Together.RunAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => driver.Client.RentAsync(motorcycle))));
 
-        var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.DriverId == driver && r.Status == RentalStatus.Active));
+        var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.DriverId == driver.Id && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one driver. Answers: {Describe(answers)}");
         Assert.Equal(1, answers.Count(a => a.IsCreated()));
         Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Driver already has an active rental"));
@@ -75,7 +81,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = (await MotorcyclesAsync(1)).Single();
         var driver = (await DriversAsync(1)).Single();
-        var rental = await api.Client.RentAsync(driver, motorcycle, "Days15");
+        var rental = await driver.Client.RentAsync(motorcycle, "Days15");
 
         // Each request returns on a different day of the plan, from the 12th of June, so each would charge a different amount.
         var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
@@ -103,15 +109,42 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Contains(answers.Single(a => a.IsCreated()).Id.ToString(), Assert.Single(waiting).Payload);
     }
 
-    [Fact]
-    public async Task One_identifier_signed_up_many_times_at_the_same_moment_is_stored_once_and_the_others_are_told_it_exists()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task One_person_signed_up_many_times_at_the_same_moment_is_one_driver(bool sameDocuments)
     {
-        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
-            api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}"))));
+        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() => sameDocuments
+            ? api.Client.SignUpDriverAsync()
+            : api.Client.SignUpDriverAsync(cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}"))));
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
         Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
-        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused("Identifier already exists"));
+        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused(AlreadyRegistered));
+    }
+
+    /// <summary>The first sign-up was written and not confirmed, and the second, of the same person, waits for it in an index.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_sign_up_that_waits_for_another_of_the_same_person_answers_as_if_it_had_come_after(bool firstIsConfirmed)
+    {
+        Task<Answer> second;
+        await using (var first = await HeldTransaction.StartAsync(api, async db =>
+        {
+            db.Drivers.Add(new Driver(TestIssuer.Subject, "Driver One", "98765432000110", new DateTime(1990, 5, 15), "10987654321", CNHType.A, ApiFixture.Today));
+            await db.SaveChangesAsync();
+        }))
+        {
+            second = api.Client.SignUpDriverAsync();
+            await api.UntilWaitingForALockAsync();
+            if (firstIsConfirmed) await first.CommitAsync();
+        }
+
+        if (firstIsConfirmed) (await second).AssertRefused(AlreadyRegistered);
+        else (await second).AssertCreated();
+        var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
+        Assert.Equal(firstIsConfirmed ? "98765432000110" : "12345678000195", stored.CNPJ.Value);
     }
 
     [Theory]
@@ -120,8 +153,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     public async Task One_company_or_licence_number_signed_up_many_times_at_the_same_moment_is_stored_once(bool sameCompany, string refusal)
     {
         var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
-            api.Client.SignUpDriverAsync(identifier: $"DRV-{i:000}",
-                cnpj: sameCompany ? "12345678000195" : $"{10000000000000 + i}",
+            api.Person(i + 1).SignUpDriverAsync(cnpj: sameCompany ? "12345678000195" : $"{10000000000000 + i}",
                 cnhNumber: sameCompany ? $"{10000000000 + i}" : "12345678901"))));
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
@@ -137,17 +169,17 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     {
         const int rounds = 30;
         var motorcycles = await MotorcyclesAsync(rounds);
-        var drivers = await DriversAsync(rounds);
         var order = new OrderOfTheSaves();
         await using var host = HostWith(order);
         using var client = host.CreateClient();
+        var drivers = await DriversAsync(rounds, host);
 
         for (var i = 0; i < rounds; i++)
         {
             order.Clear();
             var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
 
-            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => client.RentAsync(driver, motorcycle)]);
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => driver.Client.RentAsync(motorcycle)]);
 
             answers[1].AssertCreated();
             await AssertThePlateAgreesAsync(answers[0], motorcycle, plate, order);
@@ -161,17 +193,17 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     {
         const int rounds = 30;
         var motorcycles = await MotorcyclesAsync(rounds);
-        var drivers = await DriversAsync(rounds);
         var order = new OrderOfTheSaves();
         await using var host = HostWith(order);
         using var client = host.CreateClient();
+        var drivers = await DriversAsync(rounds, host);
 
         for (var i = 0; i < rounds; i++)
         {
             order.Clear();
             var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
 
-            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => client.RentAsync(driver, motorcycle),
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => driver.Client.RentAsync(motorcycle),
                 async () => await Answer.FromAsync(await client.DeleteAsync($"/api/admin/motorcycles/{motorcycle}", TestContext.Current.CancellationToken))]);
             var (change, rental, delete) = (answers[0], answers[1], answers[2]);
 

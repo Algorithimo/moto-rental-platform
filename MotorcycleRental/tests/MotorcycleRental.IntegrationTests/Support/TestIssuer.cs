@@ -20,8 +20,11 @@ public sealed class TestIssuer : HttpMessageHandler
     public const string Issuer = "https://issuer.test/realms/suite";
     public const string Audience = "moto-rental-api";
 
-    /// <summary>The person of every token.</summary>
-    public const string Subject = "1f0a7c52-0000-4000-8000-000000000028";
+    /// <summary>The person of a token, when the test names none: person number 1.</summary>
+    public const string Subject = "1f0a7c52-0000-4000-8000-000000000001";
+
+    /// <summary>What the provider calls person number <paramref name="number"/>.</summary>
+    public static string Person(int number) => $"1f0a7c52-0000-4000-8000-{number:D12}";
 
     private RsaSecurityKey _key = NewKey();
 
@@ -50,7 +53,7 @@ public sealed class TestIssuer : HttpMessageHandler
     public static RsaSecurityKey NewKey() => new(RSA.Create(2048)) { KeyId = Guid.NewGuid().ToString("N") };
 
     /// <summary>A token as the local provider writes it, with what a test wants different.</summary>
-    public string Token(string[]? roles, Action<SecurityTokenDescriptor>? change = null)
+    public string Token(string[]? roles, Action<SecurityTokenDescriptor>? change = null, string subject = Subject)
     {
         var now = DateTime.UtcNow;
         var token = new SecurityTokenDescriptor
@@ -60,7 +63,7 @@ public sealed class TestIssuer : HttpMessageHandler
             IssuedAt = now,
             NotBefore = null,
             Expires = now.AddHours(1),
-            Claims = new Dictionary<string, object> { ["sub"] = Subject },
+            Claims = new Dictionary<string, object> { ["sub"] = subject },
             SigningCredentials = new SigningCredentials(_key, SecurityAlgorithms.RsaSha256)
         };
         if (roles is not null) token.Claims["roles"] = roles;

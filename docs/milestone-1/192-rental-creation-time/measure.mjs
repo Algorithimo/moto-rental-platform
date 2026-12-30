@@ -6,8 +6,8 @@
 //
 //   node measure.mjs proxy=5545 db=5544 delay=14 mode=relay      (only the proxy, for a measurement by k6)
 //
-// Since #28 the API asks for a token: give in the variable TOKEN one with both roles, for example of
-// docs/tools/test-issuer.mjs, which says how to start the API with it.
+// Since #29 one person is one driver: give in the variable ISSUER the address of docs/tools/test-issuer.mjs, which says
+// how to start the API with it. Each pair has a person, kept in its file.
 //
 // Start the API with its connection string pointing to the proxy. "seed" registers motorcycles and drivers and keeps
 // their identifiers; "run" creates one rental with each pair. The two are apart so that the first request of a fresh
@@ -85,9 +85,11 @@ net.createServer(client => {
 }).listen(Number(args.proxy), '0.0.0.0');
 if (args.mode === 'relay') await new Promise(() => {});
 
-async function post(path, body, headers = {}) {
+const tokenOf = async person => (await fetch(`${process.env.ISSUER}/token?role=admin&role=driver&sub=${person}`)).text();
+
+async function post(token, path, body, headers = {}) {
   const from = trips.length, start = now();
-  const response = await fetch(args.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.TOKEN && { Authorization: `Bearer ${process.env.TOKEN}` }), ...headers }, body: JSON.stringify(body) });
+  const response = await fetch(args.api + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...headers }, body: JSON.stringify(body) });
   const text = await response.text();
   const end = now();
   if (response.status !== 201) throw new Error(`${path}: ${response.status} ${text}`);
@@ -110,17 +112,18 @@ if (args.mode === 'seed') {
   const run = String(Date.now() % 1e9).padStart(9, '0');
   for (let i = 0; i < count; i++) {
     const n = String(i).padStart(4, '0'), letter = () => String.fromCharCode(65 + Math.floor(Math.random() * 26));
-    const motorcycle = await post('/api/admin/motorcycles', { identifier: `M-${run}-${n}`, year: 2024, model: 'measured', plate: `${letter()}${letter()}${letter()}${Math.floor(Math.random() * 10)}${letter()}${String(i % 100).padStart(2, '0')}` });
-    const driver = await post('/api/drivers', { identifier: `D-${run}-${n}`, name: 'measured driver', cnpj: `1${run}${n}`, birthDate: '1990-05-15', cnhNumber: `${run.slice(2)}${n}`, cnhType: 'A' });
-    pairs.push({ motorcycleId: motorcycle.data.id, driverId: driver.data.id });
+    const person = `person-${run}-${n}`, token = await tokenOf(person);
+    const motorcycle = await post(token, '/api/admin/motorcycles', { identifier: `M-${run}-${n}`, year: 2024, model: 'measured', plate: `${letter()}${letter()}${letter()}${Math.floor(Math.random() * 10)}${letter()}${String(i % 100).padStart(2, '0')}` });
+    await post(token, '/api/drivers', { name: 'measured driver', cnpj: `1${run}${n}`, birthDate: '1990-05-15', cnhNumber: `${run.slice(2)}${n}`, cnhType: 'A' });
+    pairs.push({ motorcycleId: motorcycle.data.id, person });
   }
   writeFileSync(args.file, JSON.stringify(pairs));
   console.log(`${count} motorcycles and drivers stored`);
 } else {
   const pairs = JSON.parse(readFileSync(args.file, 'utf8')).slice(0, count);
   const samples = [];
-  for (const pair of pairs) {
-    samples.push(await post('/api/rentals', { ...pair, plan: 'Days7' }, args.key ? { 'Idempotency-Key': randomUUID() } : {}));
+  for (const { motorcycleId, person } of pairs) {
+    samples.push(await post(await tokenOf(person), '/api/rentals', { motorcycleId, plan: 'Days7' }, args.key ? { 'Idempotency-Key': randomUUID() } : {}));
     if (pause) await new Promise(r => setTimeout(r, pause));
   }
   const show = (title, sample) => {

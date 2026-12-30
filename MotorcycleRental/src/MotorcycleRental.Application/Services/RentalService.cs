@@ -46,7 +46,7 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public Task<ApiResponse<RentalResponse>> CreateAsync(CreateRentalRequest request)
+        public Task<ApiResponse<RentalResponse>> CreateAsync(CreateRentalRequest request, Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -68,11 +68,11 @@ namespace MotorcycleRental.Application.Services
 
                 // Buscar entregador e moto. Not locked: a change of the plate of the motorcycle or its removal meets the
                 // foreign key of the rental (ADR 0011)
-                var response = await _unitOfWork.Rentals.WithPartiesAsync(request.DriverId!.Value, request.MotorcycleId!.Value, async (driver, motorcycle) =>
+                var response = await _unitOfWork.Rentals.WithPartiesAsync(caller.Subject, request.MotorcycleId!.Value, async (driver, motorcycle) =>
                 {
                     if (driver == null)
                     {
-                        return ApiResponse<RentalResponse>.NotFound("Driver not found");
+                        return ApiResponse<RentalResponse>.Refusal("Register as a driver before renting");
                     }
 
                     // Asked again by the factory of the rental; here so that what is wrong with the driver is told
@@ -110,11 +110,11 @@ namespace MotorcycleRental.Application.Services
             });
         }
 
-        public async Task<ApiResponse<RentalResponse>> GetByIdAsync(Guid id)
+        public async Task<ApiResponse<RentalResponse>> GetByIdAsync(Guid id, Caller caller)
         {
             var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
 
-            if (rental == null)
+            if (rental == null || !caller.MayRead(rental.Driver))
             {
                 return ApiResponse<RentalResponse>.NotFound("Rental not found");
             }
@@ -124,7 +124,8 @@ namespace MotorcycleRental.Application.Services
 
         public Task<ApiResponse<RentalReturnSimulationResponse>> SimulateReturnAsync(
             Guid id,
-            SimulateReturnRequest request)
+            SimulateReturnRequest request,
+            Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -141,7 +142,7 @@ namespace MotorcycleRental.Application.Services
 
                 var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
 
-                if (rental == null)
+                if (rental == null || !rental.Driver.BelongsTo(caller.Subject))
                 {
                     return ApiResponse<RentalReturnSimulationResponse>.NotFound("Rental not found");
                 }
@@ -188,7 +189,8 @@ namespace MotorcycleRental.Application.Services
 
         public Task<ApiResponse<RentalResponse>> ProcessReturnAsync(
             Guid id,
-            ProcessReturnRequest request)
+            ProcessReturnRequest request,
+            Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -207,7 +209,7 @@ namespace MotorcycleRental.Application.Services
 
                 var rental = await _unitOfWork.Rentals.GetByIdAsync(id);
 
-                if (rental == null)
+                if (rental == null || !rental.Driver.BelongsTo(caller.Subject))
                 {
                     return ApiResponse<RentalResponse>.NotFound("Rental not found");
                 }
@@ -240,12 +242,19 @@ namespace MotorcycleRental.Application.Services
             return Task.FromResult(ApiResponse<IEnumerable<RentalPlanResponse>>.SuccessResponse(plans));
         }
 
-        public async Task<ApiResponse<PagedResult<RentalResponse>>> GetByDriverIdAsync(Guid driverId, PageRequest request)
+        public async Task<ApiResponse<PagedResult<RentalResponse>>> GetByDriverIdAsync(Guid driverId, PageRequest request, Caller caller)
         {
             var validationResult = await _listValidator.ValidateAsync(request);
             if (!validationResult.IsValid)
             {
                 return ApiResponse<PagedResult<RentalResponse>>.ValidationFailure(validationResult.FieldErrors());
+            }
+
+            // An empty list would tell apart an id that nobody has from one that belongs to somebody else
+            var driver = await _unitOfWork.Drivers.GetByIdAsync(driverId);
+            if (driver == null || !caller.MayRead(driver))
+            {
+                return ApiResponse<PagedResult<RentalResponse>>.NotFound("Driver not found");
             }
 
             var (rentals, total) = await _unitOfWork.Rentals.GetPageByDriverAsync(driverId, request.Page, request.PageSize);

@@ -55,7 +55,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         var driver = await api.Client.SignUpDriverAsync();
         await using var rentals = await StoppedRentals.StartAsync(api);
 
-        var rental = api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = api.Client.RentAsync(motorcycle.Id);
         await api.UntilWaitingForALockAsync();
         var change = ChangePlateAsync(api.Client, motorcycle.Id, NewPlate);
         await api.UntilWaitingForALockAsync(sessions: 2);
@@ -80,7 +80,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         }));
         using var client = host.CreateClient();
 
-        var rental = await client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await client.RentAsync(motorcycle.Id);
 
         AssertChanged(change!);
         rental.AssertCreated();
@@ -96,7 +96,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         Task<Answer>? rental = null;
         await using var host = HostWith(new AnotherRequestBeforeTheSave(async () =>
         {
-            rental = api.Client.RentAsync(driver.Id, motorcycle.Id);
+            rental = api.Client.RentAsync(motorcycle.Id);
             await api.UntilWaitingForALockAsync();
         }));
         using var client = host.CreateClient();
@@ -116,7 +116,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         var driver = await api.Client.SignUpDriverAsync();
 
         AssertChanged(await ChangePlateAsync(api.Client, motorcycle.Id, NewPlate));
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         rental.AssertCreated();
         (await ChangePlateAsync(api.Client, motorcycle.Id, OldPlate)).AssertRefused(Rented);
         Assert.Equal(NewPlate, await StoredPlateAsync());
@@ -145,11 +145,11 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         var driver = await api.Client.SignUpDriverAsync();
         await using (await HeldTransaction.StartAsync(api, KeepTheMotorcyclesAsync))
         {
-            (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertRefused(MotorcycleChanged);
+            (await api.Client.RentAsync(motorcycle.Id)).AssertRefused(MotorcycleChanged);
         }
 
         Assert.Equal(0, await ActiveRentalsAsync());
-        (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await api.Client.RentAsync(motorcycle.Id)).AssertCreated();
     }
 
     [Fact]
@@ -183,7 +183,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         var watch = Stopwatch.StartNew();
         var answers = await Task.WhenAll(
             ChangePlateAsync(api.Client, toChange.Id, NewPlate),
-            api.Client.RentAsync(driver.Id, toRent.Id));
+            api.Client.RentAsync(toRent.Id));
         watch.Stop();
 
         Assert.All(answers, answer => answer.AssertRefused(MotorcycleChanged));
@@ -198,7 +198,7 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         await using var host = api.NewHost(b => b.UseSetting("ConnectionStrings:DefaultConnection", api.ConnectionString + ";Maximum Pool Size=1"));
         using var client = host.CreateClient();
 
-        (await client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await client.RentAsync(motorcycle.Id)).AssertCreated();
 
         await using var scope = host.Services.CreateAsyncScope();
         var limit = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database
@@ -216,8 +216,8 @@ public class PlateChangeRaceTests(ApiFixture api) : IAsyncLifetime
         using var client = host.CreateClient();
         client.DefaultRequestHeaders.Add("Idempotency-Key", "one-connection");
 
-        var first = await client.RentAsync(driver.Id, motorcycle.Id);
-        var repeated = await client.RentAsync(driver.Id, motorcycle.Id);
+        var first = await client.RentAsync(motorcycle.Id);
+        var repeated = await client.RentAsync(motorcycle.Id);
 
         first.AssertCreated();
         Assert.Equal(first.Id, repeated.Id);

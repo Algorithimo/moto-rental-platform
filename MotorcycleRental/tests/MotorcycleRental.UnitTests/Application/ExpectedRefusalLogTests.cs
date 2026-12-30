@@ -71,12 +71,12 @@ public class ExpectedRefusalLogTests
         {
             case "sign-up":
                 _unitOfWork.NextCommitFailsWith = Refused;
-                Answer(await Drivers().CreateAsync(new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A)));
+                Answer(await Drivers().CreateAsync(new CreateDriverRequest("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person));
                 break;
             case "photo":
                 var (driver, _) = Parties();
                 _unitOfWork.NextCommitFailsWith = Refused;
-                Answer(await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" }));
+                Answer(await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" }, Renting.Person));
                 break;
             case "registration":
                 Parties();
@@ -90,16 +90,16 @@ public class ExpectedRefusalLogTests
             case "rental":
                 var taken = Parties();
                 Rental.Create(Renting.Driver(), taken.Motorcycle, RentalPlan.Days7, Today);
-                Answer(await Rentals().CreateAsync(new CreateRentalRequest(taken.Driver.Id, taken.Motorcycle.Id, RentalPlan.Days7)));
+                Answer(await Rentals().CreateAsync(new CreateRentalRequest(taken.Motorcycle.Id, RentalPlan.Days7), Renting.Person));
                 break;
             case "simulation":
-                Answer(await Rentals().SimulateReturnAsync(Rented().Id, new SimulateReturnRequest(Today)));
+                Answer(await Rentals().SimulateReturnAsync(Rented().Id, new SimulateReturnRequest(Today), Renting.Person));
                 break;
             default:
                 var returned = Rented();
-                Assert.True((await Rentals().ProcessReturnAsync(returned.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8)))).Success);
+                Assert.True((await Rentals().ProcessReturnAsync(returned.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8)), Renting.Person)).Success);
                 _rentalLog.Entries.Clear();
-                Answer(await Rentals().ProcessReturnAsync(returned.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8))));
+                Answer(await Rentals().ProcessReturnAsync(returned.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8)), Renting.Person));
                 break;
         }
 
@@ -133,7 +133,7 @@ public class ExpectedRefusalLogTests
         switch (operation)
         {
             case "photo":
-                await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" });
+                await Drivers().UpdateCNHImageAsync(driver.Id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" }, Renting.Person);
                 break;
             case "plate change":
                 await Motorcycles().UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("XYZ9K88"));
@@ -142,10 +142,10 @@ public class ExpectedRefusalLogTests
                 await Motorcycles().DeleteAsync(motorcycle.Id);
                 break;
             case "rental":
-                await Rentals().CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7));
+                await Rentals().CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person);
                 break;
             default:
-                await Rentals().ProcessReturnAsync(rental!.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8)));
+                await Rentals().ProcessReturnAsync(rental!.Id, new ProcessReturnRequest(new DateTime(2026, 3, 8)), Renting.Person);
                 break;
         }
 

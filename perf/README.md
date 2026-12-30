@@ -11,9 +11,9 @@ Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of th
 
 **Warm-up.** Before the iterations that count, the script walks the path once. Those requests are no sample and judge nothing; their server times are in the report on their own line. With 30 iterations the p95 lies between the third and the second slowest time: one slow request does not move it, two can.
 
-**Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
+**Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. The identifiers of the motorcycles start with `perf-`; the drivers are named `perf driver`.
 
-**Two tokens.** Since #28 the API asks who is calling: the script reads `ADMIN_TOKEN` (the registration of the motorcycle) and `DRIVER_TOKEN` (the rest) and stops when one is missing. They have to live longer than the run, and a run of 30 iterations takes about two minutes with the limit of requests of the API: the tokens of `get-token.sh`, of five minutes, are enough for it. For a longer one, start the API with the [test issuer](../docs/tools/test-issuer.mjs), whose tokens live as long as you say. The workflow does not give them yet (PA-100).
+**A person for each iteration.** Since #29 one person is one driver, and each iteration signs a driver up. So the script asks the [test issuer](../docs/tools/test-issuer.mjs) for the tokens, at the address in `ISSUER_URL`, and stops when it is missing. The two test people of the Compose stack are not enough: the API measured has to be started with the test issuer, whose header says how. The workflow does not give an address yet (PA-100).
 
 ## The outbox under a small load (local only)
 
@@ -33,14 +33,13 @@ The report is in the summary of the run and, with the summary of k6, in the arti
 
 ## Locally
 
-With the Compose stack up, from the repository root, with k6 from its image. k6 joins the network of the API container, because the stack publishes its ports on the loopback address only, which `host.docker.internal` does not reach on Linux:
+With the test issuer running and the API started outside a container with it, from the repository root, with k6 from its image:
 
 ```bash
-export ADMIN_TOKEN="$(bash MotorcycleRental/get-token.sh admin)" DRIVER_TOKEN="$(bash MotorcycleRental/get-token.sh driver)"
-docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" --network container:motorcycle_rental_api -e BASE_URL=http://localhost:8080 -e ADMIN_TOKEN -e DRIVER_TOKEN grafana/k6:2.4.0 run perf/response-time.js
+docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" -e BASE_URL=http://host.docker.internal:<port of the API> -e ISSUER_URL=http://host.docker.internal:<port of the issuer> grafana/k6:2.4.0 run perf/response-time.js
 node perf/report.mjs summary.json
 ```
 
-Run on Windows with Docker Desktop (2026-12-29, [evidence](../docs/milestone-1/267-loopback-ports/evidence/08-k6-local.txt)); not run on Linux or macOS. For an API that is not a container, leave out `--network` and give in `BASE_URL` an address that reaches it from the k6 container, where `localhost` is the container itself: with Docker Desktop, `http://host.docker.internal:<port>`; on Linux, add also `--add-host=host.docker.internal:host-gateway`, and the API has to listen on an address that the container reaches, not on the loopback one only (not run on Linux). In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, use `$(pwd -W)` and leave out `--user`. A local number says nothing about NFR-16, which is about the published API.
+Run on Windows with Docker Desktop (2026-12-30, [evidence](../docs/milestone-2/029-driver-identity/evidence/05-scripts.txt)). `localhost` in the k6 container is the container itself. On Linux `host.docker.internal` does not reach what listens on the loopback address only, as the issuer does: use `--network host` with `http://127.0.0.1:<port>` in both (not run on Linux or macOS). In Git Bash on Windows, prefix with `MSYS_NO_PATHCONV=1`, use `$(pwd -W)` and leave out `--user`. A local number says nothing about NFR-16, which is about the published API.
 
-Settings, by environment variable of k6 (`-e`): `BASE_URL` (required), `TARGET_MS` (100), `ITERATIONS` (30), `PERMITS_PER_MINUTE` (100, the limit of the API; the pause between iterations is computed from it), `SUMMARY_PATH` (`summary.json`), `REPLICAS_BEFORE` and `IMAGE_COMMIT` (stated in the report). The `/health/ready` request of the setup also counts against the limit of the address (#209), and fits in the margin of 20% that the pause leaves.
+Settings, by environment variable of k6 (`-e`): `BASE_URL` and `ISSUER_URL` (required), `TARGET_MS` (100), `ITERATIONS` (30), `PERMITS_PER_MINUTE` (100, the limit of the API; the pause between iterations is computed from it), `SUMMARY_PATH` (`summary.json`), `REPLICAS_BEFORE` and `IMAGE_COMMIT` (stated in the report). The `/health/ready` request of the setup also counts against the limit of the address (#209), and fits in the margin of 20% that the pause leaves.

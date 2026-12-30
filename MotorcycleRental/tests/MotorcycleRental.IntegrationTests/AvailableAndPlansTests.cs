@@ -44,7 +44,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
         var rented = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23", identifier: "MOTO-001");
         await api.Client.RegisterMotorcycleAsync(plate: "XYZ9K87", identifier: "MOTO-002");
         var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
-        var rental = await api.Client.RentAsync(driver.Id, rented.Id);
+        var rental = await api.Client.RentAsync(rented.Id);
         rental.AssertCreated();
 
         var answer = await api.Client.ReadAsync("/api/motorcycles/available");
@@ -58,7 +58,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D23");
         var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         Assert.Empty(Plates(await api.Client.ReadAsync("/api/motorcycles/available")));
 
         var returned = await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });
@@ -107,7 +107,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
         var driver = await api.Client.SignUpDriverAsync(cnhType: "A");
 
         var shown = plans.Single(p => p.GetProperty("plan").GetString() == "Days15");
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id, "Days15");
+        var rental = await api.Client.RentAsync(motorcycle.Id, "Days15");
 
         Assert.Equal(shown.GetProperty("dailyRate").GetDecimal(), rental.Amount("dailyRate"));
         Assert.Equal(shown.GetProperty("totalAmount").GetDecimal(), rental.Amount("totalAmount"));

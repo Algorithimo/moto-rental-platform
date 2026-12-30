@@ -43,7 +43,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
         using var client = host.CreateClient();
 
         await AssertAnswersTheGeneric500Async(await client.PostAsJsonAsync("/api/drivers",
-            new { identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A" },
+            new { name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A" },
             TestContext.Current.CancellationToken));
     }
 
@@ -74,27 +74,13 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404()
+    public async Task A_rental_of_an_unknown_motorcycle_still_answers_404()
     {
         var driver = await api.Client.SignUpDriverAsync();
-        var motorcycle = await api.Client.RegisterMotorcycleAsync();
 
-        var noDriver = await api.Client.RentAsync(Guid.Parse(UnknownId), motorcycle.Id);
-        var noMotorcycle = await api.Client.RentAsync(driver.Id, Guid.Parse(UnknownId));
+        var noMotorcycle = await api.Client.RentAsync(Guid.Parse(UnknownId));
 
-        noDriver.AssertNotFound("Driver not found");
         noMotorcycle.AssertNotFound("Motorcycle not found");
-    }
-
-    [Fact]
-    public async Task A_second_driver_with_the_same_identifier_is_told_that_the_identifier_already_exists()
-    {
-        await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
-
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "98765432000110", cnhNumber: "10987654321");
-
-        second.AssertRefused("Identifier already exists");
-        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
     }
 
     [Fact]

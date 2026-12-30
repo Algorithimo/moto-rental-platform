@@ -37,7 +37,7 @@ public class TwoPeopleTests(ApiFixture api) : IAsyncLifetime
         var available = await person.ReadAsync("/api/motorcycles/available");
         Assert.Equal(motorcycle.Id, Assert.Single(available.Data.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
 
-        var rental = await person.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await person.RentAsync(motorcycle.Id);
         rental.AssertCreated();
         var simulated = await person.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = "2030-06-18" });
         var returned = await person.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });
@@ -53,11 +53,12 @@ public class TwoPeopleTests(ApiFixture api) : IAsyncLifetime
         using var person = api.NewClient().SignIn(api.Issuer.Token(["driver"]));
         (await person.SignUpDriverAsync()).AssertCreated();
 
-        (await person.SignUpDriverAsync(identifier: "DRV-002", cnhNumber: "10987654321")).AssertRefused("CNPJ already exists");
+        using var another = api.NewClient().SignIn(api.Issuer.Token(["driver"], subject: TestIssuer.Person(2)));
+        (await another.SignUpDriverAsync(cnhNumber: "10987654321")).AssertRefused("CNPJ already exists");
 
         person.SignIn(null);
-        var known = await person.SignUpDriverAsync(identifier: "DRV-002", cnhNumber: "10987654321");
-        var unknown = await person.SignUpDriverAsync(identifier: "DRV-002", cnpj: "22345678000195", cnhNumber: "10987654321");
+        var known = await person.SignUpDriverAsync(cnhNumber: "10987654321");
+        var unknown = await person.SignUpDriverAsync(cnpj: "22345678000195", cnhNumber: "10987654321");
         Assert.Equal((HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized), (known.Status, unknown.Status));
         Assert.Equal(known.Body.GetProperty("detail").GetString(), unknown.Body.GetProperty("detail").GetString());
     }

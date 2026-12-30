@@ -39,9 +39,9 @@ There is one case for each of the 104 states of the prototype, and one for the m
 | UT-002 | `signin-provider` | SUC-01 main, A1 | FT-001, FT-002 | from `signin-start`, press "Sign in" | the page of the provider, where the account and its password are typed or an account is created; after it, the administrator is on the motorcycles and a new driver on the sign-up | end to end (#38) |
 | UT-003 | `signin-refused` | SUC-01 E1 | FT-006 | in `signin-provider`, type a wrong password | the page of the provider says that it did not accept what was typed; the person stays there | not automated: the page is of the identity provider. FT-006 covers it only in part: no test types a wrong password in that page |
 | UT-004 | `signin-loading` | SUC-01 main | slow | from `signin-provider`, finish the sign-in | "Signing you in", and the button cannot be pressed | component (#32) |
-| UT-005 | `signin-unavailable` | SUC-01 E5 | FT-010 | from `signin-start`, press "Sign in" with the provider stopped | "Sign-in is unavailable now. Try again later" and "Try again"; the status behind it is decided in #28 | component (#32) |
+| UT-005 | `signin-unavailable` | SUC-01 E5 | FT-010 | from `signin-start`, press "Sign in" with the provider stopped | "Sign-in is unavailable now. Try again later" and "Try again". A request that reaches the API with no key read is answered 500 (#28, D202, FT-010) | component (#32) |
 | UT-006 | `signin-ended` | SUC-01 E2 | FT-007 | with a session that cannot be renewed, do anything that asks the API | "Your session ended. Sign in again" and "Sign in" | component (#32) |
-| UT-007 | `signin-forbidden` | SUC-01 E3, E4 | FT-008, FT-009 | open a page of the other role; and, as an administrator whose role was taken away, register a motorcycle after the token ends (FT-009) | "Your account may not open this page" and "Sign in with another account"; nothing of that page | component (#32) |
+| UT-007 | `signin-forbidden` | SUC-01 E3, E4 | FT-008, FT-009 | open a page of the other role; and, as an administrator whose role was taken away, register a motorcycle more than 30 seconds after the token ends (#28, FT-009) | "Your account may not open this page" and "Sign in with another account"; nothing of that page | component (#32) |
 | UT-008 | `signin-signed-out` | SUC-01 A2 | FT-003 | press "Sign out" in any screen | "You signed out" and "Sign in again"; nothing of the role | component (#32) |
 
 ### `fleet`: motorcycles, administrator
@@ -124,7 +124,7 @@ Decided: PA-92, option B: no line of an identifier, which the drawing still has.
 
 ### `available`: rent, step 1, driver
 
-Not decided on every state: #28.
+Decided: #28 (D198). The plans are public and the motorcycles ask for a sign-in.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|

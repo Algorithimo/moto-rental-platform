@@ -17,7 +17,8 @@ namespace MotorcycleRental.Infrastructure.Data
             ["IX_Motorcycles_Plate"] = ("PLATE_EXISTS", "Plate already exists"),
             ["IX_Drivers_CNPJ"] = ("CNPJ_EXISTS", "CNPJ already exists"),
             ["IX_Drivers_CNH"] = ("CNH_EXISTS", "CNH already exists"),
-            // No service checks the identifier before saving: this index refuses requests in turn and together
+            ["IX_Drivers_Subject"] = ("DRIVER_ALREADY_REGISTERED", "You are already registered as a driver"),
+            // The platform makes the identifier since #29, so no client meets this one
             ["IX_Drivers_Identifier"] = ("DRIVER_IDENTIFIER_EXISTS", "Identifier already exists"),
             [NotificationPerEvent] = ("EVENT_ALREADY_HANDLED", "Event already handled"),
         };

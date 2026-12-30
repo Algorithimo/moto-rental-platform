@@ -33,6 +33,12 @@ test('the life of a token is a parameter, and a token may have two roles or none
   assert.deepEqual((await content('')).roles, []);
 }));
 
+test('a token is of the person who is asked for, and of the same one when nobody is', () => withIssuer({}, async (server, address) => {
+  const person = async query => part((await (await fetch(`${address}/token${query}`)).text()).split('.')[1]).sub;
+  assert.equal(await person('?role=driver&sub=ana'), 'ana');
+  assert.equal(await person('?role=driver'), await person('?role=admin'));
+}));
+
 test('it listens on 127.0.0.1 only', () => withIssuer({}, async server => {
   assert.equal(server.address().address, '127.0.0.1');
 }));

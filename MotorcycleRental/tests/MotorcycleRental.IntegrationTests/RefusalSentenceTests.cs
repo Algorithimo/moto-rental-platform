@@ -44,7 +44,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         var other = new AnotherRequestBeforeTheSave(() => ReturnAsync(rental.Id));
 
         var answer = await SendPhotoAsync(other, driver.Id);
@@ -71,7 +71,7 @@ public class RefusalSentenceTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         await ReturnAsync(rental.Id);
         await using var other = await HeldTransaction.StartAsync(api, async db =>
         {

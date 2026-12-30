@@ -42,15 +42,15 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
         var rented = await api.Client.RegisterMotorcycleAsync();
         var free = await api.Client.RegisterMotorcycleAsync(plate: "ABC1D24", identifier: "MOTO-002");
         var driver = await api.Client.SignUpDriverAsync();
-        var past = await api.Client.RentAsync(driver.Id, free.Id);
+        var past = await api.Client.RentAsync(free.Id);
         await api.Client.PostAsync($"/api/rentals/{past.Id}/return", new { returnDate = "2030-06-18" });
-        var active = await api.Client.RentAsync(driver.Id, rented.Id);
+        var active = await api.Client.RentAsync(rented.Id);
 
         Assert.Equal((active.Id, active.Id), await RentalsReadAsync(rented.Id));
         Assert.Equal((active.Id, null), await RentalsReadAsync(free.Id));
 
         Task<(Guid? Driver, Guid? Motorcycle)> RentalsReadAsync(Guid motorcycle) => api.OnDatabaseAsync(db =>
-            new RentalRepository(db).WithPartiesAsync(driver.Id, motorcycle, (d, m) =>
+            new RentalRepository(db).WithPartiesAsync(TestIssuer.Subject, motorcycle, (d, m) =>
                 Task.FromResult((d!.Rentals.SingleOrDefault()?.Id, m!.Rentals.SingleOrDefault()?.Id))));
     }
 
@@ -64,7 +64,7 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
         using var client = host.CreateClient();
         if (key is not null) client.DefaultRequestHeaders.Add("Idempotency-Key", key);
 
-        (await client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await client.RentAsync(motorcycle.Id)).AssertCreated();
 
         var made = new List<string>();
         await Eventually.TrueAsync(() =>

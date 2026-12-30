@@ -34,7 +34,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     {
         var fields = new Dictionary<string, string>
         {
-            ["identifier"] = "\"DRV-001\"", ["name"] = "\"Driver One\"", ["cnpj"] = "\"12345678000195\"",
+            ["name"] = "\"Driver One\"", ["cnpj"] = "\"12345678000195\"",
             ["birthDate"] = "\"1990-05-15\"", ["cnhNumber"] = "\"12345678901\"", ["cnhType"] = "\"A\"",
             [field] = json
         };
@@ -47,7 +47,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
         var answer = await PostAsync("/api/drivers", "{}");
 
         answer.AssertInvalid(
-            ("identifier", "Identifier is required"), ("name", "Name is required"), ("cnpj", "CNPJ is required"),
+            ("name", "Name is required"), ("cnpj", "CNPJ is required"),
             ("birthDate", "Birth date is required"), ("cnhNumber", "CNH number is required"),
             ("cnhType", "CNH type is required: A, B or AB"));
     }
@@ -58,7 +58,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
         (await PostAsync("/api/admin/motorcycles", "{}")).AssertInvalid(
             ("identifier", "Identifier is required"), ("year", "Year is required"), ("model", "Model is required"), ("plate", "Plate is required"));
         (await PostAsync("/api/rentals", "{}")).AssertInvalid(
-            ("driverId", "Driver ID is required"), ("motorcycleId", "Motorcycle ID is required"),
+            ("motorcycleId", "Motorcycle ID is required"),
             ("plan", "Plan is required: Days7, Days15, Days30, Days45 or Days50"));
     }
 
@@ -72,7 +72,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [InlineData("cnhType", "\"0\"", ACategory)]
     [InlineData("cnhType", "\"A, B\"", ACategory)]
     [InlineData("cnhType", "\"\"", ACategory)]
-    [InlineData("identifier", "5", AText)]
+    [InlineData("name", "5", AText)]
     [InlineData("name", "[\"Driver One\"]", AText)]
     [InlineData("name", "\"half a character \\ud800\"", AText)]
     [InlineData("cnhType", "\"\\ud800\"", ACategory)]
@@ -92,7 +92,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [InlineData("true")]
     public async Task A_plan_that_is_not_one_of_the_documented_names_is_told_the_names(string plan)
     {
-        var answer = await PostAsync("/api/rentals", $$"""{"driverId":"{{AnId}}","motorcycleId":"{{AnId}}","plan":{{plan}}}""");
+        var answer = await PostAsync("/api/rentals", $$"""{"motorcycleId":"{{AnId}}","plan":{{plan}}}""");
 
         answer.AssertInvalid("plan", APlan);
     }
@@ -113,7 +113,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     {
         // the name is missing, the birth date is in a wrong format, the category is not allowed, the company number is short
         var answer = await PostAsync("/api/drivers",
-            """{"identifier":"DRV-001","cnpj":"123","birthDate":"10/05/1995","cnhNumber":"12345678901","cnhType":"C"}""");
+            """{"cnpj":"123","birthDate":"10/05/1995","cnhNumber":"12345678901","cnhType":"C"}""");
 
         answer.AssertInvalid(
             ("name", "Name is required"), ("birthDate", ADate), ("cnhType", ACategory), ("cnpj", "CNPJ must have 14 digits"));
@@ -122,10 +122,10 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task An_id_of_zeros_is_not_called_missing_and_an_id_in_a_wrong_format_is_told_the_format()
     {
-        (await PostAsync("/api/rentals", $$"""{"driverId":"{{AnId}}","motorcycleId":"{{NoId}}","plan":"Days7"}"""))
+        (await PostAsync("/api/rentals", $$"""{"motorcycleId":"{{NoId}}","plan":"Days7"}"""))
             .AssertInvalid("motorcycleId", "Motorcycle ID cannot be all zeros");
-        (await PostAsync("/api/rentals", $$"""{"driverId":"{{NoId}}","motorcycleId":"abc","plan":"Days7"}"""))
-            .AssertInvalid(("driverId", "Driver ID cannot be all zeros"), ("motorcycleId", AnIdFormat));
+        (await PostAsync("/api/rentals", $$"""{"motorcycleId":"abc","plan":"Days7"}"""))
+            .AssertInvalid("motorcycleId", AnIdFormat);
     }
 
     [Theory]
@@ -147,7 +147,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     public async Task A_name_that_is_not_a_field_of_the_request_is_ignored_even_when_it_is_not_text()
     {
         (await PostAsync("/api/drivers", SignUpWith("startDate", "1"))).AssertCreated();
-        (await PostAsync("/api/drivers", SignUpWith("identifier", "\"\"").Replace("{", "{\"half \\ud800\":1,"))).AssertInvalid("identifier", "Identifier is required");
+        (await PostAsync("/api/drivers", SignUpWith("name", "\"\"").Replace("{", "{\"half \\ud800\":1,"))).AssertInvalid("name", "Name is required");
     }
 
     [Theory]

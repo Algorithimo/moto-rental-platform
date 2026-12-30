@@ -23,7 +23,7 @@ public class LicencePhotoNameTests
 
     public LicencePhotoNameTests()
     {
-        _driver = new Driver("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, new DateTime(2030, 6, 10));
+        _driver = new Driver(Renting.Person.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, new DateTime(2030, 6, 10));
         _unitOfWork.Drivers.Items.Add(_driver);
         _service = new DriverService(_unitOfWork, _storage, new CreateDriverRequestValidator(Today), NullLogger<DriverService>.Instance, Today);
     }
@@ -34,7 +34,7 @@ public class LicencePhotoNameTests
             ImageStream = new MemoryStream([1, 2, 3]),
             FileName = fileName,
             ContentType = "image/png"
-        });
+        }, Renting.Person);
 
     /// <summary>True when the name, read as a path under any folder, stays inside the folder of the driver.</summary>
     private bool IsInsideTheFolderOfTheDriver(string storedName)

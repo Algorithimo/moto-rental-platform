@@ -2,7 +2,7 @@
 
 Para quem chama a API pela primeira vez: um caminho que funciona, do cadastro da moto à devolução, com o que a API responde a cada requisição. A lista de campos, limites e status de cada endpoint está no documento da API (Swagger, ligado por `Swagger:Enabled`), e as regras das recusas, no [README](../../README.md#respostas-e-erros).
 
-As requisições e respostas abaixo foram enviadas e comparadas em 2026-12-29, na ordem do guia, com o banco vazio (`docs/milestone-1/281-pages-match-code/`). Com o Docker Compose a API responde em `http://127.0.0.1:8080`.
+As requisições e respostas abaixo foram enviadas e comparadas em 2026-12-30, na ordem do guia, com o banco vazio (`docs/milestone-1/281-pages-match-code/`). Com o Docker Compose a API responde em `http://127.0.0.1:8080`.
 
 | Marca | Significa |
 |---|---|
@@ -271,52 +271,45 @@ HTTP 409
 
 ### Cadastro
 
-`cnhType` é `"A"`, `"B"` ou `"AB"`; um número é recusado.
+Quem se cadastra é a pessoa que entrou, uma vez só. O código do entregador, `identifier`, é feito pela plataforma; um que for enviado é ignorado. `cnhType` é `"A"`, `"B"` ou `"AB"`; um número é recusado.
+
+Antes do cadastro, a pessoa ainda não é um entregador:
+
+```http
+GET /api/drivers/me
+```
+
+```http
+HTTP 404
+
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Driver not found",
+  "traceId": "..."
+}
+```
 
 ```http
 POST /api/drivers
 Content-Type: application/json
 
-{"identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15", "cnhNumber": "12345678901", "cnhType": "A"}
+{"name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15", "cnhNumber": "12345678901", "cnhType": "A"}
 ```
 
 ```http
 HTTP 201
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
 ```
+
+Um segundo cadastro da mesma pessoa, com quaisquer dados:
 
 ```http
 POST /api/drivers
 Content-Type: application/json
 
-{"identifier": "DRIVER-002", "name": "Maria Souza", "cnpj": "98765432000198", "birthDate": "1990-05-15", "cnhNumber": "10987654321", "cnhType": "B"}
-```
-
-```http
-HTTP 201
-
-{"success": true, "data": {"id": "{entregadorBId}", "identifier": "DRIVER-002", "name": "Maria Souza", "cnpj": "98765432000198", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "10987654321", "cnhType": "B", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
-```
-
-```http
-POST /api/drivers
-Content-Type: application/json
-
-{"identifier": "DRIVER-003", "name": "Ana Lima", "cnpj": "11222333000181", "birthDate": "1990-05-15", "cnhNumber": "55566677788", "cnhType": "AB"}
-```
-
-```http
-HTTP 201
-
-{"success": true, "data": {"id": "{entregadorCId}", "identifier": "DRIVER-003", "name": "Ana Lima", "cnpj": "11222333000181", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "55566677788", "cnhType": "AB", "cnhImageUrl": null, "createdAt": "...", "updatedAt": "..."}, "message": "Driver created successfully", "errors": []}
-```
-
-```http
-POST /api/drivers
-Content-Type: application/json
-
-{"identifier": "DRIVER-004", "name": "Outro Nome", "cnpj": "12345678000195", "birthDate": "1990-05-15", "cnhNumber": "22233344455", "cnhType": "A"}
+{"name": "João Silva", "cnpj": "98765432000198", "birthDate": "1990-05-15", "cnhNumber": "10987654321", "cnhType": "B"}
 ```
 
 ```http
@@ -325,10 +318,12 @@ HTTP 409
 {
   "title": "Conflict",
   "status": 409,
-  "detail": "CNPJ already exists",
+  "detail": "You are already registered as a driver",
   "traceId": "..."
 }
 ```
+
+O CNPJ ou a CNH de outro entregador também são recusados com 409: `CNPJ already exists` e `CNH already exists`. A pilha local tem uma pessoa de teste entregadora, por isso o guia não os mostra.
 
 ### Foto da CNH
 
@@ -344,7 +339,7 @@ file=cnh.png
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": "CNH image updated successfully", "errors": []}
 ```
 
 ```http
@@ -433,6 +428,18 @@ HTTP 404
 
 ### Consulta
 
+Um entregador só alcança o próprio registro e as próprias locações. O id de outro recebe a mesma resposta de um id que não existe. O administrador consulta os de qualquer um, e não envia foto, não aluga e não devolve por ninguém. Quem entrou encontra o próprio registro sem saber o id:
+
+```http
+GET /api/drivers/me
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+```
+
 ```http
 GET /api/drivers/{entregadorId}
 ```
@@ -440,17 +447,17 @@ GET /api/drivers/{entregadorId}
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ```http
-GET /api/drivers/by-identifier/DRIVER-001
+GET /api/drivers/by-identifier/{entregadorId}
 ```
 
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{entregadorId}", "identifier": "DRIVER-001", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{entregadorId}", "identifier": "{entregadorId}", "name": "João Silva", "cnpj": "12345678000195", "birthDate": "1990-05-15T00:00:00", "cnhNumber": "12345678901", "cnhType": "A", "cnhImageUrl": "...", "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ## Locação
@@ -481,7 +488,7 @@ HTTP 200
 
 ### Criação
 
-O pedido não tem data: a locação começa no dia seguinte ao do registro, no fuso do negócio (`Business:TimeZone`, Brasília). `plan` é `"Days7"`, `"Days15"`, `"Days30"`, `"Days45"` ou `"Days50"`; um número é recusado.
+A locação é de quem entrou: o pedido não diz o entregador, e um `driverId` enviado é ignorado. Quem ainda não se cadastrou recebe 409, `Register as a driver before renting`. O pedido também não tem data: a locação começa no dia seguinte ao do registro, no fuso do negócio (`Business:TimeZone`, Brasília). `plan` é `"Days7"`, `"Days15"`, `"Days30"`, `"Days45"` ou `"Days50"`; um número é recusado.
 
 O cabeçalho opcional `Idempotency-Key`, um valor novo para cada operação, permite reenviar sem repetir o efeito; a devolução também o aceita. As regras estão no [README](../../README.md#repetir-uma-requisição-sem-repetir-o-efeito).
 
@@ -490,7 +497,7 @@ POST /api/rentals
 Content-Type: application/json
 Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
 
-{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days7"}
+{"motorcycleId": "{motoId}", "plan": "Days7"}
 ```
 
 ```http
@@ -506,7 +513,7 @@ POST /api/rentals
 Content-Type: application/json
 Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
 
-{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days7"}
+{"motorcycleId": "{motoId}", "plan": "Days7"}
 ```
 
 ```http
@@ -521,7 +528,7 @@ POST /api/rentals
 Content-Type: application/json
 Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
 
-{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days15"}
+{"motorcycleId": "{motoId}", "plan": "Days15"}
 ```
 
 ```http
@@ -535,31 +542,13 @@ HTTP 422
 }
 ```
 
-Entregador com CNH só B, entregador que já tem locação ativa e moto já alugada:
+Entregador que já tem locação ativa:
 
 ```http
 POST /api/rentals
 Content-Type: application/json
 
-{"driverId": "{entregadorBId}", "motorcycleId": "{outraMotoId}", "plan": "Days7"}
-```
-
-```http
-HTTP 409
-
-{
-  "title": "Conflict",
-  "status": 409,
-  "detail": "Driver cannot rent. Only drivers with CNH type A or AB are allowed",
-  "traceId": "..."
-}
-```
-
-```http
-POST /api/rentals
-Content-Type: application/json
-
-{"driverId": "{entregadorId}", "motorcycleId": "{outraMotoId}", "plan": "Days7"}
+{"motorcycleId": "{outraMotoId}", "plan": "Days7"}
 ```
 
 ```http
@@ -573,23 +562,7 @@ HTTP 409
 }
 ```
 
-```http
-POST /api/rentals
-Content-Type: application/json
-
-{"driverId": "{entregadorCId}", "motorcycleId": "{motoId}", "plan": "Days7"}
-```
-
-```http
-HTTP 409
-
-{
-  "title": "Conflict",
-  "status": 409,
-  "detail": "Motorcycle is not available",
-  "traceId": "..."
-}
-```
+Outras duas recusas pedem outro entregador, e também respondem 409: com CNH só B, `Driver cannot rent. Only drivers with CNH type A or AB are allowed`; com a moto já alugada, `Motorcycle is not available`.
 
 ### Simulação de devolução
 
@@ -805,7 +778,7 @@ Devolver 5 dias antes: multa de 40% sobre as diárias não usadas.
 POST /api/rentals
 Content-Type: application/json
 
-{"driverId": "{entregadorId}", "motorcycleId": "{motoId}", "plan": "Days15"}
+{"motorcycleId": "{motoId}", "plan": "Days15"}
 ```
 
 ```http
@@ -849,6 +822,21 @@ GET /api/rentals/driver/{entregadorId}?page=1&pageSize=20
 HTTP 200
 
 {"success": true, "data": {"items": [{"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 2}, "message": null, "errors": []}
+```
+
+```http
+GET /api/rentals/driver/00000000-0000-0000-0000-000000000000
+```
+
+```http
+HTTP 404
+
+{
+  "title": "Not Found",
+  "status": 404,
+  "detail": "Driver not found",
+  "traceId": "..."
+}
 ```
 
 ## Remoção de moto sem locações

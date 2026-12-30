@@ -36,9 +36,9 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_second_driver_with_the_same_company_number_is_refused()
     {
-        await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
+        await api.Client.SignUpDriverAsync(cnpj: "12345678000195", cnhNumber: "12345678901");
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002", cnpj: "12345678000195", cnhNumber: "10987654321");
+        var second = await api.Person(2).SignUpDriverAsync(cnpj: "12345678000195", cnhNumber: "10987654321");
 
         second.AssertRefused("CNPJ already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
@@ -53,8 +53,8 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
 
         var error = await Assert.ThrowsAsync<DbUpdateException>(() => api.OnDatabaseAsync(async db =>
         {
-            db.Drivers.Add(new Driver("DRV-001", "Driver One", "12345678000195", birth, "12345678901", CNHType.A, ApiFixture.Today));
-            db.Drivers.Add(new Driver("DRV-002", "Driver Two", cnpj, birth, cnh, CNHType.A, ApiFixture.Today));
+            db.Drivers.Add(new Driver(TestIssuer.Person(1), "Driver One", "12345678000195", birth, "12345678901", CNHType.A, ApiFixture.Today));
+            db.Drivers.Add(new Driver(TestIssuer.Person(2), "Driver Two", cnpj, birth, cnh, CNHType.A, ApiFixture.Today));
             await db.SaveChangesAsync();
         }));
 
@@ -67,8 +67,8 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     public async Task A_sign_up_without_a_licence_category_is_refused_and_nothing_is_stored(bool sentAsNull)
     {
         object request = sentAsNull
-            ? new { identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = (string?)null }
-            : new { identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901" };
+            ? new { name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = (string?)null }
+            : new { name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901" };
 
         var answer = await api.Client.PostAsync("/api/drivers", request);
 
@@ -97,11 +97,10 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     [InlineData("cnhNumber", "1234567890\u0661")]
     public async Task A_registered_number_written_in_other_digits_is_refused_on_its_field(string field, string typed)
     {
-        await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12345678000195", cnhNumber: "12345678901");
+        await api.Client.SignUpDriverAsync(cnpj: "12345678000195", cnhNumber: "12345678901");
         var company = field == "cnpj";
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002",
-            cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
+        var second = await api.Person(2).SignUpDriverAsync(cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
 
         second.AssertInvalid(field, company ? "CNPJ must have 14 digits" : "CNH must have 11 digits");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
@@ -114,12 +113,12 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         const string licence = "\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669\u0660\u0661";
         var motorcycle = await api.Client.RegisterMotorcycleAsync();
         var driver = await api.Client.SignUpDriverAsync();
-        var rental = await api.Client.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await api.Client.RentAsync(motorcycle.Id);
         rental.AssertCreated();
         // as it was stored before #208; the sign-up no longer accepts it
         await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNPJ" = {company}, "CNHNumber" = {licence}"""));
 
-        foreach (var path in new[] { $"/api/drivers/{driver.Id}", "/api/drivers/by-identifier/DRV-001" })
+        foreach (var path in new[] { $"/api/drivers/{driver.Id}", $"/api/drivers/by-identifier/{driver.Id}" })
         {
             var read = await api.Client.ReadAsync(path);
             Assert.Equal(HttpStatusCode.OK, read.Status);
@@ -130,7 +129,7 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         var date = new { returnDate = "2030-06-18" };
         Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", date)).Status);
         Assert.Equal(HttpStatusCode.OK, (await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", date)).Status);
-        (await api.Client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await api.Client.RentAsync(motorcycle.Id)).AssertCreated();
     }
 
     [Theory]
@@ -142,14 +141,13 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
     [InlineData("cnhNumber", "12345678901\u0661")]
     public async Task A_registered_number_is_refused_with_or_without_punctuation(string field, string typed)
     {
-        (await api.Client.SignUpDriverAsync(identifier: "DRV-001", cnpj: "12.345.678/0001-95", cnhNumber: "123.456.789-01")).AssertCreated();
+        (await api.Client.SignUpDriverAsync(cnpj: "12.345.678/0001-95", cnhNumber: "123.456.789-01")).AssertCreated();
         var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
         Assert.Equal("12345678000195", stored.CNPJ.Value);
         Assert.Equal("12345678901", stored.CNH.Number);
         var company = field == "cnpj";
 
-        var second = await api.Client.SignUpDriverAsync(identifier: "DRV-002",
-            cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
+        var second = await api.Person(2).SignUpDriverAsync(cnpj: company ? typed : "98765432000110", cnhNumber: company ? "10987654321" : typed);
 
         second.AssertRefused(company ? "CNPJ already exists" : "CNH already exists");
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));

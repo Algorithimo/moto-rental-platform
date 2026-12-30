@@ -9,7 +9,7 @@ namespace MotorcycleRental.Api.Security
         public const string Driver = nameof(Driver);
         public const string DriverOrAdministrator = nameof(DriverOrAdministrator);
 
-        private const string AdministratorRole = "admin";
+        public const string AdministratorRole = "admin";
         private const string DriverRole = "driver";
 
         /// <summary>The same rule in words, for the document of the API. A policy with no words stops the document.</summary>

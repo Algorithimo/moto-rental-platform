@@ -33,7 +33,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         for (var i = 0; i < count; i++)
         {
             var client = api.Person(i + 1, host);
-            drivers.Add((client, (await client.SignUpDriverAsync(identifier: $"DRV-{i:000}", cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}")).Id));
+            drivers.Add((client, (await client.SignUpDriverAsync(cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}")).Id));
         }
         return drivers;
     }
@@ -113,8 +113,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     public async Task One_company_or_licence_number_signed_up_many_times_at_the_same_moment_is_stored_once(bool sameCompany, string refusal)
     {
         var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
-            api.Person(i + 1).SignUpDriverAsync(identifier: $"DRV-{i:000}",
-                cnpj: sameCompany ? "12345678000195" : $"{10000000000000 + i}",
+            api.Person(i + 1).SignUpDriverAsync(cnpj: sameCompany ? "12345678000195" : $"{10000000000000 + i}",
                 cnhNumber: sameCompany ? $"{10000000000 + i}" : "12345678901"))));
 
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));

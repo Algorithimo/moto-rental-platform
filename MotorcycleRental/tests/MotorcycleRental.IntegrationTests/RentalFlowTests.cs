@@ -75,8 +75,8 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         (await api.Client.RentAsync(renting.Id, rented.Id)).AssertCreated();
         using var personOfCategoryB = api.Person(2);
         using var personWhoIsFree = api.Person(3);
-        var categoryB = await personOfCategoryB.SignUpDriverAsync("B", "DRV-002", "98765432000110", "10987654321");
-        var free = await personWhoIsFree.SignUpDriverAsync("A", "DRV-003", "11222333000181", "11122233344");
+        var categoryB = await personOfCategoryB.SignUpDriverAsync("B", "98765432000110", "10987654321");
+        var free = await personWhoIsFree.SignUpDriverAsync("A", "11222333000181", "11122233344");
         var unknown = Guid.NewGuid();
 
         (await api.Client.RentAsync(unknown, unknown)).AssertNotFound("Driver not found");

@@ -72,9 +72,9 @@ public class ErrorKindTests
     public async Task The_driver_service_states_the_kind_of_each_answer_that_is_not_a_success()
     {
         var driver = StoredDriver();
-        var valid = new CreateDriverRequest("DRV-002", "Driver Two", "12345678000195", new DateTime(1990, 5, 15), "10987654321", CNHType.A);
+        var valid = new CreateDriverRequest("Driver Two", "12345678000195", new DateTime(1990, 5, 15), "10987654321", CNHType.A);
 
-        Assert.Equal(ErrorKind.Validation, (await Drivers().CreateAsync(valid with { Identifier = "" }, Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Drivers().CreateAsync(valid with { Name = "" }, Renting.Person)).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Drivers().CreateAsync(valid, Renting.Person)).Kind);
         Assert.Equal(ErrorKind.NotFound, (await Drivers().GetByIdAsync(Guid.NewGuid())).Kind);
         Assert.Equal(ErrorKind.Validation, (await Drivers().UpdateCNHImageAsync(driver.Id, Photo("cnh.gif"))).Kind);
@@ -144,7 +144,7 @@ public class ErrorKindTests
 
         Func<Task>[] operations =
         [
-            () => drivers.CreateAsync(new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person),
+            () => drivers.CreateAsync(new CreateDriverRequest("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person),
             () => drivers.GetByIdAsync(id),
             () => drivers.GetByIdentifierAsync("DRV-001"),
             () => drivers.UpdateCNHImageAsync(id, Photo()),

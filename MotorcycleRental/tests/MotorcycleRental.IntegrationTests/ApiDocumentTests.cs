@@ -239,7 +239,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
         foreach (var operation in document.Operations.Where(o => o.Body is not null))
         {
             using var person = api.Person(++requests);
-            var driver = await person.SignUpDriverAsync(identifier: $"DRV-{requests}", cnpj: $"{requests:D3}45678000195", cnhNumber: $"{requests:D3}45678901");
+            var driver = await person.SignUpDriverAsync(cnpj: $"{requests:D3}45678000195", cnhNumber: $"{requests:D3}45678901");
             var content = operation.Body!.Value.GetProperty("content");
             var isForm = content.TryGetProperty("multipart/form-data", out var form);
             using HttpContent nothing = isForm

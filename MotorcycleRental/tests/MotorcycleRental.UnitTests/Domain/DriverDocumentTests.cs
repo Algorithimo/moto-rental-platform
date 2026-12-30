@@ -49,7 +49,7 @@ public class DriverDocumentTests
 
     private static bool RequestAccepts(string field, string cnpj = "12345678000195", string cnh = "12345678901")
     {
-        var request = new CreateDriverRequest("DRV-001", "Driver One", cnpj, new DateTime(1990, 5, 15), cnh, CNHType.A);
+        var request = new CreateDriverRequest("Driver One", cnpj, new DateTime(1990, 5, 15), cnh, CNHType.A);
         var answer = new CreateDriverRequestValidator(FixedClock.On(2030, 6, 10)).Validate(request);
         return answer.Errors.All(e => e.PropertyName != field);
     }

@@ -50,7 +50,7 @@ public class BirthDateAgreementTests
     {
         var day = DateTime.Parse(today, CultureInfo.InvariantCulture);
         var birthDate = DateTime.Parse(sent, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
-        var request = new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", birthDate, "12345678901", CNHType.A);
+        var request = new CreateDriverRequest("Driver One", "12345678000195", birthDate, "12345678901", CNHType.A);
 
         var answer = new CreateDriverRequestValidator(FixedClock.On(day.Year, day.Month, day.Day)).Validate(request);
         var thrown = Record.Exception(() =>

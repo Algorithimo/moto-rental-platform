@@ -83,7 +83,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     /// <summary>The request of person number <paramref name="number"/>, who signs up for it.</summary>
     private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A") => new
     {
-        driverId = (await api.Person(number).SignUpDriverAsync(cnhType, $"DRV-{number:000}", $"{10000000000000 + number}", $"{10000000000 + number}")).Id,
+        driverId = (await api.Person(number).SignUpDriverAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).Id,
         motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
         plan = "Days7"
     };

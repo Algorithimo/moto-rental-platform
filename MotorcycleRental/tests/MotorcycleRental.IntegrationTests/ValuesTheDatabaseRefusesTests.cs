@@ -31,10 +31,10 @@ public class ValuesTheDatabaseRefusesTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = await api.Client.PostAsync("/api/admin/motorcycles", new { identifier = "MOTO\0", year = 2030, model = "Model\0", plate = "ABC1D23\0" });
         var driver = await api.Client.PostAsync("/api/drivers",
-            new { identifier = "DRV\0", name = "Driver\0One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A" });
+            new { name = "Driver\0One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A" });
 
         motorcycle.AssertInvalid(("identifier", NotAccepted("Identifier")), ("model", NotAccepted("Model")), ("plate", Plate));
-        driver.AssertInvalid(("identifier", NotAccepted("Identifier")), ("name", NotAccepted("Name")));
+        driver.AssertInvalid(("name", NotAccepted("Name")));
     }
 
     [Fact]
@@ -98,14 +98,14 @@ public class ValuesTheDatabaseRefusesTests(ApiFixture api) : IAsyncLifetime
         object Motorcycle(int more) => new { identifier = new string('i', 50 + more), year = 2030, model = new string('m', 100 + more), plate = "ABC1D23" };
         object Driver(int more) => new
         {
-            identifier = new string('i', 50 + more), name = new string('n', 200 + more), cnpj = "12345678000195",
+            name = new string('n', 200 + more), cnpj = "12345678000195",
             birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A"
         };
 
         (await api.Client.PostAsync("/api/admin/motorcycles", Motorcycle(1))).AssertInvalid(
             ("identifier", "Identifier must not exceed 50 characters"), ("model", "Model must not exceed 100 characters"));
         (await api.Client.PostAsync("/api/drivers", Driver(1))).AssertInvalid(
-            ("identifier", "Identifier must not exceed 50 characters"), ("name", "Name must not exceed 200 characters"));
+            ("name", "Name must not exceed 200 characters"));
         (await api.Client.PostAsync("/api/admin/motorcycles", Motorcycle(0))).AssertCreated();
         (await api.Client.PostAsync("/api/drivers", Driver(0))).AssertCreated();
     }

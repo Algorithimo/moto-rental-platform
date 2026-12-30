@@ -226,7 +226,7 @@ sequenceDiagram
 | 5 | planned (#69) | how it enters with no trip to the database more is decided in #69 |
 | 6 to 7 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 
-No event is stored. The licence photo asked before renting is planned (#57).
+No event is stored.
 
 **If it stops here**
 
@@ -235,7 +235,7 @@ No event is stored. The licence photo asked before renting is planned (#57).
 | 1 | the key is not valid: 400 | nothing | the client | SUC-12 E1 |
 | 2 | the key is taken: a first request still running, 409; another body, 422; a kept answer, that answer again, refusals too | nothing new | the client | SUC-12 E10, SUC-12 E11, SUC-12 A1, SUC-12 A2 |
 | 3 | a field or a rule refuses: 400, 404 or 409 | the refusal, under the key | the driver, with a new key | SUC-12 E2, SUC-12 E4, SUC-12 E6, SUC-12 E13 |
-| 3 | the photo is missing: refused, planned (#57) | the refusal, under the key | the driver, with a new key | SUC-12 E9 |
+| 3 | the photo is missing: 409 | the refusal, under the key | the driver, with a new key | SUC-12 E9 |
 | 4 | another request held the motorcycle too long: 409 | no rental; the refusal, under the key | the driver, with a new key | SUC-12 E8 |
 | 4 | the driver or the motorcycle got a rental at the same moment: 409 | one rental; the refusal, under the key | the driver, with a new key | SUC-12 E5, SUC-12 E7 |
 | 4 | the commit fails: 500, and the key is free again | no rental, or one at most after the repeat | the client repeats | SUC-12 A3 |
@@ -473,7 +473,6 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 | How the charge is stored | COL-05 | decided in #320 |
 | How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
 | Where the browser keeps the tokens | COL-01 | decided in #32 |
-| Whether the licence photo is required before a rental, and the sentence of the refusal | COL-04 | decided in #57 |
 | Who confirms a return, and what one registered before its day charges | COL-05 | decided in #303 |
 
 ## 7. Traceability

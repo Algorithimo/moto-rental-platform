@@ -233,7 +233,7 @@ The API believes a token signed by the identity provider and reads the role in i
 | GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | anyone | FR-16 |
 | GET | `/api/rentals/{id}` | Shows a rental | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
 | GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | the driver themself, and the administrator | the driver themself, and the administrator | FR-27 |
-| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | the driver | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
+| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | the driver | the driver | FR-17 to FR-22 |
 | POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | the driver | the driver | FR-23, FR-25 |
 | POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | the driver | the driver | FR-24, FR-25, FR-22, FR-26 |
 | GET | `/health` | Says that the process answers | anyone | anyone | – |

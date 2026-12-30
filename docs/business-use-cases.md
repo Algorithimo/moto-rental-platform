@@ -170,7 +170,7 @@ A business use case says what an actor achieves, in the language of the business
   - Motorcycle rented by someone else, even at the same moment: refused.
   - No licence photo: refused.
 - **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18
-- **Today:** Partial. #57 (photo). The same moment is covered since #64
+- **Today:** Exists. The licence photo is asked since #57. The same moment is covered since #64
 
 ### UC-10 Simulate a return
 

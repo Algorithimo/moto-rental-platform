@@ -367,7 +367,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | RK-04 | How the API starts in the cloud |
 | RK-08 | A return before the start is a rule of the return, already refused |
 | RK-09 | The start date of a rental is a rule of the business |
-| RK-10 | A rental without a photo is a rule of the business; #57 has it |
+| RK-10 | A rental without a photo is a rule of the business, refused since #57 |
 | RK-13 | The version of the runtime; the vulnerable parts are in RK-21 |
 | RK-15 | What public text claims |
 | RK-16 | The size of the plan |

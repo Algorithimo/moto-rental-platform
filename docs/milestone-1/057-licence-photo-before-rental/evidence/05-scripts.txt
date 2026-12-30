@@ -1,0 +1,17 @@
+# perf/response-time.js with 3 iterations (k6 2.4.0 image) and measure.mjs (seed and run, 10 rentals) against the API of the build, on a database of the run
+== k6, perf/response-time.js, 3 iterations
+register_motorcycle: server p95 11.5 ms, 3 samples
+sign_up: server p95 11.9 ms, 3 samples
+create_rental: server p95 9.6 ms, 3 samples
+simulate_return: server p95 5.5 ms, 3 samples
+return_rental: server p95 8.5 ms, 3 samples
+k6 exit 0
+== measure.mjs, seed and run
+10 motorcycles and drivers stored
+
+10 requests, 9 with the trips below; delay to the database 0 ms; medians in ms
+   before |     trip | rows | bytes | what travels together
+     3.74 |     2.93 |    1 |  2054 | 1. DISCARD ALL ; SELECT Drivers
+     1.74 |     2.39 |    1 |    77 | 2. INSERT Rentals
+     1.88 |          |      |       | after the last trip, until the client has the answer
+in trips     5.43   outside them     7.37   server time: median    18.34, p95  1209.68, max  2127.48

@@ -1,0 +1,50 @@
+# bash evidence/stack-check.sh <copy>/MotorcycleRental 48080, on a copy of commit 9999c43 made outside the repository as result.md says
+## 1. Two motorcycles, and a driver who signs up
+HTTP 201
+{"success":true,"data":{"id":"26ca381e-20f2-4f81-ba5d-1c7fcd8276f7","identifier":"MOTO-571","year":2024,"model":"Model A","plate":"ABC1D23","createdAt":"2026-12-30T19:35:26.378826Z","updatedAt":"2026-12-30T19:35:26.3788264Z"},"message":"Motorcycle created successfully","errors":[]}
+HTTP 201
+{"success":true,"data":{"id":"a88074b3-e835-4dae-96d7-357c289ba10b","identifier":"MOTO-572","year":2024,"model":"Model B","plate":"XYZ9K88","createdAt":"2026-12-30T19:35:27.316545Z","updatedAt":"2026-12-30T19:35:27.3165453Z"},"message":"Motorcycle created successfully","errors":[]}
+HTTP 201
+{"success":true,"data":{"id":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","identifier":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":null,"cnhImageReceived":false,"createdAt":"2026-12-30T19:35:28.5340648Z","updatedAt":"2026-12-30T19:35:28.5340656Z"},"message":"Driver created successfully","errors":[]}
+## 2. Rent with key K
+HTTP 409
+{"title":"Conflict","status":409,"detail":"The photo of your driving licence was not received. Send it before renting","traceId":"00-74ae52b083be577bb6e6dd74ea132da8-844039b72fec09fb-02"}
+rows in Rentals: 0
+## 3. Send a PNG
+HTTP 200
+{"success":true,"data":{"id":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","identifier":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":"/api/drivers/e40cef9a-ebab-4b40-9ba1-14d7411a7dd2/cnh-image","cnhImageReceived":true,"createdAt":"2026-12-30T19:35:28.534064Z","updatedAt":"2026-12-30T19:35:32.4189604Z"},"message":"CNH image updated successfully","errors":[]}
+HTTP 200
+{"success":true,"data":{"id":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","identifier":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":"/api/drivers/e40cef9a-ebab-4b40-9ba1-14d7411a7dd2/cnh-image","cnhImageReceived":true,"createdAt":"2026-12-30T19:35:28.534064Z","updatedAt":"2026-12-30T19:35:32.41896Z"},"message":null,"errors":[]}
+## 4. Rent with K again, then with a new key
+HTTP 409
+Idempotency-Replayed: true
+{"title":"Conflict","status":409,"detail":"The photo of your driving licence was not received. Send it before renting","traceId":"00-74ae52b083be577bb6e6dd74ea132da8-844039b72fec09fb-02"}
+rows in Rentals: 0
+HTTP 201
+{"success":true,"data":{"id":"042091be-3dd1-4582-8d44-a12d6654b1bc","motorcycleId":"26ca381e-20f2-4f81-ba5d-1c7fcd8276f7","driverId":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","plan":"Days7","startDate":"2026-12-31T00:00:00","expectedEndDate":"2027-01-07T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-30T19:35:36.5924938Z","updatedAt":"2026-12-30T19:35:36.5924949Z"},"message":"Rental created successfully","errors":[]}
+rows in Rentals: 1
+## 5. The reference of the photo cleared by SQL: read, simulate, return on the first day, rent again
+UPDATE 1
+HTTP 200
+{"success":true,"data":{"id":"042091be-3dd1-4582-8d44-a12d6654b1bc","motorcycleId":"26ca381e-20f2-4f81-ba5d-1c7fcd8276f7","driverId":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","plan":"Days7","startDate":"2026-12-31T00:00:00","expectedEndDate":"2027-01-07T00:00:00","endDate":null,"dailyRate":30.00,"totalAmount":210.00,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-30T19:35:36.592493Z","updatedAt":"2026-12-30T19:35:36.592494Z"},"message":null,"errors":[]}
+HTTP 200
+{"success":true,"data":{"returnDate":"2026-12-31T00:00:00","totalDays":1,"dailyRate":30.00,"baseAmount":30.00,"penaltyAmount":36.0000,"additionalAmount":0,"finalAmount":66.0000,"message":"Early return detected. A penalty of R$ 36.00 will be applied."},"message":null,"errors":[]}
+HTTP 200
+{"success":true,"data":{"id":"042091be-3dd1-4582-8d44-a12d6654b1bc","motorcycleId":"26ca381e-20f2-4f81-ba5d-1c7fcd8276f7","driverId":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","plan":"Days7","startDate":"2026-12-31T00:00:00","expectedEndDate":"2027-01-07T00:00:00","endDate":"2026-12-31T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2026-12-31T00:00:00","penaltyAmount":36.0000,"additionalAmount":0,"finalAmount":66.0000,"createdAt":"2026-12-30T19:35:36.592493Z","updatedAt":"2026-12-30T19:35:43.820455Z"},"message":"Rental returned successfully","errors":[]}
+HTTP 409
+{"title":"Conflict","status":409,"detail":"The photo of your driving licence was not received. Send it before renting","traceId":"00-a2ea42fa6ef13f717d78a8ffee816fce-734b0a132bc0c6d9-02"}
+rows in Rentals: 1
+## 6. The photo sent again, the storage stopped, and a rental
+HTTP 200
+{"success":true,"data":{"id":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","identifier":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","name":"Driver One","cnpj":"12345678000195","birthDate":"1990-05-15T00:00:00","cnhNumber":"12345678901","cnhType":"A","cnhImageUrl":"/api/drivers/e40cef9a-ebab-4b40-9ba1-14d7411a7dd2/cnh-image","cnhImageReceived":true,"createdAt":"2026-12-30T19:35:28.534064Z","updatedAt":"2026-12-30T19:35:46.9665878Z"},"message":"CNH image updated successfully","errors":[]}
+ Container i57_storage  Stopping
+ Container i57_storage  Stopped
+HTTP 201
+{"success":true,"data":{"id":"ecd28592-e877-40cd-aaad-2532f9c8acaa","motorcycleId":"a88074b3-e835-4dae-96d7-357c289ba10b","driverId":"e40cef9a-ebab-4b40-9ba1-14d7411a7dd2","plan":"Days7","startDate":"2026-12-31T00:00:00","expectedEndDate":"2027-01-07T00:00:00","endDate":null,"dailyRate":30,"totalAmount":210,"status":"Active","returnDate":null,"penaltyAmount":null,"additionalAmount":null,"finalAmount":null,"createdAt":"2026-12-30T19:35:49.6531918Z","updatedAt":"2026-12-30T19:35:49.6531928Z"},"message":"Rental created successfully","errors":[]}
+rows in Rentals: 2
+## 7. The description of POST /api/rentals in the document of the API
+- The photo of the driving licence is required: a driver who has not sent one is refused until it is sent.
+
+## local-copy-i57.sh remove
+nothing of i57 is left
+the containers, volumes, networks and images of others are the same

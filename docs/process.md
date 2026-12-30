@@ -51,7 +51,7 @@ Each rule points to the place where the code applies it, or says that it does no
 | BR-15 | The plans are 7, 15, 30, 45 and 50 days, each with its daily rate | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15` |
 | BR-16 | A rental starts on the day after it is created, both counted in the time zone of the business (Brasilia, the setting `Business:TimeZone`), wherever the machine runs | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:45`, with the day from `MotorcycleRental/src/MotorcycleRental.Application/Common/ClockExtensions.cs:10` (#180) |
 | BR-17 | The expected end is the start plus the days of the plan, and the total is the daily rate times those days | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:47`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:50` |
-| BR-18 | A driver rents only after sending the licence photo | P3 | Not applied. Divergence 4 |
+| BR-18 | A driver rents only after sending the licence photo | P3 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:86` (#57) |
 | BR-19 | Early return: the days used are charged, plus a penalty over the unused days, of 20% on the 7-day plan and 40% on the 15-day plan. At least one day is charged: a return on the start date counts as one day used, on every plan (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:112`) | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15` |
 | BR-20 | Late return: the total of the plan plus a fixed amount for each extra day. A return is dated from the day it is registered up to the expected end or, when that has passed, on that day only, in the time zone of the business, so the extra days run up to that day | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:135`; the day of the registration, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:88` (#206); the last day accepted, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:93` (#266) |
 | BR-21 | Only an active rental can be simulated or returned, and it is returned once | P4 | `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81` |
@@ -75,7 +75,7 @@ Source: `DriverService`, `CreateDriverRequestValidator`, `TempStorageService`.
 
 ![Starting a rental](process/rental-start.svg)
 
-Source: `RentalService.CreateAsync`, `CreateRentalRequestValidator`, `Driver.CanRent`, `Rental`.
+Source: `RentalService.CreateAsync`, `CreateRentalRequestValidator`, `Driver.EnsureCanRent`, `Rental`.
 
 ### P4. Returning a motorcycle
 
@@ -90,7 +90,7 @@ Source: `RentalService` (return and simulate-return), `Rental.CalculateReturnVal
 | 1 | Motorcycle registration | **Resolved by #56 (2026-12-24).** The event was published after the motorcycle was saved, so a failure returned an error with the motorcycle saved and its event lost; now both are stored in one transaction and the event is sent afterwards, until the broker confirms it ([ADR 0008](adr/0008-transactional-outbox.md)). Where no worker runs, the events wait. | #56 |
 | 2 | Starting a rental | **Resolved by #5 (2026-12-22).** The start date accepted any future date; now a rental starts on the day after it is created and the client does not choose it. | #5 |
 | 3 | Returning | **Resolved by #5 (2026-12-22).** A return date before the start date was accepted and yielded negative days; now it is refused. | #5 |
-| 4 | Starting a rental | The licence photo is not required to rent. | #57 |
+| 4 | Starting a rental | **Resolved by #57 (2026-12-30).** A driver rented with no licence photo; now the rental is refused until it is sent, and the answer of a driver says whether it was received. An active rental of before is read and returned as any other. | #57 |
 | 5 | Returning | **Resolved by #5 (2026-12-22).** The end date of the period was never recorded; now the return records it. | #5 |
 | 6 | Returning | A cancelled status exists but no flow leads to it. | Not covered by an issue; cancellation was never a requirement |
 | 7 | All | **Resolved by #28 (2026-12-29) and #29 (2026-12-30).** Nobody was asked who they were; now each endpoint asks for a token with the role of the matrix (`MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs`), and a driver sees and changes only what is theirs: the record of another answers as one that does not exist (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs`). | #28, #29 |
@@ -114,6 +114,6 @@ Counts by identifier: BR 22
 |---|---|---|
 | Actors | Processes | 4 actors, each in at least one process |
 | Lanes and pools of the diagrams | Actors | Administrator, Driver, API and Event dispatcher inside "Motorcycle rental platform", Notification consumer: all listed |
-| Business rules | Code or divergence | 22 rules: 21 point to code, 1 is not applied and names its divergence (BR-18) |
-| Divergences | Issues | 10 divergences: 8 resolved (1, 2, 3, 5, 7, 8, 9, 10), 1 with an open issue (4), 1 recorded as never a requirement (6) |
+| Business rules | Code or divergence | 22 rules: all point to code |
+| Divergences | Issues | 10 divergences: 9 resolved (1, 2, 3, 4, 5, 7, 8, 9, 10), none with an open issue, 1 recorded as never a requirement (6) |
 | Source | [diagnosis.md](diagnosis.md) | Each pull request checks that every referenced line exists (`.github/workflows/ci.yml`); the text was read against the code on 2026-12-22 and in the changes since |

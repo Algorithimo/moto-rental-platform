@@ -265,3 +265,19 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 passed (1)
       Tests  15 passed (15)
 
+=== S5, S6, S7 broken on purpose: the sentence of the API not read (exit 1): **/motorcycle-list.spec.ts
+     × UT-015 shows the error of the API and reads the list again 18ms
+     × a search that the API refuses shows its sentence, with the search as typed 14ms
+     × too many requests are told with the sentence of the API 7ms
+     × a list that gets no answer is the screen of an error, and is read again 7ms
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > UT-015 shows the error of the API and reads the list again
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+-   "An error occurred while processing your request",
+    111|     expect(screen.said('[role="alert"] p')).toEqual(['An error occurre…
+ FAIL  |web| src/app/motorcycles/motorcycle-list.spec.ts > the fleet > a search that the API refuses shows its sentence, with the search as typed
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+

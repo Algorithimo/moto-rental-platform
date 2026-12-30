@@ -60,4 +60,19 @@ describe('Home', () => {
     expect(home.said()).toBe('The API is unavailable now');
     expect(home.button()?.textContent?.trim()).toBe('Try again');
   });
+
+  it('asks again and shows the new state', () => {
+    const home = open();
+    home.request().error(new ProgressEvent('error'));
+    home.fixture.detectChanges();
+
+    home.button()?.click();
+    home.fixture.detectChanges();
+
+    expect(home.said()).toBe('Checking the API');
+    expect(home.button()).toBeNull();
+    home.request().flush('Healthy');
+    home.fixture.detectChanges();
+    expect(home.said()).toBe('The API is available');
+  });
 });

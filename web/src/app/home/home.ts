@@ -20,16 +20,21 @@ import { ApiClient, ApiStatus } from '../api/api-client';
       }
     </p>
     @if (status() === 'unavailable') {
-      <button type="button">Try again</button>
+      <button type="button" (click)="check()">Try again</button>
     }
   `,
 })
 export class Home {
   protected readonly status = signal<ApiStatus | 'checking'>('checking');
 
+  private readonly api = inject(ApiClient);
+
   constructor() {
-    inject(ApiClient)
-      .health()
-      .subscribe((status) => this.status.set(status));
+    this.check();
+  }
+
+  protected check(): void {
+    this.status.set('checking');
+    this.api.health().subscribe((status) => this.status.set(status));
   }
 }

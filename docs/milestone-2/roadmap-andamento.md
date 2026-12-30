@@ -26,6 +26,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T71 | #89 collaborations specification | done | none (a document); script of the evidence folder | PA-91; approved by the owner on 2026-12-30; PA-112 decided |
 | T72 | #24 licence photo in Blob Storage, with an emulator in the local stack (T9 of Milestone 1) | done | 755 integration, 752 unit | PA-108, PA-109; the second item of PA-99 built |
 | T73 | #31 Angular skeleton | done | 25 of `web/`, 755 integration, 752 unit | PA-116 and PA-117 decided |
+| T75 | #303 decide who confirms a return | done | none (a decision) | none |
 
 ## Open points
 

@@ -7,7 +7,7 @@ A faithful summary, translated from Portuguese. The amounts come from `Motorcycl
 **Example:** plan of 7 days (R$ 210), starting on day 11, expected back on day 18 and handed back on day 25. The right amount is R$ 560 (210 + 7 x 50).
 
 - Registering on day 12 with the date of day 18 pays R$ 210.
-- Registering on day 12 saying "I returned it today" and keeping the motorcycle pays R$ 66 (one day, 30, plus 20% of the 6 unused days, 36).
+- Registering on day 12 saying "I returned it today" and keeping the motorcycle pays R$ 66 (one day, 30, plus 20% of the 6 unused days, 36). *Added to this summary: this amount was not in the question put to the owner.*
 
 In both cases the motorcycle is free for somebody else to rent.
 

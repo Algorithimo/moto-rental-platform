@@ -111,5 +111,7 @@ td[data-head='Year'] { white-space: nowrap; }
 }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 .pager nav.pager { flex: 1; }
+/* on the narrowest window the count wraps between the two buttons, and "Next" stays on their line */
+.pager nav.pager p { flex: 1 1 0; min-width: 6rem; }
 .pager p { font-size: .9375rem; text-align: center; }
 .pager button { padding-inline: .75rem; }

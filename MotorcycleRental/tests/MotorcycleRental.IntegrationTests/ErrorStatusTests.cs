@@ -43,7 +43,7 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
         using var client = host.CreateClient();
 
         await AssertAnswersTheGeneric500Async(await client.PostAsJsonAsync("/api/drivers",
-            new { identifier = "DRV-001", name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A" },
+            new { name = "Driver One", cnpj = "12345678000195", birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A" },
             TestContext.Current.CancellationToken));
     }
 

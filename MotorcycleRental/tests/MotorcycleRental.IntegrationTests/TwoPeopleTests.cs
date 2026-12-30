@@ -54,11 +54,11 @@ public class TwoPeopleTests(ApiFixture api) : IAsyncLifetime
         (await person.SignUpDriverAsync()).AssertCreated();
 
         using var another = api.NewClient().SignIn(api.Issuer.Token(["driver"], subject: TestIssuer.Person(2)));
-        (await another.SignUpDriverAsync(identifier: "DRV-002", cnhNumber: "10987654321")).AssertRefused("CNPJ already exists");
+        (await another.SignUpDriverAsync(cnhNumber: "10987654321")).AssertRefused("CNPJ already exists");
 
         person.SignIn(null);
-        var known = await person.SignUpDriverAsync(identifier: "DRV-002", cnhNumber: "10987654321");
-        var unknown = await person.SignUpDriverAsync(identifier: "DRV-002", cnpj: "22345678000195", cnhNumber: "10987654321");
+        var known = await person.SignUpDriverAsync(cnhNumber: "10987654321");
+        var unknown = await person.SignUpDriverAsync(cnpj: "22345678000195", cnhNumber: "10987654321");
         Assert.Equal((HttpStatusCode.Unauthorized, HttpStatusCode.Unauthorized), (known.Status, unknown.Status));
         Assert.Equal(known.Body.GetProperty("detail").GetString(), unknown.Body.GetProperty("detail").GetString());
     }

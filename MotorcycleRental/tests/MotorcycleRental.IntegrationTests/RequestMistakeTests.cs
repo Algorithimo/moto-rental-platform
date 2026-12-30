@@ -34,7 +34,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     {
         var fields = new Dictionary<string, string>
         {
-            ["identifier"] = "\"DRV-001\"", ["name"] = "\"Driver One\"", ["cnpj"] = "\"12345678000195\"",
+            ["name"] = "\"Driver One\"", ["cnpj"] = "\"12345678000195\"",
             ["birthDate"] = "\"1990-05-15\"", ["cnhNumber"] = "\"12345678901\"", ["cnhType"] = "\"A\"",
             [field] = json
         };
@@ -47,7 +47,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
         var answer = await PostAsync("/api/drivers", "{}");
 
         answer.AssertInvalid(
-            ("identifier", "Identifier is required"), ("name", "Name is required"), ("cnpj", "CNPJ is required"),
+            ("name", "Name is required"), ("cnpj", "CNPJ is required"),
             ("birthDate", "Birth date is required"), ("cnhNumber", "CNH number is required"),
             ("cnhType", "CNH type is required: A, B or AB"));
     }
@@ -72,7 +72,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     [InlineData("cnhType", "\"0\"", ACategory)]
     [InlineData("cnhType", "\"A, B\"", ACategory)]
     [InlineData("cnhType", "\"\"", ACategory)]
-    [InlineData("identifier", "5", AText)]
+    [InlineData("name", "5", AText)]
     [InlineData("name", "[\"Driver One\"]", AText)]
     [InlineData("name", "\"half a character \\ud800\"", AText)]
     [InlineData("cnhType", "\"\\ud800\"", ACategory)]
@@ -113,7 +113,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     {
         // the name is missing, the birth date is in a wrong format, the category is not allowed, the company number is short
         var answer = await PostAsync("/api/drivers",
-            """{"identifier":"DRV-001","cnpj":"123","birthDate":"10/05/1995","cnhNumber":"12345678901","cnhType":"C"}""");
+            """{"cnpj":"123","birthDate":"10/05/1995","cnhNumber":"12345678901","cnhType":"C"}""");
 
         answer.AssertInvalid(
             ("name", "Name is required"), ("birthDate", ADate), ("cnhType", ACategory), ("cnpj", "CNPJ must have 14 digits"));
@@ -147,7 +147,7 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     public async Task A_name_that_is_not_a_field_of_the_request_is_ignored_even_when_it_is_not_text()
     {
         (await PostAsync("/api/drivers", SignUpWith("startDate", "1"))).AssertCreated();
-        (await PostAsync("/api/drivers", SignUpWith("identifier", "\"\"").Replace("{", "{\"half \\ud800\":1,"))).AssertInvalid("identifier", "Identifier is required");
+        (await PostAsync("/api/drivers", SignUpWith("name", "\"\"").Replace("{", "{\"half \\ud800\":1,"))).AssertInvalid("name", "Name is required");
     }
 
     [Theory]

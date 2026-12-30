@@ -71,7 +71,7 @@ public class ExpectedRefusalLogTests
         {
             case "sign-up":
                 _unitOfWork.NextCommitFailsWith = Refused;
-                Answer(await Drivers().CreateAsync(new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person));
+                Answer(await Drivers().CreateAsync(new CreateDriverRequest("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person));
                 break;
             case "photo":
                 var (driver, _) = Parties();

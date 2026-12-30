@@ -40,9 +40,9 @@ namespace MotorcycleRental.Api.Controllers.Driver
             return HandleResponse(result);
         }
 
-        /// <summary>Read a driver by the identifier the client chose</summary>
-        /// <remarks>For a client that kept its own code and not the id made by the API.</remarks>
-        /// <param name="identifier">The identifier sent in the sign-up, exactly as it was written.</param>
+        /// <summary>Read a driver by the identifier</summary>
+        /// <remarks>The identifier is the code of the driver in the answer of the sign-up. Only a driver who signed up before the API made it has one that is not the id.</remarks>
+        /// <param name="identifier">The identifier of the driver, exactly as it was answered.</param>
         /// <response code="200">The driver.</response>
         /// <response code="404">There is no driver with this identifier.</response>
         [HttpGet("by-identifier/{identifier}")]
@@ -57,15 +57,15 @@ namespace MotorcycleRental.Api.Controllers.Driver
 
         /// <summary>Sign a driver up</summary>
         /// <remarks>
-        /// A driver is 18 or older, on the day in the time zone {{businessTimeZone}}. The identifier, the company number (CNPJ) and the
-        /// licence number (CNH) belong to one driver only.
+        /// A driver is 18 or older, on the day in the time zone {{businessTimeZone}}. The company number (CNPJ) and the licence number (CNH)
+        /// belong to one driver only. The API makes the identifier of the driver; one that is sent is ignored.
         ///
         /// Any category of licence signs up, but only a driver with category A or AB can rent.
         /// </remarks>
-        /// <param name="request" example='{"identifier":"DRIVER-001","name":"Ana Lima","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}'>The data of the driver.</param>
+        /// <param name="request" example='{"name":"Ana Lima","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"12345678901","cnhType":"A"}'>The data of the driver.</param>
         /// <response code="201">The driver was signed up. The header Location has its address.</response>
         /// <response code="400">A field is missing or not valid: "errors" tells each one.</response>
-        /// <response code="409">The identifier, the company number or the licence number already belongs to a driver.</response>
+        /// <response code="409">The company number or the licence number already belongs to a driver.</response>
         [HttpPost]
         [Authorize(Policies.Driver)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status201Created, MediaTypeNames.Application.Json)]

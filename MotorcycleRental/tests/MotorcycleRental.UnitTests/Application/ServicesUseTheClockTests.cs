@@ -25,7 +25,7 @@ public class ServicesUseTheClockTests
         var unitOfWork = new FakeUnitOfWork();
         var service = new DriverService(unitOfWork, new NoStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
             NullLogger<DriverService>.Instance, TenthOfJune2030);
-        var turns18Today = new CreateDriverRequest("DRV-001", "Driver One", "12345678000195", new DateTime(2012, 6, 10), "12345678901", CNHType.A);
+        var turns18Today = new CreateDriverRequest("Driver One", "12345678000195", new DateTime(2012, 6, 10), "12345678901", CNHType.A);
 
         var response = await service.CreateAsync(turns18Today, Renting.Person);
 

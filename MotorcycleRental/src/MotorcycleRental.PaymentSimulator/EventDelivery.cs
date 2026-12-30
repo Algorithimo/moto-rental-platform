@@ -9,11 +9,19 @@ namespace MotorcycleRental.PaymentSimulator
     public sealed class EventDelivery(
         SimulatorSettings settings, Charges charges, ModeInUse mode, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log)
     {
+        private static readonly TimeSpan LongestHold = TimeSpan.FromMinutes(1);
+
         private readonly HttpClient _client = new(network) { Timeout = settings.Timeout };
+        private readonly Lock _order = new();
+
+        // The event that waits for the one of the next charge, in the mode "outOfOrder"
+        private TaskCompletionSource? _held;
 
         /// <summary>Confirms the charge, when it was not confirmed yet, and sends its event.</summary>
         public async Task DeliverAsync(Charge charge, CancellationToken stopping)
         {
+            // Before any wait, so that the order is the one of the requests
+            var (hold, toFree) = TakePlace();
             try
             {
                 if (charge.Body is null)
@@ -22,9 +30,12 @@ namespace MotorcycleRental.PaymentSimulator
                     charge.Body = BodyOf(charge);
                 }
 
+                if (hold is not null) await WaitForAnotherAsync(charge, hold, stopping);
+
                 var attempt = 1;
                 for (; await AttemptAsync(charge, charge.Body, attempt, stopping) is { } asked; attempt++)
                 {
+                    toFree?.TrySetResult();
                     if (attempt == settings.Attempts)
                     {
                         log.LogWarning("The event {EventId} of the rental {RentalId} was not acknowledged in {Attempts} attempts: it is not sent again until its charge is asked for again",
@@ -49,7 +60,35 @@ namespace MotorcycleRental.PaymentSimulator
             }
             finally
             {
+                toFree?.TrySetResult();
+                lock (_order) if (_held == hold) _held = null;
                 charges.WayEnded(charge);
+            }
+        }
+
+        /// <summary>An event is held, or frees the one that is held by going first; most do neither.</summary>
+        private (TaskCompletionSource? Hold, TaskCompletionSource? ToFree) TakePlace()
+        {
+            lock (_order)
+            {
+                var toFree = _held;
+                _held = toFree is null && mode.Current == DeliveryMode.OutOfOrder
+                    ? new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)
+                    : null;
+                return (_held, toFree);
+            }
+        }
+
+        private async Task WaitForAnotherAsync(Charge charge, TaskCompletionSource hold, CancellationToken stopping)
+        {
+            try
+            {
+                await hold.Task.WaitAsync(LongestHold, clock, stopping);
+            }
+            catch (TimeoutException)
+            {
+                log.LogWarning("The event {EventId} of the rental {RentalId} was held to go out of order, and no other came: it goes alone",
+                    charge.EventId, charge.RentalId);
             }
         }
 

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, of } from 'rxjs';
+import { catchError, map, Observable, of, timeout } from 'rxjs';
 
 import { APP_CONFIG } from '../config/app-config';
 
@@ -19,6 +19,7 @@ export class ApiClient {
         map(({ status, body }): ApiStatus =>
           status === 200 && body === 'Healthy' ? 'available' : 'unavailable',
         ),
+        timeout(5000),
         catchError(() => of('unavailable' as const)),
       );
   }

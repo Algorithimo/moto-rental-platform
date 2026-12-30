@@ -60,4 +60,18 @@ describe('ApiClient.health', () => {
 
     expect(answers).toEqual(['unavailable']);
   });
+
+  it('gives up after five seconds and cancels the request', () => {
+    vi.useFakeTimers();
+    ask();
+    const request = http.expectOne('http://api.test/health');
+
+    vi.advanceTimersByTime(4999);
+    expect(answers).toEqual([]);
+    vi.advanceTimersByTime(1);
+
+    expect(answers).toEqual(['unavailable']);
+    expect(request.cancelled).toBe(true);
+    vi.useRealTimers();
+  });
 });

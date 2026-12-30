@@ -200,3 +200,27 @@ Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration:
                                     ↑ (pos 58)
 Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 327 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== red: test 9, Retry-After
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Retry_After_makes_the_wait_longer_and_never_shorter(retryAfter: "Tue, 18 Jun 2030 14:01:32 GMT", seconds: 90) [319 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 1)
+Expected: TimeSpan[]     [00:00:02, 00:01:30]
+Actual:   List<TimeSpan> [00:00:02, 00:00:05]
+                                    ↑ (pos 1)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Retry_After_makes_the_wait_longer_and_never_shorter(retryAfter: "315360000", seconds: 3600) [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 1)
+Expected: TimeSpan[]     [00:00:02, 01:00:00]
+Actual:   List<TimeSpan> [00:00:02, 00:00:05]
+                                    ↑ (pos 1)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Retry_After_makes_the_wait_longer_and_never_shorter(retryAfter: "30", seconds: 30) [2 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 1)
+Expected: TimeSpan[]     [00:00:02, 00:00:30]
+Actual:   List<TimeSpan> [00:00:02, 00:00:05]
+                                    ↑ (pos 1)
+Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 419 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

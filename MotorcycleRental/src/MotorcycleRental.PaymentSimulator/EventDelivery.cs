@@ -14,7 +14,7 @@ namespace MotorcycleRental.PaymentSimulator
         {
             await Task.Delay(settings.ConfirmAfter, clock, stopping);
             var body = BodyOf(charge);
-            for (var attempt = 1; !await AttemptAsync(charge, body, attempt, stopping); attempt++)
+            for (var attempt = 1; await AttemptAsync(charge, body, attempt, stopping) is { } asked; attempt++)
             {
                 if (attempt == settings.Attempts)
                 {
@@ -23,13 +23,14 @@ namespace MotorcycleRental.PaymentSimulator
                     return;
                 }
 
-                await Task.Delay(WaitAfter(attempt), clock, stopping);
+                await Task.Delay(WaitAfter(attempt, asked), clock, stopping);
             }
         }
 
-        // Doubles each time
-        private TimeSpan WaitAfter(int attempt) =>
-            TimeSpan.FromSeconds(Math.Min(settings.FirstRetry.TotalSeconds * Math.Pow(2, attempt - 1), SimulatorSettings.LongestWait.TotalSeconds));
+        // Doubles each time. What the receiver asks for makes it longer and never shorter.
+        private TimeSpan WaitAfter(int attempt, TimeSpan asked) => TimeSpan.FromSeconds(Math.Min(
+            Math.Max(settings.FirstRetry.TotalSeconds * Math.Pow(2, attempt - 1), asked.TotalSeconds),
+            SimulatorSettings.LongestWait.TotalSeconds));
 
         // The time of the fact, in whole seconds as the record writes it; the time of an attempt is in its header.
         private byte[] BodyOf(Charge charge) => JsonSerializer.SerializeToUtf8Bytes(new
@@ -39,8 +40,11 @@ namespace MotorcycleRental.PaymentSimulator
             data = new { rentalId = charge.RentalId, amountInCents = charge.AmountInCents, currency = "BRL", simulated = true }
         });
 
-        /// <summary>Sends the event once. True when the receiver acknowledged it, which only a 2xx does.</summary>
-        private async Task<bool> AttemptAsync(Charge charge, byte[] body, int attempt, CancellationToken stopping)
+        /// <summary>
+        /// Sends the event once. Null when the receiver acknowledged it, which only a 2xx does; otherwise the wait it
+        /// asked for in "Retry-After", or zero.
+        /// </summary>
+        private async Task<TimeSpan?> AttemptAsync(Charge charge, byte[] body, int attempt, CancellationToken stopping)
         {
             var time = clock.GetUtcNow().ToUnixTimeSeconds();
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.WebhookUrl) { Content = new ByteArrayContent(body) };
@@ -63,7 +67,10 @@ namespace MotorcycleRental.PaymentSimulator
             {
                 log.LogInformation("Event {EventId} of the rental {RentalId}, attempt {Attempt}: {Answer}",
                     charge.EventId, charge.RentalId, attempt, answer is null ? "no answer" : (int)answer.StatusCode);
-                return answer is { IsSuccessStatusCode: true };
+                if (answer is { IsSuccessStatusCode: true }) return null;
+
+                var retryAfter = answer?.Headers.RetryAfter;
+                return retryAfter?.Delta ?? retryAfter?.Date - clock.GetUtcNow() ?? TimeSpan.Zero;
             }
         }
     }

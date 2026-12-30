@@ -128,7 +128,47 @@ internal sealed class FakeOutbox : FakeRepository<OutboxMessage>, IOutboxReposit
     }
 }
 
-internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository;
+/// <summary>
+/// The charges, with each claim and record noted as it was asked for. What they do to the rows is SQL, and is tested
+/// on the real database (PaymentClaimTests).
+/// </summary>
+internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository
+{
+    /// <summary>What each of the next claims takes; after them, nothing is due.</summary>
+    public Queue<ClaimedCharge[]> Due { get; } = new();
+
+    /// <summary>Set to make the next claims fail, as when the database does not answer.</summary>
+    public Queue<Exception> NextClaimsFailWith { get; } = new();
+
+    /// <summary>Set to make the record of the charge of this rental fail.</summary>
+    public Guid RecordFailsFor { get; set; }
+
+    public List<(DateTime Now, DateTime ClaimedUntil, int Max)> Claims { get; } = [];
+    public List<(string What, Guid RentalId, string? Error, DateTime? At, DateTime? NextAttemptAt)> Recorded { get; } = [];
+
+    public Task<IReadOnlyList<ClaimedCharge>> ClaimDueAsync(DateTime now, DateTime claimedUntil, int max, CancellationToken cancellationToken = default)
+    {
+        if (NextClaimsFailWith.TryDequeue(out var failure)) throw failure;
+        Claims.Add((now, claimedUntil, max));
+        return Task.FromResult<IReadOnlyList<ClaimedCharge>>(Due.TryDequeue(out var due) ? due : []);
+    }
+
+    public Task RecordAcceptedAsync(ClaimedCharge claim, DateTime acceptedAt, DateTime nextAttemptAt) =>
+        RecordAsync(("accepted", claim.RentalId, null, acceptedAt, nextAttemptAt));
+
+    public Task RecordRefusedAsync(ClaimedCharge claim, string error) =>
+        RecordAsync(("refused", claim.RentalId, error, null, null));
+
+    public Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt) =>
+        RecordAsync(("failed", claim.RentalId, error, null, nextAttemptAt));
+
+    private Task RecordAsync((string, Guid RentalId, string?, DateTime?, DateTime?) record)
+    {
+        if (record.RentalId == RecordFailsFor) return Task.FromException(new TimeoutException("The database did not answer"));
+        lock (Recorded) Recorded.Add(record);
+        return Task.CompletedTask;
+    }
+}
 
 internal sealed class FakeUnitOfWork : IUnitOfWork
 {

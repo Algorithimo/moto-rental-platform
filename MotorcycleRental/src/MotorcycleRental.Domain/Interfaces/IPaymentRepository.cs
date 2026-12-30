@@ -2,7 +2,32 @@ using MotorcycleRental.Domain.Entities;
 
 namespace MotorcycleRental.Domain.Interfaces
 {
+    /// <summary>
+    /// The charges and who asks for them. No transaction is held while the provider is asked: a charge is claimed for a
+    /// time, in a statement of its own, and what the provider answered is recorded in another (ADR 0012).
+    /// </summary>
     public interface IPaymentRepository : IBaseRepository<Payment>
     {
+        /// <summary>
+        /// Takes at most <paramref name="max"/> charges that are due, the ones due for longer first, and counts the
+        /// attempt. Nobody else takes them before <paramref name="claimedUntil"/>, and callers do not wait for each
+        /// other. The order of the answer is not promised.
+        /// </summary>
+        Task<IReadOnlyList<ClaimedCharge>> ClaimDueAsync(DateTime now, DateTime claimedUntil, int max, CancellationToken cancellationToken = default);
+
+        // The three below write only while the payment waits, so what another process decided is never undone. They
+        // take no cancellation: an answer that arrived is recorded also when the worker is told to stop.
+
+        /// <summary>The provider has the charge. It is asked for again at <paramref name="nextAttemptAt"/> if no confirmation comes.</summary>
+        Task RecordAcceptedAsync(ClaimedCharge claim, DateTime acceptedAt, DateTime nextAttemptAt);
+
+        /// <summary>The provider refused the charge for good: it is not asked for again.</summary>
+        Task RecordRefusedAsync(ClaimedCharge claim, string error);
+
+        /// <summary>The request failed. Nothing is written when somebody else claimed the charge after this claim ended.</summary>
+        Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt);
     }
+
+    /// <summary>A charge taken to be asked for: <paramref name="Attempts"/> counts this one too.</summary>
+    public sealed record ClaimedCharge(Guid RentalId, long AmountInCents, int Attempts, DateTime ClaimedUntil);
 }

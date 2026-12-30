@@ -23,3 +23,37 @@ Failed!  - Failed:     2, Passed:    12, Skipped:     0, Total:    14, Duration:
   Error Message:
    409 expected: 200 application/json {"success":true,"data":{"id":"cc37350d-4cd9-4052-819d-b363bd27be3e","motorcycleId":"ce8a99ff-ab1e-4939-b46c-d4a502a40299","driverId":"8eeaaf57-ab17-46ad-bb3e-9b4f1ab683d1","plan":"Days7","startDate":"2030-06-11T00:00:00","expectedEndDate":"2030-06-18T00:00:00","endDate":"2030-06-18T00:00:00","dailyRate":30.00,"totalAmount":210.00,"status":"Completed","returnDate":"2030-06-18T00:0
 Failed!  - Failed:     1, Passed:    13, Skipped:     0, Total:    14, Duration: 6 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Break 3: the claim without SKIP LOCKED
+
+[xUnit.net 00:00:18.74]     MotorcycleRental.IntegrationTests.PaymentClaimTests.Two_claims_together_take_different_charges_and_neither_waits [FAIL]
+  Failed MotorcycleRental.IntegrationTests.PaymentClaimTests.Two_claims_together_take_different_charges_and_neither_waits [10 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Break 4: what is recorded with neither the condition on the state nor the one on the claim (as first written, before both)
+
+[xUnit.net 00:00:09.19]     MotorcycleRental.IntegrationTests.PaymentClaimTests.A_failure_recorded_after_another_claim_changes_nothing [FAIL]
+[xUnit.net 00:00:09.30]     MotorcycleRental.IntegrationTests.PaymentClaimTests.What_is_recorded_never_brings_the_state_back [FAIL]
+  Failed MotorcycleRental.IntegrationTests.PaymentClaimTests.A_failure_recorded_after_another_claim_changes_nothing [139 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (0, null, 2030-06-10T13:00:15.0000000Z, 2030-06-10T12:00:15.0000000Z)
+Actual:   Tuple (0, "answered 503", 2030-06-10T12:00:20.0000000Z, 2030-06-10T12:00:15.0000000Z)
+  Failed MotorcycleRental.IntegrationTests.PaymentClaimTests.What_is_recorded_never_brings_the_state_back [44 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (Refused, "answered 422", 2030-06-10T12:00:15.0000000Z, null, 1)
+Actual:   Tuple (Refused, "another", 2030-06-10T13:00:00.0000000Z, 2030-06-10T12:00:00.0000000Z, 0)
+Failed!  - Failed:     2, Passed:     3, Skipped:     0, Total:     5, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Break 5: only the condition on the state missing
+
+[xUnit.net 00:00:09.12]     MotorcycleRental.IntegrationTests.PaymentClaimTests.What_is_recorded_never_brings_the_state_back [FAIL]
+  Failed MotorcycleRental.IntegrationTests.PaymentClaimTests.What_is_recorded_never_brings_the_state_back [40 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (Refused, "answered 422", 2030-06-10T12:00:15.0000000Z, null, 1)
+Actual:   Tuple (Refused, "another", 2030-06-10T13:00:00.0000000Z, 2030-06-10T12:00:00.0000000Z, 0)
+Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)

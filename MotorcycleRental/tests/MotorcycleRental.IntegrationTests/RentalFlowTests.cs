@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.IntegrationTests.Support;
@@ -28,16 +29,26 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         var rental = await RentForSevenDaysAsync();
 
         rental.AssertCreated();
+        var motorcycle = await api.OnDatabaseAsync(db => db.Motorcycles.Select(m => m.Id).SingleAsync());
+        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
+        Assert.Equal(rental.Id, stored.Id);
+        Assert.Equal((motorcycle, RentalPlan.Days7, 30m), (stored.MotorcycleId, stored.Plan, stored.DailyRate));
+        Assert.Equal(new DateTime(2030, 6, 11), stored.Period.StartDate);
+        Assert.Equal(new DateTime(2030, 6, 18), stored.Period.ExpectedEndDate);
+        Assert.Equal(RentalStatus.Active, stored.Status);
+
+        Assert.Equal((motorcycle, "Days7", 30m),
+            (rental.Data.GetProperty("motorcycleId").GetGuid(), rental.Data.GetProperty("plan").GetString(), rental.Amount("dailyRate")));
         Assert.Equal(new DateTime(2030, 6, 11), rental.Day("startDate"));
         Assert.Equal(new DateTime(2030, 6, 18), rental.Day("expectedEndDate"));
         Assert.Equal(210m, rental.Amount("totalAmount"));
         Assert.Equal("Active", rental.Data.GetProperty("status").GetString());
 
-        var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
-        Assert.Equal(rental.Id, stored.Id);
-        Assert.Equal(new DateTime(2030, 6, 11), stored.Period.StartDate);
-        Assert.Equal(new DateTime(2030, 6, 18), stored.Period.ExpectedEndDate);
-        Assert.Equal(RentalStatus.Active, stored.Status);
+        var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
+        Assert.Equal(("Active", new DateTime(2030, 6, 11), new DateTime(2030, 6, 18)),
+            (read.Data.GetProperty("status").GetString(), read.Day("startDate"), read.Day("expectedEndDate")));
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
+            (read.Data.GetProperty("returnDate").ValueKind, read.Data.GetProperty("finalAmount").ValueKind));
     }
 
     [Fact]
@@ -182,7 +193,8 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(new DateTime(2030, 6, 20), returned.Day("endDate"));
 
         var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
-        Assert.Equal(310m, read.Amount("finalAmount"));
+        Assert.Equal(("Completed", new DateTime(2030, 6, 20), 100m, 310m),
+            (read.Data.GetProperty("status").GetString(), read.Day("returnDate"), read.Amount("additionalAmount"), read.Amount("finalAmount")));
 
         var stored = await api.OnDatabaseAsync(db => db.Rentals.AsNoTracking().SingleAsync());
         Assert.Equal(RentalStatus.Completed, stored.Status);

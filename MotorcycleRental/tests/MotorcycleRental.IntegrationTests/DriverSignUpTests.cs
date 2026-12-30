@@ -20,17 +20,19 @@ public class DriverSignUpTests(ApiFixture api) : IAsyncLifetime
         var created = await api.Client.SignUpDriverAsync(cnhType: "A");
 
         created.AssertCreated();
-
-        var read = await api.Client.ReadAsync($"/api/drivers/{created.Id}");
-        Assert.Equal(HttpStatusCode.OK, read.Status);
-        Assert.Equal("12345678000195", read.Data.GetProperty("cnpj").GetString());
-        Assert.Equal("A", read.Data.GetProperty("cnhType").GetString());
-        Assert.Equal("1990-05-15T00:00:00", read.Data.GetProperty("birthDate").GetString());
-
         var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
+        Assert.Equal("Driver One", stored.Name);
         Assert.Equal(new DateTime(1990, 5, 15), stored.BirthDate);
         Assert.Equal("12345678901", stored.CNH.Number);
         Assert.Equal(CNHType.A, stored.CNHType);
+        Assert.Equal("Driver One", created.Data.GetProperty("name").GetString());
+
+        var read = await api.Client.ReadAsync($"/api/drivers/{created.Id}");
+        Assert.Equal(HttpStatusCode.OK, read.Status);
+        Assert.Equal("Driver One", read.Data.GetProperty("name").GetString());
+        Assert.Equal("12345678000195", read.Data.GetProperty("cnpj").GetString());
+        Assert.Equal("A", read.Data.GetProperty("cnhType").GetString());
+        Assert.Equal("1990-05-15T00:00:00", read.Data.GetProperty("birthDate").GetString());
     }
 
     [Fact]

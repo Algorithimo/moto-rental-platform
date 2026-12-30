@@ -1,0 +1,82 @@
+$ node docs/tools/check-artifacts.mjs
+23 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 119, NFR 16, RK 44, SUC 19, UC 15, UT 106
+0 problems
+exit 0
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+
+
+169 references, 0 broken
+exit 0
+
+$ node docs/tools/check-roadmap.mjs
+144 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+
+$ node docs/tools/check-plan.mjs docs/milestone-2/303-return-confirmation/plan.md
+1 plans checked, 0 problems
+exit 0
+
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+services: 12; decision records: 11; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 39
+0 differences
+exit 0
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+in the sources: flows 119, requirements 34, risks 15, tests 774, sentences 667, issues 144
+flows with a case: 119 of 119 (main 15, alternative 46, exceptions 58)
+cases with a requirement of their card: 119 of 119
+requirements: 29 with a case, 5 listed with none
+states: automated 64, partly automated 36, no test 1, planned 15, checked by a script 1, partly checked by a script 2
+tests pointed to: 140; sentences checked: 69; open issues named: 9; issues that receive cases: 11
+0 differences
+exit 0
+
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+screens 13, states 104 in the README, 104 in the prototype, 104 drawn
+walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
+flows: 112 in the 14 use cases, 81 in a state, 31 in the list of the ones with none
+sentences: 44 of the API, 108 of the screen; amounts: 5 plans, 5 returns
+look: 5496 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 119, all to be of the folder
+20 seconds, 0 differences
+exit 0
+
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+in the sources: states 104, walk steps compared 42, functional cases 119
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit 0
+
+$ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+sources: parts 13, actors 5, system use cases 19, ports 16, states of a rental 3, states of a payment 3, failures of ADR 0012 29
+collaborations: 7
+system use cases: 19 (10 in a collaboration, 9 left out)
+participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
+ports: 16; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 36 (#32 #320 #41 #43 #68 #69 #70)
+0 differences
+exit 0
+
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+✔ the conditions name the iteration that is not sampled (0.1897ms)
+ℹ tests 100
+ℹ suites 0
+ℹ pass 100
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3712.172
+exit 0
+
+$ git grep -n "decided in #303" -- docs ":!docs/issues" ":!docs/milestone-*/*/*"
+exit 1 (1: no line)

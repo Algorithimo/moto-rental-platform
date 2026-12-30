@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.4, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The issues of the last column write the tests: #32 wrote the ones of its eight cases, and the others are to be written.
+Version 1.5, 2026-12-30 (1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). No case is automated yet: the issues of the last column write the tests.
 
 ## 1. How to read this page
 
@@ -176,7 +176,7 @@ A refusal keeps the motorcycle, the plan, the dates and the total on the screen.
 
 ### `return`: return, driver
 
-The screen says from which days a return can be made: "You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate". Not decided on every state: #303.
+The screen says from which days a return can be made: "You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate".
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
@@ -236,7 +236,7 @@ One browser engine (D204), against the local Compose stack. The cases, in the or
 | The driver returns | #38 | UT-071, UT-075, UT-079, UT-081, UT-090, UT-092 |
 | The payment is confirmed with no reload | #70 | UT-099, UT-100 |
 
-The loading states pass on the way and are not asserted here. A rental starts on the next day, so the path cannot return with the date of today (FT-099): it returns with the start date or a later one, and what that return charges is decided in #303.
+The loading states pass on the way and are not asserted here. A rental starts on the next day, so the path cannot return with the date of today (FT-099): it returns with the start date or a later one, and that return charges the amount of the declared day (D245).
 
 ## 6. What is not covered
 

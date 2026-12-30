@@ -44,4 +44,12 @@ describe('ApiClient.health', () => {
 
     expect(answers).toEqual(['unavailable']);
   });
+
+  it.each([429, 500, 503])('says unavailable for any other status: %i', (status) => {
+    ask();
+
+    http.expectOne('http://api.test/health').flush('Healthy', { status, statusText: 'Other' });
+
+    expect(answers).toEqual(['unavailable']);
+  });
 });

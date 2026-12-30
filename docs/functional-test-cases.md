@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.2, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29), checked against the code at commit `4e197fc` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.3, 2026-12-30 (1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67), checked against the code at commit `4e197fc` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -212,7 +212,7 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#67, #320, #68, #69, #70) |
+| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#320, #68, #69, #70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
 | FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | planned (#68, #320) |
 
@@ -220,10 +220,10 @@ Invented and valid by format. It belongs to nobody, and it is the data of the te
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-108 | SUC-17 main | FR-28 | R1 returned and waiting for payment | the provider sends a signed event that says R1 was paid | the event is acknowledged, R1 is paid, the id of the event is recorded, and D1 is told | planned (#67, #68, #69) |
+| FT-108 | SUC-17 main | FR-28 | R1 returned and waiting for payment | the provider sends a signed event that says R1 was paid | the event is acknowledged, R1 is paid, the id of the event is recorded, and D1 is told | planned (#68, #69) |
 | FT-109 | SUC-17 A1 | FR-28 | the event of R1 applied; or R1 waiting for payment | the same event arrives again; twice at the same moment | both are acknowledged, and R1 is marked as paid once | planned (#68) |
 | FT-110 | SUC-17 A2 | FR-28 | R1 already paid | another event says that R1 was paid | R1 is not changed again | planned (#68) |
-| FT-111 | SUC-17 A3 | FR-28 | R1 waiting for payment, and a receiver that fails; that takes too long | the provider sends the event | it sends the event again, waiting longer each time, and stops when it is acknowledged | planned (#67) |
+| FT-111 | SUC-17 A3 | FR-28 | R1 waiting for payment, and a receiver that fails; that takes too long | the provider sends the event | it sends the event again, waiting longer each time, and stops when it is acknowledged | automated |
 | FT-112 | SUC-17 E1 | FR-28 | R1 waiting for payment | an event of R1 with a signature that is not valid | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | planned (#68) |
 | FT-113 | SUC-17 E2 | FR-28 | R1 waiting for payment | an event of R1 with a valid signature, older than the tolerance of 5 minutes | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | planned (#68) |
 | FT-114 | SUC-17 E3 | FR-28 | no rental has the unknown id | a signed event says that it was paid | 204, nothing is changed, and the provider stops sending it | planned (#68) |
@@ -301,6 +301,8 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ErrorStatusTests.A_photo_of_an_unknown_driver_still_answers_404` | integration | FT-046 |
 | `ErrorStatusTests.A_rental_of_an_unknown_motorcycle_still_answers_404` | integration | FT-064 |
 | `ErrorStatusTests.An_unknown_id_still_answers_404` | integration | FT-017, FT-040, FT-076, FT-085, FT-097 |
+| `EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops` | unit | FT-111 |
+| `EventDeliveryTests.It_stops_when_the_event_is_acknowledged` | unit | FT-111 |
 | `EveryEndpointTests.An_upload_with_no_file_or_with_a_file_that_is_not_a_photo_is_answered_in_the_shape` | integration | FT-047 |
 | `IdempotencyTests.A_claim_whose_process_died_is_given_to_the_next_request_after_its_time` | integration | FT-070, FT-104 |
 | `IdempotencyTests.A_failure_is_not_stored_and_the_same_key_runs_again` | integration | FT-057, FT-093 |
@@ -337,6 +339,8 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `NotificationListingTests.Five_notifications_are_read_in_two_pages_with_the_same_total` | integration | FT-027 |
 | `NotificationListingTests.The_newest_notification_comes_first_with_the_motorcycle_data_kept_in_the_event` | integration | FT-025 |
 | `NotificationListingTests.With_nothing_stored_the_list_is_empty_with_the_default_paging` | integration | FT-026 |
+| `PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges` | integration | FT-111 |
+| `PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again` | integration | FT-111 |
 | `PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps` | integration | FT-066 |
 | `ProviderFailureTests.A_new_key_is_refused_once_and_then_read_and_a_second_change_waits_for_the_interval` | integration | FT-011 |
 | `ProviderFailureTests.With_no_key_the_answer_is_500_until_the_provider_is_back_with_no_restart` | integration | FT-010 |
@@ -395,7 +399,6 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 | #37 | FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
 | #57 | FT-039, FT-067 | Asks for the photo before the rental |
-| #67 | FT-105, FT-108, FT-111 | Brings the payment simulator |
 | #320 | FT-089, FT-105, FT-107 | Asks for the charge when a return is registered |
 | #68 | FT-105, FT-107 to FT-110, FT-112 to FT-114 | Receives the confirmation of the payment |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
@@ -430,7 +433,7 @@ The sentences of 405 and 415 have no test either (section 7); they are of #323 t
 
 Counts by identifier: FT 118
 
-Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; automated: 56; partly automated: 40; no test: 2; planned: 17; checked by a script: 1; partly checked by a script: 2; tests: 117; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 118; main flows: 15; alternative flows: 45; exceptions: 58; automated: 57; partly automated: 40; no test: 2; planned: 16; checked by a script: 1; partly checked by a script: 2; tests: 121; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 

@@ -358,9 +358,9 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-28, FR-29.
 - **Screen:** planned (#70).
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver.
-- **Endpoint:** none yet. The charge and the reading of the payment state are planned (#67, #68). Where the state is read is decided in #68.
+- **Endpoint:** none yet. The reading of the payment state is planned (#68); the driver never asks for the charge. Where the state is read is decided in #68.
 - **Main flow:**
-  1. When it registers the return, the platform asks the payment provider for the charge (PA-93, decided by the owner on 2026-12-29), planned (#320). The provider is a simulator where no real money moves, planned (#67).
+  1. When it registers the return, the platform asks the payment provider for the charge (PA-93, decided by the owner on 2026-12-29), planned (#320). The provider is a simulator where no real money moves (#67).
   2. The screen shows "waiting for payment", planned (#70).
   3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
 - **Alternative flows:**
@@ -371,21 +371,21 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 
 ### SUC-17 Receive the confirmation of a payment
 
-- **Actor:** Payment provider, a simulator, planned (#67).
+- **Actor:** Payment provider, a simulator (#67).
 - **Business use case:** UC-12.
 - **Requirements:** FR-28.
 - **Screen:** none: one system calls another.
-- **Precondition:** a charge was asked for a returned rental, planned (#67).
+- **Precondition:** a charge was asked for a returned rental, planned (#320).
 - **Endpoint:** none yet. The address that receives the events is planned (#68), with the contract of [ADR 0012](adr/0012-payment-events-and-live-updates.md).
 - **Main flow:**
-  1. The provider sends a signed event that says the payment was confirmed, planned (#67).
+  1. The provider sends a signed event that says the payment was confirmed (#67).
   2. The platform checks the signature and the age of the event before trusting it, planned (#68).
   3. The platform marks the rental as paid, records the id of the event and acknowledges, planned (#68).
   4. The driver is told (SUC-18), planned (#69).
 - **Alternative flows:**
   - A1. The same event arrives twice, in sequence or at the same moment: both are acknowledged and it is applied once, planned (#68).
   - A2. The rental is already paid: it is not changed again, planned (#68).
-  - A3. The receiver fails or takes too long: the provider sends the event again with a growing delay, planned (#67).
+  - A3. The receiver fails or takes too long: the provider sends the event again with a growing delay (#67).
 - **Exceptions:**
   - E1. The signature is not valid: 400, "The event was refused: its signature or its time is not valid", and nothing is changed, planned (#68).
   - E2. The event is older than the tolerance of 5 minutes: 400, "The event was refused: its signature or its time is not valid", and nothing is changed, planned (#68).

@@ -17,6 +17,8 @@ a { color: var(--plate); text-underline-offset: .2em; }
 main { display: grid; align-content: start; gap: 1.25rem; min-width: 0; padding: 1.5rem 1rem 2rem; background: #fff; max-width: 30rem; margin: 0 auto; }
 app-shell { display: block; background: #fff; max-width: 68rem; margin: 0 auto; }
 app-shell > main { max-width: none; }
+/* the outlet itself draws nothing, and would be a row of the grid with its gap */
+main > router-outlet { display: none; }
 /* each page of the shell is the element that the outlet adds */
 app-shell router-outlet + * { display: grid; gap: 1.25rem; min-width: 0; }
 main > *, app-shell router-outlet + * > * { min-width: 0; }

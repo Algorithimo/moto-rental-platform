@@ -271,3 +271,21 @@ TypeError: Cannot read properties of undefined (reading 'disabled')
 === green 47 to 54 and 60
  Test Files  12 passed (12)
       Tests  123 passed (123)
+=== red 55 and 56, and 48 in the callback (an empty screen)
+     × UT-004 says "Signing you in" while the code is exchanged, and the button cannot be pressed
+     × the callback leads to the address asked for, and its own does not stay in the history
+     × with no address asked for, leads to the first screen of the role
+     × the callback opened with no code, or a second time, leads to the start
+     × when the exchange is refused, leads to /signin/ended
+     × when the exchange is no-answer, leads to /signin/unavailable
+AssertionError: expected undefined to be 'Signing you in' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/notifications' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/motorcycles' // Object.is equality
+AssertionError: expected '/signin/callback' to be '/' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/signin/ended' // Object.is equality
+AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/signin/unavailable' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+=== green 55 and 56, and 48 in the callback
+ Test Files  13 passed (13)
+      Tests  129 passed (129)

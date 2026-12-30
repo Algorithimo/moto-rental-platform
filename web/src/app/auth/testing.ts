@@ -37,7 +37,8 @@ export class FakeProvider implements IdentityProvider {
   resume = () => this.trip('resume');
   signOut = () => this.trip('sign-out');
 
-  async complete() {
+  async complete(url: string): Promise<Tokens | Failure | 'not-asked'> {
+    void url;
     this.asked.push('complete');
     return this.completion;
   }

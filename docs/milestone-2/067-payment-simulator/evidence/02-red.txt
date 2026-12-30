@@ -1,0 +1,9 @@
+== red: test 1, the signature
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.WebhookSignatureTests.The_signature_is_the_one_another_program_computes [43 ms]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "v1,MQttNhBTCtqNZ7wuvbEqsDKJJIHwNmq1O1binOg/f9Q="
+Actual:   ""
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 74 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

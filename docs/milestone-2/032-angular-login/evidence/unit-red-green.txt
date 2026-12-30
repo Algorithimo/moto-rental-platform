@@ -289,3 +289,15 @@ AssertionError: expected '/signin/callback?code=the-code&state=…' to be '/sign
 === green 55 and 56, and 48 in the callback
  Test Files  13 passed (13)
       Tests  129 passed (129)
+=== red 57 and 58 (a shell with no menu)
+     × UT-105 the menu of the administrator
+     × UT-106 the menu of the driver
+     × "Sign out" shows at once that the person signed out, with nothing of the role
+AssertionError: expected '' to contain 'Admin One'
+AssertionError: expected '' to contain 'Driver One'
+AssertionError: expected '/motorcycles' to be '/signed-out' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+=== green 57 and 58
+ Test Files  14 passed (14)
+      Tests  132 passed (132)

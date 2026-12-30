@@ -13,25 +13,35 @@ namespace MotorcycleRental.PaymentSimulator
         /// <summary>Confirms the charge, when it was not confirmed yet, and sends its event.</summary>
         public async Task DeliverAsync(Charge charge, CancellationToken stopping)
         {
-            if (charge.Body is null)
+            try
             {
-                await Task.Delay(settings.ConfirmAfter, clock, stopping);
-                charge.Body = BodyOf(charge);
-            }
-
-            for (var attempt = 1; await AttemptAsync(charge, charge.Body, attempt, stopping) is { } asked; attempt++)
-            {
-                if (attempt == settings.Attempts)
+                if (charge.Body is null)
                 {
-                    log.LogWarning("The event {EventId} of the rental {RentalId} was not acknowledged in {Attempts} attempts: it is not sent again until its charge is asked for again",
-                        charge.EventId, charge.RentalId, attempt);
-                    break;
+                    await Task.Delay(settings.ConfirmAfter, clock, stopping);
+                    charge.Body = BodyOf(charge);
                 }
 
-                await Task.Delay(WaitAfter(attempt, asked), clock, stopping);
-            }
+                for (var attempt = 1; await AttemptAsync(charge, charge.Body, attempt, stopping) is { } asked; attempt++)
+                {
+                    if (attempt == settings.Attempts)
+                    {
+                        log.LogWarning("The event {EventId} of the rental {RentalId} was not acknowledged in {Attempts} attempts: it is not sent again until its charge is asked for again",
+                            charge.EventId, charge.RentalId, attempt);
+                        break;
+                    }
 
-            charges.WayEnded(charge);
+                    await Task.Delay(WaitAfter(attempt, asked), clock, stopping);
+                }
+            }
+            catch (Exception unexpected)
+            {
+                log.LogError(unexpected, "The event {EventId} of the rental {RentalId} was not sent, and is not sent again until its charge is asked for again",
+                    charge.EventId, charge.RentalId);
+            }
+            finally
+            {
+                charges.WayEnded(charge);
+            }
         }
 
         // Doubles each time. What the receiver asks for makes it longer and never shorter.

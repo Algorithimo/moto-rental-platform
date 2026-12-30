@@ -307,3 +307,16 @@ AssertionError: expected [] to deeply equal [ 'Registering' ]
  Test Files  1 passed (1)
       Tests  2 passed (2)
 
+=== red 20 UT-019 (exit 1): **/motorcycle-form.spec.ts
+     × UT-019 shows the four mistakes under their fields, and sends nothing 34ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > UT-019 shows the four mistakes under their fields, and sends nothing
+AssertionError: expected [ [], [], [], …(1) ] to deeply equal [ Array(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 20 (exit 0): **/motorcycle-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+

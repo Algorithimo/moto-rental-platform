@@ -3,7 +3,8 @@ import { RouterLink } from '@angular/router';
 
 import { ApiClient } from '../api/api-client';
 
-import { Typed } from './motorcycle-rules';
+import { check, Typed } from './motorcycle-rules';
+
 
 interface Field {
   name: keyof Typed;
@@ -24,9 +25,15 @@ interface Field {
         <p>Registering</p>
       </div>
     }
+    @if (refused(); as sentence) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>{{ sentence }}</p>
+      </div>
+    }
     <form class="narrow" (submit)="register($event)">
       @for (field of fields; track field.name) {
-        <div class="field">
+        <div class="field" [class.wrong]="errors()[field.name]">
           <label [for]="field.name">{{ field.label }}</label>
           @if (field.hint) {
             <p class="hint" [id]="field.name + '-hint'">{{ field.hint }}</p>
@@ -37,9 +44,13 @@ interface Field {
             [id]="field.name"
             [name]="field.name"
             [attr.inputmode]="field.numeric ? 'numeric' : null"
-            [attr.aria-describedby]="field.hint ? field.name + '-hint' : null"
+            [attr.aria-describedby]="about(field)"
+            [attr.aria-invalid]="errors()[field.name] ? 'true' : null"
             [disabled]="sending()"
           />
+          @if (errors()[field.name]; as sentence) {
+            <p class="error" [id]="field.name + '-error'"><span aria-hidden="true">! </span>{{ sentence }}</p>
+          }
         </div>
       }
       <div class="actions">
@@ -60,12 +71,33 @@ export class MotorcycleForm {
   ];
   protected readonly sending = signal(false);
 
+  /** The mistake of each field, told under it. */
+  protected readonly errors = signal<Partial<Typed>>({});
+  /** What is told on top of the form. */
+  protected readonly refused = signal<string | undefined>(undefined);
+
   private readonly api = inject(ApiClient);
+
+  protected about({ name, hint }: Field): string | null {
+    return [hint && `${name}-hint`, this.errors()[name] && `${name}-error`].filter(Boolean).join(' ') || null;
+  }
 
   protected register(event: Event): void {
     event.preventDefault();
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
+    this.tell(check(typed, new Date()));
+    if (this.refused()) {
+      return;
+    }
     this.sending.set(true);
     this.api.registerMotorcycle({ ...typed, year: Number(typed.year) }).subscribe();
+  }
+
+  private tell(mistakes: Partial<Typed>): void {
+    const count = Object.keys(mistakes).length;
+    this.errors.set(mistakes);
+    this.refused.set(
+      count ? `Correct the ${count === 1 ? 'field' : `${count} fields`} below. Nothing was registered` : undefined,
+    );
   }
 }

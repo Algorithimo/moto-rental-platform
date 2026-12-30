@@ -46,4 +46,29 @@ describe('the registration of a motorcycle', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ identifier: 'MOTO-2024', year: 2024, model: 'Model A', plate: 'PQR2S34' });
   });
+
+  it('UT-019 shows the four mistakes under their fields, and sends nothing', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2030, 5, 10));
+    const screen = await openedAt('/motorcycles/new');
+
+    await register(screen, { identifier: '', year: '2032', model: '', plate: 'PQR-234' });
+
+    const fields = ['Identifier', 'Year', 'Model', 'Plate'].map((label) => screen.input(label));
+    const told = fields.map((input) => {
+      const ids = input.getAttribute('aria-describedby')?.split(' ') ?? [];
+      return ids.map((id) => screen.page().querySelector(`#${id}`)?.textContent?.trim());
+    });
+    expect(told).toEqual([
+      ['! Identifier is required'],
+      ['! Year must be between 1900 and 2031'],
+      ['! Model is required'],
+      ['ABC1234 or ABC1D23; kept in capitals', '! Plate must be in format ABC1234 or ABC1D23'],
+    ]);
+    expect(fields.map((input) => input.getAttribute('aria-invalid'))).toEqual(['true', 'true', 'true', 'true']);
+    expect(screen.said('[role="alert"] p')).toEqual(['Correct the 4 fields below. Nothing was registered']);
+    expect(fields.map((input) => input.value)).toEqual(['', '2032', '', 'PQR-234']);
+    screen.http.expectNone(API);
+    vi.useRealTimers();
+  });
 });

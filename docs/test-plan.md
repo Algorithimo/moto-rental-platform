@@ -1,12 +1,12 @@
 # Test plan
 
-Version 1.11, 2026-12-29 (1.11 points to the functional test cases and says which risks have tests and no case, #86; 1.10 answers the finding about the contract test, D189, #84; 1.8 says that the simulation refuses a date too far ahead, shows the exposure of RK-06 and RK-07 when they entered, counts 19 high risks and says that the performance check is run by hand, #281; 1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204; 1.9 moves the end-to-end test to the local Compose stack while the published environment is off, until Milestone 5). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.12, 2026-12-29 (1.12 points to the UI test cases and keeps one browser engine, D204, #88; 1.11 points to the functional test cases and says which risks have tests and no case, #86; 1.10 answers the finding about the contract test, D189, #84; 1.8 says that the simulation refuses a date too far ahead, shows the exposure of RK-06 and RK-07 when they entered, counts 19 high risks and says that the performance check is run by hand, #281; 1.7 dates the sentence that no test existed and says where the tests of today are told, #273; 1.6 adds to RK-32 the date after the last day a return accepts, #266; 1.5 adds to RK-02 the first day of each plan, #257; 1.4 says that the ruleset of the file is applied, #204; 1.0 accepted at the LCO gate; 1.1 adds the response-time target; 1.2 names the check that measures it, #138; 1.3 names the gate of the pull requests and the ruleset that enforces it, #204; 1.9 moves the end-to-end test to the local Compose stack while the published environment is off, until Milestone 5). Steps 13 and 14 of the method ([scope.md](scope.md)). Derived from the [risk analysis](risk-analysis.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 ## 1. Objective and what is out
 
 The plan says which kinds of test exist in this project, what each one proves, in what order they are written and what must be green for a milestone to close. The order is decided by risk.
 
-Out of this plan: the test cases themselves (the functional ones are in [functional-test-cases.md](functional-test-cases.md), and the UI test cases are #88), and the choice of each test library, which is made in the first issue that needs it, with the options shown to the owner.
+Out of this plan: the test cases themselves (the functional ones are in [functional-test-cases.md](functional-test-cases.md), and the UI ones in [ui-test-cases.md](ui-test-cases.md)), and the choice of each test library, which is made in the first issue that needs it, with the options shown to the owner.
 
 When this plan was written, on 2026-12-22, there was no automated test in the repository ([diagnosis.md](diagnosis.md)). Each line names the issue that makes it real; what exists today is told by requirement in [milestones.md](milestones.md).
 
@@ -36,7 +36,7 @@ Beside the pyramid:
 |---|---|---|
 | Security | Scanning of dependencies, code and secrets on every push (#10); a pull request that brings a secret, a file that `.gitignore` names or a package with a known vulnerability is refused before the merge (`.github/workflows/gate.yml`, #204); tests of roles and of data bound to the person (#28, #29); signature and age of a payment confirmation (#68); file content and name (#24) | No penetration test: outside the size of this project |
 | Performance | The smoke test has a time limit, so a start or an answer that hangs fails. Target of NFR-16: 100 ms of server time at the 95th percentile, instance running; measured by a performance check run on demand against the published API (`.github/workflows/response-time.yml`, #138, [ADR 0010](adr/0010-response-time-measurement.md)), which fails above the target. The published environment is off since 2026-12-29: no run until #308 | No load test for a volume of users: no requirement states a volume. No time is claimed before it is measured |
-| Compatibility | The end-to-end test runs in one browser engine | Other browsers and screen sizes are a declared gap, revisited with the UI test cases (#88) |
+| Compatibility | The end-to-end test runs in one browser engine | Other browsers and screen sizes are a declared gap, kept as one engine when the [UI test cases](ui-test-cases.md) were written (D204) |
 | Usability | The prototype is approved running by the owner before the screens are coded (#87); a visitor walks the demo alone (#49) | No test with outside users |
 
 ## 4. Planned tests for the high risks
@@ -124,7 +124,7 @@ For the owner at the LCO gate; nothing was created or changed.
 
 1. There is no separate level of contract test: the shape of the API is checked only by the API tests of each endpoint. Proposal: keep it so until the Angular screens exist; decide with the architecture overview (#84) whether the generated API description becomes a checked file. Answered on 2026-12-29 (D189): kept as it is. Since #133 `ApiDocumentTests` already fails when an operation or a field of an answer is added, removed or renamed; the fields inside `items` of the paged lists and the type of each field are not compared. Looked at again in the plan of #31, when a first client of the API exists.
 2. Answered at the LCO gate: the owner set a target of 100 ms (NFR-16, RK-27). It needed a performance check, which no issue of the backlog had; the issue is #138.
-3. The end-to-end test covers one browser engine. Proposal: decide with the UI test cases (#88).
+3. The end-to-end test covers one browser engine. Proposal: decide with the UI test cases (#88). Answered on 2026-12-29 (D204): one engine.
 
 ## 12. Traceability
 

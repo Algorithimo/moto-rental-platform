@@ -30,7 +30,7 @@ Here the client is the repository owner, one assistant plays every other role, a
 | Elaboration | 18–19 | System use cases | Dev | Use cases with flows, contracts, rules applied and traceability | Main flow, alternatives, exceptions and endpoint; detailed first for what the screens need | Missing | #85 |
 | Elaboration | 20–21 | Functional test cases | Test | Cases with steps, concrete data and expected results | One Given/When/Then case per flow, with concrete data | Missing | #86 |
 | Elaboration | 22–23 | User interfaces (executable prototype) | Dev | Every screen and state, executable without a backend | Administrator and driver screens in static HTML with fake data | Missing | #87 |
-| Elaboration | 24–25 | UI test cases | Test | Cases per screen and state, derived from the prototype | One case per screen and state | Missing | #88 |
+| Elaboration | 24–25 | UI test cases | Test | Cases per screen and state, derived from the prototype | One case per screen and state | Missing on 2026-12-22; written on 2026-12-29: [ui-test-cases.md](ui-test-cases.md) | #88 |
 | Elaboration | 26 | Gate: start of Construction (LCA) | Gate | Go or no-go by the client | Go or no-go by the owner, at the start of Milestone 2 | Pending | – |
 | Construction | 27–28 | Collaborations specification | Dev | Structure and behaviour of the solution | Modules, ports and a sequence diagram per collaboration that crosses components | Missing | #89 |
 | Construction | 29 | Coding | Dev | Everything contracted | The issues of the backlog, one pull request each, with `plan.md` as the execution plan | Backlog ready; no issue of code started | Milestones 0 to 2 |

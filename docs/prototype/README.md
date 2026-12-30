@@ -61,7 +61,7 @@ Each use case, with the states in the order in which the buttons lead to them.
 | `signin-provider` | start | SUC-01 main, A1 | A stand-in of the page of the identity provider: "Continue as Admin One" (screen), "Continue as Driver One" (screen), "Create an account" (screen), which gives the role driver |
 | `signin-refused` | error | SUC-01 E1 | In the stand-in: "The provider did not accept what was typed" (screen) |
 | `signin-loading` | loading | SUC-01 main | "Signing you in" (screen) |
-| `signin-unavailable` | error | SUC-01 E5 | "Sign-in is unavailable now. Try again later" (screen). Not decided: #28 |
+| `signin-unavailable` | error | SUC-01 E5 | "Sign-in is unavailable now. Try again later" (screen). Decided: #28 |
 | `signin-ended` | error | SUC-01 E2 | "Your session ended. Sign in again" (screen) |
 | `signin-forbidden` | error | SUC-01 E3, E4 | "Your account may not open this page" (screen) |
 | `signin-signed-out` | success | SUC-01 A2 | "You signed out" (screen) |
@@ -160,17 +160,15 @@ Not decided on every state: #29.
 
 The five plans as a choice, 7 days already chosen, each with a day, the total, the early return and the extra day. Below, the motorcycles in the order of the models and then of the plates, each with "Choose" (screen).
 
-Not decided on every state: #28.
-
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
-| `available-loading` | loading | SUC-11 main | "Loading motorcycles and plans" (screen) |
-| `available-list` | success | SUC-11 main | "Page 1 of 2, 6 motorcycles" (screen). Not decided: #36 |
-| `available-page-2` | success | SUC-11 A2 | MNO5P67: "Page 2 of 2, 6 motorcycles" (screen). Not decided: #36 |
-| `available-empty` | empty | SUC-11 A1 | "No motorcycle is free now" (screen), and the plans. Not decided: #36 |
-| `available-changed` | success | SUC-11 A3, SUC-18 main | "DEF4G56 was just rented and left the list" (screen), "Page 1 of 1, 5 motorcycles" (screen), with no reload. Not decided: #36 |
-| `available-reconnecting` | error | SUC-18 A1 | The list stays, with "Live updates stopped. Reconnecting" (screen). Not decided: #36 |
-| `available-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
+| `available-loading` | loading | SUC-11 main | "Loading motorcycles and plans" (screen). Decided: #28 |
+| `available-list` | success | SUC-11 main | "Page 1 of 2, 6 motorcycles" (screen). Decided: #28. Not decided: #36 |
+| `available-page-2` | success | SUC-11 A2 | MNO5P67: "Page 2 of 2, 6 motorcycles" (screen). Decided: #28. Not decided: #36 |
+| `available-empty` | empty | SUC-11 A1 | "No motorcycle is free now" (screen), and the plans. Decided: #28. Not decided: #36 |
+| `available-changed` | success | SUC-11 A3, SUC-18 main | "DEF4G56 was just rented and left the list" (screen), "Page 1 of 1, 5 motorcycles" (screen), with no reload. Decided: #28. Not decided: #36 |
+| `available-reconnecting` | error | SUC-18 A1 | The list stays, with "Live updates stopped. Reconnecting" (screen). Decided: #28. Not decided: #36 |
+| `available-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen). Decided: #28 |
 
 ### `confirm`: rent, step 2, driver
 
@@ -287,7 +285,7 @@ Decided on the same day: the real screens of Milestone 2 are in English (PA-98),
 
 What is not decided shows the simplest reading, and a note below the screen says where it is decided.
 
-Open choices of the system use cases that change nothing on these screens: the tolerance of the clock at the end of a token (#28), where the browser keeps the tokens (#32), what the administrator may do with the data of a driver (#28, #29), what the list of rentals answers for an unknown driver (#29), how the caller joins the scope of the idempotency key (#29), and the kind of live channel and the answers to the payment provider (#66).
+Open choices of the system use cases that change nothing on these screens: where the browser keeps the tokens (#32), what the list of rentals answers for an unknown driver (#29), how the caller joins the scope of the idempotency key (#29), and the kind of live channel and the answers to the payment provider (#66).
 
 ## How it is checked
 

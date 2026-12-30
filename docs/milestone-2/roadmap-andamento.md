@@ -18,6 +18,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
 | T64 | #28 protect the API with tokens and roles | in review | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
+| T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-101, PA-102 |
 
 ## Open points
 
@@ -68,14 +69,15 @@ State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
 The prototype (#87) was approved by itself on 2026-12-29. The rest stays: #84, #85, #86 and #88 are still to be asked together. He approved it by the images and the file he was sent, and whether he opened the file is not known, so the fourth criterion of #87, which asks for the prototype running, is met in part. To ask with them: that he opens it.
-Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/milestones.md`.
+The UI test cases (#88) were written on 2026-12-29, so the four can be asked now; the fourth criterion of #88 is met in part.
+Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/ui-test-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
 ### PA-91 - Nothing in the pipeline compares the architecture overview with the code
 State: OPEN
 Chosen: the script of #84 is run by command, and the testing guide says when.
 Other options: move it to `docs/tools/`, with its tests, and add a step to the pipeline.
-Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `.github/workflows/ci.yml`.
+Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs` (and for the UI test cases), `.github/workflows/ci.yml`.
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
@@ -142,6 +144,20 @@ Other options: change both now, with no provider to point to.
 Where: `.github/workflows/response-time.yml`, `infra/api.json`.
 If changed: the settings of the API in the template, and two secrets or a step that gets the tokens in the workflow.
 
+### PA-101 - The screen issues do not ask for all the component tests of the UI test cases
+State: OPEN
+Chosen: the page says which issue writes each case, and no issue is edited. Recommended, after the owner approves the page: one line in #32 to #37, #38 and #70, with its link and the names of the cases.
+Other options: only what each issue asks today, and the other cases with no test.
+Where: section 7 of `docs/ui-test-cases.md`. #32 asks tests of the guards and of the interceptor, #34 of the list and the empty state, and no issue names the list of rentals: #37 puts "Rental history beyond the current rental" out of its scope, and the end-to-end path goes through "My rentals". #70 extends the end-to-end test and comes before #38, which creates it, in the order of the roadmap.
+If changed: one line in each issue, or the column "Test" of the cases left out.
+
+### PA-102 - The prototype draws no unexpected error on what writes
+State: OPEN
+Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation of a return draw "no answer" and no 500, so UT-068 and UT-097 leave open what is seen on a 500. Recommended: each screen issue shows the sentence of the API there, keeps what was typed and writes its test.
+Other options: draw the states in the prototype, each with its row and its case.
+Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.
+If changed: the prototype, its README and five cases.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -166,3 +182,4 @@ If changed: the settings of the API in the template, and two secrets or a step t
 | T59 #26 | Sources: a figure cited from a page that does not have it, and facts of the source code with no link | V5 asked that each link opens and was run so: a link that answers was taken for a source that says it. |
 | T61 #84 | A blank screenshot as proof, a planned endpoint left out, requirements not met cited as if met, and a quality missed in part called addressed | The screenshot was saved and not opened; the script compared that identifiers and endpoints exist, and no state of a cited requirement. |
 | T64 #28 | The test of the matrix passed with an API that refuses everybody | The expected status came from the API under test. |
+| T66 #88 | Rows whose functional case answers other values than the row expects, two opposite results for a 500, a step the screen does not allow, expectations an issue cannot meet with its dependencies, and visible gaps not declared | The script proves that each sentence and amount is drawn in the state, and not that the data of the row agrees with them; the pointers were not read one by one. |

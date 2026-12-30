@@ -13,7 +13,7 @@ Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of th
 
 **Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
 
-**Two tokens.** Since #28 the API asks who is calling: the script reads `ADMIN_TOKEN` (the registration of the motorcycle) and `DRIVER_TOKEN` (the rest) and stops when one is missing. They have to live longer than the run, and a run of 30 iterations takes about two minutes with the limit of requests of the API: the tokens of `get-token.sh`, of five minutes, are enough for it. For a longer one, start the API with the [test issuer](../docs/tools/test-issuer.mjs), whose tokens live as long as you say. The workflow does not give them yet (PA-98).
+**Two tokens.** Since #28 the API asks who is calling: the script reads `ADMIN_TOKEN` (the registration of the motorcycle) and `DRIVER_TOKEN` (the rest) and stops when one is missing. They have to live longer than the run, and a run of 30 iterations takes about two minutes with the limit of requests of the API: the tokens of `get-token.sh`, of five minutes, are enough for it. For a longer one, start the API with the [test issuer](../docs/tools/test-issuer.mjs), whose tokens live as long as you say. The workflow does not give them yet (PA-100).
 
 ## The outbox under a small load (local only)
 

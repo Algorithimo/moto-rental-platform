@@ -42,7 +42,7 @@ The smoke test took about three minutes on this machine, with the build of the i
 - **415 before or after 403.** The plan said that a content type nobody takes is told with none of the marks. It is so only for the photo. On the actions that take JSON, who has the wrong role gets 403 first. The test says both.
 - **The order of the clock.** `AddAuthentication` registers a clock of the system when there is none, and 61 tests failed with two. The clock of the business is registered before it.
 - **The test of the limits counted calls to the provider** and failed only in the whole suite: after a token of another issuer, the library may read the keys again in the background. It now uses no such token.
-- **The published environment.** With no issuer the API does not start, and the template of the cloud gives none. It is off, and was left to the migration (PA-98).
+- **The published environment.** With no issuer the API does not start, and the template of the cloud gives none. It is off, and was left to the migration (PA-100).
 
 ## Records of closed issues that were not changed
 
@@ -58,5 +58,5 @@ The smoke test took about three minutes on this machine, with the build of the i
 
 - A driver who signed in reads and changes the record of another one: #29 (RK-01).
 - PA-97: the sign-up tells who signed in that a company number or a licence is registered.
-- PA-98: the measurement workflow has no token, and the template of the cloud has no issuer.
-- The owner was not asked about the tolerance of 30 seconds between clocks (D199).
+- PA-100: the measurement workflow has no token, and the template of the cloud has no issuer.
+- The owner was not asked about the tolerance of 30 seconds between clocks (D202).

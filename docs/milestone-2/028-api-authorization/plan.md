@@ -24,19 +24,19 @@ The implementation follows test-driven development: one test, seen red, then the
 
 ## Decisions for the owner
 
-Nobody waits for these: each was taken by the recommended option. The first three get the numbers D198 to D200; the others are recorded inside them.
+Nobody waits for these: each was taken by the recommended option. The first three get the numbers D198, D202 and D203; the others are recorded inside them.
 
 | # | Decision | Other options | Cost of undoing |
 |---|---|---|---|
 | D198 | **Closed by default.** An endpoint with no mark asks for a signed-in caller; the open ones say so one by one. Public: `/health`, `/health/ready`, the plans, and the document of the API where it is turned on. The rest follows the matrix | The available motorcycles open to everybody (it shows plates, and its query is the heaviest); `/health/outbox` open, as D104 left it (TM-07) | One mark and one row of the matrix for each endpoint |
 | D198 | **Who signs up: a caller with the role `driver`** (D181). The answer 409 that says a company number or a licence is already registered **stays**, now only for who signed in. PA-97 keeps what is left: a person who signed in can still learn it. #29 reduces it, because who is already a driver is refused before that check | One sentence for every refusal of the sign-up, which stops telling the person what to correct | One sentence and its tests |
 | D198 | **An administrator does not sign up, rent or return** for a driver, and reads drivers and rentals. A person with both roles may do both | Let the administrator do everything | One policy |
-| D199 | **What is checked in a token:** signature, issuer, audience and expiry, with **30 seconds** of tolerance between clocks. ADR 0003 recommends 30 seconds; the owner was not asked about this number | 0 seconds refuses good tokens when clocks differ a little; the default of .NET is 5 minutes, which doubles the life of a token | One number |
-| D199 | **The setting `Authentication:Issuer` decides alone which issuer is believed**, by a check of our own. By default the library also accepts the issuer that the document of the provider names, so a wrong setting would refuse nobody | Trust the issuer of the document and drop the setting, one setting less: then an address of the document that points to another realm would accept the people of that realm; or keep the setting as the library reads it, which looks like a check and is not one | One function of two lines and its tests |
-| D199 | **Keys that cannot be read answer 500**, as ADR 0003 recommends and as ADR 0007 already defines 500. A call to the provider ends after 5 seconds, and the request stops waiting after 10 | 401, the default of the library: a person with a good token is told to sign in again at a provider that is down | One event of the library; the fallback is written in "How a failure of the provider is told" |
-| D199 | **A public endpoint does not read the token at all** | Read it when it comes: a public page would then wait for the provider | One condition |
-| D200 | **The entry of a request in the log says who called**, by the `sub` of the token (an opaque id), never the name, the e-mail or the token (question 11, TM-05) | Nothing; or a separate audit table, which is more than this issue asks | One field of the entry |
-| D200 | **The scripts that start the API with no Keycloak use a small test issuer in Node**, with no package | A setting that turns the protection off, refused: it is what could be left on by mistake; or Keycloak in each script | One file |
+| D202 | **What is checked in a token:** signature, issuer, audience and expiry, with **30 seconds** of tolerance between clocks. ADR 0003 recommends 30 seconds; the owner was not asked about this number | 0 seconds refuses good tokens when clocks differ a little; the default of .NET is 5 minutes, which doubles the life of a token | One number |
+| D202 | **The setting `Authentication:Issuer` decides alone which issuer is believed**, by a check of our own. By default the library also accepts the issuer that the document of the provider names, so a wrong setting would refuse nobody | Trust the issuer of the document and drop the setting, one setting less: then an address of the document that points to another realm would accept the people of that realm; or keep the setting as the library reads it, which looks like a check and is not one | One function of two lines and its tests |
+| D202 | **Keys that cannot be read answer 500**, as ADR 0003 recommends and as ADR 0007 already defines 500. A call to the provider ends after 5 seconds, and the request stops waiting after 10 | 401, the default of the library: a person with a good token is told to sign in again at a provider that is down | One event of the library; the fallback is written in "How a failure of the provider is told" |
+| D202 | **A public endpoint does not read the token at all** | Read it when it comes: a public page would then wait for the provider | One condition |
+| D203 | **The entry of a request in the log says who called**, by the `sub` of the token (an opaque id), never the name, the e-mail or the token (question 11, TM-05) | Nothing; or a separate audit table, which is more than this issue asks | One field of the entry |
+| D203 | **The scripts that start the API with no Keycloak use a small test issuer in Node**, with no package | A setting that turns the protection off, refused: it is what could be left on by mistake; or Keycloak in each script | One file |
 
 Two choices need nobody's answer but are worth knowing: the API **refuses to start** with no issuer configured, and there is **no setting that turns the protection off**.
 
@@ -84,7 +84,7 @@ Why the public ones are public. The health and the readiness are asked by progra
    - `appsettings.Development.json` has the issuer `http://localhost:8180/realms/moto-rental`, the document of the provider at `http://127.0.0.1:8180`, and http permitted.
    - The Compose file gives the same issuer, the document at `http://keycloak:8080` and http permitted (D194).
    - The settings are checked in `Program.cs` by one line right after `builder.Build()`, **before** the migrations at start: a check left to the start of the host (`ValidateOnStart`) runs after them, so the database would be changed by an API that then refuses to start. Nothing is checked before `Build()`: the stage `migrations` of the `Dockerfile` builds the API with only a connection string, and has to keep working.
-   - `TokenValidationParameters.IssuerValidator` compares the issuer of the token with `Authentication:Issuer`, letter by letter, and with nothing else (D199).
+   - `TokenValidationParameters.IssuerValidator` compares the issuer of the token with `Authentication:Issuer`, letter by letter, and with nothing else (D202).
 3. **`Security/Policies`**: three named policies (`Administrator`, `Driver`, `DriverOrAdministrator`) and the fallback policy, which asks for a signed-in caller. The marks go on the controllers and actions, on `/health/outbox`, and `AllowAnonymous` on each open one. `MapInboundClaims` is off and `RoleClaimType` is the setting, changed together (ADR 0003).
 4. **Order of the pipeline** in `Program.cs`: log, errors, status pages, CORS, limit of requests and limit of size stay where they are; then the document of the API, which today comes after `UseAuthorization()` and has to move before it to stay public; then `UseAuthentication()` and `UseAuthorization()`; then the `Idempotency-Key`. So:
    - 429 and 413 come before 401: who floods the API with bad tokens is stopped by the limit;
@@ -266,7 +266,7 @@ Scenario: A refusal is not kept
 | F9 | The client leaves while waiting for the keys | Nobody receives the answer, and the operation never started | Nothing | In line, it leaves the line. If it was the one reading, the reading goes on, and serves the others |
 | F10 | A flood of tokens that are not good | 401, then 429 by the limit of requests, before the token is read | Nothing | As the limit says |
 | F11 | The issuer is not configured | The API does not start, and the message names the setting | Nothing, the migrations neither: the check comes before them | – |
-| F12 | The issuer configured is not the one of the token | 401 for every token, by our own check (D199). With the library alone these tokens would be accepted when the address of the document is right | Nothing | The same, until the setting is corrected. The smoke test finds it (RK-57) |
+| F12 | The issuer configured is not the one of the token | 401 for every token, by our own check (D202). With the library alone these tokens would be accepted when the address of the document is right | Nothing | The same, until the setting is corrected. The smoke test finds it (RK-57) |
 | F13 | It answers after the request stopped waiting (the reading was done and its result lost to that request) | 500 | Nothing, and the operation never started | At once, with no new call: the keys the late reading brought are in memory |
 
 500 is an answer that exists (ADR 0007) and says what happened: the system could not do its work. No new status is made up.
@@ -312,7 +312,7 @@ Levels: **U** is a unit test, with no container; **I** is an integration test, t
 | 7 | `AuthorizationMatrixTests.Every_endpoint_has_a_row`: it reads `EndpointDataSource`, as `EveryEndpointTests` does. Seen red with an endpoint added on purpose | I | Question 14 |
 | 8 | `AuthorizationMatrixTests.An_endpoint_with_no_mark_asks_for_a_signed_in_caller`, with an endpoint only the test has | I | Question 3 |
 | 9 | `PublicAddressesTests`: each public address with no token and with a bad one; the provider was asked zero times; unknown address; preflight; CORS headers of a 401 | I | Criterion 2 |
-| 10 | `TokenTests.A_token_that_is_not_good_is_refused`: one case for each defect; 20 seconds and 31 seconds after the end; the business clock. `TokenTests.The_issuer_of_the_setting_decides_and_not_the_one_of_the_document` (F12), seen red with the check of the library alone. Two `Authorization` values are asked of the real web server too (`OnTheWebServer()`) | I | D199 |
+| 10 | `TokenTests.A_token_that_is_not_good_is_refused`: one case for each defect; 20 seconds and 31 seconds after the end; the business clock. `TokenTests.The_issuer_of_the_setting_decides_and_not_the_one_of_the_document` (F12), seen red with the check of the library alone. Two `Authorization` values are asked of the real web server too (`OnTheWebServer()`) | I | D202 |
 | 11 | `TokenTests`: no role, role only in `realm_access`, both roles | I | D182 |
 | 12 | `TwoPeopleTests.From_the_sign_up_to_the_return` | I | The path of the product with real roles |
 | 13 | `ProviderFailureTests`: F1, F2, F5, F6 | I | 500, and recovery with no restart |
@@ -353,8 +353,8 @@ The test issuer is one file, `docs/tools/test-issuer.mjs`, beside the other Node
 
 ### In a guarded path, so not planned here
 
-- `.github/workflows/response-time.yml` runs `perf/response-time.js` by hand and passes no token. It would stop with the message. The published environment is off, so nothing breaks today: PA-98.
-- `infra/api.json` gives the API no issuer. An image with this change would **not start** in the cloud until #30 and #308 add the settings. It fails closed, which is what question 18 asks for: PA-98.
+- `.github/workflows/response-time.yml` runs `perf/response-time.js` by hand and passes no token. It would stop with the message. The published environment is off, so nothing breaks today: PA-100.
+- `infra/api.json` gives the API no issuer. An image with this change would **not start** in the cloud until #30 and #308 add the settings. It fails closed, which is what question 18 asks for: PA-100.
 - `infra/smoke-test-api.sh` and `.github/workflows/deploy.yml` ask only for `/health`, `/health/ready` and `/swagger`, which stay public: nothing to change.
 - `.github/workflows/ci.yml` needs no change: the new tests enter by the suites, the smoke test and the `*.test.mjs` step it already has.
 
@@ -380,12 +380,12 @@ Before a commit, the evidence is searched for tokens, passwords, and paths of th
 
 ## Records, in the same pull request
 
-The branch has `main` at `bdd6d2a`, with #86. Its numbers follow the ones of #86: D198 to D200, PA-97 and PA-98, RK-57, T64. The changes of the pages are small.
+The branch has `main` at `bdd6d2a`, with #86. Its numbers follow the ones of #86: D198, D202 and D203, PA-97 and PA-100, RK-57, T64. The changes of the pages are small.
 
 | Page | Change |
 |---|---|
-| `docs/milestones.md` | D198 to D200. **D183**: the row says that the owner confirmed on 2026-12-29 that a new account becomes a driver and never an administrator, and that the password grant is only local. The other parts of the row (test people from the realm file) were not asked. **D186**: "told to the owner on 2026-12-29 that the passwords are random in `.env`; the owner asked for no change". Row D104: what D198 changed in `/health/outbox` |
-| `docs/milestone-2/roadmap-andamento.md` | **PA-87**: state CONFIRMED by the owner on 2026-12-29 (the delay of about five minutes), and in "Chosen" the tolerance of 30 seconds, taken in #28 and not asked. **PA-94**: the same sentence as D186, still open. The observation of T58 about #27 says "waits for the owner (PA-94)": corrected to the same. Row T64; PA-97 and PA-98; PA-96 says "the 17 issues it lists", and #28 leaves the list; the notes of the reviewers below |
+| `docs/milestones.md` | D198, D202 and D203. **D183**: the row says that the owner confirmed on 2026-12-29 that a new account becomes a driver and never an administrator, and that the password grant is only local. The other parts of the row (test people from the realm file) were not asked. **D186**: "told to the owner on 2026-12-29 that the passwords are random in `.env`; the owner asked for no change". Row D104: what D198 changed in `/health/outbox` |
+| `docs/milestone-2/roadmap-andamento.md` | **PA-87**: state CONFIRMED by the owner on 2026-12-29 (the delay of about five minutes), and in "Chosen" the tolerance of 30 seconds, taken in #28 and not asked. **PA-94**: the same sentence as D186, still open. The observation of T58 about #27 says "waits for the owner (PA-94)": corrected to the same. Row T64; PA-97 and PA-100; PA-96 says "the 17 issues it lists", and #28 leaves the list; the notes of the reviewers below |
 | `docs/functional-test-cases.md` | See "The functional test cases" below |
 | `docs/adr/0003-identity-provider.md` | "Decided by": the three rules confirmed by the owner. "The passwords ... (D186, not answered by the owner)": corrected. A dated section says what #28 found: status, tolerance, that the setting of the issuer decides only by our own check, how the wait is cut, and when keys are read again |
 | `docs/threat-model.md` | TM-04, TM-05, TM-07 and TM-45 with their new state and test; TB-1 and TB-7; the actors; TM-43; the arrow of the keys, which becomes true; the answers to questions 1 to 4, 8, 10, 11 and 14; the counts; the sentence on question 12 that says D186 was not answered |
@@ -398,7 +398,7 @@ The branch has `main` at `bdd6d2a`, with #86. Its numbers follow the ones of #86
 
 The plans and results of #26 and #27 say "waiting for the owner". They are records of their day and are not rewritten; the pages above are the ones that say how it is now.
 
-**PA-97**: the sign-up tells who signed in that a company number or a licence is registered. Chosen: it stays; #29 looks at it. **PA-98**: the measurement workflow has no token and the cloud template has no issuer; chosen: left to the migration (#30, #308), because both are guarded and nothing runs there.
+**PA-97**: the sign-up tells who signed in that a company number or a licence is registered. Chosen: it stays; #29 looks at it. **PA-100**: the measurement workflow has no token and the cloud template has no issuer; chosen: left to the migration (#30, #308), because both are guarded and nothing runs there.
 
 ### The functional test cases
 

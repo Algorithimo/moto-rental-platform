@@ -173,7 +173,7 @@ flowchart TB
 | TM-02 | TB-1 | Spoofing | Somebody signs up with the document of another person | open | RK-01 | #29 |
 | TM-03 | TB-1 | Information disclosure | The personal data and the rentals of a driver are read by somebody else | open | RK-01 | #29 |
 | TM-04 | TB-1 | Elevation of privilege | Somebody who is not the administrator does what only the administrator should | treated | RK-01 | #28, D198: closed by default, and a role for each endpoint. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs` |
-| TM-05 | TB-1 | Repudiation | An operation is done and nothing tells who did it, because the API does not know | treated | RK-01 | #28, D200: the entry of each request has the id of the person in the provider. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
+| TM-05 | TB-1 | Repudiation | An operation is done and nothing tells who did it, because the API does not know | treated | RK-01 | #28, D203: the entry of each request has the id of the person in the provider. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
 | TM-06 | TB-1 | Information disclosure | Two callers that choose the same idempotency key at the same address share one answer | open | none | #29. ADR 0009 says that the caller joins the scope of the key when the sign-in exists |
 | TM-07 | TB-1 | Information disclosure | The state of the outbox (three numbers, no data of anyone) is told to anyone | treated | none | #28, D198: only the administrator reads it. D104 had made it public before there was a sign-in. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs` |
 | TM-08 | TB-1 | Spoofing | Another site reads the answers of the API through the browser of a visitor | treated | RK-01 | #159: no origin is allowed by default. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CorsTests.cs` |
@@ -298,13 +298,13 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 **Answered by #28** ([result](milestone-2/028-api-authorization/result.md)):
 
-- Question 1: the API believes a token only when the signature is of a key of the provider, the issuer is the one of the setting `Authentication:Issuer`, compared by a check of our own, the audience is `moto-rental-api`, and it has not ended (30 seconds of tolerance, D199).
+- Question 1: the API believes a token only when the signature is of a key of the provider, the issuer is the one of the setting `Authentication:Issuer`, compared by a check of our own, the audience is `moto-rental-api`, and it has not ended (30 seconds of tolerance, D202).
 - Question 2, its part of #28: the role is read in `roles` and nowhere else.
 - Question 3: closed. A mark that is missing asks for a signed-in caller (D198).
 - Question 4: public are the health and the readiness (asked by programs with no person), the plans (the price list) and, where it is turned on, the document of the API. The state of the outbox is for the administrator; the available motorcycles for who signed in, because they show plates; the sign-up for the role `driver`.
 - Question 8: the administrator reads drivers and rentals, and does not sign up, rent or return for a driver (D198).
 - Question 10, its part of #28: a token already given is worth until it ends, about five minutes, and the owner accepted it (PA-87).
-- Question 11: the id of the person in the provider, in the entry of each request, and no name, e-mail or token (D200).
+- Question 11: the id of the person in the provider, in the entry of each request, and no name, e-mail or token (D203).
 - Question 14: `AuthorizationMatrixTests.Every_endpoint_has_a_row`.
 
 ### Before anything is published again: the local sign-in

@@ -1,0 +1,72 @@
+
+B1. The administrator
+ok   the menu of UT-105, with the name of the ID token, and the API answers: Test Administrator Sign out Motorcycles Notifications Motorcycles Register a motorcycle Part of the plate Search No motorcycle registered yet
+ok   the first screen of the role: /motorcycles
+
+B3. What the browser keeps after the sign-in
+ok   the mark alone, no token: {"local":{},"session":{"signed-in":"yes"}}
+ok   the address of the callback is not in the history
+
+B4. Reload /notifications
+ok   the same page, signed in, with nothing typed: /notifications
+ok   no page is added to the history: {"before":5,"after":["about:blank","http://localhost:4200/","http://localhost:8180/realms/moto-rental/protocol/openid-connect/auth","http://localhost:4200/motorcycles","http://localhost:4200/notifications"]}
+
+B1 and B2. A page of the other role
+ok   the administrator at /rent: UT-007, with no menu: /signin/forbidden
+ok   the menu of UT-106, and the API answers: Test Driver Sign out Rent My rentals My registration My registration This screen is not built yet The API answered 200 Ask the API again
+ok   the driver at /motorcycles: UT-007, with no menu: /signin/forbidden
+ok   "Sign in with another account" ends the session: the provider asks for the password
+
+B9. "Sign in" and then Back
+ok   the button can be pressed
+
+Review 1. /signin/forbidden in a new tab, with no session
+ok   the administrator lands on the first screen of the role: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles Register a motorcycle Part of the plate Search No motorcycle registered yet
+
+Review 2. Sign out, sign in again, Back twice
+     the ID token was in the address of the sign-out; it is in the history of the tab: false
+ok   the API refuses that ID token as the token of a request: 401
+     Back, one: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles Register a motorcycle Pa
+     Back, two: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorcycles Register a motorcycle Pa
+ok   no page says "You signed out": /motorcycles
+ok   /signed-out typed with a session open leads to the first screen: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorc
+ok   /signin/ended typed with a session open leads to the first screen: /motorcycles: Test Administrator Sign out Motorcycles Notifications Motorc
+
+B5. The token of five minutes ends (331 seconds)
+ok   401, one call to the token endpoint, 200: ["GET /api/admin/motorcycles 401","GET /.well-known/openid-configuration 200","POST /protocol/openid-connect/token 200","GET /api/admin/motorcycles 200"]
+
+B6. Sign out in a second tab
+ok   the second tab signs in with nothing typed
+ok   the second says "You signed out", and nothing more: Rent a motorcycle by the day You signed out Sign in again
+ok   "Sign in again" asks for the password
+ok   the first, after the end of its token: UT-006: Rent a motorcycle by the day Your session ended. Sign in again Sign in
+
+B6. Somebody else signs in in the second tab
+     the ID token is in the history of the tab at this page: true
+ok   the page of the provider asks, and shows nothing of the administrator: MOTO RENTAL (LOCAL, TEST ACCOUNTS) Logging out Do you want to log out?
+ok   after the yes, back at /signed-out: /signed-out
+ok   and the session of the other person is over: Rent a motorcycle by the day Your session ended. Sign in again Sign in
+
+B7. The role is taken away
+ok   the token of before still works: ["GET /api/admin/motorcycles 200"]
+ok   after its end: 401, renewal, 403 and UT-007: ["GET /api/admin/motorcycles 401","GET /.well-known/openid-configuration 200","POST /protocol/openid-connect/token 200","GET /api/admin/motorcycles 403"]
+
+B8. The provider stops
+ok   with a token still valid, the API answers (FT-005): GET /api/admin/motorcycles 200, 2 s after the stop began
+ok   "Sign out": UT-008 with the second sentence: Rent a motorcycle by the day You signed out The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser Sign in again
+ok   "Sign in": UT-005: Rent a motorcycle by the day Sign-in is unavailable now. Try again later Try again
+ok   after the end of the token: UT-005 (FT-010), signed out with its two sentences: Rent a motorcycle by the day Sign-in is unavailable now. Try again later You were signed out The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser Try again
+ok   nothing is left in the browser: {"local":{},"session":{}}
+ok   started again, "Try again" signs in: /registration
+
+B10. The console of every tab, in every step
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":208,"others":[]}
+ok   no error thrown in a page: []
+     the header, read with no browser: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental/
+
+B11. "web" without the address of the provider
+ok   absent: "up --wait" ends with an error: {"code":1,"state":"exited unhealthy","said":"[emerg] unknown \"oidc_issuer\" variable"}
+ok   empty: "up --wait" ends with an error: {"code":1,"state":"running unhealthy","said":""}
+
+ALL PASSED
+exit 0

@@ -68,7 +68,7 @@ export class ApiClient {
     );
   }
 
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #33 to #36 remove it. */
+  /** The status of a read, 0 with no answer. For the areas that are not built yet: #34 to #36 remove it. */
   statusOf(path: string): Observable<number> {
     return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
       map(({ status }) => status),

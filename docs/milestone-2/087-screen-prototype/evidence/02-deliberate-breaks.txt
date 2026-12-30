@@ -1,81 +1,81 @@
 (a) a row of the README removed
-  exit 1, named, 2 differences
+  --only index: exit 1, named, 2 differences
   DIFFERENCE states: fleet-empty fleet empty is in states.js and not in the README
 (b) a state removed from states.js
-  exit 1, named, 3 differences
+  --only index: exit 1, named, 2 differences
   DIFFERENCE states: fleet-empty fleet empty is in the README and not in states.js
 (c) a kind changed
-  exit 1, named, 3 differences
+  --only states:fleet: exit 1, named, 1 differences
   DIFFERENCE states: fleet-empty is error when drawn and empty in the README
 (d) a word of a sentence of the API changed in both places
-  exit 1, named, 1 differences
+  --only pages: exit 1, named, 1 differences
   DIFFERENCE sentence: the API does not say "Plate already taken"
 (e) 114.00 changed to 115.00
-  exit 1, named, 19 differences
+  --only states:return: exit 1, named, 10 differences
   DIFFERENCE amounts: return-early: final is R$ 115.00 and should be R$ 114.00
 (f) the button of a walk with no address
-  exit 1, named, 3 differences
+  --only walks:SUC-15: exit 1, named, 1 differences
   DIFFERENCE walk SUC-15: nothing leads from return-early to return-confirm
 (g) a flow taken from the README
-  exit 1, named, 1 differences
+  --only pages: exit 1, named, 1 differences
   DIFFERENCE flows: SUC-12 E7 is in the system use cases and not in the README
 (h) a grey text of low contrast
-  exit 1, named, 577 differences
+  --only states:fleet: exit 1, named, 60 differences
   DIFFERENCE look: fleet-list at 360 px: contrast 2.50 in ""Identifier""
 (i) an image of another address
-  exit 1, named, 2 differences
+  --only states:photo: exit 1, named, 2 differences
   DIFFERENCE quiet: a request to https://example.invalid/x.png
 (j) the cancelling of the wait removed
-  exit 1, named, 1 differences
+  --only waits: exit 1, named, 1 differences
   DIFFERENCE wait: who left the loading for new-fields was taken to fleet-registered
 (k) a "Not decided" note removed
-  exit 1, named, 1 differences
+  --only states:confirm: exit 1, named, 1 differences
   DIFFERENCE not decided in confirm-form: #36 is in the README and not in the note
 (l) a sentence of the screen changed only in the prototype
-  exit 1, named, 1 differences
+  --only states:photo: exit 1, named, 1 differences
   DIFFERENCE text: photo-done does not show "Photo received"
 (m) two states that draw the same
-  exit 1, named, 2 differences
-  DIFFERENCE text: the same is drawn in signup-cnpj-exists, signup-cnh-exists
+  --only states:signup: exit 1, named, 2 differences
+  DIFFERENCE text: the same is drawn in signup-cnh-exists, signup-cnpj-exists
 (n) a kind that is missing and not said
-  exit 1, named, 2 differences
+  --only pages: exit 1, named, 2 differences
   DIFFERENCE kinds a screen does not have: new success is in the tables and not in the list
 (o) the price of a plan changed
-  exit 1, named, 1 differences
+  --only states:available: exit 1, named, 1 differences
   DIFFERENCE amounts: the plan of 15 days: day is R$ 27.00 and should be R$ 28.00
 (p) a field with no label
-  exit 1, named, 170 differences
+  --only states:new: exit 1, named, 40 differences
   DIFFERENCE look: new-form at 360 px: a field with no label: identifier
 (q) a screen wider than a phone
-  exit 1, named, 37 differences
+  --only states:payment: exit 1, named, 37 differences
   DIFFERENCE look: payment-waiting at 360 px: wider than the window: div Waiting for payment
 (r) the focus not drawn
-  exit 1, named, 32 differences
+  --only keyboard: exit 1, named, 32 differences
   DIFFERENCE keyboard: the focus is not seen in A All screens
 (s) an error in the console
-  exit 1, named, 1 differences
+  --only states:fleet: exit 1, named, 1 differences
   DIFFERENCE quiet: an error in the console: broken
 (t) a page that a double click does not open
-  exit 1, named, 3 differences
+  --only double-click: exit 1, named, 3 differences
   DIFFERENCE double click: the page was not drawn
 (u) the result does not take the place of the loading
-  exit 1, named, 1 differences
+  --only waits: exit 1, named, 1 differences
   DIFFERENCE wait: Back from the result leads to new-loading and not to the form
 (v) a state left out of the index
-  exit 1, named, 8 differences
+  --only index: exit 1, named, 8 differences
   DIFFERENCE index: fleet-empty is in the README and not in the index
 (w) an unknown address written in the page
-  exit 1, named, 2 differences
+  --only index: exit 1, named, 2 differences
   DIFFERENCE unknown address: #nope-nope draws "This state does not exist See all the screens nope-nope"
 (x) the option that is chosen not marked
-  exit 1, named, 4 differences
+  --only switches: exit 1, named, 4 differences
   DIFFERENCE switch: it does not lead to signup-form-b, marked as chosen
 (y) a use case with no walk
-  exit 1, named, 1 differences
+  --only pages: exit 1, named, 1 differences
   DIFFERENCE walks: SUC-09 is in the system use cases and not in the walks
 (z) a loading that goes on when opened by its address
-  exit 1, named, 1 differences
+  --only waits: exit 1, named, 1 differences
   DIFFERENCE wait: a loading opened by its address went to fleet-registered
-the untouched folder, after them
-  exit 0, 33 seconds, 0 differences
-26 breaks, 0 not as expected
+the untouched folder, whole, after them
+  exit 0, 21 seconds, 0 differences
+26 breaks, 0 not as expected, 75 seconds

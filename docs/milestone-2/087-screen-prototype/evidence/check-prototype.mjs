@@ -1,7 +1,8 @@
 // Opens every state of docs/prototype/ in a browser with no window and compares it with the README of the prototype,
 // with docs/system-use-cases.md and with the code. No package: Node, its WebSocket and an installed Edge.
-// node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs [--dir <copy>] [--browser <path>] [--screenshots]
-// Exit 1 on a difference, or after 90 seconds.
+// node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs [--dir <copy>] [--browser <path>] [--screenshots] [--only <part>[,<part>]]
+// A part is one of PARTS; of two of them one screen or one use case can be asked: states:photo, walks:SUC-15.
+// Exit 1 on a difference, or after 90 seconds. --only compares a part and says so: it is for deliberate-breaks.mjs.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,6 +18,11 @@ const folder = resolve(option('--dir') ?? join(root, 'docs/prototype'));
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe', '/usr/bin/microsoft-edge'];
 const browserPath = option('--browser') ?? EDGE.find(existsSync);
 const TABS = 4;
+/** `pages` needs no browser: the README against the use cases and the sentences of the code. */
+const PARTS = ['pages', 'index', 'states', 'walks', 'waits', 'switches', 'keyboard', 'double-click'];
+const only = process.argv.includes('--only') ? (option('--only') ?? '').split(',') : PARTS;
+if (only.some((one) => !PARTS.includes(one.split(':')[0]))) { console.log(`--only takes ${PARTS.join(', ')}`); process.exit(1); }
+const asked = (part, name) => only.some((one) => one === part || (one.startsWith(`${part}:`) && (!name || one === `${part}:${name}`)));
 const read = (path) => readFileSync(path, 'utf8').replace(/\r/g, '');
 
 const differences = new Set();
@@ -115,11 +121,11 @@ function answer(url) {
 }
 const FILE = pathToFileURL(join(folder, 'index.html')).href;
 
-const profile = mkdtempSync(join(tmpdir(), 'prototype-check-'));
-const browser = spawn(browserPath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
-  '--disable-extensions', '--disable-background-networking', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
+let browser;
+let profile;
 let socket;
 async function close() {
+  if (!browser) return;
   if (socket?.readyState === 1) socket.send(JSON.stringify({ id: 0, method: 'Browser.close' }));
   for (let i = 0; i < 40 && browser.exitCode === null; i += 1) await sleep(50);
   if (browser.exitCode === null) browser.kill();
@@ -264,7 +270,11 @@ const chains = part('## Walks', '## Screens').split('\n').filter((line) => line.
 const wholeDriver = ['signin-start'];
 for (let next; (next = chains.find(({ states }) => states[0] === wholeDriver.at(-1) && !wholeDriver.includes(states[1]) && !states.includes('fleet-list'))); wholeDriver.push(...next.states.slice(1)));
 
-const prepare = await (async () => {
+async function prepare() {
+  profile = mkdtempSync(join(tmpdir(), 'prototype-check-'));
+  browser = spawn(browserPath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check',
+    '--host-resolver-rules=MAP * ~NOTFOUND', // no name is looked up: nothing leaves the machine, and a page opens in 0.1 s and not in 2
+    '--disable-extensions', '--disable-background-networking', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], { stdio: 'ignore' });
   let port;
   for (let i = 0; i < 400 && !port; i += 1) { await sleep(25); try { port = read(join(profile, 'DevToolsActivePort')).split('\n'); if (!port[1]) port = null; } catch { /* not yet */ } }
   if (!port) { console.log('DIFFERENCE the browser did not start'); await close(); process.exit(1); }
@@ -290,9 +300,9 @@ const prepare = await (async () => {
     if (method === 'Runtime.consoleAPICalled' && params.type === 'error') differ(`quiet: an error in the console: ${params.args[0]?.value}`);
     if (method === 'Log.entryAdded' && params.entry.level === 'error') differ(`quiet: an error in the console: ${params.entry.text}`);
   }
-  const tabs = await Promise.all(Array.from({ length: TABS }, () => Tab.open()));
+  const tabs = await Promise.all(Array.from({ length: Math.min(TABS, tasks.length) }, () => Tab.open()));
   return { tabs, requests: () => requests };
-})();
+}
 
 async function lists(tab) {
   if (!await tab.fresh(BASE)) return differ('index: the page was not drawn');
@@ -381,67 +391,84 @@ async function photograph(tab, name, width) {
 }
 
 // Everything that needs the browser, the slow ones first: each tab takes the next one
+const inPart = (part, ...list) => (asked(part) ? list : []);
 const tasks = [
-  (tab) => walk(tab, BASE, wholeDriver, 'keyboard', byKeyboard),
-  (tab) => walk(tab, FILE, wholeDriver, 'double click', click),
-  leaving, twice, staying, switches, lists,
-  ...chains.map(({ card, states }) => async (tab) => { if (await walk(tab, BASE, states, `walk ${card}`, click) === null) counts.walks += 1; }),
-  ...rows.map((row) => (tab) => check(tab, row)),
+  ...inPart('keyboard', (tab) => walk(tab, BASE, wholeDriver, 'keyboard', byKeyboard)),
+  ...inPart('double-click', (tab) => walk(tab, FILE, wholeDriver, 'double click', click)),
+  ...inPart('waits', leaving, twice, staying),
+  ...inPart('switches', switches),
+  ...inPart('index', lists),
+  ...inPart('walks', ...chains.filter(({ card }) => asked('walks', card)).map(({ card, states }) => async (tab) => { if (await walk(tab, BASE, states, `walk ${card}`, click) === null) counts.walks += 1; })),
+  ...inPart('states', ...rows.filter(({ screen }) => asked('states', screen)).map((row) => (tab) => check(tab, row))),
   ...(process.argv.includes('--screenshots') ? Object.entries(SCREENSHOTS).flatMap(([role, names]) => names.map((name) => (tab) => photograph(tab, name, role === 'admin' ? 1280 : 390))) : []),
 ];
+const known = [...PARTS, ...rows.map(({ screen }) => `states:${screen}`), ...chains.map(({ card }) => `walks:${card}`)];
+for (const one of only) if (!known.includes(one)) differ(`--only ${one}: there is no such screen or use case`);
+let opened;
 try {
-  await Promise.all(prepare.tabs.map(async (tab) => {
+  if (tasks.length) opened = await prepare();
+  await Promise.all((opened?.tabs ?? []).map(async (tab) => {
     for (let task; (task = tasks.shift());) await task(tab).catch((error) => differ(`the check stopped: ${error.message.split('\n')[0]}`));
   }));
 } finally {
   await close();
 }
 
-// What is compared with no browser
 const flows = rows.flatMap(({ flow }) => flowsIn(flow));
 const withNone = part('## Flows with no state', '## ').split('\n').filter((line) => line.startsWith('| SUC-')).flatMap((line) => flowsIn(cellsOf(line)[0]));
-compare('flows', cardFlows, [...new Set([...flows, ...withNone])], 'the system use cases', 'the README');
-for (const flow of withNone) if (flows.includes(flow)) differ(`flows: ${flow} is in a state and in the list of the ones with none`);
-compare('walks', cards.map(({ id }) => id), [...new Set(chains.map(({ card }) => card))], 'the system use cases', 'the walks');
-
 const marked = quotes(part('## Screens and states', '## Flows with no state'));
-for (const { sentence, mark } of marked) {
-  if (!mark) differ(`sentence: "${sentence}" has no mark`);
-  if (mark === 'A' && !fromApi.some((one) => one.test(sentence))) differ(`sentence: the API does not say "${sentence}"`);
-}
-const same = Map.groupBy([...drawn], ([, { html }]) => html);
-for (const group of same.values()) if (group.length > 1) differ(`text: the same is drawn in ${group.map(([name]) => name).join(', ')}`);
-
-const stated = part('### Kinds a screen', '## ').split('\n').filter((line) => line.startsWith('- No ')).flatMap((line) => { const [kind, ...screens] = namesIn(line.split(':')[0]); return screens.map((screen) => `${screen} ${kind}`); });
-const missing = Object.keys(everyState).flatMap((screen) => ['empty', 'loading', 'error', 'success'].filter((kind) => !rows.some((row) => row.screen === screen && row.kind === kind)).map((kind) => `${screen} ${kind}`));
-compare('kinds a screen does not have', missing, stated, 'the tables', 'the list');
-
-const expect = (where, field, shown, right) => { if (shown !== right) differ(`amounts: ${where}: ${field} is ${shown} and should be ${right}`); };
-const shownPlans = drawn.get('available-list')?.plans ?? [];
-compare('plans', plans.map(({ days }) => String(days)), shownPlans.map(({ days }) => days), 'the catalog', 'available-list');
-for (const { days, day, rate } of plans) {
-  const shown = shownPlans.find((one) => one.days === String(days)) ?? {};
-  for (const [field, right] of Object.entries({ day: reais(day), total: reais(day * days), early: rate ? `${rate * 100}% of the unused days` : 'no penalty', extra: reais(extraDay) })) expect(`the plan of ${days} days`, field, shown[field], right);
-}
 const returns = rows.filter(({ shows }) => shows.includes('used, base'));
-if (returns.length !== 5) differ(`amounts: ${returns.length} returns in the README and not 5`);
-for (const { name, shows } of returns) {
-  const { fields = {}, text = '' } = drawn.get(name) ?? {};
-  const right = returned(name === 'return-no-penalty' ? 30 : 7, fields.date);
-  for (const [field, value] of Object.entries({ days: String(right.used), base: reais(right.base), penalty: reais(right.penalty), extra: reais(right.extra), final: reais(right.final) })) expect(name, field, fields[field], value);
-  if (!text.includes(right.sentence)) differ(`amounts: ${name} does not say "${right.sentence}"`);
-  const told = `${fields.date?.replace(' 2030', '')}: ${right.used} day${right.used > 1 ? 's' : ''} used, base ${right.base.toFixed(2)}, penalty ${right.penalty.toFixed(2)}, extra ${right.extra.toFixed(2)}, final ${right.final.toFixed(2)}`;
-  if (!shows.includes(told)) differ(`amounts: the README does not say of ${name} "${told}"`);
+
+// What the pages say, compared with no browser
+if (asked('pages')) {
+  compare('flows', cardFlows, [...new Set([...flows, ...withNone])], 'the system use cases', 'the README');
+  for (const flow of withNone) if (flows.includes(flow)) differ(`flows: ${flow} is in a state and in the list of the ones with none`);
+  compare('walks', cards.map(({ id }) => id), [...new Set(chains.map(({ card }) => card))], 'the system use cases', 'the walks');
+
+  for (const { sentence, mark } of marked) {
+    if (!mark) differ(`sentence: "${sentence}" has no mark`);
+    if (mark === 'A' && !fromApi.some((one) => one.test(sentence))) differ(`sentence: the API does not say "${sentence}"`);
+  }
+  const stated = part('### Kinds a screen', '## ').split('\n').filter((line) => line.startsWith('- No ')).flatMap((line) => { const [kind, ...screens] = namesIn(line.split(':')[0]); return screens.map((screen) => `${screen} ${kind}`); });
+  const missing = Object.keys(everyState).flatMap((screen) => ['empty', 'loading', 'error', 'success'].filter((kind) => !rows.some((row) => row.screen === screen && row.kind === kind)).map((kind) => `${screen} ${kind}`));
+  compare('kinds a screen does not have', missing, stated, 'the tables', 'the list');
 }
-expect('confirm-form', 'the total', drawn.get('confirm-form')?.fields.final, reais(7 * plans[0].day));
-const charged = reais(returned(7, '14 June 2030').final);
-for (const { name, screen } of rows) if ((screen === 'payment' || /^(rental-completed|return-(confirm|loading|done|done-b|no-answer|still-running))$/.test(name)) && !drawn.get(name)?.text.includes(charged)) differ(`amounts: ${name} does not show ${charged}`);
+
+// What was drawn, compared with the prices and with itself
+if (asked('states')) {
+  const same = Map.groupBy([...drawn], ([, { html }]) => html);
+  for (const group of same.values()) if (group.length > 1) differ(`text: the same is drawn in ${group.map(([name]) => name).sort().join(', ')}`);
+  const expect = (where, field, shown, right) => { if (shown !== right) differ(`amounts: ${where}: ${field} is ${shown} and should be ${right}`); };
+  if (asked('states', 'available')) {
+    const shownPlans = drawn.get('available-list')?.plans ?? [];
+    compare('plans', plans.map(({ days }) => String(days)), shownPlans.map(({ days }) => days), 'the catalog', 'available-list');
+    for (const { days, day, rate } of plans) {
+      const shown = shownPlans.find((one) => one.days === String(days)) ?? {};
+      for (const [field, right] of Object.entries({ day: reais(day), total: reais(day * days), early: rate ? `${rate * 100}% of the unused days` : 'no penalty', extra: reais(extraDay) })) expect(`the plan of ${days} days`, field, shown[field], right);
+    }
+  }
+  if (asked('states', 'return')) {
+    if (returns.length !== 5) differ(`amounts: ${returns.length} returns in the README and not 5`);
+    for (const { name, shows } of returns) {
+      const { fields = {}, text = '' } = drawn.get(name) ?? {};
+      const right = returned(name === 'return-no-penalty' ? 30 : 7, fields.date);
+      for (const [field, value] of Object.entries({ days: String(right.used), base: reais(right.base), penalty: reais(right.penalty), extra: reais(right.extra), final: reais(right.final) })) expect(name, field, fields[field], value);
+      if (!text.includes(right.sentence)) differ(`amounts: ${name} does not say "${right.sentence}"`);
+      const told = `${fields.date?.replace(' 2030', '')}: ${right.used} day${right.used > 1 ? 's' : ''} used, base ${right.base.toFixed(2)}, penalty ${right.penalty.toFixed(2)}, extra ${right.extra.toFixed(2)}, final ${right.final.toFixed(2)}`;
+      if (!shows.includes(told)) differ(`amounts: the README does not say of ${name} "${told}"`);
+    }
+  }
+  if (asked('states', 'confirm')) expect('confirm-form', 'the total', drawn.get('confirm-form')?.fields.final, reais(7 * plans[0].day));
+  const charged = reais(returned(7, '14 June 2030').final);
+  for (const { name, screen } of rows) if (asked('states', screen) && (screen === 'payment' || /^(rental-completed|return-(confirm|loading|done|done-b|no-answer|still-running))$/.test(name)) && !drawn.get(name)?.text.includes(charged)) differ(`amounts: ${name} does not show ${charged}`);
+}
 
 for (const difference of [...differences].sort()) console.log(`DIFFERENCE ${difference}`);
+if (only.length < PARTS.length) console.log(`PARTIAL: only ${only.join(', ')} compared; the numbers below are not of the whole check`);
 console.log(`screens ${Object.keys(everyState).length}, states ${rows.length} in the README, ${counts.code ?? 0} in the prototype, ${drawn.size} drawn`);
 console.log(`walks: ${new Set(chains.map(({ card }) => card)).size} use cases of ${cards.length}, ${counts.walks} of ${chains.length} walks end; SUC-19 is left out (D201)`);
 console.log(`flows: ${cardFlows.length} in the ${cards.length} use cases, ${new Set(flows).size} in a state, ${withNone.length} in the list of the ones with none`);
 console.log(`sentences: ${marked.filter(({ mark }) => mark === 'A').length} of the API, ${marked.filter(({ mark }) => mark === 'screen').length} of the screen; amounts: ${plans.length} plans, ${returns.length} returns`);
-console.log(`look: ${counts.texts} texts measured at 360 and 1280 px; keyboard: ${wholeDriver.length} states, ${stops} stops of the focus; double click: ${wholeDriver.length} states; requests: ${prepare.requests()}, all to be of the folder`);
+console.log(`look: ${counts.texts} texts measured at 360 and 1280 px; keyboard: ${wholeDriver.length} states, ${stops} stops of the focus; double click: ${wholeDriver.length} states; requests: ${opened?.requests() ?? 0}, all to be of the folder`);
 console.log(`${((Date.now() - started) / 1000).toFixed(0)} seconds, ${differences.size} differences`);
 process.exit(differences.size ? 1 : 0);

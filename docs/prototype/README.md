@@ -235,7 +235,7 @@ A date and "See the amount" (screen), with nothing stored; then the amount and t
 
 ### `payment`: payment, driver
 
-All of it is planned (#68 to #70, #320), as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
+All of it is planned (#68 to #70), but for the charge, which the platform asks for since #320, as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
@@ -261,6 +261,7 @@ All of it is planned (#68 to #70, #320), as [ADR 0012](../adr/0012-payment-event
 | SUC-03 A1, A2; SUC-08 A1 | Looks as the main flow. What category B cannot do is `confirm-category-b` |
 | SUC-04 A2; SUC-13 A3 | The pager of `fleet-page-2` |
 | SUC-09 A3 | The API answers the photo (#24), and no screen shows it back |
+| SUC-16 E2 | The provider refuses the charge for good (#320). What the screen says of a refused payment is chosen in #70 |
 | SUC-10 E6 | Two photos of one driver saved at the same moment. The sentence of the API says to repeat (#24) |
 
 - Too many requests (429, section 3) can happen in any screen. Its sentence takes the place of the one of `fleet-error`, and it is not drawn.
@@ -274,7 +275,7 @@ Two points have both options drawn, with a switch below the screen that says whi
 | Point | Chosen | Option A | Option B |
 |---|---|---|---|
 | PA-92, the identifier of the sign-up | B | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asked before #29 | `signup-form-b`: the driver does not see it |
-| PA-93, who asks for the charge | A | `return-done`: the platform, when it registers the return, planned in #320 | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
+| PA-93, who asks for the charge | A | `return-done`: the platform, after it registers the return, built in #320 | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
 
 Decided on the same day: the real screens of Milestone 2 are in English (PA-98), the answer of a rental gains the model and the plate (planned in #36), and a photo in JPEG is accepted too (#24), both of PA-99. The days used of a registered return, the third item of PA-99, are open. Each point is in the [progress page](../milestone-2/roadmap-andamento.md).
 

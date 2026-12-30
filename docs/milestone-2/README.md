@@ -19,6 +19,7 @@ The progress of the milestone, where a session resumes from, is in [roadmap-anda
 - [#305](https://github.com/Algorithimo/moto-rental-platform/issues/305) Accept or treat three security limits the register already names
 - [#31](https://github.com/Algorithimo/moto-rental-platform/issues/31) Angular 21 skeleton: standalone, signals, CI build and published
 - [#32](https://github.com/Algorithimo/moto-rental-platform/issues/32) Angular login (OIDC) and role guards
+- [#337](https://github.com/Algorithimo/moto-rental-platform/issues/337) Find why the event queue test with a silent database sometimes never sees the fourth failure, and correct the cause
 - [#33](https://github.com/Algorithimo/moto-rental-platform/issues/33) Admin screen: motorcycle list and registration
 - [#34](https://github.com/Algorithimo/moto-rental-platform/issues/34) Admin screen: notifications list
 - [#35](https://github.com/Algorithimo/moto-rental-platform/issues/35) Driver screen: sign-up with CNH upload

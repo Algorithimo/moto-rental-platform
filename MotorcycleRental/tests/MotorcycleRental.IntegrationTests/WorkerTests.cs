@@ -18,14 +18,14 @@ public class WorkerTests
     }
 
     [Fact]
-    public void The_worker_hosts_the_dispatcher_of_the_outbox_and_the_consumer()
+    public void The_worker_hosts_the_dispatcher_of_the_outbox_the_consumer_and_the_requester_of_charges()
     {
         using var worker = WorkerHost.CreateBuilder([], settings =>
             settings.AddInMemoryCollection(new Dictionary<string, string?> { ["Messaging:Provider"] = "RabbitMQ" })).Build();
 
         var hosted = worker.Services.GetServices<IHostedService>().Select(s => s.GetType().Name);
 
-        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService", "SentEventsRemovalService"], hosted);
+        Assert.Equal(["MotorcycleEventConsumer", "OutboxDispatcherService", "SentEventsRemovalService", "ChargeRequesterService"], hosted);
     }
 
     [Fact]

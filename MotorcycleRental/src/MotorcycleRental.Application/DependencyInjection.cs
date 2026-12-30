@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MotorcycleRental.Application.Interfaces;
 using MotorcycleRental.Application.Notifications;
 using MotorcycleRental.Application.Outbox;
+using MotorcycleRental.Application.Payments;
 using MotorcycleRental.Application.Services;
 using MotorcycleRental.Application.Validators;
 
@@ -22,6 +23,7 @@ namespace MotorcycleRental.Application
             services.AddScoped<IRentalService, RentalService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<OutboxStateReader>();
+            services.AddScoped<PaymentStateReader>();
 
             // Handlers of events, and their settings unless the host registered others
             services.AddScoped<IMotorcycleCreatedHandler, MotorcycleCreatedHandler>();

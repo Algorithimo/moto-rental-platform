@@ -105,7 +105,7 @@ public sealed class ApiWithBrokerFixture : ApiFixture
     }
 
     /// <summary>A worker next to the one of the suite, with a virtual host made for one test.</summary>
-    internal async Task<WorkerOfItsOwn> StartWorkerOfItsOwnAsync()
+    internal async Task<WorkerOfItsOwn> StartWorkerOfItsOwnAsync(params (string Key, string Value)[] settings)
     {
         var virtualHost = $"test-{Guid.NewGuid():N}";
         await BrokerControlAsync("add_vhost", virtualHost);
@@ -118,7 +118,7 @@ public sealed class ApiWithBrokerFixture : ApiFixture
             UserName = User,
             Password = Secret,
             VirtualHost = virtualHost
-        });
+        }, settings);
         await worker.StartAsync();
         return worker;
     }

@@ -212,7 +212,7 @@ A business use case says what an actor achieves, in the language of the business
   - The same confirmation arrives twice: recorded once.
   - A confirmation that does not come from the provider: refused.
 - **Rules:** none of the numbered rules
-- **Today:** Planned. #68 to #70 and #320 (the provider is a simulator, built by #67; no real money)
+- **Today:** Step 1 exists: the platform asks the provider for the charge after each return (#320; the provider is a simulator, built by #67; no real money). The rest is planned: #68 to #70
 
 ## Package D: access and operation
 

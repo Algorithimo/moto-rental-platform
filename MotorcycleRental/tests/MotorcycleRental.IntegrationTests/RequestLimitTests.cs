@@ -145,6 +145,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     [Theory]
     [InlineData("/health/ready")]
     [InlineData("/health/outbox")]
+    [InlineData("/health/charges")]
     [InlineData("/no-such-address")]
     public async Task A_body_over_the_limit_is_refused_by_the_other_health_addresses_and_where_there_is_nothing(string path)
     {
@@ -232,11 +233,11 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend()
+    public async Task The_readiness_and_the_states_of_the_outbox_and_of_the_charges_spend_the_limit_the_other_endpoints_spend()
     {
-        await using var host = LimitedHost(permits: 3);
+        await using var host = LimitedHost(permits: 4);
         using var client = host.CreateClient();
-        string[] paths = ["/health/ready", "/health/outbox", Plans];
+        string[] paths = ["/health/ready", "/health/outbox", "/health/charges", Plans];
 
         foreach (var path in paths) Assert.Equal(HttpStatusCode.OK, await StatusAsync(client, path));
         foreach (var path in paths) Assert.Equal(HttpStatusCode.TooManyRequests, await StatusAsync(client, path));
@@ -245,6 +246,7 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     [Theory]
     [InlineData("/health/ready", "database")]
     [InlineData("/health/outbox", "database")]
+    [InlineData("/health/charges", "database")]
     [InlineData("/health/ready", "broker")]
     public async Task When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it(string path, string down)
     {

@@ -45,7 +45,7 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _receiver = await RealWebServer.StartAsync(ReceiveAsync);
-        _simulator = NewSimulator();
+        _simulator = new Simulator(Settings());
         await _simulator.StartAsync();
     }
 
@@ -56,7 +56,7 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
         _client.Dispose();
     }
 
-    private Simulator NewSimulator(params (string Name, string Value)[] settings)
+    private IConfiguration Settings(params (string Name, string Value)[] settings)
     {
         var values = new Dictionary<string, string?>
         {
@@ -70,7 +70,7 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
             ["Webhook:FirstRetrySeconds"] = "0.05"
         };
         foreach (var (name, value) in settings) values[name] = value;
-        return new Simulator(new ConfigurationBuilder().AddInMemoryCollection(values).Build());
+        return new ConfigurationBuilder().AddInMemoryCollection(values).Build();
     }
 
     private async Task ReceiveAsync(HttpContext http)
@@ -220,7 +220,7 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
     private async Task RestartAsync(params (string Name, string Value)[] settings)
     {
         await _simulator.DisposeAsync();
-        _simulator = NewSimulator(settings);
+        _simulator = new Simulator(Settings(settings));
         await _simulator.StartAsync();
     }
 
@@ -293,16 +293,22 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
     public async Task Out_of_order_the_event_of_the_second_charge_arrives_first(int answerToTheSecond)
     {
         await SetModeAsync("outOfOrder");
-        var first = Guid.NewGuid();
-        var second = Guid.NewGuid();
-        _answer = (http, delivery) => Status(http, delivery.Rental == second ? answerToTheSecond : 204);
 
-        await ChargeAsync(first);
-        await ChargeAsync(second);
-        await Eventually.TrueAsync(() => Task.FromResult(_received.Any(r => r.Rental == first)), "the event that was held");
+        // Two charges one after the other could change places by chance: five times in a row, no
+        for (var pair = 0; pair < 5; pair++)
+        {
+            var first = Guid.NewGuid();
+            var second = Guid.NewGuid();
+            _answer = (http, delivery) => Status(http, delivery.Rental == second ? answerToTheSecond : 204);
+            _received.Clear();
 
-        Assert.Equal(second, _received.First().Rental);
-        Assert.Single(_received, r => r.Rental == first);
+            await ChargeAsync(first);
+            await ChargeAsync(second);
+            await Eventually.TrueAsync(() => Task.FromResult(_received.Any(r => r.Rental == first)), "the event that was held");
+
+            Assert.Equal(second, _received.First(r => r.Rental == first || r.Rental == second).Rental);
+            Assert.Single(_received, r => r.Rental == first);
+        }
     }
 
     [Fact]
@@ -327,5 +333,35 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
         await ChargeAsync(Guid.NewGuid());
         await ReceivedAsync(2);
         Assert.Single(_received.Select(r => r.Id).Distinct());
+    }
+
+    [Fact]
+    public async Task Stopping_does_not_wait_for_the_next_attempt()
+    {
+        await RestartAsync(("Webhook:FirstRetrySeconds", "600"));
+        _answer = (http, _) => Status(http, 500);
+        await ChargeAsync(Guid.NewGuid());
+        await ReceivedAsync(1);
+
+        var charge = Request(HttpMethod.Put, ChargeOf(Guid.NewGuid()), OfTheCharges, Good);
+        await _simulator.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => SendAsync(charge));
+        Assert.Single(_received);
+    }
+
+    [Fact]
+    public async Task With_a_port_taken_nothing_stays_running()
+    {
+        // A free port for the charges, and for the controls the one that the receiver holds
+        var other = await RealWebServer.StartAsync(http => Status(http, 204));
+        var free = new Uri(other.Urls.Single());
+        await other.DisposeAsync();
+
+        await Assert.ThrowsAsync<IOException>(() => Simulator.RunAsync(
+            Settings(("Charges:Url", free.ToString()), ("Controls:Url", _receiver.Urls.Single()))));
+
+        // The port of the charges is free again
+        await using var after = await RealWebServer.StartAsync(http => Status(http, 204), free.Port);
     }
 }

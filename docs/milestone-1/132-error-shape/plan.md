@@ -4,7 +4,7 @@ Approach of the issue: **bdd+tdd**, specification by example. The scenarios come
 
 ## How it is today, and after
 
-| | Today (`main` at `c1f17a9`) | After |
+| | Today (`main` at `b4f280a`) | After |
 |---|---|---|
 | Shape of a refusal | Two: the envelope of the application (`success`, `errors` as a list) and the validation shape of the framework (`title`, `errors` by field). A route that does not exist, a wrong method and a wrong media type have a third or an empty body | One, everywhere: problem details (RFC 9457), `application/problem+json`, with `errors` by field when the mistake is in a field and `detail` when it is not |
 | Who writes it | `BaseController`, `ErrorHandlingMiddleware`, `RateLimiting`, `RequestSizeMiddleware`, `DriversController` and the framework, each its own | One class, `Errors/ErrorAnswer.cs` |

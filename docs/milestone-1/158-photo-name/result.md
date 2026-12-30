@@ -19,7 +19,7 @@ Whole suite on the branch, run by the architect: 193 unit and 71 integration pas
 
 ## Root cause
 
-The sent name went into the path since the original code of the challenge (`d5503d0`, 2025-08-13: `git log -S'{request.FileName}'`); there is no later commit to bisect.
+The sent name went into the path since the original code of the challenge (`db8dadf`, 2025-08-13: `git log -S'{request.FileName}'`); there is no later commit to bisect.
 
 ## Differences from the plan
 

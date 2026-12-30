@@ -1,6 +1,6 @@
 # Revisão da arquitetura: camadas, implantação e identidades
 
-Três diagramas tirados do código em `main` no commit b4480dc (2026-12-24; os workflows do segundo foram atualizados em 2026-12-29, #281), na revisão que criou as issues #158 a #166. Descrevem o que existe, não o que está planejado; quando uma issue muda o que está desenhado, ela atualiza o diagrama no mesmo pull request. O conjunto, com o ambiente local, as tabelas e os endpoints, está em [architecture.md](architecture.md).
+Três diagramas tirados do código em `main` no commit a025e66 (2026-12-24; os workflows do segundo foram atualizados em 2026-12-29, #281), na revisão que criou as issues #158 a #166. Descrevem o que existe, não o que está planejado; quando uma issue muda o que está desenhado, ela atualiza o diagrama no mesmo pull request. O conjunto, com o ambiente local, as tabelas e os endpoints, está em [architecture.md](architecture.md).
 
 ## 1. Camadas: os seis projetos e de quem cada um depende
 

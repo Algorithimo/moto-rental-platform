@@ -26,6 +26,7 @@ The progress of the milestone, where a session resumes from, is in [roadmap-anda
 - [#37](https://github.com/Algorithimo/moto-rental-platform/issues/37) Driver screen: return with simulated and final amount
 - [#38](https://github.com/Algorithimo/moto-rental-platform/issues/38) End-to-end happy path test in the pipeline
 - [#312](https://github.com/Algorithimo/moto-rental-platform/issues/312) List the available motorcycles within 100 ms at 100,000 motorcycles, with an index and a simpler total
+- [#327](https://github.com/Algorithimo/moto-rental-platform/issues/327) Send standard security response headers
 - [#39](https://github.com/Algorithimo/moto-rental-platform/issues/39) Redis cache for availability and plans with tested invalidation (deferred: [measured first](039-redis-cache/measurement.md), D184)
 - [#41](https://github.com/Algorithimo/moto-rental-platform/issues/41) OpenTelemetry traces and metrics for HTTP and database
 - [#42](https://github.com/Algorithimo/moto-rental-platform/issues/42) Propagate the trace through broker publish and consume

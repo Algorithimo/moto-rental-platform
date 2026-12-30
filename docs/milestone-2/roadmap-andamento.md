@@ -1,6 +1,6 @@
 # Progress: Milestone 2, full stack and differentiators
 
-Mode: recommended &nbsp; Baseline: 616 unit and 657 integration tests &nbsp; Issues: [the list of the milestone](README.md)
+Mode: recommended &nbsp; Baseline: 679 unit and 680 integration tests &nbsp; Issues: [the list of the milestone](README.md)
 
 The owner started the milestone on 2026-12-29, when he approved Milestone 1 ([milestones](../milestones.md)).
 
@@ -19,9 +19,9 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T64 | #28 protect the API with tokens and roles | done (PR 319) | 616 integration, 606 unit | PA-87, PA-97, PA-100 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item, and the last part of PA-90; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
 | T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-91; approved on 2026-12-30, PA-90; PA-101 and PA-102 decided |
-| T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97, PA-103, PA-106; PA-92 built |
+| T67 | #29 bind the driver identity to the token | done | 657 integration, 616 unit | PA-97; PA-103 and PA-106 decided; PA-92 built |
 | T68 | #66 ADR 0012, payment confirmed by a signed event, and live updates | done | none (a document) | PA-104 and PA-105 decided |
-| T69 | #67 payment provider simulator | in review | 680 integration, 679 unit | PA-107 |
+| T69 | #67 payment provider simulator | done | 680 integration, 679 unit | PA-107 decided |
 
 ## Open points
 
@@ -162,7 +162,7 @@ Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.
 If changed: the prototype, its README and five cases.
 
 ### PA-103 - What to do with the drivers that have no person
-State: OPEN
+State: DECIDED by the owner on 2026-12-30, in the project conversation ("sim nas duas"): they stay with no person, and only the administrator sees them
 Chosen: leave them, with a documented command that writes the person in the row, by who runs the stack. They are the ones stored before #29 and the ones whose account was erased and made again at the provider. Nobody acts for them, and the motorcycle of an active rental of one stays rented (RK-60). Only invented local data exists.
 Other options: the person claims the driver by sending the same documents, which gives a record to whoever knows two numbers; an endpoint for the administrator to tie or to return, an issue of its own; erase them, which loses rentals.
 Where: "Known hurdles" of the [testing guide](../guide/testing.md); `Drivers.Subject`.
@@ -183,14 +183,14 @@ Where: [ADR 0012](../adr/0012-payment-events-and-live-updates.md), its change of
 If changed: D210, #69, #70, SUC-18.
 
 ### PA-106 - Nothing shows that a document belongs to who sends it
-State: OPEN
-Chosen: nothing is built, and TM-02 stays open until the answer. Somebody with an account can register with the numbers of another person, who is then refused. Recommended: accept it while the people are invented, and look at it again before real people use the platform.
+State: DECIDED by the owner on 2026-12-30, in the project conversation ("sim nas duas"): for now nothing checks that the company number and the licence are of who signs up, and it is looked at again before real people use the platform
+Chosen: nothing is built, and TM-02 is accepted. Somebody with an account can register with the numbers of another person, who is then refused.
 Other options: the administrator approves each driver before the first rental, an issue of its own after #24 and #57; an outside service checks the number, with a cost, a contract and personal data sent out.
 Where: TM-02 of the [threat model](../threat-model.md), RK-01.
 If changed: the state of TM-02 in the threat model, or a new issue.
 
 ### PA-107 - The payment simulator forgets its charges when it restarts
-State: OPEN
+State: DECIDED by the owner on 2026-12-30, in the project conversation ("Sim"): the simulator forgets its charges when it restarts
 Chosen: the charges are in memory, and the id of the event comes from the rental, so nothing is charged or counted twice. An event on its way at the restart arrives with the next request of the platform, up to one hour later, and a refused charge could be accepted if the platform asked again.
 Other options: a file for each charge in a volume; a database of its own.
 Where: D218; `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Charges.cs`.

@@ -4,7 +4,7 @@ Approach of the issue: **tdd**. Practice chosen by the owner on 2026-12-24: **TD
 
 ## How it is today, and after
 
-| | Today (`main` at `9cc4739`) | After |
+| | Today (`main` at `3d7522f`) | After |
 |---|---|---|
 | Who decides the status | `BaseController.HandleResponse`: 404 when an error text contains "not found", 400 for the rest | The same method, from `ApiResponse<T>.Kind`: not found 404; validation and refusal 400; failure 500. No text is read |
 | What a result says | Success or not, and sentences | Also the kind (`ErrorKind`), set by the factory that creates it: `ValidationFailure`, `NotFound`, `Refusal`, `Failure`. `FailureResponse`, which had no kind, no longer exists |

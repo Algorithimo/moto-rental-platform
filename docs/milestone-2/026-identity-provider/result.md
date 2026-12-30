@@ -32,7 +32,7 @@ V15 found that the sequence drawing of section 2 of [architecture-target.md](../
 
 ## The review
 
-The first review refused `af4b91e` for sources: a figure cited from a page that does not have it, and facts "read in the source" with no link. Both are corrected, and three of those facts are now seen in step K7 of the check, on a second small realm (`probe-realm.json`), which the plan did not have. The check was run again for it (0 failed, 69 s), so the example token of the record is of that run.
+The first review refused `80670b9` for sources: a figure cited from a page that does not have it, and facts "read in the source" with no link. Both are corrected, and three of those facts are now seen in step K7 of the check, on a second small realm (`probe-realm.json`), which the plan did not have. The check was run again for it (0 failed, 69 s), so the example token of the record is of that run.
 
 ## Left open
 

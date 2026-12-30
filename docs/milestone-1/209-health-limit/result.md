@@ -6,20 +6,20 @@
 - The two tests that fixed the old rule changed: `The_health_endpoints_are_never_limited` is now `Health_is_never_limited_and_spends_no_limit`, about `/health` alone, and `OutboxStateEndpointTests.It_is_never_limited_as_the_other_health_addresses` was removed.
 - Texts: the README, `perf/README.md`, `CLAUDE.md`, the comment of `EveryEndpointTests`, decision D110 (which changes the scenario of #161 and part of D104) and a note on RK-01. The published document (#133) does not list the health addresses, so nothing changed there.
 
-The behaviour is not a regression but two recorded choices, `d5b4587` (#161) and `a411845` (#194), so there was nothing to bisect.
+The behaviour is not a regression but two recorded choices, `1b8b238` (#161) and `03279cb` (#194), so there was nothing to bisect.
 
 ## Proof
 
 | Criterion | Proof |
 |---|---|
-| The reproduction seen failing, for each address | `evidence/01-red.txt`: against the code of `ab6c2d3`, of 10 requests 10 were served and the database (or the readiness) was asked 10 times |
+| The reproduction seen failing, for each address | `evidence/01-red.txt`: against the code of `4c42488`, of 10 requests 10 were served and the database (or the readiness) was asked 10 times |
 | Asked at most as many times as the limit allows | `The_readiness_is_asked_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429`, `The_state_of_the_outbox_is_read_only_as_many_times_as_the_limit_allows_and_the_rest_is_answered_429` |
 | Over the bound, 429 with `Retry-After` | The same two tests |
 | `/health` never limited, spends no limit | `Health_is_never_limited_and_spends_no_limit`, seen failing with the limit put on `/health` |
 | Under the limit, 200, and 503 when what they ask does not answer | The same two tests (200), `When_what_it_asks_does_not_answer_an_address_answers_503_under_the_limit_and_429_over_it` (three cases) |
 | The two addresses spend the common limit | `The_readiness_and_the_state_of_the_outbox_spend_the_limit_the_other_endpoints_spend` |
 | Smoke test of the container in the pipeline | Passed on pull request #215 |
-| Smoke test of the deploy on `main` | Passed in the deploy of 9c9d861 |
+| Smoke test of the deploy on `main` | Passed in the deploy of c947c79 |
 | Measurement of the response time runs to the end | `evidence/06-response-time.md`: 30 samples of each endpoint |
 | Baseline of the outbox runs to the end | `evidence/04-outbox-baseline.md` |
 | Behaviour at the public URL | `evidence/05-public-url.txt`: of 15 requests to the readiness after 90 others, 10 served and 5 refused; of 10 to the outbox after 95, 5 and 5; `/health` 200 while the others were limited |

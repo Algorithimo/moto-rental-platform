@@ -27,7 +27,7 @@ The tests that were born green were seen failing against a deliberate change of 
 
 ## Results
 
-498 unit and 453 integration tests pass (440 before), at e0326b5 ([05](evidence/05-suite.txt)). The five references of `docs/diagnosis.md` to `Program.cs` that moved were corrected; 100 references, 0 broken.
+498 unit and 453 integration tests pass (440 before), at 49d154d ([05](evidence/05-suite.txt)). The five references of `docs/diagnosis.md` to `Program.cs` that moved were corrected; 100 references, 0 broken.
 
 ## What differs from the plan
 
@@ -35,7 +35,7 @@ Nothing.
 
 ## At the public URL
 
-After the deploy of 5db5570 (run 52332429585), from one address ([06](evidence/06-public-url.txt)):
+After the deploy of ac817bd (run 52332429585), from one address ([06](evidence/06-public-url.txt)):
 
 - under the limit, a preflight is answered 204 with no `Access-Control` header;
 - of the next 110 preflights 99 were answered 204 and 11 429, so 100 were served in the window;
@@ -50,4 +50,4 @@ Asked by the owner on `main`: the scenario of #4 over the code after #242 and ov
 
 ## Review
 
-Approved at b97d9e8 with nothing sent back. Merged as 5db5570; 498 unit and 453 integration tests pass in the merged tree, and the CI of `main` (run 52331905723) succeeded.
+Approved at 59ad5fd with nothing sent back. Merged as ac817bd; 498 unit and 453 integration tests pass in the merged tree, and the CI of `main` (run 52331905723) succeeded.

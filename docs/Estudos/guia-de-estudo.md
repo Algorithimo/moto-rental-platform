@@ -2,7 +2,7 @@
 
 Escrito em 29/12/2026. Quase todos os documentos estão em inglês; os dois de arquitetura estão em português. Leia pelo GitHub, onde os desenhos aparecem prontos.
 
-Os documentos gerais continuam em `docs/`, porque outras páginas apontam para eles; aqui ficam os links. Os links de código abrem a versão 7351f2b, a que foi lida, para a linha não mudar de lugar.
+Os documentos gerais continuam em `docs/`, porque outras páginas apontam para eles; aqui ficam os links. Os links de código abrem a versão 5da33cb, a que foi lida, para a linha não mudar de lugar.
 
 A ordem do que falta fazer está nas raias, em `docs/roadmap.html`. O GitHub mostra só o código dessa página: abra o arquivo no navegador, a partir da sua cópia do projeto. A [prévia das raias](raias-previa.html), desta pasta, ficou como registro: é anterior ao adiamento do Redis.
 
@@ -76,30 +76,30 @@ O único teste que procurou um limite foi o das listas de motos, com até 50 cli
 | Tema | Situação | Onde |
 |---|---|---|
 | Cliente-servidor | Visto | Desenho 2 da [revisão da arquitetura](../architecture-review.md). O front-end chega na [31](https://github.com/Algorithimo/moto-rental-platform/issues/31) |
-| TLS e certificados (a proteção do HTTPS) | Em parte, só na nuvem | A API publicada [não aceita HTTP](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/infra/api.json#L63), e a conexão com o banco [confere o certificado](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/infra/api.json#L100). Localmente é HTTP, e o Azure está desligado desde 29/12/2026. Não achei issue para TLS local |
+| TLS e certificados (a proteção do HTTPS) | Em parte, só na nuvem | A API publicada [não aceita HTTP](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/infra/api.json#L63), e a conexão com o banco [confere o certificado](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/infra/api.json#L100). Localmente é HTTP, e o Azure está desligado desde 29/12/2026. Não achei issue para TLS local |
 
 ### Processadores, concorrência e paralelismo
 
 | Tema | Situação | Onde |
 |---|---|---|
 | Como o processador funciona | Não está | O mais perto é um efeito: com 1/4 de CPU, a API [demora minutos para atingir seu ritmo](../milestone-1/192-rental-creation-time/result.md) |
-| Concorrência (várias tarefas em andamento) | Visto, é o ponto forte | [ADR 0006](../adr/0006-concurrency.md) e os [testes com 12 pedidos juntos](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ConcurrencyTests.cs#L46) |
-| Paralelismo (tarefas no mesmo instante) | Em parte | API e worker rodam em paralelo, mas o envio de eventos é [um por vez de propósito](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs#L53), para manter a ordem |
-| Processos e threads | Em parte | Dois processos: a [API](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Api/Program.cs) e o [worker](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Worker/Program.cs). As threads ficam por conta do .NET |
+| Concorrência (várias tarefas em andamento) | Visto, é o ponto forte | [ADR 0006](../adr/0006-concurrency.md) e os [testes com 12 pedidos juntos](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/ConcurrencyTests.cs#L46) |
+| Paralelismo (tarefas no mesmo instante) | Em parte | API e worker rodam em paralelo, mas o envio de eventos é [um por vez de propósito](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs#L53), para manter a ordem |
+| Processos e threads | Em parte | Dois processos: a [API](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Api/Program.cs) e o [worker](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Worker/Program.cs). As threads ficam por conta do .NET |
 | Context switching (o processador trocar de tarefa) | Não está | Nada mede isso |
-| Síncrono e assíncrono | Visto | Dentro do código, com `async/await` ([exemplo](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs#L33)). Entre processos, pela fila ([ADR 0008](../adr/0008-transactional-outbox.md)) |
-| Bloqueante e não bloqueante | Visto no código | O teste de conexão com a fila [bloqueia](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQConnectionProbe.cs#L19) e por isso roda em outra thread; as consultas ao banco não bloqueiam |
+| Síncrono e assíncrono | Visto | Dentro do código, com `async/await` ([exemplo](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs#L33)). Entre processos, pela fila ([ADR 0008](../adr/0008-transactional-outbox.md)) |
+| Bloqueante e não bloqueante | Visto no código | O teste de conexão com a fila [bloqueia](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQConnectionProbe.cs#L19) e por isso roda em outra thread; as consultas ao banco não bloqueiam |
 | CPU bound e I/O bound (gastar cálculo ou gastar espera) | Visto, com medida | Criar um aluguel é I/O bound: na nuvem, 7 viagens de 14 ms são 98 ms só de espera, contra uns [5 ms fora do banco](../milestone-1/192-rental-creation-time/result.md) |
 
 ### Transações e ACID
 
 | Tema | Situação | Onde |
 |---|---|---|
-| Atomicidade (tudo ou nada) | Visto | [Moto e evento no mesmo commit](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs#L90) |
-| Consistência (as regras sempre valem) | Visto | [Um aluguel ativo por moto](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs#L103), garantido pelo banco |
+| Atomicidade (tudo ou nada) | Visto | [Moto e evento no mesmo commit](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs#L90) |
+| Consistência (as regras sempre valem) | Visto | [Um aluguel ativo por moto](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs#L103), garantido pelo banco |
 | Isolamento (uma transação não atrapalha a outra) | Visto | [ADR 0011](../adr/0011-motorcycle-row-lock.md) |
 | Durabilidade (o que foi gravado fica) | Em parte | Vem do PostgreSQL. O projeto só provou que [os dados ficam quando a API reinicia](../milestone-1/018-managed-postgres/result.md) |
-| Commit e rollback | Visto | [Transação aberta e confirmada à mão](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs#L73). Um erro antes do commit desfaz tudo |
+| Commit e rollback | Visto | [Transação aberta e confirmada à mão](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs#L73). Um erro antes do commit desfaz tudo |
 | Autocommit (cada comando se confirma sozinho) | Visto, discreto | Criar o aluguel é um comando só, sem transação aberta à mão ([final do ADR 0011](../adr/0011-motorcycle-row-lock.md)) |
 | Níveis de isolamento | Em parte | Usa *Read Committed*, em que cada comando vê o que já foi confirmado. *Serializable*, o mais rígido, foi comparado e recusado no ADR 0011. *Repeatable Read* não aparece |
 
@@ -107,13 +107,13 @@ O único teste que procurou um limite foi o das listas de motos, com até 50 cli
 
 | Tema | Situação | Onde |
 |---|---|---|
-| Vertical (máquina maior) | Não está | O tamanho é [fixo em 1/4 de CPU](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/infra/api.json#L78). Na nuvem, ninguém mediu com outro |
-| Horizontal (mais cópias) | Em parte | As regras no banco e a chave de repetição foram pensadas para várias cópias, mas a API roda com [no máximo uma](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/infra/api.json#L130). A [69](https://github.com/Algorithimo/moto-rental-platform/issues/69) prevê mais de uma |
+| Vertical (máquina maior) | Não está | O tamanho é [fixo em 1/4 de CPU](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/infra/api.json#L78). Na nuvem, ninguém mediu com outro |
+| Horizontal (mais cópias) | Em parte | As regras no banco e a chave de repetição foram pensadas para várias cópias, mas a API roda com [no máximo uma](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/infra/api.json#L130). A [69](https://github.com/Algorithimo/moto-rental-platform/issues/69) prevê mais de uma |
 | Elasticidade e autoscaling (crescer e encolher sozinho) | Em parte | Só entre zero e uma cópia. [Voltar do zero levou 27 segundos](../milestone-1/016-first-deploy/result.md) na primeira medida e 46,4 na última |
 | Load balancer de camada 4 e 7 (divide por conexão ou lendo o HTTP) | Não está | O Azure põe uma entrada HTTP na frente da API, mas com uma cópia não há o que dividir |
 | Algoritmos de balanceamento | Não está | Nem previsto |
 
-**Uma limitação boa para estudar aqui.** O limite de 100 pedidos por minuto é contado [na memória de cada processo](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Api/Limits/RateLimiting.cs#L17). Com duas cópias da API, cada uma contaria separado, e o limite real chegaria perto do dobro. É minha leitura do código; ninguém testou.
+**Uma limitação boa para estudar aqui.** O limite de 100 pedidos por minuto é contado [na memória de cada processo](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Api/Limits/RateLimiting.cs#L17). Com duas cópias da API, cada uma contaria separado, e o limite real chegaria perto do dobro. É minha leitura do código; ninguém testou.
 
 ### System design e arquitetura
 
@@ -132,7 +132,7 @@ O único teste que procurou um limite foi o das listas de motos, com até 50 cli
 | Orquestração (um serviço central comanda os passos) | Não está | |
 | Saga (vários passos em bancos diferentes, com desfazer) | Não está | Não há dois bancos a coordenar. O pagamento simulado ([66](https://github.com/Algorithimo/moto-rental-platform/issues/66) a [68](https://github.com/Algorithimo/moto-rental-platform/issues/68)) é o mais perto, e não foi planejado como saga. O outbox costuma ser uma peça das sagas |
 | Strangler Fig (trocar um sistema antigo aos poucos) | Não está | Não há sistema antigo sendo substituído |
-| Domain-Driven Design (código com o desenho do negócio) | Em parte | Tem as peças menores: [entidades com regras](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs) e [objetos de valor](https://github.com/Algorithimo/moto-rental-platform/blob/7351f2b/MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs). Não tem a divisão em contextos, que é a que orienta a separação em microsserviços |
+| Domain-Driven Design (código com o desenho do negócio) | Em parte | Tem as peças menores: [entidades com regras](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs) e [objetos de valor](https://github.com/Algorithimo/moto-rental-platform/blob/5da33cb/MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs). Não tem a divisão em contextos, que é a que orienta a separação em microsserviços |
 
 Isso não é defeito. Pela sua própria regra, separar em microsserviços exigiria uma limitação provada, e hoje não há nenhuma.
 

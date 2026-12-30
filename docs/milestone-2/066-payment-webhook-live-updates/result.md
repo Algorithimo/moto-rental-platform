@@ -40,7 +40,7 @@ Decided later, by the owner on 2026-12-30: PA-104 and PA-105 (the screens first 
 
 ## Sent back by the review
 
-The review refused commit `4bd19ce` of pull request 322 with four corrections of text.
+The review refused commit `c1c88e2` of pull request 322 with four corrections of text.
 
 | Refused | What changed |
 |---|---|

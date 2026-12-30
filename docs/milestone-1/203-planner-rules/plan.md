@@ -107,7 +107,7 @@ C1 to C9 pass before the orchestrator starts, and the texts are committed: the b
 | # | Step | Expected | Evidence |
 |---|---|---|---|
 | O1 | **The key, before the run.** Written from the plan, the result and the tests of #185 as merged. Three groups, as in the measurement on #188: behaviours of the real plan; what the implementation or the review asked for and the plan did not have (kept apart, for example the cases added after the review); rules of the project for this issue. It says how each item is marked (1, 0.5, 0, wrong) and which result would change the text of the agent | The key is committed before the run starts: the time of the commit is earlier than the first message of the transcript | `evidence/04-key-185.md` |
-| O2 | **The blind folder**, outside the project so that no `CLAUDE.md` or agent of a parent folder is loaded: `git archive ca24b1c` unpacked, with no `.git`; over it the agent, the skill, the guard and `docs/tools/check-plan.mjs` from the commit of the texts. `CLAUDE.md` stays the one of ca24b1c: the one of today has what #185 taught | No `docs/issues/185-*` in the folder; `Driver.cs` still compares the birth date with its hour (`birthDate > maxDate`) | `evidence/05-run-185.txt` |
+| O2 | **The blind folder**, outside the project so that no `CLAUDE.md` or agent of a parent folder is loaded: `git archive c22acaf` unpacked, with no `.git`; over it the agent, the skill, the guard and `docs/tools/check-plan.mjs` from the commit of the texts. `CLAUDE.md` stays the one of c22acaf: the one of today has what #185 taught | No `docs/issues/185-*` in the folder; `Driver.cs` still compares the birth date with its hour (`birthDate > maxDate`) | `evidence/05-run-185.txt` |
 | O3 | **The run**: a headless session in that folder launches `planejador` with the text of the issue and nothing else (no fact, no hint about the solution, no model set). The text is the body of the issue without what was added after the work: links to the plan, corrections, comments | The agent finishes and reports | `evidence/05-run-185.txt`; the plan in `evidence/06-plan-185.md` |
 | O4 | **Read from the transcript, not from the report**: the model; the text of the skill in the context before the first tool call; every path read; every path written. Then `check-plan.mjs` on the plan, by hand, because the hooks do not run in that folder | An Opus model in every message of the agent; no path outside the folder; one file written, the plan; 0 problems | `evidence/05-run-185.txt` |
 | O5 | **The marks**: an agent that is not told who wrote the plan or what is expected marks it against the key, quoting the line of the plan for each item | A mark for each item, and the limits next to them: one issue, one run, up to 1.5 points between two runs of the same text on #188 | `evidence/07-marks-185.md` |
@@ -124,7 +124,7 @@ The fix of #185 was one comparison in `Driver.SetBirthDate`: no lock, no transac
 
 | # | Step | Expected | Evidence |
 |---|---|---|---|
-| O6 | The same steps O2 to O5 on #188 (parent commit 5db88b7), with the key that was written for the first measurement | Each mechanism has its scenarios of failure, with the answer and what is stored; the mark is not below what v3 on Opus had (9.5 and 8.5 of 12) by more than the 1.5 points that two runs differ | `evidence/08-mechanisms-188.md`: key, model, form, marks and the answer to question 3; the plan in `evidence/09-plan-188.md` |
+| O6 | The same steps O2 to O5 on #188 (parent commit 9298257), with the key that was written for the first measurement | Each mechanism has its scenarios of failure, with the answer and what is stored; the mark is not below what v3 on Opus had (9.5 and 8.5 of 12) by more than the 1.5 points that two runs differ | `evidence/08-mechanisms-188.md`: key, model, form, marks and the answer to question 3; the plan in `evidence/09-plan-188.md` |
 
 What it proves is narrow, and the evidence says so: the final text, which is not v3 word for word, still does on #188 what v3 did. It does not prove the rule on an issue the rule was not written from. #73 (idempotency key) would; it needs a key of its own. See "Decisions for the owner".
 
@@ -189,5 +189,5 @@ Each one is planned with the recommended option.
 ## Not confirmed
 
 - That `opus` in the frontmatter gives the model of the measurement (`claude-opus-5-6`): O4 reads it from the transcript.
-- That ca24b1c has no folder or text of the work of #185: there is no shell here to read that commit; O2 checks it.
+- That c22acaf has no folder or text of the work of #185: there is no shell here to read that commit; O2 checks it.
 - How the runs on Opus of the measurement were given their model: every version of the text that was kept says `model: fable`.

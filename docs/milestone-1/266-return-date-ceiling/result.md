@@ -18,7 +18,7 @@ The last day a return accepts is the later of today, in the time zone of the bus
 | The document states the last day, and its example is accepted | Met | `ApiDocumentTests` (`evidence/04`; the example test is green in `evidence/06`) |
 | The characterization differs only in the steps of the late return | Met | `evidence/05` |
 | D47 marked, pages updated, checkers with 0 problems | Met | `evidence/07` |
-| Refusal and accepted return seen at the public URL | Met | 2026-12-29, after the merge (`13fe45c`): `evidence/07-public-url.txt` |
+| Refusal and accepted return seen at the public URL | Met | 2026-12-29, after the merge (`43b17e5`): `evidence/07-public-url.txt` |
 
 ## Characterization
 

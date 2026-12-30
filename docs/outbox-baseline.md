@@ -14,7 +14,7 @@ It takes about five minutes. It builds the API and the worker, runs them against
 
 ## Recorded runs
 
-2026-12-27, two runs of the same code (commit `98d0ff7`). Full reports with their conditions: [run 1](milestone-1/195-outbox-baseline/evidence/run1.md), [run 2](milestone-1/195-outbox-baseline/evidence/run2.md).
+2026-12-27, two runs of the same code (commit `03ee8b0`). Full reports with their conditions: [run 1](milestone-1/195-outbox-baseline/evidence/run1.md), [run 2](milestone-1/195-outbox-baseline/evidence/run2.md).
 
 Conditions: AMD Ryzen 5 5600 (6 cores, 12 logical processors), 32 GB of memory, Windows 11; Docker 28.3.2 with 6 processors and 7.8 GiB, running PostgreSQL 16.16, RabbitMQ 3.13.7 and k6 2.4.0; API and worker in Release with .NET SDK 10.0.405, outside Docker. Outbox: polling interval 1 s, batch of 20, default largest wait between retries. The limit of requests of the API was raised to 1,000,000 a minute for the run.
 
@@ -42,7 +42,7 @@ It tells a difference: with `POLLING_INTERVAL_SECONDS=5` the delay of the 2 per 
 ## What the numbers say, and do not
 
 - At a steady rate the delay is the wait for the next round: the median is about half of the interval and the largest about one interval. A change that does not poll should move these.
-- The steady rates repeat within a few tens of milliseconds. A third run of the same code, made right after the test suite ([run 4](milestone-1/195-outbox-baseline/evidence/run4-after-test-suite.md), commit `393eb9e`, which changes no code of `98d0ff7`), gave 520 / 980 / 1024 and 515 / 977 / 1035 ms until sent. Across the three, medians and 95th percentiles differed by up to 18 ms and the largest by up to 143 ms.
+- The steady rates repeat within a few tens of milliseconds. A third run of the same code, made right after the test suite ([run 4](milestone-1/195-outbox-baseline/evidence/run4-after-test-suite.md), commit `e884f3b`, which changes no code of `03ee8b0`), gave 520 / 980 / 1024 and 515 / 977 / 1035 ms until sent. Across the three, medians and 95th percentiles differed by up to 18 ms and the largest by up to 143 ms.
 - The burst does not repeat as well: in that third run it gave 438 / 473 / 474 ms and 0.47 s until the line was empty, against 229 to 247 ms (median) and 0.24 to 0.25 s in the two runs of the table, close to twice. Compare a future change (change data capture, for example) by the steady parts, or repeat the burst several times. Why it differed was not measured.
 - "Notified" can be a millisecond or two shorter than "sent": `SentAt` is taken after the broker confirmed the message, and the consumer may already have it by then.
 - The burst has its own length, which depends on how fast the API answers one user; its times are not comparable with those of the steady parts. "Line empty" is read from the database, from the last `OccurredAt` of the burst to its last `SentAt`.

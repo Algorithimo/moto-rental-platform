@@ -8,7 +8,7 @@
 
 ## The measurement
 
-Three runs of the workflow on `main`, 2026-12-26, image of commit 69747d5, 30 samples per endpoint, one virtual user. Server time, 95th percentile, in milliseconds; the whole reports are in `evidence/09` to `11`.
+Three runs of the workflow on `main`, 2026-12-26, image of commit 49d6858, 30 samples per endpoint, one virtual user. Server time, 95th percentile, in milliseconds; the whole reports are in `evidence/09` to `11`.
 
 | Endpoint | Run 1, minutes after a deploy | Run 2, after a start from zero | Run 3, two minutes after run 2 |
 |---|---|---|---|

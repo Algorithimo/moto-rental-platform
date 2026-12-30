@@ -4,7 +4,7 @@
 
 - The return date is a day of the calendar in the entity: the result of the calculation takes `Period.WithReturnDate(returnDate).EndDate`, and `ProcessReturn` keeps that day. Two lines of `Rental.cs` are the whole change in the production code.
 - The simulation of a return had the same defect by the same rule (both read one calculation) and is fixed with it, with its own test.
-- The line is there since the first commit of the code (d5503d0, `evidence/02-origin.txt`). The column is a `date` and removed the hour when the row was saved, so only the answer built from the entity in memory showed it.
+- The line is there since the first commit of the code (db8dadf, `evidence/02-origin.txt`). The column is a `date` and removed the hour when the row was saved, so only the answer built from the entity in memory showed it.
 
 ## Answers that changed
 

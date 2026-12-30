@@ -3,7 +3,7 @@
 ## What was done
 
 - `Driver.SetBirthDate` compares and stores the day of the calendar: the hour and the kind of the date are removed before the comparison with the limits of 18 and 100 years. It is the only change in the production code.
-- The defect is there since the first commit of the code (d5503d0, `evidence/05-origin.txt`): the entity compared the instant sent with the midnight of the limit, so any hour after 00:00 on the 18th birthday was "too young", while the validator compared days and accepted.
+- The defect is there since the first commit of the code (db8dadf, `evidence/05-origin.txt`): the entity compared the instant sent with the midnight of the limit, so any hour after 00:00 on the 18th birthday was "too young", while the validator compared days and accepted.
 - A test asks the validator and the entity about the same birth dates with the same "today" and requires one verdict: the day before, the day and the day after the 18th birthday, both sides of the limit of 100 years, 29 February as today and as the birthday, each in five written forms (`BirthDateAgreementTests`).
 
 ## Answers that changed

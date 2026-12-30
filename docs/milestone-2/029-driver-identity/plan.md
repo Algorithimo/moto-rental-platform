@@ -2,7 +2,7 @@
 
 Approach: bdd+tdd
 
-Issue: [#29](https://github.com/Algorithimo/moto-rental-platform/issues/29). Planned on 2026-12-29, from `main` at 9338702 (after #88), whose suite has 606 unit and 616 integration tests. Nothing was run to write this plan.
+Issue: [#29](https://github.com/Algorithimo/moto-rental-platform/issues/29). Planned on 2026-12-29, from `main` at 34a5d33 (after #88), whose suite has 606 unit and 616 integration tests. Nothing was run to write this plan.
 
 **Today.** Since #28 the API knows who calls, and does not use it. Any person with the role `driver` reads the documents of another driver, changes the photo and closes the rental, with only an id. The rental is created for the `driverId` of the body.
 

@@ -4,7 +4,7 @@ Approach: verification
 
 ## Practice
 
-Documentation by reader need: each sentence is checked against the code at `e214c73` before it is rewritten. A sentence that the code does not contradict is left as it is. The pages that describe the present are corrected; a dated record (decision record, diagnosis, progress record, result of an issue) is not rewritten.
+Documentation by reader need: each sentence is checked against the code at `8a04891` before it is rewritten. A sentence that the code does not contradict is left as it is. The pages that describe the present are corrected; a dated record (decision record, diagnosis, progress record, result of an issue) is not rewritten.
 
 ## Alternatives considered
 

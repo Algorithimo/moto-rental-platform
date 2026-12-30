@@ -6,9 +6,9 @@ Approach of the issue: **bdd+tdd** (specification by example). A defect: first t
 
 On the 18th birthday, `birthDate: "2008-12-25T10:00:00"` passed the request validator, which compares days, and was refused by the entity, which compared the hour too: 409, "Driver must be at least 18 years old". The same day sent as `2008-12-25` was accepted. Reproduced in the domain and through the API (`evidence/01-red.txt`).
 
-**Where it came from** (`evidence/05-origin.txt`). `git log -S"birthDate > maxDate"` and `git blame` both give `d5503d0` ("Projeto Concluido"), the first commit of the code. The message says nothing about the rule. The code shows why it is that way: the entity received a `DateTime`, compared it as it came with `DateTime.Today.AddYears(-18)`, which is a midnight, and took `.Date` only when assigning the property. The validator of the same commit compared `birthDate.Date`. The two read as one rule and differ only for a date with an hour. #6 changed where "today" comes from and left the comparison.
+**Where it came from** (`evidence/05-origin.txt`). `git log -S"birthDate > maxDate"` and `git blame` both give `db8dadf` ("Projeto Concluido"), the first commit of the code. The message says nothing about the rule. The code shows why it is that way: the entity received a `DateTime`, compared it as it came with `DateTime.Today.AddYears(-18)`, which is a midnight, and took `.Date` only when assigning the property. The validator of the same commit compared `birthDate.Date`. The two read as one rule and differ only for a date with an hour. #6 changed where "today" comes from and left the comparison.
 
-`git bisect` was not used: the first commit already has the comparison, so there is no good commit to start from, and the signature of the entity changed in #6, so one unit test does not compile across the history. The Domain project of `d5503d0` was built apart and refused the 10:00 form.
+`git bisect` was not used: the first commit already has the comparison, so there is no good commit to start from, and the signature of the entity changed in #6, so one unit test does not compile across the history. The Domain project of `db8dadf` was built apart and refused the 10:00 form.
 
 ## The fix
 

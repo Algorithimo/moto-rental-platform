@@ -273,7 +273,7 @@ The questions 5 to 9 that were left to it above, answered in the [result](../mil
 - **A driver sees and changes only what is theirs, and the administrator reads any (D214).** What belongs to another answers 404, as an id that does not exist. Who has both roles still changes only their own.
 - **A person who is not a driver** finds none at `/api/drivers/me` (404, D213) and is refused a rental with 409.
 - **The caller is in the scope of the idempotency key (D211)**, said in [ADR 0009](0009-idempotency-key.md).
-- **Whose is the document of a sign-up** is not answered: nothing the platform has can tell. It waits for the owner (PA-106).
+- **Whose is the document of a sign-up** is not answered: nothing the platform has can tell. It was left to the owner, who answered on 2026-12-30 (PA-106).
 
 ## Sources
 

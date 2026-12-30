@@ -4,7 +4,7 @@ Approach of the issue: **bdd+tdd**. Practice chosen by the owner on 2026-12-24: 
 
 ## How it is today, and after
 
-| | Today (`main` at `0eb09fc`) | After |
+| | Today (`main` at `add5aff`) | After |
 |---|---|---|
 | What is retried | Any exception, three attempts one second apart | Only a failure that can pass: an answer that did not arrive in time, a dropped connection to the database or to the broker. Anything else is thrown on the attempt that met it |
 | Who decides | Nobody: `catch (Exception)` | `TransientFailures.IsTransient`, in `Infrastructure/Services`, which knows the errors of Npgsql and of the RabbitMQ client and looks inside the wrappers of the object mapper |

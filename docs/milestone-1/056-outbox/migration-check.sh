@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 export MSYS_NO_PATHCONV=1
 
-BEFORE="${BEFORE:-0eae9cf}"
+BEFORE="${BEFORE:-291129e}"
 name="moto-rental-056-$$"
 server="$name-postgres"
 image="$name-migrator"

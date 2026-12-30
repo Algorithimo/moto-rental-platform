@@ -4,7 +4,7 @@
 
 ## What was done
 
-[`docs/system-use-cases.md`](../../system-use-cases.md), version 1.0: 19 system use cases, 15 detailed and 4 in one line, derived from the business use cases, the requirements, the rules, the decision records and the code at `6465db5`. A [script](evidence/check-use-cases.mjs) compares it with them. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
+[`docs/system-use-cases.md`](../../system-use-cases.md), version 1.0: 19 system use cases, 15 detailed and 4 in one line, derived from the business use cases, the requirements, the rules, the decision records and the code at `85f9852`. A [script](evidence/check-use-cases.mjs) compares it with them. No code of the product changed, so no request can show anything and nothing was checked on the Compose stack. The .NET suite was not run here: the pipeline runs it on the pull request.
 
 ## Acceptance criteria
 

@@ -26,7 +26,7 @@ with the table green. Each kind of refusal is broken on purpose at the end.
 ## What each operation does today
 
 Every entry is a **Warning**, in the category of its service (`ILogger<DriverService>` and so on). `m` is the message of
-the exception. Lines are the ones of `main` d59f911.
+the exception. Lines are the ones of `main` 5d595ff.
 
 | # | Operation | Exception | Kind (status) | Sentence | Entry (template) | Exception in the log |
 |---|---|---|---|---|---|---|

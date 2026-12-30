@@ -12,7 +12,7 @@ TDD, a defect first: the test that reproduces it is seen failing on the code as 
 property of the request type. A property with no setter has `JsonPropertyInfo.Set` null
 ([documentation](https://learn.microsoft.com/dotnet/api/system.text.json.serialization.metadata.jsonpropertyinfo.set):
 such a property is skipped on deserialization), and `field.Set!` throws `NullReferenceException` when the field is sent
-with a readable value. Introduced by #212 (merge 6403bf7).
+with a readable value. Introduced by #212 (merge 310e646).
 
 The change: a property with no setter is not one of the known fields. The field is then ignored, with a readable or an
 unreadable value, as a name that is no field.

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using MotorcycleRental.Domain.Entities;
 using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.IntegrationTests.Support;
@@ -18,6 +19,7 @@ namespace MotorcycleRental.IntegrationTests;
 public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
 {
     private const int Requests = 12;
+    private const string AlreadyRegistered = "You are already registered as a driver";
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
@@ -105,6 +107,44 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         // The refused ones leave no event behind
         var waiting = await api.OnDatabaseAsync(db => db.OutboxMessages.AsNoTracking().ToListAsync());
         Assert.Contains(answers.Single(a => a.IsCreated()).Id.ToString(), Assert.Single(waiting).Payload);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task One_person_signed_up_many_times_at_the_same_moment_is_one_driver(bool sameDocuments)
+    {
+        var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() => sameDocuments
+            ? api.Client.SignUpDriverAsync()
+            : api.Client.SignUpDriverAsync(cnpj: $"{10000000000000 + i}", cnhNumber: $"{10000000000 + i}"))));
+
+        Assert.Equal(1, await api.OnDatabaseAsync(db => db.Drivers.CountAsync()));
+        Assert.True(answers.Count(a => a.IsCreated()) == 1, $"Answers: {Describe(answers)}");
+        Assert.All(answers.Where(a => !a.IsCreated()), a => a.AssertRefused(AlreadyRegistered));
+    }
+
+    /// <summary>The first sign-up was written and not confirmed, and the second, of the same person, waits for it in an index.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_sign_up_that_waits_for_another_of_the_same_person_answers_as_if_it_had_come_after(bool firstIsConfirmed)
+    {
+        Task<Answer> second;
+        await using (var first = await HeldTransaction.StartAsync(api, async db =>
+        {
+            db.Drivers.Add(new Driver(TestIssuer.Subject, "Driver One", "98765432000110", new DateTime(1990, 5, 15), "10987654321", CNHType.A, ApiFixture.Today));
+            await db.SaveChangesAsync();
+        }))
+        {
+            second = api.Client.SignUpDriverAsync();
+            await api.UntilWaitingForALockAsync();
+            if (firstIsConfirmed) await first.CommitAsync();
+        }
+
+        if (firstIsConfirmed) (await second).AssertRefused(AlreadyRegistered);
+        else (await second).AssertCreated();
+        var stored = await api.OnDatabaseAsync(db => db.Drivers.AsNoTracking().SingleAsync());
+        Assert.Equal(firstIsConfirmed ? "98765432000110" : "12345678000195", stored.CNPJ.Value);
     }
 
     [Theory]

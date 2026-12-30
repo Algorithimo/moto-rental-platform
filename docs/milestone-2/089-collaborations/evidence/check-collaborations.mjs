@@ -115,7 +115,9 @@ for (const [, id] of all(three, /^### (COL-\d+) /gm)) {
   const messages = all(drawing, /^\s*(\w+)\s*(?:-{1,2}(?:>>|x|\))|-{1,2}>)\s*(\w+)\s*:/gm).map((m) => [m[1], m[2]]);
   for (const end of unique(messages.flat())) if (!names[end]) differ(`drawings: ${id}: ${end} is not declared`);
   const covered = messages.map(() => 0);
-  for (const [range, state, where] of rowsOf(text, /^\d+( to \d+)?$/)) {
+  const [steps, stops = ''] = text.split('**If it stops here**');
+  for (const [after] of rowsOf(stops, /^\d+$/)) if (!messages[after - 1]) differ(`failures: ${id}: after step ${after}, which the drawing has not`);
+  for (const [range, state, where] of rowsOf(steps, /^\d+( to \d+)?$/)) {
     const [from, to = from] = range.split(' to ').map(Number);
     if (!/^(exists|planned \(#\d+(, #\d+)*\))$/.test(state)) differ(`steps: ${id} ${range}: state "${state}"`);
     for (let n = from; n <= to; n++) {

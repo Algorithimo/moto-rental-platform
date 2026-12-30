@@ -7,7 +7,7 @@
 - Decided by: the repository owner for who asks for the charge (the platform, when it registers the return: PA-93, 2026-12-29); the rest is the recommended option, taken without waiting (D208 to D210 in [milestones.md](../milestones.md))
 - Issue: #66
 
-Nothing of this record is built yet. It is what #67, #320, #68, #69 and #70 build from.
+The simulator is built (#67); how it keeps the charges and what a restart changes is D218 in [milestones.md](../milestones.md). The rest is not built yet: it is what #320, #68, #69 and #70 build from.
 
 ## Context and problem
 
@@ -341,7 +341,7 @@ The text above is left as it was accepted. The decision stands: the channel is S
 
 **Two steps, both in #70, each one measured.**
 
-1. The screen asks. While it is open, the screen of the payment, the list of motorcycles and the list of notifications read the state again every 5 s, by the API of today. This step does not need #69. It is measured.
+1. The screen asks. While it is open, the screen of the payment, the list of motorcycles and the list of notifications read the state again every 5 s, by requests to the API. For the motorcycles and the notifications that is the API of today; the state of a payment can be read only after #320 and #68. This step does not need #69. It is measured.
 2. The server tells. The application connects to the channel of #69 and reads the state when a notice arrives and each time a connection opens. The question of step 1 stays as a **reserve**, every 60 s. It is measured in the same way. #69 makes the channel possible to turn off by a setting, so that #70 can measure without it.
 
 Each measurement is the time from the change being stored to the screen showing it (at least 30 changes, median and slowest) and the requests a minute of one open screen, on the local Compose stack. Nothing was measured yet. The 5 s and the 60 s are choices and settings of who wrote the plan, not of the owner, and neither was measured.

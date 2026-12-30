@@ -1,0 +1,61 @@
+
+$ node docs/tools/check-artifacts.mjs
+22 pages read
+definitions: BR 22, DR 5, FR 34, FT 118, NFR 16, RK 42, SUC 19, UC 15, UT 106
+0 problems
+exit code 0
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+docs/requirements-specification.md: 31 references, 0 broken
+
+
+165 references, 0 broken
+exit code 0
+
+$ node docs/tools/check-roadmap.mjs
+143 listed issues, 57 tasks: 0 problems, 0 warnings
+exit code 0
+
+$ node docs/tools/check-plan.mjs docs/milestone-2/067-payment-simulator/plan.md
+1 plans checked, 0 problems
+exit code 0
+
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+tables: 6 and 6; unique indexes: 9; foreign keys: 2
+services: 10; decision records: 11; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 43
+0 differences
+exit code 0
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 6 = 21, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit code 0
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+requirements: 29 with a case, 5 listed with none
+states: automated 57, partly automated 40, no test 2, planned 16, checked by a script 1, partly checked by a script 2
+tests pointed to: 121; sentences checked: 66; open issues named: 12; issues that receive cases: 14
+0 differences
+exit code 0
+
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+flows: 111 in the 14 use cases, 81 in a state, 30 in the list of the ones with none
+sentences: 43 of the API, 109 of the screen; amounts: 5 plans, 5 returns
+look: 5672 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
+21 seconds, 0 differences
+exit code 0
+
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+in the sources: states 104, walk steps compared 42, functional cases 118
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit code 0
+
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+ℹ tests 100
+ℹ pass 100
+ℹ fail 0

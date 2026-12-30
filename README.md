@@ -8,7 +8,7 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 
 ## Estado atual
 
-- Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API e do worker e os inicia com o banco e o broker. A API foi publicada no Azure, e o ambiente está desligado desde 2026-12-29 até a migração para o Azure ([roadmap](docs/roadmap.md), Milestone 5): hoje nada responde numa URL pública. O worker e o broker nunca foram publicados (veja [Nuvem (Azure)](#nuvem-azure)).
+- Roda em uma máquina com um comando: o Docker Compose constrói as imagens da API, do worker e do simulador de pagamento e os inicia com o banco e o broker. A API foi publicada no Azure, e o ambiente está desligado desde 2026-12-29 até a migração para o Azure ([roadmap](docs/roadmap.md), Milestone 5): hoje nada responde numa URL pública. O worker e o broker nunca foram publicados (veja [Nuvem (Azure)](#nuvem-azure)).
 - Tem testes unitários das regras de locação e devolução, dos objetos de valor (placa, CNPJ, CNH) e dos validadores de entrada (`MotorcycleRental/tests/MotorcycleRental.UnitTests`) e testes de integração do cadastro, da locação e da devolução contra um PostgreSQL em contêiner, criado pelas migrations, e do evento de moto cadastrada passando pela tabela de saída e por um RabbitMQ em contêiner, também com o broker parado (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests`). Um workflow do GitHub Actions compila e roda todos os testes a cada pull request e a cada push na `main`, com relatório de cobertura (`.github/workflows/ci.yml`). A API pede um token do provedor de identidade (o Keycloak do Compose, com duas pessoas de teste) e cada operação aceita um papel (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/AuthorizationMatrixTests.cs`), e cada entregador só alcança o que é dele (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/CrossDriverTests.cs`). Cada lacuna tem sua issue no [roadmap](docs/roadmap.md).
 - Este README só afirma o que existe no código, e cada afirmação aponta o arquivo. Dos passos de execução abaixo, foram executados em 2026-12-22 o PostgreSQL e o RabbitMQ do Compose, as migrations e a API com um cenário de 35 requisições ([docs/issues/004-dotnet10](docs/issues/004-dotnet10/result.md)); o pgAdmin não foi iniciado.
 
@@ -23,8 +23,8 @@ API para gerenciar aluguel de motos e entregadores, em .NET 10 com PostgreSQL e 
 | Serilog | Logs no console e em arquivo | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Swagger (Swashbuckle) | Página de documentação da API, ligada pela configuração `Swagger:Enabled` | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs` |
 | Keycloak 26.8.4 | Provedor de identidade local, com os papéis `admin` e `driver`; a API só acredita num token dele | `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `MotorcycleRental/docker-compose.yml` |
-| Docker | Imagens da API e do worker, do mesmo Dockerfile, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
-| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin, o RabbitMQ e o Keycloak locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
+| Docker | Imagens da API, do worker e do simulador de pagamento, do mesmo Dockerfile, com usuário sem privilégios | `MotorcycleRental/Dockerfile` |
+| Docker Compose | A API, o worker, o PostgreSQL, o pgAdmin, o RabbitMQ, o Keycloak e o simulador de pagamento locais; a API só inicia depois de o banco e o broker estarem saudáveis | `MotorcycleRental/docker-compose.yml` |
 
 ## Estrutura
 
@@ -35,7 +35,8 @@ MotorcycleRental/
 │   ├── MotorcycleRental.Application/     serviços, DTOs, validadores, interfaces dos serviços externos
 │   ├── MotorcycleRental.Infrastructure/  banco, repositórios, mensageria, arquivos
 │   ├── MotorcycleRental.Api/             controllers, middleware, inicialização
-│   └── MotorcycleRental.Worker/          processo sem HTTP que envia e consome os eventos
+│   ├── MotorcycleRental.Worker/          processo sem HTTP que envia e consome os eventos
+│   └── MotorcycleRental.PaymentSimulator/ simula o provedor de pagamento; não move dinheiro real
 ├── docs/                                 enunciado de origem, guia de cenários, diagrama do banco
 ├── tests/                                testes unitários e de integração
 ├── Dockerfile
@@ -50,7 +51,7 @@ MotorcycleRental/
 
 A árvore não é completa.
 
-`Api` e `Infrastructure` dependem de `Application` e `Domain`; `Domain` não depende de nenhum outro projeto.
+`Api` e `Infrastructure` dependem de `Application` e `Domain`; `Domain` não depende de nenhum outro projeto. `PaymentSimulator` não referencia nenhum e nenhum o referencia.
 
 ## Como rodar localmente
 
@@ -65,7 +66,7 @@ bash init-env.sh
 docker compose up -d --build --wait
 ```
 
-O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local e para cada pessoa de teste. O arquivo não é versionado. Se ele já existir, o script só acrescenta as senhas que faltam e deixa as outras linhas como estão: quem já tinha a pilha roda o script de novo antes do próximo `docker compose`, que sem isso para com a mensagem `run "bash init-env.sh" in this folder first`.
+O `init-env.sh` grava o arquivo `.env`, com uma senha aleatória para cada serviço local e para cada pessoa de teste, e os três segredos do simulador de pagamento. O arquivo não é versionado. Se ele já existir, o script só acrescenta as senhas que faltam e deixa as outras linhas como estão: quem já tinha a pilha roda o script de novo antes do próximo `docker compose`, que sem isso para com a mensagem `run "bash init-env.sh" in this folder first`.
 
 - API: http://localhost:8080/health/ready e http://localhost:8080/swagger
 - Painel do RabbitMQ: http://localhost:15672
@@ -97,7 +98,51 @@ As contas são criadas na primeira partida, e daí em diante ficam no banco: apa
 
 O Keycloak pede perto de 600 MB de memória (o limite do contêiner é 1 GB), uma imagem de 751 MB e cerca de um minuto na primeira partida.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker e o Keycloak com banco e broker em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os dois processos não rodam como root, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-29 ([a saída](docs/milestone-2/028-api-authorization/evidence/04-smoke.txt)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak e o simulador de pagamento com banco e broker em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os três processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 ([a saída](docs/milestone-2/067-payment-simulator/evidence/06-smoke.txt)).
+
+#### Simulador de pagamento
+
+**É um simulador: nenhum dinheiro real se move, e não existe dado de cartão nem de banco.** Ele faz o papel do provedor de pagamento: recebe a cobrança de uma locação e, 2 segundos depois, envia um evento assinado que diz que ela foi paga. O contrato é o [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md); o código, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator`. A plataforma ainda não pede a cobrança (#320) nem recebe o evento (#68): numa pilha recém-iniciada ele não envia nada, e o evento de uma cobrança feita à mão não encontra quem o receba.
+
+São dois endereços, cada um com o seu segredo, gravado no `.env`:
+
+| Endereço | Segredo | Para quê |
+|---|---|---|
+| `PUT http://localhost:8090/charges/{id da locação}` | `PAYMENT_CHARGE_SECRET` | Pedir uma cobrança |
+| `GET` e `PUT http://localhost:8091/mode` | `PAYMENT_CONTROL_SECRET` | Ler e trocar o modo das entregas, num teste |
+
+Na pasta `MotorcycleRental`, num shell bash:
+
+```bash
+set -a; . ./.env; set +a
+curl -X PUT -H "Authorization: Bearer $PAYMENT_CHARGE_SECRET" -d '{"amountInCents":21000,"currency":"BRL"}' \
+  http://localhost:8090/charges/00000000-0000-4000-8000-000000000001     # 201 {"simulated":true}
+curl -X PUT -H "Authorization: Bearer $PAYMENT_CONTROL_SECRET" -d '{"mode":"twice"}' http://localhost:8091/mode
+```
+
+A mesma cobrança outra vez responde 200; com outro valor, 409. Um evento que não recebe 2xx é enviado de novo depois de 5, 10, 20, 40, 80, 160 e 320 segundos, e depois disso o simulador desiste até alguém pedir a mesma cobrança. O modo vale para todas as cobranças até ser trocado:
+
+| Modo | O que faz |
+|---|---|
+| `normal` | Envia o evento uma vez, com a assinatura certa |
+| `refuse` | Recusa a cobrança com 422 e não envia evento |
+| `twice` | Envia o mesmo evento duas vezes |
+| `outOfOrder` | Segura o evento de uma cobrança até sair o da seguinte (ou por 60 segundos) |
+| `invalidSignature` | Assina com um segredo errado |
+| `oldEvent` | Assina com a hora de uma hora atrás |
+
+As cobranças ficam só na memória. Depois de reiniciar o simulador, a mesma cobrança responde 201 de novo e o evento dela tem o mesmo identificador; um evento que esperava nova tentativa só volta quando a cobrança é pedida outra vez, e uma cobrança recusada é esquecida.
+
+As configurações são variáveis de ambiente (`MotorcycleRental/src/MotorcycleRental.PaymentSimulator/SimulatorSettings.cs`); com um valor errado ele não sobe e diz qual é:
+
+| Chave | Padrão |
+|---|---|
+| `Webhook:Url`, para onde vai o evento | Nenhum; no Compose, o endereço da API que a #68 vai criar |
+| `Webhook:Secret`, com que o evento é assinado (`whsec_` e de 24 a 64 bytes em base64) | Nenhum |
+| `Charges:Secret`, `Controls:Secret`; os três segredos são diferentes | Nenhum |
+| `Charges:Url`, `Controls:Url` | `http://+:8080`, `http://+:8081` (dentro do contêiner) |
+| `Webhook:ConfirmAfterSeconds`, `Webhook:TimeoutSeconds`, `Webhook:FirstRetrySeconds`, até 3600 | `2`, `10`, `5` |
+| `Webhook:Attempts` | `8` |
 
 ### API pelo SDK, dependências no Compose
 
@@ -400,7 +445,7 @@ dotnet test MotorcycleRental/MotorcycleRental.sln                      # precisa
 dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests          # unitários e de arquitetura, sem Docker
 
 # Em MotorcycleRental/
-docker compose up -d --build --wait    # a API, o worker e as dependências
+docker compose up -d --build --wait    # a API, o worker, o simulador de pagamento e as dependências
 docker compose down
 
 # Na raiz: teste de fumaça da imagem

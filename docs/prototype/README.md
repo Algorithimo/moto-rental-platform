@@ -237,7 +237,7 @@ Not decided on every state: #303.
 
 ### `payment`: payment, driver
 
-All of it is planned (#67 to #70, #320), as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
+All of it is planned (#68 to #70, #320), as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|

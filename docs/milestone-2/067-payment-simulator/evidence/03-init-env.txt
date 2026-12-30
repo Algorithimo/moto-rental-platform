@@ -1,0 +1,15 @@
+$ bash docs/milestone-2/067-payment-simulator/evidence/init-env-check.sh
+== no file
+.env: random passwords written for POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD PAYMENT_CHARGE_SECRET PAYMENT_CONTROL_SECRET PAYMENT_WEBHOOK_SECRET
+PASS ten names with a value
+PASS the secret of the events has its prefix and 24 bytes in base64, with no sign of equality
+PASS the other nine are 48 hexadecimal digits, all different
+== again
+.env already has every password, kept as it is
+PASS the same file, byte for byte
+== over a file with the seven names of before #67
+.env: random passwords written for PAYMENT_CHARGE_SECRET PAYMENT_CONTROL_SECRET PAYMENT_WEBHOOK_SECRET
+PASS the old lines are first, as they were
+PASS three names were added
+PASS the new secret of the events is another one, in the same form
+ALL PASS

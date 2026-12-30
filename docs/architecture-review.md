@@ -2,7 +2,7 @@
 
 Três diagramas tirados do código em `main` no commit b4480dc (2026-12-24; os workflows do segundo foram atualizados em 2026-12-29, #281), na revisão que criou as issues #158 a #166. Descrevem o que existe, não o que está planejado; quando uma issue muda o que está desenhado, ela atualiza o diagrama no mesmo pull request. O conjunto, com o ambiente local, as tabelas e os endpoints, está em [architecture.md](architecture.md).
 
-## 1. Camadas: os cinco projetos e de quem cada um depende
+## 1. Camadas: os seis projetos e de quem cada um depende
 
 Fonte: as linhas `ProjectReference` de cada `.csproj`. Seta cheia: referência de projeto. Seta tracejada: projeto de teste.
 
@@ -13,6 +13,7 @@ flowchart TD
   Infra["<b>Infrastructure</b><br/>EF Core e PostgreSQL (com a outbox), RabbitMQ,<br/>arquivo em disco, retry"]
   App["<b>Application</b><br/>serviços, validadores,<br/>handler da notificação,<br/>despachante da outbox,<br/>interfaces dos serviços externos<br/>(mensageria, arquivos, retry)"]
   Dom["<b>Domain</b><br/>entidades, objetos de valor, preços,<br/>interfaces dos repositórios"]
+  Pay["<b>PaymentSimulator</b><br/>o provedor de pagamento simulado (#67)<br/>não referencia nenhum projeto,<br/>e nenhum o referencia"]
   Api --> App
   Api --> Infra
   Api --> Dom
@@ -28,11 +29,13 @@ flowchart TD
   UT -.-> Infra
   UT -.-> App
   UT -.-> Dom
+  UT -.-> Pay
   IT -.-> Api
   IT -.-> Worker
+  IT -.-> Pay
 ```
 
-Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165). As interfaces de mensageria, arquivos e retry saíram do Domain para a Application na #164 (princípio 8). Desde a #56 a API não publica: ela grava o evento junto com a moto, e só o Worker fala com o broker ([ADR 0008](adr/0008-transactional-outbox.md)).
+Os testes de arquitetura também carregam o Worker: ele não depende da Api e não guarda regra, só hospeda (princípio 7 do [ADR 0005](adr/0005-architecture-principles.md), #165). As interfaces de mensageria, arquivos e retry saíram do Domain para a Application na #164 (princípio 8). Desde a #56 a API não publica: ela grava o evento junto com a moto, e só o Worker fala com o broker ([ADR 0008](adr/0008-transactional-outbox.md)). O simulador de pagamento faz o papel de um programa de fora: divide com a plataforma só o contrato do [ADR 0012](adr/0012-payment-events-and-live-updates.md) (princípio 9, #67).
 
 ## 2. Implantação: o que existe hoje no GitHub e no Azure
 

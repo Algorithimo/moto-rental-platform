@@ -185,6 +185,27 @@ services:
       retries: 5
       start_period: 180s
 
+  # The payment provider, a simulator: no real money moves (issue #67, docs/adr/0012-payment-events-and-live-updates.md).
+  # It takes charges on 8090 and sends signed events; the controls that a test uses are on 8091, with a secret of
+  # their own. It is not in the network of the client agent, and the smoke test fails if it enters it.
+  payment-simulator:
+    build:
+      context: .
+      target: payment-simulator
+    image: motorcycle-rental-payment-simulator
+    container_name: motorcycle_rental_payment_simulator
+    environment:
+      # Nothing answers there until #68, and nobody asks for a charge until #320.
+      Webhook__Url: http://api:8080/api/webhooks/payments
+      Webhook__Secret: ${PAYMENT_WEBHOOK_SECRET:?run "bash init-env.sh" in this folder first}
+      Charges__Secret: ${PAYMENT_CHARGE_SECRET:?run "bash init-env.sh" in this folder first}
+      Controls__Secret: ${PAYMENT_CONTROL_SECRET:?run "bash init-env.sh" in this folder first}
+    ports:
+      - "127.0.0.1:8090:8080"
+      - "127.0.0.1:8091:8081"
+    networks:
+      - motorcycle_rental_network
+
   # The client agent (issue #59): an exploratory tester that plays a customer. It starts only on demand,
   # with "bash client-agent/run.sh". Its image is built from client-agent/ alone and nothing is mounted,
   # so the source code is not inside. Its network has no way out except the proxy below.

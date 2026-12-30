@@ -1,0 +1,437 @@
+== red: test 1, the signature
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.WebhookSignatureTests.The_signature_is_the_one_another_program_computes [43 ms]
+  Error Message:
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "v1,MQttNhBTCtqNZ7wuvbEqsDKJJIHwNmq1O1binOg/f9Q="
+Actual:   ""
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 74 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 2, the settings
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Charges:Secret", value: "  ") [125 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Url", value: null) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Secret", value: null) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:ConfirmAfterSeconds", value: "-7.25") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Attempts", value: "2.5") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Charges:Secret", value: null) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:TimeoutSeconds", value: "NaN") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:TimeoutSeconds", value: "0") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:TimeoutSeconds", value: "3601") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Secret", value: "no-prefix") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Url", value: "/payments") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Secret", value: "whsec_not base64!") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Controls:Secret", value: null) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Url", value: "ftp://receiver.test") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:Attempts", value: "0") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:FirstRetrySeconds", value: "0") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told(setting: "Webhook:ConfirmAfterSeconds", value: "soon") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.Two_equal_secrets_stop_the_start(setting: "Charges:Secret", other: "Webhook:Secret") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.Two_equal_secrets_stop_the_start(setting: "Charges:Secret", other: "Controls:Secret") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.Two_equal_secrets_stop_the_start(setting: "Controls:Secret", other: "Webhook:Secret") [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.The_secret_of_the_events_has_24_to_64_bytes(bytes: 23) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.The_secret_of_the_events_has_24_to_64_bytes(bytes: 65) [< 1 ms]
+  Error Message:
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.The_waits_and_the_limits_are_the_ones_of_the_record [8 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 00:00:02
+Actual:   00:00:00
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorSettingsTests.A_wait_can_be_changed_by_its_setting [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 00:00:00.5000000
+Actual:   00:00:00
+Failed!  - Failed:    24, Passed:     0, Skipped:     0, Total:    24, Duration: 227 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 3, the charges
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.Another_amount_for_the_same_rental_is_refused_and_the_first_is_kept [46 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: AnotherAmount
+Actual:   Created
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.The_same_charge_again_is_the_same_charge [2 ms]
+  Error Message:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 105 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 4, charges at the same moment
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.Two_amounts_at_the_same_moment_keep_one [36 ms]
+  Error Message:
+   System.ArgumentException : An item with the same key has already been added. Key: 849fdf2b-dc96-49e2-b707-3b96ff53301d
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.One_charge_asked_many_times_at_the_same_moment_is_created_once [32 ms]
+  Error Message:
+   Assert.Single() Failure: The collection contained 2 matching items
+Expected:      (predicate expression)
+Collection:    [Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeated, False), Tuple (Repeated, False), ···]
+Match indices: 5, 7
+Failed!  - Failed:     2, Passed:     2, Skipped:     0, Total:     4, Duration: 132 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 5, a refused charge
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.ChargesTests.A_refused_charge_stays_refused_after_the_mode_changed [4 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Refused
+Actual:   Created
+Failed!  - Failed:     1, Passed:     5, Skipped:     0, Total:     6, Duration: 7 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 6, one signed event
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_accepted_charge_is_told_by_one_signed_event [85 ms]
+  Error Message:
+   Assert.Single() Failure: The collection was empty
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 144 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 7, the attempts
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: 400) [230 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 8
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: 500) [25 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 8
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: 302) [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 8
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.An_event_that_is_not_acknowledged_is_sent_again_waiting_longer_each_time_and_then_stops(status: null) [< 1 ms]
+  Error Message:
+   System.Net.Http.HttpRequestException : nobody listens, on purpose
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.It_stops_when_the_event_is_acknowledged [1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.The_log_tells_each_attempt_and_no_secret_signature_or_body [3 ms]
+Failed!  - Failed:     6, Passed:     1, Skipped:     0, Total:     7, Duration: 386 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 8, the time of the first attempt signed in all
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body [303 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                                           ↓ (pos 1)
+Expected: <generated>                                  [2030-06-18T14:00:02.0000000+00:00, 2030-06-18T14:00:07.0000000+00:00, 2030-06-18T14:00:17.0000000+00:00]
+Actual:   ListSelectIterator<Delivery, DateTimeOffset> [2030-06-18T14:00:02.0000000+00:00, 2030-06-18T14:00:02.0000000+00:00, 2030-06-18T14:00:02.0000000+00:00]
+                                                                                           ↑ (pos 1)
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 404 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 8, the body made at each attempt
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body [250 ms]
+  Error Message:
+   Assert.All() Failure: 2 out of 3 items in the collection did not pass.
+[1]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:07 +00:00, Signature = v1,0ykbAt33ZdaNtAI7KVN/h1CTMOE1LjWkVmpGMObS3MI=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 59)
+            Expected: [···, 58, 48, 50, 90, 34, ···]
+            Actual:   [···, 58, 48, 55, 90, 34, ···]
+                                    ↑ (pos 59)
+[2]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:17 +00:00, Signature = v1,+S5ELIrvsKfelBp/6zghVCGTh04fG+ZJrztpOdb7zWo=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 58)
+            Expected: [···, 48, 58, 48, 50, 90, ···]
+            Actual:   [···, 48, 58, 49, 55, 90, ···]
+                                    ↑ (pos 58)
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 327 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 9, Retry-After
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Retry_After_makes_the_wait_longer_and_never_shorter(retryAfter: "Tue, 18 Jun 2030 14:01:32 GMT", seconds: 90) [319 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 1)
+Expected: TimeSpan[]     [00:00:02, 00:01:30]
+Actual:   List<TimeSpan> [00:00:02, 00:00:05]
+                                    ↑ (pos 1)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Retry_After_makes_the_wait_longer_and_never_shorter(retryAfter: "315360000", seconds: 3600) [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 1)
+Expected: TimeSpan[]     [00:00:02, 01:00:00]
+Actual:   List<TimeSpan> [00:00:02, 00:00:05]
+                                    ↑ (pos 1)
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Retry_After_makes_the_wait_longer_and_never_shorter(retryAfter: "30", seconds: 30) [2 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                    ↓ (pos 1)
+Expected: TimeSpan[]     [00:00:02, 00:00:30]
+Actual:   List<TimeSpan> [00:00:02, 00:00:05]
+                                    ↑ (pos 1)
+Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 419 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 10, asked again
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation(status: 204, attempts: 1) [220 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation(status: 500, attempts: 8) [7 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 9
+Actual:   8
+Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 319 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 11, a failure nobody expected
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.A_failure_nobody_expected_does_not_keep_the_event_on_its_way [219 ms]
+  Error Message:
+   System.InvalidOperationException : broken, on purpose
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 285 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 11, told to stop
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Told_to_stop_it_ends_with_no_error [236 ms]
+  Error Message:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                                                          ↓ (pos 1)
+Collection: [Tuple ("Event evt_0a1b2c3d000040008000000000000067 of the "···, null, Information, "Event {EventId} of the rental {RentalId}, attempt "···), Tuple ("The event evt_0a1b2c3d000040008000000000000067 of "···, System.Threading.Tasks.TaskCanceledException: A task was canceled.
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 266 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 12, an id made at random
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.After_a_restart_the_same_charge_has_the_same_event_id [254 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ at index 0
+               ↓ (pos 4)
+Expected: "evt_0a1b2c3d000040008000000000000067"
+Actual:   "evt_2195ca01851c41f1a84f64cc27993b5f"
+               ↑ (pos 4)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 298 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 13, the modes
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_mode_makes_the_delivery_it_names(mode: OldEvent, deliveries: 1, goodSignature: True, secondsOff: -3600) [191 ms]
+  Error Message:
+   Assert.All() Failure: 1 out of 1 items in the collection did not pass.
+[0]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:02 +00:00, Signature = v1,iADYJxa3rs/59cCm/uzimZMvVK4FCBj6qx7KvtCycj0=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Values differ
+            Expected: 2030-06-18T13:00:02.0000000+00:00
+            Actual:   2030-06-18T14:00:02.0000000+00:00
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_mode_makes_the_delivery_it_names(mode: InvalidSignature, deliveries: 1, goodSignature: False, secondsOff: 0) [< 1 ms]
+  Error Message:
+   Assert.All() Failure: 1 out of 1 items in the collection did not pass.
+[0]: Item:  Delivery { Address = POST http://receiver.test/payments, ContentType = application/json, Id = evt_0a1b2c3d000040008000000000000067, Time = 18/06/2030 14:00:02 +00:00, Signature = v1,HfalX7c1gnYhG8tnE2yYHpJVtom0xcRJgGcpSP6KA24=, Body = System.Byte[] }
+     Error: Assert.Equal() Failure: Values differ
+            Expected: False
+            Actual:   True
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.Each_mode_makes_the_delivery_it_names(mode: Twice, deliveries: 2, goodSignature: True, secondsOff: 0) [< 1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.The_second_copy_is_not_repeated [1 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   2
+Failed!  - Failed:     4, Passed:     3, Skipped:     0, Total:     7, Duration: 250 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 14, a held event
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.A_held_event_with_no_other_goes_alone_after_a_minute [184 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 2030-06-18T14:01:02.0000000+00:00
+Actual:   2030-06-18T14:00:02.0000000+00:00
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 218 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 15, an error nobody expected
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.SimulatorAnswerTests.An_error_nobody_expected_also_says_it_is_simulated [33 ms]
+  Error Message:
+   System.InvalidOperationException : broken, on purpose
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 70 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 16, the simulator uses the domain
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_payment_simulator_and_the_platform_do_not_know_each_other [1 s]
+  Error Message:
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                                                  ↓ (pos 4)
+Collection: [···, "Microsoft.Extensions.Configuration.Abstractions", "Microsoft.Extensions.Logging.Abstractions", "MotorcycleRental.Domain", "System.Collections", "System.Console", ···]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: test 16, the worker uses the simulator
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_payment_simulator_and_the_platform_do_not_know_each_other [1 s]
+  Error Message:
+   Assert.All() Failure: 1 out of 5 items in the collection did not pass.
+[4]: Item:  MotorcycleRental.Worker, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null
+     Error: Assert.DoesNotContain() Failure: Item found in collection
+                                                                                                 ↓ (pos 8)
+            Collection: [···, "MotorcycleRental.Application", "MotorcycleRental.Infrastructure", "MotorcycleRental.PaymentSimulator", "System.Console", "System.Runtime"]
+            Found:      "MotorcycleRental.PaymentSimulator"
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+== red: test 17, the two servers
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored(body: "{\"amountInCents\":21000,\"currency\":\"USD\"}") [625 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored(body: "{\"currency\":\"BRL\"}") [24 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored(body: "not json") [35 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored(body: "{\"amountInCents\":21000}") [29 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Actual:   False
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored(body: "{\"amountInCents\":0,\"currency\":\"BRL\"}") [22 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: True
+Failed!  - Failed:    14, Passed:     0, Skipped:     0, Total:    14, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== red: tests 18 and 19, a receiver that fails (18 is green: test 7 asked for it)
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again [20 s]
+  Error Message:
+   Not true after 20 s: 3 deliveries
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== red: tests 20 and 21, the modes by the controls
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first(answerToTheSecond: 500) [130 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 71d68b3e-2481-47bb-893a-258fba6c9d95
+Actual:   6cf5f87f-c157-42e7-b35f-b70c7b5710ee
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing [26 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (200, "refuse")
+Actual:   Tuple (200, "normal")
+Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== red: test 22, the stop and a port taken
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.Stopping_does_not_wait_for_the_next_attempt [10 s]
+  Error Message:
+   System.TimeoutException : The operation has timed out.
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.With_a_port_taken_nothing_stays_running [38 ms]
+  Error Message:
+   System.IO.IOException : Failed to bind to address http://127.0.0.1:41799: address already in use.
+Failed!  - Failed:     2, Passed:     2, Skipped:     0, Total:     4, Duration: 11 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+
+== Each status, each mode and each rule broken on purpose, one at a time, and the tests that went red
+201 answered as 200
+  red: PaymentSimulatorTests.A_charge_request_results_in_a_signed_webhook_at_the_configured_address, PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.The_secret_of_another_use_is_refused_and_nothing_is_stored
+200 of a repeat answered as 201
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+409 answered as 400
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+422 answered as 409
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+401: the secret is not asked for
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges, PaymentSimulatorTests.The_secret_of_another_use_is_refused_and_nothing_is_stored
+404 answered as 400
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges
+405: any method is taken for a charge
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+413: no limit of the body
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+400: the currency is not looked at
+  red: PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored
+an answer that does not say it is simulated
+  red: PaymentSimulatorTests.A_charge_request_results_in_a_signed_webhook_at_the_configured_address, PaymentSimulatorTests.A_charge_whose_event_keeps_failing_does_not_hold_the_event_of_another, PaymentSimulatorTests.A_charge_with_a_mistake_is_refused_and_nothing_is_stored, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again, PaymentSimulatorTests.Every_answer_says_it_is_simulated, PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first, PaymentSimulatorTests.Stopping_does_not_wait_for_the_next_attempt, PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges, PaymentSimulatorTests.The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing, PaymentSimulatorTests.The_secret_of_another_use_is_refused_and_nothing_is_stored, SimulatorAnswerTests.An_error_nobody_expected_also_says_it_is_simulated
+one path takes charges and controls
+  red: PaymentSimulatorTests.The_controls_are_not_at_the_address_of_the_charges
+mode refuse ignored
+  red: PaymentSimulatorTests.Every_answer_says_it_is_simulated
+mode twice ignored
+  red: EventDeliveryTests.Each_mode_makes_the_delivery_it_names, EventDeliveryTests.The_second_copy_is_not_repeated, PaymentSimulatorTests.The_mode_is_read_and_changed_and_an_unknown_one_changes_nothing
+mode outOfOrder ignored
+  red: EventDeliveryTests.A_held_event_with_no_other_goes_alone_after_a_minute, PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first
+mode outOfOrder: nobody frees the held event
+  red: PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first
+mode invalidSignature ignored
+  red: EventDeliveryTests.Each_mode_makes_the_delivery_it_names
+mode oldEvent ignored
+  red: EventDeliveryTests.Each_mode_makes_the_delivery_it_names
+the delivery is waited for in the request
+  red: PaymentSimulatorTests.A_charge_whose_event_keeps_failing_does_not_hold_the_event_of_another, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.Out_of_order_the_event_of_the_second_charge_arrives_first, PaymentSimulatorTests.Stopping_does_not_wait_for_the_next_attempt
+another secret signs every event
+  red: EventDeliveryTests.An_accepted_charge_is_told_by_one_signed_event, EventDeliveryTests.Asked_again_after_its_way_ended_the_same_event_is_sent_with_no_new_confirmation, EventDeliveryTests.Back_to_normal_the_next_attempt_is_good, EventDeliveryTests.Each_attempt_is_signed_with_its_own_time_and_keeps_its_id_and_body, EventDeliveryTests.Each_mode_makes_the_delivery_it_names, PaymentSimulatorTests.A_charge_request_results_in_a_signed_webhook_at_the_configured_address, PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges, PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again, SimulatorSettingsTests.A_wrong_setting_stops_the_start_and_its_value_is_not_told, SimulatorSettingsTests.The_secret_of_the_events_has_24_to_64_bytes, SimulatorSettingsTests.The_waits_and_the_limits_are_the_ones_of_the_record
+== red: after the review, a charge that comes while the one that waited its minute is being sent again
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.A_charge_that_comes_while_the_one_that_went_alone_is_still_sent_again_is_held_too [171 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ
+                                                                  ↓ (pos 4)
+Expected: TimeSpan[]     [00:00:02, 00:01:00, 00:00:05, 00:00:02, 00:01:00]
+Actual:   List<TimeSpan> [00:00:02, 00:01:00, 00:00:05, 00:00:02]
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 205 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== broken: after the review, a redirect: AllowAutoRedirect changed to true
+  Failed MotorcycleRental.IntegrationTests.PaymentSimulatorTests.A_redirect_is_not_followed_and_the_event_is_sent_again_to_the_configured_address [775 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ at index 1
+            ↓ (pos 1)
+Expected: "/payments"
+Actual:   "/elsewhere"
+            ↑ (pos 1)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 806 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+

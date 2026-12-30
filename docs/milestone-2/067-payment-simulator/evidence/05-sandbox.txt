@@ -1,0 +1,11 @@
+$ bash docs/milestone-2/067-payment-simulator/evidence/stack.sh sandbox
+From the container of the client agent
+  directly, port 8080:           000 Could not resolve host: payment-simulator
+  through the proxy, port 8080:  403 
+  by a tunnel of the proxy, 8080: 000 CONNECT tunnel failed, response 403
+  directly, port 8081:           000 Could not resolve host: payment-simulator
+  through the proxy, port 8081:  403 
+  by a tunnel of the proxy, 8081: 000 CONNECT tunnel failed, response 403
+The same image and the same request, in the main network, so the check can fail
+  port 8080: 401 
+  port 8081: 401 

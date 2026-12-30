@@ -436,3 +436,12 @@ Received: "/motorcycles/new"
  Test Files  1 passed (1)
       Tests  14 passed (14)
 
+=== 24 broken on purpose: the interceptor leads nowhere (exit 1): **/motorcycle-form.spec.ts
+     × a 401 or a 403 shows no error of the form: the page of each takes its place 1033ms
+ FAIL  |web| src/app/motorcycles/motorcycle-form.spec.ts > the registration of a motorcycle > a 401 or a 403 shows no error of the form: the page of each takes its place
+AssertionError: expected '/motorcycles/new' to be '/signin/forbidden' // Object.is equality
+Expected: "/signin/forbidden"
+Received: "/motorcycles/new"
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+

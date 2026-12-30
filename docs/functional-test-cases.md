@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.8, 2026-12-30 (1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.9, 2026-12-30 (1.9 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -424,7 +424,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ValuesTheDatabaseRefusesTests.A_null_character_in_the_filter_by_plate_is_told_by_the_name_of_the_filter` | integration | FT-018 |
 | `ValuesTheDatabaseRefusesTests.The_simulation_of_a_return_so_late_that_its_amount_does_not_fit_is_told_by_its_date_and_the_day_before_is_accepted` | integration | FT-088 |
 | `auth.interceptor.spec.ts: a 403 after a renewal shows that the account may not, because the role was taken away` | web | FT-009 |
-| `auth.interceptor.spec.ts: a renewal with no answer shows that the sign-in is unavailable, and gives the 401 to who asked` | web | FT-010 |
+| `auth.interceptor.spec.ts: a renewal with no answer puts the person out, once for the requests that wait, and gives each its 401` | web | FT-010 |
 | `auth.interceptor.spec.ts: on a 401 renews the token and repeats the same request once` | web | FT-004 |
 | `auth.interceptor.spec.ts: sends the token to the API` | web | FT-001 |
 | `auth.interceptor.spec.ts: several 401 together make one renewal, and each request is repeated` | web | FT-004 |
@@ -441,7 +441,6 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 
 | Issue | Cases | Why |
 |---|---|---|
-| #33 | FT-012 to FT-015, FT-018 to FT-024 | The screen of the fleet |
 | #34 | FT-025 to FT-028 | The screen of the notifications |
 | #35 | FT-029 to FT-037, FT-039, FT-041 to FT-043, FT-045, FT-047, FT-048 | The screen of the sign-up and of the photo |
 | #36 | FT-049 to FT-058, FT-060, FT-062 to FT-068, FT-070 to FT-073 | The screen of the available motorcycles and of the rental |
@@ -549,3 +548,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-60 | FT-097: to everybody the rental of a driver with no person is one of somebody else. That nobody reaches or claims such a driver is proved by `DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody` (integration) |
 | RK-63 | FT-119 |
 | RK-68 | FT-003. That no token is in a storage of the browser is proved by `oidc-provider.spec.ts: keeps no token in localStorage or sessionStorage, at any step` (web) |
+| RK-72 | FT-012, FT-019. That the screen and the API say the same of each field is checked by `docs/milestone-2/033-admin-motorcycles/evidence/browser.mjs` (C3), by hand |

@@ -29,6 +29,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T74 | #32 Angular login (OIDC) and role guards | done | 144 of `web/`, 764 integration, 754 unit | PA-118, PA-119 |
 | T75 | #303 decide who confirms a return | done | none (a decision) | none |
 | T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
+| T77 | #33 Admin screen: motorcycle list and registration | done | 229 of `web/`; C1 to C11 in a browser; no C# changed | PA-126; PA-118 and PA-119 decided |
 
 ## Open points
 
@@ -239,19 +240,26 @@ Where: `.github/rulesets/main.json`.
 If changed: that line and the pages that count the checks.
 
 ### PA-118 - Whether the provider gives a new refresh token at each renewal
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: the same refresh token until the session ends, only on the local environment, looked at again in #30
 Chosen: the same one each time, as Keycloak does with no setting. A refresh token that was stolen works until the session ends (30 minutes idle, 10 hours, or the sign-out); an answer that was lost costs nothing, because the next renewal works. Recommended for the local stack, where the token is only in the memory of the page; #30 looks at it again for the published provider.
 Other options: a new one each time, and the one of before is refused. The second use of a stolen token shows the theft; a person whose answer was lost passes by the provider again.
 Where: `MotorcycleRental/keycloak/import/moto-rental-realm.json`, `web/src/app/auth/oidc-provider.ts`, D237.
 If changed: two lines in the realm file, which a stack that exists does not read, and a check with two tabs of one person.
 
 ### PA-119 - What is said when the person signs out and the provider does not answer
-State: OPEN
+State: DECIDED by the owner on 2026-12-30. The sentence stays. For the second part ("Da pra ser desconectado automático? Ou o vencido nao contar mais"): when the access has expired and the provider does not answer the renewal, the page puts the person out by itself, built in #33. UT-005 then also says "You were signed out" and the sentence of the session that may be open
 Chosen: "You signed out", as drawn, and below it "The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser". Recommended: without it "Sign in again" could let the next person in with no password, and nothing would have said so.
 Part of the same question: with the token ended and the provider down, the person cannot sign out at all. Every area leads to "Sign-in is unavailable now. Try again later", which as drawn (UT-005) has no "Sign out", and the refresh token stays in the memory of the page until the tab is closed or the provider answers. Built: as drawn. Recommended: "Sign out" on that screen too, when there is a person in the page, which clears the page and says the sentence above.
 Other options: only what is drawn, in both.
 Where: `web/src/app/signin/sign-in.ts`; the prototype has no such state.
 If changed: that sentence and its test; for the second part, a button on UT-005, the prototype, the UI test case and a test.
+
+### PA-126 - What was typed is lost when the session ends during a registration
+State: OPEN
+Chosen: lost, as it is. It happens only when the session at the provider is over (30 minutes idle, 10 hours, signed out elsewhere) or the provider is down, which since PA-119 puts the person out. Nothing was stored; the person signs in and types four fields again. Recommended.
+Other options: keep the form in `sessionStorage` through the trip to the provider, in every form; the sign-up has personal documents, which D236 keeps out of there.
+Where: `web/src/app/motorcycles/motorcycle-form.ts`, `web/src/app/auth/session.ts`.
+If changed: the storage of the form, its removal and the tests of both.
 
 ## Reviewer observations for the end of the milestone
 

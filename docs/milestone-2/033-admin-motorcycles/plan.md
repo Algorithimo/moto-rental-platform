@@ -242,6 +242,7 @@ A new `evidence/browser.mjs`, run by hand against the copy `i28` of `docs/milest
 | C8 | Lower the life of the token at the provider of the copy, wait for its end with the form filled, register | 401, one renewal, 201; what was typed was not lost |
 | C9 | The console in every step | No violation of the policy but the ones of the antivirus of the machine; no error thrown |
 | C10 | Screenshots of each state at 1100 and 390 pixels, beside the same state of the prototype; the form sent with the keyboard alone | Read by a person: same fields, order and sentences; nothing cut |
+| C11 | Added while it was built, asked by the owner on 2026-12-30 (PA-119): let the token end with the provider of the copy stopped, press "Register"; start the provider and press "Try again" | The person is put out: "Sign-in is unavailable now. Try again later", "You were signed out" and the sentence of the session that may be open; nothing in the browser and nothing registered; then signed in anew |
 
 The output goes to `evidence/browser.txt` and the pictures to `evidence/33-*.png`.
 

@@ -44,8 +44,17 @@ export function localCopy(copy) {
     return answer.status === 200 ? answer.json() : null;
   }
 
+  /** The identity provider of the copy, stopped and started again. */
+  const provider = {
+    stop: () => run('docker', ['stop', 'i28_keycloak']),
+    async start() {
+      run('docker', ['start', 'i28_keycloak']);
+      await until('the provider', async () => (await fetch(`${REALM}/.well-known/openid-configuration`)).ok, 180);
+    },
+  };
+
   return {
-    stack, secret, run, admin,
+    stack, secret, run, admin, provider,
     /** A token of a test person, for a request with no browser. */
     token: (person) => tokenOf('moto-rental', { client_id: 'moto-rental-cli', username: `${person}@example.test`, password: secret[person] }),
     /** What the copy had is erased: a password of before would stay in its database. */

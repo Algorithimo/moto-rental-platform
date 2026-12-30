@@ -16,7 +16,7 @@ import { API, PAGE, PROVIDER, REALM, bash, check, localCopy, openBrowser, until 
 
 const [copy, pictures, part] = process.argv.slice(2);
 if (!copy) throw new Error('usage: node browser.mjs <folder of the copy> [folder of the screenshots]');
-const { stack, secret, run, admin, start } = localCopy(copy);
+const { stack, secret, run, admin, provider, start } = localCopy(copy);
 const browser = await openBrowser();
 browser.knows(secret);
 const { person } = browser;
@@ -34,10 +34,6 @@ async function role(what, name) {
   const [user] = await admin('/users?username=admin@example.test&exact=true');
   await admin(`/users/${user.id}/role-mappings/realm`, { method: what, body: JSON.stringify([await admin(`/roles/${name}`)]) });
 }
-const provider = {
-  stop: () => run('docker', ['stop', 'i28_keycloak']),
-  start: async () => { run('docker', ['start', 'i28_keycloak']); await until('the provider', async () => (await fetch(`${REALM}/.well-known/openid-configuration`)).ok, 180); },
-};
 
 // ---- The checks ----
 
@@ -168,7 +164,10 @@ async function checks() {
   check('"Sign in": UT-005', (await d.text()) === 'Rent a motorcycle by the day Sign-in is unavailable now. Try again later Try again', await d.text());
   await ended();
   await a.press('Search'); await a.shows('Sign-in is unavailable now');
-  check('after the end of the token: UT-005 (FT-010)', (await a.url()) === '/signin/unavailable', a.calls.slice(-1));
+  // since PA-119 (#33) the person whose token was refused is put out here, and is told so
+  check('after the end of the token: UT-005 (FT-010), signed out with its two sentences', (await a.url()) === '/signin/unavailable'
+    && (await a.text()) === 'Rent a motorcycle by the day Sign-in is unavailable now. Try again later You were signed out The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser Try again', await a.text());
+  check('nothing is left in the browser', (await a.stored()) === '{"local":{},"session":{}}', await a.stored());
   await provider.start();
   await d.press('Try again'); await d.type('driver'); await d.shows('Test Driver');
   check('started again, "Try again" signs in', true, await d.url());

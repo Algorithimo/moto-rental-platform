@@ -42,9 +42,9 @@ Decision: **pending**.
 
 | Artifact | Version | State |
 |---|---|---|
-| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85 to #88 after the prototype |
-| [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84 and #86 to #88 after the prototype |
-| [Functional test cases](functional-test-cases.md) | 1.0 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85, #87 and #88 after the prototype |
+| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85, #86 and #88 |
+| [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84, #86 and #88 |
+| [Functional test cases](functional-test-cases.md) | 1.0 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85 and #88 |
 | [Prototype of the screens](prototype/README.md) | 1.0 | Approved by the owner on 2026-12-29 (#87), after seeing images of it and receiving the file to open; his answers are in PA-92, PA-93, PA-98 and PA-99 of the [progress page](milestone-2/roadmap-andamento.md) |
 
 ## IOC: end of Construction

@@ -13,21 +13,21 @@
 | 1 | Every system use case with a screen can be walked through | Met for the administrator and the driver | 14 use cases of 14, 18 walks, by pressing what is on the screen ([01](evidence/01-check.txt)). SUC-19 is left out: it belongs to the operator, and its panel is chosen in #41 and #43 (D201) |
 | 2 | The list of screens and states in the README matches the prototype | Met | 104 in the README, 104 in the prototype, 104 drawn, 0 differences ([01](evidence/01-check.txt)) |
 | 3 | Screenshots of each screen are in `evidence/` | Met | 16 images in [screens](evidence/screens), one for each screen, and the second option of PA-92 and of PA-93; each was opened and looked at |
-| 4 | The owner approved the prototype running, recorded in `docs/milestones.md` | Met | Approved on 2026-12-29, in the project conversation. He was sent images of the prototype and the file to open; whether he opened the file is not known. The row is under LCA in [milestones](../../milestones.md) |
+| 4 | The owner approved the prototype running, recorded in `docs/milestones.md` | Met in part | Approved on 2026-12-29, in the project conversation, by the images and the file to open that he was sent. Whether he opened it, and so saw it running, is not known: it is an open point below. The row is under LCA in [milestones](../../milestones.md) |
 
 ## Verification list of the plan
 
 | Check | Result |
 |---|---|
-| V1, V2 | 0 differences, exit 0, in 24 seconds with the images ([01](evidence/01-check.txt)) |
-| V3 | 28 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 70 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
+| V1, V2 | 0 differences, exit 0, in 25 seconds with the images ([01](evidence/01-check.txt)) |
+| V3 | 28 deliberate breaks, the 11 of the plan and one for each other comparison, each refused and named; each copy is given only to the part of the check that should refuse it (`--only`), and the untouched folder is checked whole at the end and exits 0; 72 seconds in all ([02](evidence/02-deliberate-breaks.txt), [script](evidence/deliberate-breaks.mjs)) |
 | V4 | Driver at 390 px, administrator at 1280 px, scale 2. The other 88 states were looked at too, in images that were not kept |
 | V5 | The script opens the page by `file:` and follows the driver from the sign-in to the payment, 28 states; every request is to a file of the folder. Nobody opened it from the Explorer with the network off: that is left to whoever shows it to the owner |
 | V6 | The same 28 states with Tab, Enter, Space and one arrow; the outline is read at each stop of the focus ([01](evidence/01-check.txt)) |
 | V7, V8 | For the reviewer |
 | V9 | Every checker with 0 ([03](evidence/03-checkers.txt)) |
 | V10 | Only the files of the plan; the changed pages are valid UTF-8; no path of the machine in the evidence ([03](evidence/03-checkers.txt)) |
-| V11 | The row of the approval is in `docs/milestones.md`, with its date |
+| V11 | In part: the row of the approval is in `docs/milestones.md`, with its date; that he opened the prototype is not known |
 | V12 | The required checks of the pull request |
 
 ## What differs from the plan
@@ -56,7 +56,7 @@ On 2026-12-29, after images of the prototype and five questions, he answered "Si
 
 - The prototype is approved.
 - PA-92: option B, the driver does not see an identifier. Asked how the API changes, he sent the question to a survey of the code; on its facts, the platform makes the code itself and the sign-up stops asking for it, in #29.
-- PA-93: option A, the platform asks for the charge when it registers the return.
+- PA-93: option A, the platform asks for the charge when it registers the return. No issue built that request, so #320 was created.
 - PA-98: English in Milestone 2, and Portuguese may come later.
 - PA-99: the answer of a rental gains the model and the plate, in #36, and #24 also accepts JPEG.
 
@@ -70,6 +70,7 @@ After the answer, only the notes below the screens and the walk changed: a switc
 
 ## Open
 
+- Whether the owner opened the prototype and saw it running, which the fourth criterion asks. To ask with the joint approval of #84, #85, #86 and #88 (PA-90).
 - The third item of PA-99, the days used of a registered return: it was not asked. Recommended, the screen keeps the ones of the simulation.
 - The format of the code that the platform makes for a driver (#29).
 - The script is run by command, as the ones of #84 to #86 (PA-91).

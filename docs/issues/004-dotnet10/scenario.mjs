@@ -57,6 +57,8 @@ await call('driver: invalid licence type', 'POST', '/api/drivers', { name: 'Driv
 const dr1 = d1?.data?.id;
 await call('driver: get by id', 'GET', '/api/drivers/' + dr1);
 await call('driver: get by identifier', 'GET', '/api/drivers/by-identifier/' + d1?.data?.identifier);
+// step added by #57: no rental before the photo
+await call('rental: driver with no photo', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days7' });
 await call('driver: licence photo, png', 'POST', '/api/drivers/' + dr1 + '/cnh-image', undefined, file(png, 'licence.png'));
 await call('driver: licence photo, text file', 'POST', '/api/drivers/' + dr1 + '/cnh-image', undefined, file(new Blob(['not an image'], { type: 'text/plain' }), 'licence.txt'));
 await call('rental: driver with licence B', 'POST', '/api/rentals', { motorcycleId: id1, plan: 'Days7', startDate: day(1) }, undefined, 'driver2');

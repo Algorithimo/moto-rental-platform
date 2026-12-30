@@ -164,10 +164,10 @@ const detailed = unique(Object.values(cards).flatMap((c) => c.needs));
 for (const fr of detailed) if (cited[fr]?.length === 0) differ(`requirements: ${fr} is of a detailed use case and has no case`);
 
 // States, open issues, statuses and sentences
-const STATES = { automated: /^automated$/, 'partly automated': /^partly automated: \S/, 'no test': /^no test: \S/,
+const STATES = { automated: /^automated$/, 'automated and checked by a script': /^automated, and checked by `[^`]+`, by hand$/, 'partly automated': /^partly automated: \S/, 'no test': /^no test: \S/,
   planned: /^planned \(#\d+(, #\d+)*\)$/, 'checked by a script': /^checked by `[^`]+`(, by hand)?$/, 'partly checked by a script': /^partly checked by `[^`]+`(, by hand)?: \S/ };
 const stateOf = (c) => Object.keys(STATES).find((name) => STATES[name].test(c.state));
-const served = (c) => ['automated', 'partly automated'].includes(stateOf(c));
+const served = (c) => ['automated', 'automated and checked by a script', 'partly automated'].includes(stateOf(c));
 let sentences = 0;
 for (const c of list) {
   const flow = flows[c.flow];
@@ -177,7 +177,7 @@ for (const c of list) {
   const ofCase = openIssues(`${c.given} ${c.when} ${c.then} ${c.state}`);
   for (const n of ofFlow) if (!ofCase.includes(n)) differ(`open issues: ${c.case} does not name #${n} of ${c.flow}`);
   for (const n of ofCase) if (!ofFlow.includes(n)) differ(`open issues: ${c.case} names #${n}, which ${c.flow} does not`);
-  if (ofFlow.length > 0 && ['automated', 'checked by a script'].includes(stateOf(c))) differ(`states: ${c.case} is ${stateOf(c)} and ${c.flow} is open in ${ofFlow.map((n) => `#${n}`).join(', ')}`);
+  if (ofFlow.length > 0 && ['automated', 'automated and checked by a script', 'checked by a script'].includes(stateOf(c))) differ(`states: ${c.case} is ${stateOf(c)} and ${c.flow} is open in ${ofFlow.map((n) => `#${n}`).join(', ')}`);
   const answers = ofFlow.length > 0 ? flow : `${flow}\n${cards[sucOf(c)].text}\n${useCases[3]}`;
   for (const status of statuses(c.then)) if (!statuses(answers).includes(status)) differ(`statuses: ${c.case}: ${status} is not in ${c.flow}`);
   for (const sentence of quotes(c.then)) {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MotorcycleRental.Api.Security
 {
@@ -24,6 +25,15 @@ namespace MotorcycleRental.Api.Security
             // Changed together: with the names of the token kept, the role is read by the name the provider gives it
             options.MapInboundClaims = false;
             options.TokenValidationParameters.RoleClaimType = settings.RoleClaim;
+
+            options.Events = new JwtBearerEvents { OnMessageReceived = BeforeTheTokenIsRead };
+        }
+
+        private static Task BeforeTheTokenIsRead(MessageReceivedContext context)
+        {
+            // A public endpoint does not read the token: it answers also while the provider is down
+            if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() is not null) context.NoResult();
+            return Task.CompletedTask;
         }
     }
 }

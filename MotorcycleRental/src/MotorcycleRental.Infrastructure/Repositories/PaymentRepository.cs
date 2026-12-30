@@ -41,6 +41,20 @@ namespace MotorcycleRental.Infrastructure.Repositories
                     .SetProperty(x => x.NextAttemptAt, nextAttemptAt)
                     .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
+        // One statement, so one instant. A charge accepted once is not waiting for the provider, also when a later
+        // request for it fails
+        public Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default) =>
+            Context.Database
+                .SqlQuery<PaymentLine>($"""
+                    SELECT count(*) FILTER (WHERE "Status" = 'Waiting')::int AS "Waiting",
+                           min("CreatedAt") FILTER (WHERE "Status" = 'Waiting') AS "OldestCreatedAt",
+                           coalesce(max("Attempts") FILTER (WHERE "Status" = 'Waiting'), 0) AS "MostAttempts",
+                           count(*) FILTER (WHERE "Status" = 'Refused')::int AS "Refused"
+                    FROM "Payments"
+                    WHERE "AcceptedAt" IS NULL OR "Status" = 'Refused'
+                    """)
+                .SingleAsync(cancellationToken);
+
         private IQueryable<Payment> StillWaiting(ClaimedCharge claim) =>
             DbSet.Where(p => p.RentalId == claim.RentalId && p.Status == PaymentStatus.Waiting);
     }

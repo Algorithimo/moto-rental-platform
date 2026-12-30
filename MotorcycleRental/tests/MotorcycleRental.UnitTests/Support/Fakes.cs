@@ -162,6 +162,10 @@ internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository
     public Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt) =>
         RecordAsync(("failed", claim.RentalId, error, null, nextAttemptAt));
 
+    public PaymentLine Line { get; set; } = new(0, null, 0, 0);
+
+    public Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default) => Task.FromResult(Line);
+
     private Task RecordAsync((string, Guid RentalId, string?, DateTime?, DateTime?) record)
     {
         if (record.RentalId == RecordFailsFor) return Task.FromException(new TimeoutException("The database did not answer"));

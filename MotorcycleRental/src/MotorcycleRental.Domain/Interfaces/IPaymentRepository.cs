@@ -26,8 +26,17 @@ namespace MotorcycleRental.Domain.Interfaces
 
         /// <summary>The request failed. Nothing is written when somebody else claimed the charge after this claim ended.</summary>
         Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt);
+
+        /// <summary>How the charges are at one instant. It takes no lock.</summary>
+        Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default);
     }
 
     /// <summary>A charge taken to be asked for: <paramref name="Attempts"/> counts this one too.</summary>
     public sealed record ClaimedCharge(Guid RentalId, long AmountInCents, int Attempts, DateTime ClaimedUntil);
+
+    /// <summary>
+    /// How many charges the provider never accepted, when the oldest of them was stored and the largest number of
+    /// attempts among them; and how many it refused for good.
+    /// </summary>
+    public sealed record PaymentLine(int Waiting, DateTime? OldestCreatedAt, int MostAttempts, int Refused);
 }

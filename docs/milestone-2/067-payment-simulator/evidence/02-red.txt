@@ -251,3 +251,13 @@ Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration:
 Collection: [Tuple ("Event evt_0a1b2c3d000040008000000000000067 of the "···, null, Information, "Event {EventId} of the rental {RentalId}, attempt "···), Tuple ("The event evt_0a1b2c3d000040008000000000000067 of "···, System.Threading.Tasks.TaskCanceledException: A task was canceled.
 Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 266 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== broken: test 12, an id made at random
+  Failed MotorcycleRental.UnitTests.PaymentSimulator.EventDeliveryTests.After_a_restart_the_same_charge_has_the_same_event_id [254 ms]
+  Error Message:
+   Assert.Equal() Failure: Collections differ at index 0
+               ↓ (pos 4)
+Expected: "evt_0a1b2c3d000040008000000000000067"
+Actual:   "evt_2195ca01851c41f1a84f64cc27993b5f"
+               ↑ (pos 4)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 298 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

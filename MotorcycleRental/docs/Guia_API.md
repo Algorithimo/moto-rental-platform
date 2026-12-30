@@ -10,6 +10,63 @@ As requisições e respostas abaixo foram enviadas e comparadas em 2026-12-29, n
 | `{inicio}`, `{inicio+5}` | Um dia contado a partir do primeiro dia da locação, `yyyy-MM-dd` |
 | `"..."` | O campo existe e o valor muda a cada execução |
 
+## Quem chama
+
+A API pergunta quem chama, por um token do provedor de identidade, no cabeçalho `Authorization: Bearer <token>`. Sem token, só respondem os planos de locação, `/health`, `/health/ready` e o documento da API. Com a pilha local no ar, um token das pessoas de teste vem de:
+
+```bash
+bash MotorcycleRental/get-token.sh admin     # administrador
+bash MotorcycleRental/get-token.sh driver    # entregador
+```
+
+O token vale cinco minutos; depois, peça outro. As requisições de `/api/admin` levam o do administrador (`{tokenDoAdministrador}`) e as outras, o do entregador (`{tokenDoEntregador}`): o cabeçalho é sempre o mesmo e só aparece nos exemplos desta seção. Que papel cada operação aceita está no documento da API.
+
+```http
+GET /api/admin/motorcycles
+Authorization: Bearer {tokenDoAdministrador}
+```
+
+```http
+HTTP 200
+
+{"success": true, "data": {"items": [], "page": 1, "pageSize": 20, "total": 0}, "message": null, "errors": []}
+```
+
+Um token que não vale (vencido, por exemplo; a resposta é a mesma sem token) e o papel errado:
+
+```http
+GET /api/admin/motorcycles
+Authorization: Bearer token-que-nao-vale
+```
+
+```http
+HTTP 401
+WWW-Authenticate: Bearer
+
+{
+  "title": "Unauthorized",
+  "status": 401,
+  "detail": "Sign in to do this. If you had signed in, sign in again: your session may have ended.",
+  "traceId": "..."
+}
+```
+
+```http
+GET /api/admin/motorcycles
+Authorization: Bearer {tokenDoEntregador}
+```
+
+```http
+HTTP 403
+
+{
+  "title": "Forbidden",
+  "status": 403,
+  "detail": "Your account is not allowed to do this. Use an account with the right role.",
+  "traceId": "..."
+}
+```
+
 ## Motos (administrador)
 
 ### Cadastro

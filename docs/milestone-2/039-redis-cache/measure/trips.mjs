@@ -29,7 +29,7 @@ const median = v => { const s = [...v].sort((a, b) => a - b), m = s.length >> 1;
 const samples = [];
 for (let i = 0; i < +requests + 20; i++) {
   const from = trips.length, start = now();
-  const response = await fetch(api + path);
+  const response = await fetch(api + path, { headers: { Authorization: `Bearer ${process.env.TOKEN}` } });
   const size = (await response.arrayBuffer()).byteLength, end = now();
   if (response.status !== 200) throw new Error(`status ${response.status}`);
   const own = trips.slice(from);

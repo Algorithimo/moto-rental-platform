@@ -64,3 +64,10 @@ targetRules = ["literal-password"]
 condition = "AND"
 paths = ['''^docs/milestone-2/027-local-identity-provider/evidence/05-realm-file\.txt$''']
 regexes = ['''^Keycloak$''']
+
+# The client agent keeps the name of the variable that has the password, and not a password: password="TEST_${person^^}_PASSWORD".
+[[allowlists]]
+targetRules = ["literal-password"]
+condition = "AND"
+paths = ['''^MotorcycleRental/client-agent/entrypoint\.sh$''']
+regexes = ['''^TEST_$''']

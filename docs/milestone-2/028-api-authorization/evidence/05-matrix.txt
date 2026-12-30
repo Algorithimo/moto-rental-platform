@@ -1,0 +1,26 @@
+request                                                    no token  driver  administrator
+GET /health                                                200       200     200
+GET /health/ready                                          200       200     200
+GET /api/rentals/plans                                     200       200     200
+GET /swagger/index.html                                    200       200     200
+GET /swagger/v1/swagger.json                               200       200     200
+GET /health/outbox                                         401       403     200
+GET /api/admin/motorcycles                                 401       403     200
+GET /api/admin/motorcycles/{id}                            401       403     404
+POST /api/admin/motorcycles                                401       403     400
+PUT /api/admin/motorcycles/{id}/plate                      401       403     404
+DELETE /api/admin/motorcycles/{id}                         401       403     404
+GET /api/admin/notifications                               401       403     200
+GET /api/motorcycles/available                             401       200     200
+POST /api/drivers                                          401       400     403
+POST /api/drivers/{id}/cnh-image                           401       400     403
+GET /api/drivers/{id}                                      401       404     404
+GET /api/drivers/by-identifier/nobody                      401       404     404
+POST /api/rentals                                          401       400     403
+POST /api/rentals/{id}/simulate-return                     401       400     403
+POST /api/rentals/{id}/return                              401       400     403
+GET /api/rentals/{id}                                      401       404     404
+GET /api/rentals/driver/{id}                               401       200     200
+GET /nothing-here                                          401       404     404
+PATCH /api/admin/motorcycles                               401       405     405
+every row is as the matrix

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using MotorcycleRental.Api.Limits;
@@ -34,6 +35,31 @@ public class RequestLogEntriesTests
         var line = Assert.Single(_log.Lines);
         Assert.StartsWith("Request completed", line);
         Assert.Contains($"Status: {status} ", line);
+    }
+
+    [Fact]
+    public async Task The_entry_says_who_called_by_the_sub_of_the_token_cleaned_and_cut()
+    {
+        var context = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", "a-person\nRequest completed: forged" + new string('x', 600)), new Claim("name", "Ana Lima")], "Bearer"))
+        };
+
+        await Middleware(Answering(200)).InvokeAsync(context);
+
+        var line = Assert.Single(_log.Lines);
+        Assert.Contains(" - Caller: a-person", line);
+        Assert.DoesNotContain('\n', line);
+        Assert.Contains("xxx...(cut) - ", line);
+        Assert.DoesNotContain("Ana Lima", line);
+    }
+
+    [Fact]
+    public async Task The_entry_of_somebody_who_did_not_sign_in_says_anonymous()
+    {
+        await Middleware(Answering(401)).InvokeAsync(new DefaultHttpContext());
+
+        Assert.Contains(" - Caller: anonymous - ", Assert.Single(_log.Lines));
     }
 
     [Fact]

@@ -51,6 +51,7 @@ dotnet build MotorcycleRental/src/MotorcycleRental.Worker -c Release >&2
 WORK="$(mktemp -d)"
 API_PID=""
 WORKER_PID=""
+ISSUER_PID=""
 # only the processes this script started
 stop() {
   [ -n "$1" ] || return 0
@@ -64,6 +65,7 @@ cleanup() {
   local code=$?
   stop "$WORKER_PID"
   stop "$API_PID"
+  stop "$ISSUER_PID"
   sql "DROP DATABASE IF EXISTS $DB WITH (FORCE)" postgres >/dev/null || say "the database $DB was not dropped"
   docker exec "$MQ" rabbitmqctl -q delete_vhost "$VHOST" >/dev/null 2>&1 || say "the virtual host $VHOST was not deleted"
   if [ "$code" -ne 0 ]; then
@@ -84,6 +86,16 @@ case "$ENV_FILE" in /*|[A-Za-z]:*) ;; *) ENV_FILE="./$ENV_FILE" ;; esac
 set -a; . "$ENV_FILE"; set +a
 export ConnectionStrings__DefaultConnection="Host=127.0.0.1;Port=5432;Database=$DB;Username=postgres;Password=$POSTGRES_PASSWORD;Trust Server Certificate=true"
 export Messaging__Provider=RabbitMQ RabbitMQ__HostName=127.0.0.1 RabbitMQ__UserName=admin RabbitMQ__Password="$RABBITMQ_PASSWORD" RabbitMQ__VirtualHost="$VHOST"
+
+# The API believes the token of a test issuer; one token of the administrator for the whole run
+node docs/tools/test-issuer.mjs 0 $((4 * 3600)) > "$WORK/issuer.txt" &
+ISSUER_PID=$!
+for _ in $(seq 1 20); do [ -s "$WORK/issuer.txt" ] && break; sleep 1; done
+[ -s "$WORK/issuer.txt" ] || die "the test issuer did not start"
+ISSUER="$(tr -d '\r' < "$WORK/issuer.txt")"
+export Authentication__Issuer="$ISSUER" Authentication__RequireHttpsMetadata=false
+TOKEN="$(curl -sf "$ISSUER/token?role=admin")"
+export TOKEN
 
 start_worker() {
   cd "$ROOT/MotorcycleRental/src/MotorcycleRental.Worker/bin/Release/net10.0"
@@ -120,7 +132,7 @@ run_part() {
   for variable in "$@"; do variables+=(-e "$variable"); done
   say "part $key"
   MSYS_NO_PATHCONV=1 docker run --rm --add-host=host.docker.internal:host-gateway -v "$SCRIPTS:/work:ro" \
-    -e BASE_URL="http://host.docker.internal:$API_PORT" -e PART="$key" "${variables[@]}" \
+    -e BASE_URL="http://host.docker.internal:$API_PORT" -e PART="$key" -e TOKEN "${variables[@]}" \
     "$K6_IMAGE" run --quiet /work/outbox-baseline.js > "$WORK/k6-$key.json"
   for _ in $(seq 1 240); do
     [ "$(sql 'select count(*) from "OutboxMessages" m where "SentAt" is null or not exists (select 1 from "MotorcycleEvents" e where e."SourceEventId" = m."Id")')" = "0" ] && return 0

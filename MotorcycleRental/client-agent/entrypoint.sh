@@ -6,6 +6,16 @@ role="${AGENT_ROLE:-driver}"
 base_url="${API_BASE_URL:-http://api:8080}"
 max_turns="${AGENT_MAX_TURNS:-60}"
 
+# How to sign in, one file of curl for each person: the agent gets a token and never needs to write a password
+for person in admin driver; do
+  password="TEST_${person^^}_PASSWORD"
+  cat > "/tmp/sign-in-$person" <<EOF
+silent
+url = "$TOKEN_URL"
+data = "grant_type=password&client_id=moto-rental-cli&username=$person@example.test&password=${!password}"
+EOF
+done
+
 if [ -z "${ANTHROPIC_API_KEY:-}" ] && [ -z "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]; then
   echo "No model credential. Set ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN in the shell that starts the container." >&2
   exit 2

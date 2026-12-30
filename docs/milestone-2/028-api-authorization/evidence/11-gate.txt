@@ -1,0 +1,17 @@
+# before, on the pull request (gate.yml, "Secrets, files and packages"): red
+literal-password MotorcycleRental/client-agent/entrypoint.sh:11 commit 1acd1a4
+
+# gitleaks 8.30.1 with the exception, on origin/main..HEAD (the options of gate.yml)
+2:18AM INF 31 commits scanned.
+2:18AM INF scanned ~2727734 bytes (2.73 MB) in 4.8s
+2:18AM INF no leaks found
+[exit 0]
+
+# the same in a temporary clone, with one more commit that adds a line at the end of the same entrypoint.sh: password="<redacted>"
+RuleID:      literal-password
+File:        MotorcycleRental/client-agent/entrypoint.sh
+Line:        34
+2:18AM INF 32 commits scanned.
+2:18AM INF scanned ~2727764 bytes (2.73 MB) in 2.35s
+2:18AM WRN leaks found: 1
+[exit 1]

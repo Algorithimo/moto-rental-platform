@@ -13,6 +13,8 @@ Measures NFR-16: 100 ms of server time, 95th percentile, for each endpoint of th
 
 **Every run leaves data behind.** Each iteration, the warm-up included, registers a motorcycle, a driver and a rental, and the API cannot delete drivers or rentals. Their identifiers start with `perf-`.
 
+**Two tokens.** Since #28 the API asks who is calling: the script reads `ADMIN_TOKEN` (the registration of the motorcycle) and `DRIVER_TOKEN` (the rest) and stops when one is missing. They have to live longer than the run, and a run of 30 iterations takes about two minutes with the limit of requests of the API: the tokens of `get-token.sh`, of five minutes, are enough for it. For a longer one, start the API with the [test issuer](../docs/tools/test-issuer.mjs), whose tokens live as long as you say. The workflow does not give them yet (PA-100).
+
 ## The outbox under a small load (local only)
 
 Another measurement, in this folder too: how long an event of the outbox takes until it is sent and notified. One command, `bash perf/outbox-baseline.sh`; what it measures and the recorded numbers are in [the baseline of the outbox](../docs/outbox-baseline.md). Its files are `outbox-baseline.sh` (runs it), `outbox-baseline.js` (the load, k6), `outbox-baseline.mjs` (the numbers and the report) and `outbox-baseline.test.mjs` (`node --test perf/outbox-baseline.test.mjs`).
@@ -34,7 +36,8 @@ The report is in the summary of the run and, with the summary of k6, in the arti
 With the Compose stack up, from the repository root, with k6 from its image. k6 joins the network of the API container, because the stack publishes its ports on the loopback address only, which `host.docker.internal` does not reach on Linux:
 
 ```bash
-docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" --network container:motorcycle_rental_api -e BASE_URL=http://localhost:8080 grafana/k6:2.4.0 run perf/response-time.js
+export ADMIN_TOKEN="$(bash MotorcycleRental/get-token.sh admin)" DRIVER_TOKEN="$(bash MotorcycleRental/get-token.sh driver)"
+docker run --rm -v "$(pwd):/work" -w /work --user "$(id -u)" --network container:motorcycle_rental_api -e BASE_URL=http://localhost:8080 -e ADMIN_TOKEN -e DRIVER_TOKEN grafana/k6:2.4.0 run perf/response-time.js
 node perf/report.mjs summary.json
 ```
 

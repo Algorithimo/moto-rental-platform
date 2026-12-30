@@ -45,7 +45,7 @@ One row per risk that was rated high when it entered the register; the ratings o
 
 | Risk | Exposure when it entered | What is tested | Level | Issue |
 |---|---|---|---|---|
-| RK-01 | 9 | Without a token, every protected route answers "not signed in"; a driver token is refused on administrator routes; a driver cannot read or change another driver | API (integration through HTTP); end to end for the sign-in | #28, #29, #38 |
+| RK-01 | 9 | Without a token, every protected route answers "not signed in"; a driver token is refused on administrator routes; a driver cannot read or change another driver. The first two are proved by `AuthorizationMatrixTests` (#28) | API (integration through HTTP); end to end for the sign-in | #28, #29, #38 |
 | RK-02 | 9 | Each plan: on time, one day early, one day late, first day of each of the five plans, charged as one day, last day; penalty rates; extra-day charge | Unit | #5, #257 |
 | RK-03 | 9 | A file whose content is not an image is refused whatever its name; a name with folder segments cannot leave the storage; a stored file is read back after a restart | Unit for the checks; integration against the storage emulator | #24 |
 | RK-04 | 9 | The image starts with the configuration of the cloud and answers the health endpoint; it starts with no broker configured | Smoke test of the container and after each deploy | #11, #15, #16, #17 |
@@ -72,7 +72,7 @@ Medium and low risks are tested by the acceptance criteria of their issues; thei
 1. By exposure: the tests of a higher risk are written first, when the backlog allows.
 2. The backlog adds its dependencies: no integration test before the runtime upgrade (#4), no end-to-end test before the screens.
 3. So the first tests written are the pricing and date rules (#5, #6: RK-02, RK-08, RK-09), then the database and the broker (#7, #8), then concurrency (#64: RK-06, RK-07), all in Milestone 0.
-4. RK-01 (no authentication) and RK-03 (file storage) are the two highest risks whose tests come late, in Milestones 2 and 1. The interval is described in the risk analysis and is a decision for the owner.
+4. RK-01 (no authentication, until #28) and RK-03 (file storage) are the two highest risks whose tests come late, in Milestones 2 and 1. The interval is described in the risk analysis and is a decision for the owner.
 
 ## 6. Test data and environments
 

@@ -72,7 +72,7 @@ flowchart TB
 | Folder of the licence photos | Keeps the photos; they go with the container | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs` | exists, replaced by planned (#24) |
 | pgAdmin | Page to look at the local database | PostgreSQL | `MotorcycleRental/docker-compose.yml` | exists |
 | Client agent and egress proxy | Exploratory tester that plays a customer, with one way out | API; the model provider through the proxy | `MotorcycleRental/client-agent` | exists, on demand |
-| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end: planned (#31) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API: planned (#28) |
+| Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end: planned (#31) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
 | Angular front end | Screens of the administrator and the driver | API and Keycloak | – | planned (#31) |
 | Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The platform sends that request when it registers a return, planned (#320) | API: the signed events | – | planned (#67), received by the API: planned (#68) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
@@ -209,32 +209,32 @@ The payment of a rental (DR-05) has no table yet: planned (#68).
 
 ## 5. Endpoints
 
-Today the API asks nobody who they are: anyone may call every endpoint. "Intended" is the actor of the [business use cases](business-use-cases.md); it is enforced when the protection arrives, planned (#28), and each driver is limited to what is theirs, planned (#29). `/health` stays anonymous (#28); which other endpoints stay public is not decided.
+The API believes a token signed by the identity provider and reads the role in it (#28, D198, D202 and D203). "Today" is who may call: "administrator" and "driver" are roles, and any driver, not only the one of the record. "Intended" is the actor of the [business use cases](business-use-cases.md); each driver is limited to what is theirs when that arrives, planned (#29). Without a good token the answer is 401, and with another role 403. An endpoint with no mark asks for a signed-in caller, and `AuthorizationMatrixTests` fails while it has no row in its table.
 
 | Method | Path | What it does | Today | Intended | Requirement |
 |---|---|---|---|---|---|
-| GET | `/api/admin/motorcycles` | Lists the motorcycles, filtered by plate, in pages | anyone | administrator | FR-03 |
-| GET | `/api/admin/motorcycles/{id}` | Shows one motorcycle | anyone | administrator | FR-03 |
-| POST | `/api/admin/motorcycles` | Registers a motorcycle | anyone | administrator | FR-01, FR-02, FR-06 |
-| PUT | `/api/admin/motorcycles/{id}/plate` | Changes the plate | anyone | administrator | FR-04 |
-| DELETE | `/api/admin/motorcycles/{id}` | Removes a motorcycle never rented | anyone | administrator | FR-05 |
-| GET | `/api/admin/notifications` | Lists the notifications, newest first | anyone | administrator | FR-09 |
-| GET | `/api/motorcycles/available` | Lists the motorcycles with no active rental | anyone | decided in #28 | FR-15 |
-| GET | `/api/drivers/{id}` | Shows a driver by key | anyone | the driver; the administrator is decided in #28 and #29 | FR-12 |
-| GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | anyone | the driver; the administrator is decided in #28 and #29 | FR-12 |
-| POST | `/api/drivers` | Signs up a driver | anyone | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
-| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | anyone | the driver | FR-13, FR-14; what is missing of them is planned (#24) |
-| GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | decided in #28 | FR-16 |
-| GET | `/api/rentals/{id}` | Shows a rental | anyone | the driver; the administrator is decided in #28 and #29 | FR-27 |
-| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | anyone | the driver; the administrator is decided in #28 and #29 | FR-27 |
-| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | anyone | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
-| POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | anyone | the driver | FR-23, FR-25 |
-| POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | anyone | the driver | FR-24, FR-25, FR-22, FR-26 |
-| GET | `/health` | Says that the process answers | anyone | anyone: it stays anonymous (#28) | – |
-| GET | `/health/ready` | Asks the database and the configured broker | anyone | decided in #28 | – |
-| GET | `/health/outbox` | Tells how late the outbox is, in numbers only | anyone | decided in #28 | – |
+| GET | `/api/admin/motorcycles` | Lists the motorcycles, filtered by plate, in pages | administrator | administrator | FR-03 |
+| GET | `/api/admin/motorcycles/{id}` | Shows one motorcycle | administrator | administrator | FR-03 |
+| POST | `/api/admin/motorcycles` | Registers a motorcycle | administrator | administrator | FR-01, FR-02, FR-06 |
+| PUT | `/api/admin/motorcycles/{id}/plate` | Changes the plate | administrator | administrator | FR-04 |
+| DELETE | `/api/admin/motorcycles/{id}` | Removes a motorcycle never rented | administrator | administrator | FR-05 |
+| GET | `/api/admin/notifications` | Lists the notifications, newest first | administrator | administrator | FR-09 |
+| GET | `/api/motorcycles/available` | Lists the motorcycles with no active rental | driver or administrator | driver or administrator | FR-15 |
+| GET | `/api/drivers/{id}` | Shows a driver by key | driver or administrator | the driver themself, and the administrator | FR-12 |
+| GET | `/api/drivers/by-identifier/{identifier}` | Shows a driver by identifier | driver or administrator | the driver themself, and the administrator | FR-12 |
+| POST | `/api/drivers` | Signs up a driver | driver | a signed-in person, once and for themself (D181) | FR-10, FR-11 |
+| POST | `/api/drivers/{id}/cnh-image` | Receives the licence photo | driver | the driver | FR-13, FR-14; what is missing of them is planned (#24) |
+| GET | `/api/rentals/plans` | Lists the plans and their prices | anyone | anyone | FR-16 |
+| GET | `/api/rentals/{id}` | Shows a rental | driver or administrator | the driver themself, and the administrator | FR-27 |
+| GET | `/api/rentals/driver/{driverId}` | Lists the rentals of a driver, in pages | driver or administrator | the driver themself, and the administrator | FR-27 |
+| POST | `/api/rentals` | Starts a rental; takes `Idempotency-Key` | driver | the driver | FR-17 to FR-22; FR-20, the licence photo asked before renting, is planned (#57) |
+| POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | driver | the driver | FR-23, FR-25 |
+| POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | driver | the driver | FR-24, FR-25, FR-22, FR-26 |
+| GET | `/health` | Says that the process answers | anyone | anyone | – |
+| GET | `/health/ready` | Asks the database and the configured broker | anyone | anyone | – |
+| GET | `/health/outbox` | Tells how late the outbox is, in numbers only | administrator | administrator | – |
 
-With `Swagger:Enabled` on, the API also serves its document and the page of it; who sees them is decided in #28.
+With `Swagger:Enabled` on, the API also serves its document and the page of it, to anyone.
 
 | Method | Path | Planned endpoint | Requirement |
 |---|---|---|---|
@@ -302,7 +302,8 @@ From the simple to the complex. A part costs something, so it needs a limitation
 
 ## 9. Limits and known threats
 
-- The API asks nobody for a sign-in, although the provider already runs: it is the largest open threat (RK-01), planned (#28).
+- Any driver who signed in reads and changes the record and the rentals of another one: it is the largest open threat (RK-01), planned (#29).
+- With the identity provider down, nobody signs in; an API that already read its keys goes on serving, and one that has just started answers 500 to a request with a token (RK-57).
 - The licence photo is accepted by its name alone and lost with the container (RK-03).
 - Without a worker, events wait in the outbox and no notification appears.
 - Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.

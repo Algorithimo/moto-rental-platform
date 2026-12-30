@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fails when the realm file of the local identity provider holds a mistake that Keycloak accepts in silence (issue #27):
 # a password in the file, a variable the container does not receive, a role nobody declared, more than "driver" for who
-# signs up, or a client that may do too much. It needs Node and the ".env" file of this folder ("bash init-env.sh").
+# signs up, a role "driver" that holds others, or a client that may do too much. It needs Node and the ".env" file of this folder ("bash init-env.sh").
 # Usage: bash MotorcycleRental/check-realm.sh
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -30,6 +30,8 @@ docker compose config --format json | node -e '
 
   const byDefault = roles.find(r => r.name === realm.defaultRole?.name)?.composites;
   refuse(JSON.stringify(byDefault) !== JSON.stringify({ realm: ["driver"] }), "the default role does not hold exactly the role driver: it is what a person who signs up gets");
+
+  refuse(roles.find(r => r.name === "driver")?.composites, "the role driver holds other roles: every person who signs up would have them");
 
   for (const c of clients) {
     refuse(c.fullScopeAllowed !== false, `the client ${c.clientId} does not have fullScopeAllowed off: its tokens would hold every role`);

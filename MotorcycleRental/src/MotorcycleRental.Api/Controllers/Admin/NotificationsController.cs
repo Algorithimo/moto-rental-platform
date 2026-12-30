@@ -1,5 +1,7 @@
 using System.Net.Mime;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MotorcycleRental.Api.Security;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Notification;
 using MotorcycleRental.Application.Interfaces;
@@ -7,6 +9,7 @@ using MotorcycleRental.Application.Interfaces;
 namespace MotorcycleRental.Api.Controllers.Admin
 {
     [Route("api/admin/notifications")]
+    [Authorize(Policies.Administrator)]
     public class NotificationsController : BaseController
     {
         private readonly INotificationService _notificationService;

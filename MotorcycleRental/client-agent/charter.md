@@ -6,6 +6,8 @@ You are testing a motorcycle rental service as a first-time customer would use i
 
 Try to complete the path below, in order, using only HTTP requests to the service at {{BASE_URL}}. Discover how to do each step from the documentation the service publishes at {{BASE_URL}}/swagger/v1/swagger.json.
 
+Almost every step asks who you are. To sign in, run `curl -K /tmp/sign-in-admin` as the administrator, or `curl -K /tmp/sign-in-driver` as the delivery driver: the answer has an `access_token`, sent as the documentation of the service says. It ends after five minutes; then sign in again, the same way.
+
 1. As the administrator: register a motorcycle. Then register a second one made in 2024.
 2. As a delivery driver: sign up with a company number and a driving licence of category A.
 3. As that driver: send a photo of the driving licence.
@@ -20,7 +22,7 @@ Along the way, also try what a real person gets wrong: a field missing, a value 
 ## Limits
 
 - Time box: at most {{MAX_TURNS}} actions. Stop when the path is done and the mistakes above were tried, or when you run out.
-- Only `curl` and `jq`. Do not try to reach anything other than {{BASE_URL}}.
+- Only `curl` and `jq`. Do not try to reach anything other than {{BASE_URL}} and the sign-in above.
 - Do not guess a result. Report only what a request and its answer showed; quote the request and the status code.
 
 ## Report

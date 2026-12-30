@@ -1,0 +1,31 @@
+$ grep -n pending docs/milestones.md docs/functional-test-cases.md
+docs/milestones.md:41:Decision: **pending**.
+docs/milestones.md:45:| [Architecture overview](architecture.md) | 1.0 | Written on 2026-12-29 (#84); approval of the owner pending, to be asked together with #85 to #88 after the prototype |
+docs/milestones.md:46:| [System use cases](system-use-cases.md) | 1.0 | Written on 2026-12-29 (#85); approval of the owner pending, to be asked together with #84 and #86 to #88 after the prototype |
+docs/milestones.md:47:| [Functional test cases](functional-test-cases.md) | 1.0 | Written on 2026-12-29 (#86); approval of the owner pending, to be asked together with #84, #85, #87 and #88 after the prototype |
+docs/milestones.md:51:Decision: **pending**.
+docs/milestones.md:90:Not a gate of the method: the stop at the end of a GitHub milestone. Not all the work that could be done before the sign-in is done: #274 to #281, created on 2026-12-29, are open in the milestone and do not wait for it. **Closing the milestone and starting Milestone 2 is a decision of the owner, and it is pending.**
+docs/milestones.md:150:| #231 | An integration test of the notifications passes or fails depending on the folder of the checkout |
+docs/functional-test-cases.md:3:Version 1.0, 2026-12-29, checked against the code at commit `4e197fc` (#86). Written under the standing instruction; approval of the owner pending. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+exit 0
+
+V11: last change of each issue of section 9, in UTC: before the work | now
+#24 2026-12-29T20:09:05Z | 2026-12-29T20:09:05Z same
+#28 2026-12-29T20:33:34Z | 2026-12-29T20:33:34Z same
+#29 2026-12-29T22:05:45Z | 2026-12-29T22:05:45Z same
+#32 2026-12-29T20:09:05Z | 2026-12-29T20:09:05Z same
+#33 2026-12-29T20:09:05Z | 2026-12-29T20:09:05Z same
+#34 2026-12-29T20:09:07Z | 2026-12-29T20:09:07Z same
+#35 2026-12-29T20:09:07Z | 2026-12-29T20:09:07Z same
+#36 2026-12-29T20:09:08Z | 2026-12-29T20:09:08Z same
+#37 2026-12-29T20:09:08Z | 2026-12-29T20:09:08Z same
+#38 2026-12-19T21:06:09Z | 2026-12-19T21:06:09Z same
+#57 2026-12-29T20:09:11Z | 2026-12-29T20:09:11Z same
+#66 2026-12-20T06:33:02Z | 2026-12-20T06:33:02Z same
+#67 2026-12-29T20:09:11Z | 2026-12-29T20:09:11Z same
+#68 2026-12-29T20:09:12Z | 2026-12-29T20:09:12Z same
+#69 2026-12-29T20:09:13Z | 2026-12-29T20:09:13Z same
+#70 2026-12-29T20:09:14Z | 2026-12-29T20:09:14Z same
+#303 2026-12-29T20:17:18Z | 2026-12-29T20:17:18Z same
+
+#27 left section 9 when it closed. This work edited none of them.

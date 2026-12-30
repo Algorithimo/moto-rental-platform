@@ -15,8 +15,15 @@ interface Problem {
 /** The sentence of the API for what nobody expected, said too when what answered was not the API. */
 const UNEXPECTED = 'An error occurred while processing your request';
 
-export function refusalOf(error: unknown): Refusal {
-  const { detail, errors = {} } = ((error as HttpErrorResponse).error ?? {}) as Problem;
+/**
+ * No answer: the connection was lost, the limit of time passed, or a success came that cannot be read. After a registration,
+ * each of these leaves open whether it was done.
+ */
+export function refusalOf(error: unknown): Refusal | { answered: false } {
+  if (!(error instanceof HttpErrorResponse) || error.status < 400) {
+    return { answered: false };
+  }
+  const { detail, errors = {} } = (error.error ?? {}) as Problem;
   const fields = Object.fromEntries(Object.entries(errors).map(([name, [first]]) => [name, first]));
   return { answered: true, sentence: detail ?? (Object.keys(fields).length ? undefined : UNEXPECTED), fields };
 }

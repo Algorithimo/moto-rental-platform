@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { TimeoutError } from 'rxjs';
 
 import { refusalOf } from './refusal';
 
@@ -23,5 +24,14 @@ describe('refusalOf', () => {
 
     expect(refusalOf(answered(502, '<html><title>Bad gateway</title></html>'))).toEqual(unexpected);
     expect(refusalOf(answered(500, null))).toEqual(unexpected);
+  });
+
+  it('tells an answer that never arrived', () => {
+    const none = { answered: false };
+
+    expect(refusalOf(answered(0, new ProgressEvent('error')))).toEqual(none);
+    expect(refusalOf(new TimeoutError())).toEqual(none);
+    // a 201 whose body is not JSON: the client has no answer to show
+    expect(refusalOf(answered(201, { error: new SyntaxError('Unexpected token'), text: '<html>' }))).toEqual(none);
   });
 });

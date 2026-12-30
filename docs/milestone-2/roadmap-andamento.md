@@ -17,6 +17,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T62 | #85 system use cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-92, PA-93 |
 | T63 | #86 functional test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-95, PA-96 |
 | T65 | #87 executable prototype of the screens | done | none (a prototype); script of the evidence folder | PA-99, its third item; approved by the owner on 2026-12-29; PA-92, PA-93 and PA-98 decided |
+| T66 | #88 UI test cases | done | none (a document); script of the evidence folder | PA-90, PA-91, PA-100, PA-101 |
 
 ## Open points
 
@@ -67,14 +68,15 @@ State: OPEN
 Chosen: the owner looks at #84 to #88 together, with the prototype running (#87), before the screens; #84 closes with the approval registered as pending under LCA. Its fifth criterion is met in part.
 Other options: keep #84 open until he approves.
 The prototype (#87) was approved by itself on 2026-12-29. The rest stays: #84, #85, #86 and #88 are still to be asked together. He approved it by the images and the file he was sent, and whether he opened the file is not known, so the fourth criterion of #87, which asks for the prototype running, is met in part. To ask with them: that he opens it.
-Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/milestones.md`.
+The UI test cases (#88) were written on 2026-12-29, so the four can be asked now; the fourth criterion of #88 is met in part.
+Where: `docs/architecture.md`, `docs/system-use-cases.md`, `docs/functional-test-cases.md`, `docs/ui-test-cases.md`, `docs/milestones.md`.
 If changed: the page, in its own pull request.
 
 ### PA-91 - Nothing in the pipeline compares the architecture overview with the code
 State: OPEN
 Chosen: the script of #84 is run by command, and the testing guide says when.
 Other options: move it to `docs/tools/`, with its tests, and add a step to the pipeline.
-Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `.github/workflows/ci.yml`.
+Where: `docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs`, `docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs` (the same holds for the system use cases), `docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs` (and for the functional test cases), `docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs` (and for the UI test cases), `.github/workflows/ci.yml`.
 If changed: the script, its tests and one step.
 
 ### PA-92 - The sign-up asks for an identifier that no artifact mentions
@@ -126,6 +128,20 @@ Chosen: the prototype shows the model and the plate of a rental, marked as plann
 Other options: the screens of a rental show no motorcycle; the photo stays PNG or BMP only; the answer of a return gains the days used.
 Where: `RentalResponse`, #24, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `photo-format`, `return-done` and `return-done-b`.
 If changed: the text of #24, #36 and #37, and those six states.
+
+### PA-100 - The screen issues do not ask for all the component tests of the UI test cases
+State: OPEN
+Chosen: the page says which issue writes each case, and no issue is edited. Recommended, after the owner approves the page: one line in #32 to #37, #38 and #70, with its link and the names of the cases.
+Other options: only what each issue asks today, and the other cases with no test.
+Where: section 7 of `docs/ui-test-cases.md`. #32 asks tests of the guards and of the interceptor, #34 of the list and the empty state, and no issue names the list of rentals.
+If changed: one line in each issue, or the column "Test" of the cases left out.
+
+### PA-101 - The prototype draws no unexpected error on what writes
+State: OPEN
+Chosen: a declared gap. `new`, `signup`, `photo`, `confirm` and the confirmation of a return draw "no answer" and no 500. Recommended: each screen issue shows the sentence of the API there, keeps what was typed and writes its test.
+Other options: draw the states in the prototype, each with its row and its case.
+Where: section 6 of `docs/ui-test-cases.md`; #33, #35, #36, #37.
+If changed: the prototype, its README and five cases.
 
 ## Reviewer observations for the end of the milestone
 

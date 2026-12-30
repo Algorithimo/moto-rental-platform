@@ -4,10 +4,20 @@ using MotorcycleRental.Domain.Enums;
 
 namespace MotorcycleRental.IntegrationTests.Support;
 
-/// <summary>Charges to be asked for, stored with no request of the API, for a test about what the worker does with them.</summary>
+/// <summary>Rentals to be returned, and charges to be asked for.</summary>
 public static class ReturnedRentals
 {
-    /// <summary>Rentals of 210.00 already returned, with their payments due at the instants given. Answers the rentals in that order.</summary>
+    /// <summary>A rental of 7 days, made through the API: from 11 to 18 June 2030, 210.00.</summary>
+    public static async Task<Guid> RentForSevenDaysAsync(this ApiFixture api)
+    {
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        await api.Client.SignUpWithPhotoAsync();
+        var rental = await api.Client.RentAsync(motorcycle.Id);
+        rental.AssertCreated();
+        return rental.Id;
+    }
+
+    /// <summary>Stored with no request of the API: rentals of 210.00 already returned, with their payments due at the instants given. Answers the rentals in that order.</summary>
     public static async Task<List<Guid>> StoreChargesAsync(this ApiFixture api, params DateTime[] dueAt)
     {
         var driver = new Driver(TestIssuer.Subject, "Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A, ApiFixture.Today);

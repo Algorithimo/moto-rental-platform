@@ -23,15 +23,6 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
-    private async Task<Guid> RentAsync()
-    {
-        var motorcycle = await api.Client.RegisterMotorcycleAsync();
-        await api.Client.SignUpWithPhotoAsync();
-        var rental = await api.Client.RentAsync(motorcycle.Id);
-        rental.AssertCreated();
-        return rental.Id;
-    }
-
     private Task<List<Payment>> PaymentsAsync() => api.OnDatabaseAsync(db => db.Payments.AsNoTracking().ToListAsync());
 
     [Theory]
@@ -39,7 +30,7 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
     [InlineData("2030-06-14", 114, 11400)]
     public async Task A_return_is_stored_with_a_payment_of_the_amount_it_answered(string day, int amount, long cents)
     {
-        var rental = await RentAsync();
+        var rental = await api.RentForSevenDaysAsync();
 
         var returned = await api.Client.PostAsync($"/api/rentals/{rental}/return", new { returnDate = day });
 
@@ -59,7 +50,7 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task A_simulated_or_refused_return_leaves_no_payment()
     {
-        var rental = await RentAsync();
+        var rental = await api.RentForSevenDaysAsync();
         var anotherDriver = api.DriverNumber(2);
         await anotherDriver.SignUpWithPhotoAsync(cnpj: "98765432000110", cnhNumber: "10987654321");
         var path = $"/api/rentals/{rental}/return";
@@ -84,7 +75,7 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task An_amount_sent_by_the_client_changes_nothing()
     {
-        var rental = await RentAsync();
+        var rental = await api.RentForSevenDaysAsync();
 
         var returned = await api.Client.PostAsync($"/api/rentals/{rental}/return",
             new { returnDate = "2030-06-18", finalAmount = 1, amount = 1, amountInCents = 1 });
@@ -96,7 +87,7 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task When_the_payment_cannot_be_stored_the_return_is_not_stored_either_and_can_be_repeated()
     {
-        var rental = await RentAsync();
+        var rental = await api.RentForSevenDaysAsync();
         var firstFails = new FirstPaymentFails();
         await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(firstFails))));
@@ -124,7 +115,7 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task The_payment_costs_the_return_one_trip_to_the_database_and_no_more()
     {
-        var rental = await RentAsync();
+        var rental = await api.RentForSevenDaysAsync();
         var trips = new DatabaseTrips();
         await using var host = api.NewHost(b => b.ConfigureTestServices(services =>
             services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(trips.Interceptors))));

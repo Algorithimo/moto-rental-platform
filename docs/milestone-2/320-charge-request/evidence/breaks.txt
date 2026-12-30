@@ -57,3 +57,33 @@ Failed!  - Failed:     2, Passed:     3, Skipped:     0, Total:     5, Duration:
 Expected: Tuple (Refused, "answered 422", 2030-06-10T12:00:15.0000000Z, null, 1)
 Actual:   Tuple (Refused, "another", 2030-06-10T13:00:00.0000000Z, 2030-06-10T12:00:00.0000000Z, 0)
 Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Break 6: a refusal for good recorded as a failure
+
+[xUnit.net 00:00:58.96]     MotorcycleRental.IntegrationTests.ChargeRequestTests.A_charge_refused_for_good_is_not_asked_again_and_the_driver_can_rent [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ChargeRequestTests.A_charge_refused_for_good_is_not_asked_again_and_the_driver_can_rent [21 s]
+  Error Message:
+   Not true after 20 s: the charge refused
+Failed!  - Failed:     1, Passed:     9, Skipped:     0, Total:    10, Duration: 45 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+## Break 7: the detail of an answer has the body the provider wrote
+
+[xUnit.net 00:00:17.09]     MotorcycleRental.IntegrationTests.ChargeRequestTests.No_entry_of_the_log_and_no_stored_error_has_the_secret [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ChargeRequestTests.No_entry_of_the_log_and_no_stored_error_has_the_secret [3 s]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+[xUnit.net 00:00:24.19]     MotorcycleRental.IntegrationTests.ChargeRequestTests.A_charge_with_no_confirmation_is_asked_again_also_by_a_simulator_that_restarted [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ChargeRequestTests.A_charge_with_no_confirmation_is_asked_again_also_by_a_simulator_that_restarted [2 s]
+  Error Message:
+   Assert.EndsWith() Failure: String end does not match
+String:       ···"8b95-642e85a8edf6: answered 201 {"simulated":true}"
+Expected end: "answered 201"
+[xUnit.net 00:00:36.81]     MotorcycleRental.IntegrationTests.ChargeRequestTests.A_charge_refused_for_good_is_not_asked_again_and_the_driver_can_rent [FAIL]
+  Failed MotorcycleRental.IntegrationTests.ChargeRequestTests.A_charge_refused_for_good_is_not_asked_again_and_the_driver_can_rent [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (Refused, 1, "answered 422", null)
+Actual:   Tuple (Refused, 1, "answered 422 {\"simulated\":true,\"error\":\"The c"···, null)
+Failed!  - Failed:     3, Passed:     7, Skipped:     0, Total:    10, Duration: 25 s - MotorcycleRental.IntegrationTests.dll (net10.0)

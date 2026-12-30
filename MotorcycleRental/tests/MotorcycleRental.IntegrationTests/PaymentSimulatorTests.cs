@@ -1,0 +1,218 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using MotorcycleRental.IntegrationTests.Support;
+using MotorcycleRental.PaymentSimulator;
+
+namespace MotorcycleRental.IntegrationTests;
+
+/// <summary>
+/// The payment simulator on its two real web servers, and a receiver of the test on another. No collection: it needs
+/// no container.
+/// </summary>
+public sealed class PaymentSimulatorTests : IAsyncLifetime
+{
+    private const string OfTheCharges = "secret of the charges";
+    private const string OfTheControls = "secret of the controls";
+    private const string Good = """{"amountInCents":21000,"currency":"BRL"}""";
+
+    private readonly byte[] _key = RandomNumberGenerator.GetBytes(32);
+    private readonly HttpClient _client = new();
+    private readonly ConcurrentQueue<Delivery> _received = [];
+    private WebApplication _receiver = null!;
+    private Simulator _simulator = null!;
+
+    /// <summary>What the receiver does with a delivery, by how many arrived; it acknowledges when nothing is said.</summary>
+    private Func<HttpContext, Delivery, Task> _answer = (http, _) => Status(http, 204);
+
+    private static Task Status(HttpContext http, int status)
+    {
+        http.Response.StatusCode = status;
+        return Task.CompletedTask;
+    }
+
+    private sealed record Delivery(string Path, string Id, long Time, string Signature, byte[] Body)
+    {
+        public Guid Rental => JsonDocument.Parse(Body).RootElement.GetProperty("data").GetProperty("rentalId").GetGuid();
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        _receiver = await RealWebServer.StartAsync(ReceiveAsync);
+        _simulator = NewSimulator();
+        await _simulator.StartAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _simulator.DisposeAsync();
+        await _receiver.DisposeAsync();
+        _client.Dispose();
+    }
+
+    private Simulator NewSimulator(params (string Name, string Value)[] settings)
+    {
+        var values = new Dictionary<string, string?>
+        {
+            ["Webhook:Url"] = _receiver.Urls.Single() + "/payments",
+            ["Webhook:Secret"] = "whsec_" + Convert.ToBase64String(_key),
+            ["Charges:Secret"] = OfTheCharges,
+            ["Controls:Secret"] = OfTheControls,
+            ["Charges:Url"] = "http://127.0.0.1:0",
+            ["Controls:Url"] = "http://127.0.0.1:0",
+            ["Webhook:ConfirmAfterSeconds"] = "0.05",
+            ["Webhook:FirstRetrySeconds"] = "0.05"
+        };
+        foreach (var (name, value) in settings) values[name] = value;
+        return new Simulator(new ConfigurationBuilder().AddInMemoryCollection(values).Build());
+    }
+
+    private async Task ReceiveAsync(HttpContext http)
+    {
+        using var body = new MemoryStream();
+        await http.Request.Body.CopyToAsync(body);
+        var headers = http.Request.Headers;
+        var delivery = new Delivery(http.Request.Path, headers["webhook-id"].Single()!, long.Parse(headers["webhook-timestamp"].Single()!),
+            headers["webhook-signature"].Single()!, body.ToArray());
+        _received.Enqueue(delivery);
+        await _answer(http, delivery);
+    }
+
+    private static HttpRequestMessage Request(HttpMethod method, Uri address, string? secret, string? body = null)
+    {
+        var request = new HttpRequestMessage(method, address);
+        if (secret is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", secret);
+        if (body is not null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        return request;
+    }
+
+    private Uri ChargeOf(Guid rental) => new(_simulator.ChargesAddress, $"/charges/{rental}");
+
+    private Uri Mode => new(_simulator.ControlsAddress, "/mode");
+
+    /// <summary>Sends a request, and checks that the answer says it is simulated.</summary>
+    private async Task<(int Status, JsonElement Body)> SendAsync(HttpRequestMessage request)
+    {
+        using var answer = await _client.SendAsync(request, TestContext.Current.CancellationToken);
+        var body = JsonDocument.Parse(await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).RootElement;
+        Assert.True(body.GetProperty("simulated").GetBoolean());
+        Assert.Equal((int)answer.StatusCode >= 400, body.TryGetProperty("error", out _));
+        return ((int)answer.StatusCode, body);
+    }
+
+    private async Task<int> ChargeAsync(Guid rental, string body = Good) =>
+        (await SendAsync(Request(HttpMethod.Put, ChargeOf(rental), OfTheCharges, body))).Status;
+
+    private async Task SetModeAsync(string mode) =>
+        Assert.Equal(200, (await SendAsync(Request(HttpMethod.Put, Mode, OfTheControls, $$"""{"mode":"{{mode}}"}"""))).Status);
+
+    private Task ReceivedAsync(int deliveries) =>
+        Eventually.TrueAsync(() => Task.FromResult(_received.Count >= deliveries), $"{deliveries} deliveries");
+
+    /// <summary>What the header has to be, computed here over the bytes that arrived.</summary>
+    private string SignatureOf(Delivery received)
+    {
+        byte[] signed = [.. Encoding.UTF8.GetBytes($"{received.Id}.{received.Time}."), .. received.Body];
+        return "v1," + Convert.ToBase64String(HMACSHA256.HashData(_key, signed));
+    }
+
+    [Fact]
+    public async Task A_charge_request_results_in_a_signed_webhook_at_the_configured_address()
+    {
+        var rental = Guid.NewGuid();
+
+        Assert.Equal(201, await ChargeAsync(rental));
+        await ReceivedAsync(1);
+
+        var received = Assert.Single(_received);
+        Assert.Equal("/payments", received.Path);
+        Assert.Equal($"evt_{rental:N}", received.Id);
+        Assert.Equal(SignatureOf(received), received.Signature);
+        Assert.InRange(received.Time, DateTimeOffset.UtcNow.AddSeconds(-30).ToUnixTimeSeconds(), DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        var body = JsonDocument.Parse(received.Body).RootElement;
+        Assert.Equal("payment.confirmed", body.GetProperty("type").GetString());
+        var data = body.GetProperty("data");
+        Assert.Equal((rental, 21000, "BRL", true), (received.Rental, data.GetProperty("amountInCents").GetInt32(),
+            data.GetProperty("currency").GetString(), data.GetProperty("simulated").GetBoolean()));
+    }
+
+    [Fact]
+    public async Task Every_answer_says_it_is_simulated()
+    {
+        var rental = Guid.NewGuid();
+
+        // SendAsync checks the mark in each one
+        Assert.Equal(201, await ChargeAsync(rental));
+        Assert.Equal(200, await ChargeAsync(rental));
+        Assert.Equal(409, await ChargeAsync(rental, """{"amountInCents":21001,"currency":"BRL"}"""));
+        Assert.Equal(401, (await SendAsync(Request(HttpMethod.Put, ChargeOf(rental), null, Good))).Status);
+        Assert.Equal(404, (await SendAsync(Request(HttpMethod.Put, new Uri(_simulator.ChargesAddress, "/charges/not-an-id"), OfTheCharges, Good))).Status);
+        Assert.Equal(404, (await SendAsync(Request(HttpMethod.Get, new Uri(_simulator.ChargesAddress, "/"), OfTheCharges))).Status);
+        Assert.Equal(405, (await SendAsync(Request(HttpMethod.Get, ChargeOf(rental), OfTheCharges))).Status);
+        Assert.Equal(405, (await SendAsync(Request(HttpMethod.Delete, Mode, OfTheControls))).Status);
+        Assert.Equal(413, await ChargeAsync(Guid.NewGuid(), $$"""{"amountInCents":21000,"currency":"BRL","note":"{{new string('x', 4096)}}"}"""));
+        await SetModeAsync("refuse");
+        Assert.Equal(422, await ChargeAsync(Guid.NewGuid()));
+    }
+
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("null")]
+    [InlineData("[]")]
+    [InlineData("""{"currency":"BRL"}""")]
+    [InlineData("""{"amountInCents":0,"currency":"BRL"}""")]
+    [InlineData("""{"amountInCents":210.5,"currency":"BRL"}""")]
+    [InlineData("""{"amountInCents":"21000","currency":"BRL"}""")]
+    [InlineData("""{"amountInCents":21000}""")]
+    [InlineData("""{"amountInCents":21000,"currency":"USD"}""")]
+    [InlineData("""{"amountInCents":21000,"currency":"\ud800"}""")]
+    public async Task A_charge_with_a_mistake_is_refused_and_nothing_is_stored(string body)
+    {
+        var rental = Guid.NewGuid();
+
+        Assert.Equal(400, await ChargeAsync(rental, body));
+
+        Assert.Equal(201, await ChargeAsync(rental));
+    }
+
+    [Fact]
+    public async Task The_secret_of_another_use_is_refused_and_nothing_is_stored()
+    {
+        var rental = Guid.NewGuid();
+        foreach (var secret in new[] { OfTheControls, "whsec_" + Convert.ToBase64String(_key), OfTheCharges + "x", "" })
+        {
+            Assert.Equal(401, (await SendAsync(Request(HttpMethod.Put, ChargeOf(rental), secret, Good))).Status);
+            // The secret comes before the address and the body
+            Assert.Equal(401, (await SendAsync(Request(HttpMethod.Get, new Uri(_simulator.ChargesAddress, "/other"), secret))).Status);
+        }
+
+        Assert.Equal(401, (await SendAsync(Request(HttpMethod.Put, Mode, OfTheCharges, """{"mode":"refuse"}"""))).Status);
+
+        Assert.Equal(201, await ChargeAsync(rental));
+    }
+
+    [Fact]
+    public async Task The_controls_are_not_at_the_address_of_the_charges()
+    {
+        foreach (var host in new[] { _simulator.ChargesAddress.Authority, _simulator.ControlsAddress.Authority })
+        {
+            var controlAtCharges = Request(HttpMethod.Put, new Uri(_simulator.ChargesAddress, "/mode"), OfTheCharges, """{"mode":"refuse"}""");
+            controlAtCharges.Headers.Host = host;
+            Assert.Equal(404, (await SendAsync(controlAtCharges)).Status);
+
+            var withItsSecret = Request(HttpMethod.Get, new Uri(_simulator.ChargesAddress, "/mode"), OfTheControls);
+            withItsSecret.Headers.Host = host;
+            Assert.Equal(401, (await SendAsync(withItsSecret)).Status);
+
+            var chargeAtControls = Request(HttpMethod.Put, new Uri(_simulator.ControlsAddress, $"/charges/{Guid.NewGuid()}"), OfTheControls, Good);
+            chargeAtControls.Headers.Host = host;
+            Assert.Equal(404, (await SendAsync(chargeAtControls)).Status);
+        }
+    }
+}

@@ -78,6 +78,11 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
                 .HasForeignKey(r => r.DriverId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // The version of the row, as in RentalConfiguration: of two photos of a driver saved together one is refused, and
+            // the removal of the previous photos cannot take the one the driver has.
+            builder.Property<uint>("Version")
+                .IsRowVersion();
+
             // Índices
             builder.HasIndex(d => d.Identifier)
                 .IsUnique()

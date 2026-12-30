@@ -52,7 +52,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = (await MotorcyclesAsync(1)).Single();
         var drivers = await DriversAsync(Requests);
 
-        var answers = await Together.RunAsync(drivers.Select(driver => (Func<Task<Answer>>)(() => driver.Client.RentAsync(driver.Id, motorcycle))));
+        var answers = await Together.RunAsync(drivers.Select(driver => (Func<Task<Answer>>)(() => driver.Client.RentAsync(motorcycle))));
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.MotorcycleId == motorcycle && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one motorcycle. Answers: {Describe(answers)}");
@@ -66,7 +66,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
         var driver = (await DriversAsync(1)).Single();
         var motorcycles = await MotorcyclesAsync(Requests);
 
-        var answers = await Together.RunAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => driver.Client.RentAsync(driver.Id, motorcycle))));
+        var answers = await Together.RunAsync(motorcycles.Select(motorcycle => (Func<Task<Answer>>)(() => driver.Client.RentAsync(motorcycle))));
 
         var active = await api.OnDatabaseAsync(db => db.Rentals.CountAsync(r => r.DriverId == driver.Id && r.Status == RentalStatus.Active));
         Assert.True(active == 1, $"{active} active rentals for one driver. Answers: {Describe(answers)}");
@@ -79,7 +79,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
     {
         var motorcycle = (await MotorcyclesAsync(1)).Single();
         var driver = (await DriversAsync(1)).Single();
-        var rental = await driver.Client.RentAsync(driver.Id, motorcycle, "Days15");
+        var rental = await driver.Client.RentAsync(motorcycle, "Days15");
 
         // Each request returns on a different day of the plan, from the 12th of June, so each would charge a different amount.
         var answers = await Together.RunAsync(Enumerable.Range(0, Requests).Select(i => (Func<Task<Answer>>)(() =>
@@ -139,7 +139,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
             order.Clear();
             var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
 
-            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => driver.Client.RentAsync(driver.Id, motorcycle)]);
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => driver.Client.RentAsync(motorcycle)]);
 
             answers[1].AssertCreated();
             await AssertThePlateAgreesAsync(answers[0], motorcycle, plate, order);
@@ -163,7 +163,7 @@ public class ConcurrencyTests(ApiFixture api) : IAsyncLifetime
             order.Clear();
             var (motorcycle, driver, plate) = (motorcycles[i], drivers[i], $"DEF4G{i:00}");
 
-            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => driver.Client.RentAsync(driver.Id, motorcycle),
+            var answers = await Together.RunAsync<Answer>([() => ChangePlateAsync(client, motorcycle, plate), () => driver.Client.RentAsync(motorcycle),
                 async () => await Answer.FromAsync(await client.DeleteAsync($"/api/admin/motorcycles/{motorcycle}", TestContext.Current.CancellationToken))]);
             var (change, rental, delete) = (answers[0], answers[1], answers[2]);
 

@@ -70,7 +70,7 @@ public class EachOperationRefusalTests
             "registration" => await Of(motorcycles.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2030, "Model A", "ABC1D23"))),
             "plate" => await Of(motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9K88"))),
             "delete" => await Of(motorcycles.DeleteAsync(id)),
-            "rental" => await Of(rentals.CreateAsync(new CreateRentalRequest(id, id, RentalPlan.Days7))),
+            "rental" => await Of(rentals.CreateAsync(new CreateRentalRequest(id, RentalPlan.Days7), Renting.Person)),
             "simulation" => await Of(rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day))),
             "return" => await Of(rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day))),
             _ => throw new ArgumentOutOfRangeException(nameof(operation)),

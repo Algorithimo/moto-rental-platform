@@ -73,7 +73,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
         var motorcycle = await _client.RegisterMotorcycleAsync();
         var driver = await _client.SignUpDriverAsync();
 
-        (await _client.RentAsync(driver.Id, motorcycle.Id)).AssertCreated();
+        (await _client.RentAsync(motorcycle.Id)).AssertCreated();
     }
 
     private const string NotAllowed = "Your account is not allowed to do this. Use an account with the right role.";
@@ -159,7 +159,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
             // shorter than the three seconds a request waits for a lock
             var ends = DateTime.UtcNow.AddSeconds(2);
             client.SignIn(api.Issuer.Token(["driver"], t => t.Expires = ends));
-            renting = client.RentAsync(driver.Id, motorcycle.Id);
+            renting = client.RentAsync(motorcycle.Id);
             await api.UntilWaitingForALockAsync();
             await Eventually.TrueAsync(() => Task.FromResult(DateTime.UtcNow > ends), "the token ends");
             Assert.Equal(HttpStatusCode.Unauthorized, (await client.ReadAsync("/api/motorcycles/available")).Status);

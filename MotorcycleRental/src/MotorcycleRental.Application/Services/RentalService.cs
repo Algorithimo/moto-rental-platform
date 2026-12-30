@@ -46,7 +46,7 @@ namespace MotorcycleRental.Application.Services
             _logger = logger;
         }
 
-        public Task<ApiResponse<RentalResponse>> CreateAsync(CreateRentalRequest request)
+        public Task<ApiResponse<RentalResponse>> CreateAsync(CreateRentalRequest request, Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -68,11 +68,11 @@ namespace MotorcycleRental.Application.Services
 
                 // Buscar entregador e moto. Not locked: a change of the plate of the motorcycle or its removal meets the
                 // foreign key of the rental (ADR 0011)
-                var response = await _unitOfWork.Rentals.WithPartiesAsync(request.DriverId!.Value, request.MotorcycleId!.Value, async (driver, motorcycle) =>
+                var response = await _unitOfWork.Rentals.WithPartiesAsync(caller.Subject, request.MotorcycleId!.Value, async (driver, motorcycle) =>
                 {
                     if (driver == null)
                     {
-                        return ApiResponse<RentalResponse>.NotFound("Driver not found");
+                        return ApiResponse<RentalResponse>.Refusal("Register as a driver before renting");
                     }
 
                     // Asked again by the factory of the rental; here so that what is wrong with the driver is told

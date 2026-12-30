@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Application.DTOs.Driver;
 using MotorcycleRental.Application.DTOs.Motorcycle;
@@ -102,9 +103,9 @@ public class ErrorKindTests
         _unitOfWork.Rentals.Items.Add(rental);
         var beforeTheStart = new DateTime(2030, 6, 1);
 
-        Assert.Equal(ErrorKind.Validation, (await Rentals().CreateAsync(new CreateRentalRequest(Guid.Empty, motorcycle.Id, RentalPlan.Days7))).Kind);
-        Assert.Equal(ErrorKind.NotFound, (await Rentals().CreateAsync(new CreateRentalRequest(Guid.NewGuid(), motorcycle.Id, RentalPlan.Days7))).Kind);
-        Assert.Equal(ErrorKind.Refusal, (await Rentals().CreateAsync(new CreateRentalRequest(driver.Id, motorcycle.Id, RentalPlan.Days7))).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Rentals().CreateAsync(new CreateRentalRequest(Guid.Empty, RentalPlan.Days7), Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), new Caller("not a driver", IsAdministrator: false))).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person)).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Rentals().SimulateReturnAsync(rental.Id, new SimulateReturnRequest(beforeTheStart))).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Rentals().ProcessReturnAsync(rental.Id, new ProcessReturnRequest(beforeTheStart))).Kind);
         Assert.Equal(ErrorKind.NotFound, (await Rentals().ProcessReturnAsync(Guid.NewGuid(), new ProcessReturnRequest(beforeTheStart))).Kind);
@@ -154,7 +155,7 @@ public class ErrorKindTests
             () => motorcycles.GetAvailableAsync(new PageRequest()),
             () => motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9876")),
             () => motorcycles.DeleteAsync(id),
-            () => rentals.CreateAsync(new CreateRentalRequest(id, id, RentalPlan.Days7)),
+            () => rentals.CreateAsync(new CreateRentalRequest(id, RentalPlan.Days7), Renting.Person),
             () => rentals.GetByIdAsync(id),
             () => rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day)),
             () => rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day)),

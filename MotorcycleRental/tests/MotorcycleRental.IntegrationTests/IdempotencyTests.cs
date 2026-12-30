@@ -81,12 +81,15 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
     }
 
     /// <summary>The request of person number <paramref name="number"/>, who signs up for it.</summary>
-    private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A") => new
+    private async Task<object> RentalRequestAsync(int number = 1, string cnhType = "A")
     {
-        driverId = (await api.Person(number).SignUpDriverAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).Id,
-        motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
-        plan = "Days7"
-    };
+        (await api.Person(number).SignUpDriverAsync(cnhType, $"{10000000000000 + number}", $"{10000000000 + number}")).AssertCreated();
+        return new
+        {
+            motorcycleId = (await api.Client.RegisterMotorcycleAsync(plate: $"ABC1D{number:00}", identifier: $"MOTO-{number:000}")).Id,
+            plan = "Days7"
+        };
+    }
 
     private Task<int> RentalsAsync() => api.OnDatabaseAsync(db => db.Rentals.CountAsync());
 

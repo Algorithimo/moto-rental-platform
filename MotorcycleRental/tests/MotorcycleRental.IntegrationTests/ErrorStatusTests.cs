@@ -74,15 +74,12 @@ public class ErrorStatusTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task A_rental_for_an_unknown_driver_or_of_an_unknown_motorcycle_still_answers_404()
+    public async Task A_rental_of_an_unknown_motorcycle_still_answers_404()
     {
         var driver = await api.Client.SignUpDriverAsync();
-        var motorcycle = await api.Client.RegisterMotorcycleAsync();
 
-        var noDriver = await api.Client.RentAsync(Guid.Parse(UnknownId), motorcycle.Id);
-        var noMotorcycle = await api.Client.RentAsync(driver.Id, Guid.Parse(UnknownId));
+        var noMotorcycle = await api.Client.RentAsync(Guid.Parse(UnknownId));
 
-        noDriver.AssertNotFound("Driver not found");
         noMotorcycle.AssertNotFound("Motorcycle not found");
     }
 

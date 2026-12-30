@@ -37,7 +37,7 @@ public class TwoPeopleTests(ApiFixture api) : IAsyncLifetime
         var available = await person.ReadAsync("/api/motorcycles/available");
         Assert.Equal(motorcycle.Id, Assert.Single(available.Data.GetProperty("items").EnumerateArray()).GetProperty("id").GetGuid());
 
-        var rental = await person.RentAsync(driver.Id, motorcycle.Id);
+        var rental = await person.RentAsync(motorcycle.Id);
         rental.AssertCreated();
         var simulated = await person.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = "2030-06-18" });
         var returned = await person.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });

@@ -396,6 +396,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | RK-63 | A photo and its reference that do not agree: a failure, with no attacker |
 | RK-67 | Three settings of the front end that have to agree: a failure, with no attacker |
 | RK-72 | A copy of rules and types in the screen that may differ from the API: a failure, with no attacker |
+| RK-73 | A page that does not say that its session ended: a failure, with no attacker, and the page keeps no token |
 
 ## 8. When this page is read again
 
@@ -411,7 +412,7 @@ There are 58 threats: 37 treated, 6 accepted and 15 open. 38 come from a risk of
 
 **Threats by boundary:** TB-1 has 19, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 17 of the 46 risks have a threat; the other 29 are in section 7.
+**Risks to threats.** 17 of the 47 risks have a threat; the other 30 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|

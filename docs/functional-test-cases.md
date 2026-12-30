@@ -549,3 +549,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-63 | FT-119 |
 | RK-68 | FT-003. That no token is in a storage of the browser is proved by `oidc-provider.spec.ts: keeps no token in localStorage or sessionStorage, at any step` (web) |
 | RK-72 | FT-012, FT-019. That the screen and the API say the same of each field is checked by `docs/milestone-2/033-admin-motorcycles/evidence/browser.mjs` (C3), by hand |
+| RK-73 | FT-003. That a failed renewal leads to the sign-in with no screen left to wait for it is proved by `session-end.spec.ts: the screen is left, and the renewal answers %s: the sign-in is shown` (web) |

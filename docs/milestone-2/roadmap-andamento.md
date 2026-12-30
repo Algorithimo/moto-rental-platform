@@ -29,7 +29,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T74 | #32 Angular login (OIDC) and role guards | done | 144 of `web/`, 764 integration, 754 unit | PA-118, PA-119 |
 | T75 | #303 decide who confirms a return | done | none (a decision) | none |
 | T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
-| T77 | #33 Admin screen: motorcycle list and registration | done | 229 of `web/`; C1 to C11 in a browser; no C# changed | PA-126; PA-118 and PA-119 decided |
+| T77 | #33 Admin screen: motorcycle list and registration | done | 234 of `web/`; C1 to C11 in a browser; no C# changed | PA-126; PA-118 and PA-119 decided |
 
 ## Open points
 

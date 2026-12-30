@@ -17,7 +17,7 @@ Done on 2026-12-30, by [the plan](plan.md).
 |---|---|---|
 | The administrator registers a motorcycle and sees it in the list | met | UT-016 and S14 in `motorcycle-list.spec.ts`; C1 and C4 in [browser.txt](evidence/browser.txt), one row in the database |
 | A duplicate plate shows the API error | met | UT-020; C2 |
-| Component tests run in CI | met when the run of the pull request is green | the job "Front end" runs `npm test`: 229 tests locally |
+| Component tests run in CI | met when the run of the pull request is green | the job "Front end" runs `npm test`: 234 tests locally |
 | Verified on the local Compose stack | met | C1 to C11, [browser.txt](evidence/browser.txt), pictures `evidence/33-*.png` |
 | UT-009 to UT-021 | met | the tests with those numbers |
 | A 500 keeps what was typed (PA-102) | met | S10; C5 |
@@ -38,10 +38,13 @@ The check of the sign-in of #32 was run again, whole, after the change of PA-119
 - **The design pass** ([design-pass.txt](evidence/design-pass.txt)) drew the messages of the sign-in as the prototype does, put the four things of a narrow card two by two, gave the new one a green border there, made long values wrap and added a pressed state. It kept the two findings of the detector that are of the approved prototype: the band of the plate and the green edge of the new row.
 - The output of the check of #32 is `evidence/browser-032.txt`, beside the one of #33.
 
+- **The review found a session that ended with the person left on the page** (its first point on 41b306d). Only the request that got the 401 led to the sign-in, so a screen left while the renewal waited, or the 30 s limit of the client, cancelled it: the session was cleared and the person stayed, with no name and no menu. `Session` now leads to the sign-in when its renewal fails, once, whoever is still waiting. The tests are in `web/src/app/motorcycles/session-end.spec.ts`, seen failing for this first, and the browser check has the case as the second part of C11.  A second 401 and a 403 of a cancelled request end nothing: no answer is read. The defect was in `main` since #32 (db0303d), and the risk register has it as RK-73.
+- **`docs/prototype/README.md` changed, and the plan said not touched**: one sentence of its note says what the product does and does not draw, and PA-119 added such a behaviour (the person is put out and told). Without it the note would be false. Nothing of the prototype itself changed.
 - **Checkers**: all of the plan exit 0 ([checkers.txt](evidence/checkers.txt)). `deliberate-breaks.mjs` of #88 names 21 of its 22 breaks: (g) takes out a sentence that `main` no longer has, which was so before this issue and was left.
 
 ## What was learned
 
+- What must happen after a shared operation belongs to the operation, not to one of those who wait for it: a waiter can be cancelled. Every test of the interceptor kept its subscriber until the end, so none showed it; a test of a screen has to leave the screen while something waits.
 - A test made from a type agrees with the mistake of the type. A screen is run against the running API before it is called done.
 - An element that draws nothing still takes a row of a CSS grid: the empty `router-outlet` added a gap, seen only beside the prototype.
 

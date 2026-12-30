@@ -1,12 +1,13 @@
 using System.Globalization;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace MotorcycleRental.PaymentSimulator
 {
     /// <summary>Tells the receiver that a charge was paid, as docs/adr/0012-payment-events-and-live-updates.md (D208) says.</summary>
     public sealed class EventDelivery(
-        SimulatorSettings settings, Charges charges, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log)
+        SimulatorSettings settings, Charges charges, ModeInUse mode, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log)
     {
         private readonly HttpClient _client = new(network) { Timeout = settings.Timeout };
 
@@ -21,17 +22,21 @@ namespace MotorcycleRental.PaymentSimulator
                     charge.Body = BodyOf(charge);
                 }
 
-                for (var attempt = 1; await AttemptAsync(charge, charge.Body, attempt, stopping) is { } asked; attempt++)
+                var attempt = 1;
+                for (; await AttemptAsync(charge, charge.Body, attempt, stopping) is { } asked; attempt++)
                 {
                     if (attempt == settings.Attempts)
                     {
                         log.LogWarning("The event {EventId} of the rental {RentalId} was not acknowledged in {Attempts} attempts: it is not sent again until its charge is asked for again",
                             charge.EventId, charge.RentalId, attempt);
-                        break;
+                        return;
                     }
 
                     await Task.Delay(WaitAfter(attempt, asked), clock, stopping);
                 }
+
+                // The second copy is not repeated when it fails
+                if (mode.Current == DeliveryMode.Twice) await AttemptAsync(charge, charge.Body, attempt + 1, stopping);
             }
             catch (Exception) when (stopping.IsCancellationRequested)
             {
@@ -67,12 +72,16 @@ namespace MotorcycleRental.PaymentSimulator
         /// </summary>
         private async Task<TimeSpan?> AttemptAsync(Charge charge, byte[] body, int attempt, CancellationToken stopping)
         {
-            var time = clock.GetUtcNow().ToUnixTimeSeconds();
+            // Read at each attempt: a delivery that is being refused becomes good when the mode goes back to normal
+            var inUse = mode.Current;
+            var time = (clock.GetUtcNow() - (inUse == DeliveryMode.OldEvent ? TimeSpan.FromHours(1) : TimeSpan.Zero)).ToUnixTimeSeconds();
+            var signature = inUse == DeliveryMode.InvalidSignature ? new WebhookSignature(RandomNumberGenerator.GetBytes(24)) : settings.Signature;
+
             using var request = new HttpRequestMessage(HttpMethod.Post, settings.WebhookUrl) { Content = new ByteArrayContent(body) };
             request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
             request.Headers.Add("webhook-id", charge.EventId);
             request.Headers.Add("webhook-timestamp", time.ToString(CultureInfo.InvariantCulture));
-            request.Headers.Add("webhook-signature", settings.Signature.Sign(charge.EventId, time, body));
+            request.Headers.Add("webhook-signature", signature.Sign(charge.EventId, time, body));
 
             HttpResponseMessage? answer = null;
             try

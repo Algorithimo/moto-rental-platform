@@ -38,11 +38,11 @@ namespace MotorcycleRental.Api.Controllers.Driver
         }
 
         /// <summary>Read a driver by the id</summary>
-        /// <remarks>The data of one driver, with where the photo of the licence is stored, when one was sent.</remarks>
+        /// <remarks>The data of one driver, with where the photo of the licence is stored, when one was sent. A driver reads only their own; the administrator reads any.</remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
         /// <response code="200">The driver.</response>
         /// <response code="400">The id is not in the format of an id.</response>
-        /// <response code="404">There is no driver with this id.</response>
+        /// <response code="404">There is no driver with this id, or it is another driver than the one who signed in.</response>
         [HttpGet("{id}")]
         [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
@@ -50,7 +50,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetById(Guid id)
         {
-            var result = await _driverService.GetByIdAsync(id);
+            var result = await _driverService.GetByIdAsync(id, User.Caller());
             return HandleResponse(result);
         }
 
@@ -58,14 +58,14 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <remarks>The identifier is the code of the driver in the answer of the sign-up. Only a driver who signed up before the API made it has one that is not the id.</remarks>
         /// <param name="identifier">The identifier of the driver, exactly as it was answered.</param>
         /// <response code="200">The driver.</response>
-        /// <response code="404">There is no driver with this identifier.</response>
+        /// <response code="404">There is no driver with this identifier, or it is another driver than the one who signed in.</response>
         [HttpGet("by-identifier/{identifier}")]
         [Authorize(Policies.DriverOrAdministrator)]
         [ProducesResponseType<ApiResponse<DriverResponse>>(StatusCodes.Status200OK, MediaTypeNames.Application.Json)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetByIdentifier(string identifier)
         {
-            var result = await _driverService.GetByIdentifierAsync(identifier);
+            var result = await _driverService.GetByIdentifierAsync(identifier, User.Caller());
             return HandleResponse(result);
         }
 
@@ -96,13 +96,13 @@ namespace MotorcycleRental.Api.Controllers.Driver
         /// <summary>Send the photo of the driving licence</summary>
         /// <remarks>
         /// Send a form (multipart/form-data) with the photo in the field "file": a {{photoFormats}} file of at most {{maxPhotoSize}}.
-        /// A photo sent again takes the place of the one before.
+        /// A photo sent again takes the place of the one before. Only the driver sends it, whatever other role the caller has.
         /// </remarks>
         /// <param name="id">The id of the driver, from the answer of the sign-up.</param>
         /// <param name="file">The photo: a {{photoFormats}} file, told by the extension of its name, of at most {{maxPhotoSize}}.</param>
         /// <response code="200">The driver, with where the photo was stored.</response>
         /// <response code="400">The id is not in the format of an id, there is no file, or the file is not {{photoFormats}}.</response>
-        /// <response code="404">There is no driver with this id.</response>
+        /// <response code="404">There is no driver with this id, or it is another driver than the one who signed in.</response>
         /// <response code="409">Another request changed the driver at the same moment.</response>
         /// <response code="413">The photo is larger than {{maxPhotoSize}}.</response>
         [HttpPost("{id}/cnh-image")]
@@ -134,7 +134,7 @@ namespace MotorcycleRental.Api.Controllers.Driver
                 ContentType = file.ContentType
             };
 
-            var result = await _driverService.UpdateCNHImageAsync(id, request);
+            var result = await _driverService.UpdateCNHImageAsync(id, request, User.Caller());
             return HandleResponse(result);
         }
     }

@@ -57,7 +57,7 @@ public class ErrorKindTests
         var conflict = new ConcurrencyConflictException("The record was changed by another request");
 
         _unitOfWork.NextCommitFailsWith = conflict;
-        var photo = await Drivers().UpdateCNHImageAsync(driver.Id, Photo());
+        var photo = await Drivers().UpdateCNHImageAsync(driver.Id, Photo(), Renting.Person);
         _unitOfWork.NextCommitFailsWith = conflict;
         var plate = await Motorcycles().UpdatePlateAsync(motorcycle.Id, new UpdateMotorcyclePlateRequest("XYZ9876"));
         _unitOfWork.NextCommitFailsWith = conflict;
@@ -77,9 +77,9 @@ public class ErrorKindTests
 
         Assert.Equal(ErrorKind.Validation, (await Drivers().CreateAsync(valid with { Name = "" }, Renting.Person)).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Drivers().CreateAsync(valid, Renting.Person)).Kind);
-        Assert.Equal(ErrorKind.NotFound, (await Drivers().GetByIdAsync(Guid.NewGuid())).Kind);
-        Assert.Equal(ErrorKind.Validation, (await Drivers().UpdateCNHImageAsync(driver.Id, Photo("cnh.gif"))).Kind);
-        Assert.Equal(ErrorKind.None, (await Drivers().GetByIdAsync(driver.Id)).Kind);
+        Assert.Equal(ErrorKind.NotFound, (await Drivers().GetByIdAsync(Guid.NewGuid(), Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Drivers().UpdateCNHImageAsync(driver.Id, Photo("cnh.gif"), Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.None, (await Drivers().GetByIdAsync(driver.Id, Renting.Person)).Kind);
     }
 
     [Fact]
@@ -106,9 +106,9 @@ public class ErrorKindTests
         Assert.Equal(ErrorKind.Validation, (await Rentals().CreateAsync(new CreateRentalRequest(Guid.Empty, RentalPlan.Days7), Renting.Person)).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Rentals().CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), new Caller("not a driver", IsAdministrator: false))).Kind);
         Assert.Equal(ErrorKind.Refusal, (await Rentals().CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person)).Kind);
-        Assert.Equal(ErrorKind.Refusal, (await Rentals().SimulateReturnAsync(rental.Id, new SimulateReturnRequest(beforeTheStart))).Kind);
-        Assert.Equal(ErrorKind.Refusal, (await Rentals().ProcessReturnAsync(rental.Id, new ProcessReturnRequest(beforeTheStart))).Kind);
-        Assert.Equal(ErrorKind.NotFound, (await Rentals().ProcessReturnAsync(Guid.NewGuid(), new ProcessReturnRequest(beforeTheStart))).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().SimulateReturnAsync(rental.Id, new SimulateReturnRequest(beforeTheStart), Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.Refusal, (await Rentals().ProcessReturnAsync(rental.Id, new ProcessReturnRequest(beforeTheStart), Renting.Person)).Kind);
+        Assert.Equal(ErrorKind.NotFound, (await Rentals().ProcessReturnAsync(Guid.NewGuid(), new ProcessReturnRequest(beforeTheStart), Renting.Person)).Kind);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class ErrorKindTests
     [Fact]
     public async Task The_rental_service_states_that_a_wrong_page_is_an_invalid_request()
     {
-        Assert.Equal(ErrorKind.Validation, (await Rentals().GetByDriverIdAsync(Guid.NewGuid(), new PageRequest(Page: 0))).Kind);
+        Assert.Equal(ErrorKind.Validation, (await Rentals().GetByDriverIdAsync(Guid.NewGuid(), new PageRequest(Page: 0), Renting.Person)).Kind);
     }
 
     [Fact]
@@ -147,9 +147,9 @@ public class ErrorKindTests
         [
             () => drivers.CreateAsync(new CreateDriverRequest("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person),
             () => drivers.GetOwnAsync(Renting.Person),
-            () => drivers.GetByIdAsync(id),
-            () => drivers.GetByIdentifierAsync("DRV-001"),
-            () => drivers.UpdateCNHImageAsync(id, Photo()),
+            () => drivers.GetByIdAsync(id, Renting.Person),
+            () => drivers.GetByIdentifierAsync("DRV-001", Renting.Person),
+            () => drivers.UpdateCNHImageAsync(id, Photo(), Renting.Person),
             () => motorcycles.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2030, "Model A", "ABC1D23")),
             () => motorcycles.GetByIdAsync(id),
             () => motorcycles.GetAllAsync(null, new PageRequest()),
@@ -157,10 +157,10 @@ public class ErrorKindTests
             () => motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9876")),
             () => motorcycles.DeleteAsync(id),
             () => rentals.CreateAsync(new CreateRentalRequest(id, RentalPlan.Days7), Renting.Person),
-            () => rentals.GetByIdAsync(id),
-            () => rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day)),
-            () => rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day)),
-            () => rentals.GetByDriverIdAsync(id, new PageRequest()),
+            () => rentals.GetByIdAsync(id, Renting.Person),
+            () => rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day), Renting.Person),
+            () => rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day), Renting.Person),
+            () => rentals.GetByDriverIdAsync(id, new PageRequest(), Renting.Person),
             () => notifications.ListAsync(new PageRequest()),
         ];
 

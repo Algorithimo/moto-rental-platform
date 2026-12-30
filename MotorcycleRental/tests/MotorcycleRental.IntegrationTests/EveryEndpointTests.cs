@@ -234,7 +234,7 @@ public partial class EveryEndpointTests(ApiFixture api) : IAsyncLifetime
     [InlineData("/api/drivers/{id}/cnh-image", "post", "200,400,401,403,404,409,413,415,429")]
     [InlineData("/api/rentals/plans", "get", "200,429")]
     [InlineData("/api/rentals/{id}", "get", "200,400,401,403,404,429")]
-    [InlineData("/api/rentals/driver/{driverId}", "get", "200,400,401,403,429")]
+    [InlineData("/api/rentals/driver/{driverId}", "get", "200,400,401,403,404,429")]
     [InlineData("/api/rentals", "post", "201,400,401,403,404,409,413,415,422,429")]
     [InlineData("/api/rentals/{id}/simulate-return", "post", "200,400,401,403,404,409,413,415,429")]
     [InlineData("/api/rentals/{id}/return", "post", "200,400,401,403,404,409,413,415,422,429")]

@@ -66,13 +66,13 @@ public class EachOperationRefusalTests
         return operation switch
         {
             "sign-up" => await Of(drivers.CreateAsync(new CreateDriverRequest("Driver One", "12345678000195", new DateTime(1990, 5, 15), "12345678901", CNHType.A), Renting.Person)),
-            "photo" => await Of(drivers.UpdateCNHImageAsync(id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" })),
+            "photo" => await Of(drivers.UpdateCNHImageAsync(id, new UpdateDriverCNHImageRequest { ImageStream = Stream.Null, FileName = "licence.png", ContentType = "image/png" }, Renting.Person)),
             "registration" => await Of(motorcycles.CreateAsync(new CreateMotorcycleRequest("MOTO-001", 2030, "Model A", "ABC1D23"))),
             "plate" => await Of(motorcycles.UpdatePlateAsync(id, new UpdateMotorcyclePlateRequest("XYZ9K88"))),
             "delete" => await Of(motorcycles.DeleteAsync(id)),
             "rental" => await Of(rentals.CreateAsync(new CreateRentalRequest(id, RentalPlan.Days7), Renting.Person)),
-            "simulation" => await Of(rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day))),
-            "return" => await Of(rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day))),
+            "simulation" => await Of(rentals.SimulateReturnAsync(id, new SimulateReturnRequest(day), Renting.Person)),
+            "return" => await Of(rentals.ProcessReturnAsync(id, new ProcessReturnRequest(day), Renting.Person)),
             _ => throw new ArgumentOutOfRangeException(nameof(operation)),
         };
     }

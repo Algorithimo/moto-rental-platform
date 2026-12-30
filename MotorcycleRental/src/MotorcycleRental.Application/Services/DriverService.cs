@@ -108,11 +108,11 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id)
+        public async Task<ApiResponse<DriverResponse>> GetByIdAsync(Guid id, Caller caller)
         {
             var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
 
-            if (driver == null)
+            if (driver == null || !caller.MayRead(driver))
             {
                 return ApiResponse<DriverResponse>.NotFound("Driver not found");
             }
@@ -120,11 +120,11 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public async Task<ApiResponse<DriverResponse>> GetByIdentifierAsync(string identifier)
+        public async Task<ApiResponse<DriverResponse>> GetByIdentifierAsync(string identifier, Caller caller)
         {
             var driver = await _unitOfWork.Drivers.GetByIdentifierAsync(identifier);
 
-            if (driver == null)
+            if (driver == null || !caller.MayRead(driver))
             {
                 return ApiResponse<DriverResponse>.NotFound("Driver not found");
             }
@@ -132,7 +132,7 @@ namespace MotorcycleRental.Application.Services
             return ApiResponse<DriverResponse>.SuccessResponse(driver.ToResponse());
         }
 
-        public Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request)
+        public Task<ApiResponse<DriverResponse>> UpdateCNHImageAsync(Guid id, UpdateDriverCNHImageRequest request, Caller caller)
         {
             return ExpectedRefusal.HandledAsync(_logger,
             [
@@ -143,7 +143,7 @@ namespace MotorcycleRental.Application.Services
             {
                 var driver = await _unitOfWork.Drivers.GetByIdAsync(id);
 
-                if (driver == null)
+                if (driver == null || !driver.BelongsTo(caller.Subject))
                 {
                     return ApiResponse<DriverResponse>.NotFound("Driver not found");
                 }

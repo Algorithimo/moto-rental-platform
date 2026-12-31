@@ -76,10 +76,11 @@ public class TelemetryFailureTests(ApiFixture api) : IAsyncLifetime
         await using var host = HostThatSendsTo(receiver.Url);
         using var client = host.CreateClient();
         await ReceivedAsync(receiver, await AskAsync(client));
+        var givenUp = receiver.GivenUp; // a batch of another host of the process may have come before
 
         var rental = await client.RentAsync(motorcycle);
 
-        Assert.True(receiver.GivenUp == 0, "the receiver was to hold the first batch while the rental was made");
+        Assert.True(receiver.GivenUp == givenUp, "the receiver was to hold the first batch while the rental was made");
         rental.AssertCreated();
         Assert.Equal(1, await api.OnDatabaseAsync(db => db.Rentals.CountAsync()));
     }
@@ -88,23 +89,30 @@ public class TelemetryFailureTests(ApiFixture api) : IAsyncLifetime
     public async Task With_the_queue_full_requests_are_answered()
     {
         await using var receiver = await Receiver.StartAsync();
-        receiver.BeSilent();
         await using var host = HostThatSendsTo(receiver.Url, configure: b => b
             .UseSetting("OTEL_BSP_MAX_QUEUE_SIZE", "1").UseSetting("OTEL_BSP_MAX_EXPORT_BATCH_SIZE", "1"));
         using var client = host.CreateClient();
-        await ReceivedAsync(receiver, await AskAsync(client));
+        // More than one request, because the queue has one place, and a span of another host of the process may be in it
+        Task OneReceivedAsync(string what)
+        {
+            List<string> asked = [];
+            return Eventually.TrueAsync(async () =>
+            {
+                asked.Add(await AskAsync(client));
+                return asked.Any(id => receiver.Spans(id) > 0);
+            }, what);
+        }
+        await OneReceivedAsync("a trace before the receiver is silent");
+        receiver.BeSilent();
+        await OneReceivedAsync("a trace that the silent receiver holds");
+        var givenUp = receiver.GivenUp;
 
         List<string> whileFull = [];
         for (var i = 0; i < 20; i++) whileFull.Add(await AskAsync(client));
 
-        Assert.True(receiver.GivenUp == 0, "the receiver was to hold the first span while the others were asked");
+        Assert.True(receiver.GivenUp == givenUp, "the receiver was to hold one span while the others were asked");
         receiver.Answer = _ => Task.CompletedTask;
-        List<string> after = [];
-        await Eventually.TrueAsync(async () =>
-        {
-            after.Add(await AskAsync(client));
-            return after.Any(id => receiver.Spans(id) > 0);
-        }, "a trace asked after the first span was given up");
+        await OneReceivedAsync("a trace asked after the span was given up");
         // one waited in the queue, and one more when the thread took a span out of it before the call
         Assert.InRange(whileFull.Sum(receiver.Spans), 0, 2);
     }

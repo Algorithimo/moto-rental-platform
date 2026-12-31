@@ -84,3 +84,11 @@ Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration:
 
 == No limit of 2 s for an attempt (14: stays green, the library has its own of 5 s)
 Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 16 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The test of the full queue, as it was, with 30 spans of others made on purpose before its first request (the failure of the pipeline)
+  Failed MotorcycleRental.IntegrationTests.TelemetryFailureTests.With_the_queue_full_requests_are_answered [20 s]
+   Not true after 20 s: the trace 34d77ebd007f0504ee7674adfdb48677 at the receiver
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 20 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The same, with the test corrected
+Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 4 s - MotorcycleRental.IntegrationTests.dll (net10.0)

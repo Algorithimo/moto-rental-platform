@@ -43,6 +43,7 @@ The whole suite: 863 unit and 860 integration tests before, 878 and 881 after, n
 - The simple processor of the library no longer blocks the request, as the plan expected for the break of test 14. The break was made with a processor that does.
 - `.gitleaks.toml`, which the plan does not name, gained one exception: the gate took the invented `Idempotency-Key` of `TelemetryPrivacyTests` for the key of a service. It names that file and that value.
 - The check of the address in the smoke test compares the whole text, `http://telemetry:18890`.
+- **`With_the_queue_full_requests_are_answered` failed once in the pipeline and was corrected.** The provider listens to the whole process, and a span of another host took the one place of the queue before the first request of the test. With 30 spans of others made on purpose the old test fails with the same message, and the new one passes ([breaks.txt](evidence/breaks.txt)).
 - The library ends the sampler together with its provider, so each provider gets a new one.
 
 ## What was not checked

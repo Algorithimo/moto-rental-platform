@@ -47,6 +47,52 @@ public class TelemetryTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Health_and_refusals_by_the_limit_leave_no_span()
+    {
+        await using var receiver = await Receiver.StartAsync();
+        await using var host = api.NewHost(b => b.SendsTelemetryTo(receiver.Url).UseSetting("RateLimit:PermitsPerMinute", "3"));
+        using var client = host.CreateClient();
+        async Task<(HttpStatusCode, string)> GetAsync(string path)
+        {
+            using var answer = await client.GetAsync(path, TestContext.Current.CancellationToken);
+            return (answer.StatusCode, answer.Headers.GetValues("X-Request-ID").Single());
+        }
+
+        List<(HttpStatusCode Status, string Id)> health = [await GetAsync("/health"), await GetAsync("/HEALTH"), await GetAsync("/health/ready")];
+        var received = await GetAsync("/api/rentals/plans");
+        var last = await GetAsync("/api/rentals/plans");
+        var refused = await GetAsync("/api/rentals/plans");
+
+        Assert.All(health, h => Assert.Equal(HttpStatusCode.OK, h.Status));
+        Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests), (received.Item1, last.Item1, refused.Item1));
+        await Eventually.TrueAsync(() => Task.FromResult(receiver.Spans(last.Item2) > 0), "the last request that was let in");
+        host.Services.GetRequiredService<TracerProvider>().ForceFlush();
+        Assert.Equal(1, receiver.Spans(received.Item2));
+        Assert.Equal([0, 0, 0, 0], health.Select(h => receiver.Spans(h.Id)).Append(receiver.Spans(refused.Item2)));
+    }
+
+    [Fact]
+    public async Task The_metrics_tell_requests_calls_commands_and_the_runtime()
+    {
+        await using var receiver = await Receiver.StartAsync();
+        var motorcycle = await api.Client.RegisterMotorcycleAsync();
+        await using var host = api.NewHost(b => b.SendsTelemetryTo(receiver.Url)).OnTheWebServer();
+        using var client = host.CreateClient();
+        await client.SignUpWithPhotoAsync();
+        (await client.RentAsync(motorcycle.Id)).AssertCreated();
+
+        Assert.True(host.Services.GetRequiredService<MeterProvider>().ForceFlush());
+
+        string[] expected =
+        [
+            "http.server.request.duration", "kestrel.active_connections", "http.client.request.duration", "db.client.operation.duration",
+            "db.client.connection.count", "dotnet.process.memory.working_set", "moto-rental-api", "api/rentals"
+        ];
+        Assert.Equal([], expected.Where(name => !receiver.Has(name, Receiver.Metrics)));
+        Assert.Equal([], new[] { "Username=", "Host=" }.Where(text => receiver.Has(text)));
+    }
+
+    [Fact]
     public async Task With_no_address_nothing_is_registered()
     {
         await using var host = api.NewHost(_ => { });

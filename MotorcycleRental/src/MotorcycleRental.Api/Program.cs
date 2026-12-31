@@ -79,8 +79,10 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPaymentEventReceiver(builder.Configuration);
 builder.Services.AddApplication();
 
-// The traces, sent only when the setting names an address. The requests received are what only the API has
-builder.Services.AddTelemetry(builder.Configuration, "moto-rental-api", traces => traces.AddAspNetCoreInstrumentation());
+// The traces, sent only when the setting names an address. The requests received are what only the API has; the ones about
+// its health are asked by programs, without end
+builder.Services.AddTelemetry(builder.Configuration, "moto-rental-api", traces => traces.AddAspNetCoreInstrumentation(
+    options => options.Filter = context => !context.Request.Path.StartsWithSegments("/health")));
 
 // Health checks: "live" has none (the process answers); "ready" asks what the API needs to do its work
 const string ReadyTag = "ready";

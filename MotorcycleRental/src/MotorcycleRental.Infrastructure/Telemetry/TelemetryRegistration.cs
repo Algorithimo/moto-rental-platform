@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OpenTelemetry;
 using OpenTelemetry.Context.Propagation;
 using OpenTelemetry.Exporter;
+using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
 
@@ -13,8 +14,10 @@ namespace MotorcycleRental.Infrastructure.Telemetry
         /// <summary>An attempt to send is given up after this: a receiver that does not answer holds the end of the process.</summary>
         private const int AttemptTimeoutMilliseconds = 2000;
 
+        private const string RuntimeMeter = "System.Runtime";
+
         /// <summary>
-        /// Records the traces of a process and sends them to the address of the setting, in batches, from a thread of their
+        /// Records the traces and the metrics of a process and sends them to the address of the setting, in batches, from a thread of their
         /// own, where a failure stays (D260). With no address nothing is registered. What only one process has comes in
         /// <paramref name="moreTraces"/>.
         /// </summary>
@@ -34,12 +37,18 @@ namespace MotorcycleRental.Infrastructure.Telemetry
                 .ConfigureResource(resource => resource.AddService(serviceName))
                 .WithTracing(traces =>
                 {
+                    traces.SetSampler(TraceStart.NewSampler());
                     // .NET and Npgsql write these by themselves: no package of instrumentation is needed
                     traces.AddSource("System.Net.Http", "Npgsql");
                     moreTraces?.Invoke(traces);
                     traces.AddProcessor(new OnlyAllowedNames());
                     traces.AddOtlpExporter(options => SendTo(options, address, "v1/traces"));
-                });
+                })
+                .WithMetrics(metrics => metrics
+                    .AddMeter("Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Server.Kestrel", "System.Net.Http", "Npgsql", RuntimeMeter)
+                    // the name of the pool of Npgsql is the connection string without its password. The runtime writes no text of ours
+                    .AddView(instrument => instrument.Meter.Name == RuntimeMeter ? null : new MetricStreamConfiguration { TagKeys = [.. OnlyAllowedNames.Names] })
+                    .AddOtlpExporter(options => SendTo(options, address, "v1/metrics")));
 
             return services;
         }

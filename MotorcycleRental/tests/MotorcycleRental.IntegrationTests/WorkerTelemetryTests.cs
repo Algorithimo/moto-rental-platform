@@ -1,3 +1,6 @@
+using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Domain.Events;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -35,5 +38,35 @@ public class WorkerTelemetryTests(ApiWithBrokerFixture api) : IAsyncLifetime
         Assert.DoesNotContain(worker.Spans.All, s => s.Source.Name == "Npgsql" && s.ParentSpanId == default);
         Assert.False(receiver.Has(simulator.Secret), "the secret of the charges left the process");
         Assert.False(receiver.Has(rental.ToString()), "the rental left the process");
+    }
+
+    [Fact]
+    public async Task With_nobody_at_the_address_the_worker_stores_the_notification_and_asks_for_the_charge()
+    {
+        await using var simulator = await RunningSimulator.StartNewAsync();
+        await using var worker = await StartWorkerAsync(simulator, new Uri("http://127.0.0.1:1"));
+        var motorcycle = new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-001", 2024, "Model A", "ABC1D23");
+        var rental = Assert.Single(await api.StoreChargesAsync(DateTime.UtcNow));
+
+        await worker.PublishAsync(motorcycle);
+
+        await AcceptedAsync(rental);
+        await Eventually.TrueAsync(() => api.OnDatabaseAsync(db => db.MotorcycleEvents.AnyAsync(e => e.MotorcycleId == motorcycle.MotorcycleId)), "the notification");
+    }
+
+    [Fact]
+    public async Task With_a_silent_receiver_the_worker_stops_in_time()
+    {
+        await using var receiver = await Receiver.StartAsync();
+        receiver.BeSilent();
+        await using var simulator = await RunningSimulator.StartNewAsync();
+        await using var worker = await StartWorkerAsync(simulator, receiver.Url);
+        await AcceptedAsync(Assert.Single(await api.StoreChargesAsync(DateTime.UtcNow)));
+        await Eventually.TrueAsync(() => Task.FromResult(receiver.Has("moto-rental-worker", Receiver.Traces)), "the charge at the receiver");
+        var watch = Stopwatch.StartNew();
+
+        await worker.StopAsync();
+
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(15));
     }
 }

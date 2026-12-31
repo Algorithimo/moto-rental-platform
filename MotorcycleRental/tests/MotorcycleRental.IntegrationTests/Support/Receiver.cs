@@ -28,10 +28,11 @@ public sealed class Receiver : IAsyncDisposable
 
     public Uri Url { get; private set; } = null!;
 
-    public static async Task<Receiver> StartAsync()
+    /// <summary>A port of 0 is a free one; another is the one that a receiver had before.</summary>
+    public static async Task<Receiver> StartAsync(int port = 0)
     {
         var receiver = new Receiver();
-        receiver._server = await RealWebServer.StartAsync(receiver.KeepAsync);
+        receiver._server = await RealWebServer.StartAsync(receiver.KeepAsync, port);
         receiver.Url = new Uri(receiver._server.Urls.Single());
         return receiver;
     }
@@ -43,6 +44,18 @@ public sealed class Receiver : IAsyncDisposable
         _received.Enqueue((http.Request.Path, Encoding.Latin1.GetString(body.ToArray())));
         await Answer(http);
     }
+
+    private int _givenUp;
+
+    /// <summary>How many calls were given up by who made them, while the receiver is silent.</summary>
+    public int GivenUp => _givenUp;
+
+    /// <summary>From now on it takes a call and never answers.</summary>
+    public void BeSilent() => Answer = async http =>
+    {
+        await Task.Delay(Timeout.Infinite, http.RequestAborted).ContinueWith(_ => { }, TaskScheduler.Default);
+        Interlocked.Increment(ref _givenUp);
+    };
 
     /// <summary>How many times a text is in what came to this address, or to both.</summary>
     public int Count(string text, string? path = null) => CountBytes(Encoding.UTF8.GetBytes(text), path);

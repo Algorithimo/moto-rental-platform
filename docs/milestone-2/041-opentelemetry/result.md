@@ -41,6 +41,7 @@ The whole suite: 863 unit and 860 integration tests before, 878 and 881 after, n
 - **F7 of the API is measured on the end of the two providers**, and not of the host: the host of the tests ends before the program finishes. The real process is in C5. For the same reason the tests wait for the last request at the receiver, and do not trust the end of the host.
 - Test 13 asks that no command of the database begins a trace, and not that `OutboxMessages` is absent: the listener is of the whole process, and the other hosts of the suite read that table with a parent.
 - The simple processor of the library no longer blocks the request, as the plan expected for the break of test 14. The break was made with a processor that does.
+- `.gitleaks.toml`, which the plan does not name, gained one exception: the gate took the invented `Idempotency-Key` of `TelemetryPrivacyTests` for the key of a service. It names that file and that value.
 - The check of the address in the smoke test compares the whole text, `http://telemetry:18890`.
 - The library ends the sampler together with its provider, so each provider gets a new one.
 

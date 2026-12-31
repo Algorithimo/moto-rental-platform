@@ -41,6 +41,13 @@ paths = [
 ]
 regexes = ['''^8e03978e-40d5-43e8-bc93-6894a57f9324$''']
 
+# The Idempotency-Key that a test looks for in what the telemetry sends (#41). It opens nothing: it only names a request.
+[[allowlists]]
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^MotorcycleRental/tests/MotorcycleRental\.IntegrationTests/TelemetryPrivacyTests\.cs$''']
+regexes = ['''^key-of-zuleica-41$''']
+
 # Output of deploys kept as evidence: the tag of an image is the commit it was built from, and the word
 # "api" before it is taken for the name of a key.
 [[allowlists]]

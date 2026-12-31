@@ -37,6 +37,7 @@ namespace MotorcycleRental.Infrastructure.Telemetry
                     // .NET and Npgsql write these by themselves: no package of instrumentation is needed
                     traces.AddSource("System.Net.Http", "Npgsql");
                     moreTraces?.Invoke(traces);
+                    traces.AddProcessor(new OnlyAllowedNames());
                     traces.AddOtlpExporter(options => SendTo(options, address, "v1/traces"));
                 });
 

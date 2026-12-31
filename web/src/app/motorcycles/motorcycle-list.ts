@@ -5,11 +5,12 @@ import { Subscription } from 'rxjs';
 
 import { ApiClient, Motorcycle, Page } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
+import { Pages } from '../list/pages';
 
 /** The fleet, for the administrator (the prototype, screen "fleet"). */
 @Component({
   selector: 'app-motorcycle-list',
-  imports: [RouterLink],
+  imports: [Pages, RouterLink],
   template: `
     <div class="head">
       <h1>Motorcycles</h1>
@@ -64,11 +65,7 @@ import { sentenceOf } from '../api/refusal';
           @if (filter() && pages() === 1) {
             <p>{{ counted() }}</p>
           } @else {
-            <nav class="pager" aria-label="Pages">
-              <button type="button" class="second" [disabled]="page.page === 1" (click)="turn(page.page - 1)">Previous</button>
-              <p>Page {{ page.page }} of {{ pages() }}, {{ counted() }}</p>
-              <button type="button" class="second" [disabled]="page.page === pages()" (click)="turn(page.page + 1)">Next</button>
-            </nav>
+            <app-pages [page]="page" [counted]="counted()" (turn)="turn($event)" />
           }
           @if (filter()) {
             <button type="button" class="second" (click)="box.value = ''; search('')">Clear the search</button>

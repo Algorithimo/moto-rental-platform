@@ -95,4 +95,32 @@ describe('the notifications', () => {
     await screen.press('Try again');
     screen.http.expectOne(`${API}?page=1`);
   });
+  it('shows 20 in a page, and turns the pages', async () => {
+    const many = Array.from({ length: 22 }, (_, i) => ({ ...STORED[0], id: `${i}`, plate: `ABC${1000 + i}` }));
+    const screen = await openedAt('/notifications');
+    read(screen, 1, pageOf(many.slice(0, 20), 1, 22));
+
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 22 notifications']);
+    expect(screen.button('Previous').disabled).toBe(true);
+    expect(screen.button('Next').disabled).toBe(false);
+
+    await screen.press('Next');
+    read(screen, 2, pageOf(many.slice(20), 2, 22));
+
+    expect(screen.said('tbody .plate')).toEqual(['ABC1020', 'ABC1021']);
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 2 of 2, 22 notifications']);
+    expect(screen.button('Next').disabled).toBe(true);
+
+    await screen.press('Previous');
+    read(screen, 1, pageOf(many.slice(0, 20), 1, 22));
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 22 notifications']);
+  });
+
+  it('counts one notification in the singular', async () => {
+    const screen = await openedAt('/notifications');
+
+    read(screen, 1, pageOf(STORED.slice(0, 1)));
+
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 1, 1 notification']);
+  });
 });

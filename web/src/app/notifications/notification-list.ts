@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 
 import { ApiClient, Notification, Page } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
+import { Pages } from '../list/pages';
 
 /** What was stored about the motorcycles of the cutoff year, for the administrator (the prototype, screen "notifications"). */
 @Component({
   selector: 'app-notification-list',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, Pages, RouterLink],
   template: `
     <h1>Notifications</h1>
     <!-- the sentence of the empty list says it -->
@@ -47,9 +48,7 @@ import { sentenceOf } from '../api/refusal';
         </tbody>
       </table>
       <div class="pager">
-        <nav class="pager" aria-label="Pages">
-          <p>Page {{ page.page }} of {{ pages() }}, {{ counted() }}</p>
-        </nav>
+        <app-pages [page]="page" [counted]="counted()" (turn)="read($event)" />
       </div>
       }
     } @else if (failure()) {
@@ -68,8 +67,6 @@ import { sentenceOf } from '../api/refusal';
 })
 export class NotificationList {
   protected readonly page = signal<Page<Notification> | undefined>(undefined);
-  protected readonly pages = computed(() => Math.ceil((this.page()?.total ?? 0) / (this.page()?.pageSize ?? 1)));
-
   protected readonly counted = computed(() => {
     const total = this.page()?.total ?? 0;
     return `${total} ${total === 1 ? 'notification' : 'notifications'}`;

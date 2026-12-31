@@ -55,3 +55,11 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
 == UT-027 and S4 green
  Test Files  21 passed (21)
       Tests  239 passed (239)
+== S1, S2 red
+     × shows 20 in a page, and turns the pages 90ms
+Error: No button "Previous" on the screen
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 240 passed (241)
+== S1, S2 green
+ Test Files  21 passed (21)
+      Tests  241 passed (241)

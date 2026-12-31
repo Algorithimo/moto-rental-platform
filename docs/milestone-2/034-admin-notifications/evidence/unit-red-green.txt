@@ -95,3 +95,36 @@ AssertionError: expected false to be true // Object.is equality
 == S5 restored
  Test Files  21 passed (21)
       Tests  243 passed (243)
+== review 1: "Try again" reads the first page instead of the one that failed
+     × "Try again" asks again for the page that failed 33ms
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/notifications?page=2", found none. Requests received are: GET http://api.test/api/admin/notifications?page=1.
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 243 passed (244)
+== review 1: the sentence under the heading is shown with the empty list too
+     × UT-025 says that no notification is stored yet, with the way to register a motorcycle 46ms
+AssertionError: expected [ Array(1) ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++ ]
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 243 passed (244)
+== review 1: the component as it is
+ Test Files  21 passed (21)
+      Tests  244 passed (244)
+== review 1: the page before stays while the next one is read
+     × "Try again" asks again for the page that failed 54ms
+     × shows 20 in a page, and turns the pages 66ms
+Error: No button "Try again" on the screen
+AssertionError: expected [] to deeply equal [ 'Loading the notifications' ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  2 failed | 242 passed (244)
+== review 1: the component as it is, again
+ Test Files  21 passed (21)
+      Tests  244 passed (244)

@@ -20,9 +20,11 @@ Done on 2026-12-30, by [the plan](plan.md).
 | UT-022, UT-023, UT-025 and UT-027 have a component test; the empty state is tested | met | the tests with those numbers in `notification-list.spec.ts` |
 | FT-025 to FT-028, the part of the screen | met, but for "appears by itself" (#69, #70) | UT-023, UT-025 and the test of the pages; N3, N4 |
 
-Each test was seen failing first, or, for the two that started green (the singular, and the read cancelled on leaving), with the code broken on purpose ([unit-red-green.txt](evidence/unit-red-green.txt)). `npm run lint`, `npm test` (243), `npm run build` and `npm audit --omit=dev` pass in `web/`.
+Each test was seen failing first, or, for the two that started green (the singular, and the read cancelled on leaving), with the code broken on purpose ([unit-red-green.txt](evidence/unit-red-green.txt)). `npm run lint`, `npm test` (244), `npm run build` and `npm audit --omit=dev` pass in `web/`.
 
 The .NET suite and the characterization of the API (`docs/issues/004-dotnet10/run.sh`) were not run: no C# changed. The pipeline runs the suite.
+
+The review refused the first head: "Try again" was tested only on page 1. A test of page 2 was added, and two assertions (the busy sentence while a page is turned, and no repeated sentence with the empty list), each seen failing with the code broken on purpose.
 
 ## What differs from the plan
 

@@ -32,7 +32,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T77 | #320 ask the payment provider for the charge of a return | done | 820 integration, 794 unit | PA-128 confirmed |
 | T78 | #33 Admin screen: motorcycle list and registration | done | 234 of `web/`; C1 to C11 in a browser; no C# changed | PA-118, PA-119 and PA-126 decided |
 | T79 | #68 receive the payment events | done | 860 integration, 863 unit | PA-130, PA-131 |
-| T80 | #34 Admin screen: notifications list | done | 243 of `web/`; N1 to N7 in a browser; no C# changed | none |
+| T80 | #34 Admin screen: notifications list | done | 244 of `web/`; N1 to N7 in a browser; no C# changed | none |
 
 ## Open points
 
@@ -320,6 +320,7 @@ If changed: its query, its test and the README.
 | T78 #33 | `docs/risk-analysis.md` | The rows of RK-72 to RK-74 are out of order in the table of the risks: RK-73, RK-72, RK-74 come apart from their places. |
 | T78 #33 | `docs/milestone-2/033-admin-motorcycles/evidence/browser-032.txt` | It does not prove the new run of the check of #32 after the merge. |
 | T78 #33 | `docs/milestone-2/088-ui-test-cases/evidence/deliberate-breaks.mjs` | Break (g) already failed on `main` before #33. |
+| T80 #34 | `web/src/app/notifications/notification-list.ts` | A page of notifications that stopped existing does not go back to the last one, as the list of motorcycles does; it cannot happen today, because nothing removes a notification, and counts if a cleanup comes. |
 
 ## Causes of refusal
 
@@ -333,3 +334,4 @@ If changed: its query, its test and the README.
 | T69 #67 | In the mode `outOfOrder`, a charge that came while the one that waited its minute was being sent again was not held; and no test saw a redirect being followed | The place of the held event was left only when all its attempts ended, and the test asked for the second charge after that. The unit test of the 302 has a network made for the test, which never follows one. |
 | T71 #89 | Three lines of the failure and step tables: a read said to exist that no controller has, a failure at a step the event never reaches, and a refusal said to store nothing | The script compares names, steps and references, and not what each line states; that is read by a person against the code and the records. |
 | T76 #323 | Two rows of the table of the tests did not name a case that the extended test now proves (FT-014, FT-073) | The script compares that each case has a test and each name exists; a test that gained a second case passes. Each test of the plan was then compared with its row, by script. |
+| T80 #34 | "Try again" reading the same page had no test, and the page of the UI test cases did not count those of #34 among the automated ones | The test of "Try again" started on page 1, where the same page and the first are one; the sentence at the top of the page was not read when the rows were updated. |

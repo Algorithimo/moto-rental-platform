@@ -67,6 +67,8 @@ describe('the notifications', () => {
 
     expect(screen.said('.nothing p')).toEqual(['No notification yet. One is stored when a motorcycle of 2024 is registered']);
     expect(screen.link('Register a motorcycle').getAttribute('href')).toBe('/motorcycles/new');
+    // the empty list says it in its own sentence, so the one under the heading is not repeated
+    expect(screen.said('h1 + p')).toEqual([]);
     expect(screen.all('table, .pager')).toEqual([]);
   });
   it('UT-027 shows the error of the API and reads the list again', async () => {
@@ -95,6 +97,18 @@ describe('the notifications', () => {
     await screen.press('Try again');
     screen.http.expectOne(`${API}?page=1`);
   });
+  it('"Try again" asks again for the page that failed', async () => {
+    const screen = await openedAt('/notifications');
+    read(screen, 1, pageOf(STORED, 1, 22));
+    await screen.press('Next');
+    screen.http.expectOne(`${API}?page=2`).flush('', { status: 500, statusText: 'Internal Server Error' });
+    screen.harness.detectChanges();
+
+    await screen.press('Try again');
+
+    screen.http.expectOne(`${API}?page=2`);
+  });
+
   it('shows 20 in a page, and turns the pages', async () => {
     const many = Array.from({ length: 22 }, (_, i) => ({ ...STORED[0], id: `${i}`, plate: `ABC${1000 + i}` }));
     const screen = await openedAt('/notifications');
@@ -105,6 +119,7 @@ describe('the notifications', () => {
     expect(screen.button('Next').disabled).toBe(false);
 
     await screen.press('Next');
+    expect(screen.said('[role="status"]')).toEqual(['Loading the notifications']);
     read(screen, 2, pageOf(many.slice(20), 2, 22));
 
     expect(screen.said('tbody .plate')).toEqual(['ABC1020', 'ABC1021']);

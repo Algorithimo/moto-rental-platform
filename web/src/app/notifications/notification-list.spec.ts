@@ -123,4 +123,12 @@ describe('the notifications', () => {
 
     expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 1, 1 notification']);
   });
+  it('says "Not available" for what the event kept cannot tell', async () => {
+    const screen = await openedAt('/notifications');
+
+    read(screen, 1, pageOf([{ ...STORED[0], identifier: null, model: null, plate: null }]));
+
+    expect(rows(screen)).toEqual([['9 June 2030, 16:20', 'Not available', 'Not available', 'Not available', '2024']]);
+    expect(screen.all('tbody .plate')).toEqual([]);
+  });
 });

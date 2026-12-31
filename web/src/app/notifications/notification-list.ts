@@ -39,9 +39,15 @@ import { Pages } from '../list/pages';
           @for (notification of page.items; track notification.id) {
             <tr role="row">
               <td role="cell" data-head="Stored at">{{ notification.storedAt | date: 'd MMMM y, HH:mm' }}</td>
-              <td role="cell" data-head="Plate"><span class="plate">{{ notification.plate }}</span></td>
-              <td role="cell" data-head="Identifier">{{ notification.identifier }}</td>
-              <td role="cell" data-head="Model">{{ notification.model }}</td>
+              <td role="cell" data-head="Plate">
+                @if (notification.plate) {
+                  <span class="plate">{{ notification.plate }}</span>
+                } @else {
+                  Not available
+                }
+              </td>
+              <td role="cell" data-head="Identifier">{{ notification.identifier ?? 'Not available' }}</td>
+              <td role="cell" data-head="Model">{{ notification.model ?? 'Not available' }}</td>
               <td role="cell" data-head="Year">{{ notification.year }}</td>
             </tr>
           }

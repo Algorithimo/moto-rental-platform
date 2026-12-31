@@ -63,3 +63,20 @@ Error: No button "Previous" on the screen
 == S1, S2 green
  Test Files  21 passed (21)
       Tests  241 passed (241)
+== S2 starts green with the code of UT-023: broken on purpose (the singular never chosen)
+     × counts one notification in the singular 24ms
+AssertionError: expected [ 'Page 1 of 1, 1 notifications' ] to deeply equal [ 'Page 1 of 1, 1 notification' ]
+- Expected
++ Received
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 240 passed (241)
+== S3 red
+     × says "Not available" for what the event kept cannot tell 60ms
+AssertionError: expected [ [ '9 June 2030, 16:20', '', …(3) ] ] to deeply equal [ [ '9 June 2030, 16:20', …(4) ] ]
+- Expected
++ Received
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 241 passed (242)
+== S3 green
+ Test Files  21 passed (21)
+      Tests  242 passed (242)

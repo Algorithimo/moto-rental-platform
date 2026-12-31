@@ -1,0 +1,48 @@
+== run 1, telemetry off
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 16.5 | 17.6 | 100 | met |
+| Sign up a driver | 30 | 12.7 | 15.0 | 100 | met |
+| Create a rental | 30 | 12.5 | 13.7 | 100 | met |
+| Simulate the return | 30 | 13.0 | 15.8 | 100 | met |
+| Return | 30 | 10.7 | 12.3 | 100 | met |
+== run 1, telemetry on
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 15.8 | 17.4 | 100 | met |
+| Sign up a driver | 30 | 12.6 | 16.9 | 100 | met |
+| Create a rental | 30 | 13.3 | 14.7 | 100 | met |
+| Simulate the return | 30 | 5.9 | 7.5 | 100 | met |
+| Return | 30 | 12.0 | 13.7 | 100 | met |
+== run 2, telemetry off
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 18.3 | 19.5 | 100 | met |
+| Sign up a driver | 30 | 9.9 | 11.0 | 100 | met |
+| Create a rental | 30 | 16.9 | 18.0 | 100 | met |
+| Simulate the return | 30 | 5.6 | 6.7 | 100 | met |
+| Return | 30 | 8.9 | 10.3 | 100 | met |
+== run 2, telemetry on
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 17.3 | 18.7 | 100 | met |
+| Sign up a driver | 30 | 8.7 | 9.7 | 100 | met |
+| Create a rental | 30 | 14.0 | 15.3 | 100 | met |
+| Simulate the return | 30 | 5.1 | 6.3 | 100 | met |
+| Return | 30 | 8.5 | 9.6 | 100 | met |
+== run 3, telemetry off
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 19.9 | 22.1 | 100 | met |
+| Sign up a driver | 30 | 10.5 | 11.7 | 100 | met |
+| Create a rental | 30 | 19.9 | 21.6 | 100 | met |
+| Simulate the return | 30 | 5.5 | 6.6 | 100 | met |
+| Return | 30 | 9.5 | 10.6 | 100 | met |
+== run 3, telemetry on
+| Endpoint | Samples | p95 server (ms) | p95 client (ms) | Target (ms) | Result |
+|---|---|---|---|---|---|
+| Register a motorcycle | 30 | 17.3 | 19.3 | 100 | met |
+| Sign up a driver | 30 | 10.2 | 11.3 | 100 | met |
+| Create a rental | 30 | 11.2 | 12.5 | 100 | met |
+| Simulate the return | 30 | 5.3 | 6.5 | 100 | met |
+| Return | 30 | 9.7 | 10.9 | 100 | met |

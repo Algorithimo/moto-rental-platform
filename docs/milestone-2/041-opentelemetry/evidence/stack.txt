@@ -1,0 +1,52 @@
+# bash docs/milestone-2/041-opentelemetry/evidence/stack.sh prove, failures, silent and smoke, in one copy (up and remove around them), 2026-12-30
+
+== prove
+C1 (criterion 1): the rental answered 201 with X-Request-ID fcf5bf06e28543fee38c90b8952a2ec5
+the trace, for the browser: /traces/detail/fcf5bf06e28543fee38c90b8952a2ec5
+
+C2 (criterion 2): the lines of the log of the API with that identifier
+[01:39:30 INF] fcf5bf06e28543fee38c90b8952a2ec5 Rental created: 1b3907c2-79cf-473e-bf5b-d8c2f94c9be8
+[01:39:30 INF] fcf5bf06e28543fee38c90b8952a2ec5 Request completed: POST /api/rentals - Status: 201 - Duration: 213ms - Caller: 6e8f3acc-f47d-4cb7-8a4e-20b8a6074464 - TraceId: fcf5bf06e28543fee38c90b8952a2ec5
+ok: both lines of the request, and no other
+
+== failures
+ok: with the dashboard stopped a rental answered 201: 6e72d196f0144133ba1791fa8e37eb70
+ok: with the dashboard back, and nothing else restarted, a rental answered 201: c6609f1b5656664f893c782438083d30
+
+== silent
+ok: with the dashboard silent a rental answered 201: 9db7bea0f1b3412d8ac9993483042e30
+ok: both stopped by themselves in 9 s with the dashboard silent, with the codes: /i41_api 0 /i41_worker 0 
+
+== smoke
+worker sends to "http://telemetri:18890"
+FAIL: the telemetry is sent to another address than the one of the service that receives it
+
+ok: the 11 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator and the telemetry are in no network of the client agent
+ok: the API and the worker send their telemetry to the service that receives it
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:48080 and http://localhost:48180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page exchange its code, and sends a person back to http://localhost:44200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the API acknowledges an event signed by the simulator at its first attempt, and refuses one with no signature
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the identifier of the answer is in the lines of the log of its request
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED

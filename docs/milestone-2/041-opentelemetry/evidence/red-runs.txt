@@ -1,0 +1,118 @@
+The tests of #41 seen red before the code that turns them green, in the order of the plan. The stack of each failure was cut.
+
+== 1, the trace id of a refusal
+  Failed MotorcycleRental.UnitTests.Api.ErrorAnswerTests.The_trace_id_of_a_refusal_is_the_one_of_the_activity_and_nothing_else [142 ms]
+   Assert.Equal() Failure: Strings differ
+           ↓ (pos 0)
+Expected: "a4b3b4cafd11b66f3efdfdfb9d75c79c"
+Actual:   "00-a4b3b4cafd11b66f3efdfdfb9d75c79c-27cbb4ec393cd6"···
+           ↑ (pos 0)
+Failed!  - Failed:     1, Passed:     6, Skipped:     0, Total:     7, Duration: 205 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 2 and 3, one identifier, and none of the client (telemetry off)
+  Failed MotorcycleRental.IntegrationTests.RequestLogTests.One_identifier_is_in_the_header_in_the_entry_and_in_the_refusal [307 ms]
+   Assert.Matches() Failure: Pattern not found in value
+  Failed MotorcycleRental.IntegrationTests.RequestLogTests.An_identifier_sent_by_a_client_is_not_taken [134 ms]
+   Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+     Error: Assert.Matches() Failure: Pattern not found in value
+            Regex: "^[0-9a-f]{32}$"
+            Value: "6cc6ed84-95b9-485e-9721-c38ec8b0ae3f"
+            Value: "ab194b05-6231-453f-ad8f-75e99d3aa4e4"
+Failed!  - Failed:     2, Passed:     0, Skipped:     0, Total:     2, Duration: 475 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 3, once 2 was green
+  Failed MotorcycleRental.IntegrationTests.RequestLogTests.An_identifier_sent_by_a_client_is_not_taken [119 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   1
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 455 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 4, each line of the log
+  Failed MotorcycleRental.UnitTests.Api.LogLineTests.A_line_inside_a_request_has_its_trace_id_and_one_outside_has_none [96 ms]
+   Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+     Error: Assert.Single() Failure: The collection did not contain any matching items
+            Expected:   (predicate expression)
+            Collection: ["System.IO.TextWriter+SyncTextWriter"]
+     Error: Assert.EndsWith() Failure: String end does not match
+            String:       ···"026-12-30 22:06:13.494 -03:00 [INF] written inside"
+            Expected end: " dd21f8a5131365e4cf1a2ac655f197e0 written inside"
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 122 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 4, after the class existed with the old format
+  Failed MotorcycleRental.UnitTests.Api.LogLineTests.A_line_inside_a_request_has_its_trace_id_and_one_outside_has_none [85 ms]
+   Assert.All() Failure: 2 out of 2 items in the collection did not pass.
+     Error: Assert.EndsWith() Failure: String end does not match
+            String:       "[22:06:29 INF] written inside"
+            Expected end: " 3b309545a74ce66c6c1cdc6624ebbf5c written inside"
+            String:       ···"026-12-30 22:06:29.359 -03:00 [INF] written inside"
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 107 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 5, the setting
+  Failed MotorcycleRental.UnitTests.Infrastructure.TelemetrySettingTests.An_address_that_is_not_http_stops_the_start_and_names_the_setting(value: "ftp://x") [5 ms]
+   Assert.Throws() Failure: No exception was thrown
+Expected: typeof(System.InvalidOperationException)
+  Failed MotorcycleRental.UnitTests.Infrastructure.TelemetrySettingTests.An_address_that_is_not_http_stops_the_start_and_names_the_setting(value: "/v1") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Infrastructure.TelemetrySettingTests.An_address_that_is_not_http_stops_the_start_and_names_the_setting(value: "telemetry:18890") [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Infrastructure.TelemetrySettingTests.The_address_comes_from_the_setting [6 ms]
+   Assert.Equal() Failure: Values differ
+Expected: http://telemetry:18890/
+Actual:   null
+Failed!  - Failed:     4, Passed:     3, Skipped:     0, Total:     7, Duration: 67 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 6, a rental is one trace
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.A_rental_is_one_trace_with_the_request_and_its_commands [21 s]
+   Not true after 20 s: the request and its two commands at the receiver
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 3, with telemetry on
+  Failed MotorcycleRental.IntegrationTests.RequestLogTests.An_identifier_sent_by_a_client_is_not_taken(withTelemetry: True) [360 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 3
+Actual:   1
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 455 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 8, no personal data leaves
+  Failed MotorcycleRental.IntegrationTests.TelemetryPrivacyTests.No_personal_data_and_no_secret_leaves [2 s]
+   left the process: the company number, the e-mail, a connection string, the driver, a photo
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 9, an exception leaves its type only
+  Failed MotorcycleRental.IntegrationTests.TelemetryPrivacyTests.An_exception_of_the_database_leaves_its_type_and_no_value [1 s]
+   the company number left the process
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 11, what begins a trace
+  Failed MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_no_parent_a_request_and_a_call_begin_a_trace_and_a_command_of_the_database_does_not(name: "CONNECT motorcycle_rental", kind: Client, expected: Drop) [29 ms]
+   Assert.Equal() Failure: Values differ
+Expected: Drop
+Actual:   RecordAndSample
+  Failed MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_no_parent_a_request_and_a_call_begin_a_trace_and_a_command_of_the_database_does_not(name: "postgresql", kind: Client, expected: Drop) [< 1 ms]
+  Failed MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_a_parent_everything_does_as_the_parent(parent: None, expected: Drop) [< 1 ms]
+Failed!  - Failed:     3, Passed:     3, Skipped:     0, Total:     6, Duration: 66 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 10, health and refusals by the limit
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.Health_and_refusals_by_the_limit_leave_no_span [801 ms]
+   Assert.Equal() Failure: Collections differ
+                                       ↓ (pos 0)
+Expected: <generated>                 [0, 0, 0, 0]
+Actual:   AppendPrepend1Iterator<int> [1, 1, 2, 1]
+                                       ↑ (pos 0)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 821 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 12, the metrics
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.The_metrics_tell_requests_calls_commands_and_the_runtime [1 s]
+   System.InvalidOperationException : No service for type 'OpenTelemetry.Metrics.MeterProvider' has been registered.
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 12, once the metrics left
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.The_metrics_tell_requests_calls_commands_and_the_runtime [1 s]
+   Assert.Equal() Failure: Collections differ
+Expected: string[]                   []
+Actual:   ArrayWhereIterator<string> ["Username=", "Host="]
+                                      ↑ (pos 0)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 13, the worker
+  Failed MotorcycleRental.IntegrationTests.WorkerTelemetryTests.A_charge_is_a_trace_and_an_idle_look_at_the_database_is_not [22 s]
+   Not true after 20 s: the charge at the receiver
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)

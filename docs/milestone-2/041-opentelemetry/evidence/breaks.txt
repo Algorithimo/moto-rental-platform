@@ -1,0 +1,86 @@
+Rules changed on purpose, one at a time, to see the tests that keep them fail. Each change was undone. F1, F4, F7 and F8 of test 14 started green and were not seen failing (result.md).
+
+== 7, telemetry registered with no address
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.With_no_address_nothing_is_registered [118 ms]
+   Assert.Null() Failure: Value is not null
+Expected: null
+Actual:   TracerProviderSdk { }
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 134 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 15, the application uses OpenTelemetry
+  Failed MotorcycleRental.UnitTests.Architecture.ArchitectureTests.The_application_depends_on_the_domain_and_on_no_technology_of_the_outside [1 s]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+                                                                                          ↓ (pos 5)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+== The description of the status is not cleared
+  Failed MotorcycleRental.IntegrationTests.TelemetryPrivacyTests.An_exception_of_the_database_leaves_its_type_and_no_value [188 ms]
+   the company number left the process
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The message of an exception is kept
+  Failed MotorcycleRental.IntegrationTests.TelemetryPrivacyTests.An_exception_of_the_database_leaves_its_type_and_no_value [304 ms]
+   the company number left the process
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The stack of an exception is kept
+  Failed MotorcycleRental.IntegrationTests.TelemetryPrivacyTests.An_exception_of_the_database_leaves_its_type_and_no_value [192 ms]
+   the company number left the process
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Every name leaves
+  Failed MotorcycleRental.IntegrationTests.TelemetryPrivacyTests.No_personal_data_and_no_secret_leaves [2 s]
+   left the process: the company number, the e-mail, a connection string, the driver, a photo
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 3 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== A refusal by the limit is exported
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.Health_and_refusals_by_the_limit_leave_no_span [682 ms]
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 3)
+Expected: <generated>                 [0, 0, 0, 0]
+Actual:   AppendPrepend1Iterator<int> [0, 0, 0, 1]
+                                                ↑ (pos 3)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 702 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Only the exact address /health is left out
+  Failed MotorcycleRental.IntegrationTests.TelemetryTests.Health_and_refusals_by_the_limit_leave_no_span [678 ms]
+   Assert.Equal() Failure: Collections differ
+                                             ↓ (pos 2)
+Expected: <generated>                 [0, 0, 0, 0]
+Actual:   AppendPrepend1Iterator<int> [0, 0, 2, 0]
+                                             ↑ (pos 2)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 702 ms - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Everything begins a trace
+  Failed MotorcycleRental.IntegrationTests.WorkerTelemetryTests.A_charge_is_a_trace_and_an_idle_look_at_the_database_is_not [2 s]
+   Assert.DoesNotContain() Failure: Filter matched in collection
+             ↓ (pos 0)
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== Every name leaves, in the worker
+  Failed MotorcycleRental.IntegrationTests.WorkerTelemetryTests.A_charge_is_a_trace_and_an_idle_look_at_the_database_is_not [2 s]
+   the rental left the process
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The export is made inside the request (14: F2, F3, F5, F6)
+  Failed MotorcycleRental.IntegrationTests.TelemetryFailureTests.A_batch_whose_answer_was_lost_is_not_sent_again [2 s]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   90
+  Failed MotorcycleRental.IntegrationTests.TelemetryFailureTests.A_receiver_that_comes_back_gets_the_next_trace [20 s]
+   Not true after 20 s: the trace e2f2e0ce510d9486b1f66b934cfe3c5a at the receiver
+  Failed MotorcycleRental.IntegrationTests.TelemetryFailureTests.A_silent_receiver_holds_no_request [11 s]
+   the receiver was to hold the first batch while the rental was made
+  Failed MotorcycleRental.IntegrationTests.TelemetryFailureTests.With_the_queue_full_requests_are_answered [4 s]
+   the receiver was to hold the first span while the others were asked
+Failed!  - Failed:     4, Passed:     5, Skipped:     0, Total:     9, Duration: 1 m 13 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== A batch that failed is tried again (14: F5)
+  Failed MotorcycleRental.IntegrationTests.TelemetryFailureTests.A_batch_whose_answer_was_lost_is_not_sent_again [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   2
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 1 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== No limit of 2 s for an attempt (14: stays green, the library has its own of 5 s)
+Passed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 16 s - MotorcycleRental.IntegrationTests.dll (net10.0)

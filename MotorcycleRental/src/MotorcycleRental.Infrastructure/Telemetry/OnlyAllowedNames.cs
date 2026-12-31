@@ -4,9 +4,9 @@ using OpenTelemetry;
 namespace MotorcycleRental.Infrastructure.Telemetry
 {
     /// <summary>
-    /// What leaves in a span, and in a metric, is this list (D261): a name that a new version of a library adds stays here until somebody
-    /// reads it. The path, the query and the agent of a client may hold personal data; "db.npgsql.data_source" is the
-    /// connection string without its password. It runs before the processor that exports.
+    /// What leaves in a span, and in a metric, is this list (D261): a name that a new version of a library adds stays here
+    /// until somebody reads it. The path, the query and the agent of a client may hold personal data;
+    /// "db.npgsql.data_source" is the connection string without its password. It runs before the processor that exports.
     /// </summary>
     internal sealed class OnlyAllowedNames : BaseProcessor<Activity>
     {

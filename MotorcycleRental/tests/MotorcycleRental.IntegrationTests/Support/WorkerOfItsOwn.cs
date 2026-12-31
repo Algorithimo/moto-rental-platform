@@ -12,6 +12,7 @@ using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Infrastructure.Messaging;
 using MotorcycleRental.Worker;
 using Npgsql;
+using OpenTelemetry.Trace;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Exceptions;
 
@@ -51,6 +52,9 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
     /// <summary>What the rest of the worker writes.</summary>
     public RecordedLog EveryLog { get; } = new();
 
+    /// <summary>What the worker tells of its work, when the settings of the test name an address for it.</summary>
+    public KeptSpans Spans { get; } = new();
+
     public async Task StartAsync()
     {
         var builder = WorkerHost.CreateBuilder([], settings => settings.AddInMemoryCollection(new Dictionary<string, string?>
@@ -63,6 +67,7 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         builder.Services.AddSingleton<ILogger<MotorcycleEventConsumer>>(Log);
         builder.Services.AddScoped<MotorcycleCreatedHandler>();
         builder.Services.AddScoped(services => Probe.Around(services.GetRequiredService<MotorcycleCreatedHandler>()));
+        builder.Services.ConfigureOpenTelemetryTracerProvider(traces => traces.AddProcessor(Spans));
         // It would send the events of the API to this virtual host
         builder.Services.Remove(builder.Services.Single(s => s.ImplementationType == typeof(OutboxDispatcherService)));
 

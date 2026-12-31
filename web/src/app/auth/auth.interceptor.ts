@@ -8,8 +8,8 @@ import { Session } from './session';
 
 /**
  * The access token goes to the API and nowhere else. A 401 renews it and repeats the request once, which is safe: what got a 401
- * stored nothing. Who asked receives the last
- * answer, and does not treat 401 or 403: a second 401 and a 403 are shown from here, and a renewal that fails by the session.
+ * stored nothing. Who asked receives the last answer, and does not treat 401 or 403: a second 401 and a 403 are shown from
+ * here, and a renewal that fails by the session.
  */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const session = inject(Session);

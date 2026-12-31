@@ -305,7 +305,6 @@ If changed: that class, its tests and those scripts.
 | T78 #33 | `docs/risk-analysis.md` | The rows of RK-72 to RK-74 are out of order in the table of the risks: RK-73, RK-72, RK-74 come apart from their places. |
 | T78 #33 | `docs/milestone-2/033-admin-motorcycles/evidence/browser-032.txt` | It does not prove the new run of the check of #32 after the merge. |
 | T78 #33 | `docs/milestone-2/088-ui-test-cases/evidence/deliberate-breaks.mjs` | Break (g) already failed on `main` before #33. |
-| T79 #34 | `docs/milestone-2/032-angular-login/evidence/browser.mjs`, `docs/milestone-2/033-admin-motorcycles/evidence/browser.mjs` | Both wait for the stand-in at `/notifications`, which #34 replaced, so neither passes as written. The files of those issues were not changed; #35 and #36 replace other stand-ins and meet the same. |
 
 ## Causes of refusal
 

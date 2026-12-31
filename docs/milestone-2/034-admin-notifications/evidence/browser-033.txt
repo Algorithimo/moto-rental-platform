@@ -1,4 +1,4 @@
-The check of #33 (C1 to C11), run from a copy of its file in which C5 waits for "No notification yet" in place of the stand-in.
+The whole check of #33 (C1 to C11), run after #34 with its line that waited for the stand-in at /notifications corrected. Pictures went to a temporary folder.
 
 C1. No motorcycle stored; PQR2S34 is registered with the keyboard alone
 ok   UT-013: the screen says that none is registered, and the database has none
@@ -27,7 +27,7 @@ ok   its row marked in page 2, with 2 reads (Not confirmed, 3): {"pager":"Page 2
 
 C5. The database stops
 ok   the list: the sentence of the API, read from a 500 of another origin (Not confirmed, 2 and 4): {"alert":"An error occurred while processing your request","calls":["GET /api/admin/motorcycles 500"],"after":"0.1 s"}
-ok   the registration: the sentence of the API, and what was typed stays (PA-102): {"alert":"An error occurred while processing your request","typed":["MOTO-2024","2024","Model A","NEW1A23"],"calls":["POST /api/admin/motorcycles 500"],"after":"8.1 s"}
+ok   the registration: the sentence of the API, and what was typed stays (PA-102): {"alert":"An error occurred while processing your request","typed":["MOTO-2024","2024","Model A","NEW1A23"],"calls":["POST /api/admin/motorcycles 500"],"after":"8.2 s"}
 ok   started again, it is registered: 1 row
 
 C6. The answer of a registration is lost after the API gave it

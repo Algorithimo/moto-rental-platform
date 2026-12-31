@@ -26,7 +26,7 @@ The .NET suite and the characterization of the API (`docs/issues/004-dotnet10/ru
 
 ## What differs from the plan
 
-- **The checks of #32 and #33 in a browser no longer run as written**: both wait for the stand-in at `/notifications`. Their files are records of those issues and were not changed; the [testing guide](../../guide/testing.md) says it. The fleet, whose pager moved, was checked in N6, and the check of #33 was run whole from a copy with that one line changed, and passes ([browser-033.txt](evidence/browser-033.txt)).
+- **The checks of #32 and #33 in a browser waited for the stand-in at `/notifications`.** The lines that did (three in the one of #32, one in the one of #33) now wait for the screen, and both were run whole, B12 too, and pass ([browser-032.txt](evidence/browser-032.txt), [browser-033.txt](evidence/browser-033.txt)). The evidence of those issues was not recorded again. The fleet, whose pager moved, is checked in N6 too.
 - **The design pass** changed nothing ([design-pass.txt](evidence/design-pass.txt)). Its `measure align` and `shot` were not run: their browser has no session.
 - The risk register did not change: no defect was found. The copy of the types of the API is RK-72, and the answers of the tests are real ones.
 

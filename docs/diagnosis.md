@@ -98,8 +98,8 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Covered**
 
-- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:34`, line 35), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:48`).
-- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:78`, lines 123 and 124). Before #15 there was only the first. Note of 2026-12-29: there are three since #194; `/health/outbox` tells how late the outbox is (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:126`).
+- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:38`, both written by `MotorcycleRental/src/MotorcycleRental.Api/Telemetry/LogLines.cs` since #41), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:48`).
+- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:89`, lines 134 and 135). Before #15 there was only the first. Note of 2026-12-29: there are three since #194; `/health/outbox` tells how late the outbox is (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:137`).
 
 **Missing or diverging**
 
@@ -114,9 +114,9 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | The runtime was .NET 9, out of support. **Resolved by #4**: .NET 10 | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4` | #4 |
 | No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker (resolved by #11: `MotorcycleRental/Dockerfile`, and the API is a service of the Compose file) | `MotorcycleRental/docker-compose.yml:4`, lines 23 and 36; tracked files in evidence | #5 to #9, #11 |
 | User names and passwords in versioned settings (resolved by #15: the settings files carry none, checked by a test, and the Compose file reads its passwords from a file that is not versioned, written by `MotorcycleRental/init-env.sh`) | `MotorcycleRental/docker-compose.yml:9` | #15 |
-| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:107` | #15 |
-| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:141` | #15, #18 |
-| Any origin could call the API (resolved by #159: only the origins of the setting `Cors:AllowedOrigins`, none in the versioned settings) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:102` | #159 |
+| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:118` | #15 |
+| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:152` | #15, #18 |
+| Any origin could call the API (resolved by #159: only the origins of the setting `Cors:AllowedOrigins`, none in the versioned settings) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:113` | #159 |
 | The README claimed retry with Polly; the package was referenced and never used, and retry is a hand-written loop. **Resolved by #3**: package and claim removed, the README describes the loop | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:30` | #3 |
 | The README claimed "100%" and readiness for production, and its sample plate was rejected by the validation. **Resolved by #3** | `README.md:1` | #3 |
 | The README and the original statement named the company that issued the challenge. **Resolved by #3** in the files; the name remains in the git history | `README.md:1`, `MotorcycleRental/docs/README.md:1` | #3 |

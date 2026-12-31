@@ -31,7 +31,8 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
 | T77 | #320 ask the payment provider for the charge of a return | done | 820 integration, 794 unit | PA-128 confirmed |
 | T78 | #33 Admin screen: motorcycle list and registration | done | 234 of `web/`; C1 to C11 in a browser; no C# changed | PA-126; PA-118 and PA-119 decided |
-| T79 | #68 receive the payment events | done | 860 integration, 863 unit | PA-130, PA-131 |
+| T79 | #68 receive the payment events | done | 860 integration, 863 unit | PA-130 and PA-131 decided |
+| T80 | #41 OpenTelemetry traces and metrics for HTTP and database | done | 881 integration, 878 unit | PA-134, PA-135 |
 
 ## Open points
 
@@ -264,25 +265,41 @@ Where: `web/src/app/motorcycles/motorcycle-form.ts`, `web/src/app/auth/session.t
 If changed: the storage of the form, its removal and the tests of both.
 
 ### PA-128 - What the worker does when nobody chose a payment provider
-State: CONFIRMED by the owner on 2026-12-30: the worker starts and warns, as it is today. PA-108 and PA-130 were not in the answer
+State: CONFIRMED by the owner on 2026-12-30: the worker starts and warns, as it is today. PA-108 was not in the answer; PA-130 was answered later on the same day
 Chosen: with `Payments:Provider` absent, the worker starts, writes a Warning and the charges wait; `/health/charges` shows them with 0 attempts. Recommended, because the scripts that start the worker alone keep working. The price: a published environment that forgets the setting charges nobody, and only the warning and that address say so (#308).
 Other options: refuse to start with no choice, as the API does with no `Authentication:Issuer`; four scripts and test hosts then have to say `None`. It is the same question as PA-108.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/PaymentSetting.cs`, D252.
 If changed: that class, its tests and those scripts.
 
 ### PA-130 - What the API does with no secret of the payment events
-State: OPEN. It follows the same line as PA-128, which the owner confirmed on 2026-12-30; his answer did not name this one
+State: DECIDED by the owner on 2026-12-30: with no secret of the events the API starts and only warns in the log, as it is today
 Chosen: with no `Payments:Webhook:Secret` the API starts, writes one Warning, and the address of the events does not exist. Recommended, because the scripts that start the API alone and the published template have no provider, and nothing is believed with no secret. The price: an environment that forgets the secret leaves every rental waiting for payment, and only the warning says so (#308).
 Other options: the API does not start with no secret. A forgotten one is seen at once, and every script and the published template need one.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/WebhookSetting.cs`, D256.
 If changed: that class, its tests, those scripts and the published template.
 
 ### PA-131 - Charges accepted and never confirmed are in no number
-State: OPEN
+State: DECIDED by the owner on 2026-12-30: the number is left to the issues of the monitoring. #41 is about HTTP and the database only, so it is for #43, which describes the basic metrics
 Chosen: `/health/charges` stays as it is: it counts what the provider has not accepted, or refused for good. Recommended, because no issue asks for more. The price: with RK-75, a secret or a clock that does not agree, every rental waits for payment and that address looks healthy; only the Warnings of the log tell.
-Other options: one more number there, of the charges accepted long ago and not confirmed; an alert with the monitoring (#41 to #43).
+Other options: one more number there, of the charges accepted long ago and not confirmed; an alert with the monitoring (#43).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs`.
 If changed: its query, its test and the README.
+
+D254, of the same issue, was taken by the recommended option and confirmed by the owner on 2026-12-30: the database itself, with one statement, makes sure that a rental is paid only once.
+
+### PA-134 - The API does not continue a trace begun by who calls it
+State: OPEN
+Chosen: each request begins a trace of its own, and the `traceparent` of a client is not read. Recommended: today no caller sends one on purpose, and with the identifier of the caller two requests could have the same one, or ask not to be recorded. The price: if the page of the front end comes to have traces, they will not join the ones of the API.
+Other options: take the trace of who calls, who can then repeat or choose the identifier.
+Where: `MotorcycleRental/src/MotorcycleRental.Api/Telemetry/NoTraceOfTheCaller.cs`, D262.
+If changed: that class, the propagator in `TelemetryRegistration.cs` and `RequestLogTests.An_identifier_sent_by_a_client_is_not_taken`.
+
+### PA-135 - The text of the SQL is in the trace, with no value
+State: OPEN
+Chosen: it stays, because it shows which command took the time. Every command of the platform sends its values as parameters, which do not leave. It tells the names of tables and columns to who opens the dashboard, which asks for a token and answers on this machine only. Recommended, and to look at again before the view is published (#43, #308).
+Other options: only the operation, with no text.
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`, D261.
+If changed: `db.query.text` leaves that list, and the tests that find a command by its text.
 
 ## Reviewer observations for the end of the milestone
 
@@ -316,6 +333,14 @@ If changed: its query, its test and the README.
 | T14 #57 | `MotorcycleRental/tests` | The sentence of the refusal for a missing photo is repeated in six tests; a constant in `Support/` would do. |
 | T14 #57 | `docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs`, and the ones of #87, #88 and #89 | Some breaks no longer give the expected result on `main`, from before #57. Seen in the review: 6 of #86, 1 of #88 and 2 of #89. Run again in #320 on commit fca9ada: 0 of #86, 1 of #87, 1 of #88 and 2 of #89. |
 | T60 #27 | `docs/milestone-2/027-local-identity-provider/evidence/local-copy.sh` | It was said, from reading only, not to rewrite `Authentication__Issuer`, which would stay at port 8180. Read again in #320 on commit fca9ada: it has a line that rewrites it to 28180. Not run. |
+| T77 #320 | `MotorcycleRental/tests` | `PaymentClaimTests.Only_the_charges_that_are_due_are_claimed_oldest_first_...` stays green without the `ORDER BY` of the claim: it does not prove the order. |
+| T77 #320 | `docs/milestone-2/320-charge-request/result.md` | It says that `162-migration-identity/local-transition-test.sh` was not run. The reviewer ran it, and it passed. |
+| T77 #320 | `MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs` | `/health/charges` does not show a charge already accepted whose hourly request fails. |
+| T77 #320 | `docs/process.md` | The drawing of process P4 does not show the charge. |
+| T79 #68 | `MotorcycleRental/tests` | No test proves that `Payments:Webhook:ToleranceSeconds` changes the check of the time. |
+| T79 #68 | `MotorcycleRental/tests` | No test tells the bytes received from a body written again: the check could be made over the second with all of them green. |
+| T79 #68 | `docs/milestone-2/068-payment-webhooks/evidence/stack.sh` | It ends with success also when the two lists of containers are different. |
+| T79 #68 | `docs/milestone-2/068-payment-webhooks/result.md` | It says "the first run found the lists equal", and no output of that run was kept. |
 
 ## Causes of refusal
 

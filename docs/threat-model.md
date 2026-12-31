@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67 for who asks it for the charges, with #320, and for who receives its events, with #68, and of the photos, with #24, these four on 2026-12-30; and the front end, with #31, and its sign-in, with #32, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67 for who asks it for the charges, with #320, and for who receives its events, with #68, and of the photos, with #24, these four on 2026-12-30; and the front end, with #31, and its sign-in, with #32, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day; and the traces and metrics, with #41, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -96,7 +96,7 @@ flowchart TB
     end
     subgraph TB9["TB-9 Logs and monitoring"]
       logs["Log Analytics"]
-      traces["Traces and metrics (#41, #42)"]
+      traces["Traces and metrics, published (Milestone 5)"]
       view["Monitoring view (#43)"]
     end
   end
@@ -112,6 +112,9 @@ flowchart TB
     end
     subgraph TB3L["TB-3 Broker, local"]
       rabbit["RabbitMQ"]
+    end
+    subgraph TB9L["TB-9 Monitoring, local"]
+      dashboard["Dashboard of traces and metrics (#41)"]
     end
   end
 
@@ -144,6 +147,8 @@ flowchart TB
   localcopy -->|"photos"| emulator
   worker -->|"events"| rabbit
   worker -->|"rows"| localcopy
+  localcopy -->|"spans, metrics"| dashboard
+  worker -->|"spans, metrics"| dashboard
   pgadmin -->|"queries"| localcopy
   agent -->|"requests"| localcopy
   agent -->|"sign-in"| keycloak
@@ -152,7 +157,7 @@ flowchart TB
   classDef local fill:#cfe2ff,stroke:#084298
   classDef planned fill:#d1e7dd,stroke:#0f5132
   classDef undecided fill:#fff3cd,stroke:#b8860b,stroke-dasharray:5 4
-  class localcopy,worker,pgadmin,agent,proxy,rabbit,emulator,keycloak,payment,angular local
+  class localcopy,worker,pgadmin,agent,proxy,rabbit,emulator,keycloak,payment,angular,dashboard local
   class webhook,socket,pubworker,redis,bus,blob,traces,view planned
   class idpcloud undecided
 ```
@@ -167,7 +172,7 @@ flowchart TB
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
 | TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. The page signs a person in with the code flow and PKCE, and keeps the tokens in its memory (`web/src/app/auth/oidc-provider.ts`, #32); the ID token alone also goes in the address of the sign-out, to the provider (`id_token_hint`). Published: it does not exist yet |
 | TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | The simulator asks for one secret to take a charge and for another, at a port apart, to change what it delivers (`MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`); its ports answer only to the machine itself, and it signs each event. The worker sends the secret of the charges in one header, to the one address of its settings, and follows no redirect (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/HttpPaymentProvider.cs`, #320); the amount comes from the rental, never from a request, and what the provider answers is not stored or written to the log beyond its status. The API believes an event only with the signature of the secret of the two sides, checked over the bytes as they came, and a time at most 5 minutes from now (`MotorcycleRental/src/MotorcycleRental.Application/Payments/WebhookVerifier.cs`, #68); with no secret the address does not exist. The secrets are random (`MotorcycleRental/init-env.sh`). The live channel does not exist yet (#69) |
-| TB-9 | The platform and whoever reads its records | Log entries, later traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`) |
+| TB-9 | The platform and whoever reads its records | Log entries, traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`). Of a trace or a metric only the names of a list leave, with no path, query, message or stack (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`, #41). Locally the dashboard asks for a random token, its page answers only to the machine itself, and what sends to it is not asked who it is: only the containers of its network reach that port, and the client agent is not one of them (`MotorcycleRental/smoke-test.sh`). Published: no telemetry is sent (`infra/api.json`) |
 
 ## 5. Threats
 
@@ -287,7 +292,7 @@ Repudiation: each event leaves its id with the payment, and a secret shared by t
 | TM-52 | TB-9 | Tampering | A value of a request writes a false entry in the log | treated | none | #139. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/LogValueTests.cs` |
 | TM-53 | TB-9 | Denial of service | One client fills the log | treated | RK-12 | #210, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
 | TM-54 | TB-9 | Repudiation | Many addresses together reach the daily cap of the log, and what happens later that day is not recorded | open | RK-12 | #304 |
-| TM-55 | TB-9 | Information disclosure | Personal data goes into the traces | open | none | #41 |
+| TM-55 | TB-9 | Information disclosure | Personal data goes into the traces | treated | RK-76 | #41, D261: a list of what may leave, and not of what may not. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TelemetryPrivacyTests.cs` reads the bytes that leave |
 | TM-56 | TB-9 | Information disclosure | Somebody who should not opens the monitoring view | open | none | #43 |
 
 Spoofing and elevation of privilege have no row: today the log is read only with the access to the cloud account, or on the machine itself.
@@ -362,7 +367,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 **Threats whose risk is "none".** The register has no row for them, for one of these reasons:
 
 - they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-50, TM-52, TM-58;
-- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-47, TM-51, TM-55, TM-56;
+- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-47, TM-51, TM-56;
 - they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009, D211), TM-07 (D104, D198), TM-41 (#166).
 
 **Risks of the register with no threat here:**
@@ -412,11 +417,11 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 58 threats: 39 treated, 6 accepted and 13 open. 38 come from a risk of the register and 20 have none.
+There are 58 threats: 40 treated, 6 accepted and 12 open. 39 come from a risk of the register and 19 have none.
 
 **Threats by boundary:** TB-1 has 19, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 17 of the 49 risks have a threat; the other 32 are in section 7.
+**Risks to threats.** 18 of the 50 risks have a threat; the other 32 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|
@@ -429,6 +434,7 @@ There are 58 threats: 39 treated, 6 accepted and 13 open. 38 come from a risk of
 | RK-34 | Security | TM-10 |
 | RK-41 | Security | TM-42 |
 | RK-68 | Security | TM-46 |
+| RK-76 | Security | TM-55 |
 | RK-05 | Product | TM-24, TM-26 |
 | RK-06 | Product | TM-16 |
 | RK-07 | Product | TM-16 |
@@ -438,7 +444,7 @@ There are 58 threats: 39 treated, 6 accepted and 13 open. 38 come from a risk of
 | RK-33 | Process | TM-34, TM-35 |
 | RK-35 | Product | TM-15 |
 
-The 9 security risks of the register each have at least one threat.
+The 10 security risks of the register each have at least one threat.
 
 **Open threats to issues:**
 
@@ -448,7 +454,6 @@ The 9 security risks of the register each have at least one threat.
 | #30 | TM-47 |
 | #39 | TM-22 |
 | #40 | TM-23 |
-| #41 | TM-55 |
 | #43 | TM-56 |
 | #308 | TM-57 |
 | #69 | TM-51 |

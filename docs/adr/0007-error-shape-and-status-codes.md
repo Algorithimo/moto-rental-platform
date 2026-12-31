@@ -23,7 +23,7 @@ The API answered a refusal in two shapes: its own envelope (`success`, `data`, `
 
 ## Decision
 
-**Option 1.** Content type `application/problem+json`, with `title`, `status`, `detail` when the refusal is not about a field, and the extension `errors` when it is: an object with the name the request gives each field and the list of its messages. `traceId` finds the request in the log.
+**Option 1.** Content type `application/problem+json`, with `title`, `status`, `detail` when the refusal is not about a field, and the extension `errors` when it is: an object with the name the request gives each field and the list of its messages. `traceId` finds the request in the log (true since #41: it is the trace id, the same text of `X-Request-ID` and of each line of the log).
 
 | Situation | Status |
 |---|---|

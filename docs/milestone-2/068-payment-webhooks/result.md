@@ -64,6 +64,6 @@ It is the first webhook that comes in.
 
 ## Open points
 
-- PA-130: what the API does with no secret of the events.
-- PA-131: a charge accepted and never confirmed is in no number of `/health/charges`.
+- PA-130: what the API does with no secret of the events. Decided by the owner on 2026-12-30, after this issue: it starts and warns.
+- PA-131: a charge accepted and never confirmed is in no number of `/health/charges`. Decided by the owner on 2026-12-30, after this issue: the number is for the monitoring (#43).
 - RK-75: secrets or clocks that do not agree refuse every confirmation, and only the log tells.

@@ -80,3 +80,18 @@ AssertionError: expected [ [ '9 June 2030, 16:20', '', …(3) ] ] to deeply equa
 == S3 green
  Test Files  21 passed (21)
       Tests  242 passed (242)
+== S5 green at once, by the code of UT-023
+ Test Files  21 passed (21)
+      Tests  243 passed (243)
+== S5 broken on purpose (takeUntilDestroyed removed)
+     × cancels the read when the screen is left 48ms
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 242 passed (243)
+== S5 restored
+ Test Files  21 passed (21)
+      Tests  243 passed (243)

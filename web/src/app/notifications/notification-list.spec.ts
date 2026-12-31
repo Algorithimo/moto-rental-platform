@@ -131,4 +131,12 @@ describe('the notifications', () => {
     expect(rows(screen)).toEqual([['9 June 2030, 16:20', 'Not available', 'Not available', 'Not available', '2024']]);
     expect(screen.all('tbody .plate')).toEqual([]);
   });
+  it('cancels the read when the screen is left', async () => {
+    const screen = await openedAt('/notifications');
+    const request = screen.http.expectOne(`${API}?page=1`);
+
+    await screen.press('Motorcycles', 'a');
+
+    expect(request.cancelled).toBe(true);
+  });
 });

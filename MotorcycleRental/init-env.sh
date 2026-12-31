@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Writes in the file ".env", which the Compose file reads, a random password for each local service and test person,
-# the three secrets of the payment simulator and the key of the storage of the photos.
+# the three secrets of the payment simulator, the key of the storage of the photos and the token of the page of the telemetry.
 # In a file that exists it adds only what is missing or empty, so the passwords of a database that already has data are kept.
 # Usage: bash MotorcycleRental/init-env.sh
 set -euo pipefail
@@ -27,7 +27,7 @@ fi
 added=
 for name in POSTGRES_PASSWORD RABBITMQ_PASSWORD PGADMIN_PASSWORD \
   KEYCLOAK_ADMIN_PASSWORD KEYCLOAK_DB_PASSWORD TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD \
-  PAYMENT_CHARGE_SECRET PAYMENT_CONTROL_SECRET PAYMENT_WEBHOOK_SECRET STORAGE_KEY; do
+  PAYMENT_CHARGE_SECRET PAYMENT_CONTROL_SECRET PAYMENT_WEBHOOK_SECRET STORAGE_KEY TELEMETRY_DASHBOARD_TOKEN; do
   # also in the other forms Compose reads: spaces around the name, "export", quotes
   key="^[[:space:]]*(export[[:space:]]+)?$name[[:space:]]*="
   if ! grep -Eq "$key[[:space:]]*[\"']?[^\"'[:space:]]" "$new"; then

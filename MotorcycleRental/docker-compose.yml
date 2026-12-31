@@ -75,6 +75,21 @@ services:
       timeout: 5s
       retries: 10
 
+  # Where the traces and the metrics of the API and of the worker are seen (issue #41): http://localhost:18888, with the
+  # token TELEMETRY_DASHBOARD_TOKEN of the file ".env". What it receives is lost when it stops, and nobody waits for it.
+  # The port that receives, 18890, asks for no key: it is not published, and this service stays out of the network of the client agent.
+  telemetry:
+    image: mcr.microsoft.com/aspire/dashboard:17.0.1
+    container_name: motorcycle_rental_telemetry
+    environment:
+      Dashboard__Frontend__BrowserToken: ${TELEMETRY_DASHBOARD_TOKEN:?run "bash init-env.sh" in this folder first}
+      # The dashboard sends data about its own use to its maker by default
+      ASPIRE_DASHBOARD_TELEMETRY_OPTOUT: "true"
+    ports:
+      - "127.0.0.1:18888:18888"
+    networks:
+      - motorcycle_rental_network
+
   # The API, built from the Dockerfile of this folder. It starts only after the database, the broker and the storage are healthy.
   # It runs as it would in the cloud (Production), and each thing a developer wants is a setting of its own:
   # the migrations at start, Swagger, and the broker.
@@ -105,6 +120,10 @@ services:
       Storage__Provider: AzureBlob
       # The port has to be 10000 inside the network: only then does the client read the account from the path of a host with a name
       Storage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=motorental;AccountKey=${STORAGE_KEY};BlobEndpoint=http://storage:10000/motorental"
+      # The traces and the metrics, as OTLP over HTTP. With nobody there they are lost, and nothing else.
+      Telemetry__OtlpEndpoint: http://telemetry:18890
+    # At its end it waits up to 10 seconds for who receives them, and Docker kills after 10
+    stop_grace_period: 30s
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
@@ -137,6 +156,8 @@ services:
       Payments__Provider: Http
       Payments__Url: http://payment-simulator:8080
       Payments__Secret: ${PAYMENT_CHARGE_SECRET:?run "bash init-env.sh" in this folder first}
+      Telemetry__OtlpEndpoint: http://telemetry:18890
+    stop_grace_period: 30s
     depends_on:
       postgres:
         condition: service_healthy

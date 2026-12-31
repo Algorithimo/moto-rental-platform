@@ -125,6 +125,6 @@ public class ReturnPaymentStoredTests(ApiFixture api) : IAsyncLifetime
 
         // Before #320 it was "SELECT", "UPDATE Rentals": a save of one statement has no transaction around it, a save of
         // two has one, and its COMMIT is the trip
-        Assert.Equal(["SELECT Rentals, Motorcycles, Drivers", "INSERT Payments, Rentals", "COMMIT"], trips.Take());
+        Assert.Equal(["SELECT Rentals, Motorcycles, Drivers, Payments", "INSERT Payments, Rentals", "COMMIT"], trips.Take());
     }
 }

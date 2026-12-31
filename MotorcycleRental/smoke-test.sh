@@ -8,6 +8,8 @@
 #   - the process of the API, of the worker, of the payment simulator or of the front end runs as root;
 #   - the payment simulator shares a network with the client agent, takes a charge with no secret, does not take one with
 #     it and say that it is simulated, or has its controls at the address of the charges;
+#   - the API takes an event with no signature, or does not acknowledge the first attempt of one of the simulator
+#     (the two do not have the same secret of the events, or the simulator does not reach the API);
 #   - a test person gets no token, or one with another role, audience, issuer or life, or with no id;
 #   - the registration of a motorcycle is not refused with no token (401) and to the driver (403), or not accepted
 #     from the administrator (the API does not believe the provider, or does not reach the database);
@@ -176,6 +178,18 @@ charge="/charges/00000000-0000-4000-8000-000000000067"
 at_simulator 401 "a charge with no secret" PUT "$charge"
 at_simulator 201 "a charge with the secret" PUT "$charge" secret
 at_simulator 404 "the address of the controls, at the port of the charges" GET /mode secret
+
+# The event of that charge (#68). Its rental does not exist: the API acknowledges it, and it is not sent again.
+delivery=
+for _ in $(seq 1 30); do
+  delivery=$(compose logs payment-simulator 2>&1 | grep -o "rental ${charge#/charges/}, attempt .*" | head -n 1 | tr -d '\r' || true)
+  [ -n "$delivery" ] && break
+  sleep 1
+done
+[ "${delivery##*, }" = "attempt 1: 204" ] || fail "the API did not acknowledge the event of the simulator: ${delivery:-none was sent}"
+status=$(curl --silent --output /dev/null --write-out '%{http_code}' --data '{"type":"payment.confirmed"}' "$url/api/webhooks/payments" || true)
+[ "$status" = "400" ] || fail "an event with no signature was answered $status, and not 400"
+echo "ok: the API acknowledges an event signed by the simulator at its first attempt, and refuses one with no signature"
 
 # Only the decoded content is read here, and no token is printed: the log of the pipeline is public.
 for person in admin driver; do

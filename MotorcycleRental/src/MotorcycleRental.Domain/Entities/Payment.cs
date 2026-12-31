@@ -27,6 +27,12 @@ namespace MotorcycleRental.Domain.Entities
         /// <summary>When the provider last accepted the charge. That is not a payment.</summary>
         public DateTime? AcceptedAt { get; private set; }
 
+        /// <summary>The event of the provider that paid it; null while it is not paid.</summary>
+        public string? EventId { get; private set; }
+
+        /// <summary>When the platform recorded that it was paid.</summary>
+        public DateTime? ConfirmedAt { get; private set; }
+
         private Payment() { } // EF Core
 
         /// <summary>The only way to make one: the amount is the one of the rental, and no caller can choose it.</summary>

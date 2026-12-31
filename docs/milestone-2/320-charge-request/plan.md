@@ -394,7 +394,7 @@ No file of `.github/`, `infra/` or `web/` changes. In the cloud the table is emp
 
 ## Decisions for the owner
 
-**PA-128. What the worker does when nobody chose a payment provider.**
+**PA-128. What the worker does when nobody chose a payment provider.** (Confirmed by the owner on 2026-12-30, after this plan: the recommended option.)
 - Recommended, and planned: it starts, warns, and the charges wait; `/health/charges` shows them with 0 attempts. The scripts that start the worker alone keep working. The price: a published environment that forgets the setting charges nobody, and only the warning and that address say so.
 - Other option: refuse to start with no choice, as the API does with no `Authentication:Issuer`. Four scripts and test hosts then have to say `None`.
 - It is the same question as PA-108 (the storage of the photos); one answer can serve both.

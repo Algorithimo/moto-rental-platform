@@ -1,0 +1,88 @@
+Rules changed on purpose, one at a time, to see the tests of #68 that were green at birth fail. Each change was undone.
+
+== The statement pays also what is paid
+  Failed PaymentConfirmationTests.A_paid_payment_keeps_its_first_event
+  Failed PaymentConfirmationTests.The_confirmation_is_one_trip_to_the_database
+  Failed PaymentWebhookFailureTests.A_confirmation_whose_answer_was_lost_is_acknowledged_when_repeated
+  Failed PaymentWebhookFailureTests.An_event_waits_for_the_transaction_that_holds_the_payment(holder: "another event", committed: True, paidBy: "evt_other")
+  Failed PaymentWebhookTests.Another_event_of_a_paid_rental_changes_nothing
+  Failed PaymentWebhookTests.One_event_delivered_many_times_at_the_same_moment_is_applied_once_and_all_are_acknowledged
+  Failed PaymentWebhookTests.The_same_event_again_changes_nothing
+Failed!  - Failed:     7, Passed:    23, Skipped:     0, Total:    30, Duration: 8 s - dll (net10.0)
+
+== Read first, and then write with no condition
+  Failed PaymentConfirmationTests.The_confirmation_is_one_trip_to_the_database
+  Failed PaymentWebhookFailureTests.An_event_waits_for_the_transaction_that_holds_the_payment(holder: "another event", committed: True, paidBy: "evt_other")
+  Failed PaymentWebhookTests.One_event_delivered_many_times_at_the_same_moment_is_applied_once_and_all_are_acknowledged
+Failed!  - Failed:     3, Passed:    27, Skipped:     0, Total:    30, Duration: 8 s - dll (net10.0)
+
+== The statement pays every rental of that amount
+  Failed PaymentConfirmationTests.A_payment_that_waits_or_was_refused_becomes_paid_with_its_event_and_time
+  Failed PaymentConfirmationTests.Another_amount_or_an_unknown_rental_changes_nothing_and_says_which
+  Failed PaymentWebhookFailureTests.While_one_payment_is_held_another_rental_is_paid_and_both_are_read
+Failed!  - Failed:     3, Passed:    27, Skipped:     0, Total:    30, Duration: 18 s - dll (net10.0)
+
+== What the worker records is written also when the payment is paid
+  Failed PaymentConfirmationTests.What_the_worker_records_after_the_confirmation_changes_nothing
+  Failed PaymentWebhookFailureTests.While_one_payment_is_held_another_rental_is_paid_and_both_are_read
+Failed!  - Failed:     2, Passed:    28, Skipped:     0, Total:    30, Duration: 8 s - dll (net10.0)
+
+== A failure of the database is acknowledged
+  Failed PaymentWebhookFailureTests.A_confirmation_whose_answer_was_lost_is_acknowledged_when_repeated
+  Failed PaymentWebhookFailureTests.A_payment_never_released_ends_in_500_and_is_paid_after_the_release
+  Failed PaymentWebhookFailureTests.With_the_database_out_the_event_is_answered_500_and_paid_when_it_is_sent_again
+Failed!  - Failed:     3, Passed:    27, Skipped:     0, Total:    30, Duration: 8 s - dll (net10.0)
+
+== What was read of a body that was cut is used
+Passed!  - Failed:     0, Passed:    30 - dll (net10.0)
+The test proved nothing: its client left before the API read the body. It now waits until the API has read what was sent. Again:
+  Failed PaymentWebhookFailureTests.A_body_cut_in_the_middle_changes_nothing_and_the_next_attempt_is_served(how: "Content-Length")
+         Expected: Tuple (Waiting, null, False)   Actual: Tuple (Paid, "evt_a", True)
+Failed!  - Failed:     1, Passed:     1, Skipped:     0, Total:     2, Duration: 1 s - dll (net10.0)
+
+== The address is outside the limits of requests and of size
+  Failed PaymentWebhookFailureTests.An_event_over_the_limit_of_size_is_answered_413
+  Failed PaymentWebhookFailureTests.Over_the_limit_of_requests_the_event_is_told_when_to_come_back
+Failed!  - Failed:     2, Passed:    28, Skipped:     0, Total:    30, Duration: 5 s - dll (net10.0)
+
+== The address is open with no secret
+  Failed PaymentWebhookFailureTests.With_no_secret_the_address_does_not_exist
+Failed!  - Failed:     1, Passed:    29, Skipped:     0, Total:    30, Duration: 8 s - dll (net10.0)
+
+== The start does not look at the settings
+  Failed PaymentWebhookFailureTests.A_body_cut_in_the_middle_changes_nothing_and_the_next_attempt_is_served(how: "Content-Length")
+  Failed PaymentWebhookFailureTests.A_body_cut_in_the_middle_changes_nothing_and_the_next_attempt_is_served(how: "Transfer-Encoding")
+  Failed PaymentWebhookFailureTests.A_confirmation_whose_answer_was_lost_is_acknowledged_when_repeated
+  Failed PaymentWebhookFailureTests.A_payment_never_released_ends_in_500_and_is_paid_after_the_release
+  Failed PaymentWebhookFailureTests.A_wrong_setting_stops_the_start_of_the_API(setting: "Payments:Webhook:Secret", value: "whsec_short")
+  Failed PaymentWebhookFailureTests.A_wrong_setting_stops_the_start_of_the_API(setting: "Payments:Webhook:ToleranceSeconds", value: "0")
+  Failed PaymentWebhookFailureTests.An_event_waits_for_the_transaction_that_holds_the_payment(holder: "another event", committed: False, paidBy: "evt_a")
+  Failed PaymentWebhookFailureTests.An_event_waits_for_the_transaction_that_holds_the_payment(holder: "another event", committed: True, paidBy: "evt_other")
+  Failed PaymentWebhookFailureTests.An_event_waits_for_the_transaction_that_holds_the_payment(holder: "the worker", committed: False, paidBy: "evt_a")
+  Failed PaymentWebhookFailureTests.An_event_waits_for_the_transaction_that_holds_the_payment(holder: "the worker", committed: True, paidBy: "evt_a")
+  Failed PaymentWebhookFailureTests.Over_the_limit_of_requests_the_event_is_told_when_to_come_back
+  Failed PaymentWebhookFailureTests.While_one_payment_is_held_another_rental_is_paid_and_both_are_read
+  Failed PaymentWebhookFailureTests.With_the_database_out_the_event_is_answered_500_and_paid_when_it_is_sent_again
+  Failed PaymentWebhookTests.A_body_that_cannot_be_read_is_acknowledged
+  Failed PaymentWebhookTests.A_refused_payment_is_paid_by_a_good_event
+  Failed PaymentWebhookTests.A_signed_event_marks_the_rental_as_paid
+  Failed PaymentWebhookTests.An_event_of_another_amount_is_acknowledged_and_the_rental_still_waits
+  Failed PaymentWebhookTests.An_event_of_no_payment_is_acknowledged_and_changes_nothing
+  Failed PaymentWebhookTests.An_event_out_of_the_tolerance_is_refused_and_changes_nothing
+  Failed PaymentWebhookTests.An_event_that_is_not_well_signed_is_refused_and_changes_nothing
+  Failed PaymentWebhookTests.Another_event_of_a_paid_rental_changes_nothing
+  Failed PaymentWebhookTests.One_event_delivered_many_times_at_the_same_moment_is_applied_once_and_all_are_acknowledged
+  Failed PaymentWebhookTests.The_same_event_again_changes_nothing
+Failed!  - Failed:    23, Passed:     7, Skipped:     0, Total:    30, Duration: 1 m 25 s - dll (net10.0)
+
+== The list is read without the payments
+  Failed RentalPaymentStatusTests.A_rental_paid_or_refused_says_so_to_its_driver_and_to_the_administrator
+  Failed RentalPaymentStatusTests.A_returned_rental_is_waiting_in_the_answer_of_the_return_in_the_rental_and_in_the_list
+Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 2 s - dll (net10.0)
+
+== The API signs the parts in another order than the simulator
+  Failed PaymentWebhookWithSimulatorTests.A_charge_is_confirmed_by_the_simulator_and_the_rental_is_paid
+  Failed PaymentWebhookWithSimulatorTests.The_simulator_delivering_twice_or_out_of_order_pays_once
+  Failed PaymentWebhookWithSimulatorTests.The_simulator_with_a_bad_signature_or_an_old_event_pays_nothing_until_it_is_honest_again(mode: "invalidSignature", wrong: "signature")
+  Failed PaymentWebhookWithSimulatorTests.The_simulator_with_a_bad_signature_or_an_old_event_pays_nothing_until_it_is_honest_again(mode: "oldEvent", wrong: "time")
+Failed!  - Failed:     4, Passed:     1, Skipped:     0, Total:     5, Duration: 1 m 33 s - dll (net10.0)

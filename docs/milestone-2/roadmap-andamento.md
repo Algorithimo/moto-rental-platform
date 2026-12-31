@@ -29,9 +29,10 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T74 | #32 Angular login (OIDC) and role guards | done | 144 of `web/`, 764 integration, 754 unit | PA-118, PA-119 |
 | T75 | #303 decide who confirms a return | done | none (a decision) | none |
 | T76 | #323 write the missing tests of what the API already does | done | 782 integration, 754 unit | PA-95 closed |
-| T77 | #320 ask the payment provider for the charge of a return | done | 820 integration, 794 unit | PA-128 |
+| T77 | #320 ask the payment provider for the charge of a return | done | 820 integration, 794 unit | PA-128 confirmed |
 | T78 | #33 Admin screen: motorcycle list and registration | done | 234 of `web/`; C1 to C11 in a browser; no C# changed | PA-118, PA-119 and PA-126 decided |
-| T79 | #34 Admin screen: notifications list | done | 243 of `web/`; N1 to N7 in a browser; no C# changed | none |
+| T79 | #68 receive the payment events | done | 860 integration, 863 unit | PA-130, PA-131 |
+| T80 | #34 Admin screen: notifications list | done | 243 of `web/`; N1 to N7 in a browser; no C# changed | none |
 
 ## Open points
 
@@ -264,11 +265,25 @@ Where: `web/src/app/motorcycles/motorcycle-form.ts`, `web/src/app/auth/session.t
 If changed: the storage of the form, its removal and the tests of both.
 
 ### PA-128 - What the worker does when nobody chose a payment provider
-State: OPEN
+State: CONFIRMED by the owner on 2026-12-30: the worker starts and warns, as it is today. PA-108 and PA-130 were not in the answer
 Chosen: with `Payments:Provider` absent, the worker starts, writes a Warning and the charges wait; `/health/charges` shows them with 0 attempts. Recommended, because the scripts that start the worker alone keep working. The price: a published environment that forgets the setting charges nobody, and only the warning and that address say so (#308).
-Other options: refuse to start with no choice, as the API does with no `Authentication:Issuer`; four scripts and test hosts then have to say `None`. It is the same question as PA-108, and one answer can serve both.
+Other options: refuse to start with no choice, as the API does with no `Authentication:Issuer`; four scripts and test hosts then have to say `None`. It is the same question as PA-108.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/PaymentSetting.cs`, D252.
 If changed: that class, its tests and those scripts.
+
+### PA-130 - What the API does with no secret of the payment events
+State: OPEN. It follows the same line as PA-128, which the owner confirmed on 2026-12-30; his answer did not name this one
+Chosen: with no `Payments:Webhook:Secret` the API starts, writes one Warning, and the address of the events does not exist. Recommended, because the scripts that start the API alone and the published template have no provider, and nothing is believed with no secret. The price: an environment that forgets the secret leaves every rental waiting for payment, and only the warning says so (#308).
+Other options: the API does not start with no secret. A forgotten one is seen at once, and every script and the published template need one.
+Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/WebhookSetting.cs`, D256.
+If changed: that class, its tests, those scripts and the published template.
+
+### PA-131 - Charges accepted and never confirmed are in no number
+State: OPEN
+Chosen: `/health/charges` stays as it is: it counts what the provider has not accepted, or refused for good. Recommended, because no issue asks for more. The price: with RK-75, a secret or a clock that does not agree, every rental waits for payment and that address looks healthy; only the Warnings of the log tell.
+Other options: one more number there, of the charges accepted long ago and not confirmed; an alert with the monitoring (#41 to #43).
+Where: `MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs`.
+If changed: its query, its test and the README.
 
 ## Reviewer observations for the end of the milestone
 

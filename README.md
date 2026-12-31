@@ -107,11 +107,11 @@ As contas são criadas na primeira partida, e daí em diante ficam no banco: apa
 
 O Keycloak pede perto de 600 MB de memória (o limite do contêiner é 1 GB), uma imagem de 751 MB e cerca de um minuto na primeira partida.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak, o simulador de pagamento e o front-end com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os quatro processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, confere a página do front-end, os cabeçalhos e os endereços da API e do Keycloak que ela recebe, que a API aceita a origem da página e nenhuma outra, e que o Keycloak conhece a página e o endereço de volta da entrada, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 numa cópia descartável da pilha ([a saída](docs/milestone-2/032-angular-login/evidence/smoke-red-green.txt)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak, o simulador de pagamento e o front-end com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os quatro processos não rodam como root, que o simulador não está na rede do agente cliente, recusa uma cobrança sem o segredo e aceita com ele, que a API reconhece o evento dessa cobrança na primeira tentativa e recusa um sem assinatura, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, confere a página do front-end, os cabeçalhos e os endereços da API e do Keycloak que ela recebe, que a API aceita a origem da página e nenhuma outra, e que o Keycloak conhece a página e o endereço de volta da entrada, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 numa cópia descartável da pilha ([a saída](docs/milestone-2/032-angular-login/evidence/smoke-red-green.txt)).
 
 #### Simulador de pagamento
 
-**É um simulador: nenhum dinheiro real se move, e não existe dado de cartão nem de banco.** Ele faz o papel do provedor de pagamento: recebe a cobrança de uma locação e, 2 segundos depois, envia um evento assinado que diz que ela foi paga. O contrato é o [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md); o código, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator`. A plataforma pede a ele a cobrança de cada devolução (veja [Cobrança da devolução](#cobrança-da-devolução)), mas ainda não recebe o evento (#68): a API recusa cada um, e o simulador desiste depois de 8 tentativas.
+**É um simulador: nenhum dinheiro real se move, e não existe dado de cartão nem de banco.** Ele faz o papel do provedor de pagamento: recebe a cobrança de uma locação e, 2 segundos depois, envia um evento assinado que diz que ela foi paga. O contrato é o [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md); o código, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator`. A plataforma pede a ele a cobrança de cada devolução (veja [Cobrança da devolução](#cobrança-da-devolução)) e recebe o evento, que marca a locação como paga (veja [Confirmação do pagamento](#confirmação-do-pagamento)). Um evento que ela não aceita é enviado até 8 vezes.
 
 São dois endereços, cada um com o seu segredo, gravado no `.env`:
 
@@ -146,7 +146,7 @@ As configurações são variáveis de ambiente (`MotorcycleRental/src/Motorcycle
 
 | Chave | Padrão |
 |---|---|
-| `Webhook:Url`, para onde vai o evento | Nenhum; no Compose, o endereço da API que a #68 vai criar |
+| `Webhook:Url`, para onde vai o evento | Nenhum; no Compose, `http://api:8080/api/webhooks/payments` |
 | `Webhook:Secret`, com que o evento é assinado (`whsec_` e de 24 a 64 bytes em base64) | Nenhum |
 | `Charges:Secret`, `Controls:Secret`; os três segredos são diferentes | Nenhum |
 | `Charges:Url`, `Controls:Url` | `http://+:8080`, `http://+:8081` (dentro do contêiner) |
@@ -261,6 +261,8 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Payments:AttemptTimeoutSeconds` | Só no worker: quanto espera a resposta de um pedido | `10` | `10` |
 | `Payments:FirstRetryDelaySeconds`, `Payments:MaxRetryDelaySeconds` | Só no worker: espera depois da primeira falha, que dobra a cada nova falha, e a maior espera | `5`, `300` | `5`, `300` |
 | `Payments:AskAgainAfterSeconds` | Só no worker: depois de quanto tempo uma cobrança aceita é pedida de novo, enquanto a confirmação não chega | `3600` | `3600` |
+| `Payments:Webhook:Secret` | Só na API: o segredo com que ela confere os eventos do provedor de pagamento, o mesmo do provedor (`whsec_` e de 24 a 64 bytes em base64). Sem ele a API sobe, avisa no log, e o endereço dos eventos não existe; com um valor em outra forma, ela não sobe | Vazio | O do `.env` |
+| `Payments:Webhook:ToleranceSeconds` | Só na API: a diferença aceita entre a hora do evento e a da API, para mais e para menos, de 1 a 3600 | `300` | `300` |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Swagger:AuthorizationUrl`, `Swagger:TokenUrl` | Endereços do provedor de identidade que o navegador abre; com os dois, a página do Swagger oferece a tela de entrada dele. Sem eles, recebe só um token colado | Vazios | O Keycloak local |
 | `Authentication:Issuer` | Emissor dos tokens em que a API acredita, comparado letra por letra. Obrigatório: sem ele a API não sobe, e não existe configuração que desligue a proteção | Vazio | `http://localhost:8180/realms/moto-rental` |
@@ -357,7 +359,7 @@ A devolução grava, na mesma transação, a cobrança do valor final na tabela 
 
 - Se o provedor não responde, ou responde um erro, a cobrança guarda as tentativas e o último erro e é pedida de novo, sem limite de vezes, com uma espera que dobra de 5 segundos a 5 minutos. As outras cobranças e as notificações das motos não esperam por ela.
 - Se ele recusa de vez (422), a cobrança fica `Refused` e não é pedida de novo. A locação continua concluída, e o entregador pode alugar outra vez.
-- Aceita não quer dizer paga: a confirmação do pagamento ainda não é recebida (#68), e enquanto isso a mesma cobrança é pedida de novo a cada hora.
+- Aceita não quer dizer paga: enquanto a confirmação não chega, a mesma cobrança é pedida de novo a cada hora.
 - Uma locação devolvida antes da #320 não tem cobrança.
 
 `GET /health/charges`, só para o administrador (`MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs`), mostra como elas estão:
@@ -367,6 +369,23 @@ A devolução grava, na mesma transação, a cobrança do valor final na tabela 
 ```
 
 `waiting` conta as que o provedor nunca aceitou. Antigas e com 0 tentativas: não há worker em execução, ou ele não tem provedor (`Payments:Provider`). Com muitas tentativas: o provedor não responde ou recusa o segredo, e o motivo está em `LastError` da linha e no log do worker. `refused` são as recusadas de vez. Não há alerta.
+
+### Confirmação do pagamento
+
+O provedor avisa que a locação foi paga por um evento assinado, em `POST /api/webhooks/payments` (`MotorcycleRental/src/MotorcycleRental.Api/Webhooks/PaymentWebhookEndpoint.cs`). O contrato (cabeçalhos, assinatura e corpo) é o do [ADR 0012](docs/adr/0012-payment-events-and-live-updates.md). O endereço não pede token: quem prova de quem é o evento é a assinatura, conferida sobre os bytes recebidos antes de ler o corpo.
+
+| O que chega | Resposta | O que muda |
+|---|---|---|
+| Assinatura certa, hora a no máximo 5 minutos, valor igual ao cobrado | 204 | A cobrança passa a `Paid`, com o identificador do evento |
+| O mesmo evento de novo, dois ao mesmo tempo, ou outro evento de uma locação já paga | 204 | Nada: ela é paga uma vez só (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/PaymentRepository.cs`) |
+| Assinatura errada, ou hora fora da tolerância | 400 | Nada; o log diz qual das duas, a resposta não |
+| Locação sem cobrança, corpo que não se lê ou outro tipo de evento | 204, para o provedor parar de enviar | Nada |
+| Outro valor ou outra moeda | 204 | Nada: a locação continua à espera, e o log tem um erro com os dois valores |
+| Banco fora do ar | 500, e o provedor envia de novo | Nada, ou o pagamento uma vez só |
+
+A locação diz como está o pagamento dela em `paymentStatus`: `Waiting`, `Paid`, `Refused`, ou `null` quando não há cobrança (ativa, ou devolvida antes da #320). A resposta de uma devolução repetida com a mesma `Idempotency-Key` é a primeira, então pode dizer `Waiting` de uma locação já paga; a leitura da locação diz o estado de agora.
+
+Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minutos, toda confirmação é recusada e a locação continua `Waiting`: só o log diz isso. O `/health/charges` não conta uma cobrança aceita e não confirmada.
 
 ## Novas tentativas
 
@@ -395,6 +414,7 @@ A devolução grava, na mesma transação, a cobrança do valor final na tabela 
 | POST | `/api/rentals` | Cria uma locação de quem entrou |
 | POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
+| POST | `/api/webhooks/payments` | Recebe o evento assinado do provedor de pagamento; só existe com `Payments:Webhook:Secret`. Não está no Swagger |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 | GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário; 429 acima do limite de requisições do endereço |
 | GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde; 429 acima do limite de requisições do endereço. Não entra no `/health/ready` |
@@ -488,7 +508,7 @@ Os campos são os dos registros em `MotorcycleRental/src/MotorcycleRental.Applic
 
 ![Modelo do banco](MotorcycleRental/docs/database_model_diagram.svg)
 
-Seis tabelas: `Motorcycles`, `Drivers`, `Rentals`, `MotorcycleEvents`, `OutboxMessages` (os eventos à espera de envio e os já enviados) e `IdempotencyKeys` (as chaves das requisições e a primeira resposta de cada uma). As duas últimas e a coluna `Subject` de `Drivers` (a pessoa do provedor de identidade) ainda não estão na imagem. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
+Sete tabelas: `Motorcycles`, `Drivers`, `Rentals`, `Payments` (a cobrança de cada devolução e a sua confirmação), `MotorcycleEvents`, `OutboxMessages` (os eventos à espera de envio e os já enviados) e `IdempotencyKeys` (as chaves das requisições e a primeira resposta de cada uma). `Payments`, as duas últimas e a coluna `Subject` de `Drivers` (a pessoa do provedor de identidade) ainda não estão na imagem. Índices e restrições estão nas configurações em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations`, e o esquema nas migrations em `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations`.
 
 ## Comandos
 

@@ -28,7 +28,7 @@ const breaks = [
   ['(k) F14 removed', ['F13, F14 |', 'F13 |'], 'failures of ADR 0012: in the source and not in the page: F14'],
   ['(l) a label of no card', ['SUC-12 E8 |', 'SUC-12 E99 |'], 'labels: not in the cards: SUC-12 E99'],
   ['(m) an invented endpoint', ['A->>D: claims the key', 'A->>D: POST /api/invented'], 'addresses: not in the architecture overview: POST /api/invented'],
-  ['(n) a closed issue', ['planned (#68)', 'planned (#67)'], 'planned issues: #67 is closed'],
+  ['(n) a closed issue', ['planned (#69)', 'planned (#67)'], 'planned issues: #67 is closed'],
   ['(o) a stated count changed', ['ports: 16;', 'ports: 15;'], 'stated counts: ports: 15 stated, 16 counted'],
   ['(q) a file of the front end that does not exist (#32)', ['`web/src/app/auth/auth.interceptor.ts`', '`web/src/app/auth/none.ts`'], 'paths: not found: web/src/app/auth/none.ts'],
   ['(p) a broken link', ['(architecture-review.md)', '(architecture-reviews.md)'], 'links: not found: architecture-reviews.md'],

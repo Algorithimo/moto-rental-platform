@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.10, 2026-12-30 (1.10 says that the screen of the notifications exists, SUC-04, #34; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.11, 2026-12-30 (1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -359,15 +359,15 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-28, FR-29.
 - **Screen:** planned (#70).
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver.
-- **Endpoint:** none yet. The reading of the payment state is planned (#68); the driver never asks for the charge. Where the state is read is decided in #68.
+- **Endpoint:** none of its own. The state comes with the rental, in the readings of SUC-13, as `paymentStatus`: `Waiting`, `Paid`, `Refused`, or nothing for a rental with no charge (D255). The driver never asks for the charge.
 - **Main flow:**
   1. After a return, the platform asks the payment provider for the charge of the final amount (PA-93, decided by the owner on 2026-12-29, #320). While the provider does not answer, it asks again, with a wait that grows. The provider is a simulator where no real money moves (#67).
   2. The screen shows "waiting for payment", planned (#70).
-  3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#68, #69, #70).
+  3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#69, #70).
 - **Alternative flows:**
   - A1. The connection of the live channel dropped: on reconnecting, the screen reads the current state again, planned (#70).
 - **Exceptions:**
-  - E1. The confirmation does not arrive: the rental stays waiting for payment, planned (#68). The platform asks the provider for the same charge again each hour (#320, [ADR 0012](adr/0012-payment-events-and-live-updates.md)).
+  - E1. The confirmation does not arrive: the rental stays waiting for payment. The platform asks the provider for the same charge again each hour (#320, [ADR 0012](adr/0012-payment-events-and-live-updates.md)).
   - E2. The provider refuses the charge for good: the payment is refused and nobody asks for it again. The rental stays completed, and the driver can rent again (#320).
 - **Rules:** none, no numbered rule applies to the payment yet.
 
@@ -378,20 +378,21 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Requirements:** FR-28.
 - **Screen:** none: one system calls another.
 - **Precondition:** a charge was asked for a returned rental (SUC-16).
-- **Endpoint:** none yet. The address that receives the events is planned (#68), with the contract of [ADR 0012](adr/0012-payment-events-and-live-updates.md).
+- **Endpoint:** `POST /api/webhooks/payments`, with the contract of [ADR 0012](adr/0012-payment-events-and-live-updates.md). It exists only when the API has the secret of the events.
 - **Main flow:**
   1. The provider sends a signed event that says the payment was confirmed (#67).
-  2. The platform checks the signature and the age of the event before trusting it, planned (#68).
-  3. The platform marks the rental as paid, records the id of the event and acknowledges, planned (#68).
+  2. The platform checks the signature and the age of the event before trusting it.
+  3. The platform marks the rental as paid, records the id of the event and acknowledges.
   4. The driver is told (SUC-18), planned (#69).
 - **Alternative flows:**
-  - A1. The same event arrives twice, in sequence or at the same moment: both are acknowledged and it is applied once, planned (#68).
-  - A2. The rental is already paid: it is not changed again, planned (#68).
+  - A1. The same event arrives twice, in sequence or at the same moment: both are acknowledged and it is applied once.
+  - A2. The rental is already paid: it is not changed again.
   - A3. The receiver fails or takes too long: the provider sends the event again with a growing delay (#67).
 - **Exceptions:**
-  - E1. The signature is not valid: 400, "The event was refused: its signature or its time is not valid", and nothing is changed, planned (#68).
-  - E2. The event is older than the tolerance of 5 minutes: 400, "The event was refused: its signature or its time is not valid", and nothing is changed, planned (#68).
-  - E3. No rental matches the event: 204, nothing is changed and the provider stops retrying, planned (#68).
+  - E1. The signature is not valid: 400, "The event was refused: its signature or its time is not valid", and nothing is changed.
+  - E2. The event is older than the tolerance of 5 minutes: 400, "The event was refused: its signature or its time is not valid", and nothing is changed.
+  - E3. No rental matches the event: 204, nothing is changed and the provider stops retrying.
+  - E4. The event says another amount than the one due: 204, nothing is changed, the rental goes on waiting for payment, and an Error in the log says both amounts.
 - **Rules:** none, no numbered rule applies to the payment yet.
 
 ### SUC-18 See changes without refreshing
@@ -429,14 +430,13 @@ The health addresses, `GET /health`, `GET /health/ready`, `GET /health/outbox` a
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
-| Where the payment state is read | SUC-16 | decided in #68 |
 | The monitoring panel | SUC-19 | decided in #41 and #43 |
 
 ## 10. Traceability
 
 Counts by identifier: SUC 19
 
-Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 19; health addresses with no use case: 4.
+Counts: system use cases: 19; detailed: 15; not detailed: 4; business use cases: 15; requirements: 34; by a detailed one: 29; only by one not detailed: 5; not covered: 0; endpoints: 20; health addresses with no use case: 4.
 
 Requirements not covered: none.
 
@@ -524,3 +524,4 @@ A requirement under a use case of section 8 only is covered and not detailed.
 | `GET /api/rentals/driver/{driverId}` | SUC-13 |
 | `POST /api/rentals/{id}/simulate-return` | SUC-14 |
 | `POST /api/rentals/{id}/return` | SUC-15 |
+| `POST /api/webhooks/payments` | SUC-17 |

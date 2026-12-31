@@ -11,8 +11,10 @@ using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
 using MotorcycleRental.Api.Security;
+using MotorcycleRental.Api.Webhooks;
 using MotorcycleRental.Application;
 using MotorcycleRental.Application.Common;
+using MotorcycleRental.Application.Payments;
 using MotorcycleRental.Infrastructure;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
@@ -68,6 +70,7 @@ builder.Services.AddPolicies();
 
 // Add custom services
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddPaymentEventReceiver(builder.Configuration);
 builder.Services.AddApplication();
 
 // Health checks: "live" has none (the process answers); "ready" asks what the API needs to do its work
@@ -122,6 +125,16 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // How late the outbox is, and how the charges are: beside the health addresses, and no part of them
 app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).RequireAuthorization(Policies.Administrator).ExcludeFromDescription();
 app.MapGet(ChargeStateEndpoint.Path, ChargeStateEndpoint.AnswerAsync).RequireAuthorization(Policies.Administrator).ExcludeFromDescription();
+
+// The events of the payment provider: the signature says who calls, and with no secret to check it the address is not opened
+if (app.Services.GetService<WebhookSettings>() is not null)
+{
+    app.MapPost(PaymentWebhookEndpoint.Path, PaymentWebhookEndpoint.AnswerAsync).AllowAnonymous().ExcludeFromDescription();
+}
+else
+{
+    app.Logger.LogWarning("The setting {Setting} is not configured: no payment will be confirmed", WebhookSettings.SecretKey);
+}
 
 // The schema comes from the migrations. They run here only when asked (local and Compose);
 // where a pipeline applies them, the setting stays off.

@@ -24,13 +24,13 @@ const breaks = [
     .replace(/(`RentalFlowTests\.With_several_rules_broken\w+` \| integration \| )FT-062 to FT-065/, '$1FT-062, FT-063, FT-065')
     .replace(/(`ErrorStatusTests\.A_rental_of_an_unknown_motorcycle_still_answers_404` \| integration \| )FT-064/, '$1FT-061')
     .replace(/(`RentalFlowTests\.A_driver_with_category_B_cannot_rent` \| integration \| )/, '$1FT-064, '), 'FT-064: no test of it has the sentence: Motorcycle not found'],
-  ['(h) "planned (#68)" of SUC-17 E1 replaced by "automated"', inRow('FT-112', 'planned (#68)', 'automated'), 'FT-112 is automated and SUC-17 E1 is open in #68'],
-  ['(i) a status 401 written in SUC-17 E1', inRow('FT-112', '| 400, ', '| 401, '), 'FT-112: 401 is not in SUC-17 E1'],
-  ['(j) "planned (#26)", which is closed', inRow('FT-112', 'planned (#68)', 'planned (#26)'), '#26 is closed'],
+  ['(h) "planned (#69)" of SUC-18 E1 replaced by "automated"', inRow('FT-117', 'planned (#69)', 'automated'), 'FT-117 is automated and SUC-18 E1 is open in #69'],
+  ['(i) a status 402 written in SUC-17 E1', inRow('FT-112', '| 400, ', '| 402, '), 'FT-112: 402 is not in SUC-17 E1'],
+  ['(j) "planned (#26)", which is closed', inRow('FT-117', 'planned (#69)', 'planned (#26)'), '#26 is closed'],
   ['(k) one word of a sentence changed', inRow('FT-024', 'Plate already exists', 'Plate already exist'), 'not in the flow or in the code: Plate already exist'],
   ['(l) a stated count changed', () => page.replace(/; no test: \d+/, '; no test: 99'), 'no test: 99 stated'],
   ['(m) an empty "then"', () => page.replace(rowOf('FT-061'), rowOf('FT-061').split(' | ').with(5, ' ').join(' | ')), 'FT-061 has no then'],
-  ['(n) a case taken from an issue in section 9', () => page.replace('| #68 | FT-105, FT-107 to FT-110', '| #68 | FT-107 to FT-110'), '#68 does not receive FT-105'],
+  ['(n) a case taken from an issue in section 9', () => page.replace('| #69 | FT-028, FT-052, FT-105, ', '| #69 | FT-028, FT-052, '), '#69 does not receive FT-105'],
   ['(o) a case taken from its screen in section 9', () => page.replace('| #34 | FT-025 to FT-028 |', '| #34 | FT-026 to FT-028 |'), 'FT-025 is neither received by its screen'],
   ['(p) a case with no test, and none in the missing tests', inRow('FT-104', /automated \|$/, 'no test: not written |'), 'in the source and not in the page: FT-104'],
   ['(q) a case partly automated said to be checked by a script, whose flow is open in #69', inRow('FT-028', /partly automated: .* \|$/, 'checked by `MotorcycleRental/smoke-test.sh` |'), 'FT-028 is checked by a script and SUC-04 A3 is open in #69'],

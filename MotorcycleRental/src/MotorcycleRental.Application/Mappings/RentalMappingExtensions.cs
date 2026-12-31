@@ -22,6 +22,7 @@ namespace MotorcycleRental.Application.Mappings
                 rental.PenaltyAmount,
                 rental.AdditionalAmount,
                 rental.FinalAmount,
+                rental.Payment?.Status,
                 rental.CreatedAt,
                 rental.UpdatedAt
             );

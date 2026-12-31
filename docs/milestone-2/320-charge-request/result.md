@@ -54,5 +54,5 @@ The characterization (`docs/issues/004-dotnet10/run.sh`) was not run. By reading
 
 ## Open points
 
-- PA-128: what the worker does when nobody chose a provider.
+- PA-128: what the worker does when nobody chose a provider. Confirmed by the owner on 2026-12-30, after this issue: it starts and warns.
 - RK-73: a charge that waits for ever, or was refused, tells nobody.

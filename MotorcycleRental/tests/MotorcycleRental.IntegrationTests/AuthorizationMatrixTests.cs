@@ -34,6 +34,8 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         { "GET", "/api/rentals/plans", "200", "200", "200" },
         { "GET", "/health/outbox", NotSignedIn, WrongRole, "200" },
         { "GET", "/health/charges", NotSignedIn, WrongRole, "200" },
+        // A token gives nothing here: the signature says who calls, and this request has none
+        { "POST", "/api/webhooks/payments", "400", "400", "400" },
         { "GET", "/api/admin/motorcycles", NotSignedIn, WrongRole, "200" },
         { "GET", "/api/admin/motorcycles/{id}", NotSignedIn, WrongRole, "404" },
         { "POST", "/api/admin/motorcycles", NotSignedIn, WrongRole, "400" },

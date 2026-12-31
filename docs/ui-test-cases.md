@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.7, 2026-12-30 (1.7 names the component tests of the screen of the notifications, #34; 1.6 names the component tests of the screens of the fleet and says what UT-005 adds for who was put out, #33; 1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The component cases of #32 and #33 are automated, each row naming its file; the other cases, and the end-to-end path, are not yet: the issues of the last column write their tests.
+Version 1.8, 2026-12-30 (1.8 names the component tests of the screen of the notifications, #34; 1.7 says where the state of a payment is read, in UT-076, #68; 1.6 names the component tests of the screens of the fleet and says what UT-005 adds for who was put out, #33; 1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The component cases of #32 and #33 are automated, each row naming its file; the other cases, and the end-to-end path, are not yet: the issues of the last column write their tests.
 
 ## 1. How to read this page
 
@@ -170,7 +170,7 @@ A refusal keeps the motorcycle, the plan, the dates and the total on the screen.
 |---|---|---|---|---|---|---|
 | UT-074 | `rental-loading` | SUC-13 A1 | slow | from `rentals-list`, press "Open this rental" | "Loading the rental" | component (#36) |
 | UT-075 | `rental-active` | SUC-13 A1 | R1, active (rule: FT-073); planned: #36 | from `rental-loading`, wait | model and plate, "Active", plan, start and expected end, "R$ 30.00" a day, "R$ 210.00", "Return this motorcycle" | component (#36); end to end (#38) |
-| UT-076 | `rental-completed` | SUC-13 A1 | the answer for a return on 14 June, paid (rule: FT-073, FT-105); planned: #36; not decided: #68 | open R1 after it was returned and paid | with #37: "Completed", the day of the return, penalty "R$ 24.00", extra days "R$ 0.00", charged "R$ 114.00". #70 adds "Payment confirmed"; where the payment is read is decided in #68 | component (#37); component (#70) |
+| UT-076 | `rental-completed` | SUC-13 A1 | the answer for a return on 14 June, paid (rule: FT-073, FT-105); planned: #36; decided: D255 | open R1 after it was returned and paid | with #37: "Completed", the day of the return, penalty "R$ 24.00", extra days "R$ 0.00", charged "R$ 114.00". #70 adds "Payment confirmed", read in `paymentStatus` of the rental | component (#37); component (#70) |
 | UT-077 | `rental-not-found` | SUC-13 E1 | FT-076 | open the address of a rental that does not exist | "Rental not found" and "See my rentals" | component (#36) |
 | UT-078 | `rental-error` | section 3, SUC-13 | 500 | open a rental | "An error occurred while processing your request" and "Try again" | component (#36) |
 
@@ -203,7 +203,7 @@ The screen says from which days a return can be made: "You can return the motorc
 
 ### `payment`: payment, driver
 
-All of it is planned (#68 to #70, #320), as [ADR 0012](adr/0012-payment-events-and-live-updates.md) decides. Each state that stays says "Simulated payment: no real money moves".
+All of it is planned (#69, #70); the charge (#320) and its confirmation (#68) are built, as [ADR 0012](adr/0012-payment-events-and-live-updates.md) decides. Each state that stays says "Simulated payment: no real money moves".
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|

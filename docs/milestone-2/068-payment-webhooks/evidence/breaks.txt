@@ -79,3 +79,10 @@ Failed!  - Failed:    23, Passed:     7, Skipped:     0, Total:    30, Duration:
   Failed RentalPaymentStatusTests.A_rental_paid_or_refused_says_so_to_its_driver_and_to_the_administrator
   Failed RentalPaymentStatusTests.A_returned_rental_is_waiting_in_the_answer_of_the_return_in_the_rental_and_in_the_list
 Failed!  - Failed:     2, Passed:     1, Skipped:     0, Total:     3, Duration: 2 s - dll (net10.0)
+
+== The API signs the parts in another order than the simulator
+  Failed PaymentWebhookWithSimulatorTests.A_charge_is_confirmed_by_the_simulator_and_the_rental_is_paid
+  Failed PaymentWebhookWithSimulatorTests.The_simulator_delivering_twice_or_out_of_order_pays_once
+  Failed PaymentWebhookWithSimulatorTests.The_simulator_with_a_bad_signature_or_an_old_event_pays_nothing_until_it_is_honest_again(mode: "invalidSignature", wrong: "signature")
+  Failed PaymentWebhookWithSimulatorTests.The_simulator_with_a_bad_signature_or_an_old_event_pays_nothing_until_it_is_honest_again(mode: "oldEvent", wrong: "time")
+Failed!  - Failed:     4, Passed:     1, Skipped:     0, Total:     5, Duration: 1 m 33 s - dll (net10.0)

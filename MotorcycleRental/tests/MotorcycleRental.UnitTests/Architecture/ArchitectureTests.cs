@@ -45,7 +45,7 @@ public class ArchitectureTests
     [Fact]
     public void The_application_depends_on_the_domain_and_on_no_technology_of_the_outside()
     {
-        string[] forbidden = ["MotorcycleRental.Infrastructure", "MotorcycleRental.Api", "Microsoft.EntityFrameworkCore", "Npgsql", "RabbitMQ", "Azure.", "Microsoft.AspNetCore", "Serilog"];
+        string[] forbidden = ["MotorcycleRental.Infrastructure", "MotorcycleRental.Api", "Microsoft.EntityFrameworkCore", "Npgsql", "RabbitMQ", "Azure.", "Microsoft.AspNetCore", "Serilog", "OpenTelemetry"];
 
         Assert.Contains("MotorcycleRental.Domain", References(Application));
         Assert.DoesNotContain(References(Application), name => forbidden.Any(name.StartsWith));

@@ -188,11 +188,18 @@ public class RequestLogTests(ApiFixture api)
         Assert.EndsWith($" - TraceId: {id}", Assert.Single(log.Lines));
     }
 
-    [Fact]
-    public async Task An_identifier_sent_by_a_client_is_not_taken()
+    // With the telemetry on, a second library reads the header of the trace
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task An_identifier_sent_by_a_client_is_not_taken(bool withTelemetry)
     {
+        await using var receiver = await Receiver.StartAsync();
         const string sent = "0af7651916cd43dd8448eb211c80319c";
-        await using var host = LoggedHost(new RecordingLogger());
+        await using var host = LoggedHost(new RecordingLogger(), configure: b =>
+        {
+            if (withTelemetry) b.SendsTelemetryTo(receiver.Url);
+        });
         using var client = host.CreateClient();
         // "00" at the end: not recorded
         client.DefaultRequestHeaders.Add("traceparent", $"00-{sent}-b7ad6b7169203331-00");

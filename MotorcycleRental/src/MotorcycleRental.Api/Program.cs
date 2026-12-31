@@ -20,6 +20,8 @@ using MotorcycleRental.Application.Payments;
 using MotorcycleRental.Infrastructure;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
+using MotorcycleRental.Infrastructure.Telemetry;
+using OpenTelemetry.Trace;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -76,6 +78,9 @@ builder.Services.AddPolicies();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPaymentEventReceiver(builder.Configuration);
 builder.Services.AddApplication();
+
+// The traces, sent only when the setting names an address. The requests received are what only the API has
+builder.Services.AddTelemetry(builder.Configuration, "moto-rental-api", traces => traces.AddAspNetCoreInstrumentation());
 
 // Health checks: "live" has none (the process answers); "ready" asks what the API needs to do its work
 const string ReadyTag = "ready";

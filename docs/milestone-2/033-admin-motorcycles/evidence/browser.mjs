@@ -152,7 +152,7 @@ async function checks() {
   await a.picture('fleet-registered');
 
   console.log('\nC5. The database stops');
-  await a.press('Notifications'); await a.shows('This screen is not built yet'); await a.press('Motorcycles'); await a.shows('Page 1 of 2');
+  await a.press('Notifications'); await a.shows('No notification yet'); await a.press('Motorcycles'); await a.shows('Page 1 of 2');
   run('docker', ['stop', 'i28_db']);
   const timed = async (act, ask) => { const from = Date.now(); await act(); await until('the answer of the screen', ask, 45); return `${((Date.now() - from) / 1000).toFixed(1)} s`; };
   a.calls.length = 0;

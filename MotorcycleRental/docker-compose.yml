@@ -100,6 +100,8 @@ services:
       RabbitMQ__HostName: rabbitmq
       RabbitMQ__UserName: admin
       RabbitMQ__Password: ${RABBITMQ_PASSWORD}
+      # The same secret of the payment simulator, which signs its events with it (#68). With none the address of the events does not exist.
+      Payments__Webhook__Secret: ${PAYMENT_WEBHOOK_SECRET:?run "bash init-env.sh" in this folder first}
       Storage__Provider: AzureBlob
       # The port has to be 10000 inside the network: only then does the client read the account from the path of a host with a name
       Storage__ConnectionString: "DefaultEndpointsProtocol=http;AccountName=motorental;AccountKey=${STORAGE_KEY};BlobEndpoint=http://storage:10000/motorental"
@@ -227,7 +229,7 @@ services:
     image: motorcycle-rental-payment-simulator
     container_name: motorcycle_rental_payment_simulator
     environment:
-      # The worker asks for the charges (#320). The API has nothing at this address until #68: each event is refused, sent 8 times and given up.
+      # The worker asks for the charges (#320), and the API receives their events (#68)
       Webhook__Url: http://api:8080/api/webhooks/payments
       Webhook__Secret: ${PAYMENT_WEBHOOK_SECRET:?run "bash init-env.sh" in this folder first}
       Charges__Secret: ${PAYMENT_CHARGE_SECRET:?run "bash init-env.sh" in this folder first}

@@ -17,6 +17,7 @@ namespace MotorcycleRental.Application.DTOs.Rental
     /// <param name="PenaltyAmount">The penalty of an early return, 0 when there was none; null while the rental is active.</param>
     /// <param name="AdditionalAmount">The charge for the extra days of a late return, 0 when there was none; null while the rental is active.</param>
     /// <param name="FinalAmount">What was charged for the rental, penalty or extra days included; null while it is active.</param>
+    /// <param name="PaymentStatus">How the payment of finalAmount is; null while the rental is active, and in one returned before the platform charged for it.</param>
     /// <param name="CreatedAt">When the rental was created, in UTC.</param>
     /// <param name="UpdatedAt">When the rental was last changed, in UTC.</param>
     public record RentalResponse(
@@ -34,6 +35,7 @@ namespace MotorcycleRental.Application.DTOs.Rental
         decimal? PenaltyAmount,
         decimal? AdditionalAmount,
         decimal? FinalAmount,
+        PaymentStatus? PaymentStatus,
         DateTime CreatedAt,
         DateTime UpdatedAt
     );

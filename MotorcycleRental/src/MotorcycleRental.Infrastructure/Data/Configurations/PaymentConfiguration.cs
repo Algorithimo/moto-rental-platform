@@ -23,11 +23,9 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
             builder.Property(p => p.LastError)
                 .HasMaxLength(Payment.MaxErrorLength);
 
-            // WithMany although it is one for each rental: the unique index below says so, and
-            // docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs reads only this form
             builder.HasOne<Rental>()
-                .WithMany()
-                .HasForeignKey(p => p.RentalId)
+                .WithOne(r => r.Payment)
+                .HasForeignKey<Payment>(p => p.RentalId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.HasIndex(p => p.RentalId)

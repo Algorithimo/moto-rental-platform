@@ -43,6 +43,9 @@ public class ApiFixture : IAsyncLifetime
     /// <summary>The identity provider of every host of the suite.</summary>
     public TestIssuer Issuer { get; } = new();
 
+    /// <summary>What the events of the payment provider are signed with, in every host of the suite.</summary>
+    public string WebhookSecret { get; } = SignedEvents.NewSecret();
+
     /// <summary>The client of the tests that are not about who calls: a person with both roles.</summary>
     public HttpClient Client { get; private set; } = null!;
 
@@ -102,6 +105,7 @@ public class ApiFixture : IAsyncLifetime
             builder.UseSetting("ConnectionStrings:DefaultConnection", ConnectionString);
             UseStorage(builder);
             Issuer.Serve(builder);
+            builder.UseSetting("Payments:Webhook:Secret", WebhookSecret);
             builder.UseSetting("Messaging:Provider", "None");
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             configure(builder);
@@ -130,6 +134,7 @@ public class ApiFixture : IAsyncLifetime
             builder.UseSetting("ConnectionStrings:DefaultConnection", _postgres.GetConnectionString());
             UseStorage(builder);
             Issuer.Serve(builder);
+            builder.UseSetting("Payments:Webhook:Secret", WebhookSecret);
             // every test of the suite is the same client: the tests of the limiter have hosts of their own
             builder.UseSetting("RateLimit:PermitsPerMinute", "0");
             builder.ConfigureTestServices(services =>

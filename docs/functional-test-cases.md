@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.10, 2026-12-30 (1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.11, 2026-12-30 (1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -216,22 +216,23 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#68, #69, #70) |
+| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#69, #70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
-| FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | planned (#68) |
+| FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | automated |
 | FT-120 | SUC-16 E2 | FR-28 | R1 active, and a provider that refuses the charges | D1 returns M1; the provider accepts charges again; D1 rents M1 again and returns it | the payment of R1 is refused after one request, nobody asks for it again, R1 stays completed, and the new rental is created and charged | automated |
 
 ### SUC-17 Receive the confirmation of a payment
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-108 | SUC-17 main | FR-28 | R1 returned and waiting for payment | the provider sends a signed event that says R1 was paid | the event is acknowledged, R1 is paid, the id of the event is recorded, and D1 is told | planned (#68, #69) |
-| FT-109 | SUC-17 A1 | FR-28 | the event of R1 applied; or R1 waiting for payment | the same event arrives again; twice at the same moment | both are acknowledged, and R1 is marked as paid once | planned (#68) |
-| FT-110 | SUC-17 A2 | FR-28 | R1 already paid | another event says that R1 was paid | R1 is not changed again | planned (#68) |
+| FT-108 | SUC-17 main | FR-28 | R1 returned and waiting for payment | the provider sends a signed event that says R1 was paid | the event is acknowledged, R1 is paid, the id of the event is recorded, and D1 is told | partly automated: all but the last; that D1 is told is planned (#69) |
+| FT-109 | SUC-17 A1 | FR-28 | the event of R1 applied; or R1 waiting for payment | the same event arrives again; twice at the same moment | both are acknowledged, and R1 is marked as paid once | automated |
+| FT-110 | SUC-17 A2 | FR-28 | R1 already paid | another event says that R1 was paid | R1 is not changed again | automated |
 | FT-111 | SUC-17 A3 | FR-28 | R1 waiting for payment, and a receiver that fails; that takes too long | the provider sends the event | it sends the event again, waiting longer each time, and stops when it is acknowledged | automated |
-| FT-112 | SUC-17 E1 | FR-28 | R1 waiting for payment | an event of R1 with a signature that is not valid | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | planned (#68) |
-| FT-113 | SUC-17 E2 | FR-28 | R1 waiting for payment | an event of R1 with a valid signature, older than the tolerance of 5 minutes | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | planned (#68) |
-| FT-114 | SUC-17 E3 | FR-28 | no rental has the unknown id | a signed event says that it was paid | 204, nothing is changed, and the provider stops sending it | planned (#68) |
+| FT-112 | SUC-17 E1 | FR-28 | R1 waiting for payment | an event of R1 with a signature that is not valid | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | automated |
+| FT-113 | SUC-17 E2 | FR-28 | R1 waiting for payment | an event of R1 with a valid signature, older than the tolerance of 5 minutes | 400, "The event was refused: its signature or its time is not valid", and R1 is still waiting for payment | automated |
+| FT-114 | SUC-17 E3 | FR-28 | no rental has the unknown id | a signed event says that it was paid | 204, nothing is changed, and the provider stops sending it | automated |
+| FT-121 | SUC-17 E4 | FR-28 | R1 waiting for payment, 210.00 due | a signed event says that R1 was paid with one cent less; with one more; in another currency | 204, R1 is still waiting for payment, and an Error in the log says both amounts | automated |
 
 ### SUC-18 See changes without refreshing
 
@@ -374,8 +375,22 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `NotificationListingTests.Five_notifications_are_read_in_two_pages_with_the_same_total` | integration | FT-027 |
 | `NotificationListingTests.The_newest_notification_comes_first_with_the_motorcycle_data_kept_in_the_event` | integration | FT-025 |
 | `NotificationListingTests.With_nothing_stored_the_list_is_empty_with_the_default_paging` | integration | FT-026 |
-| `PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges` | integration | FT-111 |
+| `PaymentConfirmationTests.Another_amount_or_an_unknown_rental_changes_nothing_and_says_which` | integration | FT-114, FT-121 |
+| `PaymentEventReceiverTests.Another_amount_or_currency_is_acknowledged_and_is_an_error_with_the_two_amounts` | unit | FT-121 |
+| `PaymentSimulatorTests.A_receiver_that_fails_gets_the_event_again_until_it_acknowledges` | integration | FT-111, FT-114 |
 | `PaymentSimulatorTests.A_receiver_that_takes_too_long_or_whose_answer_is_lost_gets_the_same_event_again` | integration | FT-111 |
+| `PaymentWebhookFailureTests.A_confirmation_whose_answer_was_lost_is_acknowledged_when_repeated` | integration | FT-109, FT-110 |
+| `PaymentWebhookTests.A_signed_event_marks_the_rental_as_paid` | integration | FT-108 |
+| `PaymentWebhookTests.An_event_of_another_amount_is_acknowledged_and_the_rental_still_waits` | integration | FT-121 |
+| `PaymentWebhookTests.An_event_of_no_payment_is_acknowledged_and_changes_nothing` | integration | FT-114 |
+| `PaymentWebhookTests.An_event_out_of_the_tolerance_is_refused_and_changes_nothing` | integration | FT-113 |
+| `PaymentWebhookTests.An_event_that_is_not_well_signed_is_refused_and_changes_nothing` | integration | FT-112 |
+| `PaymentWebhookTests.Another_event_of_a_paid_rental_changes_nothing` | integration | FT-110 |
+| `PaymentWebhookTests.One_event_delivered_many_times_at_the_same_moment_is_applied_once_and_all_are_acknowledged` | integration | FT-109 |
+| `PaymentWebhookTests.The_same_event_again_changes_nothing` | integration | FT-109 |
+| `PaymentWebhookWithSimulatorTests.A_charge_is_confirmed_by_the_simulator_and_the_rental_is_paid` | integration | FT-108 |
+| `PaymentWebhookWithSimulatorTests.A_confirmation_that_never_arrives_leaves_the_rental_waiting_and_the_charge_is_asked_for_again` | integration | FT-107 |
+| `PaymentWebhookWithSimulatorTests.The_simulator_delivering_twice_or_out_of_order_pays_once` | integration | FT-109 |
 | `PlateChangeRaceTests.A_rental_does_not_wait_for_ever_for_a_motorcycle_that_another_request_keeps` | integration | FT-066 |
 | `ProviderFailureTests.A_new_key_is_refused_once_and_then_read_and_a_second_change_waits_for_the_interval` | integration | FT-011 |
 | `ProviderFailureTests.With_no_key_the_answer_is_500_until_the_provider_is_back_with_no_restart` | integration | FT-010 |
@@ -449,25 +464,24 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 | #36 | FT-049 to FT-058, FT-060, FT-062 to FT-068, FT-070 to FT-073 | The screen of the available motorcycles and of the rental |
 | #37 | FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
-| #68 | FT-105, FT-107 to FT-110, FT-112 to FT-114 | Receives the confirmation of the payment |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
 
-Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-117, FT-118, FT-119, FT-120
+Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-109, FT-110, FT-112 to FT-114, FT-117, FT-118, FT-119, FT-120, FT-121
 
-The first eight are of the identity provider and of the API. The others need a request that a screen does not send (an id that does not exist, a key that is not valid or used twice, a token of somebody else) or a page the screens do not have (one motorcycle by its id, the history of the rentals, the photo shown back). They stay proved, or to be proved, at the level of the API.
+The first eight are of the identity provider and of the API. The others need a request that a screen does not send (an id that does not exist, a key that is not valid or used twice, a token of somebody else, an event of the payment provider) or a page the screens do not have (one motorcycle by its id, the history of the rentals, the photo shown back). They stay proved, or to be proved, at the level of the API.
 
 ### Missing tests of what exists
 
 None. #323 wrote the tests that this list had (PA-95, decided by the owner on 2026-12-30), and with them the ones of the sentences of 405 and 415 (section 7).
 
-Proved in part only because the rest is planned: FT-028, FT-052, FT-072
+Proved in part only because the rest is planned: FT-028, FT-052, FT-072, FT-108
 
 ## 10. Traceability
 
-Counts by identifier: FT 120
+Counts by identifier: FT 121
 
-Counts: cases: 120; main flows: 15; alternative flows: 46; exceptions: 59; automated: 99; automated and checked by a script: 2; partly automated: 3; no test: 0; planned: 14; checked by a script: 2; partly checked by a script: 0; tests: 170; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 121; main flows: 15; alternative flows: 46; exceptions: 60; automated: 106; automated and checked by a script: 2; partly automated: 4; no test: 0; planned: 7; checked by a script: 2; partly checked by a script: 0; tests: 184; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -486,7 +500,7 @@ Counts: cases: 120; main flows: 15; alternative flows: 46; exceptions: 59; autom
 | SUC-14 | FT-078 to FT-088 |
 | SUC-15 | FT-089 to FT-104 |
 | SUC-16 | FT-105 to FT-107, FT-120 |
-| SUC-17 | FT-108 to FT-114 |
+| SUC-17 | FT-108 to FT-114, FT-121 |
 | SUC-18 | FT-115 to FT-118 |
 
 ### Functional requirements to cases
@@ -520,7 +534,7 @@ Counts: cases: 120; main flows: 15; alternative flows: 46; exceptions: 59; autom
 | FR-25 | FT-084, FT-087, FT-096, FT-099 to FT-101 |
 | FR-26 | FT-094, FT-098 |
 | FR-27 | FT-072 to FT-077 |
-| FR-28 | FT-105, FT-107 to FT-114, FT-120 |
+| FR-28 | FT-105, FT-107 to FT-114, FT-120, FT-121 |
 | FR-29 | FT-105, FT-106, FT-115 to FT-118 |
 | FR-30 | FT-001 to FT-006, FT-010, FT-011 |
 | FR-31 | FT-001, FT-007 to FT-009 |
@@ -553,3 +567,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-72 | FT-012, FT-019. That the screen and the API say the same of each field is checked by `docs/milestone-2/033-admin-motorcycles/evidence/browser.mjs` (C3), by hand |
 | RK-73 | FT-120. That the administrator sees the charges that wait is proved by `ChargeStateEndpointTests` (integration) |
 | RK-74 | FT-003. That a failed renewal leads to the sign-in with no screen left to wait for it is proved by `session-end.spec.ts: the screen is left, and the renewal answers %s: the sign-in is shown` (web) |
+| RK-75 | FT-112, FT-113. That the two sides of the local stack have the same secret is checked by `MotorcycleRental/smoke-test.sh` |

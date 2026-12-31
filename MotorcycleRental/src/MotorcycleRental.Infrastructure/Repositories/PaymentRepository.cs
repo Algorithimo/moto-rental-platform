@@ -41,6 +41,24 @@ namespace MotorcycleRental.Infrastructure.Repositories
                     .SetProperty(x => x.NextAttemptAt, nextAttemptAt)
                     .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
+        // The condition and the change are one statement: the second of two events waits for the row, finds it paid and
+        // changes nothing. Paid is never left and the amount never changes, so the read after it cannot be late
+        public async Task<PaymentConfirmation> ConfirmAsync(Guid rentalId, long amountInCents, string eventId, DateTime confirmedAt)
+        {
+            var paid = await DbSet
+                .Where(p => p.RentalId == rentalId && p.AmountInCents == amountInCents && p.Status != PaymentStatus.Paid)
+                .ExecuteUpdateAsync(p => p
+                    .SetProperty(x => x.Status, PaymentStatus.Paid)
+                    .SetProperty(x => x.EventId, eventId)
+                    .SetProperty(x => x.ConfirmedAt, confirmedAt)
+                    .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
+            if (paid > 0) return new PaymentConfirmation(ConfirmationOutcome.PaidNow);
+
+            var due = await DbSet.Where(p => p.RentalId == rentalId).Select(p => (long?)p.AmountInCents).SingleOrDefaultAsync();
+            return due is null ? new PaymentConfirmation(ConfirmationOutcome.NoPayment)
+                : new PaymentConfirmation(due == amountInCents ? ConfirmationOutcome.AlreadyPaid : ConfirmationOutcome.AnotherAmount, due);
+        }
+
         // One statement, so one instant. A charge accepted once is not waiting for the provider, also when a later
         // request for it fails
         public Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default) =>

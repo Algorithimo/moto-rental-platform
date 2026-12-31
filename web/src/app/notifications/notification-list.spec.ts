@@ -60,4 +60,13 @@ describe('the notifications', () => {
     expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 1, 2 notifications']);
     expect(screen.said('[role="status"]')).toEqual([]);
   });
+  it('UT-025 says that no notification is stored yet, with the way to register a motorcycle', async () => {
+    const screen = await openedAt('/notifications');
+
+    read(screen, 1, pageOf([]));
+
+    expect(screen.said('.nothing p')).toEqual(['No notification yet. One is stored when a motorcycle of 2024 is registered']);
+    expect(screen.link('Register a motorcycle').getAttribute('href')).toBe('/motorcycles/new');
+    expect(screen.all('table, .pager')).toEqual([]);
+  });
 });

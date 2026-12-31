@@ -22,3 +22,16 @@ AssertionError: expected [] to deeply equal [ 'Newest first' ]
 == UT-023 green
  Test Files  21 passed (21)
       Tests  236 passed (236)
+== UT-025 red
+     × UT-025 says that no notification is stored yet, with the way to register a motorcycle 44ms
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 236 passed (237)
+== UT-025 green
+ Test Files  21 passed (21)
+      Tests  237 passed (237)

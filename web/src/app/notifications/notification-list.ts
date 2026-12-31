@@ -1,17 +1,27 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 
 import { ApiClient, Notification, Page } from '../api/api-client';
 
 /** What was stored about the motorcycles of the cutoff year, for the administrator (the prototype, screen "notifications"). */
 @Component({
   selector: 'app-notification-list',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   template: `
     <h1>Notifications</h1>
-    <p>One is stored when a motorcycle of 2024 is registered.</p>
+    <!-- the sentence of the empty list says it -->
+    @if (page()?.total !== 0) {
+      <p>One is stored when a motorcycle of 2024 is registered.</p>
+    }
     @if (page(); as page) {
+      @if (page.total === 0) {
+        <div class="nothing">
+          <p>No notification yet. One is stored when a motorcycle of 2024 is registered</p>
+          <a class="button second" routerLink="/motorcycles/new">Register a motorcycle</a>
+        </div>
+      } @else {
       <table role="table">
         <caption>Newest first</caption>
         <thead role="rowgroup">
@@ -40,6 +50,7 @@ import { ApiClient, Notification, Page } from '../api/api-client';
           <p>Page {{ page.page }} of {{ pages() }}, {{ counted() }}</p>
         </nav>
       </div>
+      }
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>

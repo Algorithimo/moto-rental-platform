@@ -146,7 +146,8 @@ docker exec i68_api sh -c 'echo word-of-control-68 > /proc/1/fd/1'
 docker compose logs > all.log 2>&1
 grep -q word-of-control-68 all.log || die "the search would not see what is written"
 for secret in "$(events_secret)" "$(worker_secret)" "$(control_secret)"; do [ -n "$secret" ] || die "an empty secret"; ! printf '%s\n' "$secret" | grep -qF -f - all.log || die "a secret is in the log"; done
-! grep -qE 'payment\.confirmed|amountInCents|v1,' all.log || die "a body or a signature is in the log"
+found=$(grep -oE '.{0,60}(payment\.confirmed|amountInCents|v1,[A-Za-z0-9+/]{43}=).{0,20}' all.log | head -n 3 || true)
+[ -z "$found" ] || die "a body or a signature is in the log: $found"
 ok "$(wc -l < all.log) lines of all the containers: the word of control is there, and no secret, body or signature"
 docker compose down --volumes >/dev/null 2>&1
 

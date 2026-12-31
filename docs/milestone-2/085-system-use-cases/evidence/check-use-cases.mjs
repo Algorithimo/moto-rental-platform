@@ -65,6 +65,11 @@ for (const [, path] of all(program, /\bapp\.MapHealthChecks\(\s*"([^"]+)"/g)) he
 for (const [, name] of all(program, /\bapp\.MapGet\(\s*(\w+StateEndpoint)\.Path/g)) {
   health.push(`GET ${/Path = "([^"]+)"/.exec(read(`${src}/MotorcycleRental.Api/Health/${name}.cs`))?.[1]}`);
 }
+// The events of another system: no action of a controller, and its one refusal is written where it is answered
+for (const [, name] of all(program, /\bapp\.MapPost\(\s*(\w+WebhookEndpoint)\.Path/g)) {
+  const text = read(`${src}/MotorcycleRental.Api/Webhooks/${name}.cs`);
+  actions[`POST ${/Path = "([^"]+)"/.exec(text)?.[1]}`] = { declared: all(text, /StatusCodes\.Status([45]\d{2})/g).map((m) => m[1]), idempotent: false };
+}
 const literals = unique(sources.flatMap((f) => read(join(src, f)).split('\n')
   .flatMap((line) => all(line, /"((?:[^"\\]|\\.)*)"/g).map((m) => m[1].replaceAll('{IdempotencyKey.Header}', 'Idempotency-Key')))));
 
@@ -74,7 +79,7 @@ const closed = (/closed: \[([\d,\s]*)\]/.exec(roadmap)?.[1] ?? '').split(',').ma
 if (literals.length === 0 || listed.length === 0 || health.length === 0) differ('sources: sentences, issues or health addresses not found');
 
 console.log(`business use cases in the source: ${Object.keys(business).length}, functional requirements: ${Object.keys(requirements).length}`);
-console.log(`endpoints of the controllers: ${Object.keys(actions).length}, health addresses: ${health.length}`);
+console.log(`endpoints of the controllers and of the events: ${Object.keys(actions).length}, health addresses: ${health.length}`);
 if (!existsSync(pageFile)) {
   console.log('no page to compare');
   process.exit(1);

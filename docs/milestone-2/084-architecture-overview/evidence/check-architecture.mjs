@@ -36,6 +36,8 @@ for (const [, call, argument] of all(read(`${api}/Program.cs`), /\bapp\.(Map\w*)
   if (call === 'MapHealthChecks') mapped.push(`GET ${argument.slice(1, -1)}`);
   else if (call === 'MapGet' && /^\w+StateEndpoint\.Path$/.test(argument)) {
     mapped.push(`GET ${/Path = "([^"]+)"/.exec(read(`${api}/Health/${argument.slice(0, -'.Path'.length)}.cs`))?.[1]}`);
+  } else if (call === 'MapPost' && /^\w+WebhookEndpoint\.Path$/.test(argument)) {
+    mapped.push(`POST ${/Path = "([^"]+)"/.exec(read(`${api}/Webhooks/${argument.slice(0, -'.Path'.length)}.cs`))?.[1]}`);
   } else if (call !== 'MapControllers') differ(`endpoints: a call of Program.cs that this script does not know: ${call}(${argument})`);
 }
 const endpoints = [...controllers, ...mapped];
@@ -62,7 +64,7 @@ for (const { entity, text } of blocks) {
     if (/\.HasIndex\(/.test(statement) && /\.IsUnique\(\)/.test(statement)) {
       unique.push(`${table}.${/HasDatabaseName\("(\w+)"\)/.exec(statement)?.[1]}`);
     }
-    const one = /\bb\.HasOne\("([\w.]+)"[\s\S]*?HasForeignKey\("(\w+)"\)/.exec(statement);
+    const one = /\bb\.HasOne\("([\w.]+)"[\s\S]*?HasForeignKey\((?:"[\w.]+", )?"(\w+)"\)/.exec(statement);
     if (one) foreignKeys.push(`${tableOf[one[1]]} <- ${table}.${one[2]}`);
   }
 }

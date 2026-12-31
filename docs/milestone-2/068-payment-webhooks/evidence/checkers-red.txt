@@ -1,0 +1,29 @@
+# Before the pages and the checkers were changed (#68)
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+DIFFERENCE endpoints: a call of Program.cs that this script does not know: MapPost(PaymentWebhookEndpoint.Path)
+DIFFERENCE columns of Payments in the table: in the code and not in the page: ConfirmedAt
+DIFFERENCE columns of Payments in the table: in the code and not in the page: EventId
+DIFFERENCE columns of Payments in the drawing: in the code and not in the page: ConfirmedAt
+DIFFERENCE columns of Payments in the drawing: in the code and not in the page: EventId
+DIFFERENCE foreign keys: in the page and not in the code: Rentals <- Payments.RentalId
+DIFFERENCE stated counts: foreign keys: 3 stated, 2 counted
+7 differences
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs   (it reads the address of the events; the page does not have it yet)
+DIFFERENCE endpoints: in the source and not in the page: POST /api/webhooks/payments
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/deliberate-breaks.mjs   (the one of main, with #68 closed in the pages: its breaks (h), (i), (j) and (n) used #68 as an open issue)
+23 breaks, 4 not as expected
+(h) "planned (#68)" of SUC-17 E1 replaced by "automated"
+  exit 0, NOT NAMED: FT-112 is automated and SUC-17 E1 is open in #68
+--
+(i) a status 401 written in SUC-17 E1
+  exit 0, NOT NAMED: FT-112: 401 is not in SUC-17 E1
+--
+(j) "planned (#26)", which is closed
+  exit 0, NOT NAMED: #26 is closed
+--
+(n) a case taken from an issue in section 9
+  exit 0, NOT NAMED: #68 does not receive FT-105
+
+$ node docs/milestone-2/089-collaborations/evidence/deliberate-breaks.mjs   (the one of main: 3 of these 4 were already wrong there; the fourth is (n), which used #68)
+18 breaks, 4 wrong

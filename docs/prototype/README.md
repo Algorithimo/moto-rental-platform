@@ -202,7 +202,7 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 |---|---|---|---|
 | `rental-loading` | loading | SUC-13 A1 | "Loading the rental" (screen) |
 | `rental-active` | success | SUC-13 A1 | R1: the dates, a day, the total of the plan, "Return this motorcycle" (screen). Planned: #36 |
-| `rental-completed` | success | SUC-13 A1 | R1 returned on 14 June: penalty 24.00, extra days 0.00, charged "R$ 114.00" (screen), "Payment confirmed" (screen). Planned: #36. Not decided: #68 |
+| `rental-completed` | success | SUC-13 A1 | R1 returned on 14 June: penalty 24.00, extra days 0.00, charged "R$ 114.00" (screen), "Payment confirmed" (screen). Planned: #36. Decided: D255 |
 | `rental-not-found` | error | SUC-13 E1 | "Rental not found" (A), "See my rentals" (screen) |
 | `rental-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
@@ -235,7 +235,7 @@ A date and "See the amount" (screen), with nothing stored; then the amount and t
 
 ### `payment`: payment, driver
 
-All of it is planned (#68 to #70), but for the charge, which the platform asks for since #320, as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
+All of it is planned (#69 and #70), but for what the platform does, which asks for the charge since #320 and receives its confirmation since #68, as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|

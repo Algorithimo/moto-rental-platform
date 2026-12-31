@@ -28,7 +28,7 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 
 **Missing or diverging**
 
-- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:116`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30. Note of 2026-12-29: since #28 the API asks for a token of the identity provider, and each endpoint for a role; the rest is #29 and #30.
+- **No authentication.** The pipeline calls only `UseAuthorization` (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:119`); no authentication scheme is registered and no controller carries an authorization attribute (search saved in evidence: no match for `Authorize`, `AddAuthentication` or `JwtBearer`). "Signs in" does not exist: anyone who reaches the API is the administrator. Issues #26 to #30. Note of 2026-12-29: since #28 the API asks for a token of the identity provider, and each endpoint for a role; the rest is #29 and #30.
 - The check for a duplicate plate and the save are two separate steps; the unique index is what really protects, and its violation is not translated into a business answer (no handling of a unique violation anywhere: search saved in evidence). Read, not reproduced. **Resolved by #64:** the violation is now answered as "Plate already exists".
 
 ## Step 2: the registration publishes an event; a consumer stores a notification
@@ -68,38 +68,38 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 **Covered**
 
 - A rental is created by `POST api/rentals` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:110`).
-- Only a driver with category A or AB rents (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:64`); a driver with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:82`); a motorcycle with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:46`). Since #164 the entity refuses all three when it is built (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:59`).
+- Only a driver with category A or AB rents (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:64`); a driver with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:82`); a motorcycle with an active rental is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:46`). Since #164 the entity refuses all three when it is built (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:62`).
 - The plans are 7, 15, 30, 45 and 50 days (`Domain/Enums/RentalPlan.cs`) with a daily rate each (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`).
 
 **Missing or diverging**
 
 - **No endpoint lists available motorcycles.** The query exists only in the repository (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:48`) and no service or controller calls it (search saved in evidence). The only list is the administrator's (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:29`). Issue #19. **Resolved by #19:** `GET /api/motorcycles/available` calls that query (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/AvailableMotorcyclesController.cs:28`).
 - **No endpoint listed plans and prices**; they existed only inside the entity. **Resolved by #19:** the prices are one catalogue of the domain (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`), read by the rental calculation and by `GET /api/rentals/plans` (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:31`).
-- **The start date differed from the rule. Resolved by #5.** The code accepted any date after today, sent by the client; now the rental starts on the day after it is created and the request carries no date (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:45`).
+- **The start date differed from the rule. Resolved by #5.** The code accepted any date after today, sent by the client; now the rental starts on the day after it is created and the request carries no date (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48`).
 - **Not safe under concurrent requests.** "Has an active rental" is read from memory after loading (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:70`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:53`), then the rental is saved (`MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:95`, line 96). The rental indexes are not unique (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:97`, line 100), and there is no transaction, lock or concurrency token (search saved in evidence). Read, not reproduced: two requests at the same moment can both pass the check. **Reproduced and resolved by #64:** 12 requests gave 12 rentals; two partial unique indexes now allow one active rental per motorcycle and per driver (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104`).
 
 ## Step 5: on return, the total with the penalty or the extra-day charge
 
 **Covered**
 
-- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:142`, line 176) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:106`).
-- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`, line 16). Late return: the plan total plus a fixed amount per extra day (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:135`).
+- Simulation and return exist (`MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:142`, line 176) and share one calculation (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:109`).
+- Early return: the days used plus a penalty over the unused days, 20% on the 7-day plan and 40% on the 15-day plan (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15`, line 16). Late return: the plan total plus a fixed amount per extra day (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:138`).
 
 **Missing or diverging**
 
 - **No test covered any of it. Resolved by #5** for the rental rules: unit tests by example (`MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/RentalPricingTests.cs:11`).
-- **A return before the start gave negative days. Resolved by #5:** it is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:109`).
+- **A return before the start gave negative days. Resolved by #5:** it is refused (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:112`).
 - **The other plans have no penalty** for early return: 30, 45 and 50 days fall into a default of zero (`MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:17`). The original statement defines penalties only for 7 and 15 days, so this was recorded as a rule to confirm, not as a defect. Confirmed by the owner at the LCO gate and fixed by a test in #5.
-- **The end date was never recorded. Resolved by #5:** the return sets it (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:97`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31`).
-- **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:81`); two returns at the same moment can both pass. Read, not reproduced. **Reproduced and resolved by #64:** 12 returns were accepted with 12 amounts; the version of the row now refuses the second writer.
+- **The end date was never recorded. Resolved by #5:** the return sets it (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:100`, `MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31`).
+- **A double return is refused only by a check in memory** (`MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:84`); two returns at the same moment can both pass. Read, not reproduced. **Reproduced and resolved by #64:** 12 returns were accepted with 12 amounts; the version of the row now refuses the second writer.
 - The status "cancelled" exists (`Domain/Enums/RentalStatus.cs`) and nothing sets it. No issue: recorded as dead code for #3.
 
 ## Step 6: the operator follows a rental end to end
 
 **Covered**
 
-- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:32`, line 33), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:48`).
-- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:75`, lines 120 and 121). Before #15 there was only the first. Note of 2026-12-29: there are three since #194; `/health/outbox` tells how late the outbox is (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:123`).
+- Structured log lines to the console and to a file (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:34`, line 35), and a request identifier returned in a header (`MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:48`).
+- Two health endpoints since #15: `/health` says the process answers and has no checks behind it, and `/health/ready` asks the database and, when one is configured, the broker (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:78`, lines 123 and 124). Before #15 there was only the first. Note of 2026-12-29: there are three since #194; `/health/outbox` tells how late the outbox is (`MotorcycleRental/src/MotorcycleRental.Api/Program.cs:126`).
 
 **Missing or diverging**
 
@@ -114,9 +114,9 @@ The product scenario (an administrator registering motorcycles, drivers renting 
 | The runtime was .NET 9, out of support. **Resolved by #4**: .NET 10 | `MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4` | #4 |
 | No test project (resolved: unit tests by #5 and #6, integration tests by #7), no pipeline (resolved by #9), no image of the API; Compose starts only the database, its admin tool and the broker (resolved by #11: `MotorcycleRental/Dockerfile`, and the API is a service of the Compose file) | `MotorcycleRental/docker-compose.yml:4`, lines 23 and 36; tracked files in evidence | #5 to #9, #11 |
 | User names and passwords in versioned settings (resolved by #15: the settings files carry none, checked by a test, and the Compose file reads its passwords from a file that is not versioned, written by `MotorcycleRental/init-env.sh`) | `MotorcycleRental/docker-compose.yml:9` | #15 |
-| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:104` | #15 |
-| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:128` | #15, #18 |
-| Any origin could call the API (resolved by #159: only the origins of the setting `Cors:AllowedOrigins`, none in the versioned settings) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:99` | #159 |
+| The API documentation page was enabled only in the Development environment (resolved by #15: the setting `Swagger:Enabled`) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:107` | #15 |
+| The schema was created by `EnsureCreated` in Development, which conflicts with migrations applied by a pipeline (resolved by #15: the migrations run at start only when `Database:MigrateOnStartup` is on; applying them from the pipeline is #18) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:141` | #15, #18 |
+| Any origin could call the API (resolved by #159: only the origins of the setting `Cors:AllowedOrigins`, none in the versioned settings) | `MotorcycleRental/src/MotorcycleRental.Api/Program.cs:102` | #159 |
 | The README claimed retry with Polly; the package was referenced and never used, and retry is a hand-written loop. **Resolved by #3**: package and claim removed, the README describes the loop | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:30` | #3 |
 | The README claimed "100%" and readiness for production, and its sample plate was rejected by the validation. **Resolved by #3** | `README.md:1` | #3 |
 | The README and the original statement named the company that issued the challenge. **Resolved by #3** in the files; the name remains in the git history | `README.md:1`, `MotorcycleRental/docs/README.md:1` | #3 |

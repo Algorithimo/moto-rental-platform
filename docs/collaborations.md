@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.7, 2026-12-30 (1.7 says in section 5 what the screens of the fleet do with each answer, and in COL-01 who is put out when the renewal gets no answer, #33; 1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57 and #320. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.8, 2026-12-30 (1.8 has the confirmation of a payment as #68 built it: COL-06, the reading of its state in COL-07 and the state `Paid`; 1.7 says in section 5 what the screens of the fleet do with each answer, and in COL-01 who is put out when the renewal gets no answer, #33; 1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57, #320 and #68. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -322,10 +322,10 @@ sequenceDiagram
 
 | Steps | State | Where |
 |---|---|---|
-| 1 | exists | the sender: `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/EventDelivery.cs`. The address that receives it is planned (#68) |
-| 2 to 3 | planned (#68) | the contract is in [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
+| 1 | exists | the sender: `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/EventDelivery.cs`; the address: `MotorcycleRental/src/MotorcycleRental.Api/Webhooks/PaymentWebhookEndpoint.cs` |
+| 2 to 3 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Payments/PaymentEventReceiver.cs`; one conditional statement, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/PaymentRepository.cs` |
 | 4 | planned (#69) | the table of changes |
-| 5 | planned (#68) | the answers are in ADR 0012 |
+| 5 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Webhooks/PaymentWebhookEndpoint.cs`; the answers are in [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
 
 **If it stops here**
 
@@ -336,7 +336,7 @@ sequenceDiagram
 | 1 | all the attempts end with the platform out | `Waiting` | within an hour the platform asks for the charge again, and the event comes again | F18 |
 | 2 | forged, changed, old or out of time: 400 | nothing | the simulator sends its own again, signed again | F11, F12, SUC-17 E1, SUC-17 E2 |
 | 3 | no rental matches: 204 | nothing | nobody | SUC-17 E3 |
-| 3 | a good event with another amount than the one due: 204 | nothing; the rental still waits; an Error in the log | the worker, which asks for the charge again each hour, as with no confirmation | [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
+| 3 | a good event with another amount than the one due: 204 | nothing; the rental still waits; an Error in the log | the worker, which asks for the charge again each hour, as with no confirmation | SUC-17 E4, [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
 | 3 | the row is held by another transaction: the event waits; past 10 s the simulator leaves and sends again | nothing, or paid once | the simulator | F17 |
 | 3 | the database is down or fails half way: 500 | nothing: the state and the id are one commit | the simulator | F15 |
 | 3 | the confirmation arrives before the worker recorded that the charge was accepted: 204 | `Paid`; the worker writes only its own columns | the worker stops asking | F10 |
@@ -369,9 +369,9 @@ sequenceDiagram
 | Steps | State | Where |
 |---|---|---|
 | 1 | planned (#69, #70) | the channel is a part of the API, one address for each role |
-| 2 to 3 | planned (#68, #70) | the API reads of the motorcycles and the notifications exist; the one of the state of a payment is planned (#68) |
+| 2 to 3 | planned (#70) | the API reads of the motorcycles, of the notifications and of the state of a payment (`paymentStatus` of the rental, #68) exist; the screens do not |
 | 4 to 6 | planned (#69) | each instance of the API reads the table of changes itself |
-| 7 to 8 | planned (#68, #70) | the screen reads again what the notice names, with the same reads as in steps 2 to 3 |
+| 7 to 8 | planned (#70) | the screen reads again what the notice names, with the same reads as in steps 2 to 3 |
 
 Before the channel exists the screen asks from time to time, and after it goes on asking, more spaced, as a reserve (planned (#70): [ADR 0012](adr/0012-payment-events-and-live-updates.md), "Changed on 2026-12-30").
 
@@ -421,7 +421,7 @@ stateDiagram-v2
 
 ### Payment
 
-`Waiting` and `Refused` exist (`MotorcycleRental/src/MotorcycleRental.Domain/Enums/PaymentStatus.cs`, #320); `Paid` and what leads to it are planned (#68). It is a state of the payment and not of the rental: the rental is completed and the motorcycle free whatever happens to the payment. A rental with no return has none. The reasons are in [ADR 0012](adr/0012-payment-events-and-live-updates.md), D209.
+The three exist (`MotorcycleRental/src/MotorcycleRental.Domain/Enums/PaymentStatus.cs`, #320 and #68). It is a state of the payment and not of the rental: the rental is completed and the motorcycle free whatever happens to the payment. A rental with no return has none. The reasons are in [ADR 0012](adr/0012-payment-events-and-live-updates.md), D209.
 
 ```mermaid
 stateDiagram-v2
@@ -456,7 +456,7 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 | 429 | Waits the seconds told and repeats |
 | 500, or no answer | The operation may have been done. A read is asked again. A rental or a return is repeated with the same `Idempotency-Key` |
 
-**The payment simulator**, with what the platform answers an event (planned (#68)): a 2xx ends the delivery. Anything else, a 400, a 413, a 429, a 500 or no answer, is sent again, up to 8 attempts, later when `Retry-After` says so.
+**The payment simulator**, with what the platform answers an event (`MotorcycleRental/src/MotorcycleRental.Api/Webhooks/PaymentWebhookEndpoint.cs`, #68): a 2xx ends the delivery. Anything else, a 400, a 413, a 429, a 500 or no answer, is sent again, up to 8 attempts, later when `Retry-After` says so.
 
 **The worker**, with what the simulator answers a charge (`MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`, #320):
 
@@ -470,7 +470,6 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 
 | Open choice | Collaborations | Where it is decided |
 |---|---|---|
-| The address that receives the event, and where the state of a payment is read | COL-06, COL-07 | decided in #68 |
 | How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
 
 ## 7. Traceability

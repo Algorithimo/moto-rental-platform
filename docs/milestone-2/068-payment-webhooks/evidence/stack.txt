@@ -1,0 +1,60 @@
+.env: random passwords written
+ok: the stack is up
+
+C1 (criterion 1): a return is paid by itself, once
+ok: the driver returned the rental, 66.00, and reads paymentStatus "Paid"; the table has one event and one time: Paid evt_99b3866c861245f0bc35e136b36a3e05 2026-12-31 00:15:33.782427+00 2026-12-31 00:15:33.788277+00
+
+C2 (criteria 2 and 5): the same event twice
+Event evt_59a4d9db4c7245f6b25f6255e24df426 of the rental 59a4d9db-4c72-45f6-b25f-6255e24df426, attempt 1: 204
+Event evt_59a4d9db4c7245f6b25f6255e24df426 of the rental 59a4d9db-4c72-45f6-b25f-6255e24df426, attempt 2: 204
+ok: sent twice, answered 204 twice, and the row was written once
+ok: two deliveries of one event at the same moment: 204 204, one change: Paid evt_7cc1e958-b239-462c-a33f-d537f1115302 2026-12-31 00:16:07.717953+00 2026-12-31 00:16:07.718549+00
+
+C6: an event of another amount
+ok: answered 204, and the rental of 6600 cents still waits after an event of 6601
+ok: the worker started, and the event of the right amount paid it
+
+C3 (criterion 3): an event with a wrong signature, and an old one
+ok: mode invalidSignature: answered 400 (3 so far) with the rental waiting; back to normal the same rental was paid
+ok: mode oldEvent: answered 400 (4 so far) with the rental waiting; back to normal the same rental was paid
+
+C4 (criterion 4): an event of a rental that does not exist
+ok: Event evt_00000000000040008000000000000068 of the rental 00000000-0000-4000-8000-000000000068, attempt 1: 204; 5 s later, with a first repeat after 1 s, it was not sent again
+
+C7: no secret and no body in any log
+ok: 741 lines of all the containers: the word of control is there, and no secret, body or signature
+
+C5 (criterion 5): the smoke test, in this same copy. First with two different secrets of the events, to see it fail
+FAIL: the API did not acknowledge the event of the simulator: rental 00000000-0000-4000-8000-000000000067, attempt 1: 400
+
+ok: the 10 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator is in no network of the client agent
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:48080 and http://localhost:48180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page exchange its code, and sends a person back to http://localhost:44200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the API acknowledges an event signed by the simulator at its first attempt, and refuses one with no signature
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED
+
+STACK PROOF PASSED
+13d12
+< container i28_worker

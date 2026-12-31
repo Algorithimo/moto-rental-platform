@@ -297,7 +297,7 @@ One commit for each green step, 1 to 7, then the pages. The API opens the addres
 
 ## Decisions for the owner
 
-- **PA-130. What the API does with no secret of the events.** (a) It starts, warns once and keeps the address closed: recommended, and what this plan builds (D256). (b) It does not start: a forgotten secret is seen at once, and every script and the published template need one. It is the same question as PA-128, about the worker, which also waits for the owner; one answer can serve both.
+- **PA-130. What the API does with no secret of the events.** (a) It starts, warns once and keeps the address closed: recommended, and what this plan builds (D256). (b) It does not start: a forgotten secret is seen at once, and every script and the published template need one. It is the same question as PA-128, about the worker, which the owner confirmed on 2026-12-30 (it starts and warns). His answer did not name this one, so it stays open, on the same line.
 - **PA-131. Charges accepted and never confirmed are in no number.** `/health/charges` counts what the provider has not accepted, or refused. With RK-74, every rental could wait and that address would look healthy. Recommended: leave it, because no issue asks for it, and look at it with the monitoring (#41 to #43).
 - **The mechanism of "once"** (D254). The issue says to choose it with the owner. It was taken by the recommended option; the others are in "Alternatives considered".
 

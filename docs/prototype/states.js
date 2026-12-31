@@ -286,7 +286,7 @@ const bike = (status) => `<div class="bike">${plate('ABC1D23')}<p><strong>Model 
 
 state('rental-loading', 'loading', () => rental(busy('Loading the rental')));
 state('rental-active', 'success', () => rental(bike('Active') + facts([...R1, ['A day', 'R$ 30.00'], ['Total of the plan', 'R$ 210.00', 'final']]) + actions(button('Return this motorcycle', 'return-form'))), { ...answerHasNoBike, say: 'The scene moves to 14 June 2030, three days after the start.' });
-state('rental-completed', 'success', () => rental(bike('Completed') + facts([...R1, ['Returned', '14 June 2030'], ['Penalty', 'R$ 24.00'], ['Extra days', 'R$ 0.00'], ['Charged', 'R$ 114.00', 'final']]) + good('Payment confirmed') + actions(second('Back to my rentals', 'rentals-loading', 'rentals-list'))), { ...answerHasNoBike, open: [['#68', 'Where the state of the payment is read.']], say: 'The list of rentals is one fixed picture: it still shows this rental as active.' });
+state('rental-completed', 'success', () => rental(bike('Completed') + facts([...R1, ['Returned', '14 June 2030'], ['Penalty', 'R$ 24.00'], ['Extra days', 'R$ 0.00'], ['Charged', 'R$ 114.00', 'final']]) + good('Payment confirmed') + actions(second('Back to my rentals', 'rentals-loading', 'rentals-list'))), { ...answerHasNoBike, say: 'The list of rentals is one fixed picture: it still shows this rental as active.' });
 state('rental-not-found', 'error', () => rental(bad('Rental not found') + actions(myRentals())));
 state('rental-error', 'error', () => rental(bad(FAILED) + actions(button('Try again', 'rental-loading', 'rental-active'))));
 

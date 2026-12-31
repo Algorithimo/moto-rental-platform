@@ -216,7 +216,7 @@ public class PaymentWebhookFailureTests(ApiFixture api) : IAsyncLifetime
                 : $"Transfer-Encoding: chunked\r\n\r\n{body.Length:x}\r\n{body}\r\n";
             await socket.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"POST {SignedEvents.Address} HTTP/1.1\r\nHost: localhost\r\nwebhook-id: evt_a\r\n"
                 + $"webhook-timestamp: {time}\r\nwebhook-signature: {SignedEvents.Sign(api.WebhookSecret, "evt_a", time, body)}\r\n{framed}"), TestContext.Current.CancellationToken);
-            await runs.Began.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+            await runs.Read(body.Length).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
             Assert.False(runs.Ended.IsCompleted);
         }
 
@@ -228,24 +228,61 @@ public class PaymentWebhookFailureTests(ApiFixture api) : IAsyncLifetime
         await AssertStoredAsync(rental, PaymentStatus.Paid, "evt_a");
     }
 
-    /// <summary>Outside the pipeline of the API: the server ends a request that was cut some time after its client left.</summary>
+    /// <summary>
+    /// Outside the pipeline of the API: tells when the API has read this much of the first body, and when the request
+    /// ended, which is some time after its client left.
+    /// </summary>
     private sealed class TellsHowTheFirstRequestRuns : IStartupFilter
     {
-        private readonly TaskCompletionSource _began = new(), _ended = new();
+        private readonly TaskCompletionSource _read = new(TaskCreationOptions.RunContinuationsAsynchronously), _ended = new();
+        private volatile int _expected = int.MaxValue;
+        private int _soFar;
 
-        public Task Began => _began.Task;
         public Task Ended => _ended.Task;
+
+        public Task Read(int bytes)
+        {
+            _expected = bytes;
+            Count(0);
+            return _read.Task;
+        }
+
+        private void Count(int bytes)
+        {
+            if (Interlocked.Add(ref _soFar, bytes) >= _expected) _read.TrySetResult();
+        }
 
         public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
         {
             app.Use(async (context, rest) =>
             {
-                _began.TrySetResult();
+                context.Request.Body = new CountedBody(context.Request.Body, Count);
                 try { await rest(context); }
                 finally { _ended.TrySetResult(); }
             });
             next(app);
         };
+
+        private sealed class CountedBody(Stream body, Action<int> count) : Stream
+        {
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                var read = await body.ReadAsync(buffer, cancellationToken);
+                count(read);
+                return read;
+            }
+
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+            public override void Flush() { }
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        }
     }
 
     [Theory]

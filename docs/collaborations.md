@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.6, 2026-12-30 (1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57 and #320. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.7, 2026-12-30 (1.7 says in section 5 what the screens of the fleet do with each answer, and in COL-01 who is put out when the renewal gets no answer, #33; 1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57 and #320. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -88,7 +88,7 @@ sequenceDiagram
 | 3 | what was typed is refused by Keycloak: no token | nothing | the person | SUC-01 E1 |
 | 6 | the keys cannot be read: 500, after 10 s at most. Requests that arrive together wait for one reading, inside the same limit. A token still valid is served when the API already has the keys | nothing | the next request asks again | SUC-01 E5, SUC-01 A4 |
 | 7 | the answer with the keys is lost: the same 500. Keys that were read are kept; after Keycloak changes them, 401 until the new ones are read | nothing | the next request | SUC-01 E6 |
-| 8 | no valid token: 401. A token that ended: 401, and the application renews it once, for all the requests that wait, and repeats each. A renewal that Keycloak refuses ends the session in the page | nothing | the application | SUC-01 E2, SUC-01 A3 |
+| 8 | no valid token: 401. A token that ended: 401, and the application renews it once, for all the requests that wait, and repeats each. A renewal that Keycloak refuses ends the session in the page, and so does, since #33, one that gets no answer | nothing | the application | SUC-01 E2, SUC-01 A3 |
 | 9 | the role may not do it: 403. A role taken away counts when the token ends | nothing | the person | SUC-01 E3, SUC-01 E4 |
 
 ### COL-02 Register a motorcycle and store its notification
@@ -441,7 +441,7 @@ stateDiagram-v2
 
 Every refusal of the API is problem details, with `errors` by field or a `detail` ([ADR 0007](adr/0007-error-shape-and-status-codes.md)). The sentences are in section 3 and in the exceptions of the [system use cases](system-use-cases.md). What each caller does with each answer:
 
-**The front end** (401 and 403 since #32; the others enter with the screens, planned (#33)), and any other client of the API:
+**The front end** (401 and 403 since #32), and any other client of the API. In the screens of the fleet (#33) it is the person who repeats, not the application: a 400 is shown under each field, a 409, a 429 and a 500 show the sentence of the API with what was typed kept, and with no answer in 30 s the screen says that the motorcycle may have been registered. What is of a rental or a return is planned (#36, #37):
 
 | Answer | What it does |
 |---|---|

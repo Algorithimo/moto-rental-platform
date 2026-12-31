@@ -83,3 +83,69 @@ describe('ApiClient.health', () => {
     vi.useRealTimers();
   });
 });
+
+describe('ApiClient, the motorcycles', () => {
+  const url = 'http://api.test/api/admin/motorcycles';
+  let http: HttpTestingController;
+  let api: ApiClient;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+  });
+
+  afterEach(() => http.verify());
+
+  it('asks for a page of the motorcycles, with the part of the plate only when there is one', () => {
+    const answer = { items: [], page: 2, pageSize: 5, total: 7 };
+    const answers: unknown[] = [];
+
+    api.motorcycles(2).subscribe((page) => answers.push(page));
+    api.motorcycles(1, 'a&b').subscribe();
+
+    const whole = http.expectOne(`${url}?page=2`);
+    expect(whole.request.method).toBe('GET');
+    // the shape of every success of the API: the result is in "data" (ADR 0007)
+    whole.flush({ success: true, data: answer, message: null, errors: [] });
+    http.expectOne(`${url}?page=1&plate=a%26b`).flush({ success: true, data: answer });
+    expect(answers).toEqual([answer]);
+  });
+
+  it('registers a motorcycle with what was typed', () => {
+    const typed = { identifier: 'MOTO-2024', year: 2024, model: 'Model A', plate: ' pqr2s34 ' };
+
+    const answers: unknown[] = [];
+    const stored = { ...typed, id: '1', plate: 'PQR2S34' };
+
+    api.registerMotorcycle(typed).subscribe((motorcycle) => answers.push(motorcycle));
+
+    const request = http.expectOne(url);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(typed);
+    request.flush({ success: true, data: stored }, { status: 201, statusText: 'Created' });
+    expect(answers).toEqual([stored]);
+  });
+
+  it('gives up after 30 seconds and cancels the request', () => {
+    vi.useFakeTimers();
+    const gaveUp: string[] = [];
+    api.motorcycles(1).subscribe({ error: () => gaveUp.push('list') });
+    api.registerMotorcycle({ identifier: 'a', year: 2024, model: 'b', plate: 'ABC1234' }).subscribe({ error: () => gaveUp.push('register') });
+    const requests = http.match(() => true);
+
+    vi.advanceTimersByTime(29_999);
+    expect(gaveUp).toEqual([]);
+    vi.advanceTimersByTime(1);
+
+    expect(gaveUp).toEqual(['list', 'register']);
+    expect(requests.map(({ cancelled }) => cancelled)).toEqual([true, true]);
+    vi.useRealTimers();
+  });
+});

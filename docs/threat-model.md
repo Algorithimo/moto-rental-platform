@@ -324,7 +324,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 **Answered by #32** ([result](milestone-2/032-angular-login/result.md)):
 
-- Question 10, how a sign-in ends: with "Sign out", which clears the page and ends the session at the provider, or when the provider refuses to renew it (30 minutes with no renewal, or 10 hours). The page renews a token only when the API answers 401, so nothing keeps alive the session of an absent person. A tab that is reloaded asks the provider again, with nothing typed. When the provider does not answer a sign-out, the page says that the session there may still be open (PA-119).
+- Question 10, how a sign-in ends: with "Sign out", which clears the page and ends the session at the provider, when the provider refuses to renew it (30 minutes with no renewal, or 10 hours), or, since #33, when the token was refused and the provider does not answer the renewal: the page then keeps nothing of the person and says that the session at the provider may still be open (PA-119, decided by the owner on 2026-12-30). The provider gives the same refresh token at each renewal, on the local stack only, looked at again in #30 (PA-118). The page renews a token only when the API answers 401, so nothing keeps alive the session of an absent person. A tab that is reloaded asks the provider again, with nothing typed. When the provider does not answer a sign-out, the page says that the session there may still be open (PA-119).
 
 ### Before anything is published again: the local sign-in
 
@@ -396,7 +396,9 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 | RK-60 | A driver left with no person: nobody gains by it |
 | RK-63 | A photo and its reference that do not agree: a failure, with no attacker |
 | RK-67 | Three settings of the front end that have to agree: a failure, with no attacker |
+| RK-72 | A copy of rules and types in the screen that may differ from the API: a failure, with no attacker |
 | RK-73 | A charge that waits or was refused, and nobody is told: a failure, with no attacker |
+| RK-74 | A page that does not say that its session ended: a failure, with no attacker, and the page keeps no token |
 
 ## 8. When this page is read again
 
@@ -412,7 +414,7 @@ There are 58 threats: 37 treated, 6 accepted and 15 open. 38 come from a risk of
 
 **Threats by boundary:** TB-1 has 19, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
-**Risks to threats.** 17 of the 46 risks have a threat; the other 29 are in section 7.
+**Risks to threats.** 17 of the 48 risks have a threat; the other 31 are in section 7.
 
 | Risk | Category in the register | Threats |
 |---|---|---|

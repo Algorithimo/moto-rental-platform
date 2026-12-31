@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.8, 2026-12-30 (1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.9, 2026-12-30 (1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -21,8 +21,8 @@ A use case here says how the platform, **as Milestone 2 leaves it**, answers eac
 | # | Name | Actor | Business use case | Screen | Detailed |
 |---|---|---|---|---|---|
 | SUC-01 | Sign in | Administrator, Driver | UC-13 | exists (#32) | yes |
-| SUC-02 | Consult the fleet | Administrator | UC-02 | planned (#33) | yes |
-| SUC-03 | Register a motorcycle | Administrator | UC-01 | planned (#33) | yes |
+| SUC-02 | Consult the fleet | Administrator | UC-02 | exists (#33) | yes |
+| SUC-03 | Register a motorcycle | Administrator | UC-01 | exists (#33) | yes |
 | SUC-04 | Consult the notifications | Administrator | UC-05 | planned (#34) | yes |
 | SUC-05 | Correct a plate | Administrator | UC-03 | none | no |
 | SUC-06 | Remove a motorcycle | Administrator | UC-04 | none | no |
@@ -75,7 +75,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   1. The person asks to sign in, and the application sends them to the identity provider.
   2. The person proves who they are at the identity provider.
   3. The provider sends the person back to the application, with what the application exchanges for a token. The token carries the role, `admin` or `driver`.
-  4. The application shows what the role may use and hides the rest. The areas of #33 to #37 are not built yet, and each says so. The API checks the token and the role at each request.
+  4. The application shows what the role may use and hides the rest. The areas of #34 to #37 are not built yet, and each says so. The API checks the token and the role at each request.
 - **Alternative flows:**
   - A1. The person has no account: they create one at the identity provider and get the role driver.
   - A2. The person signs out, and nothing of their role is shown any more. The session at the provider ends too; when the provider does not answer, the application says that it may still be open. A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
@@ -86,7 +86,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   - E2. A request with no valid token to an endpoint that is not public: 401, nothing is stored.
   - E3. A token whose role may not do the action: 403, nothing is stored.
   - E4. The role was taken away: the operation is accepted until the token ends and then refused with 403. The end has a tolerance of 30 seconds between clocks (D202).
-  - E5. The provider is down: nobody can sign in or renew. When the API has no key and cannot read them, a request with a token is answered 500 in 10 seconds at most, and nothing is stored.
+  - E5. The provider is down: nobody can sign in or renew. When the API has no key and cannot read them, a request with a token is answered 500 in 10 seconds at most, and nothing is stored. A person whose token was refused while the provider does not answer is put out of the application, which says so and that the session at the provider may still be open (#33).
   - E6. The provider changed its keys: 401 until the API has read the new ones. Usually the repeated request is accepted, and it can take five minutes. Nothing is stored.
 - **Rules:** BR-22.
 
@@ -97,7 +97,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Administrator.
 - **Business use case:** UC-02.
 - **Requirements:** FR-03, FR-32.
-- **Screen:** planned (#33).
+- **Screen:** planned by the prototype (`fleet`) and built in `web/src/app/motorcycles` (#33). Of FR-32, the screen of the notifications is planned (#34).
 - **Precondition:** signed in as administrator.
 - **Endpoint:** `GET /api/admin/motorcycles`, `GET /api/admin/motorcycles/{id}`.
 - **Main flow:**
@@ -118,7 +118,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Administrator.
 - **Business use case:** UC-01.
 - **Requirements:** FR-01, FR-02, FR-06, FR-32.
-- **Screen:** planned (#33).
+- **Screen:** planned by the prototype (`new`) and built in `web/src/app/motorcycles` (#33). Of FR-32, the screen of the notifications is planned (#34).
 - **Precondition:** signed in as administrator.
 - **Endpoint:** `POST /api/admin/motorcycles`.
 - **Main flow:**

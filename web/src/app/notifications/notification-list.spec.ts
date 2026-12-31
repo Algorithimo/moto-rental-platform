@@ -1,0 +1,63 @@
+import { Notification, Page } from '../api/api-client';
+import { API as MOTORCYCLES, ok, openedAt, REGISTERED } from '../motorcycles/testing';
+
+const API = 'http://api.test/api/admin/notifications';
+type Screen = Awaited<ReturnType<typeof openedAt>>;
+
+/**
+ * The two of the prototype, newest first, in the form of an answer of the running API: ids, fractions of a second and "Z".
+ * The instants are the ones that the prototype shows in the zone of the tests.
+ */
+const STORED: Notification[] = [
+  { id: '3167181f-4e7c-4014-a4d3-568125293105', motorcycleId: '1bd8f193-a904-4eeb-a05e-9905792c0c6a', year: 2024, storedAt: '2030-06-09T19:20:00.025089Z', identifier: 'MOTO-007', model: 'Model C', plate: 'MNO5P67' },
+  { id: '703d06a0-a655-41a8-84ad-812a9fa15cff', motorcycleId: 'b2835ad7-3379-4d1e-b2ff-15fd81b9ad70', year: 2024, storedAt: '2030-06-07T12:05:00.012167Z', identifier: 'MOTO-006', model: 'Model C', plate: 'JKL1234' },
+];
+
+/** A page as the API answers it, with its size of 20. */
+const pageOf = (items: Notification[], page = 1, total = items.length): Page<Notification> => ({ items, page, pageSize: 20, total });
+
+/** Answers the read of one page. */
+function read(screen: Screen, page: number, answer: Page<Notification>) {
+  screen.http.expectOne(`${API}?page=${page}`).flush(ok(answer));
+  screen.harness.detectChanges();
+}
+
+const rows = (screen: Screen) => screen.all('tbody tr').map((row) => [...row.children].map((cell) => cell.textContent?.trim()));
+
+describe('the notifications', () => {
+  // UTC-3 all year: what is shown does not depend on the machine
+  beforeEach(() => vi.stubEnv('TZ', 'America/Sao_Paulo'));
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('UT-022 says that the notifications are being loaded', async () => {
+    const screen = await openedAt('/notifications');
+
+    expect(screen.said('h1')).toEqual(['Notifications']);
+    expect(screen.said('[role="status"]')).toEqual(['Loading the notifications']);
+    screen.http.expectOne(`${API}?page=1`);
+  });
+
+  it('UT-023 shows when each was stored, plate, identifier, model and year, newest first', async () => {
+    const screen = await openedAt('/motorcycles/new');
+    for (const [label, value] of [['Identifier', REGISTERED.identifier], ['Year', `${REGISTERED.year}`], ['Model', REGISTERED.model], ['Plate', REGISTERED.plate]]) {
+      screen.input(label).value = value;
+    }
+    await screen.press('Register');
+    screen.http.expectOne(MOTORCYCLES).flush(ok(REGISTERED), { status: 201, statusText: 'Created' });
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    await screen.press('See the notifications', 'a');
+    read(screen, 1, pageOf(STORED));
+
+    expect(screen.said('caption')).toEqual(['Newest first']);
+    expect(screen.said('th')).toEqual(['Stored at', 'Plate', 'Identifier', 'Model', 'Year']);
+    expect(rows(screen)).toEqual([
+      ['9 June 2030, 16:20', 'MNO5P67', 'MOTO-007', 'Model C', '2024'],
+      ['7 June 2030, 09:05', 'JKL1234', 'MOTO-006', 'Model C', '2024'],
+    ]);
+    expect(screen.said('tbody .plate')).toEqual(['MNO5P67', 'JKL1234']);
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 1, 2 notifications']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+  });
+});

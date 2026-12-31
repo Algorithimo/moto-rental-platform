@@ -1,0 +1,24 @@
+Each test of the plan of #34, run before its code (red) and after it (green): `npx ng test --watch=false` in web/.
+== UT-022 red: the stand-in is still there
+     × UT-022 says that the notifications are being loaded 198ms
+AssertionError: expected [ 'Asking the API' ] to deeply equal [ 'Loading the notifications' ]
+- Expected
++ Received
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 234 passed (235)
+== UT-022 green
+ Test Files  21 passed (21)
+      Tests  235 passed (235)
+== UT-023 red
+     × UT-023 shows when each was stored, plate, identifier, model and year, newest first 133ms
+AssertionError: expected [] to deeply equal [ 'Newest first' ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 235 passed (236)
+== UT-023 green
+ Test Files  21 passed (21)
+      Tests  236 passed (236)

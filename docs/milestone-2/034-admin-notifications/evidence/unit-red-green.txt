@@ -35,3 +35,23 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
 == UT-025 green
  Test Files  21 passed (21)
       Tests  237 passed (237)
+== UT-027 and no answer (S4) red
+     × UT-027 shows the error of the API and reads the list again 58ms
+     × a list that gets no answer says the general sentence, and is read again 18ms
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+- [
+- ]
++ []
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  2 failed | 237 passed (239)
+== UT-027 and S4 green
+ Test Files  21 passed (21)
+      Tests  239 passed (239)

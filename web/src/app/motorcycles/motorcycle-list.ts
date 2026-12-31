@@ -4,7 +4,7 @@ import { Navigation, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ApiClient, Motorcycle, Page } from '../api/api-client';
-import { refusalOf, UNEXPECTED } from '../api/refusal';
+import { sentenceOf } from '../api/refusal';
 
 /** The fleet, for the administrator (the prototype, screen "fleet"). */
 @Component({
@@ -183,9 +183,4 @@ function whereElse(plate: string, items: Motorcycle[], page: number, from: numbe
 /** Back and Forward bring the state of a navigation again, and then it is not news. */
 function registeredBy(navigation: Navigation | null): string | undefined {
   return navigation?.trigger === 'popstate' ? undefined : (navigation?.extras.state?.['registered'] as string | undefined);
-}
-
-function sentenceOf(error: unknown): string {
-  const refusal = refusalOf(error);
-  return (refusal.answered && (refusal.sentence ?? Object.values(refusal.fields)[0])) || UNEXPECTED;
 }

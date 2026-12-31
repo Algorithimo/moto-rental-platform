@@ -69,4 +69,30 @@ describe('the notifications', () => {
     expect(screen.link('Register a motorcycle').getAttribute('href')).toBe('/motorcycles/new');
     expect(screen.all('table, .pager')).toEqual([]);
   });
+  it('UT-027 shows the error of the API and reads the list again', async () => {
+    const screen = await openedAt('/notifications');
+
+    screen.http.expectOne(`${API}?page=1`).flush({ detail: 'An error occurred while processing your request' }, { status: 500, statusText: 'Server Error' });
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+
+    await screen.press('Try again');
+    expect(screen.said('[role="status"]')).toEqual(['Loading the notifications']);
+    read(screen, 1, pageOf(STORED));
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    expect(screen.said('tbody .plate')).toHaveLength(2);
+  });
+
+  it('a list that gets no answer says the general sentence, and is read again', async () => {
+    const screen = await openedAt('/notifications');
+
+    screen.http.expectOne(`${API}?page=1`).error(new ProgressEvent('error'));
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    await screen.press('Try again');
+    screen.http.expectOne(`${API}?page=1`);
+  });
 });

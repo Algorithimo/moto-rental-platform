@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, Notification, Page } from '../api/api-client';
+import { sentenceOf } from '../api/refusal';
 
 /** What was stored about the motorcycles of the cutoff year, for the administrator (the prototype, screen "notifications"). */
 @Component({
@@ -51,6 +52,12 @@ import { ApiClient, Notification, Page } from '../api/api-client';
         </nav>
       </div>
       }
+    } @else if (failure()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>{{ failure() }}</p>
+      </div>
+      <div class="actions"><button type="button" class="main" (click)="read(asked)">Try again</button></div>
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -68,6 +75,11 @@ export class NotificationList {
     return `${total} ${total === 1 ? 'notification' : 'notifications'}`;
   });
 
+  /** Why the last read brought nothing: the sentence of the API, or the general one when no answer arrived. */
+  protected readonly failure = signal<string | undefined>(undefined);
+  /** The page of the last read, for "Try again". */
+  protected asked = 1;
+
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -76,10 +88,15 @@ export class NotificationList {
   }
 
   protected read(page: number): void {
+    this.asked = page;
     this.page.set(undefined);
+    this.failure.set(undefined);
     this.api
       .notifications(page)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((answer) => this.page.set(answer));
+      .subscribe({
+        next: (answer) => this.page.set(answer),
+        error: (error: unknown) => this.failure.set(sentenceOf(error)),
+      });
   }
 }

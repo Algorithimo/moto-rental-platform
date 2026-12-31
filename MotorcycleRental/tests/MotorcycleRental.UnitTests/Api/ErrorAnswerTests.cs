@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using MotorcycleRental.Api.Errors;
@@ -11,7 +12,7 @@ public class ErrorAnswerTests
 {
     private static async Task<(HttpResponse Response, JsonElement Body)> WrittenAsync(ErrorAnswer answer)
     {
-        var context = new DefaultHttpContext();
+        var context = new DefaultHttpContext { TraceIdentifier = "the-connection" };
         var body = new MemoryStream();
         context.Response.Body = body;
         await answer.WriteAsync(context);
@@ -31,6 +32,22 @@ public class ErrorAnswerTests
         Assert.Equal("Conflict", body.GetProperty("title").GetString());
         Assert.Equal(409, body.GetProperty("status").GetInt32());
         Assert.Equal("Plate already exists", body.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task The_trace_id_of_a_refusal_is_the_one_of_the_activity_and_nothing_else()
+    {
+        var refusal = ErrorAnswer.Of(StatusCodes.Status409Conflict, "Plate already exists");
+        using (var request = new Activity("request").Start())
+        {
+            var traced = (await WrittenAsync(refusal)).Body.GetProperty("traceId").GetString();
+
+            Assert.Equal(request.TraceId.ToHexString(), traced);
+            Assert.Matches("^[0-9a-f]{32}$", traced);
+        }
+
+        Activity.Current = null;
+        Assert.Equal("the-connection", (await WrittenAsync(refusal)).Body.GetProperty("traceId").GetString());
     }
 
     [Fact]

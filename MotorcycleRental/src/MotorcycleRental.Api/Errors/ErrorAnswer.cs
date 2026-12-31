@@ -1,9 +1,9 @@
-using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.WebUtilities;
+using MotorcycleRental.Api.Telemetry;
 using MotorcycleRental.Application.DTOs.Common;
 using MotorcycleRental.Domain.Exceptions;
 
@@ -104,7 +104,7 @@ namespace MotorcycleRental.Api.Errors
                     .ToDictionary(field => field.Key, field => field.ToArray());
             }
 
-            problem.Extensions["traceId"] = Activity.Current?.Id ?? context.TraceIdentifier;
+            problem.Extensions["traceId"] = RequestIdentifier.Of(context);
 
             context.Response.StatusCode = _status;
             return context.Response.WriteAsJsonAsync(problem, options: null, contentType: MediaType);

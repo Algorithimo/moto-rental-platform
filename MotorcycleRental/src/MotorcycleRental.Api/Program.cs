@@ -1,4 +1,5 @@
 // src/MotorcycleRental.Api/Program.cs
+using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Api.Clock;
@@ -11,6 +12,7 @@ using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
 using MotorcycleRental.Api.Security;
+using MotorcycleRental.Api.Telemetry;
 using MotorcycleRental.Api.Webhooks;
 using MotorcycleRental.Application;
 using MotorcycleRental.Application.Common;
@@ -36,6 +38,9 @@ Log.Logger = new LoggerConfiguration()
     .CreateLogger();
 
 builder.Host.UseSerilog();
+
+// The identifier of a request is made here and never taken from who calls
+builder.Services.AddSingleton<DistributedContextPropagator, NoTraceOfTheCaller>();
 
 // Add services to the container
 builder.Services.AddApiDocument();

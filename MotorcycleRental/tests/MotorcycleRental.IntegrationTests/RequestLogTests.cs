@@ -171,6 +171,41 @@ public class RequestLogTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task One_identifier_is_in_the_header_in_the_entry_and_in_the_refusal()
+    {
+        var log = new RecordingLogger();
+        await using var host = LoggedHost(log);
+        using var client = host.CreateClient();
+
+        using var response = await client.GetAsync("/api/nothing-here", TestContext.Current.CancellationToken);
+
+        var id = Assert.Single(response.Headers.GetValues("X-Request-ID"));
+        var answer = await Answer.FromAsync(response);
+        answer.AssertNotFound("There is nothing at this address");
+        Assert.Matches("^[0-9a-f]{32}$", id);
+        Assert.Equal(id, answer.Body.GetProperty("traceId").GetString());
+        await Eventually.TrueAsync(() => Task.FromResult(!log.Lines.IsEmpty), "the entry is written");
+        Assert.EndsWith($" - TraceId: {id}", Assert.Single(log.Lines));
+    }
+
+    [Fact]
+    public async Task An_identifier_sent_by_a_client_is_not_taken()
+    {
+        const string sent = "0af7651916cd43dd8448eb211c80319c";
+        await using var host = LoggedHost(new RecordingLogger());
+        using var client = host.CreateClient();
+        // "00" at the end: not recorded
+        client.DefaultRequestHeaders.Add("traceparent", $"00-{sent}-b7ad6b7169203331-00");
+        client.DefaultRequestHeaders.Add("tracestate", "who=client");
+        client.DefaultRequestHeaders.Add("baggage", "who=client");
+
+        var (first, second) = (await GetAsync(client, Plans), await GetAsync(client, Plans));
+
+        Assert.All([first.Id, second.Id], id => Assert.Matches("^[0-9a-f]{32}$", id));
+        Assert.Equal(3, new[] { sent, first.Id, second.Id }.Distinct().Count());
+    }
+
+    [Fact]
     public async Task Health_answers_200_whatever_the_size_of_the_body_and_writes_no_entry()
     {
         var log = new RecordedLog();

@@ -228,6 +228,20 @@ describe('the sign-up of a driver', () => {
     screen.http.expectNone(DRIVERS);
   });
 
+  it('UT-036 keeps saying it when the sign-up sent after no answer is refused by the API with a 400', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+    screen.http.expectOne(DRIVERS).error(new ProgressEvent('error'));
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+    await signUp(screen);
+
+    await refusedWith(screen, { errors: { cnpj: ['CNPJ is not valid'] } }, 400);
+
+    expect(screen.said('[role="alert"] p')).toEqual([LOST]);
+    expect(screen.page().querySelector('#cnpj-error')?.textContent?.trim()).toBe('! CNPJ is not valid');
+  });
+
   it('after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102)', async () => {
     const screen = await openedForm();
     await signUp(screen);

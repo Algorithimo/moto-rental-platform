@@ -797,3 +797,17 @@ AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  15 passed (15)
 
+=== green 51, starts green (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+
+=== deliberate-break (the lost sign-up forgotten at the next send) 51 (exit 1): **/sign-up-form.spec.ts
+     × UT-036 keeps saying it when the sign-up sent after no answer is refused by the API with a 400 37ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   web  src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 keeps saying it when the sign-up sent after no answer is refused by the API with a 400
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+

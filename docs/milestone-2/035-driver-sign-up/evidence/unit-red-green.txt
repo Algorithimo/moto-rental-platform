@@ -455,3 +455,32 @@ AssertionError: expected [ 10, 20, 30 ] to deeply equal [ 10, 20, 30, 'gave up' 
  Test Files  1 passed (1)
       Tests  17 passed (17)
 
+=== green-from-the-start 33 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+
+=== deliberate-break (the photo leaves though the read failed) 33 (exit 1): **/api-client.spec.ts
+     × sends no photo when the read fails, and reads again on the next call 10ms
+     × with a token that ended, renews it on the read and sends one photo with the new one 1ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > sends no photo when the read fails, and reads again on the next call
+AssertionError: expected [ 'gave up', { …(11) } ] to deeply equal [ 'gave up', 'gave up', { …(11) } ]
+- Expected
++ Received
+      "cnhImageReceived": true,
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > sends no photo when the read fails, and reads again on the next call
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > with a token that ended, renews it on the read and sends one photo with the new one
+Error: Expected no open requests, found 1: POST http://api.test/api/drivers/x/cnh-image
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > with a token that ended, renews it on the read and sends one photo with the new one
+Error: Cannot configure the test module when the test module has already been instantiated. Make sure you are not using `inject` before `TestBed.configureTestingModule`.
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+
+=== deliberate-break (leaving does not cancel) 33 (exit 1): **/api-client.spec.ts
+     × cancels what is on its way when it is left, the read and the photo 7ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > cancels what is on its way when it is left, the read and the photo
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+

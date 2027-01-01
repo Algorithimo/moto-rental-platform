@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
+import { Tokens } from '../auth/identity-provider';
+import { Session } from '../auth/session';
+import { DRIVER, FakeProvider, provideApp, tokensOf } from '../auth/testing';
 import { APP_CONFIG } from '../config/app-config';
 import { ApiClient, ApiStatus } from './api-client';
 import { D1 } from '../registration/testing';
@@ -269,5 +272,52 @@ describe('ApiClient, the photo of the licence', () => {
     expect(told).toEqual([10, 20, 30, 'gave up']);
     expect(request.cancelled).toBe(true);
     vi.useRealTimers();
+  });
+
+  it('cancels what is on its way when it is left, the read and the photo', () => {
+    send().unsubscribe();
+    expect(http.expectOne(me).cancelled).toBe(true);
+    http.expectNone(url);
+
+    const sending = send();
+    const request = photo();
+    sending.unsubscribe();
+
+    expect(request.cancelled).toBe(true);
+  });
+
+  it('sends no photo when the read fails, and reads again on the next call', () => {
+    send();
+    http.expectOne(me).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+    http.expectNone(url);
+
+    send();
+    photo().error(new ProgressEvent('error'));
+    send();
+    photo().flush(stored);
+
+    expect(told).toEqual(['gave up', 'gave up', D1]);
+  });
+
+  it('with a token that ended, renews it on the read and sends one photo with the new one', async () => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+    const provider = new FakeProvider();
+    provider.completion = DRIVER;
+    provider.renewal = tokensOf('Driver One', ['driver'], 2);
+    TestBed.configureTestingModule({ providers: provideApp(provider) });
+    await TestBed.inject(Session).complete('/signin/callback');
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+    send();
+
+    http.expectOne(me).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((done) => setTimeout(done));
+    const request = photo();
+
+    expect(request.request.headers.get('Authorization')).toBe(`Bearer ${(provider.renewal as Tokens).accessToken}`);
+    expect(provider.asked.filter((what) => what === 'renew')).toEqual(['renew']);
+    request.flush(stored);
+    expect(told).toEqual([D1]);
   });
 });

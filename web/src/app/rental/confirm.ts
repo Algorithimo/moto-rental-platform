@@ -3,12 +3,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CanActivateFn, Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { retry, Subscription, throwError, timer } from 'rxjs';
 
 import { ApiClient, Driver } from '../api/api-client';
-import { sentenceOf } from '../api/refusal';
+import { refusalOf, sentenceOf } from '../api/refusal';
 
-import { BUSY, HAS_RENTAL, NOT_AVAILABLE, said } from './rental-refusals';
+import { BUSY, HAS_RENTAL, NOT_AVAILABLE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
 import { Rented, Renting } from './renting';
 
 /** With nothing chosen (a reload, an address typed) there is nothing to confirm. The router puts the list in its place in the history. */
@@ -18,7 +18,20 @@ export const somethingChosen: CanActivateFn = () =>
 /** What is known of a refusal, which chooses what is said under its sentence and the way out. */
 type Why = 'has-rental' | 'gone' | 'taken' | 'busy' | 'category-b' | 'no-photo' | 'not-registered' | 'other';
 
-type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented) | { at: 'refused'; why: Why; sentence: string };
+/** "running": the first request is still at work, and the page asks again. "unknown": the page cannot tell how it ended. */
+type State =
+  | { at: 'form' }
+  | { at: 'sending' }
+  | { at: 'running' }
+  | ({ at: 'done' } & Rented)
+  | { at: 'refused'; why: Why; sentence: string }
+  | { at: 'unknown'; sentence: string };
+
+/** For 90 seconds, longer than the API keeps the key of a request that died (D292). */
+const REPEAT_AFTER = 3000;
+const REPEATS = 30;
+
+const NO_ANSWER = 'No answer arrived. Try again: you will not rent twice';
 
 /** What was chosen, to be confirmed, and how the request ended (the prototype, screen "confirm"). */
 @Component({
@@ -32,6 +45,12 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented) | { 
         <div class="message busy" role="status">
           <span class="mark" aria-hidden="true"></span>
           <p>Renting</p>
+        </div>
+      }
+      @case ('running') {
+        <div class="message busy" role="status">
+          <span class="mark" aria-hidden="true"></span>
+          <p>Your first request is still being processed. Trying again in a moment</p>
         </div>
       }
       @case ('done') {
@@ -53,10 +72,22 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented) | { 
             <p class="advice">Return that motorcycle before renting another.</p>
           }
           @case ('taken') {
-            <p class="advice">Someone rented it first. Nothing was charged.</p>
+            <p class="advice">{{ renting.unsure() ? '' : 'Someone rented it first. ' }}Nothing was charged.</p>
           }
         }
       }
+      @case ('unknown') {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>{{ at.sentence }}</p>
+        </div>
+      }
+    }
+    @if (renting.unsure() && (at.at === 'form' || at.at === 'refused' || at.at === 'unknown')) {
+      <div class="message warn unsure" role="status">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>We do not know how your last request to rent ended. You may have a rental already. <a routerLink="/rentals">My rentals</a></p>
+      </div>
     }
     @let summary = shown();
     <div class="bike">
@@ -119,6 +150,9 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented) | { 
             }
           }
         }
+        @case ('unknown') {
+          <button type="button" class="main" (click)="send()">Try again</button>
+        }
         @default {
           <button type="button" class="main" [disabled]="at.at !== 'form'" (click)="send()">Confirm the rental</button>
           @if (at.at === 'form') {
@@ -130,7 +164,7 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented) | { 
   `,
 })
 export class Confirm {
-  private readonly renting = inject(Renting);
+  protected readonly renting = inject(Renting);
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -157,11 +191,38 @@ export class Confirm {
     this.state.set({ at: 'sending' });
     this.running = this.renting
       .rent(this.chosen)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        retry({ count: REPEATS, delay: (error: unknown) => this.repeat(error) }),
+        // after the repeats: leaving the screen also ends the wait for the next one
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (rented) => this.state.set({ at: 'done', ...rented }),
-        error: (error: HttpErrorResponse) => this.refuse(error),
+        error: (error: HttpErrorResponse) => this.failed(error),
       });
+  }
+
+  /** Only "still running" is asked again by the page itself. */
+  private repeat(error: unknown) {
+    if (!said(error, STILL_RUNNING)) {
+      return throwError(() => error);
+    }
+    this.state.set({ at: 'running' });
+    return timer(REPEAT_AFTER);
+  }
+
+  private failed(error: HttpErrorResponse): void {
+    // the interceptor and the session lead away from the screen
+    if (error.status === 401 || error.status === 403) {
+      return;
+    }
+    if (tellsTheEnd(error)) {
+      this.refuse(error);
+    } else {
+      // after 90 seconds of "still running" the first request has not answered either
+      const answered = refusalOf(error).answered && !said(error, STILL_RUNNING);
+      this.state.set({ at: 'unknown', sentence: answered ? sentenceOf(error) : NO_ANSWER });
+    }
   }
 
   private refuse(error: HttpErrorResponse): void {

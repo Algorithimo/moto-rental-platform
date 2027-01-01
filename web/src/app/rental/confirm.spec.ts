@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
 import { Driver, Rental } from '../api/api-client';
-import { ok, pageOf } from '../motorcycles/testing';
+import { DRIVER, FakeProvider, tokensOf } from '../auth/testing';
+import { ok, openedAt, pageOf } from '../motorcycles/testing';
 import { D1, ME, NO_PHOTO, openedAsDriver } from '../registration/testing';
 import { AVAILABLE_URL, BIKES, PLANS, PLANS_URL } from './testing';
 
@@ -316,5 +317,312 @@ describe('rent, the refusals', () => {
 
     expect(alert(screen)).toEqual([NO_PHOTO_SENT.detail]);
     expect(actions(screen)).toEqual(['Change plan or motorcycle']);
+  });
+});
+
+const STILL_RUNNING = problem(409, 'Conflict', 'The first request with this Idempotency-Key is still running. Try again in a moment');
+const TOO_MANY = problem(429, 'Too Many Requests', 'Too many requests. Try again in 60 seconds');
+const BROKEN = problem(500, 'Internal Server Error', 'An error occurred while processing your request');
+
+const NO_ANSWER = 'No answer arrived. Try again: you will not rent twice';
+const UNSURE = '!We do not know how your last request to rent ended. You may have a rental already. My rentals';
+const RUNNING = 'Your first request is still being processed. Trying again in a moment';
+const STARTS_ON = '✓Rented. It starts on 11 June 2030';
+
+const keyOf = (request: ReturnType<typeof sent>) => request.request.headers.get('Idempotency-Key')!;
+const unsure = (screen: Screen) => screen.said('.unsure');
+const status = (screen: Screen) => screen.said('[role="status"]:not(.unsure)');
+
+/** The request gets no answer. */
+function lose(screen: Screen) {
+  const request = sent(screen);
+  request.error(new ProgressEvent('error'));
+  screen.harness.detectChanges();
+  return keyOf(request);
+}
+
+/** Presses and receives the rental, and gives the key that was sent. */
+function pressAndRent(screen: Screen, name: string) {
+  tap(screen, name);
+  const request = sent(screen);
+  request.flush(ok(RENTAL), { status: 201, statusText: 'Created' });
+  screen.harness.detectChanges();
+  return keyOf(request);
+}
+
+/** Lets the time of one repeat of "still running" pass. */
+function pass(screen: Screen, milliseconds = 3000) {
+  vi.advanceTimersByTime(milliseconds);
+  screen.harness.detectChanges();
+}
+
+/** Confirms, with the clock of the test, and is told that the first request still runs. */
+async function stillRunning() {
+  const screen = await confirming();
+  vi.useFakeTimers();
+  const key = confirmAndRefuse(screen, STILL_RUNNING);
+  return { screen, key };
+}
+
+describe('rent, an end that is not known', () => {
+  it('UT-068 says that no answer arrived, keeps the choice and rents by trying again with the same key', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    const key = lose(screen);
+
+    expect(alert(screen)).toEqual([NO_ANSWER]);
+    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(screen.link('My rentals').getAttribute('href')).toBe('/rentals');
+    expect(facts(screen)).toEqual(SUMMARY);
+    expect(actions(screen)).toEqual(['Try again']);
+    expect(pressAndRent(screen, 'Try again')).toBe(key);
+
+    expect(status(screen)).toEqual([STARTS_ON]);
+    expect(unsure(screen)).toEqual([]);
+  });
+
+  it('says that no answer arrived after 30 seconds, and cancels the request', async () => {
+    const screen = await confirming();
+    vi.useFakeTimers();
+    tap(screen, 'Confirm the rental');
+    const request = sent(screen);
+
+    pass(screen, 30_000);
+
+    expect(request.cancelled).toBe(true);
+    expect(alert(screen)).toEqual([NO_ANSWER]);
+  });
+
+  it('shows the error of a 500, keeps the choice and says nothing of what was stored (PA-102)', async () => {
+    const screen = await confirming();
+    const key = confirmAndRefuse(screen, BROKEN);
+
+    expect(alert(screen)).toEqual([BROKEN.detail]);
+    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(advice(screen)).toEqual([]);
+    expect(facts(screen)).toEqual(SUMMARY);
+    expect(actions(screen)).toEqual(['Try again']);
+    expect(pressAndRent(screen, 'Try again')).toBe(key);
+  });
+
+  it('says that there is a rental already when the request that got a 500 had stored it', async () => {
+    const screen = await confirming();
+    const key = confirmAndRefuse(screen, BROKEN);
+
+    tap(screen, 'Try again');
+    expect(refused(screen, HAS_RENTAL)).toBe(key);
+
+    expect(alert(screen)).toEqual([HAS_RENTAL.detail]);
+    expect(actions(screen)).toEqual(['See my rentals']);
+    expect(unsure(screen)).toEqual([]);
+  });
+
+  it('shows the sentence of the limit of requests and tries again with the same key', async () => {
+    const screen = await confirming();
+    const key = confirmAndRefuse(screen, TOO_MANY);
+
+    expect(alert(screen)).toEqual([TOO_MANY.detail]);
+    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(actions(screen)).toEqual(['Try again']);
+    expect(pressAndRent(screen, 'Try again')).toBe(key);
+  });
+
+  it('UT-069 asks again each 3 seconds while the first request runs, and then shows its rental', async () => {
+    const { screen, key } = await stillRunning();
+
+    expect(status(screen)).toEqual([RUNNING]);
+    expect(unsure(screen)).toEqual([]);
+    expect(screen.button('Confirm the rental').disabled).toBe(true);
+    expect(actions(screen)).toEqual(['Confirm the rental']);
+    pass(screen, 2999);
+    screen.http.expectNone(URL);
+    pass(screen, 1);
+    expect(refused(screen, STILL_RUNNING)).toBe(key);
+    expect(status(screen)).toEqual([RUNNING]);
+    pass(screen);
+    created(screen);
+
+    expect(status(screen)).toEqual([STARTS_ON]);
+  });
+
+  it('ends in "already has a rental" when the first request died after it rented (FT-070)', async () => {
+    const { screen } = await stillRunning();
+    for (let repeat = 1; repeat < 20; repeat++) {
+      pass(screen);
+      refused(screen, STILL_RUNNING);
+    }
+
+    pass(screen);
+    refused(screen, HAS_RENTAL);
+
+    expect(alert(screen)).toEqual([HAS_RENTAL.detail]);
+    expect(actions(screen)).toEqual(['See my rentals']);
+  });
+
+  it('stops asking after 90 seconds, and "Try again" sends the same key', async () => {
+    const { screen, key } = await stillRunning();
+
+    for (let repeat = 1; repeat <= 30; repeat++) {
+      expect(status(screen)).toEqual([RUNNING]);
+      pass(screen);
+      refused(screen, STILL_RUNNING);
+    }
+
+    expect(alert(screen)).toEqual([NO_ANSWER]);
+    expect(unsure(screen)).toEqual([UNSURE]);
+    pass(screen);
+    screen.http.expectNone(URL);
+    expect(pressAndRent(screen, 'Try again')).toBe(key);
+  });
+
+  it.each<[string, number, Problem | null, string]>([
+    ['no answer', 0, null, NO_ANSWER],
+    ['a 500', 500, BROKEN, BROKEN.detail],
+    ['a 429', 429, TOO_MANY, TOO_MANY.detail],
+  ])('shows the failure of a repeat that gets %s, and asks no more by itself', async (_, code, body, sentence) => {
+    const { screen } = await stillRunning();
+    pass(screen);
+
+    sent(screen).flush(body, { status: code, statusText: 'Failed' });
+    screen.harness.detectChanges();
+
+    expect(alert(screen)).toEqual([sentence]);
+    expect(actions(screen)).toEqual(['Try again']);
+    pass(screen, 90_000);
+    screen.http.expectNone(URL);
+  });
+
+  it('cancels the request when the screen is left, and says on the next one that its end is not known', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    const request = sent(screen);
+
+    await screen.harness.navigateByUrl('/registration');
+    await screen.harness.navigateByUrl('/rent/confirm');
+    screen.harness.detectChanges();
+
+    expect(request.cancelled).toBe(true);
+    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(actions(screen)).toEqual(['Confirm the rental', 'Change plan or motorcycle']);
+  });
+
+  it('asks no more when the screen is left between repeats', async () => {
+    const { screen } = await stillRunning();
+
+    await screen.harness.navigateByUrl('/registration');
+    screen.http.match(() => true);
+    pass(screen, 90_000);
+
+    screen.http.expectNone(URL);
+  });
+
+  it('warns on another choice, sends another key for it and forgets the first once it rents', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    const first = lose(screen);
+    await screen.harness.navigateByUrl('/rent');
+    await chooseFrom(screen, 1);
+
+    expect(screen.said('.bike .plate')).toEqual(['DEF4G56']);
+    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(pressAndRent(screen, 'Confirm the rental')).not.toBe(first);
+
+    expect(status(screen)).toEqual(['✓Rented. It starts tomorrow, 11 June 2030']);
+    expect(unsure(screen)).toEqual([]);
+  });
+
+  it('sends the same key when the same choice is made again by the list', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    const first = lose(screen);
+    await screen.harness.navigateByUrl('/rent');
+    await chooseFrom(screen);
+
+    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(pressAndRent(screen, 'Confirm the rental')).toBe(first);
+    expect(status(screen)).toEqual([STARTS_ON]);
+  });
+
+  it('does not say that someone else rented the motorcycle while an end is not known', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    lose(screen);
+    await screen.harness.navigateByUrl('/rent');
+    await chooseFrom(screen, 0, 1);
+
+    confirmAndRefuse(screen, TAKEN);
+
+    expect(alert(screen)).toEqual([TAKEN.detail]);
+    expect(advice(screen)).toEqual(['Nothing was charged.']);
+    expect(unsure(screen)).toEqual([UNSURE]);
+  });
+
+  it('gets the refusal of a lost first request with the same key, and then sends a new one', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    const first = lose(screen);
+
+    tap(screen, 'Try again');
+    expect(refused(screen, BUSY)).toBe(first);
+    expect(unsure(screen)).toEqual([]);
+    tap(screen, 'Try again');
+
+    expect(keyOf(sent(screen))).not.toBe(first);
+  });
+});
+
+describe('rent, a token that ends before the confirmation', () => {
+  async function signedInAs(renewal: FakeProvider['renewal'], beforeTheAnswer = () => {}) {
+    const provider = new FakeProvider();
+    provider.completion = DRIVER;
+    provider.renewal = renewal;
+    const screen = await openedAt('/rent', provider);
+    await chooseFrom(screen);
+    tap(screen, 'Confirm the rental');
+    const request = sent(screen);
+    beforeTheAnswer();
+    request.flush(null, { status: 401, statusText: 'Unauthorized' });
+    // the renewal is a promise that the stability of the screen does not wait for
+    await new Promise((done) => setTimeout(done));
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+    return { screen, key: keyOf(request) };
+  }
+
+  it('renews it and rents at the first press', async () => {
+    const { screen, key } = await signedInAs(tokensOf('Driver One', ['driver'], 2));
+
+    const repeat = sent(screen);
+    repeat.flush(ok(RENTAL), { status: 201, statusText: 'Created' });
+    screen.harness.detectChanges();
+
+    expect(keyOf(repeat)).toBe(key);
+    expect(status(screen)).toEqual(['✓Rented. It starts tomorrow, 11 June 2030']);
+  });
+
+  it('leads to the sign-in when it cannot be renewed', async () => {
+    const { screen } = await signedInAs('refused');
+
+    expect(url()).toBe('/signin/ended');
+    screen.http.expectNone(URL);
+  });
+
+  it('says nothing of how the request ended while it leads away after a 401', async () => {
+    const stays = () => vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const { screen } = await signedInAs('refused', stays);
+
+    expect(status(screen)).toEqual(['Renting']);
+    expect(alert(screen)).toEqual([]);
+    expect(unsure(screen)).toEqual([]);
+  });
+
+  it('leads who lost the role to the refusal of the application', async () => {
+    const screen = await confirming();
+
+    tap(screen, 'Confirm the rental');
+    sent(screen).flush(null, { status: 403, statusText: 'Forbidden' });
+    await screen.harness.fixture.whenStable();
+
+    expect(url()).toBe('/signin/forbidden');
   });
 });

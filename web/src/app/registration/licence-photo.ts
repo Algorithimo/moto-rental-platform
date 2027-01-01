@@ -8,11 +8,15 @@ import { ApiClient, Driver } from '../api/api-client';
   selector: 'app-licence-photo',
   template: `
     <h1 tabindex="-1">Photo of your licence</h1>
-    @if (driver()) {
-      <div class="message good" role="status">
-        <span class="mark" aria-hidden="true">✓</span>
-        <p>You are registered. Send the photo of your licence: without it you cannot rent</p>
-      </div>
+    @if (driver(); as driver) {
+      @if (driver.cnhImageReceived) {
+        <p>We have a photo. A new one takes its place</p>
+      } @else {
+        <div class="message good" role="status">
+          <span class="mark" aria-hidden="true">✓</span>
+          <p>You are registered. Send the photo of your licence: without it you cannot rent</p>
+        </div>
+      }
       <div class="drop">
         <button type="button" class="main" (click)="choose()">Choose the photo</button>
         <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>

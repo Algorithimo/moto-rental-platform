@@ -495,3 +495,16 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 passed (1)
       Tests  1 passed (1)
 
+=== red 35 (exit 1): **/licence-photo.spec.ts
+     × UT-041 says that a new photo takes the place of the one there is, and shows none 20ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-041 says that a new photo takes the place of the one there is, and shows none
+AssertionError: expected 'Driver OneSign outRentMy rentalsMy re…' to contain 'We have a photo. A new one takes its …'
+Expected: "We have a photo. A new one takes its place"
+Received: "Driver OneSign outRentMy rentalsMy registrationPhoto of your licence✓You are registered. Send the photo of your licence: without it you cannot rentChoose the photoPNG, BMP or JPEG, up to 5 MB"
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 35 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+

@@ -21,4 +21,13 @@ describe('the photo of the licence', () => {
     const picker = screen.page().querySelector<HTMLInputElement>('input[type="file"]')!;
     expect([picker.accept, picker.hidden]).toEqual(['.png,.bmp,.jpg,.jpeg', true]);
   });
+
+  it('UT-041 says that a new photo takes the place of the one there is, and shows none', async () => {
+    const screen = await openedPhoto(D1);
+
+    expect(screen.page().textContent).toContain('We have a photo. A new one takes its place');
+    expect(screen.page().textContent).not.toContain('You are registered');
+    expect(screen.button('Choose the photo')).toBeTruthy();
+    expect(screen.all('img')).toEqual([]);
+  });
 });

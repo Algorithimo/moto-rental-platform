@@ -27,6 +27,9 @@ namespace MotorcycleRental.Infrastructure.Data.Configurations
                 .IsRequired()
                 .HasColumnType("jsonb");
 
+            builder.Property(m => m.TraceParent)
+                .HasMaxLength(OutboxMessage.TraceParentLength);
+
             builder.Property(m => m.LastError)
                 .HasMaxLength(OutboxMessage.MaxErrorLength);
 

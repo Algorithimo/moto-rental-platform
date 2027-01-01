@@ -156,7 +156,7 @@ ok "the four are named, in every database"
 step "new-admin alone applies a migration that changes a table of the past"
 migrate next new-admin "$new_password"
 equal "owner of the new table" "$(sql postgres <<< "select tableowner from pg_tables where tablename = 'LocalTest'")" migrations_owner
-equal "migrations in the history" "$(sql postgres <<< 'select count(*) from "__EFMigrationsHistory"')" 13
+equal "migrations in the history" "$(sql postgres <<< 'select count(*) from "__EFMigrationsHistory"')" 14
 
 step "The applications still read and write, the new table included, and nothing else"
 equal "rows of the applications" "$(sql the-app <<'SQL'

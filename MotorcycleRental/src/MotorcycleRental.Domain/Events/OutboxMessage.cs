@@ -10,9 +10,15 @@ namespace MotorcycleRental.Domain.Events
     {
         public const int MaxErrorLength = 500;
 
+        /// <summary>The length of a <c>traceparent</c> of W3C, version 00.</summary>
+        public const int TraceParentLength = 55;
+
         public string Type { get; private set; } = null!;
         public string Payload { get; private set; } = null!;
         public DateTime OccurredAt { get; private set; }
+
+        /// <summary>The trace of the request that stored the event, which ended long before the event is sent (D275); null when there was none.</summary>
+        public string? TraceParent { get; private set; }
 
         /// <summary>The place in the line, given by the database when the row is stored.</summary>
         public long Position { get; private set; }
@@ -27,12 +33,13 @@ namespace MotorcycleRental.Domain.Events
 
         protected OutboxMessage() { } // EF Core
 
-        public OutboxMessage(Guid eventId, string type, string payload, DateTime occurredAt)
+        public OutboxMessage(Guid eventId, string type, string payload, DateTime occurredAt, string? traceParent = null)
         {
             Id = eventId;
             Type = type;
             Payload = payload;
             OccurredAt = occurredAt;
+            TraceParent = traceParent;
         }
 
         public void MarkAsSent(DateTime sentAt)

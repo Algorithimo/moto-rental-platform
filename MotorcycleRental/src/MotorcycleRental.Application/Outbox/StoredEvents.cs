@@ -8,7 +8,7 @@ namespace MotorcycleRental.Application.Outbox
     public static class StoredEvents
     {
         public static OutboxMessage ToOutboxMessage(this MotorcycleCreatedEvent motorcycleCreated) =>
-            new(motorcycleCreated.Id, nameof(MotorcycleCreatedEvent), JsonSerializer.Serialize(motorcycleCreated), motorcycleCreated.OccurredAt);
+            new(motorcycleCreated.Id, nameof(MotorcycleCreatedEvent), JsonSerializer.Serialize(motorcycleCreated), motorcycleCreated.OccurredAt, EventTrace.Current);
 
         /// <summary>Publishes the event of the row with its own type, which the publisher writes in the message.</summary>
         public static Task PublishWithAsync(this OutboxMessage message, IMessagePublisher publisher) => message.Type switch

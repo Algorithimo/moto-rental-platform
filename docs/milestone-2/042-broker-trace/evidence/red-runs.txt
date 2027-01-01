@@ -1,0 +1,5 @@
+The runs that were red before the code (#42), in the order of the plan. Paths of the machine are cut.
+
+== 1. StoredEventsTests, before the column
+error CS1061: 'OutboxMessage' has no definition of "TraceParent" (three times: lines 22, 28 and 32 of the test)
+

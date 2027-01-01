@@ -97,7 +97,7 @@ flowchart TB
     subgraph TB9["TB-9 Logs and monitoring"]
       logs["Log Analytics"]
       traces["Traces and metrics, published (Milestone 5)"]
-      view["Monitoring view (#43)"]
+      view["Monitoring view (#308)"]
     end
   end
 
@@ -293,7 +293,7 @@ Repudiation: each event leaves its id with the payment, and a secret shared by t
 | TM-53 | TB-9 | Denial of service | One client fills the log | treated | RK-12 | #210, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
 | TM-54 | TB-9 | Repudiation | Many addresses together reach the daily cap of the log, and what happens later that day is not recorded | open | RK-12 | #304 |
 | TM-55 | TB-9 | Information disclosure | Personal data goes into the traces | treated | RK-76 | #41, D261: a list of what may leave, and not of what may not. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TelemetryPrivacyTests.cs` reads the bytes that leave. Since #42 the list has three names of the messages, filled from our settings, and the name of a span, which no list filters, is written by the code and never read from a message: `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventTraceTests.cs` |
-| TM-56 | TB-9 | Information disclosure | Somebody who should not opens the monitoring view | open | none | #43 |
+| TM-56 | TB-9 | Information disclosure | Somebody who should not opens the monitoring view | open | none | #308 (D280). The local view asks for a token and answers on this machine only (TB-9); #43 published none. With it, `server.address`, the `Host` header of the client, is rated again before a view is published |
 
 Spoofing and elevation of privilege have no row: today the log is read only with the access to the cloud account, or on the machine itself.
 
@@ -454,8 +454,7 @@ The 10 security risks of the register each have at least one threat.
 | #30 | TM-47 |
 | #39 | TM-22 |
 | #40 | TM-23 |
-| #43 | TM-56 |
-| #308 | TM-57 |
+| #308 | TM-56, TM-57 |
 | #69 | TM-51 |
 | #166 | TM-41 |
 | #302 | TM-39 |

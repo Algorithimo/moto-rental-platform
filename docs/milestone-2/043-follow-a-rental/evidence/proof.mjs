@@ -50,7 +50,8 @@ async function rentAndReturn() {
   return rental.id;
 }
 const paid = await rentAndReturn();
-await until('the confirmation of the payment', async () => (await data('driver', 'GET', `/api/rentals/${paid}`)).paymentStatus === 'Paid', 90);
+await sleep(8000); // one read and not a poll: each read of the rental is a trace of its own
+check('the charge is confirmed', (await data('driver', 'GET', `/api/rentals/${paid}`)).paymentStatus === 'Paid');
 const charges = async () => (await call('admin', 'GET', '/health/charges')).body;
 console.log(`/health/charges with the charge paid: ${JSON.stringify(await charges())}`);
 

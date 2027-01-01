@@ -508,3 +508,25 @@ Received: "Driver OneSign outRentMy rentalsMy registrationPhoto of your licence�
  Test Files  1 passed (1)
       Tests  2 passed (2)
 
+=== red 36 (exit 1): **/licence-photo.spec.ts
+     × shows no box for the photo while it does not know who is registered, and "Try again" reads again 15ms
+     × says to who is not registered that they are not, and leads to the sign-up 9ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > shows no box for the photo while it does not know who is registered, and "Try again" reads again
+AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > says to who is not registered that they are not, and leads to the sign-up
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/me: 404 Not Found
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 404, statusText: 'Not Found', url: 'http://api.test/api/drivers/me', redirected: undefined, responseType: undefined, error: { detail: 'Driver not found' } }
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+     Errors  1 error
+
+=== green 36 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+

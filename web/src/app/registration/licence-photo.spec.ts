@@ -30,4 +30,31 @@ describe('the photo of the licence', () => {
     expect(screen.button('Choose the photo')).toBeTruthy();
     expect(screen.all('img')).toEqual([]);
   });
+
+  it('shows no box for the photo while it does not know who is registered, and "Try again" reads again', async () => {
+    const screen = await openedAsDriver('/registration/photo');
+    expect(screen.said('[role="status"] p')).toEqual(['Loading your registration']);
+
+    screen.http.expectOne(ME).flush({ detail: 'An error occurred while processing your request' }, { status: 500, statusText: 'Internal Server Error' });
+    screen.harness.detectChanges();
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.all('.drop, input')).toEqual([]);
+
+    await screen.press('Try again');
+    screen.http.expectOne(ME).flush(ok(NO_PHOTO));
+    screen.harness.detectChanges();
+    expect(screen.all('.drop').length).toBe(1);
+    expect(screen.said('[role="alert"]')).toEqual([]);
+  });
+
+  it('says to who is not registered that they are not, and leads to the sign-up', async () => {
+    const screen = await openedAsDriver('/registration/photo');
+
+    screen.http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+    screen.harness.detectChanges();
+
+    expect(screen.said('.nothing p')).toEqual(['You are not registered as a driver yet']);
+    expect(screen.link('Sign up').getAttribute('href')).toBe('/registration/sign-up');
+    expect(screen.all('.drop, input, [role="alert"]')).toEqual([]);
+  });
 });

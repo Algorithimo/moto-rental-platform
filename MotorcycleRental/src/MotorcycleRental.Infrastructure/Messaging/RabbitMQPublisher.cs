@@ -113,6 +113,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
             {
                 _logger.LogError(ex, "Error disposing RabbitMQ connection");
             }
+            GC.SuppressFinalize(this);
         }
     }
 }

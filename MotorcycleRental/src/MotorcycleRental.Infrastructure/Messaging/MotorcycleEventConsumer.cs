@@ -283,6 +283,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
             base.Dispose();
             _logger.LogInformation("MotorcycleEventConsumer disposed");
+            GC.SuppressFinalize(this);
         }
     }
 }

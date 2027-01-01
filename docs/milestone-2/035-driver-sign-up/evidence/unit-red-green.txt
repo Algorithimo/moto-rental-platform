@@ -96,3 +96,16 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  5 passed (5)
 
+=== green-from-the-start 7 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+=== deliberate-break (birth date formatted in UTC) 7 (exit 1): **/registration.spec.ts
+     × says the same birth date with the browser in any time zone 24ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > says the same birth date with the browser in any time zone
+AssertionError: expected [ '14 May 1990', '15 May 1990' ] to deeply equal [ '15 May 1990', '15 May 1990' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+

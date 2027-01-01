@@ -77,4 +77,25 @@ describe('My registration', () => {
     expect(screen.said('[role="alert"]')).toEqual([]);
     expect(TestBed.inject(Router).url).toBe('/registration');
   });
+
+  it('says the same birth date with the browser in any time zone', async () => {
+    // the zone of the process, which Node reads again at each date; the project has no types of Node
+    const { env } = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process;
+    const zone = env['TZ'];
+    const said: (string | undefined)[] = [];
+    try {
+      for (const other of ['Asia/Tokyo', 'Pacific/Pago_Pago']) {
+        env['TZ'] = other;
+        TestBed.resetTestingModule();
+        const screen = await openedAsDriver('/registration');
+        screen.http.expectOne(ME).flush(ok(D1));
+        screen.harness.detectChanges();
+        said.push(facts(screen)[2][1]);
+      }
+    } finally {
+      env['TZ'] = zone;
+    }
+
+    expect(said).toEqual(['15 May 1990', '15 May 1990']);
+  });
 });

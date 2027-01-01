@@ -194,3 +194,48 @@ describe('ApiClient, the driver', () => {
     expect(answers).toEqual([D1]);
   });
 });
+
+describe('ApiClient, the photo of the licence', () => {
+  const me = 'http://api.test/api/drivers/me';
+  const url = `http://api.test/api/drivers/${D1.id}/cnh-image`;
+  const file = new File([new Uint8Array(200)], 'cnh.png');
+  const stored = { success: true, data: D1, message: 'CNH image updated successfully', errors: [] };
+  let http: HttpTestingController;
+  let api: ApiClient;
+  let told: unknown[];
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+    told = [];
+  });
+
+  afterEach(() => http.verify());
+
+  const send = () => api.sendLicencePhoto(file).subscribe({ next: (value) => told.push(value), error: () => told.push('gave up') });
+  /** Answers who is registered, and gives the request of the photo. */
+  const photo = () => {
+    http.expectOne(me).flush({ success: true, data: D1, message: null, errors: [] });
+    return http.expectOne(url);
+  };
+
+  it('reads who is registered and then posts the file to that driver', () => {
+    send();
+    http.expectNone(url);
+    const request = photo();
+
+    expect(request.request.method).toBe('POST');
+    expect((request.request.body as FormData).get('file')).toEqual(file);
+    // the browser writes it, with the boundary of the parts
+    expect(request.request.headers.has('Content-Type')).toBe(false);
+    request.flush(stored);
+    expect(told).toEqual([D1]);
+  });
+});

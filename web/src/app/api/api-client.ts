@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, of, timeout } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, timeout } from 'rxjs';
 
 import { APP_CONFIG } from '../config/app-config';
 
@@ -124,6 +124,17 @@ export class ApiClient {
     return this.http.post<Success<Driver>>(`${this.config.apiUrl}/api/drivers`, driver).pipe(
       map(({ data }) => data),
       timeout(LIMIT),
+    );
+  }
+
+  /** Reads who is registered first: a 401 of that read renews the token, which the photo may not get to see (D273). */
+  sendLicencePhoto(file: File): Observable<Driver> {
+    return this.myRegistration().pipe(
+      switchMap(({ id }) => {
+        const form = new FormData();
+        form.append('file', file);
+        return this.http.post<Success<Driver>>(`${this.config.apiUrl}/api/drivers/${id}/cnh-image`, form).pipe(map(({ data }) => data));
+      }),
     );
   }
 

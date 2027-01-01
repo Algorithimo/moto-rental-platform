@@ -181,4 +181,26 @@ describe('My registration', () => {
 
     expect(TestBed.inject(Router).url).toBe('/registration');
   });
+
+  it('does not take Back to the entry of the sign-in as a new sign-in', async () => {
+    provideDriver();
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/signin/callback?code=the-code&state=the-state');
+    await harness.fixture.whenStable();
+    const http = TestBed.inject(HttpTestingController);
+    await harness.navigateByUrl('/status');
+    // a test has no bootstrap, which is what makes the router hear Back
+    TestBed.inject(Router).setUpLocationChangeListener();
+
+    TestBed.inject(Location).back();
+    await new Promise((done) => setTimeout(done));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const [left, back] = http.match(ME);
+    expect(left.cancelled).toBe(true);
+    back.flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/registration');
+  });
 });

@@ -163,3 +163,16 @@ Received: "/registration/sign-up"
  Test Files  1 failed (1)
       Tests  1 failed | 9 passed (10)
 
+=== green-from-the-start 12 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+=== deliberate-break (popstate not ignored) 12 (exit 1): **/registration.spec.ts
+     × does not take Back to the entry of the sign-in as a new sign-in 52ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > does not take Back to the entry of the sign-in as a new sign-in
+AssertionError: expected '/registration/sign-up' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/registration/sign-up"
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+

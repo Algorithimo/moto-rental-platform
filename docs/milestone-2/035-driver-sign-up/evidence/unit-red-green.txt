@@ -442,3 +442,16 @@ AssertionError: expected [ { …(11) } ] to deeply equal [ 25, 51, 100, { …(11
  Test Files  1 passed (1)
       Tests  16 passed (16)
 
+=== red 32 (exit 1): **/api-client.spec.ts
+     × gives the photo up after 30 seconds with nothing sent, and not while something is 11ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > gives the photo up after 30 seconds with nothing sent, and not while something is
+AssertionError: expected [ 10, 20, 30 ] to deeply equal [ 10, 20, 30, 'gave up' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+
+=== green 32 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+

@@ -139,6 +139,8 @@ export class ApiClient {
         return this.http
           .post<Success<Driver>>(`${this.config.apiUrl}/api/drivers/${id}/cnh-image`, form, { reportProgress: true, observe: 'events' })
           .pipe(
+            // before anything is left out, so each event starts the count again: 30 seconds with no progress (D267)
+            timeout(LIMIT),
             mergeMap((event): (number | Driver)[] => {
               if (event.type === HttpEventType.UploadProgress) {
                 // "total" may be missing, and "loaded" counts the envelope of the file too

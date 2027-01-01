@@ -251,4 +251,23 @@ describe('ApiClient, the photo of the licence', () => {
 
     expect(told).toEqual([25, 51, 100, D1]);
   });
+
+  it('gives the photo up after 30 seconds with nothing sent, and not while something is', () => {
+    vi.useFakeTimers();
+    send();
+    const request = photo();
+
+    for (let lap = 1; lap <= 3; lap++) {
+      vi.advanceTimersByTime(29_999);
+      request.event({ type: HttpEventType.UploadProgress, loaded: 20 * lap });
+    }
+    expect(told).toEqual([10, 20, 30]);
+    vi.advanceTimersByTime(29_999);
+    expect(told.length).toBe(3);
+    vi.advanceTimersByTime(1);
+
+    expect(told).toEqual([10, 20, 30, 'gave up']);
+    expect(request.cancelled).toBe(true);
+    vi.useRealTimers();
+  });
 });

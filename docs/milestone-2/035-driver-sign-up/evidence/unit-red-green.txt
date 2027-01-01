@@ -325,3 +325,30 @@ Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Fu
  Test Files  1 passed (1)
       Tests  7 passed (7)
 
+=== green-from-the-start 25 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+=== deliberate-break (the fields of the API dropped) 25 (exit 1): **/sign-up-form.spec.ts
+     × shows under their fields what the API refuses and the screen accepted 18ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > shows under their fields what the API refuses and the screen accepted
+AssertionError: expected [ undefined, undefined ] to deeply equal [ '! CNPJ is not valid', …(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+
+=== deliberate-break (the sentence of the API dropped) 25 (exit 1): **/sign-up-form.spec.ts
+     × UT-032 says that the company number exists, with the form as typed 21ms
+     × UT-033 says that the licence number exists, with the form as typed 26ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'CNPJ already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-033 says that the licence number exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'CNH already exists' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+

@@ -153,4 +153,31 @@ describe('the sign-up of a driver', () => {
     expect(control(screen, 'name').disabled).toBe(false);
     expect(screen.button('Sign up').disabled).toBe(false);
   });
+
+  it('UT-033 says that the licence number exists, with the form as typed', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+
+    await refusedWith(screen, { detail: 'CNH already exists' }, 409);
+
+    expect(screen.said('[role="alert"] p')).toEqual(['CNH already exists']);
+    expect(values(screen)).toEqual(Object.values(TYPED));
+  });
+
+  it('shows under their fields what the API refuses and the screen accepted', async () => {
+    const screen = await openedForm();
+    await signUp(screen, { ...TYPED, cnhType: 'B' });
+    const request = screen.http.expectOne(DRIVERS);
+    // category B is sent as chosen
+    expect(request.request.body.cnhType).toBe('B');
+
+    request.flush({ errors: { birthDate: ['Driver must be at least 18 years old'], cnpj: ['CNPJ is not valid'] } }, { status: 400, statusText: 'Bad Request' });
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    const told = ['cnpj', 'birthDate'].map((field) => screen.page().querySelector(`#${field}-error`)?.textContent?.trim());
+    expect(told).toEqual(['! CNPJ is not valid', '! Driver must be at least 18 years old']);
+    expect(screen.said('[role="alert"] p')).toEqual(['Correct the 2 fields below. Nothing was stored']);
+    expect(document.activeElement).toBe(control(screen, 'cnpj'));
+  });
 });

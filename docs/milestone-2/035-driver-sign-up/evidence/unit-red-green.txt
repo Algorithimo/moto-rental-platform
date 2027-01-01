@@ -1,0 +1,6 @@
+=== red 1 (exit 1): **/api-client.spec.ts
+
+=== green 1 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+

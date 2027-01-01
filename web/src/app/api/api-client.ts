@@ -29,6 +29,22 @@ export interface Notification {
   plate: string | null;
 }
 
+export interface Driver {
+  id: string;
+  identifier: string;
+  name: string;
+  /** 14 digits. */
+  cnpj: string;
+  /** A day with a time of midnight and no zone. */
+  birthDate: string;
+  cnhNumber: string;
+  cnhType: 'A' | 'B' | 'AB';
+  cnhImageUrl: string | null;
+  cnhImageReceived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /** A page of a list: "total" counts the whole list, and "pageSize" is how many a page holds. */
 export interface Page<T> {
   items: T[];
@@ -81,6 +97,14 @@ export class ApiClient {
     );
   }
 
+  /** The driver of who is signed in: 404 when they are not registered. */
+  myRegistration(): Observable<Driver> {
+    return this.http.get<Success<Driver>>(`${this.config.apiUrl}/api/drivers/me`).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
   registerMotorcycle(motorcycle: NewMotorcycle): Observable<Motorcycle> {
     return this.http.post<Success<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, motorcycle).pipe(
       map(({ data }) => data),
@@ -88,7 +112,7 @@ export class ApiClient {
     );
   }
 
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #35 and #36 remove it. */
+  /** The status of a read, 0 with no answer. For the areas that are not built yet: #36 removes it. */
   statusOf(path: string): Observable<number> {
     return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
       map(({ status }) => status),

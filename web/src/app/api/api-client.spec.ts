@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { APP_CONFIG } from '../config/app-config';
 import { ApiClient, ApiStatus } from './api-client';
+import { D1 } from '../registration/testing';
 
 describe('ApiClient.health', () => {
   let http: HttpTestingController;
@@ -147,5 +148,36 @@ describe('ApiClient, the motorcycles', () => {
     expect(gaveUp).toEqual(['list', 'register']);
     expect(requests.map(({ cancelled }) => cancelled)).toEqual([true, true]);
     vi.useRealTimers();
+  });
+});
+
+describe('ApiClient, the driver', () => {
+  const url = 'http://api.test/api/drivers';
+  let http: HttpTestingController;
+  let api: ApiClient;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+  });
+
+  afterEach(() => http.verify());
+
+  it('asks who is registered and gives the driver', () => {
+    const answers: unknown[] = [];
+
+    api.myRegistration().subscribe((driver) => answers.push(driver));
+
+    const request = http.expectOne(`${url}/me`);
+    expect(request.request.method).toBe('GET');
+    request.flush({ success: true, data: D1, message: null, errors: [] });
+    expect(answers).toEqual([D1]);
   });
 });

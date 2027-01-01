@@ -1,6 +1,10 @@
 import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
 
+/** The name and the value of each line of what is stored. */
+const facts = (screen: Awaited<ReturnType<typeof openedAsDriver>>) =>
+  screen.all('dl > div').map((line) => [line.querySelector('dt')?.textContent?.trim(), line.querySelector('dd')?.textContent?.trim()]);
+
 describe('My registration', () => {
   it('UT-046 says "Loading your registration" while the API is asked', async () => {
     const screen = await openedAsDriver('/registration');
@@ -15,12 +19,12 @@ describe('My registration', () => {
     screen.http.expectOne(ME).flush(ok(D1));
     screen.harness.detectChanges();
 
-    expect(screen.said('dl > div')).toEqual([
-      'Name Driver One',
-      'Company number (CNPJ) 12.345.678/0001-95',
-      'Birth date 15 May 1990',
-      'Licence number (CNH) 12345678901',
-      'Licence category A',
+    expect(facts(screen)).toEqual([
+      ['Name', 'Driver One'],
+      ['Company number (CNPJ)', '12.345.678/0001-95'],
+      ['Birth date', '15 May 1990'],
+      ['Licence number (CNH)', '12345678901'],
+      ['Licence category', 'A'],
     ]);
     expect(screen.said('[role="status"] p')).toEqual(['Licence photo: received']);
     expect(screen.link('Choose a motorcycle').getAttribute('href')).toBe('/rent');

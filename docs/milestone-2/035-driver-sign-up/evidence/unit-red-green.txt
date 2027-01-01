@@ -35,3 +35,21 @@ AssertionError: expected [ 'NameDriver One', …(4) ] to deeply equal [ 'Name Dr
  Test Files  1 failed (1)
       Tests  1 failed | 1 passed (2)
 
+=== red 4 (exit 1): **/registration.spec.ts
+     × UT-047 shows what is stored about the driver, with the photo received 24ms
+     × UT-048 says that the photo was not sent, and leads to send it 13ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-047 shows what is stored about the driver, with the photo received
+AssertionError: expected [ 'NameDriver One', …(4) ] to deeply equal [ 'Name Driver One', …(4) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-048 says that the photo was not sent, and leads to send it
+AssertionError: expected [ 'Licence photo: received' ] to deeply equal [ 'Licence photo: not sent' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+
+=== green 3 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+

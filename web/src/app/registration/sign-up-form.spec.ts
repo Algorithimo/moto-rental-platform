@@ -1,4 +1,5 @@
-import { ME, openedAsDriver } from './testing';
+import { ok } from '../motorcycles/testing';
+import { D1, ME, openedAsDriver } from './testing';
 
 const notRegistered = { detail: 'Driver not found' };
 
@@ -23,5 +24,16 @@ describe('the sign-up of a driver', () => {
     expect(screen.page().querySelector(`#${about}`)?.textContent).toBe('Only A or AB can rent');
     expect(screen.page().textContent).toContain('Two steps: your data, and then a photo of your licence.');
     expect(screen.button('Sign up').type).toBe('submit');
+  });
+
+  it('UT-035 says on opening that the person is registered already, with no form', async () => {
+    const screen = await openedAsDriver('/registration/sign-up');
+
+    screen.http.expectOne(ME).flush(ok(D1));
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="alert"] p')).toEqual(['You are already registered as a driver']);
+    expect(screen.link('Open my registration').getAttribute('href')).toBe('/registration');
+    expect(screen.all('form')).toEqual([]);
   });
 });

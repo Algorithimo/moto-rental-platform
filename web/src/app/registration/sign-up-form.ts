@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 
 import { ApiClient } from '../api/api-client';
 import { Typed } from './driver-rules';
@@ -12,12 +13,22 @@ interface Field {
   numeric?: boolean;
 }
 
+/** The sentence of the API for a second sign-up, by which its 409 is known (D270). */
+const ALREADY = 'You are already registered as a driver';
+
 /** The sign-up of a driver (the prototype, screen "signup"). */
 @Component({
   selector: 'app-sign-up-form',
+  imports: [RouterLink],
   template: `
     <h1 tabindex="-1">Sign up as a driver</h1>
-    @if (unregistered()) {
+    @if (registered()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>{{ already }}</p>
+      </div>
+      <div class="actions"><a class="button main" routerLink="/registration">Open my registration</a></div>
+    } @else if (unregistered()) {
       <p>Two steps: your data, and then a photo of your licence.</p>
       <form class="narrow">
         @for (field of fields; track field.name) {
@@ -58,6 +69,9 @@ export class SignUpForm {
   ];
   protected readonly unregistered = signal(false);
 
+  protected readonly registered = signal(false);
+  protected readonly already = ALREADY;
+
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -70,6 +84,7 @@ export class SignUpForm {
       .myRegistration()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
+        next: () => this.registered.set(true),
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 404) {
             this.unregistered.set(true);

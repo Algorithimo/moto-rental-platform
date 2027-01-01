@@ -243,3 +243,16 @@ Error: Expected one matching request for criteria "Match URL: http://api.test/ap
  Test Files  1 passed (1)
       Tests  1 passed (1)
 
+=== red 19 (exit 1): **/sign-up-form.spec.ts
+     × UT-035 says on opening that the person is registered already, with no form 20ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-035 says on opening that the person is registered already, with no form
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 19 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+

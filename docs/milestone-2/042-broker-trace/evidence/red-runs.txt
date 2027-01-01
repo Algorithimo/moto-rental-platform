@@ -1,0 +1,107 @@
+The runs that were red before the code (#42), in the order of the plan. Paths of the machine are cut.
+
+== 1. StoredEventsTests, before the column
+error CS1061: 'OutboxMessage' has no definition of "TraceParent" (three times: lines 22, 28 and 32 of the test)
+
+== 2. TraceStartTests, before the kinds of an event
+  Com falha MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_no_parent_a_request_a_call_and_an_event_begin_a_trace_and_a_command_of_the_database_does_not(name: "send MotorcycleCreatedEvent", kind: Producer, expected: RecordAndSample) [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RecordAndSample
+Actual:   Drop
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_no_parent_a_request_a_call_and_an_event_begin_a_trace_and_a_command_of_the_database_does_not(name: "process MotorcycleCreatedEvent", kind: Consumer, expected: RecordAndSample) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RecordAndSample
+Actual:   Drop
+  Rastreamento de pilha:
+Com falha! – Com falha:     2, Aprovado:     6, Ignorado:     0, Total:     8, Duração: 53 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 3. OutboxDispatcherTests.Each_event_is_published_inside_the_trace_it_was_stored_with, before the span
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.Each_event_is_published_inside_the_trace_it_was_stored_with [244 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 268 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 4. OutboxDispatcherTests.A_failed_publication_tells_the_type_of_the_error_and_not_its_message, before the mark
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.A_failed_publication_tells_the_type_of_the_error_and_not_its_message [239 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                                   ↓ (pos 1)
+Expected: <generated>                                      [Unset, Error]
+Actual:   ListSelectIterator<Activity, ActivityStatusCode> [Unset, Unset]
+                                                                   ↑ (pos 1)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 264 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 5. OutboxDispatcherTests.An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent: green from the start, because test 3 asked for the same call; seen red with no span opened when the text is not a trace
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent(traceParent: "not-a-trace") [210 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent(traceParent: null) [1 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 240 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 3b. Test 3 again, with the parent not marked as remote: the event of a request that was not recorded has no span
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.Each_event_is_published_inside_the_trace_it_was_stored_with [246 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Exception thrown during comparison
+Expected: <generated>                                                     [Tuple (25263fc51344b4b6453b2bc720e516f1, True), Tuple (29a46c39d6a59d3cd8695de20ff50279, True), Tuple (d7183527391c69ba587d1ad00bfee0e6, False)]
+Actual:   ListSelectIterator<Activity, ValueTuple<ActivityTraceId, bool>> [Tuple (25263fc51344b4b6453b2bc720e516f1, True), Tuple (29a46c39d6a59d3cd8695de20ff50279, True)]
+---- System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 270 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 6. EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification, before the source, the header and the span of the consumer
+EventTraceTests.cs(87,13): warning CA1861: Prefira campos 'static readonly' em vez de argumentos de matriz constante se o método chamado for chamado repetidamente e não estiver modificando a matriz passada (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [MotorcycleRental.IntegrationTests.csproj]
+EventTraceTests.cs(58,28): warning IDE0051: O membro privado 'EventTraceTests.Error' não é usado (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0051) [MotorcycleRental.IntegrationTests.csproj]
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [21 s]
+  Mensagem de erro:
+   Not true after 20 s: 1 consumptions in the trace
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 7. The failures F1 to F6, before the consumer marks what failed. F1, F2, F3 and F5 are green from the start, by what test 6 asked for: see breaks.txt
+EventTraceTests.cs(211,26): warning CA1861: Prefira campos 'static readonly' em vez de argumentos de matriz constante se o método chamado for chamado repetidamente e não estiver modificando a matriz passada (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [MotorcycleRental.IntegrationTests.csproj]
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_set_aside_keeps_its_trace_and_tells_no_content [4 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", "System.Text.Json.JsonException")
+Actual:   Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", null)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 0)
+Expected: <generated>                          ["Npgsql.NpgsqlException", null]
+Actual:   ListSelectIterator<Activity, object> [null, null]
+                                                ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     2, Aprovado:     5, Ignorado:     0, Total:     7, Duração: 14 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 7b. F4 and F6 pass with the mark; a case that the plan did not have, before its own: the broker is out when the consumer answers
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_handled_while_the_broker_is_out_is_marked_and_comes_again [7 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 0)
+Expected: <generated>                          ["RabbitMQ.Client.Exceptions.AlreadyClosedException", null]
+Actual:   ListSelectIterator<Activity, object> [null, null]
+                                                ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     7, Ignorado:     0, Total:     8, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

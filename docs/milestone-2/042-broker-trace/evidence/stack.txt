@@ -1,0 +1,59 @@
+The run of stack.sh on 2027-01-01, in a disposable copy of the stack (#42).
+
+C1 (criterion 1): the registration answered 201 with X-Request-ID de645bd0c976d1affd3d9c9ca0015c4f; one notification is stored
+the trace, for the browser: /traces/detail/de645bd0c976d1affd3d9c9ca0015c4f
+
+C2: the lines with that identifier, in the log of the API
+[17:14:50 WRN] de645bd0c976d1affd3d9c9ca0015c4f Failed to determine the https port for redirect.
+[17:14:50 INF] de645bd0c976d1affd3d9c9ca0015c4f Motorcycle created: e44ffa89-3f29-4a15-a44e-3232a1323897
+[17:14:50 INF] de645bd0c976d1affd3d9c9ca0015c4f Request completed: POST /api/admin/motorcycles - Status: 201 - Duration: 677ms - Caller: 3b2e292e-d551-41ba-bd1a-9391449c9ebb - TraceId: de645bd0c976d1affd3d9c9ca0015c4f
+and in the log of the worker
+info: MotorcycleRental.Infrastructure.Messaging.RabbitMQPublisher[0] => SpanId:c888e5a8b99cab3b, TraceId:de645bd0c976d1affd3d9c9ca0015c4f, ParentId:4d58d95bd6bed170 RabbitMQ Publisher connected successfully
+info: MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer[0] => SpanId:c65633d67559de28, TraceId:de645bd0c976d1affd3d9c9ca0015c4f, ParentId:c888e5a8b99cab3b Processing message: 5bd90ad3-8b79-4fbd-b1a9-3ecb6f1545c2
+info: MotorcycleRental.Infrastructure.Messaging.RabbitMQPublisher[0] => SpanId:c888e5a8b99cab3b, TraceId:de645bd0c976d1affd3d9c9ca0015c4f, ParentId:4d58d95bd6bed170 Message published: MotorcycleCreatedEvent with Id 5bd90ad3-8b79-4fbd-b1a9-3ecb6f1545c2 to exchange motorcycle.events with routing key motorcycle.created
+info: MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer[0] => SpanId:c65633d67559de28, TraceId:de645bd0c976d1affd3d9c9ca0015c4f, ParentId:c888e5a8b99cab3b Motorcycle created event 5bd90ad3-8b79-4fbd-b1a9-3ecb6f1545c2 handled: Stored
+info: MotorcycleRental.Infrastructure.Messaging.MotorcycleEventConsumer[0] => SpanId:c65633d67559de28, TraceId:de645bd0c976d1affd3d9c9ca0015c4f, ParentId:c888e5a8b99cab3b Message processed successfully on attempt 1
+ok: lines in both
+
+ok: with the broker stopped the registration answered 201: d2c3d8c10692ba0fcb91dc6cd73036b5
+ok: 2 attempts failed, and 1 notification is stored, the one of before
+ok: with the broker back: one notification, after 6 attempts
+worker running
+C3: the trace, for the browser: /traces/detail/d2c3d8c10692ba0fcb91dc6cd73036b5
+
+C4: the smoke test
+with the log of the worker as it was before:
+FAIL: the line of the log of the worker about the event has not the identifier 5ef4c79da6d3e8380995c385ce962f2b of the registration
+with the header not written in the message:
+FAIL: the line of the log of the worker about the event has not the identifier a83deb6506b1d697e60e44c22c54a35c of the registration
+
+ok: the 11 published ports have a loopback address
+ok: the realm file has 2 test people, no password and only declared roles
+ok: the payment simulator and the telemetry are in no network of the client agent
+ok: the API and the worker send their telemetry to the service that receives it
+ok: GET /health and /health/ready answered 200 with no token
+ok: the API runs as user 1654, not root
+ok: the worker runs as user 1654, not root
+ok: the payment simulator runs as user 1654, not root
+ok: the front end runs as user 101, not root
+ok: the front end serves its page at / and at the address of a screen, and 404 for a file that is not there
+ok: the page, /config.json and a 404 carry the headers, and the page may call itself, http://localhost:48080 and http://localhost:48180/realms/moto-rental only
+ok: /config.json has the address of the API of the setting, and the issuer of the tokens
+ok: the API accepts the origin of the page and no other
+ok: the identity provider lets the page exchange its code, and sends a person back to http://localhost:44200 and not to 127.0.0.1
+ok: the payment simulator answered 401 to a charge with no secret, and says that it is simulated
+ok: the payment simulator answered 201 to a charge with the secret, and says that it is simulated
+ok: the payment simulator answered 404 to the address of the controls, at the port of the charges, and says that it is simulated
+ok: the API acknowledges an event signed by the simulator at its first attempt, and refuses one with no signature
+ok: the test admin gets a token with the role admin alone
+ok: the test driver gets a token with the role driver alone
+ok: registering a motorcycle with no token answered 401
+ok: registering a motorcycle as the test driver answered 403
+ok: registering a motorcycle as the test administrator (database and keys of the provider reached) answered 201
+ok: the identifier of the answer is in the lines of the log of its request
+ok: the worker sent the event and stored the notification of the motorcycle
+ok: the identifier of the registration is in the log of the worker, in the line about its event
+ok: a licence photo is stored, read back with the same bytes by its driver, and refused with no token
+ok: inside the network the issuer is the same and the keys are at an internal address
+ok: the API is still running and healthy 15 seconds later
+SMOKE TEST PASSED

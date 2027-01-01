@@ -1,0 +1,10 @@
+The whole suite at 43b1b04, each project with --no-build after one build:
+Aprovado!  – Com falha:     0, Aprovado:   887, Ignorado:     0, Total:   887, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+exit 0
+Aprovado!  – Com falha:     0, Aprovado:   889, Ignorado:     0, Total:   889, Duração: 3 m 49 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0
+
+$ dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental -warnaserror
+0 warnings, 0 errors
+$ dotnet format MotorcycleRental/MotorcycleRental.sln --verify-no-changes
+exit 0

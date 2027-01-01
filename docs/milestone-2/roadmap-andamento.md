@@ -36,6 +36,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T81 | #41 OpenTelemetry traces and metrics for HTTP and database | done | 881 integration, 878 unit | PA-134, PA-135 |
 | T82 | #344 refuse C# code out of format or with warnings in the pipeline | done | 881 integration, 878 unit; no new test | PA-136 |
 | T83 | #35 Driver screen: sign-up with CNH upload | done | 304 of `web/`; B1 to B16 in a browser; no C# changed | PA-138, PA-139, PA-140 |
+| T84 | #42 one trace from the request to the notification, through the broker | done | 889 integration, 887 unit | PA-141 |
 
 ## Open points
 
@@ -331,6 +332,13 @@ Chosen: #35 proves the sign-up with category B; the refusal of the rental waits 
 Other options: leave the refusal proved by the tests of the API only.
 Where: section 9 of `docs/functional-test-cases.md`, issue #36.
 If changed: one row and the text of #36.
+
+### PA-141 - With the broker out, each attempt to send is one more span in the trace of the request
+State: OPEN
+Chosen: every attempt is recorded (D276), because it shows why the notification was late. The attempts grow apart up to 60 s, so a day without the broker leaves about 1,440 spans in the trace of the first event of the line, and that trace lasts as long as the outage.
+Other options: record only the attempt that worked, and leave the failures to the log and to `LastError`.
+Where: `MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`, [ADR 0008](../adr/0008-transactional-outbox.md).
+If changed: the span of the dispatcher, and the test of the broker stopped in `EventTraceTests`.
 
 ## Reviewer observations for the end of the milestone
 

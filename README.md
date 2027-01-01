@@ -289,19 +289,19 @@ Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabl
 
 ### Traces e métricas
 
-Cada requisição à API deixa um trace, com os comandos SQL que executou e o tempo de cada um; cada chamada do worker ao provedor de pagamento também deixa o seu. No Compose, eles e as métricas (requisições, conexões do banco, runtime) aparecem no painel em http://localhost:18888.
+Cada requisição à API deixa um trace, com os comandos SQL que executou e o tempo de cada um; cada chamada do worker ao provedor de pagamento também deixa o seu. O cadastro de uma moto é um trace só, da requisição até a gravação da notificação: ele passa pela fila de eventos do banco e pelo RabbitMQ (`MotorcycleRental/src/MotorcycleRental.Application/Outbox/EventTrace.cs`). No Compose, eles e as métricas (requisições, conexões do banco, runtime) aparecem no painel em http://localhost:18888.
 
 O identificador do trace é um texto só: vem no cabeçalho `X-Request-ID` de toda resposta, em `traceId` nas recusas e em cada linha do log daquela requisição (`MotorcycleRental/src/MotorcycleRental.Api/Telemetry/RequestIdentifier.cs`). Para ver uma requisição:
 
 ```bash
-docker compose logs api | grep <X-Request-ID>              # as linhas do log
+docker compose logs api worker | grep <X-Request-ID>       # as linhas do log
 # http://localhost:18888/traces/detail/<X-Request-ID>       o trace, no navegador
 ```
 
 - Só sai do processo o que está numa lista de nomes (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`): nem o caminho da requisição, nem a mensagem de uma exceção, nem os valores de um comando SQL.
 - Os endereços de `/health`, as recusas por excesso de requisições (429) e as buscas do worker na fila não deixam trace.
 - O painel guarda o que recebe enquanto está de pé. Com ele parado, os traces se perdem, e a API e o worker seguem como antes.
-- Um evento que passa pelo RabbitMQ ainda não continua o trace de quem o gerou (#42).
+- Com o RabbitMQ parado, cada tentativa de enviar o evento é mais uma parte do trace do cadastro, que só termina quando a notificação é gravada.
 
 ## O que a API faz
 

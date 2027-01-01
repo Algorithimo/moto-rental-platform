@@ -1,0 +1,131 @@
+EventTraceTests with one rule broken on purpose at a time (#42), each put back after. What passes is not listed.
+In the break about the message of the exception, An_event_sent_twice_is_one_trace_with_both_attempts failed for another reason, a race of the
+test: the consumer finished before the sending had its confirmation, and the span of the sending was not kept yet. The tests wait for the
+parent of every span since then.
+
+== The column is not filled
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.With_the_broker_stopped_the_attempts_and_the_delivery_are_in_the_trace_of_the_request [23 s]
+   Not true after 20 s: two attempts in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [23 s]
+   Not true after 20 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_still_being_handled_does_not_hold_the_rest_of_its_trace [20 s]
+   Not true after 20 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [20 s]
+   Not true after 20 s: 2 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_sent_twice_is_one_trace_with_both_attempts [20 s]
+   Not true after 20 s: 2 consumptions in the trace
+Com falha! – Com falha:     5, Aprovado:     3, Ignorado:     0, Total:     8, Duração: 2 m - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The header is not written
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.With_the_broker_stopped_the_attempts_and_the_delivery_are_in_the_trace_of_the_request [1 m 3 s]
+   Not true after 60 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [20 s]
+   Not true after 20 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_set_aside_keeps_its_trace_and_tells_no_content [4 s]
+   Assert.Equal() Failure: Strings differ
+Expected: "00-4bf92f3577b34da6a3ce929d0e0e4736-afca3069b2c973"···
+Actual:   null
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_still_being_handled_does_not_hold_the_rest_of_its_trace [20 s]
+   Not true after 20 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [20 s]
+   Not true after 20 s: 2 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_sent_twice_is_one_trace_with_both_attempts [20 s]
+   Not true after 20 s: 2 consumptions in the trace
+Com falha! – Com falha:     6, Aprovado:     2, Ignorado:     0, Total:     8, Duração: 2 m 37 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The header is not read
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.With_the_broker_stopped_the_attempts_and_the_delivery_are_in_the_trace_of_the_request [1 m 3 s]
+   Not true after 60 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [20 s]
+   Not true after 20 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_set_aside_keeps_its_trace_and_tells_no_content [21 s]
+   Not true after 20 s: the consumption in the trace of the message
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_still_being_handled_does_not_hold_the_rest_of_its_trace [20 s]
+   Not true after 20 s: 1 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_message_with_no_readable_trace_is_handled [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: 4
+Actual:   5
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [20 s]
+   Not true after 20 s: 2 consumptions in the trace
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_sent_twice_is_one_trace_with_both_attempts [20 s]
+   Not true after 20 s: 2 consumptions in the trace
+Com falha! – Com falha:     7, Aprovado:     1, Ignorado:     0, Total:     8, Duração: 2 m 54 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The dispatcher does not mark what failed
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.With_the_broker_stopped_the_attempts_and_the_delivery_are_in_the_trace_of_the_request [6 s]
+   Assert.All() Failure: 7 out of 7 items in the collection did not pass.
+[0]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0090477, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+[1]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0007946, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+[2]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0008595, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+[3]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0009011, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+[4]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0006517, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+[5]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0006627, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+[6]: Item:  Activity { ActivityTraceFlags = Recorded | RandomTraceId, Baggage = [], Context = System.Diagnostics.ActivityContext, DisplayName = "send MotorcycleCreatedEvent", Duration = 00:00:00.0006544, ··· }
+     Error: Assert.NotNull() Failure: Value is null
+Com falha! – Com falha:     1, Aprovado:     7, Ignorado:     0, Total:     8, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The span of the consumer ends before the event is handled
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.With_the_broker_stopped_the_attempts_and_the_delivery_are_in_the_trace_of_the_request [6 s]
+   Assert.Single() Failure: The collection was empty
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [351 ms]
+   Assert.Single() Failure: The collection was empty
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_set_aside_keeps_its_trace_and_tells_no_content [1 s]
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", "System.Text.Json.JsonException")
+Actual:   Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", null)
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_still_being_handled_does_not_hold_the_rest_of_its_trace [425 ms]
+   a consumption that did not end was sent
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [1 s]
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 0)
+Expected: <generated>                          ["Npgsql.NpgsqlException", null]
+Actual:   ListSelectIterator<Activity, object> [null, null]
+                                                ↑ (pos 0)
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_sent_twice_is_one_trace_with_both_attempts [554 ms]
+   Assert.Single() Failure: The collection was empty
+Com falha! – Com falha:     6, Aprovado:     2, Ignorado:     0, Total:     8, Duração: 19 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== A text that is no trace opens no span
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_handled_while_the_broker_is_out_is_marked_and_comes_again [23 s]
+   Not true after 20 s: the end of the consumption
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_message_with_no_readable_trace_is_handled [21 s]
+   Not true after 20 s: the consumptions of the messages with no trace
+Com falha! – Com falha:     2, Aprovado:     6, Ignorado:     0, Total:     8, Duração: 1 m 2 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The mark of a failure has the message of the exception
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_handled_while_the_broker_is_out_is_marked_and_comes_again [7 s]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: ···"ns.AlreadyClosedException"
+Actual:   ···"ns.AlreadyClosedException: Already closed: The AMQ"···
+                                       ↑ (pos 49)
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_set_aside_keeps_its_trace_and_tells_no_content [4 s]
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", "System.Text.Json.JsonException")
+Actual:   Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", "System.Text.Json.JsonException: 'not an event of T"···)
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [1 s]
+   Assert.Equal() Failure: Collections differ at index 0
+Expected: "Npgsql.NpgsqlException"
+Actual:   "Npgsql.NpgsqlException (0x80004005): The connectio"···
+                                 ↑ (pos 22)
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_sent_twice_is_one_trace_with_both_attempts [446 ms]
+   Assert.Equal() Failure: Values differ
+Expected: 2
+Actual:   1
+Com falha! – Com falha:     4, Aprovado:     4, Ignorado:     0, Total:     8, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== The names of the messages are not in the list
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [363 ms]
+   Assert.Equal() Failure: Collections differ
+           ↓ (pos 0)
+Expected: ["rabbitmq", "send", "motorcycle.events:motorcycle.created", null]
+Actual:   [null, null, null, null]
+           ↑ (pos 0)
+Com falha! – Com falha:     1, Aprovado:     7, Ignorado:     0, Total:     8, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

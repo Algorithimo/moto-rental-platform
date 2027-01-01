@@ -110,3 +110,13 @@ Made in #268 (D143). The text above is left as it was accepted: its cost "nothin
 - **When and where:** by the worker, in a service of its own (`SentEventsRemovalService`), apart from the dispatcher and without its lock: a full round is followed at once by another, otherwise the next is one hour later, and so is the next after a failure. In the local stack that is the worker of the Compose file. In the published environment no worker runs until #23, and no event is sent there, so there is none to remove.
 - **A delivery repeated after the removal** is still recognised: the consumer looks for the event in `MotorcycleEvents`, whose rows stay.
 - **Left:** removal inside the round of the dispatcher (a slow or failing removal would delay the events and share their transaction); deleting the event when it is sent (loses the attempts, the last error and the time the issue asks for).
+
+## Addition of 2027-01-01: the trace of the request waits with the event
+
+Made in #42 (D275, D276). The decision above does not change: the outbox, the order and the delivery at least once are the same.
+
+- **What:** the row has one more column, `TraceParent`, with the trace of the request that stored the event (the `traceparent` of W3C, 55 characters), or null. The request ended long before the event is sent, by another process, and the row is the only thing that crosses.
+- **How it goes on:** the dispatcher publishes each event inside a span whose parent is that text, the publisher writes the current trace in the header `traceparent` of the message, and the consumer handles the delivery inside a child of it. A repeated attempt and a repeated delivery are one more span each, in the same trace.
+- **It decides nothing:** an event with no trace, or with one that cannot be read, is sent and handled, in a trace of its own. The body of the message and the event are as before.
+- **Left:** the trace inside the event (`Payload`), which would put a technical field in the fact; a link between two traces in place of a child, better when one message serves many requests, which is not the case.
+- **Its cost:** with the broker out, the trace of the first event of the line gains one span for each attempt (PA-141).

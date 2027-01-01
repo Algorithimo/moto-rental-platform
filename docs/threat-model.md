@@ -223,7 +223,7 @@ Tampering with a command through the text of a request has no row: the commands 
 | TM-26 | TB-3 | Denial of service | A failure that does not pass sets good events aside, and nobody is told | open | RK-05 | #23, #166 |
 | TM-27 | TB-3 | Spoofing | Somebody who is not the platform sends or reads events in the published broker | open | none | #23 |
 
-Information disclosure is low here: an event holds data of a motorcycle and of no person. Repudiation and elevation of privilege have nothing of their own: only the worker sends and reads.
+Information disclosure is low here: an event holds data of a motorcycle and of no person. Repudiation and elevation of privilege have nothing of their own: only the worker sends and reads. Since #42 a message has the header `traceparent`. Only who may publish can write it (TM-27), and a false one changes only where the handling is shown: a text that is not a trace is ignored, and nothing of it is written in the log.
 
 ### TB-4: API and photos
 
@@ -292,7 +292,7 @@ Repudiation: each event leaves its id with the payment, and a secret shared by t
 | TM-52 | TB-9 | Tampering | A value of a request writes a false entry in the log | treated | none | #139. `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/LogValueTests.cs` |
 | TM-53 | TB-9 | Denial of service | One client fills the log | treated | RK-12 | #210, #256. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RequestLogTests.cs` |
 | TM-54 | TB-9 | Repudiation | Many addresses together reach the daily cap of the log, and what happens later that day is not recorded | open | RK-12 | #304 |
-| TM-55 | TB-9 | Information disclosure | Personal data goes into the traces | treated | RK-76 | #41, D261: a list of what may leave, and not of what may not. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TelemetryPrivacyTests.cs` reads the bytes that leave |
+| TM-55 | TB-9 | Information disclosure | Personal data goes into the traces | treated | RK-76 | #41, D261: a list of what may leave, and not of what may not. `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TelemetryPrivacyTests.cs` reads the bytes that leave. Since #42 the list has three names of the messages, filled from our settings, and the name of a span, which no list filters, is written by the code and never read from a message: `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventTraceTests.cs` |
 | TM-56 | TB-9 | Information disclosure | Somebody who should not opens the monitoring view | open | none | #43 |
 
 Spoofing and elevation of privilege have no row: today the log is read only with the access to the cloud account, or on the machine itself.

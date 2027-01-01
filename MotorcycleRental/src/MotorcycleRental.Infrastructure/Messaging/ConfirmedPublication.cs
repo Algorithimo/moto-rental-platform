@@ -1,3 +1,4 @@
+using MotorcycleRental.Application.Outbox;
 using RabbitMQ.Client;
 
 namespace MotorcycleRental.Infrastructure.Messaging
@@ -23,6 +24,10 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
             var properties = channel.CreateBasicProperties();
             properties.Persistent = true;
+            if (EventTrace.Current is { } trace)
+            {
+                properties.Headers = new Dictionary<string, object> { [EventTrace.Header] = trace };
+            }
             describe?.Invoke(properties);
 
             channel.BasicPublish(exchange, routingKey, mandatory: true, basicProperties: properties, body: body);

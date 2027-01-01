@@ -195,3 +195,16 @@ AssertionError: expected [ undefined, undefined, …(5) ] to deeply equal [ 'CNP
  Test Files  1 passed (1)
       Tests  3 passed (3)
 
+=== red 15 (exit 1): **/driver-rules.spec.ts
+     × asks for a licence number of 11 digits and for its category 5ms
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > asks for a licence number of 11 digits and for its category
+AssertionError: expected [ undefined, undefined, …(3) ] to deeply equal [ 'CNH number is required', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+
+=== green 15 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+

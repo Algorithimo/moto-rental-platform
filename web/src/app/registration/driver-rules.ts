@@ -11,7 +11,7 @@ export interface Typed {
  * The first mistake of each field, with the sentences of the API: a copy of `CreateDriverRequestValidator`, so the five are
  * told at once and nothing is sent. The API has the last word, and "today" is the one of the browser.
  */
-export function check({ name, cnpj }: Typed, today: Date): Partial<Typed> {
+export function check({ name, cnpj, cnhNumber, cnhType }: Typed, today: Date): Partial<Typed> {
   void today;
   const mistakes = {
     name: !name.trim()
@@ -28,6 +28,8 @@ export function check({ name, cnpj }: Typed, today: Date): Partial<Typed> {
         : /^(.)\1*$/.test(digits(cnpj))
           ? 'CNPJ is not valid'
           : undefined,
+    cnhNumber: !cnhNumber.trim() ? 'CNH number is required' : digits(cnhNumber).length !== 11 ? 'CNH must have 11 digits' : undefined,
+    cnhType: cnhType ? undefined : 'CNH type is required: A, B or AB',
   };
   return Object.fromEntries(Object.entries(mistakes).filter(([, sentence]) => sentence));
 }

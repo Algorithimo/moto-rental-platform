@@ -35,4 +35,17 @@ describe('the rules of the sign-up', () => {
       'CNPJ must have 14 digits',
     ]);
   });
+
+  it('asks for a licence number of 11 digits and for its category', () => {
+    const typed = ['', '  ', '1234567890', '123456789012', '123.456.789-01'];
+
+    expect(typed.map((number) => said('cnhNumber', number))).toEqual([
+      'CNH number is required',
+      'CNH number is required',
+      'CNH must have 11 digits',
+      'CNH must have 11 digits',
+      undefined,
+    ]);
+    expect(['', 'A', 'B', 'AB'].map((type) => said('cnhType', type))).toEqual(['CNH type is required: A, B or AB', undefined, undefined, undefined]);
+  });
 });

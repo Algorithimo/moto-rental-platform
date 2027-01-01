@@ -226,3 +226,9 @@ AssertionError: expected undefined to be 'Driver must be at least 18 years old' 
  Test Files  1 passed (1)
       Tests  6 passed (6)
 
+=== red 17 (exit 1): **/api-client.spec.ts
+
+=== green 17 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+

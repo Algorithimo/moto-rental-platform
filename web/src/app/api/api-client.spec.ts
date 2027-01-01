@@ -180,4 +180,17 @@ describe('ApiClient, the driver', () => {
     request.flush({ success: true, data: D1, message: null, errors: [] });
     expect(answers).toEqual([D1]);
   });
+
+  it('signs the driver up with what was typed', () => {
+    const typed = { name: 'Driver One', cnpj: '12.345.678/0001-95', birthDate: '1990-05-15', cnhNumber: '123.456.789-01', cnhType: 'A' as const };
+    const answers: unknown[] = [];
+
+    api.signUp(typed).subscribe((driver) => answers.push(driver));
+
+    const request = http.expectOne(url);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(typed);
+    request.flush({ success: true, data: D1, message: 'Driver created successfully', errors: [] }, { status: 201, statusText: 'Created' });
+    expect(answers).toEqual([D1]);
+  });
 });

@@ -29,6 +29,14 @@ export interface Notification {
   plate: string | null;
 }
 
+export interface NewDriver {
+  name: string;
+  cnpj: string;
+  birthDate: string;
+  cnhNumber: string;
+  cnhType: 'A' | 'B' | 'AB';
+}
+
 export interface Driver {
   id: string;
   identifier: string;
@@ -107,6 +115,13 @@ export class ApiClient {
 
   registerMotorcycle(motorcycle: NewMotorcycle): Observable<Motorcycle> {
     return this.http.post<Success<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, motorcycle).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  signUp(driver: NewDriver): Observable<Driver> {
+    return this.http.post<Success<Driver>>(`${this.config.apiUrl}/api/drivers`, driver).pipe(
       map(({ data }) => data),
       timeout(LIMIT),
     );

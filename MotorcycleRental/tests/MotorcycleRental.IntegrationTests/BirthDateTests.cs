@@ -16,8 +16,11 @@ public class BirthDateTests(ApiFixture api) : IAsyncLifetime
 
     private Task<Answer> SignUpBornOnAsync(string birthDate) => api.Client.PostAsync("/api/drivers", new
     {
-        name = "Driver One", cnpj = "12345678000195",
-        birthDate, cnhNumber = "12345678901", cnhType = "A"
+        name = "Driver One",
+        cnpj = "12345678000195",
+        birthDate,
+        cnhNumber = "12345678901",
+        cnhType = "A"
     });
 
     [Theory]

@@ -98,8 +98,11 @@ public class ValuesTheDatabaseRefusesTests(ApiFixture api) : IAsyncLifetime
         object Motorcycle(int more) => new { identifier = new string('i', 50 + more), year = 2030, model = new string('m', 100 + more), plate = "ABC1D23" };
         object Driver(int more) => new
         {
-            name = new string('n', 200 + more), cnpj = "12345678000195",
-            birthDate = "1990-05-15", cnhNumber = "12345678901", cnhType = "A"
+            name = new string('n', 200 + more),
+            cnpj = "12345678000195",
+            birthDate = "1990-05-15",
+            cnhNumber = "12345678901",
+            cnhType = "A"
         };
 
         (await api.Client.PostAsync("/api/admin/motorcycles", Motorcycle(1))).AssertInvalid(

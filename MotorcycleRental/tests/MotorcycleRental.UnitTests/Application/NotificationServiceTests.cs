@@ -24,7 +24,8 @@ public class NotificationServiceTests
     {
         var created = new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-" + plate, 2024, "Model " + plate, plate);
         var notification = new MotorcycleEvent(created.MotorcycleId, EventType.MotorcycleCreated, 2024,
-            eventData ?? JsonSerializer.Serialize(created), created.Id) { CreatedAt = Noon.AddMinutes(minutes) };
+            eventData ?? JsonSerializer.Serialize(created), created.Id)
+        { CreatedAt = Noon.AddMinutes(minutes) };
         _unitOfWork.MotorcycleEvents.Items.Add(notification);
         return notification;
     }

@@ -21,7 +21,7 @@ public class OutboxDispatcherLogTests
     private void Waiting(double secondsAgo, int attempts = 0)
     {
         var message = (new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-001", 2024, "Model A", "ABC1D23")
-            { OccurredAt = Now.GetUtcNow().UtcDateTime.AddSeconds(-secondsAgo) }).ToOutboxMessage();
+        { OccurredAt = Now.GetUtcNow().UtcDateTime.AddSeconds(-secondsAgo) }).ToOutboxMessage();
         for (var i = 0; i < attempts; i++) message.MarkAsFailed("Something: went wrong");
         _unitOfWork.Outbox.Items.Add(message);
     }

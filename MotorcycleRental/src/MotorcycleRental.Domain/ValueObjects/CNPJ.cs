@@ -2,7 +2,7 @@
 
 namespace MotorcycleRental.Domain.ValueObjects
 {
-    public record CNPJ 
+    public record CNPJ
     {
         public string Value { get; }
 

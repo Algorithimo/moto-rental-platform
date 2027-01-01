@@ -747,3 +747,21 @@ AssertionError: expected 2 to be 1 // Object.is equality
  Test Files  1 passed (1)
       Tests  19 passed (19)
 
+=== deliberate-break (the sentence of the API dropped) 48 (exit 1): **/licence-photo.spec.ts
+     × keeps the file when the driver was changed by another request, or the read before the photo fails 39ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > keeps the file when the driver was changed by another request, or the read before the photo fails
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+
+=== deliberate-break (the photo not cancelled on leaving) 48 (exit 1): **/licence-photo.spec.ts
+     × cancels the photo when it is left 32ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > cancels the photo when it is left
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+

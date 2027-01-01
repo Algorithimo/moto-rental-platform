@@ -140,6 +140,25 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// What the worker did with these events, for the message of a wait that expires. The attempts are told also when
+    /// the broker does not answer.
+    /// </summary>
+    public string Tell(IReadOnlyList<MotorcycleCreatedEvent> events)
+    {
+        string queue;
+        try
+        {
+            queue = $"{Ready()} ready (without the one that the worker holds), {Consumers()} consumer(s)";
+        }
+        catch (Exception ex)
+        {
+            queue = $"could not be read: {ex.GetType().Name}";
+        }
+        return string.Join(Environment.NewLine,
+            [Probe.Tell(events), $"In the queue: {queue}", .. Log.FromWarningUp.Select(line => $"Consumer: {line}")]);
+    }
+
     private T OnBroker<T>(Func<IModel, T> work)
     {
         var factory = new ConnectionFactory
@@ -175,6 +194,8 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         private readonly ConcurrentQueue<(LogLevel Level, string Text)> _lines = new();
 
         public IEnumerable<string> Warnings => _lines.Where(line => line.Level == LogLevel.Warning).Select(line => line.Text);
+
+        public IEnumerable<string> FromWarningUp => _lines.Where(line => line.Level >= LogLevel.Warning).Select(line => line.Text);
 
         public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
         public bool IsEnabled(LogLevel logLevel) => true;

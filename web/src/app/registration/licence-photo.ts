@@ -22,11 +22,21 @@ import { sentenceOf } from '../api/refusal';
         </div>
       }
       @if (file(); as file) {
+        @if (ofTheFile(); as sentence) {
+          <div class="message bad" role="alert">
+            <span class="mark" aria-hidden="true">!</span>
+            <p>{{ sentence }}</p>
+          </div>
+        }
         <p class="file"><strong>{{ file.name }}</strong> <span>{{ sizeOf(file) }}</span></p>
         <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
         <div class="actions">
-          <button type="button" class="main">Send</button>
-          <button type="button" class="second" (click)="choose()">Choose another</button>
+          @if (ofTheFile()) {
+            <button type="button" class="main" (click)="choose()">Choose another</button>
+          } @else {
+            <button type="button" class="main">Send</button>
+            <button type="button" class="second" (click)="choose()">Choose another</button>
+          }
         </div>
       } @else {
         <div class="drop">
@@ -63,6 +73,9 @@ export class LicencePhoto {
 
   protected readonly file = signal<File | undefined>(undefined);
 
+  /** What is wrong with the file itself, which only another one mends. */
+  protected readonly ofTheFile = signal<string | undefined>(undefined);
+
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -83,6 +96,8 @@ export class LicencePhoto {
       return;
     }
     this.file.set(file);
+    // the sentence of the API, which has the last word: the first bytes are read only there (D268)
+    this.ofTheFile.set(/\.(png|bmp|jpe?g)$/i.test(file.name) ? undefined : 'Invalid image format. Only PNG, BMP and JPEG are allowed');
     // the button that opened the window is gone
     this.focus('.actions button');
   }

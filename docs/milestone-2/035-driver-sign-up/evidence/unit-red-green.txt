@@ -552,3 +552,16 @@ AssertionError: expected [ 'licence.png1.2 MB' ] to deeply equal [ 'licence.png 
  Test Files  1 passed (1)
       Tests  5 passed (5)
 
+=== red 38 (exit 1): **/licence-photo.spec.ts
+     × UT-043 refuses another type when it is chosen, with the sentence of the API, and sends nothing 24ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-043 refuses another type when it is chosen, with the sentence of the API, and sends nothing
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+
+=== green 38 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+

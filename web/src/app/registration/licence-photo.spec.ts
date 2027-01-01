@@ -85,4 +85,28 @@ describe('the photo of the licence', () => {
     expect(document.activeElement).toBe(screen.button('Send'));
     screen.http.expectNone(() => true);
   });
+
+  it('UT-043 refuses another type when it is chosen, with the sentence of the API, and sends nothing', async () => {
+    const screen = await openedPhoto();
+
+    for (const name of ['cnh.gif', 'cnh', 'cnh.png.pdf', 'png']) {
+      await pick(screen, fileOf(name));
+
+      expect(screen.said('[role="alert"] p')).toEqual(['Invalid image format. Only PNG, BMP and JPEG are allowed']);
+      expect(screen.said('.file strong')).toEqual([name]);
+      expect(screen.said('button')).toEqual(['Sign out', 'Choose another']);
+    }
+    screen.http.expectNone(() => true);
+  });
+
+  it('accepts each type of photo, whatever the case of its ending', async () => {
+    const screen = await openedPhoto();
+
+    for (const name of ['CNH.JPEG', 'cnh.Jpg', 'cnh.BMP', 'cnh.png']) {
+      await pick(screen, fileOf(name));
+
+      expect(screen.said('[role="alert"]')).toEqual([]);
+      expect(screen.button('Send')).toBeTruthy();
+    }
+  });
 });

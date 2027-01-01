@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MotorcycleRental.Application.Outbox;
+using MotorcycleRental.Infrastructure.Payments;
 using OpenTelemetry;
 using OpenTelemetry.Context.Propagation;
 using OpenTelemetry.Exporter;
@@ -40,7 +41,7 @@ namespace MotorcycleRental.Infrastructure.Telemetry
                 {
                     traces.SetSampler(TraceStart.NewSampler());
                     // .NET and Npgsql write the first two by themselves: no package of instrumentation is needed
-                    traces.AddSource("System.Net.Http", "Npgsql", EventTrace.SourceName);
+                    traces.AddSource("System.Net.Http", "Npgsql", EventTrace.SourceName, ChargeRequesterService.SourceName);
                     moreTraces?.Invoke(traces);
                     traces.AddProcessor(new OnlyAllowedNames());
                     traces.AddOtlpExporter(options => SendTo(options, address, "v1/traces"));

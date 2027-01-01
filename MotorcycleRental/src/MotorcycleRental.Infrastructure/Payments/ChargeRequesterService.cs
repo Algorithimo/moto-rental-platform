@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -16,6 +17,14 @@ namespace MotorcycleRental.Infrastructure.Payments
         TimeProvider clock,
         ILogger<ChargeRequesterService> logger) : BackgroundService
     {
+        /// <summary>Who records the traces listens to this name.</summary>
+        public const string SourceName = "MotorcycleRental.Charges";
+
+        /// <summary>The name of the trace of one request for a charge, which has no id of a record (D261).</summary>
+        internal const string SpanName = "ask for charge";
+
+        private static readonly ActivitySource Traces = new(SourceName);
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             await Task.Yield();
@@ -52,6 +61,9 @@ namespace MotorcycleRental.Infrastructure.Payments
 
         private async Task AskAsync(ClaimedCharge claim, CancellationToken stoppingToken)
         {
+            // A trace of its own for each request (D285): every line about it, the one below too, has its identifier
+            using var span = Traces.StartActivity(SpanName);
+
             try
             {
                 await InAScopeAsync(async requester =>

@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -53,6 +54,11 @@ import { sentenceOf } from '../api/refusal';
           <a class="button main" routerLink="/registration/photo">Send the photo</a>
         </div>
       }
+    } @else if (unregistered()) {
+      <div class="nothing">
+        <p>You are not registered as a driver yet</p>
+        <a class="button main" routerLink="/registration/sign-up">Sign up</a>
+      </div>
     } @else if (failure()) {
       <div class="message bad" role="alert">
         <span class="mark" aria-hidden="true">!</span>
@@ -70,6 +76,7 @@ import { sentenceOf } from '../api/refusal';
 export class Registration {
   protected readonly driver = signal<Driver | undefined>(undefined);
 
+  protected readonly unregistered = signal(false);
   /** Why the read brought nothing. */
   protected readonly failure = signal<string | undefined>(undefined);
 
@@ -91,7 +98,13 @@ export class Registration {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (driver) => this.driver.set(driver),
-        error: (error: unknown) => this.failure.set(sentenceOf(error)),
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 404) {
+            this.unregistered.set(true);
+          } else {
+            this.failure.set(sentenceOf(error));
+          }
+        },
       });
   }
 }

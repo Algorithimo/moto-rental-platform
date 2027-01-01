@@ -1,3 +1,6 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+
 import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
 
@@ -60,5 +63,18 @@ describe('My registration', () => {
     screen.http.expectOne(ME).flush(ok(D1));
     screen.harness.detectChanges();
     expect(facts(screen).length).toBe(5);
+  });
+
+  it('UT-049 says that who asks is not registered, and leads to the sign-up without moving by itself', async () => {
+    const screen = await openedAsDriver('/registration');
+
+    screen.http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    expect(screen.said('.nothing p')).toEqual(['You are not registered as a driver yet']);
+    expect(screen.link('Sign up').getAttribute('href')).toBe('/registration/sign-up');
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    expect(TestBed.inject(Router).url).toBe('/registration');
   });
 });

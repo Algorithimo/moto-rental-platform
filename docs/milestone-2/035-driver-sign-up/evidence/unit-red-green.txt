@@ -83,3 +83,16 @@ Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Fu
  Test Files  1 passed (1)
       Tests  4 passed (4)
 
+=== red 6 (exit 1): **/registration.spec.ts
+     × UT-049 says that who asks is not registered, and leads to the sign-up without moving by itself 17ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-049 says that who asks is not registered, and leads to the sign-up without moving by itself
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 6 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+

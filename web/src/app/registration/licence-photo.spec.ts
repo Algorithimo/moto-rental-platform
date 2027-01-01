@@ -270,4 +270,40 @@ describe('the photo of the licence', () => {
     screen.harness.detectChanges();
     expect(screen.said('[role="status"] p')).toEqual(['Photo received']);
   });
+
+  it('keeps the file when the driver was changed by another request, or the read before the photo fails', async () => {
+    const screen = await openedPhoto();
+    await pick(screen, fileOf('licence.png'));
+    const conflict = 'The driver was changed or deleted by another request. Read it again and repeat the operation';
+
+    await refused(screen, await sent(screen), { detail: conflict }, 409);
+    expect(refusalShown(screen)).toEqual([[conflict], ['licence.png'], ['Sign out', 'Send again']]);
+
+    await screen.press('Send again');
+    await refused(screen, screen.http.expectOne(ME), { detail: 'Driver not found' }, 404);
+    expect(refusalShown(screen)).toEqual([['Driver not found'], ['licence.png'], ['Sign out', 'Send again']]);
+    screen.http.expectNone(PHOTO);
+  });
+
+  it('sends one photo for a second press', async () => {
+    const screen = await openedPhoto();
+    await pick(screen, fileOf('licence.png'));
+    const button = screen.button('Send');
+
+    // both before the button is closed on the screen
+    button.click();
+    button.click();
+
+    expect(screen.http.match(ME).length).toBe(1);
+  });
+
+  it('cancels the photo when it is left', async () => {
+    const screen = await openedPhoto();
+    await pick(screen, fileOf('licence.png'));
+    const request = await sent(screen);
+
+    await screen.harness.navigateByUrl('/rentals');
+
+    expect(request.cancelled).toBe(true);
+  });
 });

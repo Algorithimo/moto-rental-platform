@@ -734,3 +734,16 @@ AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
  Test Files  1 passed (1)
       Tests  16 passed (16)
 
+=== red 47 (exit 1): **/licence-photo.spec.ts
+     × sends one photo for a second press 22ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > sends one photo for a second press
+AssertionError: expected 2 to be 1 // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+
+=== green 47 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+

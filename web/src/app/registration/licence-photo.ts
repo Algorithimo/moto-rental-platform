@@ -154,6 +154,10 @@ export class LicencePhoto {
   }
 
   protected send(): void {
+    // one photo for each press: a second one may come before the button is closed
+    if (this.sent() !== undefined) {
+      return;
+    }
     this.unsent.set(undefined);
     this.sent.set(0);
     this.api

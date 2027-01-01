@@ -27,8 +27,8 @@ The whole suite: 863 unit and 860 integration tests before, 878 and 881 after, n
 | C1 | Pass: the rental is one trace, with the request and its two commands, one of them `INSERT INTO "Rentals"` |
 | C2 | Pass: the two lines of that request, and no other |
 | C3 | Pass: requests, connections of the database and runtime for [the API](evidence/c3-metrics-api.png); connections, calls and runtime for [the worker](evidence/c3-metrics-worker.png), which receives no request |
-| C4 | Pass, made by hand and with no output kept: the file where the dashboard keeps what it receives was searched. `INSERT INTO "Drivers"` was there, as the control, and not the company number, the licence number, the name or the plate, `Username=` or the beginning of a token. [The list of traces](evidence/c4-traces.png) shows routes only |
-| C5 | In part: every rental was answered 201, with the dashboard stopped, back and paused, and both processes ended by themselves with it paused, in 9 s and with code 0. **That the second trace is in the dashboard after it came back has no evidence here.** `TelemetryFailureTests.A_receiver_that_comes_back_gets_the_next_trace` proves it with the receiver of the tests |
+| C4 | Pass, by a search made by hand, once, **with no output kept: nothing in `evidence/` proves it**, and no script repeats it. What was searched is the file where the dashboard keeps what it receives. `INSERT INTO "Drivers"` was there, as the control, and not the company number, the licence number, the name or the plate, `Username=` or the beginning of a token. [The list of traces](evidence/c4-traces.png) shows routes only |
+| C5 | Pass: every rental was answered 201, with the dashboard stopped, back and paused, and both processes ended by themselves with it paused, in 9 s and with code 0. On 2027-01-01 the first part was run again in a new copy, after `main` was merged, and the rental made after the dashboard came back is [in the dashboard](evidence/c5-trace-after.png), with nothing else restarted |
 | C6 | Pass; with a wrong name in the address of the worker it fails with the sentence of the check |
 | C7 | [Three runs of each](evidence/response-time.txt), in turns: the difference between off and on is smaller than the one between two runs of the same kind. A local number says nothing about NFR-16 |
 | C8 | Pass: [the restore and the advisories](evidence/01-packages.txt) |
@@ -44,11 +44,12 @@ The whole suite: 863 unit and 860 integration tests before, 878 and 881 after, n
 - `.gitleaks.toml`, which the plan does not name, gained one exception: the gate took the invented `Idempotency-Key` of `TelemetryPrivacyTests` for the key of a service. It names that file and that value.
 - The check of the address in the smoke test compares the whole text, `http://telemetry:18890`.
 - **`With_the_queue_full_requests_are_answered` failed once in the pipeline and was corrected.** The provider listens to the whole process, and a span of another host took the one place of the queue before the first request of the test. With 30 spans of others made on purpose the old test fails with the same message, and the new one passes ([breaks.txt](evidence/breaks.txt)).
+- **F1, F4, F7 and F8 of test 14 were green from the start, and each was then seen red with the rule broken on purpose** ([breaks.txt](evidence/breaks.txt)). When the process calls the receiver before it starts, F1 and F8 fail. When a failure to send reaches who is being served, F1 and F4 get 500 in place of 201, and F8 has no charge accepted. When the end of the process waits for the receiver, F7 fails.
+- **F7 accepts up to 8 s, and not the 15 s of the plan.** With 15 s the test was green also without our limit of 2 s for an attempt, because the library stops waiting after 5 s for the traces and 5 s for the metrics. The limit is worth keeping: with it the end takes 5.9 s in the API and 4.0 s in the worker; without it, 10 s in both, which is when Docker kills a process where the `stop_grace_period` of the Compose file is not used. With 8 s the test fails without the limit.
 - The library ends the sampler together with its provider, so each provider gets a new one.
 
 ## What was not checked
 
-- **F1, F4, F7 and F8 of test 14 were green from the start and were not seen failing.** With no limit of 2 s, F7 stays green: the library has a limit of its own. They prove what happens, and not which line of ours keeps it.
 - Whether `http.client.*` counts the calls of the exporter itself (item 3 of "Not confirmed" in the plan). If it does, it is one more server in that metric.
 - The characterization (`docs/issues/004-dotnet10/run.sh`) was not run: its lock does not open on this machine. By reading, its scenario masks `traceId`, the one field of an answer that changes.
 - Nothing was checked in the cloud, which is off, and `infra/` has no address: no telemetry is sent there.

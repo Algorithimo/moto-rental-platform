@@ -13,6 +13,10 @@ ok: both lines of the request, and no other
 ok: with the dashboard stopped a rental answered 201: 6e72d196f0144133ba1791fa8e37eb70
 ok: with the dashboard back, and nothing else restarted, a rental answered 201: c6609f1b5656664f893c782438083d30
 
+== failures, again, in a new copy, 2027-01-01, with main merged (d52ce4c); the second trace is in c5-trace-after.png
+ok: with the dashboard stopped a rental answered 201: 190a60c13c52a424d1071e4cb7f20220
+ok: with the dashboard back, and nothing else restarted, a rental answered 201: 7ccb2b858e7fdabbbffe2d1663a895a0
+
 == silent
 ok: with the dashboard silent a rental answered 201: 9db7bea0f1b3412d8ac9993483042e30
 ok: both stopped by themselves in 9 s with the dashboard silent, with the codes: /i41_api 0 /i41_worker 0 

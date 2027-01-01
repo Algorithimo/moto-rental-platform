@@ -67,6 +67,7 @@ public class WorkerTelemetryTests(ApiWithBrokerFixture api) : IAsyncLifetime
 
         await worker.StopAsync();
 
-        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+        // 6 s at most with the limit of 2 s for an attempt; 10 s, the limits of the library, without it
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(8));
     }
 }

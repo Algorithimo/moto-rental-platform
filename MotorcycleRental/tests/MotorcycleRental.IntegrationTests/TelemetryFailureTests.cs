@@ -197,6 +197,7 @@ public class TelemetryFailureTests(ApiFixture api) : IAsyncLifetime
         host.Services.GetRequiredService<TracerProvider>().Dispose();
         host.Services.GetRequiredService<MeterProvider>().Dispose();
 
-        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+        // 6 s at most with the limit of 2 s for an attempt; 10 s, the limits of the library, without it
+        Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(8));
     }
 }

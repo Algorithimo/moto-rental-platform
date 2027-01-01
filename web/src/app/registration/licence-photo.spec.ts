@@ -254,4 +254,20 @@ describe('the photo of the licence', () => {
     expect((again.request.body as FormData).get('file')).toEqual(file);
     expect(screen.said('[role="alert"]')).toEqual([]);
   });
+
+  it('after a 500, says the sentence of the API and sends the same file again (PA-102)', async () => {
+    const screen = await openedPhoto();
+    const file = fileOf('licence.png');
+    await pick(screen, file);
+
+    await refused(screen, await sent(screen), { detail: 'An error occurred while processing your request' }, 500);
+
+    expect(refusalShown(screen)).toEqual([['An error occurred while processing your request'], ['licence.png'], ['Sign out', 'Send again']]);
+    const again = await sent(screen, 'Send again');
+    expect((again.request.body as FormData).get('file')).toEqual(file);
+    again.flush(ok(D1));
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+    expect(screen.said('[role="status"] p')).toEqual(['Photo received']);
+  });
 });

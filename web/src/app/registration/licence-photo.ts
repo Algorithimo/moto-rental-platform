@@ -177,8 +177,10 @@ export class LicencePhoto {
     const refusal = refusalOf(error);
     if (!refusal.answered) {
       this.unsent.set('No answer arrived. Send the photo again: it takes the place of the one before');
-    } else {
+    } else if (error instanceof HttpErrorResponse && (error.status === 400 || error.status === 413)) {
       this.ofTheFile.set(refusal.fields['file'] ?? refusal.sentence);
+    } else {
+      this.unsent.set(refusal.sentence ?? sentenceOf(error));
     }
     this.focus('h1');
   }

@@ -721,3 +721,16 @@ AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ …
  Test Files  1 passed (1)
       Tests  15 passed (15)
 
+=== red 46 (exit 1): **/licence-photo.spec.ts
+     × after a 500, says the sentence of the API and sends the same file again (PA-102) 51ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > after a 500, says the sentence of the API and sends the same file again (PA-102)
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+
+=== green 46 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+

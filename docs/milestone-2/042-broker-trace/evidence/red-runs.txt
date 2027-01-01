@@ -63,3 +63,13 @@ Actual:   ListSelectIterator<Activity, ValueTuple<ActivityTraceId, bool>> [Tuple
 ----- Inner Stack Trace -----
 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 270 ms - MotorcycleRental.UnitTests.dll (net10.0)
 
+== 6. EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification, before the source, the header and the span of the consumer
+EventTraceTests.cs(87,13): warning CA1861: Prefira campos 'static readonly' em vez de argumentos de matriz constante se o método chamado for chamado repetidamente e não estiver modificando a matriz passada (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [MotorcycleRental.IntegrationTests.csproj]
+EventTraceTests.cs(58,28): warning IDE0051: O membro privado 'EventTraceTests.Error' não é usado (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0051) [MotorcycleRental.IntegrationTests.csproj]
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_registration_is_one_trace_up_to_the_insert_of_the_notification [21 s]
+  Mensagem de erro:
+   Not true after 20 s: 1 consumptions in the trace
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

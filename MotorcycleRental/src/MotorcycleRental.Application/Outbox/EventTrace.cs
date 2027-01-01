@@ -11,6 +11,9 @@ namespace MotorcycleRental.Application.Outbox
         /// <summary>Who records the traces listens to this name.</summary>
         public const string SourceName = "MotorcycleRental.Events";
 
+        /// <summary>The header of a message that holds the trace, by the name that W3C gives it.</summary>
+        public const string Header = "traceparent";
+
         private static readonly ActivitySource Source = new(SourceName);
 
         /// <summary>The trace of this moment as the <c>traceparent</c> of W3C; null when there is none.</summary>

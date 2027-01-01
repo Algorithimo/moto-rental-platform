@@ -1,10 +1,12 @@
-﻿using System.Text;
+﻿using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MotorcycleRental.Application.Notifications;
+using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Events;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
@@ -81,6 +83,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
             // Read before the first wait: after it, the client of the broker uses this memory for something else
             var message = Encoding.UTF8.GetString(delivery.Body.Span);
             var messageId = delivery.BasicProperties?.MessageId ?? "unknown";
+            var trace = TraceOf(delivery);
 
             try
             {
@@ -90,6 +93,11 @@ namespace MotorcycleRental.Infrastructure.Messaging
             {
                 return;
             }
+
+            var span = EventTrace.Start($"process {nameof(MotorcycleCreatedEvent)}", ActivityKind.Consumer, trace)?
+                .SetTag("messaging.system.name", "rabbitmq")
+                .SetTag("messaging.operation.type", "process")
+                .SetTag("messaging.destination.name", $"{_options.ExchangeName}:{_options.RoutingKey}:{_options.QueueName}");
 
             try
             {
@@ -114,8 +122,17 @@ namespace MotorcycleRental.Infrastructure.Messaging
             }
             finally
             {
+                span?.Dispose();
                 _oneAtATime.Release();
             }
+        }
+
+        /// <summary>The header of the trace as text; null when it is missing or is something else. The client of the broker gives a text back as bytes.</summary>
+        private static string? TraceOf(BasicDeliverEventArgs delivery)
+        {
+            object? header = null;
+            delivery.BasicProperties?.Headers?.TryGetValue(EventTrace.Header, out header);
+            return header is byte[] text ? Encoding.UTF8.GetString(text) : null;
         }
 
         /// <summary>True when the event leaves the queue: it was handled, or set aside. False, after a wait, when it stays.</summary>

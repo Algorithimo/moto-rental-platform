@@ -16,6 +16,8 @@ namespace MotorcycleRental.Infrastructure.Telemetry
             "db.system.name", "db.namespace", "db.operation.name", "db.collection.name", "db.stored_procedure.name",
             // the text of the command as the code writes it: the values go as parameters, which are in no attribute
             "db.query.text", "db.response.status_code",
+            // of an event, from our settings. The conventions still mark these names as in development: they may change
+            "messaging.system.name", "messaging.operation.type", "messaging.destination.name",
             // only in metrics
             "http.connection.state", "db.client.connection.state"
         ];

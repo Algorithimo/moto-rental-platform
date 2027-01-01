@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -39,6 +40,11 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
             var body = Encoding.UTF8.GetBytes(messageBody);
             var actualRoutingKey = routingKey ?? _options.RoutingKey;
+
+            // the span of who publishes, which knows no broker
+            Activity.Current?
+                .SetTag("messaging.system.name", "rabbitmq")
+                .SetTag("messaging.destination.name", $"{_options.ExchangeName}:{actualRoutingKey}");
 
             Connection().PublishConfirmed(_options.ExchangeName, actualRoutingKey, body, properties =>
             {

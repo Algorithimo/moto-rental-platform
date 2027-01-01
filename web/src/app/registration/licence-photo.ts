@@ -100,6 +100,8 @@ export class LicencePhoto {
 
   protected chosen(input: HTMLInputElement): void {
     const file = input.files?.[0];
+    // with the value left, choosing the same file again would tell nothing
+    input.value = '';
     if (!file) {
       return;
     }

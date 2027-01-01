@@ -578,3 +578,16 @@ AssertionError: expected [] to deeply equal [ 'The photo is larger than 5 MB' ]
  Test Files  1 passed (1)
       Tests  8 passed (8)
 
+=== red 40 (exit 1): **/licence-photo.spec.ts
+     × empties the window after each choice, so the same file can be chosen again 38ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > empties the window after each choice, so the same file can be chosen again
+AssertionError: expected [] to deeply equal [ '', '' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+
+=== green 40 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+

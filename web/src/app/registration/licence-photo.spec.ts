@@ -122,4 +122,16 @@ describe('the photo of the licence', () => {
     expect(screen.button('Send')).toBeTruthy();
     screen.http.expectNone(() => true);
   });
+
+  it('empties the window after each choice, so the same file can be chosen again', async () => {
+    const screen = await openedPhoto();
+    const written: string[] = [];
+    Object.defineProperty(picker(screen), 'value', { set: (value: string) => written.push(value), configurable: true });
+
+    await pick(screen, fileOf('licence.png'));
+    await pick(screen, fileOf('licence.png'));
+
+    expect(written).toEqual(['', '']);
+    expect(screen.said('.file strong')).toEqual(['licence.png']);
+  });
 });

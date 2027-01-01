@@ -34,6 +34,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T79 | #68 receive the payment events | done | 860 integration, 863 unit | PA-130 and PA-131 decided |
 | T80 | #34 Admin screen: notifications list | done | 244 of `web/`; N1 to N7 in a browser; no C# changed | none |
 | T81 | #41 OpenTelemetry traces and metrics for HTTP and database | done | 881 integration, 878 unit | PA-134, PA-135 |
+| T82 | #344 refuse C# code out of format or with warnings in the pipeline | done | 881 integration, 878 unit; no new test | PA-136 |
 
 ## Open points
 
@@ -302,6 +303,13 @@ Other options: only the operation, with no text.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`, D261.
 If changed: `db.query.text` leaves that list, and the tests that find a command by its text.
 
+### PA-136 - CA1816 is not asked of the test classes
+State: OPEN
+Chosen: left out by size (D265): 51 places, the `DisposeAsync` of the test classes, above the 40 of a group, and `dotnet format` does not fix them. It is `suggestion` for `tests/`; in `src/` it is a warning and its three places were corrected.
+Other options: add the call in the 51 places; seal the test classes; turn the rule off for the tests as a rule that does not fit them.
+Where: `MotorcycleRental/.editorconfig`.
+If changed: one line there, and 51 places.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -346,6 +354,12 @@ If changed: `db.query.text` leaves that list, and the tests that find a command 
 | T79 #68 | `docs/milestone-2/068-payment-webhooks/evidence/stack.sh` | It ends with success also when the two lists of containers are different. |
 | T79 #68 | `docs/milestone-2/068-payment-webhooks/result.md` | It says "the first run found the lists equal", and no output of that run was kept. |
 | T80 #34 | `web/src/app/notifications/notification-list.ts` | A page of notifications that stopped existing does not go back to the last one, as the list of motorcycles does; it cannot happen today, because nothing removes a notification, and counts if a cleanup comes. |
+| T81 #41 | `docs/milestone-2/041-opentelemetry/evidence/breaks.txt` | Line 1 says that F1, F4, F7 and F8 were not seen failing, and the file itself shows that they were. |
+| T81 #41 | `MotorcycleRental/src/MotorcycleRental.Worker` | With the telemetry on, the worker sends `traceparent` to the payment provider; the plan said the HTTP that leaves did not change, and `041-opentelemetry/result.md` does not record it. |
+| T81 #41 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry` | The `Host` header of the client enters the trace (`server.address`): to rate again before the view is published (#43, #308). |
+| T81 #41 | `docs/milestone-2/041-opentelemetry` | C4, the search by hand in the dashboard, has no output kept. |
+| T81 #41 | `docs/collaborations.md` | The row "Traces, metrics and their view" says that every part sends them, and only the API and the worker do. |
+| T81 #41 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry` | The metrics of Npgsql leave without the name of the pool: an assumption that was not tested. |
 
 ## Causes of refusal
 

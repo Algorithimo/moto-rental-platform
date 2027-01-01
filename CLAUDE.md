@@ -36,7 +36,8 @@ Run from the repository root. Each command was run and worked on the date shown;
 
 | Purpose | Command | Checked |
 |---|---|---|
-| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2026-12-24: 0 errors, 16 warnings with `--no-incremental` (an incremental build reports 0 warnings, because nothing is recompiled) |
+| Build | `dotnet build MotorcycleRental/MotorcycleRental.sln` | 2027-01-01: 0 errors, 0 warnings with `--no-incremental` (an incremental build reports 0 warnings also when there are some, because nothing is recompiled) |
+| Refuse what the pipeline refuses, before a pull request (#344) | `dotnet build MotorcycleRental/MotorcycleRental.sln --no-incremental -warnaserror` and `dotnet format MotorcycleRental/MotorcycleRental.sln --verify-no-changes`. Without `--no-incremental` the build passes with warnings. In this command a vulnerable package or advisories that cannot be read (`NU1900` to `NU1905`) fail too, as in the pipeline, while a plain restore or build only warns | 2027-01-01: both exit 0 |
 | Test | `dotnet test MotorcycleRental/MotorcycleRental.sln` (the quality gate until #9; save the output in `evidence/`). Docker must be running: the integration suite starts its own containers of PostgreSQL, RabbitMQ and the photo storage and removes them | 2026-12-30: 878 unit and 881 integration pass |
 | See the checks of a pull request | `gh pr checks <number> --watch` | 2026-12-29: the six checks then required by `.github/rulesets/main.json` are listed and pass; the file asks for seven since #31, "Front end" the seventh, applied right after its merge |
 | Unit and architecture tests (no Docker) | `dotnet test MotorcycleRental/tests/MotorcycleRental.UnitTests` | 2026-12-30: 878 pass |

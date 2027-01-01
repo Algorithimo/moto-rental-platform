@@ -7,7 +7,9 @@ import { Session } from './session';
 import { ADMIN, DRIVER, FakeProvider, provideApp, tokensOf } from './testing';
 
 const OF_ADMIN = ['/motorcycles', '/motorcycles/new', '/notifications'];
-const OF_DRIVER = ['/registration', '/registration/sign-up', '/registration/photo', '/rent', '/rentals'];
+const OF_DRIVER = ['/registration', '/registration/sign-up', '/registration/photo', '/rent', '/rent/confirm', '/rentals'];
+/** With nothing chosen, the confirmation gives its place to the list. */
+const DRIVER_SEES = OF_DRIVER.map((url) => (url === '/rent/confirm' ? '/rent' : url));
 /** Every address inside the menu, read from the routes: a new one with no role is seen here. */
 const AREAS = routes.flatMap(({ children }) => children ?? []).map(({ path }) => `/${path}`);
 
@@ -75,12 +77,12 @@ describe('guards', () => {
   it('a driver opens each address of the driver, and none of the administrator', async () => {
     await signedInAs(DRIVER);
 
-    expect(await opened()).toEqual([...OF_ADMIN.map(() => '/signin/forbidden'), ...OF_DRIVER]);
+    expect(await opened()).toEqual([...OF_ADMIN.map(() => '/signin/forbidden'), ...DRIVER_SEES]);
   });
 
   it('who has both roles opens every area', async () => {
     await signedInAs(tokensOf('Both', ['admin', 'driver']));
-    expect(await opened()).toEqual([...OF_ADMIN, ...OF_DRIVER]);
+    expect(await opened()).toEqual([...OF_ADMIN, ...DRIVER_SEES]);
   });
 
   it('who has no role opens no area', async () => {

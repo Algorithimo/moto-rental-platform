@@ -6,7 +6,7 @@ import { Session } from './auth/session';
 import { FakeProvider, provideApp, tokensOf } from './auth/testing';
 
 const OUTSIDE = ['/', '/signin/callback', '/signin/unavailable', '/signin/ended', '/signed-out', '/status', '/any/screen'];
-const INSIDE = ['/motorcycles', '/motorcycles/new', '/notifications', '/rent', '/rentals', '/registration', '/registration/sign-up', '/registration/photo'];
+const INSIDE = ['/motorcycles', '/motorcycles/new', '/notifications', '/rent', '/rent/confirm', '/rentals', '/registration', '/registration/sign-up', '/registration/photo'];
 
 describe('App', () => {
   beforeEach(() => sessionStorage.clear());

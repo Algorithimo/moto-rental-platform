@@ -10,6 +10,7 @@ import { NotificationList } from './notifications/notification-list';
 import { NotFound } from './not-found/not-found';
 import { LicencePhoto } from './registration/licence-photo';
 import { Available } from './rental/available';
+import { Confirm, somethingChosen } from './rental/confirm';
 import { Registration } from './registration/registration';
 import { SignUpForm } from './registration/sign-up-form';
 import { Shell } from './shell/shell';
@@ -36,6 +37,7 @@ export const routes: Routes = [
       { path: 'registration/sign-up', component: SignUpForm, canActivate: [has('driver')] },
       { path: 'registration/photo', component: LicencePhoto, canActivate: [has('driver')] },
       { path: 'rent', component: Available, canActivate: [has('driver')] },
+      { path: 'rent/confirm', component: Confirm, canActivate: [has('driver'), somethingChosen] },
       // the areas whose screens are still to come
       ...AREAS.filter(({ reads }) => reads).map((area) => ({ path: area.path, component: Area, canActivate: [has(area.role)], data: area })),
     ],

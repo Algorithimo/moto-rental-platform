@@ -169,7 +169,7 @@ async function checks() {
   await d.press('My rentals'); await d.shows('You are not registered as a driver yet');
   check('My rentals of who is not registered', (await d.actions()).length === 0 && (await d.text()).includes('Sign up'), await d.text());
   const me = await register('driver', '12345678000195', '12345678901');
-  await d.press('My rentals'); await d.shows('You have no rental yet');
+  await d.press('Rent'); await d.press('My rentals'); await d.shows('You have no rental yet');
   await picture(d, 'rentals-empty');
 
   console.log('\nB2. Pages, and the plan kept');

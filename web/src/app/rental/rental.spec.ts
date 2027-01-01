@@ -53,10 +53,7 @@ describe('one rental', () => {
     }
   });
 
-  it.each<[number, object]>([
-    [404, { title: 'Not Found', status: 404, detail: 'Rental not found' }],
-    [400, { title: 'Bad Request', status: 400, errors: { id: ['Must be an id in the format 3fa85f64-5717-4562-b3fc-2c963f66afa6'] } }],
-  ])('UT-077 says that the rental was not found after a %i, and leads to the rentals', async (status, body) => {
+  async function notFound(status: number, body: object) {
     const screen = await openedAsDriver('/rentals/abc');
 
     screen.http.expectOne(urlOf('abc')).flush(body, { status, statusText: 'Refused' });
@@ -64,7 +61,11 @@ describe('one rental', () => {
 
     expect(screen.said('[role="alert"] p')).toEqual(['Rental not found']);
     expect(actions(screen)).toEqual([['See my rentals', '/rentals']]);
-  });
+  }
+
+  it('UT-077 says that the rental was not found, and leads to the rentals', () => notFound(404, { title: 'Not Found', status: 404, detail: 'Rental not found' }));
+
+  it('says the same of an address whose text is not an id', () => notFound(400, { title: 'Bad Request', status: 400, errors: { id: ['Must be an id in the format 3fa85f64-5717-4562-b3fc-2c963f66afa6'] } }));
 
   it('UT-078 shows the sentence of the API after another failure, and reads again', async () => {
     const screen = await openedAsDriver(`/rentals/${ACTIVE.id}`);

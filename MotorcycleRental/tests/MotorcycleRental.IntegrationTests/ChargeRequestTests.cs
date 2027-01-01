@@ -191,6 +191,73 @@ public class ChargeRequestTests(ApiWithBrokerFixture api) : IAsyncLifetime
         }
     }
 
+    /// <summary>A worker that tells its work to this receiver, and asks once for each charge while the test runs.</summary>
+    private Task<WorkerOfItsOwn> StartWorkerWithTelemetryAsync(Uri provider, string secret, Receiver telemetry, string attemptSeconds = "1") =>
+        StartWorkerAsync(provider, secret, ("Telemetry:OtlpEndpoint", telemetry.Url.ToString()), ("OTEL_BSP_SCHEDULE_DELAY", "100"),
+            ("Payments:AttemptTimeoutSeconds", attemptSeconds), ("Payments:FirstRetryDelaySeconds", "600"), ("Payments:MaxRetryDelaySeconds", "600"));
+
+    /// <summary>
+    /// What follow.sh does with the id of a rental: the one trace of the lines that have it. That trace has the request
+    /// for its charge, with the call to the provider under it, and reached the receiver.
+    /// </summary>
+    private static async Task<(string Trace, string Line)> TraceOfTheChargeAsync(WorkerOfItsOwn worker, Receiver telemetry, Guid rental, int port)
+    {
+        var line = Assert.Single(worker.EveryLog.Entries, e => e.Text.Contains(rental.ToString()));
+        Assert.NotEqual(default, line.Trace);
+        var trace = line.Trace.ToHexString();
+        await Eventually.TrueAsync(() => Task.FromResult(telemetry.Spans(trace) >= 2), "the trace of the charge at the receiver");
+        var root = Assert.Single(worker.Spans.Of(trace), s => s.DisplayName == "ask for charge");
+        var call = Assert.Single(worker.Spans.Of(trace), s => s.Source.Name == "System.Net.Http");
+        Assert.Equal((default, root.SpanId, "PUT", port),
+            (root.ParentSpanId, call.ParentSpanId, call.GetTagItem("http.request.method"), call.GetTagItem("server.port")));
+        return (trace, line.Text);
+    }
+
+    private static bool AllTold(WorkerOfItsOwn worker, IEnumerable<Guid> rentals) =>
+        rentals.All(rental => worker.EveryLog.Entries.Any(e => e.Text.Contains(rental.ToString())));
+
+    [Fact]
+    public async Task The_lines_of_each_rental_have_the_trace_of_its_own_call_and_no_id_leaves()
+    {
+        await using var telemetry = await Receiver.StartAsync();
+        var (order, asked) = (new ConcurrentDictionary<string, int>(), 0);
+        // Accepted, refused for good, no answer in time, and refused for what was sent: all asked for at once
+        await using var provider = await RealWebServer.StartAsync(async http =>
+        {
+            var charge = order.GetOrAdd(http.Request.Path!, _ => Interlocked.Increment(ref asked));
+            if (charge == 3) await Task.Delay(Timeout.Infinite, http.RequestAborted);
+            http.Response.StatusCode = charge switch { 1 => 201, 2 => 422, _ => 401 };
+        });
+        var (url, secret) = (new Uri(provider.Urls.Single()), RunningSimulator.NewSecret());
+        var rentals = await api.StoreChargesAsync([.. Enumerable.Repeat(DateTime.UtcNow, 4)]);
+
+        await using var worker = await StartWorkerWithTelemetryAsync(url, secret, telemetry);
+
+        await Eventually.TrueAsync(() => Task.FromResult(AllTold(worker, rentals)), "a line about each charge");
+        var found = new List<(string Trace, string Line)>();
+        foreach (var rental in rentals) found.Add(await TraceOfTheChargeAsync(worker, telemetry, rental, url.Port));
+        Assert.Equal(4, found.Select(f => f.Trace).Distinct().Count());
+        foreach (var ending in (string[])["answered 201", "for good", "no answer in 1 s", "answered 401"])
+        {
+            Assert.Single(found, f => f.Line.EndsWith(ending, StringComparison.Ordinal));
+        }
+        Assert.Equal([], rentals.Select(r => r.ToString()).Append(secret).Where(text => telemetry.Has(text)));
+    }
+
+    [Fact]
+    public async Task With_no_connection_the_attempt_is_in_a_trace_with_the_call()
+    {
+        await using var telemetry = await Receiver.StartAsync();
+        var rentals = await api.StoreChargesAsync(DateTime.UtcNow);
+
+        // Windows takes about two seconds to say that nobody listens at a port
+        await using var worker = await StartWorkerWithTelemetryAsync(new Uri("http://127.0.0.1:1"), RunningSimulator.NewSecret(), telemetry, "10");
+
+        await Eventually.TrueAsync(() => Task.FromResult(AllTold(worker, rentals)), "a line about the charge");
+        var (_, line) = await TraceOfTheChargeAsync(worker, telemetry, rentals[0], 1);
+        Assert.EndsWith("no connection (ConnectionRefused)", line);
+    }
+
     [Fact]
     public async Task No_entry_of_the_log_and_no_stored_error_has_the_secret()
     {

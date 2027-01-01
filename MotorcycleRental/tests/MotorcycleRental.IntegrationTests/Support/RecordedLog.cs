@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 
 namespace MotorcycleRental.IntegrationTests.Support;
@@ -9,7 +10,11 @@ namespace MotorcycleRental.IntegrationTests.Support;
 /// </summary>
 public sealed class RecordedLog : ILoggerFactory
 {
-    public record Entry(string Category, LogLevel Level, string Text, Exception? Exception);
+    public record Entry(string Category, LogLevel Level, string Text, Exception? Exception)
+    {
+        /// <summary>The trace the entry was written in; the default when there was none.</summary>
+        public ActivityTraceId Trace { get; } = Activity.Current?.TraceId ?? default;
+    }
 
     // requests overlap, and an entry may be written after its client has the answer
     public ConcurrentQueue<Entry> Entries { get; } = [];

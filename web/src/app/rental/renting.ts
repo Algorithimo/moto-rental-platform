@@ -1,12 +1,52 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { defer, map, Observable, tap } from 'rxjs';
 
-import { Motorcycle, Plan } from '../api/api-client';
+import { ApiClient, Choice, Rental } from '../api/api-client';
+import { HAS_RENTAL, said, tellsTheEnd } from './rental-refusals';
 
-/** What the driver is about to rent. In the memory of the page and in no storage (D290). */
+export interface Rented {
+  rental: Rental;
+  /** The answer came to a key that was already sent: it may have been made before this press. */
+  repeated: boolean;
+}
+
+/** What the driver is about to rent, and the keys of the requests with no end. In the memory of the page only (D290). */
 @Injectable({ providedIn: 'root' })
 export class Renting {
   /** The number of days of the plan marked on the screen. */
   readonly days = signal(7);
   /** The motorcycle and the plan to confirm. */
-  readonly choice = signal<{ motorcycle: Motorcycle; plan: Plan } | undefined>(undefined);
+  readonly choice = signal<Choice | undefined>(undefined);
+  /** One key for each choice whose end is not known (D289). */
+  private readonly keys = signal<ReadonlyMap<string, string>>(new Map());
+  /** Whether some request may have rented and the page does not know (D291). */
+  readonly unsure = computed(() => this.keys().size > 0);
+
+  private readonly api = inject(ApiClient);
+
+  /** Each subscription is a send, and leaving it keeps the key. */
+  rent(choice: Choice): Observable<Rented> {
+    const of = `${choice.motorcycle.id} ${choice.plan.plan}`;
+    return defer(() => {
+      const kept = this.keys().get(of);
+      const key = kept ?? crypto.randomUUID();
+      this.keys.update((keys) => new Map(keys).set(of, key));
+      return this.api.rent(choice, key).pipe(
+        tap({
+          next: () => {
+            this.keys.set(new Map());
+            this.choice.set(undefined);
+          },
+          error: (error: unknown) => {
+            if (said(error, HAS_RENTAL)) {
+              this.keys.set(new Map());
+            } else if (tellsTheEnd(error)) {
+              this.keys.update((keys) => new Map([...keys].filter(([name]) => name !== of)));
+            }
+          },
+        }),
+        map((rental) => ({ rental, repeated: kept !== undefined })),
+      );
+    });
+  }
 }

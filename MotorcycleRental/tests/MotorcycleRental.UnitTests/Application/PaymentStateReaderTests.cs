@@ -19,14 +19,14 @@ public class PaymentStateReaderTests
     [Fact]
     public async Task The_age_is_the_one_of_the_oldest_charge_never_accepted()
     {
-        var state = await ReadAsync(new PaymentLine(2, Now.GetUtcNow().UtcDateTime.AddSeconds(-95), 5, 1));
+        var state = await ReadAsync(new PaymentLine(2, Now.GetUtcNow().UtcDateTime.AddSeconds(-95), 5, 1, 4, Now.GetUtcNow().UtcDateTime.AddSeconds(-30)));
 
-        Assert.Equal(new PaymentState(2, TimeSpan.FromSeconds(95), 5, 1), state);
+        Assert.Equal(new PaymentState(2, TimeSpan.FromSeconds(95), 5, 1, 4, TimeSpan.FromSeconds(30)), state);
     }
 
     [Fact]
     public async Task With_no_charge_waiting_the_age_is_zero()
     {
-        Assert.Equal(new PaymentState(0, TimeSpan.Zero, 0, 3), await ReadAsync(new PaymentLine(0, null, 0, 3)));
+        Assert.Equal(new PaymentState(0, TimeSpan.Zero, 0, 3, 0, TimeSpan.Zero), await ReadAsync(new PaymentLine(0, null, 0, 3, 0, null)));
     }
 }

@@ -118,6 +118,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
             }
             catch (Exception ex)
             {
+                span.MarkAsFailed(ex);
                 _logger.LogWarning(ex, "The broker could not be told what became of the event {MessageId}; it delivers it again", messageId);
             }
             finally
@@ -160,6 +161,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
                             return false;
 
                         case AfterFailure.SetAside:
+                            Activity.Current.MarkAsFailed(ex);
                             _logger.LogError(ex, "Message failed after {MaxAttempts} attempts. Sending to DLQ: {Message}",
                                 EventFailure.MaxAttempts, message);
                             try
@@ -188,6 +190,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
         private async Task WaitInTheQueueAsync(Exception error, string reason, string messageId, CancellationToken stopping)
         {
+            Activity.Current.MarkAsFailed(error);
             _failures++;
             var wait = EventFailure.WaitAfter(_failures);
             _logger.LogWarning(error,

@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using MotorcycleRental.Application.Notifications;
+using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Events;
 using MotorcycleRental.Infrastructure.Messaging;
 using MotorcycleRental.Worker;
@@ -82,11 +83,13 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
         return publisher.PublishAsync(motorcycleCreated);
     }
 
-    /// <summary>Publishes a body that the publisher of the application would never write.</summary>
-    public void PublishText(string body) => OnBroker(channel =>
+    /// <summary>Publishes a body that the publisher of the application would never write, or with a trace that it would not.</summary>
+    public void PublishText(string body, object? trace = null) => OnBroker(channel =>
     {
         channel.ConfirmSelect();
-        channel.BasicPublish(_broker.ExchangeName, _broker.RoutingKey, body: Encoding.UTF8.GetBytes(body));
+        var properties = channel.CreateBasicProperties();
+        if (trace is not null) properties.Headers = new Dictionary<string, object> { [EventTrace.Header] = trace };
+        channel.BasicPublish(_broker.ExchangeName, _broker.RoutingKey, properties, Encoding.UTF8.GetBytes(body));
         channel.WaitForConfirmsOrDie();
         return true;
     });
@@ -97,14 +100,24 @@ internal sealed class WorkerOfItsOwn : IAsyncDisposable
     public int DeadLetters() => (int)OnBroker(channel => channel.QueueDeclarePassive(DeadLetterQueue).MessageCount);
 
     /// <summary>Takes the one message of the dead-letter queue: the body it had, and how many times it was tried.</summary>
-    public (string? Body, int Attempts) OnlyDeadLetter() => OnBroker(channel =>
+    public (string? Body, int Attempts) OnlyDeadLetter() => OnlyDeadLetter(out _);
+
+    /// <summary>The same, with the trace that the message carries.</summary>
+    public (string? Body, int Attempts) OnlyDeadLetter(out string? trace)
     {
-        var message = channel.BasicGet(DeadLetterQueue, autoAck: true);
-        Assert.NotNull(message);
-        Assert.Equal(0u, message.MessageCount);
-        using var content = JsonDocument.Parse(message.Body);
-        return (content.RootElement.GetProperty("OriginalMessage").GetString(), content.RootElement.GetProperty("Attempts").GetInt32());
-    });
+        (var letter, trace) = OnBroker(channel =>
+        {
+            var message = channel.BasicGet(DeadLetterQueue, autoAck: true);
+            Assert.NotNull(message);
+            Assert.Equal(0u, message.MessageCount);
+            using var content = JsonDocument.Parse(message.Body);
+            object? header = null;
+            message.BasicProperties.Headers?.TryGetValue(EventTrace.Header, out header);
+            return ((content.RootElement.GetProperty("OriginalMessage").GetString(), content.RootElement.GetProperty("Attempts").GetInt32()),
+                header is byte[] text ? Encoding.UTF8.GetString(text) : null);
+        });
+        return letter;
+    }
 
     public void RemoveTheDeadLetterQueue() => OnBroker(channel => channel.QueueDelete(DeadLetterQueue));
 

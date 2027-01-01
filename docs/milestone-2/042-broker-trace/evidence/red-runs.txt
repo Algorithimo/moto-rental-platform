@@ -73,3 +73,35 @@ EventTraceTests.cs(58,28): warning IDE0051: O membro privado 'EventTraceTests.Er
 --- End of stack trace from previous location ---
 Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 21 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
+== 7. The failures F1 to F6, before the consumer marks what failed. F1, F2, F3 and F5 are green from the start, by what test 6 asked for: see breaks.txt
+EventTraceTests.cs(211,26): warning CA1861: Prefira campos 'static readonly' em vez de argumentos de matriz constante se o método chamado for chamado repetidamente e não estiver modificando a matriz passada (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [MotorcycleRental.IntegrationTests.csproj]
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.An_event_set_aside_keeps_its_trace_and_tells_no_content [4 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", "System.Text.Json.JsonException")
+Actual:   Tuple ("process MotorcycleCreatedEvent", "00f067aa0ba902b7", null)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_whose_answer_was_lost_is_in_the_trace_twice [1 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 0)
+Expected: <generated>                          ["Npgsql.NpgsqlException", null]
+Actual:   ListSelectIterator<Activity, object> [null, null]
+                                                ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     2, Aprovado:     5, Ignorado:     0, Total:     7, Duração: 14 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+== 7b. F4 and F6 pass with the mark; a case that the plan did not have, before its own: the broker is out when the consumer answers
+  Com falha MotorcycleRental.IntegrationTests.EventTraceTests.A_delivery_handled_while_the_broker_is_out_is_marked_and_comes_again [7 s]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                ↓ (pos 0)
+Expected: <generated>                          ["RabbitMQ.Client.Exceptions.AlreadyClosedException", null]
+Actual:   ListSelectIterator<Activity, object> [null, null]
+                                                ↑ (pos 0)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     7, Ignorado:     0, Total:     8, Duração: 22 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+

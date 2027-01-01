@@ -19,13 +19,13 @@ END
 printf '#!/usr/bin/env bash\ncat "%s/${@: -1}"\n' "$folder" > "$folder/docker"; chmod +x "$folder/docker"
 
 want="Trace 1: http://localhost:18888/traces/detail/$made
-  10:00:01.000  api     Rental created: $rental
-  10:00:01.500  api     Request completed: POST /api/rentals - Status: 201
+  10:00:01.000  api    | Rental created: $rental
+  10:00:01.500  api    | Request completed: POST /api/rentals - Status: 201
 Trace 2: http://localhost:18888/traces/detail/$returned
-  10:00:03.000  api     Rental returned: $rental
-  10:00:05.000  worker  Seen by the worker
+  10:00:03.000  api    | Rental returned: $rental
+  10:00:05.000  worker | Seen by the worker
 Lines with no trace:
-  10:00:04.000  worker  The provider accepted the charge of rental $rental: answered 201"
+  10:00:04.000  worker | The provider accepted the charge of rental $rental: answered 201"
 got=$(PATH="$folder:$PATH" bash MotorcycleRental/follow.sh "$rental")
 [ "$got" = "$want" ] || { diff <(echo "$want") <(echo "$got"); exit 1; }
 echo "ok: each trace of the id, in the order of time, with its lines; the line with no trace apart"

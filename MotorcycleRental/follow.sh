@@ -24,7 +24,7 @@ all=$(
 printf '%s\n' "$all" | LC_ALL=C sort -s -t $'\t' -k1,1 | awk -F '\t' -v id="${1,,}" -v dashboard="$dashboard" '
   { line[NR] = $0 }
   index(tolower($4), id) { found = 1; if ($3 == "") alone[NR] = 1; else if (!($3 in of)) { of[$3] = 1; order[++traces] = $3 } }
-  function show(n,  f) { split(line[n], f, "\t"); printf "  %s  %-6s  %s\n", substr(f[1], 12, 12), f[2], f[4] }
+  function show(n,  f) { split(line[n], f, "\t"); printf "  %s  %-6s | %s\n", substr(f[1], 12, 12), f[2], f[4] }
   END {
     if (!found) { print "No line of the logs has " id "." > "/dev/stderr"; exit 1 }
     for (t = 1; t <= traces; t++) {

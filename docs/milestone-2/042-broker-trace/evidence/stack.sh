@@ -6,12 +6,12 @@
 #   bash <this file> outage <folder>         C3: the same with the broker stopped for two attempts, and back
 #   bash <this file> smoke <folder>          C4: the smoke test, first with two things broken on purpose, to see it fail
 #   bash <this file> remove <folder>         removes all of i42 and compares what belongs to others with before
-# No secret and no token is printed. The port of the dashboard is 38888, and its token is in the .env of the copy.
+# No secret and no token is printed. The port of the dashboard is 48888, and its token is in the .env of the copy.
 set -euo pipefail
 die() { echo "FAIL: $1" >&2; exit 1; }
 ok() { echo "ok: $1"; }
 others() { { docker ps -a --format 'container {{.Names}} {{.State}}'; docker volume ls --format 'volume {{.Name}}'; docker network ls --format 'network {{.Name}}'; } | grep -vE ' (i42|testcontainers)' | sort; }
-url=http://127.0.0.1:38080
+url=http://127.0.0.1:48080
 
 as() { # <person> <method> <path> [body] [curl options]: the body, the identifier of the answer and its status in the last lines
   local person=$1 method=$2 path=$3 body=${4:-}; shift $(($# > 4 ? 4 : $#))
@@ -39,7 +39,7 @@ notified() { # <seconds>: waits for the notification
 command=${1:-}; [ "$command" = up ] || { folder=${2:?the folder that "up" printed}; cd "$folder/MotorcycleRental"; }
 case "$command" in
   up)
-    for port in 35432 35050 35672 35673 30000 34200 38080 38180 38090 38091 38888; do
+    for port in 45432 45050 45672 45673 40000 44200 48080 48180 48090 48091 48888; do
       ! (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null || die "the port $port is taken"
     done
     [ -z "$(docker ps -aq --filter label=com.docker.compose.project=i42)$(docker volume ls -q | grep '^i42_' || true)" ] || die "something of i42 exists"
@@ -47,9 +47,9 @@ case "$command" in
     git archive "${2:-HEAD}" MotorcycleRental web | tar -x -C "$folder"
     cd "$folder/MotorcycleRental"
     sed -i -E -e '1i name: i42' -e 's/container_name: motorcycle_rental_/container_name: i42_/' -e 's/image: motorcycle-rental-/image: i42-/' \
-      -e 's/"127\.0\.0\.1:(5432|5050|5672):/"127.0.0.1:3\1:/; s/"127\.0\.0\.1:15672:/"127.0.0.1:35673:/; s/"127\.0\.0\.1:10000:/"127.0.0.1:30000:/; s/"127\.0\.0\.1:18888:/"127.0.0.1:38888:/' \
-      -e 's/"127\.0\.0\.1:(4200|8080|8180|8090|8091):/"127.0.0.1:3\1:/' docker-compose.yml
-    sed -i -E -e 's/localhost:(4200|8080|8180|8090|8091)/localhost:3\1/g' -e 's/127\.0\.0\.1:(4200|8180)/127.0.0.1:3\1/g' \
+      -e 's/"127\.0\.0\.1:(5432|5050|5672):/"127.0.0.1:4\1:/; s/"127\.0\.0\.1:15672:/"127.0.0.1:45673:/; s/"127\.0\.0\.1:10000:/"127.0.0.1:40000:/; s/"127\.0\.0\.1:18888:/"127.0.0.1:48888:/' \
+      -e 's/"127\.0\.0\.1:(4200|8080|8180|8090|8091):/"127.0.0.1:4\1:/' docker-compose.yml
+    sed -i -E -e 's/localhost:(4200|8080|8180|8090|8091)/localhost:4\1/g' -e 's/127\.0\.0\.1:(4200|8180)/127.0.0.1:4\1/g' \
       -e 's/-p motorcycle-rental-smoke/-p i42/' docker-compose.yml smoke-test.sh get-token.sh keycloak/import/moto-rental-realm.json
     ! grep -nE '"127\.0\.0\.1:(5432|5050|5672|15672|10000|18888|4200|8080|8180|8090|8091):|container_name: motorcycle|image: motorcycle' docker-compose.yml >&2 || die "the copy still has a name or a port of the real stack"
     bash init-env.sh >&2

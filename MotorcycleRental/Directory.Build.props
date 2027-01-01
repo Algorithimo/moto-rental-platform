@@ -1,5 +1,12 @@
 <Project>
 
+  <!-- The rules of .NET and of the style of .editorconfig are checked by the build. A local build and the build of
+       the image only warn: the step Build of the pipeline is what refuses a warning. -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+  </PropertyGroup>
+
   <!-- The pipeline restores with -p:AuditAsError=true: a package with a known vulnerability (NU1901 to NU1904),
        direct or brought by another, or advisories that could not be read (NU1900, NU1905), fail the restore.
        A local restore and the build of the image only warn. What to do when it stops: "When an advisory stops

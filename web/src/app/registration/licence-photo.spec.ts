@@ -109,4 +109,17 @@ describe('the photo of the licence', () => {
       expect(screen.button('Send')).toBeTruthy();
     }
   });
+
+  it('UT-044 refuses a file of one byte over 5 MB when it is chosen, and accepts exactly 5 MB', async () => {
+    const screen = await openedPhoto();
+
+    await pick(screen, fileOf('cnh.png', 5 * 1024 * 1024 + 1));
+    expect(screen.said('[role="alert"] p')).toEqual(['The photo is larger than 5 MB']);
+    expect(screen.said('button')).toEqual(['Sign out', 'Choose another']);
+
+    await pick(screen, fileOf('cnh.png', 5 * 1024 * 1024));
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    expect(screen.button('Send')).toBeTruthy();
+    screen.http.expectNone(() => true);
+  });
 });

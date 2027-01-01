@@ -6,6 +6,14 @@ import { RouterLink } from '@angular/router';
 import { ApiClient, Driver } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
 
+/** The refusals that can be told before the file leaves, with the sentences of the API. */
+function wrongWith({ name, size }: File): string | undefined {
+  if (!/\.(png|bmp|jpe?g)$/i.test(name)) {
+    return 'Invalid image format. Only PNG, BMP and JPEG are allowed';
+  }
+  return size > 5 * 1024 * 1024 ? 'The photo is larger than 5 MB' : undefined;
+}
+
 /** The photo of the licence (the prototype, screen "photo"). */
 @Component({
   selector: 'app-licence-photo',
@@ -97,7 +105,7 @@ export class LicencePhoto {
     }
     this.file.set(file);
     // the sentence of the API, which has the last word: the first bytes are read only there (D268)
-    this.ofTheFile.set(/\.(png|bmp|jpe?g)$/i.test(file.name) ? undefined : 'Invalid image format. Only PNG, BMP and JPEG are allowed');
+    this.ofTheFile.set(wrongWith(file));
     // the button that opened the window is gone
     this.focus('.actions button');
   }

@@ -565,3 +565,16 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  7 passed (7)
 
+=== red 39 (exit 1): **/licence-photo.spec.ts
+     × UT-044 refuses a file of one byte over 5 MB when it is chosen, and accepts exactly 5 MB 22ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-044 refuses a file of one byte over 5 MB when it is chosen, and accepts exactly 5 MB
+AssertionError: expected [] to deeply equal [ 'The photo is larger than 5 MB' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+
+=== green 39 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+

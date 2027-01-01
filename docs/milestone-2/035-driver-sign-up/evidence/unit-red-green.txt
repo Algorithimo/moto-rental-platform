@@ -684,3 +684,27 @@ Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Fu
  Test Files  1 passed (1)
       Tests  12 passed (12)
 
+=== red 44 (exit 1): **/licence-photo.spec.ts
+     × UT-042 shows "File is required" of the API, and offers another file 38ms
+     × shows the refusal of the API of a content that is not of the name, and of a file too large 24ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-042 shows "File is required" of the API, and offers another file
+AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ [ 'File is required' ], …(2) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > shows the refusal of the API of a content that is not of the name, and of a file too large
+AssertionError: expected [ [], [ 'cnh.png' ], …(1) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'File is required' ] } } }
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'Invalid image format. Only PNG, BMP and JPEG are allowed' ] } } }
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+     Errors  2 errors
+
+=== green 44 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+

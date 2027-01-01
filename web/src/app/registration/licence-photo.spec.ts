@@ -206,4 +206,28 @@ describe('the photo of the licence', () => {
     expect(screen.said('a')).not.toContain('Choose a motorcycle');
     expect(screen.said('a')).toContain('See my registration');
   });
+
+  it('UT-042 shows "File is required" of the API, and offers another file', async () => {
+    const screen = await openedPhoto();
+    await pick(screen, fileOf('licence.png'));
+
+    await refused(screen, await sent(screen), { errors: { file: ['File is required'] } }, 400);
+
+    expect(refusalShown(screen)).toEqual([['File is required'], ['licence.png'], ['Sign out', 'Choose another']]);
+    expect(screen.said('[role="status"]')).toEqual([]);
+    expect(screen.all('progress')).toEqual([]);
+    expect(document.activeElement).toBe(screen.page().querySelector('h1'));
+  });
+
+  it('shows the refusal of the API of a content that is not of the name, and of a file too large', async () => {
+    const screen = await openedPhoto();
+    await pick(screen, fileOf('cnh.png'));
+    await refused(screen, await sent(screen), { errors: { file: ['Invalid image format. Only PNG, BMP and JPEG are allowed'] } }, 400);
+    expect(refusalShown(screen)).toEqual([['Invalid image format. Only PNG, BMP and JPEG are allowed'], ['cnh.png'], ['Sign out', 'Choose another']]);
+
+    await pick(screen, fileOf('other.png'));
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    await refused(screen, await sent(screen), { detail: 'The photo is larger than 5 MB' }, 413);
+    expect(refusalShown(screen)).toEqual([['The photo is larger than 5 MB'], ['other.png'], ['Sign out', 'Choose another']]);
+  });
 });

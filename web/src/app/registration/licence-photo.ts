@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, Driver } from '../api/api-client';
-import { sentenceOf } from '../api/refusal';
+import { refusalOf, sentenceOf } from '../api/refusal';
 
 /** The refusals that can be told before the file leaves, with the sentences of the API. */
 function wrongWith({ name, size }: File): string | undefined {
@@ -146,14 +146,26 @@ export class LicencePhoto {
     this.api
       .sendLicencePhoto(this.file()!)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((answer) => {
-        if (typeof answer === 'number') {
-          this.sent.set(answer);
-        } else {
-          this.received.set(answer);
-          this.focus('h1');
-        }
+      .subscribe({
+        next: (answer) => {
+          if (typeof answer === 'number') {
+            this.sent.set(answer);
+          } else {
+            this.received.set(answer);
+            this.focus('h1');
+          }
+        },
+        error: (error: unknown) => this.failed(error),
       });
+  }
+
+  private failed(error: unknown): void {
+    this.sent.set(undefined);
+    const refusal = refusalOf(error);
+    if (refusal.answered) {
+      this.ofTheFile.set(refusal.fields['file'] ?? refusal.sentence);
+    }
+    this.focus('h1');
   }
 
   protected sizeOf({ size }: File): string {

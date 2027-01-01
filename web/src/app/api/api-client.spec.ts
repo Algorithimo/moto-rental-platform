@@ -7,7 +7,9 @@ import { Session } from '../auth/session';
 import { DRIVER, FakeProvider, provideApp, tokensOf } from '../auth/testing';
 import { APP_CONFIG } from '../config/app-config';
 import { ApiClient, ApiStatus } from './api-client';
+import { ok, pageOf } from '../motorcycles/testing';
 import { D1 } from '../registration/testing';
+import { AVAILABLE_URL, BIKES, PLANS, PLANS_URL } from '../rental/testing';
 
 describe('ApiClient.health', () => {
   let http: HttpTestingController;
@@ -319,5 +321,36 @@ describe('ApiClient, the photo of the licence', () => {
     expect(provider.asked.filter((what) => what === 'renew')).toEqual(['renew']);
     request.flush(stored);
     expect(told).toEqual([D1]);
+  });
+});
+
+describe('ApiClient: what there is to rent', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } }],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('gives the plans that are in the envelope', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).plans().subscribe((plans) => answers.push(plans));
+    http.expectOne(PLANS_URL).flush(ok(PLANS));
+
+    expect(answers).toEqual([PLANS]);
+  });
+
+  it('asks for a page of the free motorcycles and gives the page in the envelope', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).availableMotorcycles(2).subscribe((page) => answers.push(page));
+    http.expectOne(`${AVAILABLE_URL}?page=2`).flush(ok(pageOf(BIKES.slice(5), 2, 6)));
+
+    expect(answers).toEqual([pageOf(BIKES.slice(5), 2, 6)]);
   });
 });

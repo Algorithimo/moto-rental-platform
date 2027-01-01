@@ -17,6 +17,20 @@ export interface Motorcycle extends NewMotorcycle {
   id: string;
 }
 
+/** A plan of rental, with the dates of a rental of it made today. Amounts are in reais. */
+export interface Plan {
+  plan: string;
+  days: number;
+  dailyRate: number;
+  totalAmount: number;
+  /** Of the value of the unused days; 0 with no penalty. */
+  earlyReturnPenaltyPercent: number;
+  extraDayCharge: number;
+  /** Days with a time of midnight and no zone. */
+  startDate: string;
+  expectedEndDate: string;
+}
+
 /** What was stored about a registration. The last three are null when the event kept with it cannot be read. */
 export interface Notification {
   id: string;
@@ -100,6 +114,22 @@ export class ApiClient {
   /** Newest first. */
   notifications(page: number): Observable<Page<Notification>> {
     return this.http.get<Success<Page<Notification>>>(`${this.config.apiUrl}/api/admin/notifications`, { params: { page } }).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** From the shortest to the longest. */
+  plans(): Observable<Plan[]> {
+    return this.http.get<Success<Plan[]>>(`${this.config.apiUrl}/api/rentals/plans`).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The ones with no active rental, by model and then by plate. */
+  availableMotorcycles(page: number): Observable<Page<Motorcycle>> {
+    return this.http.get<Success<Page<Motorcycle>>>(`${this.config.apiUrl}/api/motorcycles/available`, { params: { page } }).pipe(
       map(({ data }) => data),
       timeout(LIMIT),
     );

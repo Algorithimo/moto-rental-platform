@@ -18,7 +18,7 @@ The tests are in `MotorcycleRental/tests`; the run on the local stack is [stack.
 
 In the log of the worker no line has one: what it does belongs to no trace until #42.
 
-The whole suite: 863 unit and 860 integration tests before, 878 and 881 after, none failing ([suite.txt](evidence/suite.txt)). The runs that were red before the code are in [red-runs.txt](evidence/red-runs.txt), the rules broken on purpose in [breaks.txt](evidence/breaks.txt), and the checkers in [checkers.txt](evidence/checkers.txt).
+The whole suite: 863 unit and 860 integration tests before, 878 and 881 after, none failing, and the same after `main` was merged with #34, with the 244 tests of `web/` ([suite.txt](evidence/suite.txt)). The runs that were red before the code are in [red-runs.txt](evidence/red-runs.txt), the rules broken on purpose in [breaks.txt](evidence/breaks.txt), and the checkers in [checkers.txt](evidence/checkers.txt).
 
 ## The checks on the stack
 

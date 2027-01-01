@@ -16,12 +16,14 @@ namespace MotorcycleRental.UnitTests.Application;
 /// An expected refusal is a normal answer: the log keeps its message and not the exception. What nobody expected
 /// keeps its stack (#256).
 /// </summary>
-public class ExpectedRefusalLogTests
+public class ExpectedRefusalLogTests : IDisposable
 {
     private static readonly DateTime Today = new(2026, 3, 1);
     private static readonly FixedClock Clock = FixedClock.On(2026, 3, 1);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingLogger<DriverService> _driverLog = new();
     private readonly RecordingLogger<MotorcycleService> _motorcycleLog = new();
     private readonly RecordingLogger<RentalService> _rentalLog = new();

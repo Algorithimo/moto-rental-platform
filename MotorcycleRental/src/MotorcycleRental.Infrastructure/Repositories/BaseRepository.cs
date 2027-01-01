@@ -7,8 +7,8 @@ namespace MotorcycleRental.Infrastructure.Repositories
 {
     public abstract class BaseRepository<T> : IBaseRepository<T> where T : BaseEntity
     {
-        protected readonly AppDbContext Context;
-        protected readonly DbSet<T> DbSet;
+        protected AppDbContext Context { get; }
+        protected DbSet<T> DbSet { get; }
 
         protected BaseRepository(AppDbContext context)
         {

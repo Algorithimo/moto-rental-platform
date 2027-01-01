@@ -11,13 +11,15 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>A return stores the charge that has to be asked for, and nothing else does (#320).</summary>
-public class ReturnPaymentTests
+public class ReturnPaymentTests : IDisposable
 {
     // Created on 10 June 2030: it starts on the 11th and is expected back on the 18th
     private static readonly FixedClock Clock = FixedClock.On(2030, 6, 10);
     private static readonly DateTime ExpectedEnd = new(2030, 6, 18);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly Rental _rental = Renting.Rental(RentalPlan.Days7, new DateTime(2030, 6, 10));
     private readonly RentalService _service;
 

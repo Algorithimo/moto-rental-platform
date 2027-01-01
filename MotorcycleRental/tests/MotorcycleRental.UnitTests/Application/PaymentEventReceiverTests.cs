@@ -8,13 +8,15 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What is done with each event, and what the log tells of it. True is an event that needs no other delivery.</summary>
-public class PaymentEventReceiverTests
+public class PaymentEventReceiverTests : IDisposable
 {
     private const string Rental = "3f2504e0-4f89-11d3-9a0c-0305e82c3301";
     private static readonly byte[] Key = RandomNumberGenerator.GetBytes(32);
     private static readonly FixedClock Now = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingLogger<PaymentEventReceiver> _log = new();
 
     private Task<bool> ReceiveAsync(string body, string id = "evt_1", int secondsAgo = 0, byte[]? key = null)

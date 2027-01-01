@@ -117,8 +117,11 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
 
         var driver = await client.PostAsync("/api/drivers", new
         {
-            name = "Driver One", cnpj = "12345678000195",
-            birthDate = "2008-12-25T10:00:00-03:00", cnhNumber = "12345678901", cnhType = "A"
+            name = "Driver One",
+            cnpj = "12345678000195",
+            birthDate = "2008-12-25T10:00:00-03:00",
+            cnhNumber = "12345678901",
+            cnhType = "A"
         });
 
         driver.AssertCreated();

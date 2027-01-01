@@ -1,0 +1,115 @@
+V12 to V14. Each sample was one commit on the tip of the branch of the issue, pushed to pull request 345, and taken out after "Build and test" ended (git reset --hard to 8ea2779 and git push --force-with-lease).
+
+==================
+Sample 1: commit b5ea667d0a127bd083d777f19513fbd94d7a3d6c on the tip of claude/project-thread-gygzch, over 8ea27792893ea95588a317c53e74aef2e363afcf
+diff --git a/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
+index 6db5df8..87ac963 100644
+--- a/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
++++ b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
+@@ -24,3 +24,3 @@ namespace MotorcycleRental.Domain.Entities
+             SetModel(model);
+-            Plate = new Plate(plate);
++            Plate =   new Plate(plate);
+         }
+run https://github.com/Algorithimo/moto-rental-platform/actions/runs/53146379083
+Build and test: failure
+  success  Set up job
+  success  Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success  Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+  success  Cache NuGet packages
+  success  Restore
+  success  Build
+  failure  Format
+  skipped  Unit and architecture tests
+  skipped  Integration tests
+  failure  Coverage report
+  success  Upload coverage and test results
+  success  Tests of the checkers and of the reports
+  success  Identifiers and counts of the artifacts
+  success  Code references of the pages
+  success  The roadmap pages by themselves
+  success  The roadmap against GitHub
+  success  Form of the plans added by the pull request
+  skipped  Post Cache NuGet packages
+  skipped  Post Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+  success  Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success  Complete job
+
+==================
+Sample 2: commit cd8c579427c69768db2106587e679a97d0c6f061 on the tip of claude/project-thread-gygzch, over 8ea27792893ea95588a317c53e74aef2e363afcf
+diff --git a/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
+index 6db5df8..4cd44a9 100644
+--- a/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
++++ b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
+@@ -24,2 +24,3 @@ namespace MotorcycleRental.Domain.Entities
+             SetModel(model);
++            int neverUsed;
+             Plate = new Plate(plate);
+run https://github.com/Algorithimo/moto-rental-platform/actions/runs/53146744854
+Build and test: failure
+  success  Set up job
+  success  Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success  Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+  success  Cache NuGet packages
+  success  Restore
+  failure  Build
+  skipped  Format
+  skipped  Unit and architecture tests
+  skipped  Integration tests
+  failure  Coverage report
+  success  Upload coverage and test results
+  success  Tests of the checkers and of the reports
+  success  Identifiers and counts of the artifacts
+  success  Code references of the pages
+  success  The roadmap pages by themselves
+  success  The roadmap against GitHub
+  success  Form of the plans added by the pull request
+  skipped  Post Cache NuGet packages
+  skipped  Post Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+  success  Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success  Complete job
+lines of Build and test:
+##[error]/home/runner/work/moto-rental-platform/moto-rental-platform/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs(25,17): error CS0168: The variable 'neverUsed' is declared but never used
+    0 Warning(s)
+    1 Error(s)
+##[error]Process completed with exit code 1.
+
+==================
+Sample 3: commit 57c99f0e99f288806029490f605ce23ea690729c on the tip of claude/project-thread-gygzch, over 8ea27792893ea95588a317c53e74aef2e363afcf
+diff --git a/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
+index 6db5df8..ea82f4d 100644
+--- a/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
++++ b/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs
+@@ -19,2 +19,4 @@ namespace MotorcycleRental.Domain.Entities
+
++        private static void NeverCalled() { }
++
+         public Motorcycle(string identifier, int year, string model, string plate, DateTime today)
+run https://github.com/Algorithimo/moto-rental-platform/actions/runs/53146982682
+Build and test: failure
+  success  Set up job
+  success  Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success  Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+  success  Cache NuGet packages
+  success  Restore
+  failure  Build
+  skipped  Format
+  skipped  Unit and architecture tests
+  skipped  Integration tests
+  failure  Coverage report
+  success  Upload coverage and test results
+  success  Tests of the checkers and of the reports
+  success  Identifiers and counts of the artifacts
+  success  Code references of the pages
+  success  The roadmap pages by themselves
+  success  The roadmap against GitHub
+  success  Form of the plans added by the pull request
+  skipped  Post Cache NuGet packages
+  skipped  Post Run actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+  success  Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+  success  Complete job
+lines of Build and test:
+##[error]/home/runner/work/moto-rental-platform/moto-rental-platform/MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs(20,29): error IDE0051: Private member 'Motorcycle.NeverCalled' is unused (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0051)
+    0 Warning(s)
+    1 Error(s)
+##[error]Process completed with exit code 1.

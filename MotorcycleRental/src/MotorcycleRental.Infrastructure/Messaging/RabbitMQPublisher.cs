@@ -27,13 +27,15 @@ namespace MotorcycleRental.Infrastructure.Messaging
             _logger = logger;
         }
 
+        private static readonly JsonSerializerOptions MessageJson = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            WriteIndented = true
+        };
+
         public Task PublishAsync<T>(T message, string? routingKey = null) where T : IDomainEvent
         {
-            var messageBody = JsonSerializer.Serialize(message, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                WriteIndented = true
-            });
+            var messageBody = JsonSerializer.Serialize(message, MessageJson);
 
             var body = Encoding.UTF8.GetBytes(messageBody);
             var actualRoutingKey = routingKey ?? _options.RoutingKey;
@@ -113,6 +115,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
             {
                 _logger.LogError(ex, "Error disposing RabbitMQ connection");
             }
+            GC.SuppressFinalize(this);
         }
     }
 }

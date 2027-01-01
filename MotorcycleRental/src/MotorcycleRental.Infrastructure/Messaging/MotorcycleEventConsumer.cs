@@ -197,13 +197,12 @@ namespace MotorcycleRental.Infrastructure.Messaging
                 Encoding.UTF8.GetBytes(JsonSerializer.Serialize(dlqMessage)));
         }
 
+        private static readonly JsonSerializerOptions MessageJson = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
         // PROCESSAR MENSAGEM
         private async Task ProcessMessage(string message)
         {
-            var motorcycleCreatedEvent = JsonSerializer.Deserialize<MotorcycleCreatedEvent>(message, new JsonSerializerOptions
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-            });
+            var motorcycleCreatedEvent = JsonSerializer.Deserialize<MotorcycleCreatedEvent>(message, MessageJson);
 
             if (motorcycleCreatedEvent == null)
             {
@@ -283,6 +282,7 @@ namespace MotorcycleRental.Infrastructure.Messaging
 
             base.Dispose();
             _logger.LogInformation("MotorcycleEventConsumer disposed");
+            GC.SuppressFinalize(this);
         }
     }
 }

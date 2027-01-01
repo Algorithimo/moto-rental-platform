@@ -49,7 +49,11 @@ jobs:
         run: dotnet restore MotorcycleRental/MotorcycleRental.sln -p:AuditAsError=true
 
       - name: Build
-        run: dotnet build MotorcycleRental/MotorcycleRental.sln --no-restore --configuration Release
+        # Any warning fails here, and only here: a local build and the build of the image still warn.
+        run: dotnet build MotorcycleRental/MotorcycleRental.sln --no-restore --configuration Release -warnaserror
+
+      - name: Format
+        run: dotnet format MotorcycleRental/MotorcycleRental.sln --no-restore --verify-no-changes
 
       - name: Unit and architecture tests
         run: >

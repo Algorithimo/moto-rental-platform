@@ -15,11 +15,13 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What a service answers when it says no, and what it does when it cannot do the work (#163).</summary>
-public class ErrorKindTests
+public class ErrorKindTests : IDisposable
 {
     private static readonly FixedClock TenthOfJune2030 = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
 
     private DriverService Drivers() => new(_unitOfWork, new RecordingStorage(), new CreateDriverRequestValidator(TenthOfJune2030),
         NullLogger<DriverService>.Instance, TenthOfJune2030);

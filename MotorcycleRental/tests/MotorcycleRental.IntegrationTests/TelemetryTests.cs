@@ -15,6 +15,8 @@ namespace MotorcycleRental.IntegrationTests;
 [Collection(ApiCollection.Name)]
 public class TelemetryTests(ApiFixture api) : IAsyncLifetime
 {
+    private static readonly string[] PartsOfAConnectionString = ["Username=", "Host="];
+
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
@@ -89,7 +91,7 @@ public class TelemetryTests(ApiFixture api) : IAsyncLifetime
             "db.client.connection.count", "dotnet.process.memory.working_set", "moto-rental-api", "api/rentals"
         ];
         Assert.Equal([], expected.Where(name => !receiver.Has(name, Receiver.Metrics)));
-        Assert.Equal([], new[] { "Username=", "Host=" }.Where(text => receiver.Has(text)));
+        Assert.Equal([], PartsOfAConnectionString.Where(text => receiver.Has(text)));
     }
 
     [Fact]

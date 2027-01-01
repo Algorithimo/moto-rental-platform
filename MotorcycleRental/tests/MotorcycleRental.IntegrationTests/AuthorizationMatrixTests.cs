@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
@@ -147,7 +148,7 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         else if (method is "POST" or "PUT") request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
 
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
-        return ((int)response.StatusCode).ToString();
+        return ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture);
     }
 }
 

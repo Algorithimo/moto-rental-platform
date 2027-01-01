@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
@@ -15,7 +16,7 @@ namespace MotorcycleRental.Api.OpenApi
         {
             var responses = operation.Responses ??= [];
 
-            void Add(int status, string description) => responses.TryAdd(status.ToString(), new OpenApiResponse { Description = description });
+            void Add(int status, string description) => responses.TryAdd(status.ToString(CultureInfo.InvariantCulture), new OpenApiResponse { Description = description });
 
             Add(StatusCodes.Status429TooManyRequests, "Too many requests from this address: Retry-After says in how many seconds to try again.");
             if (operation.RequestBody is { Content: { } content })

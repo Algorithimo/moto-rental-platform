@@ -156,11 +156,11 @@ internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository
     public Task RecordAcceptedAsync(ClaimedCharge claim, DateTime acceptedAt, DateTime nextAttemptAt) =>
         RecordAsync(("accepted", claim.RentalId, null, acceptedAt, nextAttemptAt));
 
-    public Task RecordRefusedAsync(ClaimedCharge claim, string error) =>
-        RecordAsync(("refused", claim.RentalId, error, null, null));
+    public Task RecordRefusedAsync(ClaimedCharge claim, string reason) =>
+        RecordAsync(("refused", claim.RentalId, reason, null, null));
 
-    public Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt) =>
-        RecordAsync(("failed", claim.RentalId, error, null, nextAttemptAt));
+    public Task RecordFailedAsync(ClaimedCharge claim, string reason, DateTime nextAttemptAt) =>
+        RecordAsync(("failed", claim.RentalId, reason, null, nextAttemptAt));
 
     /// <summary>What the next confirmations are answered.</summary>
     public PaymentConfirmation Confirmation { get; set; } = new(ConfirmationOutcome.PaidNow);

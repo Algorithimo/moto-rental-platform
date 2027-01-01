@@ -1,0 +1,37 @@
+# The rules of the C# code. What the pipeline does with them: "Build and test" in .github/workflows/ci.yml.
+# Nothing above this folder counts.
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+
+# latest-recommended (Directory.Build.props) turns on no style rule: these are the ones asked for here.
+dotnet_diagnostic.IDE0036.severity = warning
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.IDE0044.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+
+# Off everywhere. The first asks to rewrite every call to the log and to move its text, the second to put a
+# condition around calls. Both are about speed, which no measurement of this project asks for.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA1873.severity = none
+
+[src/**/*.cs]
+# The factories on ApiResponse<T> are how every service of this repository answers.
+dotnet_diagnostic.CA1000.severity = none
+
+[tests/**/*.cs]
+# A test is named after the scenario it proves, with underscores.
+dotnet_diagnostic.CA1707.severity = none
+# A collection of xUnit is named after what it collects: ApiCollection.
+dotnet_diagnostic.CA1711.severity = none
+# Left out by size, not by its merit: 51 places in the DisposeAsync of the test classes, and no automatic fix.
+dotnet_diagnostic.CA1816.severity = suggestion
+
+# Written by Entity Framework, and a migration is not edited.
+[**/Migrations/*.cs]
+generated_code = true

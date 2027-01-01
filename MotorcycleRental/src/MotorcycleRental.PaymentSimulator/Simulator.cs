@@ -66,6 +66,7 @@ namespace MotorcycleRental.PaymentSimulator
             await Task.WhenAll(_chargesServer.StopAsync(), _controlsServer.StopAsync());
             await _chargesServer.DisposeAsync();
             await _controlsServer.DisposeAsync();
+            _delivery.Dispose();
         }
 
         private static WebApplication Server(string url, string secret, Func<HttpRequest, Task<Answer>> route)

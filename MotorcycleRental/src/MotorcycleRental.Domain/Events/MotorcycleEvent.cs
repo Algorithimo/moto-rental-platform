@@ -8,7 +8,7 @@ namespace MotorcycleRental.Domain.Events
         public Guid MotorcycleId { get; private set; }
         public EventType EventType { get; private set; }
         public int Year { get; private set; }
-        public string EventData { get; private set; }
+        public string EventData { get; private set; } = null!;
         public DateTime? ProcessedAt { get; private set; }
 
         /// <summary>The id of the event this row was made from; the same event is stored once.</summary>

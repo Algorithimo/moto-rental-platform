@@ -83,7 +83,7 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
     private Task<int> RentalsAsync() => api.OnDatabaseAsync(db => db.Rentals.CountAsync());
 
     /// <summary>The reference cleared, as the migration of #24 left the drivers of before it.</summary>
-    private Task ClearPhotoAsync(Guid driver) => api.OnDatabaseAsync(db => db.Database
+    private Task<int> ClearPhotoAsync(Guid driver) => api.OnDatabaseAsync(db => db.Database
         .ExecuteSqlAsync($"""UPDATE "Drivers" SET "CNHImageUrl" = NULL WHERE "Id" = {driver}"""));
 
     [Fact]

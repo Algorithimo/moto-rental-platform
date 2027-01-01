@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -396,7 +397,7 @@ public class RequestLogTests(ApiFixture api)
     private WebApplicationFactory<Program> RecordedHost(RecordedLog log, int permits = 0, Action<IWebHostBuilder>? configure = null) =>
         api.NewHost(b =>
         {
-            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
+            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString(CultureInfo.InvariantCulture));
             b.ConfigureTestServices(services => services.AddSingleton<ILoggerFactory>(log));
             configure?.Invoke(b);
         });
@@ -465,7 +466,7 @@ public class RequestLogTests(ApiFixture api)
     private WebApplicationFactory<Program> LoggedHost(RecordingLogger log, int permits = 0, Action<IWebHostBuilder>? configure = null) =>
         api.NewHost(b =>
         {
-            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
+            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString(CultureInfo.InvariantCulture));
             b.ConfigureTestServices(services => services.AddSingleton<ILogger<RequestLoggingMiddleware>>(log));
             configure?.Invoke(b);
         });

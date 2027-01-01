@@ -6,9 +6,11 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>Step 2 of the goal with no broker: what happens when the platform hears that a motorcycle was registered.</summary>
-public class MotorcycleCreatedHandlerTests
+public class MotorcycleCreatedHandlerTests : IDisposable
 {
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
 
     private MotorcycleCreatedHandler Handler(int cutoffYear = 2024) => new(_unitOfWork, new MotorcycleNotificationSettings(cutoffYear));
 

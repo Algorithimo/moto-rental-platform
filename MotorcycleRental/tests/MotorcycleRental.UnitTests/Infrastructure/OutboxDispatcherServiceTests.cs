@@ -10,9 +10,11 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Infrastructure;
 
 /// <summary>The loop that sends the waiting events: how long it waits, and that nothing stops it.</summary>
-public class OutboxDispatcherServiceTests
+public class OutboxDispatcherServiceTests : IDisposable
 {
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly PublisherThatFailsAtFirst _publisher = new();
     private readonly InstantDelays _clock = new();
 

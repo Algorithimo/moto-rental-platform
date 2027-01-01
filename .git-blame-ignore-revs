@@ -3,3 +3,6 @@
 
 # Line endings normalized to LF, nothing else (#274)
 1ea36b8c9c25ac7c71f8dc9fb019e49fc5cde21e
+
+# C# code formatted with dotnet format whitespace, nothing else (#344)
+67036761ac7d99507fe27a8a0c26fb1e7af592d0

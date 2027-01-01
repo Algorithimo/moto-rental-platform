@@ -23,9 +23,9 @@ namespace MotorcycleRental.Api.OpenApi
 
         private bool OffersTheSignIn => !string.IsNullOrWhiteSpace(_authorizationUrl) && !string.IsNullOrWhiteSpace(_tokenUrl);
 
-        public void Apply(OpenApiDocument document, DocumentFilterContext context)
+        public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
         {
-            document.AddComponent<IOpenApiSecurityScheme>(Token, new OpenApiSecurityScheme
+            swaggerDoc.AddComponent<IOpenApiSecurityScheme>(Token, new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.Http,
                 Scheme = "bearer",
@@ -34,7 +34,7 @@ namespace MotorcycleRental.Api.OpenApi
             });
 
             if (!OffersTheSignIn) return;
-            document.AddComponent<IOpenApiSecurityScheme>(SignIn, new OpenApiSecurityScheme
+            swaggerDoc.AddComponent<IOpenApiSecurityScheme>(SignIn, new OpenApiSecurityScheme
             {
                 Type = SecuritySchemeType.OAuth2,
                 Description = "The page of the identity provider asks for the e-mail and the password, and the token is sent by itself.",

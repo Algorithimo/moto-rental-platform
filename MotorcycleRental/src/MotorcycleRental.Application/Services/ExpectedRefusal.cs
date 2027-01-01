@@ -43,6 +43,7 @@ namespace MotorcycleRental.Application.Services
             }
             catch (DomainException ex) when (Array.Find(expected, e => e._type.IsInstanceOfType(ex)) is { } refusal)
             {
+#pragma warning disable CA2254 // each expected refusal brings its own text of the log
                 if (refusal._keepsException)
                 {
                     logger.LogWarning(ex, refusal._entry);
@@ -51,6 +52,7 @@ namespace MotorcycleRental.Application.Services
                 {
                     logger.LogWarning(refusal._entry, ex.Message);
                 }
+#pragma warning restore CA2254
 
                 return refusal._notFound
                     ? ApiResponse<T>.NotFound(ex.Message)

@@ -33,6 +33,6 @@ public sealed class StoppedRentals : IAsyncDisposable
         await RunAsync(_api, "DROP FUNCTION wait_for_the_test() CASCADE");
     }
 
-    private static Task RunAsync(ApiFixture api, string sql) =>
+    private static Task<int> RunAsync(ApiFixture api, string sql) =>
         api.OnDatabaseAsync(db => db.Database.ExecuteSqlRawAsync(sql, CancellationToken.None));
 }

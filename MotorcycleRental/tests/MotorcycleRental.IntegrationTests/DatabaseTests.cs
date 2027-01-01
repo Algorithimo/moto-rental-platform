@@ -27,6 +27,6 @@ public class DatabaseTests(ApiFixture api)
     [Fact]
     public void The_suite_runs_without_a_broker()
     {
-        Assert.DoesNotContain(api.HostedServices(), type => type.Namespace!.StartsWith("MotorcycleRental"));
+        Assert.DoesNotContain(api.HostedServices(), type => type.Namespace!.StartsWith("MotorcycleRental", StringComparison.Ordinal));
     }
 }

@@ -34,8 +34,11 @@ public class RequestMistakeTests(ApiFixture api) : IAsyncLifetime
     {
         var fields = new Dictionary<string, string>
         {
-            ["name"] = "\"Driver One\"", ["cnpj"] = "\"12345678000195\"",
-            ["birthDate"] = "\"1990-05-15\"", ["cnhNumber"] = "\"12345678901\"", ["cnhType"] = "\"A\"",
+            ["name"] = "\"Driver One\"",
+            ["cnpj"] = "\"12345678000195\"",
+            ["birthDate"] = "\"1990-05-15\"",
+            ["cnhNumber"] = "\"12345678901\"",
+            ["cnhType"] = "\"A\"",
             [field] = json
         };
         return "{" + string.Join(",", fields.Select(f => $"\"{f.Key}\":{f.Value}")) + "}";

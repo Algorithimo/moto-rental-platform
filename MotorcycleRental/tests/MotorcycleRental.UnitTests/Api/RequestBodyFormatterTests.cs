@@ -91,7 +91,9 @@ public class RequestBodyFormatterTests
 
     private sealed record WithReadOnly(string? Name, int? Count)
     {
+#pragma warning disable CA1822 // a static member would stop being a field of the request, which is what the test is about
         public int Total => 1;
+#pragma warning restore CA1822
     }
 
     private sealed class WithReadOnlyValidator : AbstractValidator<WithReadOnly>

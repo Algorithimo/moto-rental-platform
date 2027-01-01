@@ -36,7 +36,9 @@ public class TransientFailuresTests
         { "a refusal of the domain", new InvalidDomainOperationException("Cannot update plate while motorcycle has active rentals") },
         { "a record changed by another request", new ConcurrencyConflictException("The record was changed by another request") },
         { "a value nobody can use", new ArgumentException("Bad value") },
+#pragma warning disable CA2201 // the test is about an exception of the runtime
         { "an error of the program", new NullReferenceException() },
+#pragma warning restore CA2201
         { "an error of the database driver that is not transient", new NpgsqlException("Bad command") },
         { "a save refused by the database", new DbUpdateException("Save failed", new NpgsqlException("Bad command")) },
     };

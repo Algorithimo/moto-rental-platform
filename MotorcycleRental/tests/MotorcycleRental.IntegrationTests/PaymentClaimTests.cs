@@ -24,7 +24,7 @@ public class PaymentClaimTests(ApiFixture api) : IAsyncLifetime
     private Task<IReadOnlyList<ClaimedCharge>> ClaimAsync(DateTime now, int max = 10) =>
         api.OnDatabaseAsync(db => new PaymentRepository(db).ClaimDueAsync(now, now.AddSeconds(15), max, TestContext.Current.CancellationToken));
 
-    private Task RecordAsync(Func<IPaymentRepository, Task> record) => api.OnDatabaseAsync(async db =>
+    private Task<bool> RecordAsync(Func<IPaymentRepository, Task> record) => api.OnDatabaseAsync(async db =>
     {
         await record(new PaymentRepository(db));
         return true;

@@ -1,0 +1,11 @@
+V10, one file of each of the eight projects put out of format, not committed. dotnet format --verify-no-changes ended with 2:
+MotorcycleRental\src\MotorcycleRental.Domain\Entities\BaseEntity.cs(3,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\src\MotorcycleRental.Application\Common\BusinessClock.cs(3,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\src\MotorcycleRental.Application\Common\BusinessClock.cs(7,1): error WHITESPACE: Corrigir a formatação de espaço em branco. Substituir 4 caracteres por '\s\s\s\s'.
+MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(7,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\src\MotorcycleRental.Api\Clock\BusinessTimeZoneSetting.cs(3,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\src\MotorcycleRental.Api\Clock\BusinessTimeZoneSetting.cs(4,1): error WHITESPACE: Corrigir a formatação de espaço em branco. Substituir 4 caracteres por '\s\s\s\s'.
+MotorcycleRental\tests\MotorcycleRental.UnitTests\Api\AuthenticationSettingsTests.cs(9,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\tests\MotorcycleRental.IntegrationTests\ApiDocumentTests.cs(21,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\src\MotorcycleRental.Worker\WorkerHost.cs(9,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.
+MotorcycleRental\src\MotorcycleRental.PaymentSimulator\Charges.cs(3,5): error WHITESPACE: Corrigir a formatação de espaço em branco. Excluir 2 caracteres.

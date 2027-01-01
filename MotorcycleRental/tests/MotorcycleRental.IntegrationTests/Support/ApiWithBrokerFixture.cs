@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -45,7 +46,7 @@ public sealed class ApiWithBrokerFixture : ApiFixture
             ["ConnectionStrings:DefaultConnection"] = ConnectionString,
             ["Messaging:Provider"] = "RabbitMQ",
             ["RabbitMQ:HostName"] = _rabbit.Hostname,
-            ["RabbitMQ:Port"] = _rabbit.GetMappedPublicPort(5672).ToString(),
+            ["RabbitMQ:Port"] = _rabbit.GetMappedPublicPort(5672).ToString(CultureInfo.InvariantCulture),
             ["RabbitMQ:UserName"] = User,
             ["RabbitMQ:Password"] = Secret,
             // A pace for tests, which wait for what the worker sends
@@ -76,7 +77,7 @@ public sealed class ApiWithBrokerFixture : ApiFixture
     {
         builder.UseSetting("Messaging:Provider", "RabbitMQ");
         builder.UseSetting("RabbitMQ:HostName", _rabbit.Hostname);
-        builder.UseSetting("RabbitMQ:Port", _rabbit.GetMappedPublicPort(5672).ToString());
+        builder.UseSetting("RabbitMQ:Port", _rabbit.GetMappedPublicPort(5672).ToString(CultureInfo.InvariantCulture));
         builder.UseSetting("RabbitMQ:UserName", User);
         builder.UseSetting("RabbitMQ:Password", Secret);
     }

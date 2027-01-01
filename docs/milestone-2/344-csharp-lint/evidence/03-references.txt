@@ -1,0 +1,9 @@
+V7, check-references.mjs. The text printed for each reference, before any change and at the end, with the line number left out: identical.
+before: 168 references, 0 broken
+after: 168 references, 0 broken
+
+The four references that moved, in docs/diagnosis.md:
+MotorcycleEventConsumer.cs 217 -> 216
+RabbitMQPublisher.cs 41 -> 43
+RabbitMQPublisher.cs 81 -> 83
+MotorcycleRepository.cs 48 -> 50

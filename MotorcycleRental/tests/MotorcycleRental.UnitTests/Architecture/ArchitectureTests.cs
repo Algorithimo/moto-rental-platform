@@ -39,7 +39,7 @@ public class ArchitectureTests
     public void The_domain_depends_on_nothing_but_the_base_library()
     {
         // "netstandard" is a facade of the base library; the coverage tool adds it when it instruments the assembly.
-        Assert.All(References(Domain), name => Assert.True(name.StartsWith("System.") || name is "netstandard" or "mscorlib", name));
+        Assert.All(References(Domain), name => Assert.True(name.StartsWith("System.", StringComparison.Ordinal) || name is "netstandard" or "mscorlib", name));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class ArchitectureTests
         // and the tracker that the coverage tool adds when it instruments the assembly.
         var declared = Worker.GetTypes()
             .Select(t => t.FullName!)
-            .Where(name => !name.Contains('<') && !name.StartsWith("Coverlet."))
+            .Where(name => !name.Contains('<') && !name.StartsWith("Coverlet.", StringComparison.Ordinal))
             .Order(StringComparer.Ordinal);
         Assert.Equal(["MotorcycleRental.Worker.WorkerHost", "Program"], declared);
     }
@@ -123,7 +123,7 @@ public class ArchitectureTests
     public void The_payment_simulator_and_the_platform_do_not_know_each_other()
     {
         // It stands for a company outside: what they share is the contract of ADR 0012, and no code.
-        Assert.DoesNotContain(References(PaymentSimulator), name => name.StartsWith("MotorcycleRental."));
+        Assert.DoesNotContain(References(PaymentSimulator), name => name.StartsWith("MotorcycleRental.", StringComparison.Ordinal));
         Assert.All([Domain, Application, Infrastructure, Api, Worker],
             platform => Assert.DoesNotContain("MotorcycleRental.PaymentSimulator", References(platform)));
     }

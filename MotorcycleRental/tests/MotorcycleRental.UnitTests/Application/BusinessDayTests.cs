@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.DTOs.Driver;
@@ -20,7 +21,7 @@ public class BusinessDayTests
 
     /// <summary>The clock of the platform at an instant, on a machine in a time zone.</summary>
     private static BusinessClock At(string instant, string machine = "Etc/UTC", string business = Brasilia) => new(
-        new FixedClock(DateTimeOffset.Parse(instant), TimeZoneInfo.FindSystemTimeZoneById(machine)),
+        new FixedClock(DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture), TimeZoneInfo.FindSystemTimeZoneById(machine)),
         TimeZoneInfo.FindSystemTimeZoneById(business));
 
     private static async Task<RentalResponse> RentAsync(TimeProvider clock)
@@ -75,7 +76,7 @@ public class BusinessDayTests
     [Fact]
     public void The_day_changes_at_midnight_of_Brasilia_and_only_there()
     {
-        var threeInTheMorningUtc = DateTimeOffset.Parse("2026-12-25T03:00:00Z");
+        var threeInTheMorningUtc = DateTimeOffset.Parse("2026-12-25T03:00:00Z", CultureInfo.InvariantCulture);
 
         for (var minute = -24 * 60; minute < 24 * 60; minute++)
         {
@@ -117,7 +118,7 @@ public class BusinessDayTests
     [InlineData("2026-10-26T00:00:00Z", "2026-10-26")]
     public void In_a_zone_with_daylight_saving_the_day_is_the_one_of_its_calendar_on_the_nights_of_a_change(string instant, string day)
     {
-        Assert.Equal(DateTime.Parse(day), At(instant, business: "Europe/Lisbon").Today());
+        Assert.Equal(DateTime.Parse(day, CultureInfo.InvariantCulture), At(instant, business: "Europe/Lisbon").Today());
     }
 
     [Fact]
@@ -129,7 +130,7 @@ public class BusinessDayTests
         clock.CreateTimer(_ => { }, null, TimeSpan.FromHours(1), Timeout.InfiniteTimeSpan).Dispose();
 
         Assert.Equal([TimeSpan.FromHours(1)], machine.Waits);
-        Assert.Equal(DateTimeOffset.Parse("2026-12-25T00:30:00Z"), At("2026-12-25T00:30:00Z").GetUtcNow());
+        Assert.Equal(DateTimeOffset.Parse("2026-12-25T00:30:00Z", CultureInfo.InvariantCulture), At("2026-12-25T00:30:00Z").GetUtcNow());
         Assert.Equal(TimeSpan.FromSeconds(1), clock.GetElapsedTime(0, machine.TimestampFrequency));
         Assert.InRange(clock.GetTimestamp(), 1, machine.GetTimestamp());
     }

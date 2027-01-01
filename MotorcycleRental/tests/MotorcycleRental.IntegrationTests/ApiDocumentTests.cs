@@ -82,8 +82,8 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     public async Task Each_rule_is_stated_where_the_client_meets_it()
     {
         var document = await PublishedDocument.ReadAsync(api, b => b
-            .UseSetting("RequestLimits:MaxPhotoBytes", (3 * 1024 * 1024).ToString())
-            .UseSetting("RequestLimits:MaxJsonBodyBytes", (48 * 1024).ToString())
+            .UseSetting("RequestLimits:MaxPhotoBytes", (3 * 1024 * 1024).ToString(CultureInfo.InvariantCulture))
+            .UseSetting("RequestLimits:MaxJsonBodyBytes", (48 * 1024).ToString(CultureInfo.InvariantCulture))
             .UseSetting("Business:TimeZone", "Asia/Tokyo"));
         var missing = new List<string>();
 
@@ -327,7 +327,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
             var answer = await Answer.FromAsync(response);
 
             var (status, success) = document[name].Responses.Single(r => r.Status[0] == '2');
-            Assert.True(status == ((int)answer.Status).ToString(), $"{name} with its example: {answer}");
+            Assert.True(status == ((int)answer.Status).ToString(CultureInfo.InvariantCulture), $"{name} with its example: {answer}");
             var data = document.Field(success.GetProperty("content").GetProperty("application/json").GetProperty("schema"), "data");
             Assert.Equal(Shape(document, data), string.Join(",", answer.Data.EnumerateObject().Select(m => m.Name)));
             if (!walked.Contains(name)) walked.Add(name);

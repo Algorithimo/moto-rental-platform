@@ -7,21 +7,23 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What a round of the dispatcher writes about the delay of the outbox.</summary>
-public class OutboxDispatcherLogTests
+public class OutboxDispatcherLogTests : IDisposable
 {
     private static readonly FixedClock Now = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingLogger _log = new();
 
-    private Task RoundAsync(IMessagePublisher publisher) =>
+    private Task<DispatchResult> RoundAsync(IMessagePublisher publisher) =>
         new OutboxDispatcher(_unitOfWork, publisher, new OutboxSettings(), Now, _log)
             .DispatchAsync(TestContext.Current.CancellationToken);
 
     private void Waiting(double secondsAgo, int attempts = 0)
     {
         var message = (new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-001", 2024, "Model A", "ABC1D23")
-            { OccurredAt = Now.GetUtcNow().UtcDateTime.AddSeconds(-secondsAgo) }).ToOutboxMessage();
+        { OccurredAt = Now.GetUtcNow().UtcDateTime.AddSeconds(-secondsAgo) }).ToOutboxMessage();
         for (var i = 0; i < attempts; i++) message.MarkAsFailed("Something: went wrong");
         _unitOfWork.Outbox.Items.Add(message);
     }

@@ -13,11 +13,13 @@ namespace MotorcycleRental.UnitTests.Application;
 /// The motorcycle service with the real retry: a refusal is answered at once, and only a passing failure is tried
 /// again. The waits between attempts are asked of a clock that does not wait.
 /// </summary>
-public class MotorcycleServiceRetryTests
+public class MotorcycleServiceRetryTests : IDisposable
 {
     private static readonly FixedClock TenthOfJune2030 = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
 
     private MotorcycleService Service() =>
         new(_unitOfWork, new RetryService(NullLogger<RetryService>.Instance, new InstantDelays()),

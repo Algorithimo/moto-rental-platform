@@ -1,16 +1,24 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CanActivateFn, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
+import { ApiClient, Driver } from '../api/api-client';
+import { sentenceOf } from '../api/refusal';
+
+import { BUSY, HAS_RENTAL, NOT_AVAILABLE, said } from './rental-refusals';
 import { Rented, Renting } from './renting';
 
 /** With nothing chosen (a reload, an address typed) there is nothing to confirm. The router puts the list in its place in the history. */
 export const somethingChosen: CanActivateFn = () =>
   inject(Renting).choice() ? true : inject(Router).parseUrl('/rent');
 
-type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented);
+/** What is known of a refusal, which chooses what is said under its sentence and the way out. */
+type Why = 'has-rental' | 'gone' | 'taken' | 'busy' | 'category-b' | 'no-photo' | 'not-registered' | 'other';
+
+type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented) | { at: 'refused'; why: Why; sentence: string };
 
 /** What was chosen, to be confirmed, and how the request ended (the prototype, screen "confirm"). */
 @Component({
@@ -31,6 +39,23 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented);
           <span class="mark" aria-hidden="true">✓</span>
           <p>Rented. It starts {{ at.repeated ? 'on' : 'tomorrow,' }} {{ at.rental.startDate | date: 'd MMMM y' }}</p>
         </div>
+      }
+      @case ('refused') {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>{{ at.sentence }}</p>
+        </div>
+        @switch (at.why) {
+          @case ('category-b') {
+            <p class="advice">Your licence is of category B.</p>
+          }
+          @case ('has-rental') {
+            <p class="advice">Return that motorcycle before renting another.</p>
+          }
+          @case ('taken') {
+            <p class="advice">Someone rented it first. Nothing was charged.</p>
+          }
+        }
       }
     }
     @let summary = shown();
@@ -65,6 +90,35 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented);
         @case ('done') {
           <a class="button main" routerLink="/rentals">See my rentals</a>
         }
+        @case ('refused') {
+          @switch (at.why) {
+            @case ('has-rental') {
+              <a class="button main" routerLink="/rentals">See my rentals</a>
+            }
+            @case ('gone') {
+              <a class="button main" routerLink="/rent">Choose another motorcycle</a>
+            }
+            @case ('taken') {
+              <a class="button main" routerLink="/rent">Choose another motorcycle</a>
+            }
+            @case ('busy') {
+              <button type="button" class="main" (click)="send()">Try again</button>
+              <a class="button second" routerLink="/rent">Choose another motorcycle</a>
+            }
+            @case ('category-b') {
+              <a class="button main" routerLink="/registration">See my registration</a>
+            }
+            @case ('no-photo') {
+              <a class="button main" routerLink="/registration/photo">Send the photo</a>
+            }
+            @case ('not-registered') {
+              <a class="button main" routerLink="/registration/sign-up">Sign up</a>
+            }
+            @default {
+              <a class="button second" routerLink="/rent">Change plan or motorcycle</a>
+            }
+          }
+        }
         @default {
           <button type="button" class="main" [disabled]="at.at !== 'form'" (click)="send()">Confirm the rental</button>
           @if (at.at === 'form') {
@@ -77,6 +131,7 @@ type State = { at: 'form' } | { at: 'sending' } | ({ at: 'done' } & Rented);
 })
 export class Confirm {
   private readonly renting = inject(Renting);
+  private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
   /** Kept here: the service forgets the choice once it is rented. The guard of the route saw that there is one. */
@@ -103,6 +158,35 @@ export class Confirm {
     this.running = this.renting
       .rent(this.chosen)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (rented) => this.state.set({ at: 'done', ...rented }) });
+      .subscribe({
+        next: (rented) => this.state.set({ at: 'done', ...rented }),
+        error: (error: HttpErrorResponse) => this.refuse(error),
+      });
+  }
+
+  private refuse(error: HttpErrorResponse): void {
+    const why: Why =
+      error.status === 404 ? 'gone'
+      : said(error, HAS_RENTAL) ? 'has-rental'
+      : said(error, NOT_AVAILABLE) ? 'taken'
+      : said(error, BUSY) ? 'busy'
+      : 'other';
+    const sentence = sentenceOf(error);
+    this.state.set({ at: 'refused', why, sentence });
+    if (why === 'other' && error.status === 409) {
+      this.askWhy(sentence);
+    }
+  }
+
+  /** The registration tells what the sentence of another 409 is about (D293). When it cannot be read, nothing changes. */
+  private askWhy(sentence: string): void {
+    const tell = (why: Why) => this.state.set({ at: 'refused', why, sentence });
+    this.api
+      .myRegistration()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ cnhType, cnhImageReceived }: Driver) => tell(cnhType === 'B' ? 'category-b' : cnhImageReceived ? 'other' : 'no-photo'),
+        error: (error: HttpErrorResponse) => error.status === 404 && tell('not-registered'),
+      });
   }
 }

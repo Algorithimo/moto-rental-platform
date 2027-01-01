@@ -1,0 +1,72 @@
+B13. Before the registration
+ok   My rentals of who is not registered: Test Driver Sign out Rent My rentals My registration My rentals You are not registered as a driver yet Sign up
+B2. Pages, and the plan kept
+ok   B2 the plan stays on page 2, and the motorcycle chosen there is the one of the confirmation: {"marked":1,"second":"TUV3W23","bike":["TUV3W23"],"facts":["Plan15 days","Starts2 January 2027","Expected end17 January 2027","A dayR$ 28.00","TotalR$ 420.00"]}
+B1. The driver rents by the screens
+ok   B1 one active row, with the dates and the total that were shown: {"shown":["Plan7 days","Starts2 January 2027","Expected end9 January 2027","A dayR$ 30.00","TotalR$ 210.00"],"row":["Active","2027-01-02","2027-01-09",210]}
+ok   B1 the motorcycle is no longer in the list: ["DEF4G56","XYZ9K87","BRA2E19","JKL1234","MNO5P67","PQR2S34","TUV3W10","TUV3W11","TUV3W12","TUV3W13","TUV3W14","TUV3W15","TUV3W16","TUV3W17","TUV3W18","TUV3W19","TUV3W20","TUV3W21","TUV3W22","TUV3W23"]
+B13 and B14. The rentals
+ok   B13 one active rental, with model and plate: {"bike":["Model AActive"],"facts":["Plan7 days","Starts2 January 2027","Expected end9 January 2027","A dayR$ 30.00","Total of the planR$ 210.00"]}
+ok   B14 the screen that is not built, and no request: {"url":"/rentals/{id}/return","calls":[]}
+ok   B13 the list, newest first, with the returned one and what was charged: {"cards":["Model AActive","Model ACompleted"],"facts":["Plan7 daysStarts2 January 2027Expected end9 January 2027","Plan7 daysStarts2 January 2027Expected end9 January 2027Returned9 January 2027ChargedR$ 210.00"]}
+ok   B13 a returned one by its address (D296): Test Driver Sign out Rent My rentals My registration Your rental ABC1D23 Model A Completed Plan 7 days Starts 2 January 2027 Expected end 9 January 2027 Charged R$ 210.00 Back to my rentals
+ok   B13 an unknown id: ["Rental not found"]
+ok   B13 the rental of another driver: ["Rental not found"]
+ok   B13 a text that is not an id: ["Rental not found"]
+B3. Each refusal, caused for real
+ok   B3 category B: the sentence of the screen is the one of the API, and no row is added: {"screen":["Driver cannot rent. Only drivers with CNH type A or AB are allowed"],"api":"409 Driver cannot rent. Only drivers with CNH type A or AB are allowed","advice":["Your licence is of category B."],"ways":["See my registration"]}
+ok   B3 category B: the words under it: ["Your licence is of category B."]
+ok   B3 category B: the way out: /registration
+ok   B3 an active rental: the sentence of the screen is the one of the API, and no row is added: {"screen":["Driver already has an active rental"],"api":"409 Driver already has an active rental","advice":["Return that motorcycle before renting another."],"ways":["See my rentals"]}
+ok   B3 an active rental: the words under it: ["Return that motorcycle before renting another."]
+ok   B3 the motorcycle removed: the sentence of the screen is the one of the API, and no row is added: {"screen":["Motorcycle not found"],"api":"404 Motorcycle not found","advice":[],"ways":["Choose another motorcycle"]}
+ok   B3 the motorcycle removed: the words under it: []
+ok   B3 removed: the way out: {"removed":200}
+ok   B3 rented by another driver: the sentence of the screen is the one of the API, and no row is added: {"screen":["Motorcycle is not available"],"api":"409 Motorcycle is not available","advice":["Someone rented it first. Nothing was charged."],"ways":["Choose another motorcycle"]}
+ok   B3 rented by another driver: the words under it: ["Someone rented it first. Nothing was charged."]
+ok   B3 taken: the list without it: ["ABC1D23","DEF4G56","BRA2E19","JKL1234","MNO5P67","PQR2S34","TUV3W10","TUV3W11","TUV3W12","TUV3W13","TUV3W14","TUV3W15","TUV3W16","TUV3W17","TUV3W18","TUV3W19","TUV3W20","TUV3W21","TUV3W22","TUV3W23"]
+ok   B3 no photo: the sentence of the screen is the one of the API, and no row is added: {"screen":["The photo of your driving licence was not received. Send it before renting"],"api":"409 The photo of your driving licence was not received. Send it before renting","advice":[],"ways":["Send the photo"]}
+ok   B3 no photo: the words under it: []
+B4. The photo is sent, and the same choice again
+ok   B3 no photo: the way out: /registration/photo
+ok   B4 rented: the refusal was not repeated: {"keys":"another","rows":1}
+ok   B3 not registered: the sentence of the screen is the one of the API, and no row is added: {"screen":["Register as a driver before renting"],"api":"409 Register as a driver before renting","advice":[],"ways":["Sign up"]}
+ok   B3 not registered: the words under it: []
+ok   B3 not registered: the way out: /registration/sign-up
+B3 and B5. Held by a transaction, and "Try again"
+ok   B3 busy: the sentence of the screen is the one of the API, and no row: {"screen":["The motorcycle was changed or deleted by another request. Read it again and repeat the operation"],"api":"409 The motorcycle was changed or deleted by another request. Read it again and repeat the operation"}
+ok   B5 rented, with another key: {"rows":1}
+B6. The answer is cut after the API did the work
+ok   B6 the state of no answer, with the row stored: {"status":201,"unsure":["We do not know how your last request to rent ended. You may have a rental already. My rentals"]}
+ok   B6 "Rented. It starts on ...", one row, and both requests with the same key: {"rows":1,"sent":2,"sameKey":true}
+B7. The same, then another motorcycle
+ok   B7 the doubt on the confirmation of another choice: ["We do not know how your last request to rent ended. You may have a rental already. My rentals"]
+ok   B7 "Driver already has an active rental", one row, and the doubt is gone: {"rows":1,"alerts":["Driver already has an active rental"]}
+B8. Leave while the request is held, then return
+ok   B8 the list warns: ["We do not know how your last request to rent ended. You may have a rental already. My rentals"]
+ok   B8 My rentals has it: ["XYZ9K87"]
+B9. The first request held in the database and its answer cut
+ok   B9 repeats 3 seconds apart, then rented when it is let go, one row, one key: {"between":[3018,3026,3024,3021,3020],"rows":1}
+B10. A claim with no answer, as a process that died leaves it
+ok   B10 still running for the 60 seconds, then "already has a rental", one row (FT-070): {"seconds":61,"sent":21}
+B11. The database stops, then the confirmation
+ok   B11 the 500 with its sentence and the choice (PA-102): {"alerts":["An error occurred while processing your request"],"actions":["Try again"]}
+ok   B11 then one row: 1
+B12. A token that has ended, then the confirmation
+ok   B12 401, one renewal, 201, one row: ["POST /api/rentals 401","POST /protocol/openid-connect/token 200","POST /api/rentals 201"]
+B15. The whole path with the keyboard only
+ok   B15 the arrows change the plan: 1
+ok   B15 the path is completed, the focus visible at every stop and on the title of each state of the confirmation: {"invisible":[],"opened":"Check and confirm","done":"Rental confirmed","ringOfTheTitle":true}
+B16. Contrast, from the computed colours
+ok   B16 4.5 for the texts, 3 for the borders of the controls and for the focus: [{"screen":"the list","texts":106,"borders":21,"lowText":[],"lowBorder":[],"focus":6.910234450458797},{"screen":"the confirmation","texts":16,"borders":2,"lowText":[],"lowBorder":[],"focus":6.910234450458797},{"screen":"the refusal","texts":17,"borders":1,"lowText":[],"lowBorder":[],"focus":6.910234450458797},{"screen":"My rentals","texts":12,"borders":1,"lowText":[],"lowBorder":[],"focus":6.910234450458797},{"screen":"one rental","texts":15,"borders":1,"lowText":[],"lowBorder":[],"focus":6.910234450458797}]
+B17. The four widths
+ok   B17 no horizontal scroll, and what is pressed has 44 pixels: []
+     measured: 60 times, on rentals-empty, available, confirm, confirm-done, rental-active, rentals, rental-completed, rental-not-found, confirm-has-rental, confirm-taken, confirm-busy, confirm-no-answer, available-unsure, confirm-still-running, confirm-500
+B18. The console of every tab, in every step
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":70,"others":[]}
+ok   no error thrown in a page: []
+ok   B18 the policy that curl receives is the one of the server, and the antivirus changes none: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental/
+ok   B18 the policy that the browser received has the same directives, but for the address of the antivirus: base-uri 'self'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental/; default-src 'none'; form-action 'none'; frame-ancestors 'none'; img-src 'self'; script-src 'self'; style-src 'self'
+ALL PASSED
+nothing of i28 is left
+the containers, volumes, networks and images of others are the same

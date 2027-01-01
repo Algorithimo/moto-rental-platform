@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.17, 2027-01-01 (1.17 says what proves that a failed send is not in the trace and that the charge is found by the rental, #350; 1.16 says what proves the rest of FR-34, #43; 1.15 says what proves the trace of a registration, #42; 1.14 takes #35, closed, out of section 9 and adds the rules of the driver to RK-72, #35; 1.13 says what proves the part of FR-34 that exists, #41; 1.12 takes #34, closed, out of section 9, #34; 1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.18, 2027-01-01 (1.18 has FT-053 and FT-072 automated and takes #36, closed, out of section 9, with FT-030 among its cases as PA-140 decided, #36; 1.17 says what proves that a failed send is not in the trace and that the charge is found by the rental, #350; 1.16 says what proves the rest of FR-34, #43; 1.15 says what proves the trace of a registration, #42; 1.14 takes #35, closed, out of section 9 and adds the rules of the driver to RK-72, #35; 1.13 says what proves the part of FR-34 that exists, #41; 1.12 takes #34, closed, out of section 9, #34; 1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -139,7 +139,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-050 | SUC-11 A1 | FR-15, FR-16 | no motorcycle registered; M1 registered and rented | the available ones and the plans are asked for | an empty list, and the five plans | automated |
 | FT-051 | SUC-11 A2 | FR-15 | five motorcycles with no rental | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each motorcycle once, with the total of 5 in each page | automated |
 | FT-052 | SUC-11 A3 | FR-15 | M1 and M2 free, the list open | another driver rents M1; then returns it | the next answer of the list has only M2, and then M1 again; on the screen it changes by itself | partly automated: the next request; changing by itself is planned (#69, #70) |
-| FT-053 | SUC-11 A4 | FR-16 | today is 10 June 2030, no rental | the plan of 7 days is looked at before renting | the driver knows that the rental would end on 18 June 2030. How is decided in #36 | planned (#36) |
+| FT-053 | SUC-11 A4 | FR-16 | today is 10 June 2030, no rental | the plan of 7 days is looked at before renting | the driver knows that the rental would end on 18 June 2030, from the answer of the plans (D287) | automated |
 
 ### SUC-12 Rent a motorcycle
 
@@ -168,7 +168,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-072 | SUC-13 main | FR-27, FR-33 | D1 with two rentals returned and then R1, active | the rentals of D1 are asked for | the three, newest first, with the total of 3, each with its status | partly automated: that each brings the model and the plate of its motorcycle is planned (#36) |
+| FT-072 | SUC-13 main | FR-27, FR-33 | D1 with two rentals returned and then R1, active | the rentals of D1 are asked for | the three, newest first, with the total of 3, each with its status | automated |
 | FT-073 | SUC-13 A1 | FR-27 | R1 active; R1 returned on 20 June 2030 | R1 is asked for by its id | active, from 11 to 18 June; completed, returned on 20 June, with 100.00 for the extra days and 310.00 in total | automated |
 | FT-074 | SUC-13 A2 | FR-27 | D1 registered, with no rental | the rentals of D1 are asked for | an empty list with the total of 0, and not 404 | automated |
 | FT-075 | SUC-13 A3 | FR-27 | D1 with five rentals | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each rental once, with the total of 5 in each page | automated |
@@ -277,6 +277,8 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `AvailableAndPlansTests.With_no_motorcycle_registered_the_available_list_is_empty` | integration | FT-050 |
 | `BirthDateTests.The_day_before_the_18th_birthday_a_birth_date_sent_in_each_form_is_refused_on_its_field` | integration | FT-032 |
 | `BusinessDayTests.A_rental_starts_on_the_next_day_of_the_zone_of_the_business_and_its_dates_have_no_offset` | integration | FT-073 |
+| `BusinessDayTests.The_plans_say_the_dates_of_a_rental_made_today_in_the_zone_of_the_business` | unit | FT-053 |
+| `BusinessDayTests.The_plans_start_on_the_next_day_of_the_zone_of_the_business` | integration | FT-053 |
 | `ChargeRequestTests.A_charge_refused_for_good_is_not_asked_again_and_the_driver_can_rent` | integration | FT-120 |
 | `ChargeRequestTests.A_return_is_charged_with_nobody_calling_anything` | integration | FT-089 |
 | `ConcurrencyTests.A_rental_asked_while_the_first_photo_is_being_saved_is_refused_and_accepted_afterwards` | integration | FT-067 |
@@ -354,6 +356,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ListPagesTests.A_page_beyond_the_end_is_an_empty_list_with_the_total` | integration | FT-014 |
 | `ListPagesTests.A_plate_that_is_not_accepted_and_a_wrong_page_are_told_together` | integration | FT-018 |
 | `ListPagesTests.A_rented_motorcycle_is_in_no_page_of_the_available_ones` | integration | FT-049 |
+| `ListPagesTests.Each_rental_of_the_list_has_the_model_and_the_plate_of_its_own_motorcycle` | integration | FT-072 |
 | `ListPagesTests.The_available_motorcycles_come_by_model_and_then_by_plate` | integration | FT-049 |
 | `ListPagesTests.The_filter_by_plate_works_with_pages_and_its_total_counts_what_it_found` | integration | FT-013, FT-014 |
 | `ListPagesTests.The_motorcycles_come_by_plate_and_a_rented_one_is_among_them` | integration | FT-012 |
@@ -411,6 +414,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `RentalFlowTests.The_amounts_of_a_simulated_return_add_up_to_the_final_amount` | integration | FT-078 |
 | `RentalFlowTests.The_simulation_of_a_returned_rental_is_refused` | integration | FT-086 |
 | `RentalFlowTests.With_several_rules_broken_the_client_is_told_about_the_driver_before_the_motorcycle` | integration | FT-062 to FT-065, FT-067, FT-071 |
+| `RentalPeriodTests.A_plan_made_today_starts_tomorrow_and_ends_after_its_days` | unit | FT-053 |
 | `RentalPlanCatalogTests.Each_plan_has_its_days_daily_rate_and_penalty_rate` | unit | FT-049 |
 | `RentalPricingTests.A_rental_is_returned_only_once` | unit | FT-086, FT-094, FT-098 |
 | `RentalPricingTests.Each_plan_has_its_daily_rate_and_total` | unit | FT-049, FT-054 |
@@ -446,6 +450,7 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `auth.interceptor.spec.ts: on a 401 renews the token and repeats the same request once` | web | FT-004 |
 | `auth.interceptor.spec.ts: sends the token to the API` | web | FT-001 |
 | `auth.interceptor.spec.ts: several 401 together make one renewal, and each request is repeated` | web | FT-004 |
+| `confirm.spec.ts: UT-058 shows the motorcycle, the plan, its days and amounts, and sends nothing` | web | FT-053 |
 | `guards.spec.ts: an administrator opens each address of the administrator, and none of the driver` | web | FT-001 |
 | `oidc-provider.spec.ts: renews with the refresh token, and opens no frame` | web | FT-004 |
 | `oidc-provider.spec.ts: signs out at the provider with the ID token as the hint and the address to come back to` | web | FT-003 |
@@ -459,8 +464,7 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 
 | Issue | Cases | Why |
 |---|---|---|
-| #36 | FT-049 to FT-058, FT-060, FT-062 to FT-068, FT-070 to FT-073 | The screen of the available motorcycles and of the rental |
-| #37 | FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
+| #37 | FT-072, FT-073, FT-078 to FT-084, FT-086 to FT-094, FT-096, FT-098 to FT-102, FT-104 | The screen of the return |
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
 | #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
@@ -473,13 +477,13 @@ The first eight are of the identity provider and of the API. The others need a r
 
 None. #323 wrote the tests that this list had (PA-95, decided by the owner on 2026-12-30), and with them the ones of the sentences of 405 and 415 (section 7).
 
-Proved in part only because the rest is planned: FT-028, FT-052, FT-072, FT-108
+Proved in part only because the rest is planned: FT-028, FT-052, FT-108
 
 ## 10. Traceability
 
 Counts by identifier: FT 121
 
-Counts: cases: 121; main flows: 15; alternative flows: 46; exceptions: 60; automated: 106; automated and checked by a script: 2; partly automated: 4; no test: 0; planned: 7; checked by a script: 2; partly checked by a script: 0; tests: 184; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 121; main flows: 15; alternative flows: 46; exceptions: 60; automated: 108; automated and checked by a script: 2; partly automated: 3; no test: 0; planned: 6; checked by a script: 2; partly checked by a script: 0; tests: 189; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -567,3 +571,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-73 | FT-120. That the administrator sees the charges that wait is proved by `ChargeStateEndpointTests` (integration) |
 | RK-74 | FT-003. That a failed renewal leads to the sign-in with no screen left to wait for it is proved by `session-end.spec.ts: the screen is left, and the renewal answers %s: the sign-in is shown` (web) |
 | RK-75 | FT-112, FT-113. That the two sides of the local stack have the same secret is checked by `MotorcycleRental/smoke-test.sh` |
+| RK-83 | FT-019, FT-029, FT-054, the three requests of a screen that store something. What the screen says when no answer comes is proved by the tests of `web/` (UT-068, `web/src/app/rental/confirm.spec.ts`) and by the browser check of #36 |

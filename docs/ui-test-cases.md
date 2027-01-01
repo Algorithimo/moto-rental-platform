@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.10, 2027-01-01 (1.10 says why SUC-19 has no screen, #43; 1.9 names the component tests of the screens of the driver and says when the size of a photo is refused, in UT-044, #35; 1.8 names the component tests of the screen of the notifications, #34; 1.7 says where the state of a payment is read, in UT-076, #68; 1.6 names the component tests of the screens of the fleet and says what UT-005 adds for who was put out, #33; 1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The component cases of #32, #33 and #34 are automated, each row naming its file; the other cases, and the end-to-end path, are not yet: the issues of the last column write their tests.
+Version 1.11, 2027-01-01 (1.11 names the component tests of the screens of the rental, #36; 1.10 says why SUC-19 has no screen, #43; 1.9 names the component tests of the screens of the driver and says when the size of a photo is refused, in UT-044, #35; 1.8 names the component tests of the screen of the notifications, #34; 1.7 says where the state of a payment is read, in UT-076, #68; 1.6 names the component tests of the screens of the fleet and says what UT-005 adds for who was put out, #33; 1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The component cases of #32, #33 and #34 are automated, each row naming its file; the other cases, and the end-to-end path, are not yet: the issues of the last column write their tests.
 
 ## 1. How to read this page
 
@@ -128,13 +128,13 @@ Decided: #28 (D198). The plans are public and the motorcycles ask for a sign-in.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-051 | `available-loading` | SUC-11 main | slow | from `registration-view`, press "Choose a motorcycle" | "Loading motorcycles and plans" | component (#36) |
-| UT-052 | `available-list` | SUC-11 main | the free motorcycles of the prototype (rule: FT-049, FT-053); not decided: #36 | from `available-loading`, wait | "The rental starts tomorrow, 11 June 2030", the five plans with their prices and 7 days chosen, the free motorcycles with "Choose", "Page 1 of 2, 6 motorcycles". Where the start comes from is decided in #36 | component (#36); end to end (#38) |
-| UT-053 | `available-page-2` | SUC-11 A2 | the second page of the prototype (rule: FT-051); not decided: #36 | from `available-list`, press "Next" | `MNO5P67`, "Page 2 of 2, 6 motorcycles" | component (#36) |
-| UT-054 | `available-empty` | SUC-11 A1 | FT-050; not decided: #36 | open Rent with no free motorcycle | "No motorcycle is free now", "Look again", and the plans | component (#36) |
-| UT-055 | `available-changed` | SUC-11 A3, SUC-18 main | `DEF4G56` is rented (rule: FT-052, FT-115); not decided: #36 | stay on `available-list` while another driver rents `DEF4G56` | "DEF4G56 was just rented and left the list" and "Page 1 of 1, 5 motorcycles", with no reload | component (#70) |
-| UT-056 | `available-reconnecting` | SUC-18 A1 | the live channel drops (rule: FT-116); not decided: #36 | stay on the list | the list stays, with "Live updates stopped. Reconnecting"; after it connects, the list is read again | component (#70) |
-| UT-057 | `available-error` | section 3, SUC-11 | 500 | open Rent | "An error occurred while processing your request" and "Try again" | component (#36) |
+| UT-051 | `available-loading` | SUC-11 main | slow | from `registration-view`, press "Choose a motorcycle" | "Loading motorcycles and plans" | component (#36), in `web/src/app/rental/available.spec.ts` |
+| UT-052 | `available-list` | SUC-11 main | the free motorcycles of the prototype (rule: FT-049, FT-053); decided: #36 | from `available-loading`, wait | "The rental starts tomorrow, 11 June 2030", the five plans with their prices and 7 days chosen, the free motorcycles with "Choose", "Page 1 of 2, 6 motorcycles". Where the start comes from is decided in #36 | component (#36), in `web/src/app/rental/available.spec.ts`; end to end (#38) |
+| UT-053 | `available-page-2` | SUC-11 A2 | the second page of the prototype (rule: FT-051); decided: #36 | from `available-list`, press "Next" | `MNO5P67`, "Page 2 of 2, 6 motorcycles" | component (#36), in `web/src/app/rental/available.spec.ts` |
+| UT-054 | `available-empty` | SUC-11 A1 | FT-050; decided: #36 | open Rent with no free motorcycle | "No motorcycle is free now", "Look again", and the plans | component (#36), in `web/src/app/rental/available.spec.ts` |
+| UT-055 | `available-changed` | SUC-11 A3, SUC-18 main | `DEF4G56` is rented (rule: FT-052, FT-115); decided: #36 | stay on `available-list` while another driver rents `DEF4G56` | "DEF4G56 was just rented and left the list" and "Page 1 of 1, 5 motorcycles", with no reload | component (#70) |
+| UT-056 | `available-reconnecting` | SUC-18 A1 | the live channel drops (rule: FT-116); decided: #36 | stay on the list | the list stays, with "Live updates stopped. Reconnecting"; after it connects, the list is read again | component (#70) |
+| UT-057 | `available-error` | section 3, SUC-11 | 500 | open Rent | "An error occurred while processing your request" and "Try again" | component (#36), in `web/src/app/rental/available.spec.ts` |
 
 ### `confirm`: rent, step 2, driver
 
@@ -142,37 +142,37 @@ A refusal keeps the motorcycle, the plan, the dates and the total on the screen.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-058 | `confirm-form` | SUC-12 main, SUC-11 A4 | FT-053; not decided: #36 | from `available-list`, choose `ABC1D23` with 7 days | the motorcycle, the plan, 11 to 18 June 2030, "R$ 30.00" a day, "R$ 210.00", "Confirm the rental", "Change plan or motorcycle" | component (#36); end to end (#38) |
-| UT-059 | `confirm-loading` | SUC-12 main | slow | from `confirm-form`, press "Confirm the rental" | "Renting"; the button is closed | component (#36) |
-| UT-060 | `confirm-done` | SUC-12 main | FT-054 | from `confirm-loading`, wait for the answer | "Rented. It starts tomorrow, 11 June 2030", the rental and "See my rentals" | component (#36); end to end (#38) |
-| UT-061 | `confirm-category-b` | SUC-12 E4 | FT-062 | confirm with a licence of category B | "Driver cannot rent. Only drivers with CNH type A or AB are allowed" and "See my registration" | component (#36) |
-| UT-062 | `confirm-has-rental` | SUC-12 E5 | FT-063 | confirm with an active rental | "Driver already has an active rental" and "See my rentals" | component (#36) |
-| UT-063 | `confirm-motorcycle-gone` | SUC-12 E6 | FT-064 | confirm a motorcycle that was removed | "Motorcycle not found" and "Choose another motorcycle" | component (#36) |
-| UT-064 | `confirm-motorcycle-taken` | SUC-12 E7 | FT-065 | confirm a motorcycle that was just rented | "Motorcycle is not available", "Nothing was charged" and "Choose another motorcycle" | component (#36) |
-| UT-065 | `confirm-busy` | SUC-12 E8 | FT-066 | confirm while another request holds the motorcycle | "The motorcycle was changed or deleted by another request. Read it again and repeat the operation", "Try again" and "Choose another motorcycle" | component (#36) |
-| UT-066 | `confirm-no-photo` | SUC-12 E9 | FT-067; decided: #57 | confirm with no photo sent | "The photo of your driving licence was not received. Send it before renting" and "Send the photo". The screen knows this refusal by `cnhImageReceived` of the registration, not by comparing sentences | component (#36) |
-| UT-067 | `confirm-not-registered` | SUC-12 E13 | FT-071 | confirm, not registered | "Register as a driver before renting" and "Sign up" | component (#36) |
-| UT-068 | `confirm-no-answer` | SUC-12 A1, A3 | no answer, then FT-055; with a 500, FT-057 | from `confirm-form`, press "Confirm the rental", receive nothing, press "Try again" | when nothing arrived: "No answer arrived. Try again: you will not rent twice", and after trying again, one rental. On a 500, the error of the API is shown and what was chosen stays (PA-102; not drawn in the prototype); that trying again after it does not rent twice is in FT-057 | component (#36) |
-| UT-069 | `confirm-still-running` | SUC-12 E10, E12 | FT-068, FT-070 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then with nothing pressed: in E10, the answer of the first request, as `confirm-done`; in E12, after 60 seconds, the refusal "Driver already has an active rental", as `confirm-has-rental` (FT-070) | component (#36) |
+| UT-058 | `confirm-form` | SUC-12 main, SUC-11 A4 | FT-053; decided: #36 | from `available-list`, choose `ABC1D23` with 7 days | the motorcycle, the plan, 11 to 18 June 2030, "R$ 30.00" a day, "R$ 210.00", "Confirm the rental", "Change plan or motorcycle" | component (#36), in `web/src/app/rental/confirm.spec.ts`; end to end (#38) |
+| UT-059 | `confirm-loading` | SUC-12 main | slow | from `confirm-form`, press "Confirm the rental" | "Renting"; the button is closed | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-060 | `confirm-done` | SUC-12 main | FT-054 | from `confirm-loading`, wait for the answer | "Rented. It starts tomorrow, 11 June 2030", the rental and "See my rentals" | component (#36), in `web/src/app/rental/confirm.spec.ts`; end to end (#38) |
+| UT-061 | `confirm-category-b` | SUC-12 E4 | FT-062 | confirm with a licence of category B | "Driver cannot rent. Only drivers with CNH type A or AB are allowed" and "See my registration" | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-062 | `confirm-has-rental` | SUC-12 E5 | FT-063 | confirm with an active rental | "Driver already has an active rental" and "See my rentals" | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-063 | `confirm-motorcycle-gone` | SUC-12 E6 | FT-064 | confirm a motorcycle that was removed | "Motorcycle not found" and "Choose another motorcycle" | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-064 | `confirm-motorcycle-taken` | SUC-12 E7 | FT-065 | confirm a motorcycle that was just rented | "Motorcycle is not available", "Nothing was charged" and "Choose another motorcycle" | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-065 | `confirm-busy` | SUC-12 E8 | FT-066 | confirm while another request holds the motorcycle | "The motorcycle was changed or deleted by another request. Read it again and repeat the operation", "Try again" and "Choose another motorcycle" | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-066 | `confirm-no-photo` | SUC-12 E9 | FT-067; decided: #57 | confirm with no photo sent | "The photo of your driving licence was not received. Send it before renting" and "Send the photo". The screen knows this refusal by `cnhImageReceived` of the registration, not by comparing sentences | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-067 | `confirm-not-registered` | SUC-12 E13 | FT-071 | confirm, not registered | "Register as a driver before renting" and "Sign up" | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-068 | `confirm-no-answer` | SUC-12 A1, A3 | no answer, then FT-055; with a 500, FT-057 | from `confirm-form`, press "Confirm the rental", receive nothing, press "Try again" | when nothing arrived: "No answer arrived. Try again: you will not rent twice", and after trying again, one rental. On a 500, the error of the API is shown and what was chosen stays (PA-102; not drawn in the prototype); that trying again after it does not rent twice is in FT-057 | component (#36), in `web/src/app/rental/confirm.spec.ts` |
+| UT-069 | `confirm-still-running` | SUC-12 E10, E12 | FT-068, FT-070 | try again while the first request runs | "Your first request is still being processed. Trying again in a moment", and then with nothing pressed: in E10, the answer of the first request, as `confirm-done`; in E12, after 60 seconds, the refusal "Driver already has an active rental", as `confirm-has-rental` (FT-070) | component (#36), in `web/src/app/rental/confirm.spec.ts` |
 
 ### `rentals`: my rentals, driver
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-070 | `rentals-loading` | SUC-13 main | slow | from `confirm-done`, press "See my rentals" | "Loading your rentals" | component (#36) |
-| UT-071 | `rentals-list` | SUC-13 main | R0 and R1 of the prototype (rule: FT-072); planned: #36 | from `rentals-loading`, wait | a card for R1, "Active", and one for R0, "Completed" with "R$ 210.00" charged; model and plate on each (PA-99, #36); "Open this rental" | component (#36); end to end (#38) |
-| UT-072 | `rentals-empty` | SUC-13 A2 | FT-074 | open My rentals with none | "You have no rental yet" and "Choose a motorcycle" | component (#36) |
-| UT-073 | `rentals-error` | section 3, SUC-13 | 500 | open My rentals | "An error occurred while processing your request" and "Try again" | component (#36) |
+| UT-070 | `rentals-loading` | SUC-13 main | slow | from `confirm-done`, press "See my rentals" | "Loading your rentals" | component (#36), in `web/src/app/rental/rentals.spec.ts` |
+| UT-071 | `rentals-list` | SUC-13 main | R0 and R1 of the prototype (rule: FT-072); decided: #36 | from `rentals-loading`, wait | a card for R1, "Active", and one for R0, "Completed" with "R$ 210.00" charged; model and plate on each (PA-99, #36); "Open this rental" | component (#36), in `web/src/app/rental/rentals.spec.ts`; end to end (#38) |
+| UT-072 | `rentals-empty` | SUC-13 A2 | FT-074 | open My rentals with none | "You have no rental yet" and "Choose a motorcycle" | component (#36), in `web/src/app/rental/rentals.spec.ts` |
+| UT-073 | `rentals-error` | section 3, SUC-13 | 500 | open My rentals | "An error occurred while processing your request" and "Try again" | component (#36), in `web/src/app/rental/rentals.spec.ts` |
 
 ### `rental`: one rental, driver
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-074 | `rental-loading` | SUC-13 A1 | slow | from `rentals-list`, press "Open this rental" | "Loading the rental" | component (#36) |
-| UT-075 | `rental-active` | SUC-13 A1 | R1, active (rule: FT-073); planned: #36 | from `rental-loading`, wait | model and plate, "Active", plan, start and expected end, "R$ 30.00" a day, "R$ 210.00", "Return this motorcycle" | component (#36); end to end (#38) |
-| UT-076 | `rental-completed` | SUC-13 A1 | the answer for a return on 14 June, paid (rule: FT-073, FT-105); planned: #36; decided: D255 | open R1 after it was returned and paid | with #37: "Completed", the day of the return, penalty "R$ 24.00", extra days "R$ 0.00", charged "R$ 114.00". #70 adds "Payment confirmed", read in `paymentStatus` of the rental | component (#37); component (#70) |
-| UT-077 | `rental-not-found` | SUC-13 E1 | FT-076 | open the address of a rental that does not exist | "Rental not found" and "See my rentals" | component (#36) |
-| UT-078 | `rental-error` | section 3, SUC-13 | 500 | open a rental | "An error occurred while processing your request" and "Try again" | component (#36) |
+| UT-074 | `rental-loading` | SUC-13 A1 | slow | from `rentals-list`, press "Open this rental" | "Loading the rental" | component (#36), in `web/src/app/rental/rental.spec.ts` |
+| UT-075 | `rental-active` | SUC-13 A1 | R1, active (rule: FT-073); decided: #36 | from `rental-loading`, wait | model and plate, "Active", plan, start and expected end, "R$ 30.00" a day, "R$ 210.00", "Return this motorcycle" | component (#36), in `web/src/app/rental/rental.spec.ts`; end to end (#38) |
+| UT-076 | `rental-completed` | SUC-13 A1 | the answer for a return on 14 June, paid (rule: FT-073, FT-105); decided: #36, D255 | open R1 after it was returned and paid | with #37: "Completed", the day of the return, penalty "R$ 24.00", extra days "R$ 0.00", charged "R$ 114.00". #70 adds "Payment confirmed", read in `paymentStatus` of the rental | component (#37); component (#70) |
+| UT-077 | `rental-not-found` | SUC-13 E1 | FT-076 | open the address of a rental that does not exist | "Rental not found" and "See my rentals" | component (#36), in `web/src/app/rental/rental.spec.ts` |
+| UT-078 | `rental-error` | section 3, SUC-13 | 500 | open a rental | "An error occurred while processing your request" and "Try again" | component (#36), in `web/src/app/rental/rental.spec.ts` |
 
 ### `return`: return, driver
 
@@ -221,7 +221,7 @@ The links that no state leads to.
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-105 | menu, administrator | SUC-01 main | FT-001 | sign in as administrator and press each link | "Admin One", "Motorcycles" and "Notifications", each to the address of its screen (the screens are of #33 and #34), the open one marked, "Sign out"; no link of the driver | component (#32), in `web/src/app/shell/shell.spec.ts` |
-| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screen of the registration exists since #35; the others are of #36), the open one marked, "Sign out"; no link of the administrator | component (#32), in `web/src/app/shell/shell.spec.ts` |
+| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screen of the registration exists since #35; the others since #36), the open one marked, "Sign out"; no link of the administrator | component (#32), in `web/src/app/shell/shell.spec.ts` |
 
 ## 5. The end-to-end path
 
@@ -246,7 +246,7 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | Other browsers and screen sizes | The end-to-end test runs in one engine (D204); no case is repeated on a phone or a tablet |
 | Visual regression | Out of #38. No case compares images |
 | Too many requests (429) | It can happen in any screen and is not drawn: its sentence takes the place of the one of an `error` state |
-| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer". What is seen is decided: the error of the API, and what was typed stays (PA-102, by the owner on 2026-12-30). UT-068 and UT-097 ask it; done for `new`, in `web/src/app/motorcycles/motorcycle-form.spec.ts` (#33), and for `signup` and `photo`, in `web/src/app/registration` (#35); the issue of each of the other screens writes its test |
+| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer". What is seen is decided: the error of the API, and what was typed stays (PA-102, by the owner on 2026-12-30). UT-068 and UT-097 ask it; done for `new`, in `web/src/app/motorcycles/motorcycle-form.spec.ts` (#33), for `signup` and `photo`, in `web/src/app/registration` (#35), and for `confirm`, in `web/src/app/rental/confirm.spec.ts` (#36); #37 writes the one of the return |
 | A reading that gets no answer | The states of a list or of one record that could not be read are of the 500 |
 | A late return that was registered, and the return button on a day other than 14 June | Not drawn: the README of the prototype says that a late one looks as `return-done`, with the extra days |
 | The pages of the notifications (SUC-04 A2) and of the rentals (SUC-13 A3) | The person sees them, and no state draws them: the README of the prototype says that the pager is the one of `fleet-page-2`. #34 asks paging |

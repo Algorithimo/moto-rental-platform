@@ -1,0 +1,86 @@
+B1. The driver signs in, never registered
+ok   B1 the form, at /registration/sign-up, with no identifier: /registration/sign-up: Test Driver Sign out Rent My rentals My registration Sign up as a driver Two steps: your data, and then a photo of your licence. Full name Company number (CNPJ) Birth date Licence number (CNH) Licence category Only A or AB can rent Choose A B AB Sign up
+ok   B1 by the menu, "not registered" with no move by itself (UT-049): /registration
+B3. Each mistake in the screen, and the same body sent to the API
+ok   B3 nothing typed: equal, field by field, and no request left the page: {"screen":{"name":"Name is required","cnpj":"CNPJ is required","birthDate":"Birth date is required","cnhNumber":"CNH number is required","cnhType":"CNH type is required: A, B or AB"},"api":{"cnpj":"CNPJ is required","name":"Name is required","cnhType":"CNH type is required: A, B or AB","birthDate":"Birth date is required","cnhNumber":"CNH number is required"}}
+ok   B3 the count on top and the focus on the first wrong field: ["Correct the 5 fields below. Nothing was stored"]
+ok   B3 a name of 2, 13 digits, 17 years, 10 digits: equal, field by field, and no request left the page: {"screen":{"name":"Name must have at least 3 characters","cnpj":"CNPJ must have 14 digits","birthDate":"Driver must be at least 18 years old","cnhNumber":"CNH must have 11 digits"},"api":{"cnpj":"CNPJ must have 14 digits","name":"Name must have at least 3 characters","birthDate":"Driver must be at least 18 years old","cnhNumber":"CNH must have 11 digits"}}
+ok   B3 a name of 201, equal digits, over 100 years, 12 digits: equal, field by field, and no request left the page: {"screen":{"name":"Name must not exceed 200 characters","cnpj":"CNPJ is not valid","birthDate":"Birth date cannot be more than 100 years ago","cnhNumber":"CNH must have 11 digits"},"api":{"cnpj":"CNPJ is not valid","name":"Name must not exceed 200 characters","birthDate":"Birth date cannot be more than 100 years ago","cnhNumber":"CNH must have 11 digits"}}
+ok   B3 a blank name and no category: equal, field by field, and no request left the page: {"screen":{"name":"Name is required","cnhType":"CNH type is required: A, B or AB"},"api":{"name":"Name is required","cnhType":"CNH type is required: A, B or AB"}}
+     with "birthDate": "" in the body the API answers 400 {"birthDate":["Must be a date in the format yyyy-MM-dd, for example 2026-12-31"]}
+     with "cnhType": "" in the body the API answers 400 {"cnhType":["Must be one of: A, B, AB"]}
+ok   B3 nothing was stored by them: 0
+B2. Sign-up with punctuation, then a PNG
+ok   B2 201 and the photo screen: {"url":"/registration/photo","calls":["POST /api/drivers 201","GET /api/drivers/me 200"]}
+ok   B2 one row, with 14 and 11 digits: {"Id":"d8a75a82-1a77-47aa-93ce-a4695ca8c690","Identifier":"d8a75a82-1a77-47aa-93ce-a4695ca8c690","Name":"Driver One","CNPJ":"12345678000195","BirthDate":"1990-05-15","CNHNumber":"12345678901","CNHType":"A","CNHImageUrl":null,"CreatedAt":"2027-01-01T23:45:31.89142+00:00","UpdatedAt":"2027-01-01T23:45:31.891421+00:00","Subject":"23acbbb5-3a1c-43ac-80c4-c0dbb99a2709"}
+ok   B2 name, size, "Send" and "Choose another", and nothing sent: Test Driver Sign out Rent My rentals My registration Photo of your licence cnh.png 1.2 MB PNG, BMP or JPEG, up to 5 MB Send Choose another
+ok   B2 "Photo received", and the person can rent: Test Driver Sign out Rent My rentals My registration Photo of your licence ✓ Photo received You can rent now. Choose a motorcycle See my registration
+B3. The sentences of "already registered", of the format and of the size
+ok   B2 the registration shows what is stored (FT-037): Test Driver Sign out Rent My rentals My registration My registration Name Driver One Company number (CNPJ) 12.345.678/0001-95 Birth date 15 May 1990 Licence number (CNH) 12345678901 Licence category A ✓ Licence photo: received Choose a motorcycle Send another photo
+ok   B3 the sentence of "already registered" is the one of the API: {"status":409,"body":{"title":"Conflict","status":409,"detail":"You are already registered as a driver","traceId":"9502248eec8713d2bc9f05dc5410c256"}}
+ok   B3 format: the sentence of the screen is the one of the API: {"status":400,"body":{"title":"Bad Request","status":400,"errors":{"file":["Invalid image format. Only PNG, BMP and JPEG are allowed"]},"traceId":"955753ab7b63224b014c2d79219777c5"}}
+ok   B3 size, one byte over: the sentence of the screen is the one of the API: {"status":413,"body":{"title":"Payload Too Large","status":413,"detail":"The photo is larger than 5 MB","traceId":"d6511ece581aaf47b659ed3fcbb1bf9c"}}
+     over the limit of the request the API answers 413 The request body is too large
+B4. The blob
+ok   B4 one blob, cnh/<driver id>/<name>.png, the name of the row, with the bytes that were sent: {"blobs":["cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/8cedeba9c8d94a36b761e859423726e1.png"],"row":"cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/8cedeba9c8d94a36b761e859423726e1.png","stored":"ceb495ae74d40861","sent":"ceb495ae74d40861"}
+B5. "Send another photo", a JPEG, chosen twice
+ok   B5 the file is shown after the second choice of the same one: Test Driver Sign out Rent My rentals My registration Photo of your licence other.jpg 1.2 MB PNG, BMP or JPEG, up to 5 MB Send Choose another
+ok   B5 one blob, the new one: {"names":["cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/553dd70b38fa4afa89c8e7e957416c91.jpg"],"sha":"84ae1cb53757f527"}
+B6. A GIF and a file over 5 MB
+ok   B6 cnh.gif: the sentence and "Choose another": Test Driver Sign out Rent My rentals My registration Photo of your licence ! Invalid image format. Only PNG, BMP and JPEG are allowed cnh.gif 1.2 MB PNG, BMP or JPEG, up to 5 MB Choose another
+ok   B6 one byte over 5 MB: the sentence: Test Driver Sign out Rent My rentals My registration Photo of your licence ! The photo is larger than 5 MB large.png 5.0 MB PNG, BMP or JPEG, up to 5 MB Choose another
+ok   B6 no request to cnh-image: 0
+B7. A text named cnh.png
+ok   B7 the 400 of the API, and "Choose another": {"alerts":["Invalid image format. Only PNG, BMP and JPEG are allowed"],"calls":["GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 400"]}
+ok   B7 the blob of before stays: {"names":["cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/553dd70b38fa4afa89c8e7e957416c91.jpg"],"sha":"84ae1cb53757f527"}
+B8. Exactly 5 MB on a network slowed to take more than 30 seconds
+ok   B8 it takes more than 30 seconds, the part sent grows and it ends in "Photo received": {"seconds":41,"steps":101,"from":0,"to":100,"text":"Test Driver Sign out Rent My rentals My registration Photo of your licence ✓ Photo received You can rent now. Choose a motorcycle See my registration"}
+ok   B8 one blob, the 5 MB: {"names":["cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/221e73a9ace04207bd42ed415ee45027.png"],"sha":"5b2c14fa1f2f6c27"}
+B9. A token that has ended (20 seconds of life and the wait), then a photo close to 5 MB
+ok   B9 at full speed: the read 401, one renewal, the read 200, one cnh-image 200: {"calls":["GET /api/drivers/me 401","POST /protocol/openid-connect/token 200","GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 200"],"seconds":0}
+ok   B9 at full speed: one blob: {"names":["cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/fe97358ee8414e27951441b11d8169a0.png"],"sha":"3bafe7b5b01973cd"}
+ok   B9 on a slowed network: the read 401, one renewal, the read 200, one cnh-image 200: {"calls":["GET /api/drivers/me 401","POST /protocol/openid-connect/token 200","GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 200"],"seconds":15}
+ok   B9 on a slowed network: one blob: {"names":["cnh/d8a75a82-1a77-47aa-93ce-a4695ca8c690/bd003de983f14812bd3601431a83295e.png"],"sha":"e827ea636cd1542a"}
+     control, in the console: ["Failed to load resource: net::ERR_CONNECTION_ABORTED"]
+     control, a record: the same size sent with no valid token on the slowed network: a broken connection (status 0), after 13 s
+B12. The answers are cut after the API did the work
+ok   B12 UT-036 after the cut answer, the form as typed: {"signedUp":201,"alerts":["No answer arrived. You may be registered already: open My registration before sending again. My registration"],"typed":{"name":"Driver One","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"123.456.789-01","cnhType":"A"}}
+ok   B12 UT-036 stays, with the link, when the next press finds a mistake: "Nothing was stored" is not said: {"alerts":["No answer arrived. You may be registered already: open My registration before sending again. My registration"],"fields":{"name":"Name is required"},"link":"/registration","nothingStored":false}
+ok   B12 sent again, UT-035, and one row: 1
+ok   B12 UT-045 after the cut answer, with the file and "Send again": {"received":200,"text":"Test Driver Sign out Rent My rentals My registration Photo of your licence ! No answer arrived. Send the photo again: it takes the place of the one before cut.png 1.2 MB Send again"}
+ok   B12 sent again, "Photo received", and one blob: ["cnh/74b32851-aa83-4cde-bc7e-940403b03afc/a4cbf8d6ce584392852dc4c56d232888.png"]
+B13. Leave during the slow upload
+ok   B13 My registration is not disturbed: Test Driver Sign out Rent My rentals My registration My registration Name Driver One Company number (CNPJ) 12.345.678/0001-95 Birth date 15 May 1990 Licence number (CNH) 12345678901 Licence category A ✓ Licence photo: received Choose a motorcycle Send another photo
+ok   B13 the photo of before, or the new one, and never two: {"photos":1,"is":"the one of before"}
+B11. The storage stopped, then a photo
+ok   B11 500 with its sentence, and the file stays with "Send again": {"text":"Test Driver Sign out Rent My rentals My registration Photo of your licence ! An error occurred while processing your request third.png 1.2 MB Send again","calls":["GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 500"]}
+ok   B11 started again, "Send again" works: one blob, the new one: ["cnh/74b32851-aa83-4cde-bc7e-940403b03afc/f71bb48acdf8498d87c6584ce3ef7f72.png"]
+B10. The database stopped, then the sign-up; and then a read
+ok   B10 500 with its sentence, everything typed stays: {"alerts":["An error occurred while processing your request"],"typed":{"name":"Driver One","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"123.456.789-01","cnhType":"A"},"calls":["POST /api/drivers 500"]}
+ok   UT-050 a read that fails: its sentence and "Try again": Test Driver Sign out Rent My rentals My registration My registration ! An error occurred while processing your request Try again
+ok   B10 started again, sending works: one row: 1
+B14. The whole path with the keyboard only, category B with an identifier nobody types
+ok   B14 the five fields are filled by the keyboard: {"name":"Driver One","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"123.456.789-01","cnhType":"B"}
+ok   B14 after the choice the focus is on "Send": {"name":"Send","ring":true}
+ok   B14 category B reads "Only A or AB can rent" and is offered no motorcycle (D271): Test Driver Sign out Rent My rentals My registration Photo of your licence ✓ Photo received Only A or AB can rent See my registration
+ok   B14 the path is completed, and the focus is visible at every stop: {"invisible":[],"url":"/registration"}
+B15. The console of every tab, in every step
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":48,"others":[]}
+ok   no error thrown in a page: []
+     12 x Applying inline style violates the following Content Security Policy directive 'style-src 'self' http://me.kis.v2.scr.kaspersky-labs.com ws://me.kis.v2.scr.kasp
+     12 x Applying inline style violates the following Content Security Policy directive 'style-src 'self' http://me.kis.v2.scr.kaspersky-labs.com ws://me.kis.v2.scr.kasp
+     12 x Applying inline style violates the following Content Security Policy directive 'style-src 'self' http://me.kis.v2.scr.kaspersky-labs.com ws://me.kis.v2.scr.kasp
+     12 x Applying inline style violates the following Content Security Policy directive 'style-src 'self' http://me.kis.v2.scr.kaspersky-labs.com ws://me.kis.v2.scr.kasp
+     13 x Failed to load resource: the server responded with a status of 404 (Not Found)
+     1 x Failed to load resource: the server responded with a status of 400 (Bad Request)
+     2 x Failed to load resource: the server responded with a status of 401 (Unauthorized)
+     2 x Failed to load resource: net::ERR_CONNECTION_RESET
+     1 x Failed to load resource: the server responded with a status of 409 (Conflict)
+     3 x Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+ok   B15 no error in the console but the statuses caused on purpose: []
+B16. Pictures at 1100 and 390 pixels
+ok   B16 no horizontal scroll at 1100, 550, 390 or 320, in 22 states: []
+ok   B16 no button, link or field under 44 px: []
+ALL PASSED
+nothing of i28 is left
+the containers, volumes, networks and images of others are the same

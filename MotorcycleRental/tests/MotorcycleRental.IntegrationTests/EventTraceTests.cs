@@ -176,6 +176,26 @@ public class EventTraceTests(ApiWithBrokerFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_sending_whose_confirmation_was_lost_is_not_in_the_trace_and_its_handling_stays()
+    {
+        api.LoseTheNextConfirmation();
+
+        var (motorcycle, trace) = await RegisterAsync("TRC7F42");
+
+        // The parent of the first consumption never comes, so ProcessedAsync would wait for ever
+        await Eventually.TrueAsync(() => Task.FromResult(Named(trace, Process).Count >= 2 && Named(trace, Send).Count >= 1),
+            "two consumptions and the sending that worked in the trace");
+        var send = Assert.Single(Named(trace, Send));
+        var processes = Named(trace, Process);
+        Assert.Null(Error(send));
+        Assert.Equal(2, processes.Count);
+        Assert.DoesNotContain(_spans.Of(trace), s => s.SpanId == processes[0].ParentSpanId);
+        Assert.Equal(send.SpanId, processes[1].ParentSpanId);
+        Assert.Equal(processes[0].SpanId, Assert.Single(Notifications(trace)).ParentSpanId);
+        Assert.Equal(1, await StoredAsync(motorcycle));
+    }
+
+    [Fact]
     public async Task A_delivery_whose_answer_was_lost_is_in_the_trace_twice()
     {
         api.Probe.LoseTheNextAnswer();

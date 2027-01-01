@@ -128,6 +128,9 @@ public sealed class ApiWithBrokerFixture : ApiFixture
     public Task PublishAsync(MotorcycleCreatedEvent motorcycleCreated, string? routingKey = null) =>
         _worker!.Services.GetRequiredService<IMessagePublisher>().PublishAsync(motorcycleCreated, routingKey);
 
+    /// <summary>The next event that the worker of the suite sends arrives, and its confirmation does not.</summary>
+    public void LoseTheNextConfirmation() => ((RecordingPublisher)_worker!.Services.GetRequiredService<IMessagePublisher>()).LoseTheNextConfirmation();
+
     /// <summary>What the worker published since the suite started, in order.</summary>
     public IReadOnlyList<IDomainEvent> PublishedByTheWorker() =>
         [.. ((RecordingPublisher)_worker!.Services.GetRequiredService<IMessagePublisher>()).Published];

@@ -24,7 +24,7 @@ namespace MotorcycleRental.Domain.Entities
         /// <summary>When the provider may be asked (again). A time of the system, not a day of the business.</summary>
         public DateTime NextAttemptAt { get; private set; }
 
-        /// <summary>When the provider last accepted the charge. That is not a payment.</summary>
+        /// <summary>When the provider first accepted the charge: a repeat does not move it (D278). That is not a payment.</summary>
         public DateTime? AcceptedAt { get; private set; }
 
         /// <summary>The event of the provider that paid it; null while it is not paid.</summary>

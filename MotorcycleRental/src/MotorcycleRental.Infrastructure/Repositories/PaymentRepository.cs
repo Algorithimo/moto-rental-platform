@@ -22,7 +22,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         public Task RecordAcceptedAsync(ClaimedCharge claim, DateTime acceptedAt, DateTime nextAttemptAt) =>
             StillWaiting(claim).ExecuteUpdateAsync(p => p
-                .SetProperty(x => x.AcceptedAt, acceptedAt)
+                .SetProperty(x => x.AcceptedAt, x => x.AcceptedAt ?? acceptedAt)
                 .SetProperty(x => x.Attempts, 0)
                 .SetProperty(x => x.LastError, (string?)null)
                 .SetProperty(x => x.NextAttemptAt, nextAttemptAt)

@@ -38,7 +38,7 @@ namespace MotorcycleRental.Api.OpenApi
         [GeneratedRegex(@"[ \t]*\r?\n")]
         private static partial Regex EndOfLine();
 
-        public void Apply(OpenApiDocument document, DocumentFilterContext context)
+        public void Apply(OpenApiDocument swaggerDoc, DocumentFilterContext context)
         {
             var facts = Facts();
             string? Fill(string? text) => FillIn(text, facts);
@@ -47,9 +47,9 @@ namespace MotorcycleRental.Api.OpenApi
                 foreach (var field in schema?.Properties?.Values.AsEnumerable() ?? []) field.Description = Fill(field.Description);
             }
 
-            document.Info.Description = Fill(document.Info.Description);
+            swaggerDoc.Info.Description = Fill(swaggerDoc.Info.Description);
 
-            foreach (var operation in document.Paths.Values.SelectMany(path => path.Operations?.Values.AsEnumerable() ?? []))
+            foreach (var operation in swaggerDoc.Paths.Values.SelectMany(path => path.Operations?.Values.AsEnumerable() ?? []))
             {
                 operation.Summary = Fill(operation.Summary);
                 operation.Description = Fill(operation.Description);

@@ -407,6 +407,9 @@ If changed: that class, `WorkerTelemetryTests` and the how-to.
 | T84 #42 | `docs/guide/testing.md`, `README.md` | The line of the smoke test did not say that it checks the identifier of the registration in the log of the worker. Corrected by #43. |
 | T84 #42 | `MotorcycleRental/src/MotorcycleRental.Application/Outbox/EventTrace.cs` | With a stored or received text that is null or cannot be read, and a current activity, the span of `EventTrace.Start` may become its child. A supposition, not tested. |
 | T84 #42 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | The conventions of OpenTelemetry also ask for `messaging.operation.name`, which the code does not write, and the `messaging.*` names still change. |
+| T85 #43 | `MotorcycleRental/follow.sh` | It uses `${1,,}`, which asks for bash 4: with the 3.2 of macOS it would fail. A supposition, not tested. |
+| T85 #43 | `MotorcycleRental/follow.sh` | No test of the pipeline covers it: its check is run by hand. |
+
 
 ## Causes of refusal
 
@@ -422,3 +425,4 @@ If changed: that class, `WorkerTelemetryTests` and the how-to.
 | T76 #323 | Two rows of the table of the tests did not name a case that the extended test now proves (FT-014, FT-073) | The script compares that each case has a test and each name exists; a test that gained a second case passes. Each test of the plan was then compared with its row, by script. |
 | T80 #34 | "Try again" reading the same page had no test, and the page of the UI test cases did not count those of #34 among the automated ones | The test of "Try again" started on page 1, where the same page and the first are one; the sentence at the top of the page was not read when the rows were updated. |
 | T83 #35 | The sign-up said "Nothing was stored" after a press that got no answer, when the next press found a mistake; and the row of the task said no open point with two criteria met in part | Each test looked at one press, so no test went from the notice of no answer to a second refusal; the row was written without comparing it with `result.md`. |
+| T85 #43 | The table "Overview" of the business use cases still said UC-14 "Planned", against the count and the section; and the working rules and the plan said the script reads no `.env`, when `docker compose`, which it calls, loads it | The state was changed in the section and in the count and the other places that tell it were not searched; the sentence was written about the lines of the script and not about what it calls. |

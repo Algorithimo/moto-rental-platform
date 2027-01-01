@@ -2,7 +2,7 @@
 
 A how-to for who runs the local stack: you have just done an operation and want to see what the platform did with it. The metrics are at the end. Why the traces are as they are: [ADR 0008](adr/0008-transactional-outbox.md) (the trace that goes with an event) and, for what may leave in a trace, [principle 2 of ADR 0005](adr/0005-architecture-principles.md).
 
-You need the stack of `MotorcycleRental/docker-compose.yml` up (`bash init-env.sh` and `docker compose up -d --build --wait`, in `MotorcycleRental/`) and a bash (on Windows, the one of Git).
+You need the stack of `MotorcycleRental/docker-compose.yml` up (`bash init-env.sh` and `docker compose up -d --build --wait`, in `MotorcycleRental/`) and a bash of version 4 or newer (on Windows, the one of Git).
 
 ## Steps
 

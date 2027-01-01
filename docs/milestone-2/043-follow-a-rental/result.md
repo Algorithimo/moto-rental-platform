@@ -30,7 +30,7 @@ Nothing. Of the task: the line of the worker about a charge has no trace id, whi
 
 - The characterization (`docs/issues/004-dotnet10/run.sh`) was not run.
 - `follow.sh` was run with the bash of Git on Windows only.
-- Step 3 of the how-to was done with the token made for the disposable copy: no `.env` was read. The search of a refused confirmation (`grep "was refused"`) was read in the code and not run.
+- Step 3 of the how-to was done with the token made for the disposable copy: no `.env` was opened by hand or by a script of the proof (`init-env.sh` and `docker compose` read the one of the copy by themselves). The search of a refused confirmation (`grep "was refused"`) was read in the code and not run.
 - No automatic search for personal data in the dashboard (it waits for the owner since #41). #43 adds no attribute to a trace.
 - The smoke test runs in the pipeline, not here.
 

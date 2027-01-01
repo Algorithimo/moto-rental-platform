@@ -2,7 +2,8 @@
 // before following it: a motorcycle, a driver with the photo, a rental, its return and the confirmation of its charge;
 // and a second rental whose confirmation is refused, for the numbers of /health/charges. Run from the repository root:
 //   node <this file> "$(cygpath -m <folder that stack.sh printed>)"
-// It reads no ".env": the passwords and the token are made here at random, kept in "run.json" of the copy, and not printed.
+// The passwords and the token are made here at random, kept in "run.json" of the copy, and not printed. It writes the
+// ".env" of the copy and does not open one: init-env.sh and "docker compose" read it by themselves.
 import { randomBytes } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';

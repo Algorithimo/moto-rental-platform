@@ -16,7 +16,7 @@ Documentation by reader need (Diataxis). The page is a **how-to guide**: its rea
 | An id of a rental or of a motorcycle in a trace | None, on purpose (D261): it does not change |
 | The id and the trace together | In the logs of `api` and `worker`, in the same line |
 
-So the saved query is a small versioned script, `MotorcycleRental/follow.sh <id>`, beside `get-token.sh`: it reads `docker compose logs api worker`, finds the traces of the lines that have the id, and prints each one in the order of time, with its lines and its address in the dashboard. The id has to have the form of a GUID before it is used. The script reads no `.env`.
+So the saved query is a small versioned script, `MotorcycleRental/follow.sh <id>`, beside `get-token.sh`: it reads `docker compose logs api worker`, finds the traces of the lines that have the id, and prints each one in the order of time, with its lines and its address in the dashboard. The id has to have the form of a GUID before it is used. The script neither opens nor prints `.env`; `docker compose` loads it by itself and fails without it.
 
 ## Alternatives considered
 

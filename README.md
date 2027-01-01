@@ -406,7 +406,7 @@ O provedor avisa que a locação foi paga por um evento assinado, em `POST /api/
 
 A locação diz como está o pagamento dela em `paymentStatus`: `Waiting`, `Paid`, `Refused`, ou `null` quando não há cobrança (ativa, ou devolvida antes da #320). A resposta de uma devolução repetida com a mesma `Idempotency-Key` é a primeira, então pode dizer `Waiting` de uma locação já paga; a leitura da locação diz o estado de agora.
 
-Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minutos, toda confirmação é recusada e a locação continua `Waiting`: só o log diz isso. O `/health/charges` conta essas cobranças em `unconfirmed`.
+Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minutos, toda confirmação é recusada e a locação continua `Waiting`. O `/health/charges` conta essas cobranças em `unconfirmed`; o motivo só o log diz.
 
 ## Novas tentativas
 

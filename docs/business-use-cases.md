@@ -27,7 +27,7 @@ A business use case says what an actor achieves, in the language of the business
 | UC-11 | Return a motorcycle | Driver | 5 | P4 | Exists |
 | UC-12 | Pay the amount due | Driver | 5 | – | Partial |
 | UC-13 | Sign in | Administrator, Driver | 1 | – | Planned |
-| UC-14 | Follow a rental end to end | Operator | 6 | – | Planned |
+| UC-14 | Follow a rental end to end | Operator | 6 | – | Exists |
 | UC-15 | Store a notification | Notification consumer | 2 | P1 | Exists |
 
 "Goal step" is the step of the happy path in [roadmap.md](roadmap.md). A use case with no process ("–") has no as-is process because the code does not have it yet; the issue that builds it draws the process.
@@ -235,10 +235,10 @@ A business use case says what an actor achieves, in the language of the business
 - **Actor:** Operator
 - **Goal:** See everything that happened to one rental, across the parts of the platform.
 - **Main flow:**
-  1. The operator opens the monitoring panel and picks a rental or a request.
-  2. The panel shows the path of that request through the API, the database and the messages.
+  1. The operator takes the id of a rental or of a motorcycle and asks for its traces.
+  2. The operator opens one of them in the monitoring panel, which shows the path of that request through the API, the database and the messages.
 - **Exceptions:**
-  - The request left no trace: the panel says so.
+  - Nothing is kept about that id: the operator is told so.
 - **Rules:** none of the numbered rules
 - **Today:** Exists, on the local stack. The operator finds the traces of a rental or of a motorcycle by its id (`MotorcycleRental/follow.sh`, #43) and opens each one in the dashboard of traces (#41, #42), as [the how-to](follow-a-rental.md) says. A rental is several traces, and the one of the request of its charge is not found by id (PA-142)
 
@@ -271,7 +271,7 @@ Counts: 15 use cases (13 exist, 1 partial, 1 planned), 40 steps of main flow, 27
 
 ## Decisions taken in this document
 
-- Use cases the code did not have at the first version are included (UC-12, UC-13, UC-14), because the goal needs them; they are marked "Planned" and trace to a step of the goal, not to an as-is process.
+- Use cases the code did not have at the first version are included (UC-12, UC-13, UC-14), because the goal needs them; they entered as "Planned" (what each is today is in "Overview") and trace to a step of the goal, not to an as-is process.
 - The storing of a notification is its own use case (UC-15) with the consumer as actor, because nobody asks for it: it happens as a consequence of UC-01.
 - Paying (UC-12) belongs to step 5 of the goal as the story added on 2026-12-20; the payment provider is simulated and the use case says so.
 - Cancelling a rental is not a use case: no rule or step of the goal asks for it.

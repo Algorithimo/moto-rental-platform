@@ -434,7 +434,9 @@ async function checks() {
   const page = (await fetch(PAGE)).headers.get('content-security-policy');
   const byCurl = execFileSync('curl', ['-sSI', PAGE], { encoding: 'utf8' }).match(/^content-security-policy: (.*)$/im)?.[1].trim();
   check('B18 the policy that curl receives is the one of the server, and the antivirus changes none', page === byCurl, byCurl);
-  check('B18 the policy that the browser received is the same', d.policy === page, d.policy);
+  // an antivirus that reads the traffic of the browser adds its own address to the policy: without it, the same directives
+  const own = (policy) => policy.replace(/ (http|ws):\/\/[\w.-]*kaspersky-labs\.com/g, '').split(';').map((d) => d.trim()).filter((d) => d && d !== 'frame-src').sort().join('; ');
+  check('B18 the policy that the browser received has the same directives, but for the address of the antivirus', own(d.policy) === own(page), own(d.policy));
 }
 
 let stopped;

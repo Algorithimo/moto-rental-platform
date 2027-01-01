@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.Common;
 using MotorcycleRental.Application.ExternalServices;
@@ -77,12 +78,16 @@ namespace MotorcycleRental.Application.Outbox
 
         private async Task<bool> TrySendAsync(OutboxMessage message)
         {
+            using var span = EventTrace.Start($"send {message.Type}", ActivityKind.Producer, message.TraceParent);
+            span?.SetTag("messaging.operation.type", "send");
+
             try
             {
                 await message.PublishWithAsync(_publisher);
             }
             catch (Exception ex)
             {
+                span.MarkAsFailed(ex);
                 message.MarkAsFailed($"{ex.GetType().Name}: {LogValue.Clean(ex.Message)}");
                 _logger.LogWarning(ex, "Event {EventId} was not sent at attempt {Attempt}; it is tried again, and the events after it wait",
                     message.Id, message.Attempts);

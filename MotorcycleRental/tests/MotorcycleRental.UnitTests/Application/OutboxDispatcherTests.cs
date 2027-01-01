@@ -1,8 +1,12 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Outbox;
 using MotorcycleRental.Domain.Events;
+using MotorcycleRental.Infrastructure.Telemetry;
 using MotorcycleRental.UnitTests.Support;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 
 namespace MotorcycleRental.UnitTests.Application;
 
@@ -112,6 +116,68 @@ public class OutboxDispatcherTests : IDisposable
         Assert.NotNull(_unitOfWork.Outbox.Items[0].SentAt);
     }
 
+    /// <summary>With the telemetry turned on, as the worker has it.</summary>
+    private static TracerProvider Telemetry() =>
+        Sdk.CreateTracerProviderBuilder().SetSampler(TraceStart.NewSampler()).AddSource("MotorcycleRental.Events").Build();
+
+    /// <summary>An event stored by a request, and the trace of that request.</summary>
+    private ActivityTraceId WaitingOfARequest(ActivityTraceFlags flags = ActivityTraceFlags.Recorded)
+    {
+        using var request = new Activity("request").Start();
+        request.ActivityTraceFlags = flags;
+        Waiting(1);
+        return request.TraceId;
+    }
+
+    [Fact]
+    public async Task Each_event_is_published_inside_the_trace_it_was_stored_with()
+    {
+        using var telemetry = Telemetry();
+        ActivityTraceId[] traces = [WaitingOfARequest(), WaitingOfARequest(), WaitingOfARequest(ActivityTraceFlags.None)];
+
+        await Dispatcher().DispatchAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            [(traces[0], true), (traces[1], true), (traces[2], false)],
+            _publisher.Inside.Select(span => (span!.TraceId, span.Recorded)));
+        Assert.Equal(_unitOfWork.Outbox.Items.Select(row => row.TraceParent), _publisher.Inside.Select(span => span!.ParentId));
+        Assert.All(_publisher.Inside, span => Assert.Equal(("send MotorcycleCreatedEvent", ActivityKind.Producer), (span!.DisplayName, span.Kind)));
+        Assert.Null(Activity.Current);
+    }
+
+    [Fact]
+    public async Task A_failed_publication_tells_the_type_of_the_error_and_not_its_message()
+    {
+        using var telemetry = Telemetry();
+        var events = Waiting(2);
+        _publisher.Refuses[events[1].Id] = new TimeoutException("The broker said something");
+
+        await Dispatcher().DispatchAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal([ActivityStatusCode.Unset, ActivityStatusCode.Error], _publisher.Inside.Select(span => span!.Status));
+        var failed = _publisher.Inside[1]!;
+        Assert.Equal(("System.TimeoutException", (string?)null), (failed.GetTagItem("error.type"), failed.StatusDescription));
+        Assert.Empty(failed.Events);
+        Assert.DoesNotContain(failed.TagObjects, tag => $"{tag.Value}".Contains("The broker said something"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not-a-trace")]
+    public async Task An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent(string? traceParent)
+    {
+        using var telemetry = Telemetry();
+        var registered = new MotorcycleCreatedEvent(Guid.NewGuid(), "MOTO-001", 2024, "Model A", "ABC1D23");
+        var row = registered.ToOutboxMessage();
+        _unitOfWork.Outbox.Items.Add(new OutboxMessage(row.Id, row.Type, row.Payload, row.OccurredAt, traceParent));
+
+        await Dispatcher().DispatchAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal([registered], _publisher.Published);
+        var span = Assert.Single(_publisher.Inside);
+        Assert.Equal((true, default(ActivitySpanId)), (span!.Recorded, span.ParentSpanId));
+    }
+
     /// <summary>Refuses the events it was told to refuse and records the others.</summary>
     private sealed class StubbornPublisher : IMessagePublisher
     {
@@ -119,8 +185,12 @@ public class OutboxDispatcherTests : IDisposable
         public List<IDomainEvent> Published { get; } = [];
         public Action AfterEach { get; set; } = () => { };
 
+        /// <summary>The span each publication was made in.</summary>
+        public List<Activity?> Inside { get; } = [];
+
         public Task PublishAsync<T>(T message, string? routingKey = null) where T : IDomainEvent
         {
+            Inside.Add(Activity.Current);
             if (Refuses.TryGetValue(message.Id, out var refusal)) return Task.FromException(refusal);
             Published.Add(message);
             AfterEach();

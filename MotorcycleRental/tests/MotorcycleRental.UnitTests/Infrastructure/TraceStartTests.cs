@@ -10,9 +10,11 @@ public class TraceStartTests
     [Theory]
     [InlineData("Microsoft.AspNetCore.Hosting.HttpRequestIn", ActivityKind.Server, SamplingDecision.RecordAndSample)]
     [InlineData("System.Net.Http.HttpRequestOut", ActivityKind.Client, SamplingDecision.RecordAndSample)]
+    [InlineData("send MotorcycleCreatedEvent", ActivityKind.Producer, SamplingDecision.RecordAndSample)]
+    [InlineData("process MotorcycleCreatedEvent", ActivityKind.Consumer, SamplingDecision.RecordAndSample)]
     [InlineData("postgresql", ActivityKind.Client, SamplingDecision.Drop)]
     [InlineData("CONNECT motorcycle_rental", ActivityKind.Client, SamplingDecision.Drop)]
-    public void With_no_parent_a_request_and_a_call_begin_a_trace_and_a_command_of_the_database_does_not(string name, ActivityKind kind, SamplingDecision expected) =>
+    public void With_no_parent_a_request_a_call_and_an_event_begin_a_trace_and_a_command_of_the_database_does_not(string name, ActivityKind kind, SamplingDecision expected) =>
         Assert.Equal(expected, Decision(default, name, kind));
 
     [Theory]

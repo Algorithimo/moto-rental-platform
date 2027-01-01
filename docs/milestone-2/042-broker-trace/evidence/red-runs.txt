@@ -3,3 +3,63 @@ The runs that were red before the code (#42), in the order of the plan. Paths of
 == 1. StoredEventsTests, before the column
 error CS1061: 'OutboxMessage' has no definition of "TraceParent" (three times: lines 22, 28 and 32 of the test)
 
+== 2. TraceStartTests, before the kinds of an event
+  Com falha MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_no_parent_a_request_a_call_and_an_event_begin_a_trace_and_a_command_of_the_database_does_not(name: "send MotorcycleCreatedEvent", kind: Producer, expected: RecordAndSample) [3 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RecordAndSample
+Actual:   Drop
+  Rastreamento de pilha:
+  Com falha MotorcycleRental.UnitTests.Infrastructure.TraceStartTests.With_no_parent_a_request_a_call_and_an_event_begin_a_trace_and_a_command_of_the_database_does_not(name: "process MotorcycleCreatedEvent", kind: Consumer, expected: RecordAndSample) [< 1 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Values differ
+Expected: RecordAndSample
+Actual:   Drop
+  Rastreamento de pilha:
+Com falha! – Com falha:     2, Aprovado:     6, Ignorado:     0, Total:     8, Duração: 53 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 3. OutboxDispatcherTests.Each_event_is_published_inside_the_trace_it_was_stored_with, before the span
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.Each_event_is_published_inside_the_trace_it_was_stored_with [244 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 268 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 4. OutboxDispatcherTests.A_failed_publication_tells_the_type_of_the_error_and_not_its_message, before the mark
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.A_failed_publication_tells_the_type_of_the_error_and_not_its_message [239 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Collections differ
+                                                                   ↓ (pos 1)
+Expected: <generated>                                      [Unset, Error]
+Actual:   ListSelectIterator<Activity, ActivityStatusCode> [Unset, Unset]
+                                                                   ↑ (pos 1)
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 264 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 5. OutboxDispatcherTests.An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent: green from the start, because test 3 asked for the same call; seen red with no span opened when the text is not a trace
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent(traceParent: "not-a-trace") [210 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.An_event_with_no_trace_or_with_one_that_cannot_be_read_is_sent(traceParent: null) [1 ms]
+  Mensagem de erro:
+   System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+Com falha! – Com falha:     2, Aprovado:     0, Ignorado:     0, Total:     2, Duração: 240 ms - MotorcycleRental.UnitTests.dll (net10.0)
+
+== 3b. Test 3 again, with the parent not marked as remote: the event of a request that was not recorded has no span
+  Com falha MotorcycleRental.UnitTests.Application.OutboxDispatcherTests.Each_event_is_published_inside_the_trace_it_was_stored_with [246 ms]
+  Mensagem de erro:
+   Assert.Equal() Failure: Exception thrown during comparison
+Expected: <generated>                                                     [Tuple (25263fc51344b4b6453b2bc720e516f1, True), Tuple (29a46c39d6a59d3cd8695de20ff50279, True), Tuple (d7183527391c69ba587d1ad00bfee0e6, False)]
+Actual:   ListSelectIterator<Activity, ValueTuple<ActivityTraceId, bool>> [Tuple (25263fc51344b4b6453b2bc720e516f1, True), Tuple (29a46c39d6a59d3cd8695de20ff50279, True)]
+---- System.NullReferenceException : Object reference not set to an instance of an object.
+  Rastreamento de pilha:
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+Com falha! – Com falha:     1, Aprovado:     0, Ignorado:     0, Total:     1, Duração: 270 ms - MotorcycleRental.UnitTests.dll (net10.0)
+

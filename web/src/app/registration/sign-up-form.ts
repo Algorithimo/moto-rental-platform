@@ -1,11 +1,11 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiClient, NewDriver } from '../api/api-client';
-import { refusalOf, sentenceOf } from '../api/refusal';
+import { refusalOf } from '../api/refusal';
 import { check, Typed } from './driver-rules';
+import { registrationRead } from './registration-read';
 
 interface Field {
   name: keyof Typed;
@@ -23,13 +23,13 @@ const ALREADY = 'You are already registered as a driver';
   imports: [RouterLink],
   template: `
     <h1 tabindex="-1">Sign up as a driver</h1>
-    @if (registered()) {
+    @if (mine.driver() || refusedAsRegistered()) {
       <div class="message bad" role="alert">
         <span class="mark" aria-hidden="true">!</span>
         <p>{{ already }}</p>
       </div>
       <div class="actions"><a class="button main" routerLink="/registration">Open my registration</a></div>
-    } @else if (unregistered()) {
+    } @else if (mine.unregistered()) {
       @if (sending()) {
         <div class="message busy" role="status">
           <span class="mark" aria-hidden="true"></span>
@@ -88,12 +88,12 @@ const ALREADY = 'You are already registered as a driver';
           <button type="submit" class="main" [disabled]="sending()">Sign up</button>
         </div>
       </form>
-    } @else if (failure()) {
+    } @else if (mine.failure()) {
       <div class="message bad" role="alert">
         <span class="mark" aria-hidden="true">!</span>
-        <p>{{ failure() }}</p>
+        <p>{{ mine.failure() }}</p>
       </div>
-      <div class="actions"><button type="button" class="main" (click)="read()">Try again</button></div>
+      <div class="actions"><button type="button" class="main" (click)="mine.read()">Try again</button></div>
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -110,11 +110,9 @@ export class SignUpForm {
     { name: 'cnhNumber', label: 'Licence number (CNH)', numeric: true },
   ];
   protected readonly already = ALREADY;
-  /** What the read of the registration brought: neither yet while it runs. */
-  protected readonly registered = signal(false);
-  protected readonly unregistered = signal(false);
-  /** Why the read brought nothing. */
-  protected readonly failure = signal<string | undefined>(undefined);
+  protected readonly mine = registrationRead();
+  /** The API answered the sign-up that the person is registered already. */
+  protected readonly refusedAsRegistered = signal(false);
   protected readonly sending = signal(false);
   /** The mistake of each field, told under it. */
   protected readonly errors = signal<Partial<Typed>>({});
@@ -128,10 +126,6 @@ export class SignUpForm {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-
-  constructor() {
-    this.read();
-  }
 
   protected send(event: Event): void {
     event.preventDefault();
@@ -162,7 +156,7 @@ export class SignUpForm {
     this.sending.set(false);
     const refusal = refusalOf(error);
     if (refusal.answered && refusal.sentence === ALREADY) {
-      this.registered.set(true);
+      this.refusedAsRegistered.set(true);
     } else if (refusal.answered) {
       this.tell(refusal.fields);
       this.refused.set(refusal.sentence ?? this.refused());
@@ -182,22 +176,5 @@ export class SignUpForm {
     afterNextRender(() => (this.host.querySelector<HTMLElement>('[aria-invalid]') ?? this.host.querySelector('h1'))?.focus(), {
       injector: this.injector,
     });
-  }
-
-  protected read(): void {
-    this.failure.set(undefined);
-    this.api
-      .myRegistration()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => this.registered.set(true),
-        error: (error: unknown) => {
-          if (error instanceof HttpErrorResponse && error.status === 404) {
-            this.unregistered.set(true);
-          } else {
-            this.failure.set(sentenceOf(error));
-          }
-        },
-      });
   }
 }

@@ -429,7 +429,7 @@ Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minu
 | POST | `/api/drivers/{id}/cnh-image` | Envia a foto da CNH |
 | GET | `/api/drivers/{id}/cnh-image` | A foto da CNH, a própria imagem; 404 se não houver |
 | GET | `/api/motorcycles/available` | Motos sem locação ativa, em páginas |
-| GET | `/api/rentals/plans` | Planos: dias, diária, total, multa da devolução antecipada e valor do dia extra |
+| GET | `/api/rentals/plans` | Planos: dias, diária, total, multa da devolução antecipada, valor do dia extra e as datas de uma locação feita hoje |
 | GET | `/api/rentals/{id}` | Busca locação |
 | GET | `/api/rentals/driver/{driverId}` | Locações de um entregador, da mais nova para a mais antiga, em páginas |
 | POST | `/api/rentals` | Cria uma locação de quem entrou |

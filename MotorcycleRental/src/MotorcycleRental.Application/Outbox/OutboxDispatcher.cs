@@ -87,7 +87,9 @@ namespace MotorcycleRental.Application.Outbox
             }
             catch (Exception ex)
             {
-                span.MarkAsFailed(ex);
+                // A failed attempt is not exported: one for each try would fill the trace of the request during an outage
+                // (D284). The outbox and the warning below, inside the span and so with its trace, tell it
+                span?.ActivityTraceFlags &= ~ActivityTraceFlags.Recorded;
                 message.MarkAsFailed($"{ex.GetType().Name}: {LogValue.Clean(ex.Message)}");
                 _logger.LogWarning(ex, "Event {EventId} was not sent at attempt {Attempt}; it is tried again, and the events after it wait",
                     message.Id, message.Attempts);

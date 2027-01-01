@@ -180,4 +180,16 @@ describe('the sign-up of a driver', () => {
     expect(screen.said('[role="alert"] p')).toEqual(['Correct the 2 fields below. Nothing was stored']);
     expect(document.activeElement).toBe(control(screen, 'cnpj'));
   });
+
+  it('UT-035 says so too when the API answers the sign-up that the person is registered already', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+
+    await refusedWith(screen, { detail: 'You are already registered as a driver' }, 409);
+
+    expect(screen.said('[role="alert"] p')).toEqual(['You are already registered as a driver']);
+    expect(screen.link('Open my registration').getAttribute('href')).toBe('/registration');
+    expect(screen.all('form')).toEqual([]);
+    expect(document.activeElement).toBe(screen.page().querySelector('h1'));
+  });
 });

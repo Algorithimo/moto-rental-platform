@@ -352,3 +352,14 @@ AssertionError: expected [] to deeply equal [ 'CNH already exists' ]
  Test Files  1 failed (1)
       Tests  2 failed | 7 passed (9)
 
+=== red 26 (exit 1): **/sign-up-form.spec.ts
+     × UT-035 says so too when the API answers the sign-up that the person is registered already 21ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-035 says so too when the API answers the sign-up that the person is registered already
+Error: No a "Open my registration" on the screen
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green 26 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+

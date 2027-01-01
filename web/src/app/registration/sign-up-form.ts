@@ -148,7 +148,9 @@ export class SignUpForm {
   private failed(error: unknown): void {
     this.sending.set(false);
     const refusal = refusalOf(error);
-    if (refusal.answered) {
+    if (refusal.answered && refusal.sentence === ALREADY) {
+      this.registered.set(true);
+    } else if (refusal.answered) {
       this.tell(refusal.fields);
       this.refused.set(refusal.sentence ?? this.refused());
     }

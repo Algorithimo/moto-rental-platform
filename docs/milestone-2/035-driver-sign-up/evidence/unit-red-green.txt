@@ -232,3 +232,14 @@ AssertionError: expected undefined to be 'Driver must be at least 18 years old' 
  Test Files  1 passed (1)
       Tests  14 passed (14)
 
+=== red 18 (exit 1): **/sign-up-form.spec.ts
+     × UT-029 asks for the five things of a driver, and for no identifier 60ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-029 asks for the five things of a driver, and for no identifier
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers/me", found none.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 18 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+

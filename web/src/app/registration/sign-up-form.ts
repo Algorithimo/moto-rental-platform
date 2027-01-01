@@ -1,8 +1,80 @@
-import { Component } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { ApiClient } from '../api/api-client';
+import { Typed } from './driver-rules';
+
+interface Field {
+  name: keyof Typed;
+  label: string;
+  type?: 'date';
+  numeric?: boolean;
+}
 
 /** The sign-up of a driver (the prototype, screen "signup"). */
 @Component({
   selector: 'app-sign-up-form',
-  template: `<h1 tabindex="-1">Sign up as a driver</h1>`,
+  template: `
+    <h1 tabindex="-1">Sign up as a driver</h1>
+    @if (unregistered()) {
+      <p>Two steps: your data, and then a photo of your licence.</p>
+      <form class="narrow">
+        @for (field of fields; track field.name) {
+          <div class="field">
+            <label [for]="field.name">{{ field.label }}</label>
+            <input
+              autocomplete="off"
+              [type]="field.type ?? 'text'"
+              [id]="field.name"
+              [name]="field.name"
+              [attr.inputmode]="field.numeric ? 'numeric' : null"
+            />
+          </div>
+        }
+        <div class="field">
+          <label for="cnhType">Licence category</label>
+          <p class="hint" id="cnhType-hint">Only A or AB can rent</p>
+          <select id="cnhType" name="cnhType" aria-describedby="cnhType-hint">
+            <option value="">Choose</option>
+            <option>A</option>
+            <option>B</option>
+            <option>AB</option>
+          </select>
+        </div>
+        <div class="actions">
+          <button type="submit" class="main">Sign up</button>
+        </div>
+      </form>
+    }
+  `,
 })
-export class SignUpForm {}
+export class SignUpForm {
+  protected readonly fields: Field[] = [
+    { name: 'name', label: 'Full name' },
+    { name: 'cnpj', label: 'Company number (CNPJ)', numeric: true },
+    { name: 'birthDate', label: 'Birth date', type: 'date' },
+    { name: 'cnhNumber', label: 'Licence number (CNH)', numeric: true },
+  ];
+  protected readonly unregistered = signal(false);
+
+  private readonly api = inject(ApiClient);
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.read();
+  }
+
+  protected read(): void {
+    this.api
+      .myRegistration()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        error: (error: unknown) => {
+          if (error instanceof HttpErrorResponse && error.status === 404) {
+            this.unregistered.set(true);
+          }
+        },
+      });
+  }
+}

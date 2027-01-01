@@ -1,0 +1,50 @@
+The design pass of #34: the skill "impeccable", "polish", on the notifications, on the running copy.
+The engine is 0.1.57, the one already installed. Its telemetry was not answered or turned on, nothing was updated or downloaded.
+"context" answered that there is no PRODUCT.md and no hook; neither was written: the approved prototype rules.
+
+Kept, both findings of "detect", the same two that #33 kept because the approved prototype draws them: the band of the plate and
+the green edge of a new row (no row of this screen is marked new).
+
+Changed by the pass: nothing.
+
+Seen: no overflow and no button, link or field under 44 px at 1100, 550 (1100 at 200%), 390 and 320, with an identifier of 50
+characters and a model of 100; the table keeps its roles at every width; the pictures of browser.mjs read beside the ones of the
+prototype. Not run: "measure align" and "shot", whose own browser has no session and would measure the sign-in.
+
+== impeccable
+$ impeccable detect --json web/src/app/notifications web/src/app/list web/src/styles.css
+[
+  {
+    "antipattern": "border-accent-on-rounded",
+    "name": "Border accent on rounded element",
+    "description": "Thick accent border on a rounded card — the border clashes with the rounded corners. Remove the border or the border-radius.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "<repo>\\web\\src\\styles.css",
+    "line": 89,
+    "snippet": "border-top: 7px solid"
+  },
+  {
+    "antipattern": "side-tab",
+    "name": "Side-tab accent border",
+    "description": "A bar down one side of a rounded box. Use a full border, a background tint, or a leading icon or label instead.",
+    "severity": "warning",
+    "category": "slop",
+    "file": "<repo>\\web\\src\\styles.css",
+    "line": 101,
+    "snippet": "tr.new td:first-child — inset box-shadow 4px stripe on a row or cell (left edge)"
+  }
+]
+exit 2
+
+== the running copy, by a script of the pass
+1100 {"overflow":0,"small":0,"cards":[97,97]}
+accessibility tree 1100 {"table":1,"caption":1,"row":3,"columnheader":5,"cell":10}
+550 {"overflow":0,"small":0,"cards":[123,252]}
+accessibility tree 550 {"table":1,"caption":1,"row":3,"columnheader":5,"cell":10}
+390 {"overflow":0,"small":0,"cards":[123,300]}
+accessibility tree 390 {"table":1,"caption":1,"row":3,"columnheader":5,"cell":10}
+320 {"overflow":0,"small":0,"cards":[153,345]}
+accessibility tree 320 {"table":1,"caption":1,"row":3,"columnheader":5,"cell":10}
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":8,"others":[]}
+ok   no error thrown in a page: []

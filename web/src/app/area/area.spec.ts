@@ -3,20 +3,22 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Session } from '../auth/session';
-import { FakeProvider, provideApp } from '../auth/testing';
+import { DRIVER, FakeProvider, provideApp } from '../auth/testing';
 
 describe('Area', () => {
-  const read = 'http://api.test/api/admin/notifications?pageSize=1';
+  const read = 'http://api.test/api/motorcycles/available?pageSize=1';
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ providers: provideApp(new FakeProvider()) });
+    const provider = new FakeProvider();
+    provider.completion = DRIVER;
+    TestBed.configureTestingModule({ providers: provideApp(provider) });
     http = TestBed.inject(HttpTestingController);
     await TestBed.inject(Session).complete('/signin/callback');
     harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/notifications');
+    await harness.navigateByUrl('/rentals');
     harness.detectChanges();
   });
 
@@ -25,7 +27,7 @@ describe('Area', () => {
   const again = () => [...page().querySelectorAll('button')].find((button) => button.textContent?.trim() === 'Ask the API again');
 
   it('an area asks the API when it opens and when asked again, and says what it was answered', () => {
-    expect(page().querySelector('h1')?.textContent).toBe('Notifications');
+    expect(page().querySelector('h1')?.textContent).toBe('My rentals');
     expect(page().textContent).toContain('This screen is not built yet');
     expect(said()).toBe('Asking the API');
     http.expectOne(read).flush({ items: [] });
@@ -48,7 +50,7 @@ describe('Area', () => {
   it('cancels its request when it is left', async () => {
     const request = http.expectOne(read);
 
-    await harness.navigateByUrl('/motorcycles');
+    await harness.navigateByUrl('/rent');
 
     expect(request.cancelled).toBe(true);
   });

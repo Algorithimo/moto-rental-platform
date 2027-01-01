@@ -1,0 +1,130 @@
+Each test of the plan of #34, run before its code (red) and after it (green): `npx ng test --watch=false` in web/.
+== UT-022 red: the stand-in is still there
+     × UT-022 says that the notifications are being loaded 198ms
+AssertionError: expected [ 'Asking the API' ] to deeply equal [ 'Loading the notifications' ]
+- Expected
++ Received
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 234 passed (235)
+== UT-022 green
+ Test Files  21 passed (21)
+      Tests  235 passed (235)
+== UT-023 red
+     × UT-023 shows when each was stored, plate, identifier, model and year, newest first 133ms
+AssertionError: expected [] to deeply equal [ 'Newest first' ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 235 passed (236)
+== UT-023 green
+ Test Files  21 passed (21)
+      Tests  236 passed (236)
+== UT-025 red
+     × UT-025 says that no notification is stored yet, with the way to register a motorcycle 44ms
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 236 passed (237)
+== UT-025 green
+ Test Files  21 passed (21)
+      Tests  237 passed (237)
+== UT-027 and no answer (S4) red
+     × UT-027 shows the error of the API and reads the list again 58ms
+     × a list that gets no answer says the general sentence, and is read again 18ms
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+- [
+- ]
++ []
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  2 failed | 237 passed (239)
+== UT-027 and S4 green
+ Test Files  21 passed (21)
+      Tests  239 passed (239)
+== S1, S2 red
+     × shows 20 in a page, and turns the pages 90ms
+Error: No button "Previous" on the screen
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 240 passed (241)
+== S1, S2 green
+ Test Files  21 passed (21)
+      Tests  241 passed (241)
+== S2 starts green with the code of UT-023: broken on purpose (the singular never chosen)
+     × counts one notification in the singular 24ms
+AssertionError: expected [ 'Page 1 of 1, 1 notifications' ] to deeply equal [ 'Page 1 of 1, 1 notification' ]
+- Expected
++ Received
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 240 passed (241)
+== S3 red
+     × says "Not available" for what the event kept cannot tell 60ms
+AssertionError: expected [ [ '9 June 2030, 16:20', '', …(3) ] ] to deeply equal [ [ '9 June 2030, 16:20', …(4) ] ]
+- Expected
++ Received
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 241 passed (242)
+== S3 green
+ Test Files  21 passed (21)
+      Tests  242 passed (242)
+== S5 green at once, by the code of UT-023
+ Test Files  21 passed (21)
+      Tests  243 passed (243)
+== S5 broken on purpose (takeUntilDestroyed removed)
+     × cancels the read when the screen is left 48ms
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+- true
++ false
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 242 passed (243)
+== S5 restored
+ Test Files  21 passed (21)
+      Tests  243 passed (243)
+== review 1: "Try again" reads the first page instead of the one that failed
+     × "Try again" asks again for the page that failed 33ms
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/admin/notifications?page=2", found none. Requests received are: GET http://api.test/api/admin/notifications?page=1.
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 243 passed (244)
+== review 1: the sentence under the heading is shown with the empty list too
+     × UT-025 says that no notification is stored yet, with the way to register a motorcycle 46ms
+AssertionError: expected [ Array(1) ] to deeply equal []
+- Expected
++ Received
+- []
++ [
++ ]
+ Test Files  1 failed | 20 passed (21)
+      Tests  1 failed | 243 passed (244)
+== review 1: the component as it is
+ Test Files  21 passed (21)
+      Tests  244 passed (244)
+== review 1: the page before stays while the next one is read
+     × "Try again" asks again for the page that failed 54ms
+     × shows 20 in a page, and turns the pages 66ms
+Error: No button "Try again" on the screen
+AssertionError: expected [] to deeply equal [ 'Loading the notifications' ]
+- Expected
++ Received
+- [
+- ]
++ []
+ Test Files  1 failed | 20 passed (21)
+      Tests  2 failed | 242 passed (244)
+== review 1: the component as it is, again
+ Test Files  21 passed (21)
+      Tests  244 passed (244)

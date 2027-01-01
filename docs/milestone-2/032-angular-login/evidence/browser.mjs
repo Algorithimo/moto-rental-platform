@@ -55,7 +55,7 @@ async function review() {
   for (const step of ['one', 'two']) { await r.run('history.back()'); await sleep(3000); console.log(`     Back, ${step}: ${(await r.url()).split('/').slice(0, 7).join('/')}: ${(await r.text()).slice(0, 90)}`); }
   check('no page says "You signed out"', (await r.text()).startsWith('Test Administrator') && (await r.url()) === '/motorcycles', await r.url());
   for (const url of ['/signed-out', '/signin/ended']) {
-    await r.go('/notifications'); await r.shows('The API answered 200'); await r.go(url); await sleep(3000);
+    await r.go('/notifications'); await r.shows('No notification yet'); await r.go(url); await sleep(3000);
     check(`${url} typed with a session open leads to the first screen`, (await r.url()) === '/motorcycles' && (await r.text()).startsWith('Test Administrator'), `${await r.url()}: ${(await r.text()).slice(0, 60)}`);
   }
 }
@@ -78,9 +78,9 @@ async function checks() {
   check('the address of the callback is not in the history', !(await a.send('Page.getNavigationHistory')).entries.some(({ url }) => url.includes('/signin/callback')));
 
   console.log('\nB4. Reload /notifications');
-  await a.press('Notifications'); await a.shows('Notifications This screen');
+  await a.press('Notifications'); await a.shows('No notification yet');
   const before = (await a.send('Page.getNavigationHistory')).entries.length;
-  await a.send('Page.reload'); await sleep(500); await a.shows('The API answered 200');
+  await a.send('Page.reload'); await sleep(500); await a.shows('No notification yet');
   check('the same page, signed in, with nothing typed', (await a.url()) === '/notifications' && (await a.text()).startsWith('Test Administrator'), await a.url());
   const after = (await a.send('Page.getNavigationHistory')).entries;
   check('no page is added to the history', after.length === before, { before, after: after.map(({ url }) => url.split('?')[0]) });

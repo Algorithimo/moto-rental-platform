@@ -1,3 +1,7 @@
+import { Location } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+
 import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
 
@@ -108,5 +112,25 @@ describe('the sign-up of a driver', () => {
     expect(document.activeElement).toBe(control(screen, 'name'));
     expect(control(screen, 'cnpj').value).toBe('11.111.111/1111-11');
     screen.http.expectNone(DRIVERS);
+  });
+
+  it('opens the photo after a 201, and Back does not show the form again', async () => {
+    const screen = await openedAsDriver('/registration');
+    screen.http.expectOne(ME).flush(notRegistered, { status: 404, statusText: 'Not Found' });
+    screen.harness.detectChanges();
+    await screen.press('Sign up', 'a');
+    screen.http.expectOne(ME).flush(notRegistered, { status: 404, statusText: 'Not Found' });
+    screen.harness.detectChanges();
+    await signUp(screen);
+
+    screen.http.expectOne(DRIVERS).flush(ok({ ...D1, cnhImageUrl: null, cnhImageReceived: false }), { status: 201, statusText: 'Created' });
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/registration/photo');
+    expect(screen.page().querySelector('h1')?.textContent).toBe('Photo of your licence');
+    TestBed.inject(Location).back();
+    await screen.harness.fixture.whenStable();
+    expect(TestBed.inject(Location).path()).toBe('/registration');
   });
 });

@@ -40,6 +40,9 @@ async function signedInAndNotRegistered() {
   http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
   await harness.fixture.whenStable();
   harness.detectChanges();
+  // the read of the sign-up, which opened
+  http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+  harness.detectChanges();
   return { harness, http, url: () => TestBed.inject(Router).url };
 }
 

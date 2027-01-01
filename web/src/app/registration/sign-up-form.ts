@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { ApiClient, NewDriver } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
@@ -116,6 +116,7 @@ export class SignUpForm {
   protected readonly refused = signal<string | undefined>(undefined);
 
   private readonly api = inject(ApiClient);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host: HTMLElement = inject(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
@@ -134,7 +135,11 @@ export class SignUpForm {
     }
     this.sending.set(true);
     // the rules took what is not a category
-    this.api.signUp(typed as NewDriver).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.api
+      .signUp(typed as NewDriver)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      // in place of the form, so that Back does not show it again
+      .subscribe(() => void this.router.navigateByUrl('/registration/photo', { replaceUrl: true }));
   }
 
   private tell(mistakes: Partial<Typed>): void {

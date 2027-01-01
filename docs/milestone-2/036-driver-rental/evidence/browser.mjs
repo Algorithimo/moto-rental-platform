@@ -102,8 +102,10 @@ class Tab extends browser.Tab {
     await this.send('Fetch.disable');
     return responseStatusCode;
   }
-  /** By the menu to the list, and this motorcycle to the confirmation. */
+  /** By the menu to the list, read again, and this motorcycle to the confirmation. */
   async choose(plate) {
+    await this.press('My rentals');
+    await until('My rentals', async () => (await this.url()) === '/rentals');
     await this.press('Rent');
     await this.shows(plate);
     await this.run(`[...document.querySelectorAll('.cards button')].find((b) => b.getAttribute('aria-label').endsWith(${JSON.stringify(plate)})).click()`);

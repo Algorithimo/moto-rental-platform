@@ -4,17 +4,33 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { Session } from '../auth/session';
 import { DRIVER, FakeProvider, provideApp } from '../auth/testing';
 
 import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
 
-/** A driver who is not registered comes back from the provider: the shell is not there yet. */
-async function signedInAndNotRegistered() {
+const provideDriver = () => {
   sessionStorage.clear();
   const provider = new FakeProvider();
   provider.completion = DRIVER;
   TestBed.configureTestingModule({ providers: provideApp(provider) });
+};
+
+/** Presses an item of the menu and answers that the person is not registered. */
+async function byTheMenu(harness: RouterTestingHarness) {
+  const menu = [...harness.routeNativeElement!.ownerDocument.querySelectorAll<HTMLElement>('nav a')];
+  menu.find((link) => link.textContent?.trim() === 'My registration')!.click();
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+  TestBed.inject(HttpTestingController).expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+}
+
+/** A driver who is not registered comes back from the provider: the shell is not there yet. */
+async function signedInAndNotRegistered() {
+  provideDriver();
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl('/status');
   await harness.navigateByUrl('/signin/callback?code=the-code&state=the-state');
@@ -147,14 +163,22 @@ describe('My registration', () => {
   it('UT-049 says to who comes by the menu after that landing that they are not registered, and does not move', async () => {
     const screen = await signedInAndNotRegistered();
 
-    [...screen.harness.fixture.nativeElement.querySelectorAll('nav a')].find((link: HTMLElement) => link.textContent?.trim() === 'My registration').click();
-    await screen.harness.fixture.whenStable();
-    screen.harness.detectChanges();
-    screen.http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
-    await screen.harness.fixture.whenStable();
-    screen.harness.detectChanges();
+    await byTheMenu(screen.harness);
 
     expect(screen.url()).toBe('/registration');
     expect(screen.harness.fixture.nativeElement.querySelector('.nothing p')?.textContent).toBe('You are not registered as a driver yet');
+  });
+
+  it('does not take the sign-in that led to another screen as the way to My registration', async () => {
+    provideDriver();
+    const harness = await RouterTestingHarness.create();
+    TestBed.inject(Session).keepAddress('/rentals');
+    await harness.navigateByUrl('/signin/callback?code=the-code&state=the-state');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    await byTheMenu(harness);
+
+    expect(TestBed.inject(Router).url).toBe('/registration');
   });
 });

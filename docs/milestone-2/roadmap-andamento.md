@@ -39,6 +39,11 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T84 | #42 one trace from the request to the notification, through the broker | done | 889 integration, 887 unit | PA-141 |
 | T85 | #43 follow one rental end to end, and count the charges never confirmed | done | 891 integration, 887 unit | PA-131 closed, PA-142 |
 | T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
+| T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | TOTALS | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
+
+## T87 - #350
+
+A publication that failed leaves no span (D284), and each request for a charge is a trace of its own, found by the id of the rental (D285). The observations of the review of #337 about the testing guide, its result and RK-37 are in the same pull request; RK-37 in the rating of the end of Milestone 1 stays as it was written, because a passed gate is a record and had two causes then. Proofs and what was not checked: [the result](350-clean-trace-and-charge-trace/result.md).
 
 ## Open points
 
@@ -308,14 +313,14 @@ Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllow
 If changed: `db.query.text` leaves that list, and the tests that find a command by its text.
 
 ### PA-136 - CA1816 is not asked of the test classes
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01: CA1816 stays off in the tests
 Chosen: left out by size (D265): 51 places, the `DisposeAsync` of the test classes, above the 40 of a group, and `dotnet format` does not fix them. It is `suggestion` for `tests/`; in `src/` it is a warning and its three places were corrected.
 Other options: add the call in the 51 places; seal the test classes; turn the rule off for the tests as a rule that does not fit them.
 Where: `MotorcycleRental/.editorconfig`.
 If changed: one line there, and 51 places.
 
 ### PA-138 - The content of the photo is checked only by the API
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01: only the API checks the content of the photo
 Chosen: the screen refuses the name and the size when the file is chosen; a file whose content is not its name (a text named `cnh.png`) is sent and refused by the API (D268). The second criterion of #35 is met in part.
 Other options: read the first bytes in the page, a second copy of the rule of the formats.
 Where: `web/src/app/registration/licence-photo.ts`, D268.
@@ -336,14 +341,14 @@ Where: section 9 of `docs/functional-test-cases.md`, issue #36.
 If changed: one row and the text of #36.
 
 ### PA-141 - With the broker out, each attempt to send is one more span in the trace of the request
-State: OPEN
+State: CHANGED by the owner on 2027-01-01: not even the first failure is in the trace; the failure stays in the log and in the outbox. Built by #350 (D284)
 Chosen: every attempt is recorded (D276), because it shows why the notification was late. The attempts grow apart up to 60 s, so a day without the broker leaves about 1,440 spans in the trace of the first event of the line, and that trace lasts as long as the outage.
 Other options: record only the attempt that worked, and leave the failures to the log and to `LastError`.
 Where: `MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`, [ADR 0008](../adr/0008-transactional-outbox.md).
 If changed: the span of the dispatcher, and the test of the broker stopped in `EventTraceTests`.
 
 ### PA-142 - The trace of the request of a charge is not found by the id of the rental
-State: OPEN
+State: CHANGED by the owner on 2027-01-01: the call is found by the id of the rental. Built by #350 (D285)
 Chosen: left as it is, and said in [the how-to](../follow-a-rental.md): the worker writes "The provider accepted the charge of rental ..." after the call ended, so that line has no trace id, and the reader takes the `PUT` of that moment in the dashboard. The price: with several charges at once nothing says which is which.
 Other options: the worker opens a span around each charge, and the line and the call are in one trace found by id. It is a change of the worker and of its tests, which #43 did not ask for.
 Where: `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`, `MotorcycleRental/follow.sh`.

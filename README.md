@@ -289,7 +289,7 @@ Em variável de ambiente, os dois-pontos viram dois sublinhados: `Swagger__Enabl
 
 ### Traces e métricas
 
-Cada requisição à API deixa um trace, com os comandos SQL que executou e o tempo de cada um; cada chamada do worker ao provedor de pagamento também deixa o seu. O cadastro de uma moto é um trace só, da requisição até a gravação da notificação: ele passa pela fila de eventos do banco e pelo RabbitMQ (`MotorcycleRental/src/MotorcycleRental.Application/Outbox/EventTrace.cs`). No Compose, eles e as métricas (requisições, conexões do banco, runtime) aparecem no painel em http://localhost:18888.
+Cada requisição à API deixa um trace, com os comandos SQL que executou e o tempo de cada um; cada pedido de cobrança do worker ao provedor de pagamento também deixa o seu, com a chamada dentro dele. O cadastro de uma moto é um trace só, da requisição até a gravação da notificação: ele passa pela fila de eventos do banco e pelo RabbitMQ (`MotorcycleRental/src/MotorcycleRental.Application/Outbox/EventTrace.cs`). No Compose, eles e as métricas (requisições, conexões do banco, runtime) aparecem no painel em http://localhost:18888.
 
 O identificador do trace é um texto só: vem no cabeçalho `X-Request-ID` de toda resposta, em `traceId` nas recusas e em cada linha do log daquela requisição (`MotorcycleRental/src/MotorcycleRental.Api/Telemetry/RequestIdentifier.cs`). Para ver uma requisição:
 
@@ -301,7 +301,7 @@ docker compose logs api worker | grep <X-Request-ID>       # as linhas do log
 - Só sai do processo o que está numa lista de nomes (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`): nem o caminho da requisição, nem a mensagem de uma exceção, nem os valores de um comando SQL.
 - Os endereços de `/health`, as recusas por excesso de requisições (429) e as buscas do worker na fila não deixam trace.
 - O painel guarda o que recebe enquanto está de pé. Com ele parado, os traces se perdem, e a API e o worker seguem como antes.
-- Com o RabbitMQ parado, cada tentativa de enviar o evento é mais uma parte do trace do cadastro, que só termina quando a notificação é gravada.
+- Uma tentativa de enviar o evento que falhou não aparece no trace do cadastro: com o RabbitMQ parado o trace mostra só o cadastro, e o envio aparece quando dá certo. As falhas ficam na tabela de eventos (tentativas e último erro) e no log do worker, com o identificador do trace.
 - Para seguir uma locação ou uma moto pelo id dela, `bash MotorcycleRental/follow.sh <id>` lista os traces na ordem do tempo, com o endereço de cada um no painel. Os passos, os limites e as métricas básicas estão em [docs/follow-a-rental.md](docs/follow-a-rental.md).
 
 ## O que a API faz

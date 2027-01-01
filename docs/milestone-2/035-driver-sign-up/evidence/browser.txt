@@ -15,23 +15,23 @@ ok   B3 nothing was stored by them: 0
 
 B2. Sign-up with punctuation, then a PNG
 ok   B2 201 and the photo screen: {"url":"/registration/photo","calls":["POST /api/drivers 201","GET /api/drivers/me 200"]}
-ok   B2 one row, with 14 and 11 digits: {"Id":"9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd","Identifier":"9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd","Name":"Driver One","CNPJ":"12345678000195","BirthDate":"1990-05-15","CNHNumber":"12345678901","CNHType":"A","CNHImageUrl":null,"CreatedAt":"2027-01-01T15:17:57.214319+00:00","UpdatedAt":"2027-01-01T15:17:57.214319+00:00","Subject":"e996ac56-541d-43c2-a6b0-8379c79e77ce"}
+ok   B2 one row, with 14 and 11 digits: {"Id":"356eee3a-10c8-44cd-ba30-f7f4a9653b1c","Identifier":"356eee3a-10c8-44cd-ba30-f7f4a9653b1c","Name":"Driver One","CNPJ":"12345678000195","BirthDate":"1990-05-15","CNHNumber":"12345678901","CNHType":"A","CNHImageUrl":null,"CreatedAt":"2027-01-01T16:13:06.593896+00:00","UpdatedAt":"2027-01-01T16:13:06.593897+00:00","Subject":"f5b73d9c-0c4f-4e8e-9e2b-3ab72abf81a6"}
 ok   B2 name, size, "Send" and "Choose another", and nothing sent: Test Driver Sign out Rent My rentals My registration Photo of your licence cnh.png 1.2 MB PNG, BMP or JPEG, up to 5 MB Send Choose another
 ok   B2 "Photo received", and the person can rent: Test Driver Sign out Rent My rentals My registration Photo of your licence ✓ Photo received You can rent now. Choose a motorcycle See my registration
 
 B3. The sentences of "already registered", of the format and of the size
 ok   B2 the registration shows what is stored (FT-037): Test Driver Sign out Rent My rentals My registration My registration Name Driver One Company number (CNPJ) 12.345.678/0001-95 Birth date 15 May 1990 Licence number (CNH) 12345678901 Licence category A ✓ Licence photo: received Choose a motorcycle Send another photo
-ok   B3 the sentence of "already registered" is the one of the API: {"status":409,"body":{"title":"Conflict","status":409,"detail":"You are already registered as a driver","traceId":"59b574936fe83bafa6514491afae0699"}}
-ok   B3 format: the sentence of the screen is the one of the API: {"status":400,"body":{"title":"Bad Request","status":400,"errors":{"file":["Invalid image format. Only PNG, BMP and JPEG are allowed"]},"traceId":"ee281feb145d43e7dc725656099b5b26"}}
-ok   B3 size, one byte over: the sentence of the screen is the one of the API: {"status":413,"body":{"title":"Payload Too Large","status":413,"detail":"The photo is larger than 5 MB","traceId":"81ddc7e02892b0019eb03fbd78727b07"}}
+ok   B3 the sentence of "already registered" is the one of the API: {"status":409,"body":{"title":"Conflict","status":409,"detail":"You are already registered as a driver","traceId":"55d1fa8d12902e926e9ce57acc34288c"}}
+ok   B3 format: the sentence of the screen is the one of the API: {"status":400,"body":{"title":"Bad Request","status":400,"errors":{"file":["Invalid image format. Only PNG, BMP and JPEG are allowed"]},"traceId":"d36d6bf275b8485a1ed32787601b9b02"}}
+ok   B3 size, one byte over: the sentence of the screen is the one of the API: {"status":413,"body":{"title":"Payload Too Large","status":413,"detail":"The photo is larger than 5 MB","traceId":"fa440d6327247618b6b3a05dff3dfe67"}}
      over the limit of the request the API answers 413 The request body is too large
 
 B4. The blob
-ok   B4 one blob, cnh/<driver id>/<name>.png, the name of the row, with the bytes that were sent: {"blobs":["cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/a1377937a9f447588871109eb60be1f6.png"],"row":"cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/a1377937a9f447588871109eb60be1f6.png","stored":"ceb495ae74d40861","sent":"ceb495ae74d40861"}
+ok   B4 one blob, cnh/<driver id>/<name>.png, the name of the row, with the bytes that were sent: {"blobs":["cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/1f3c5c0ead9349ab888213cf8b127767.png"],"row":"cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/1f3c5c0ead9349ab888213cf8b127767.png","stored":"ceb495ae74d40861","sent":"ceb495ae74d40861"}
 
 B5. "Send another photo", a JPEG, chosen twice
 ok   B5 the file is shown after the second choice of the same one: Test Driver Sign out Rent My rentals My registration Photo of your licence other.jpg 1.2 MB PNG, BMP or JPEG, up to 5 MB Send Choose another
-ok   B5 one blob, the new one: {"names":["cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/cca6933055e54482bc78e25dc578aa3a.jpg"],"sha":"84ae1cb53757f527"}
+ok   B5 one blob, the new one: {"names":["cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/983f54c2afed460ab7ef3299386e1c8b.jpg"],"sha":"84ae1cb53757f527"}
 
 B6. A GIF and a file over 5 MB
 ok   B6 cnh.gif: the sentence and "Choose another": Test Driver Sign out Rent My rentals My registration Photo of your licence ! Invalid image format. Only PNG, BMP and JPEG are allowed cnh.gif 1.2 MB PNG, BMP or JPEG, up to 5 MB Choose another
@@ -40,25 +40,26 @@ ok   B6 no request to cnh-image: 0
 
 B7. A text named cnh.png
 ok   B7 the 400 of the API, and "Choose another": {"alerts":["Invalid image format. Only PNG, BMP and JPEG are allowed"],"calls":["GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 400"]}
-ok   B7 the blob of before stays: {"names":["cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/cca6933055e54482bc78e25dc578aa3a.jpg"],"sha":"84ae1cb53757f527"}
+ok   B7 the blob of before stays: {"names":["cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/983f54c2afed460ab7ef3299386e1c8b.jpg"],"sha":"84ae1cb53757f527"}
 
 B8. Exactly 5 MB on a network slowed to take more than 30 seconds
 ok   B8 it takes more than 30 seconds, the part sent grows and it ends in "Photo received": {"seconds":41,"steps":101,"from":0,"to":100,"text":"Test Driver Sign out Rent My rentals My registration Photo of your licence ✓ Photo received You can rent now. Choose a motorcycle See my registration"}
-ok   B8 one blob, the 5 MB: {"names":["cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/656e3a2b8a3842ec980e9772ca1cd1b5.png"],"sha":"5b2c14fa1f2f6c27"}
+ok   B8 one blob, the 5 MB: {"names":["cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/c61b9ff33b664827bbccaa53cf7d12ba.png"],"sha":"5b2c14fa1f2f6c27"}
 
 B9. A token that has ended (20 seconds of life and the wait), then a photo close to 5 MB
 ok   B9 at full speed: the read 401, one renewal, the read 200, one cnh-image 200: {"calls":["GET /api/drivers/me 401","POST /protocol/openid-connect/token 200","GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 200"],"seconds":0}
-ok   B9 at full speed: one blob: {"names":["cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/07593abaa0344401b2ff69345aaecc97.png"],"sha":"3bafe7b5b01973cd"}
+ok   B9 at full speed: one blob: {"names":["cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/0202066227cc496aa8a6caf263929968.png"],"sha":"3bafe7b5b01973cd"}
 ok   B9 on a slowed network: the read 401, one renewal, the read 200, one cnh-image 200: {"calls":["GET /api/drivers/me 401","POST /protocol/openid-connect/token 200","GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 200"],"seconds":15}
-ok   B9 on a slowed network: one blob: {"names":["cnh/9a2ac3e9-8ca4-4a0b-8e43-a84abd88eadd/ac01540509a343eaa2b7a550b5678092.png"],"sha":"e827ea636cd1542a"}
+ok   B9 on a slowed network: one blob: {"names":["cnh/356eee3a-10c8-44cd-ba30-f7f4a9653b1c/ae9ab2a4b18940188e5f8aedf05060c5.png"],"sha":"e827ea636cd1542a"}
      control, in the console: ["Failed to load resource: net::ERR_CONNECTION_ABORTED"]
-     control, a record: the same size sent with no valid token on the slowed network: a broken connection (status 0), after 12 s
+     control, a record: the same size sent with no valid token on the slowed network: a broken connection (status 0), after 13 s
 
 B12. The answers are cut after the API did the work
 ok   B12 UT-036 after the cut answer, the form as typed: {"signedUp":201,"alerts":["No answer arrived. You may be registered already: open My registration before sending again. My registration"],"typed":{"name":"Driver One","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"123.456.789-01","cnhType":"A"}}
+ok   B12 UT-036 stays, with the link, when the next press finds a mistake: "Nothing was stored" is not said: {"alerts":["No answer arrived. You may be registered already: open My registration before sending again. My registration"],"fields":{"name":"Name is required"},"link":"/registration","nothingStored":false}
 ok   B12 sent again, UT-035, and one row: 1
 ok   B12 UT-045 after the cut answer, with the file and "Send again": {"received":200,"text":"Test Driver Sign out Rent My rentals My registration Photo of your licence ! No answer arrived. Send the photo again: it takes the place of the one before cut.png 1.2 MB Send again"}
-ok   B12 sent again, "Photo received", and one blob: ["cnh/f584e08f-063c-4292-bc95-e2c6a52f6a53/0346faf557be4422ab5e98afa660ca7c.png"]
+ok   B12 sent again, "Photo received", and one blob: ["cnh/c6e97ec7-8c0e-45c9-b322-2781f5a4c404/9cfe291535a2439d91337ff56f1f8e15.png"]
 
 B13. Leave during the slow upload
 ok   B13 My registration is not disturbed: Test Driver Sign out Rent My rentals My registration My registration Name Driver One Company number (CNPJ) 12.345.678/0001-95 Birth date 15 May 1990 Licence number (CNH) 12345678901 Licence category A ✓ Licence photo: received Choose a motorcycle Send another photo
@@ -66,7 +67,7 @@ ok   B13 the photo of before, or the new one, and never two: {"photos":1,"is":"t
 
 B11. The storage stopped, then a photo
 ok   B11 500 with its sentence, and the file stays with "Send again": {"text":"Test Driver Sign out Rent My rentals My registration Photo of your licence ! An error occurred while processing your request third.png 1.2 MB Send again","calls":["GET /api/drivers/me 200","POST /api/drivers/{id}/cnh-image 500"]}
-ok   B11 started again, "Send again" works: one blob, the new one: ["cnh/f584e08f-063c-4292-bc95-e2c6a52f6a53/45b6635cd69c4902a117fd8c2e23b19d.png"]
+ok   B11 started again, "Send again" works: one blob, the new one: ["cnh/c6e97ec7-8c0e-45c9-b322-2781f5a4c404/f78e2d1f13d3411496b6ce007e3e9262.png"]
 
 B10. The database stopped, then the sign-up; and then a read
 ok   B10 500 with its sentence, everything typed stays: {"alerts":["An error occurred while processing your request"],"typed":{"name":"Driver One","cnpj":"12.345.678/0001-95","birthDate":"1990-05-15","cnhNumber":"123.456.789-01","cnhType":"A"},"calls":["POST /api/drivers 500"]}
@@ -95,7 +96,7 @@ ok   no error thrown in a page: []
 ok   B15 no error in the console but the statuses caused on purpose: []
 
 B16. Pictures at 1100 and 390 pixels
-ok   B16 no horizontal scroll at 1100, 550, 390 or 320, in 21 states: []
+ok   B16 no horizontal scroll at 1100, 550, 390 or 320, in 22 states: []
 ok   B16 no button, link or field under 44 px: []
 
 ALL PASSED

@@ -64,7 +64,6 @@ async function api(method, path, body) {
 const upload = (id, { name, bytes }) => { const form = new FormData(); form.append('file', new Blob([bytes]), name); return api('POST', `/${id}/cnh-image`, form); };
 
 // ---- The browser ----
-const seen = [];
 const consoleErrors = [];
 const layouts = [];
 class Tab extends browser.Tab {
@@ -374,6 +373,13 @@ async function checks() {
   await c.shows('No answer arrived');
   check('B12 UT-036 after the cut answer, the form as typed', signedUp === 201 && (await c.alerts())[0] === NO_ANSWER_SIGNUP && (await c.typed()).name === DRIVER.name, { signedUp, alerts: await c.alerts(), typed: await c.typed() });
   await picture(c, 'signup-no-answer');
+  await c.run('document.querySelector("#name").value = ""');
+  await c.press('Sign up');
+  await until('the mistake of the name', () => c.run('Boolean(document.querySelector("#name-error"))'));
+  const after = { alerts: await c.alerts(), fields: await c.fieldErrors(), link: await c.run('document.querySelector("[role=alert] a")?.getAttribute("href")'), nothingStored: (await c.text()).includes('Nothing was stored') };
+  check('B12 UT-036 stays, with the link, when the next press finds a mistake: "Nothing was stored" is not said', JSON.stringify(after) === JSON.stringify({ alerts: [NO_ANSWER_SIGNUP], fields: { name: 'Name is required' }, link: '/registration', nothingStored: false }), after);
+  await picture(c, 'signup-no-answer-mistake');
+  await c.fill(DRIVER);
   await c.press('Sign up');
   await c.shows(ALREADY);
   check('B12 sent again, UT-035, and one row', rows().length === 1, rows().length);

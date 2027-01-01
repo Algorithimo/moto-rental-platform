@@ -19,7 +19,7 @@ $ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
 0 differences
 exit 0
 $ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
-in the sources: flows 121, requirements 34, risks 21, tests 1132, sentences 774, issues 146
+in the sources: flows 121, requirements 34, risks 21, tests 1134, sentences 774, issues 146
 flows with a case: 121 of 121 (main 15, alternative 46, exceptions 60)
 cases with a requirement of their card: 121 of 121
 requirements: 29 with a case, 5 listed with none
@@ -78,13 +78,14 @@ $ git ls-files -z '*.test.mjs' | xargs -0 node --test
 exit 0
 
 $ npm run lint, npm test, npm run build (in web/)
- Test Files  25 passed (25)
-      Tests  302 passed (302)
 All files pass linting.
-                    | Initial total | 383.80 kB |                99.31 kB
-exit 0, 0, 0
+ Test Files  25 passed (25)
+      Tests  304 passed (304)
+                    | Initial total | 383.84 kB |                99.31 kB
 
-$ dotnet test MotorcycleRental/MotorcycleRental.sln
+$ npm audit --omit=dev
+found 0 vulnerabilities
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln (run at the commit of the pull request before its review; no C# changed since)
 Aprovado!  – Com falha:     0, Aprovado:   878, Ignorado:     0, Total:   878, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
 Aprovado!  – Com falha:     0, Aprovado:   881, Ignorado:     0, Total:   881, Duração: 3 m 47 s - MotorcycleRental.IntegrationTests.dll (net10.0)
-exit 0

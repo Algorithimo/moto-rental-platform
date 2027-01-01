@@ -14,7 +14,7 @@ and the shell of the application (#33) is wide, with buttons as wide as their wo
 except that no identifier is asked or shown (the prototype draws one; UT-029) and that the part already sent is shown while the
 photo leaves, which the prototype does not draw.
 
-Seen: no horizontal scroll and no button, link or field under 44 px at 1100, 550 (1100 at 200%), 390 and 320, in 21 states (B16
+Seen: no horizontal scroll and no button, link or field under 44 px at 1100, 550 (1100 at 200%), 390 and 320, in 22 states (B16
 of browser.txt); the pictures of browser.mjs read beside the ones of the prototype, made by the same run and not kept. Not run:
 "measure align" and "shot", whose own browser has no session and would measure the sign-in.
 

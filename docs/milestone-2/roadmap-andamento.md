@@ -35,7 +35,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T80 | #34 Admin screen: notifications list | done | 244 of `web/`; N1 to N7 in a browser; no C# changed | none |
 | T81 | #41 OpenTelemetry traces and metrics for HTTP and database | done | 881 integration, 878 unit | PA-134, PA-135 |
 | T82 | #344 refuse C# code out of format or with warnings in the pipeline | done | 881 integration, 878 unit; no new test | PA-136 |
-| T83 | #35 Driver screen: sign-up with CNH upload | done | 302 of `web/`; B1 to B16 in a browser; no C# changed | none |
+| T83 | #35 Driver screen: sign-up with CNH upload | done | 304 of `web/`; B1 to B16 in a browser; no C# changed | PA-138, PA-139, PA-140 |
 
 ## Open points
 
@@ -311,6 +311,27 @@ Other options: add the call in the 51 places; seal the test classes; turn the ru
 Where: `MotorcycleRental/.editorconfig`.
 If changed: one line there, and 51 places.
 
+### PA-138 - The content of the photo is checked only by the API
+State: OPEN
+Chosen: the screen refuses the name and the size when the file is chosen; a file whose content is not its name (a text named `cnh.png`) is sent and refused by the API (D268). The second criterion of #35 is met in part.
+Other options: read the first bytes in the page, a second copy of the rule of the formats.
+Where: `web/src/app/registration/licence-photo.ts`, D268.
+If changed: that read and its tests.
+
+### PA-139 - The screens of the driver are wider than the prototype draws them
+State: OPEN
+Chosen: left in the shell of the application: at 1100 px the screens are wider than the prototype and the buttons are not of the whole width.
+Other options: narrow them, which changes the shell that #36 and #37 use.
+Where: `web/src/styles.css`, `docs/milestone-2/035-driver-sign-up/evidence/design-pass.txt`.
+If changed: the styles of the shell, and the browser checks of the screens run again.
+
+### PA-140 - The half of FT-030 that asks to rent has no issue
+State: OPEN
+Chosen: #35 proves the sign-up with category B; the refusal of the rental waits for the screen of #36, whose row in section 9 of the [functional test cases](../functional-test-cases.md) does not list FT-030. Recommended: add FT-030 to that row and to #36.
+Other options: leave the refusal proved by the tests of the API only.
+Where: section 9 of `docs/functional-test-cases.md`, issue #36.
+If changed: one row and the text of #36.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -363,6 +384,10 @@ If changed: one line there, and 51 places.
 | T81 #41 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry` | The metrics of Npgsql leave without the name of the pool: an assumption that was not tested. |
 | T82 #344 | `docs/milestone-2/344-csharp-lint/evidence/04-build-and-format.txt` and `05-eight-projects.txt` | The messages of `dotnet format` are in Portuguese, and the plan asked for `DOTNET_CLI_UI_LANGUAGE=en`. |
 | PR 343 (no issue) | `docs/guide/pages.md` | The command that looks for secrets also answered "no leaks found" when it had read no commit, and its row did not say so. Corrected by #344 (commit 8ea2779): the row says that the number of commits must not be 0. |
+| T83 #35 | `web/src/app/motorcycles/motorcycle-form.ts` | After a registration with no answer, a mistake of a field at the next press replaces the notice with "Nothing was registered", which is not known: the defect that #35 corrected in the sign-up. Read in the code, not run. |
+| T83 #35 | `web/src/app/registration` | The blocks of the failed read and of "not registered", and the tell, failed and focus of the form, repeat what `motorcycle-form.ts` does: extract when #36 brings the third form. |
+| T83 #35 | `web/src/app/registration/licence-photo.ts` | After no answer or a 500 there is only "Send again": to change the file the person leaves and comes back. As in the prototype. |
+| T83 #35 | `web/src/app/registration/licence-photo.ts` | A file one byte over the limit is shown as "5.0 MB" beside "larger than 5 MB". |
 
 ## Causes of refusal
 
@@ -377,3 +402,4 @@ If changed: one line there, and 51 places.
 | T71 #89 | Three lines of the failure and step tables: a read said to exist that no controller has, a failure at a step the event never reaches, and a refusal said to store nothing | The script compares names, steps and references, and not what each line states; that is read by a person against the code and the records. |
 | T76 #323 | Two rows of the table of the tests did not name a case that the extended test now proves (FT-014, FT-073) | The script compares that each case has a test and each name exists; a test that gained a second case passes. Each test of the plan was then compared with its row, by script. |
 | T80 #34 | "Try again" reading the same page had no test, and the page of the UI test cases did not count those of #34 among the automated ones | The test of "Try again" started on page 1, where the same page and the first are one; the sentence at the top of the page was not read when the rows were updated. |
+| T83 #35 | The sign-up said "Nothing was stored" after a press that got no answer, when the next press found a mistake; and the row of the task said no open point with two criteria met in part | Each test looked at one press, so no test went from the notice of no answer to a second refusal; the row was written without comparing it with `result.md`. |

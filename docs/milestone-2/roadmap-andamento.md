@@ -35,6 +35,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T80 | #34 Admin screen: notifications list | done | 244 of `web/`; N1 to N7 in a browser; no C# changed | none |
 | T81 | #41 OpenTelemetry traces and metrics for HTTP and database | done | 881 integration, 878 unit | PA-134, PA-135 |
 | T82 | #344 refuse C# code out of format or with warnings in the pipeline | done | 881 integration, 878 unit; no new test | PA-136 |
+| T83 | #35 Driver screen: sign-up with CNH upload | done | 302 of `web/`; B1 to B16 in a browser; no C# changed | none |
 
 ## Open points
 
@@ -360,6 +361,8 @@ If changed: one line there, and 51 places.
 | T81 #41 | `docs/milestone-2/041-opentelemetry` | C4, the search by hand in the dashboard, has no output kept. |
 | T81 #41 | `docs/collaborations.md` | The row "Traces, metrics and their view" says that every part sends them, and only the API and the worker do. |
 | T81 #41 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry` | The metrics of Npgsql leave without the name of the pool: an assumption that was not tested. |
+| T82 #344 | `docs/milestone-2/344-csharp-lint/evidence/04-build-and-format.txt` and `05-eight-projects.txt` | The messages of `dotnet format` are in Portuguese, and the plan asked for `DOTNET_CLI_UI_LANGUAGE=en`. |
+| PR 343 (no issue) | `docs/guide/pages.md` | The command that looks for secrets also answered "no leaks found" when it had read no commit, and its row did not say so. Corrected by #344 (commit 8ea2779): the row says that the number of commits must not be 0. |
 
 ## Causes of refusal
 

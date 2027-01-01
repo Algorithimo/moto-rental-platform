@@ -1,0 +1,90 @@
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+services: 13 (postgres, pgadmin, rabbitmq, storage, telemetry, api, worker, keycloak-db, keycloak, payment-simulator, web, client-agent, egress-proxy)
+decision records: 11, qualities: 16
+endpoints: 24 in the code, 24 in the page
+operations of the document tests: 19, the same
+tables: 7 and 7; unique indexes: 10; foreign keys: 3
+services: 13; decision records: 11; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 22
+0 differences
+exit 0
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-07 (SUC-10): 3 + 1 + 6 = 10, weight 15
+  UC-08 (SUC-11, SUC-18): 6 + 5 + 2 = 13, weight 15
+  UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
+  UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 8 = 23, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+in the sources: flows 121, requirements 34, risks 21, tests 1132, sentences 774, issues 146
+flows with a case: 121 of 121 (main 15, alternative 46, exceptions 60)
+cases with a requirement of their card: 121 of 121
+requirements: 29 with a case, 5 listed with none
+states: automated 106, automated and checked by a script 2, partly automated 4, no test 0, planned 7, checked by a script 2, partly checked by a script 0
+tests pointed to: 184; sentences checked: 69; open issues named: 5; issues that receive cases: 5
+0 differences
+exit 0
+$ node docs/milestone-2/087-screen-prototype/evidence/check-prototype.mjs
+screens 13, states 104 in the README, 104 in the prototype, 104 drawn
+walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
+flows: 113 in the 14 use cases, 81 in a state, 32 in the list of the ones with none
+sentences: 44 of the API, 108 of the screen; amounts: 5 plans, 5 returns
+look: 5490 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
+19 seconds, 0 differences
+exit 0
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+in the sources: states 104, walk steps compared 42, functional cases 121
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit 0
+$ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+sources: parts 13, actors 5, system use cases 19, ports 18, states of a rental 3, states of a payment 3, failures of ADR 0012 29
+collaborations: 7
+system use cases: 19 (10 in a collaboration, 9 left out)
+participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
+ports: 18; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 16 (#36 #37 #42 #69 #70)
+0 differences
+exit 0
+$ node docs/issues/001-diagnosis/check-references.mjs
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:31  |  public static bool Accept(string fileName, ReadOnlySpan<byte> start) => FormatOf(fileName)?.StartsIn(start) ??
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104  |  builder.HasIndex(r => r.MotorcycleId)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs:30  |  public async Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType)
+
+docs/requirements-specification.md: 33 references, 0 broken
+
+
+168 references, 0 broken
+exit 0
+$ node docs/tools/check-artifacts.mjs
+23 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 121, NFR 16, RK 51, SUC 19, UC 15, UT 106
+0 problems
+exit 0
+$ node docs/tools/check-roadmap.mjs
+146 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+$ node docs/tools/check-plan.mjs docs/milestone-2/035-driver-sign-up/plan.md
+1 plans checked, 0 problems
+exit 0
+$ git ls-files -z '*.test.mjs' | xargs -0 node --test
+ℹ tests 100
+ℹ pass 100
+ℹ fail 0
+exit 0
+
+$ npm run lint, npm test, npm run build (in web/)
+ Test Files  25 passed (25)
+      Tests  302 passed (302)
+All files pass linting.
+                    | Initial total | 383.80 kB |                99.31 kB
+exit 0, 0, 0
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln
+Aprovado!  – Com falha:     0, Aprovado:   878, Ignorado:     0, Total:   878, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   881, Ignorado:     0, Total:   881, Duração: 3 m 47 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+exit 0

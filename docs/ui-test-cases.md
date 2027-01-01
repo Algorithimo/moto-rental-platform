@@ -1,6 +1,6 @@
 # UI test cases
 
-Version 1.8, 2026-12-30 (1.8 names the component tests of the screen of the notifications, #34; 1.7 says where the state of a payment is read, in UT-076, #68; 1.6 names the component tests of the screens of the fleet and says what UT-005 adds for who was put out, #33; 1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The component cases of #32, #33 and #34 are automated, each row naming its file; the other cases, and the end-to-end path, are not yet: the issues of the last column write their tests.
+Version 1.9, 2027-01-01 (1.9 names the component tests of the screens of the driver and says when the size of a photo is refused, in UT-044, #35; 1.8 names the component tests of the screen of the notifications, #34; 1.7 says where the state of a payment is read, in UT-076, #68; 1.6 names the component tests of the screens of the fleet and says what UT-005 adds for who was put out, #33; 1.0 of #88; 1.1 takes the sentences of the API that #29 built; 1.2, the ones of the photo that #24 built; 1.3, the sentence of the API for a rental with no photo, in UT-066, #57; 1.4, no open point left on the screen of the return, #303; 1.5 says where the tests of the sign-in and of the menu are, #32). Written under the standing instruction; approved by the owner on 2026-12-30. Steps 24 and 25 of the method ([scope.md](scope.md)). Derived from the [prototype of the screens](prototype/README.md) and its [states](prototype/states.js), the [system use cases](system-use-cases.md), the [functional test cases](functional-test-cases.md) and the [test plan](test-plan.md); planned in [#88](milestone-2/088-ui-test-cases/plan.md). The component cases of #32, #33 and #34 are automated, each row naming its file; the other cases, and the end-to-end path, are not yet: the issues of the last column write their tests.
 
 ## 1. How to read this page
 
@@ -85,14 +85,14 @@ Decided: PA-92, option B. The driver neither types nor sees an identifier; the p
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-028 | `signup-form` | SUC-08 main, A2 | none | open the sign-up | the form with a field "Identifier". PA-92, option A, not chosen: the real screen has no such field | not automated: drawn for the option that was not chosen; UT-029 is the form |
-| UT-029 | `signup-form-b` | SUC-08 main | none; punctuation: FT-031 | from `signin-loading`, as a new driver, wait | "Full name", "Company number (CNPJ)", "Birth date", "Licence number (CNH)", "Licence category", "Only A or AB can rent", "Sign up", and no identifier; a number typed with punctuation is accepted (FT-031) | component (#35); end to end (#38) |
-| UT-030 | `signup-loading` | SUC-08 main | slow; PA-92 | from `signup-form-b`, fill the form and press "Sign up" | "Signing you up"; the form and the button are closed | component (#35) |
-| UT-031 | `signup-fields` | SUC-08 E1 | the five mistakes (rule: FT-032); PA-92 | send an empty name and category, a company number that is not valid, an age under 18 and a licence of 6 digits | under each of the five fields: "Name is required", "CNPJ is not valid", "Driver must be at least 18 years old", "CNH must have 11 digits", "CNH type is required: A, B or AB"; "Nothing was stored" | component (#35) |
-| UT-032 | `signup-cnpj-exists` | SUC-08 E2 | FT-033; PA-92 | sign up with a company number that is registered | "CNPJ already exists", with the form as typed | component (#35) |
-| UT-033 | `signup-cnh-exists` | SUC-08 E3 | FT-034; PA-92 | sign up with a licence number that is registered | "CNH already exists", with the form as typed | component (#35) |
+| UT-029 | `signup-form-b` | SUC-08 main | none; punctuation: FT-031 | from `signin-loading`, as a new driver, wait | "Full name", "Company number (CNPJ)", "Birth date", "Licence number (CNH)", "Licence category", "Only A or AB can rent", "Sign up", and no identifier; a number typed with punctuation is accepted (FT-031) | component (#35), in `web/src/app/registration/sign-up-form.spec.ts`; end to end (#38) |
+| UT-030 | `signup-loading` | SUC-08 main | slow; PA-92 | from `signup-form-b`, fill the form and press "Sign up" | "Signing you up"; the form and the button are closed | component (#35), in `web/src/app/registration/sign-up-form.spec.ts` |
+| UT-031 | `signup-fields` | SUC-08 E1 | the five mistakes (rule: FT-032); PA-92 | send an empty name and category, a company number that is not valid, an age under 18 and a licence of 6 digits | under each of the five fields: "Name is required", "CNPJ is not valid", "Driver must be at least 18 years old", "CNH must have 11 digits", "CNH type is required: A, B or AB"; "Nothing was stored" | component (#35), in `web/src/app/registration/sign-up-form.spec.ts` |
+| UT-032 | `signup-cnpj-exists` | SUC-08 E2 | FT-033; PA-92 | sign up with a company number that is registered | "CNPJ already exists", with the form as typed | component (#35), in `web/src/app/registration/sign-up-form.spec.ts` |
+| UT-033 | `signup-cnh-exists` | SUC-08 E3 | FT-034; PA-92 | sign up with a licence number that is registered | "CNH already exists", with the form as typed | component (#35), in `web/src/app/registration/sign-up-form.spec.ts` |
 | UT-034 | `signup-identifier-exists` | SUC-08 E4 | FT-035; PA-92 | none on the real screen | "Identifier already exists". It exists only if the driver types the identifier | not automated: a refusal of the option that was not chosen; the API ignores an identifier that is sent (FT-035) |
-| UT-035 | `signup-already` | SUC-08 E5 | FT-036 | open the sign-up, being registered | "You are already registered as a driver" and "Open my registration" | component (#35) |
-| UT-036 | `signup-no-answer` | section 3, SUC-08 | no answer; PA-92 | from `signup-form-b`, press "Sign up" and receive nothing | "No answer arrived. You may be registered already: open My registration before sending again." and "My registration" | component (#35) |
+| UT-035 | `signup-already` | SUC-08 E5 | FT-036 | open the sign-up, being registered | "You are already registered as a driver" and "Open my registration" | component (#35), in `web/src/app/registration/sign-up-form.spec.ts` |
+| UT-036 | `signup-no-answer` | section 3, SUC-08 | no answer; PA-92 | from `signup-form-b`, press "Sign up" and receive nothing | "No answer arrived. You may be registered already: open My registration before sending again." and "My registration" | component (#35), in `web/src/app/registration/sign-up-form.spec.ts` |
 
 ### `photo`: licence photo, driver
 
@@ -100,15 +100,15 @@ The photo is a PNG, a BMP or a JPEG (PA-99, #24).
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-037 | `photo-form` | SUC-08 main, SUC-10 main | FT-029 | from `signup-loading`, wait for the answer | "You are registered. Send the photo of your licence: without it you cannot rent", "Choose the photo" and the formats with the size of 5 MB | component (#35); end to end (#38) |
-| UT-038 | `photo-chosen` | SUC-10 main | a PNG of 1.2 MB | from `photo-form`, press "Choose the photo" and pick the file | its name and size, "Send" and "Choose another" | component (#35); end to end (#38) |
-| UT-039 | `photo-loading` | SUC-10 main | slow | from `photo-chosen`, press "Send" | "Sending the photo", with its progress (#35 asks it, the drawing has none); the button is closed | component (#35) |
-| UT-040 | `photo-done` | SUC-10 main | FT-041 | from `photo-loading`, wait for the answer | "Photo received", "Choose a motorcycle" and "See my registration" | component (#35); end to end (#38) |
-| UT-041 | `photo-replace` | SUC-10 A1 | FT-042 | from `registration-view`, press "Send another photo" | "We have a photo. A new one takes its place" and "Choose the photo"; no photo is shown back | component (#35) |
-| UT-042 | `photo-no-file` | SUC-10 E1 | the answer of FT-043 | from `photo-chosen`, press "Send" with the API answering as in FT-043 | "File is required". The screen does not allow a send with no file, because "Send" is there only with a file chosen, as in `photo-chosen`: the case proves only that the refusal of the API is shown if it comes | component (#35) |
-| UT-043 | `photo-format` | SUC-10 E5 | FT-047 | choose a file that is not PNG, BMP or JPEG | "Invalid image format. Only PNG, BMP and JPEG are allowed", before anything is sent (#35), and "Choose another" | component (#35) |
-| UT-044 | `photo-too-large` | SUC-10 E3 | FT-045 | choose a photo of more than 5 MB and send it | "The photo is larger than 5 MB" and "Choose another" | component (#35) |
-| UT-045 | `photo-error` | section 3, SUC-10 | no answer | press "Send" and receive nothing | "No answer arrived. Send the photo again: it takes the place of the one before" and "Send again", with the same file | component (#35) |
+| UT-037 | `photo-form` | SUC-08 main, SUC-10 main | FT-029 | from `signup-loading`, wait for the answer | "You are registered. Send the photo of your licence: without it you cannot rent", "Choose the photo" and the formats with the size of 5 MB | component (#35), in `web/src/app/registration/licence-photo.spec.ts`; end to end (#38) |
+| UT-038 | `photo-chosen` | SUC-10 main | a PNG of 1.2 MB | from `photo-form`, press "Choose the photo" and pick the file | its name and size, "Send" and "Choose another" | component (#35), in `web/src/app/registration/licence-photo.spec.ts`; end to end (#38) |
+| UT-039 | `photo-loading` | SUC-10 main | slow | from `photo-chosen`, press "Send" | "Sending the photo", with its progress (#35 asks it, the drawing has none); the button is closed | component (#35), in `web/src/app/registration/licence-photo.spec.ts` |
+| UT-040 | `photo-done` | SUC-10 main | FT-041 | from `photo-loading`, wait for the answer | "Photo received", "Choose a motorcycle" and "See my registration" | component (#35), in `web/src/app/registration/licence-photo.spec.ts`; end to end (#38) |
+| UT-041 | `photo-replace` | SUC-10 A1 | FT-042 | from `registration-view`, press "Send another photo" | "We have a photo. A new one takes its place" and "Choose the photo"; no photo is shown back | component (#35), in `web/src/app/registration/licence-photo.spec.ts` |
+| UT-042 | `photo-no-file` | SUC-10 E1 | the answer of FT-043 | from `photo-chosen`, press "Send" with the API answering as in FT-043 | "File is required". The screen does not allow a send with no file, because "Send" is there only with a file chosen, as in `photo-chosen`: the case proves only that the refusal of the API is shown if it comes | component (#35), in `web/src/app/registration/licence-photo.spec.ts` |
+| UT-043 | `photo-format` | SUC-10 E5 | FT-047 | choose a file that is not PNG, BMP or JPEG | "Invalid image format. Only PNG, BMP and JPEG are allowed", before anything is sent (#35), and "Choose another" | component (#35), in `web/src/app/registration/licence-photo.spec.ts` |
+| UT-044 | `photo-too-large` | SUC-10 E3 | FT-045 | choose a photo of more than 5 MB and send it | "The photo is larger than 5 MB", told when the file is chosen and before anything is sent (#35, D268), and "Choose another" | component (#35), in `web/src/app/registration/licence-photo.spec.ts` |
+| UT-045 | `photo-error` | section 3, SUC-10 | no answer | press "Send" and receive nothing | "No answer arrived. Send the photo again: it takes the place of the one before" and "Send again", with the same file | component (#35), in `web/src/app/registration/licence-photo.spec.ts` |
 
 ### `registration`: my registration, driver
 
@@ -116,11 +116,11 @@ Decided: PA-92, option B: no line of an identifier, which the drawing still has.
 
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
-| UT-046 | `registration-loading` | SUC-09 main | slow | from `photo-done`, press "See my registration" | "Loading your registration" | component (#35) |
-| UT-047 | `registration-view` | SUC-09 main | FT-037; PA-92 | from `registration-loading`, wait | name, company number, birth date, licence number and category, "Licence photo: received", "Choose a motorcycle", "Send another photo"; no identifier | component (#35) |
-| UT-048 | `registration-no-photo` | SUC-09 A2 | FT-039; PA-92 | open My registration with no photo sent | the data, "Licence photo: not sent" and "Send the photo"; no identifier | component (#35) |
-| UT-049 | `registration-none` | SUC-09 E1 | FT-040 | open My registration, not registered | "You are not registered as a driver yet" and "Sign up" | component (#35) |
-| UT-050 | `registration-error` | section 3, SUC-09 | 500 | open My registration | "An error occurred while processing your request" and "Try again" | component (#35) |
+| UT-046 | `registration-loading` | SUC-09 main | slow | from `photo-done`, press "See my registration" | "Loading your registration" | component (#35), in `web/src/app/registration/registration.spec.ts` |
+| UT-047 | `registration-view` | SUC-09 main | FT-037; PA-92 | from `registration-loading`, wait | name, company number, birth date, licence number and category, "Licence photo: received", "Choose a motorcycle", "Send another photo"; no identifier | component (#35), in `web/src/app/registration/registration.spec.ts` |
+| UT-048 | `registration-no-photo` | SUC-09 A2 | FT-039; PA-92 | open My registration with no photo sent | the data, "Licence photo: not sent" and "Send the photo"; no identifier | component (#35), in `web/src/app/registration/registration.spec.ts` |
+| UT-049 | `registration-none` | SUC-09 E1 | FT-040 | open My registration, not registered | "You are not registered as a driver yet" and "Sign up" | component (#35), in `web/src/app/registration/registration.spec.ts` |
+| UT-050 | `registration-error` | section 3, SUC-09 | 500 | open My registration | "An error occurred while processing your request" and "Try again" | component (#35), in `web/src/app/registration/registration.spec.ts` |
 
 ### `available`: rent, step 1, driver
 
@@ -221,7 +221,7 @@ The links that no state leads to.
 | Case | State | Flow | Data | Steps | The person sees | Test |
 |---|---|---|---|---|---|---|
 | UT-105 | menu, administrator | SUC-01 main | FT-001 | sign in as administrator and press each link | "Admin One", "Motorcycles" and "Notifications", each to the address of its screen (the screens are of #33 and #34), the open one marked, "Sign out"; no link of the driver | component (#32), in `web/src/app/shell/shell.spec.ts` |
-| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screens are of #35 and #36), the open one marked, "Sign out"; no link of the administrator | component (#32), in `web/src/app/shell/shell.spec.ts` |
+| UT-106 | menu, driver | SUC-01 main | an account of a driver (role: FT-002) | sign in as driver and press each link | "Driver One", "Rent", "My rentals", "My registration", each to the address of its screen (the screen of the registration exists since #35; the others are of #36), the open one marked, "Sign out"; no link of the administrator | component (#32), in `web/src/app/shell/shell.spec.ts` |
 
 ## 5. The end-to-end path
 
@@ -246,7 +246,7 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | Other browsers and screen sizes | The end-to-end test runs in one engine (D204); no case is repeated on a phone or a tablet |
 | Visual regression | Out of #38. No case compares images |
 | Too many requests (429) | It can happen in any screen and is not drawn: its sentence takes the place of the one of an `error` state |
-| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer". What is seen is decided: the error of the API, and what was typed stays (PA-102, by the owner on 2026-12-30). UT-068 and UT-097 ask it; done for `new`, in `web/src/app/motorcycles/motorcycle-form.spec.ts` (#33); the issue of each of the other screens writes its test |
+| An error nobody expected (500) on what writes | `new`, `signup`, `photo` and `confirm` and the confirmation of a return draw no such state; only "no answer". What is seen is decided: the error of the API, and what was typed stays (PA-102, by the owner on 2026-12-30). UT-068 and UT-097 ask it; done for `new`, in `web/src/app/motorcycles/motorcycle-form.spec.ts` (#33), and for `signup` and `photo`, in `web/src/app/registration` (#35); the issue of each of the other screens writes its test |
 | A reading that gets no answer | The states of a list or of one record that could not be read are of the 500 |
 | A late return that was registered, and the return button on a day other than 14 June | Not drawn: the README of the prototype says that a late one looks as `return-done`, with the extra days |
 | The pages of the notifications (SUC-04 A2) and of the rentals (SUC-13 A3) | The person sees them, and no state draws them: the README of the prototype says that the pager is the one of `fleet-page-2`. #34 asks paging |

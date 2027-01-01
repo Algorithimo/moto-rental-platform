@@ -1,0 +1,39 @@
+The design pass of #35: the skill "impeccable", "polish", on the three screens of web/src/app/registration, on the running copy.
+The engine is 0.1.57, the one already installed. Its telemetry was not asked for, answered or turned on; nothing was updated or
+downloaded. "context" answered that there is no PRODUCT.md and no hook; neither was written: the approved prototype rules.
+
+Kept, both findings of "detect", the same two that #33 and #34 kept because the approved prototype draws them: the band of the
+plate and the green edge of a new row (no screen of this issue has either).
+
+Changed by the pass: the hint "PNG, BMP or JPEG, up to 5 MB" is not shown while the photo is being sent, nor under a file that
+was sent and not received, as "photo-loading" and "photo-error" of the prototype draw them. The test first: red 49 in
+unit-red-green.txt.
+
+Seen and left as it is: at 1100 the prototype draws the screens of the driver as a narrow column with buttons of its whole width,
+and the shell of the application (#33) is wide, with buttons as wide as their words. The sentences and the order are the same,
+except that no identifier is asked or shown (the prototype draws one; UT-029) and that the part already sent is shown while the
+photo leaves, which the prototype does not draw.
+
+Seen: no horizontal scroll and no button, link or field under 44 px at 1100, 550 (1100 at 200%), 390 and 320, in 21 states (B16
+of browser.txt); the pictures of browser.mjs read beside the ones of the prototype, made by the same run and not kept. Not run:
+"measure align" and "shot", whose own browser has no session and would measure the sign-in.
+
+== impeccable
+$ impeccable detect --json web/src/app/registration web/src/styles.css
+[
+  {
+    "antipattern": "border-accent-on-rounded",
+    "severity": "warning",
+    "file": "<repo>\\web\\src\\styles.css",
+    "line": 89,
+    "snippet": "border-top: 7px solid"
+  },
+  {
+    "antipattern": "side-tab",
+    "severity": "warning",
+    "file": "<repo>\\web\\src\\styles.css",
+    "line": 101,
+    "snippet": "tr.new td:first-child — inset box-shadow 4px stripe on a row or cell (left edge)"
+  }
+]
+exit 2

@@ -10,11 +10,13 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What an administrator reads of the notifications stored for step 2 of the goal.</summary>
-public class NotificationServiceTests
+public class NotificationServiceTests : IDisposable
 {
     private static readonly DateTime Noon = new(2030, 6, 10, 12, 0, 0, DateTimeKind.Utc);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
 
     private NotificationService Service() =>
         new(_unitOfWork, new PageRequestValidator());

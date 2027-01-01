@@ -7,11 +7,13 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What the dispatcher does with the events that wait, with no broker and no database.</summary>
-public class OutboxDispatcherTests
+public class OutboxDispatcherTests : IDisposable
 {
     private static readonly FixedClock Now = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly StubbornPublisher _publisher = new();
 
     private OutboxDispatcher Dispatcher(int batchSize = 20) =>

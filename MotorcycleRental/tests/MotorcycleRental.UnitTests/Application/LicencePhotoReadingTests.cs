@@ -10,13 +10,15 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>Who reads the photo of a licence, and what is told when it is not there (#24).</summary>
-public class LicencePhotoReadingTests
+public class LicencePhotoReadingTests : IDisposable
 {
     private const string NoPhoto = "No photo of this driver is stored";
 
     private static readonly FixedClock Today = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingStorage _storage = new();
     private readonly Driver _driver = Renting.Driver(withPhoto: false);
 

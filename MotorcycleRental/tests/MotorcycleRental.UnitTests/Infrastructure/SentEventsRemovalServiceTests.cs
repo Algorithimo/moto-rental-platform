@@ -9,9 +9,11 @@ using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.Infrastructure;
 
-public class SentEventsRemovalServiceTests
+public class SentEventsRemovalServiceTests : IDisposable
 {
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly InstantDelays _clock = new();
 
     private void Events(int count, bool sent)

@@ -8,7 +8,7 @@ using MotorcycleRental.UnitTests.Support;
 
 namespace MotorcycleRental.UnitTests.PaymentSimulator;
 
-public class EventDeliveryTests
+public class EventDeliveryTests : IDisposable
 {
     private static readonly DateTimeOffset Start = new(2030, 6, 18, 14, 0, 0, TimeSpan.Zero);
     private static readonly Guid Rental = Guid.Parse("0a1b2c3d-0000-4000-8000-000000000067");
@@ -17,6 +17,8 @@ public class EventDeliveryTests
     private readonly byte[] _key = RandomNumberGenerator.GetBytes(24);
     private readonly Clock _clock = new(Start);
     private readonly Receiver _receiver = new();
+
+    public void Dispose() => _receiver.Dispose();
     private readonly RecordingLogger<EventDelivery> _log = new();
     private readonly Charges _charges = new();
     private readonly ModeInUse _mode = new();

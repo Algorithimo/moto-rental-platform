@@ -7,7 +7,7 @@ namespace MotorcycleRental.PaymentSimulator
 {
     /// <summary>Tells the receiver that a charge was paid, as docs/adr/0012-payment-events-and-live-updates.md (D208) says.</summary>
     public sealed class EventDelivery(
-        SimulatorSettings settings, Charges charges, ModeInUse mode, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log)
+        SimulatorSettings settings, Charges charges, ModeInUse mode, HttpMessageHandler network, TimeProvider clock, ILogger<EventDelivery> log) : IDisposable
     {
         private static readonly TimeSpan LongestHold = TimeSpan.FromMinutes(1);
 
@@ -16,6 +16,8 @@ namespace MotorcycleRental.PaymentSimulator
 
         // The event that waits for the one of the next charge, in the mode "outOfOrder"
         private TaskCompletionSource? _held;
+
+        public void Dispose() => _client.Dispose();
 
         /// <summary>Confirms the charge, when it was not confirmed yet, and sends its event.</summary>
         public async Task DeliverAsync(Charge charge, CancellationToken stopping)

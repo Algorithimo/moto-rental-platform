@@ -7,12 +7,14 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What is recorded and logged of each answer of the provider, with no provider and no database.</summary>
-public class ChargeRequesterTests
+public class ChargeRequesterTests : IDisposable
 {
     private static readonly FixedClock Clock = FixedClock.On(2030, 6, 10);
     private static readonly DateTime Now = Clock.GetUtcNow().UtcDateTime;
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingLogger<ChargeRequester> _log = new();
 
     private ChargeRequester Requester(ChargeAnswer answer) =>

@@ -10,11 +10,13 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What a photo does to the ones the driver had, and what is left when its save fails (#24).</summary>
-public class LicencePhotoReplacementTests
+public class LicencePhotoReplacementTests : IDisposable
 {
     private static readonly FixedClock Today = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingStorage _storage = new();
     private readonly Driver _driver = Renting.Driver();
     private readonly string _previous;

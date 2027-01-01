@@ -7,11 +7,13 @@ using MotorcycleRental.UnitTests.Support;
 namespace MotorcycleRental.UnitTests.Application;
 
 /// <summary>What a round of the dispatcher writes about the delay of the outbox.</summary>
-public class OutboxDispatcherLogTests
+public class OutboxDispatcherLogTests : IDisposable
 {
     private static readonly FixedClock Now = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingLogger _log = new();
 
     private Task RoundAsync(IMessagePublisher publisher) =>

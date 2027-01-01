@@ -12,11 +12,13 @@ namespace MotorcycleRental.UnitTests.Application;
 /// The name under which a licence photo is stored is made by the server (#158); the name sent by the client is read
 /// only for its extension, so it can neither leave the folder of the driver nor appear in the address.
 /// </summary>
-public class LicencePhotoNameTests
+public class LicencePhotoNameTests : IDisposable
 {
     private static readonly FixedClock Today = FixedClock.On(2030, 6, 10);
 
     private readonly FakeUnitOfWork _unitOfWork = new();
+
+    public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingStorage _storage = new();
     private readonly Driver _driver;
     private readonly DriverService _service;

@@ -161,6 +161,8 @@ async function checks() {
   start('api', 'keycloak', 'web');
   await prototypePictures();
   for (const [plate, model] of [['ABC1D23', 'Model A'], ['DEF4G56', 'Model A'], ['XYZ9K87', 'Model A'], ['BRA2E19', 'Model B'], ['JKL1234', 'Model C'], ['MNO5P67', 'Model C'], ['PQR2S34', 'Model D']]) await motorcycle(plate, model);
+  // a page holds 20: these come last by the model, and make the second one
+  for (let i = 10; i < 26; i += 1) await motorcycle(`TUV3W${i}`, 'Model Z');
   const context = await browser.person();
   const d = await Tab.open(context);
 
@@ -235,10 +237,7 @@ async function checks() {
   await picture(d, 'confirm-has-rental');
   await d.press('See my rentals'); await d.shows('Open this rental');
 
-  await motorcycle('ZZZ1Z11', 'Model A'); await fresh('XYZ9K87');
-  await d.press('Rent'); await d.shows('Page 1 of');
-  await d.press('Next'); await d.shows('ZZZ1Z11');
-  await d.run('[...document.querySelectorAll(".cards button")].find((b) => b.getAttribute("aria-label").endsWith("ZZZ1Z11")).click()'); await d.shows('Check and confirm');
+  await motorcycle('ZZZ1Z11', 'Model A'); await fresh('ZZZ1Z11');
   const removed = await api('admin', 'DELETE', `/admin/motorcycles/${bikes.ZZZ1Z11}`);
   await refusal(d, 'the motorcycle removed', 'ZZZ1Z11', ['Choose another motorcycle']);
   await d.press('Choose another motorcycle'); await d.shows('2. Motorcycle');

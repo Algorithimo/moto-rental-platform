@@ -1,0 +1,17 @@
+POST /api/admin/motorcycles as admin: 201, X-Request-ID 75b50d3cc2bbfb5c8cd0f4efea751068
+POST /api/drivers as driver: 201, X-Request-ID 052bdc6d35ba752599e6afaf5cb6cbb3
+POST /api/drivers/fa559f93-1244-4a2b-bf29-704e29956a2b/cnh-image as driver: 200, X-Request-ID 44b9bbe11e4c6cd9869665f05ed3ea93
+POST /api/rentals as driver: 201, X-Request-ID fb08f96f7dc4e16dd649b6f51ff28ded
+POST /api/rentals/09b28c32-10bd-4966-99e8-0aeb30de59ff/return as driver: 200, X-Request-ID a053cbb435e0da6fcdfeae556d9fe56b
+GET /api/rentals/09b28c32-10bd-4966-99e8-0aeb30de59ff as driver: 200, X-Request-ID e06ff1daa4fc6ddb67c95c99b600c274
+ok   the charge is confirmed
+GET /health/charges as admin: 200, X-Request-ID 9c22533e4c5d75ee6cda13b8a5679a89
+/health/charges with the charge paid: {"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0,"unconfirmed":0,"oldestUnconfirmedAgeSeconds":0}
+ok   the simulator signs with a secret that nobody has: 200
+POST /api/rentals as driver: 201, X-Request-ID d571921d02f74a82e1e611c2fb428f58
+POST /api/rentals/1e06b710-d91e-493f-8e47-d5bf0f7914c0/return as driver: 200, X-Request-ID f6ef1eaa50830c994c07633c9b1d5033
+GET /health/charges as admin: 200, X-Request-ID d29f70c3d34141f9a5cb730e5cca0166
+GET /health/charges as admin: 200, X-Request-ID 27a72fffd859f56446fac04b48deb996
+/health/charges with a confirmation refused: {"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0,"unconfirmed":1,"oldestUnconfirmedAgeSeconds":7} and 5 s later {"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0,"unconfirmed":1,"oldestUnconfirmedAgeSeconds":12}
+ok   one charge accepted and not confirmed, and its age grows: {"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0,"unconfirmed":1,"oldestUnconfirmedAgeSeconds":12}
+{"motorcycle":"67682bed-fc3b-444e-a48f-06138f3440c3","rental":"09b28c32-10bd-4966-99e8-0aeb30de59ff","unconfirmed":"1e06b710-d91e-493f-8e47-d5bf0f7914c0"}

@@ -1,0 +1,38 @@
+$ bash follow.sh <id of the rental>   (09b28c32-10bd-4966-99e8-0aeb30de59ff)
+Trace 1: http://localhost:48888/traces/detail/fb08f96f7dc4e16dd649b6f51ff28ded
+  18:24:20.311  api    | Rental created: 09b28c32-10bd-4966-99e8-0aeb30de59ff
+  18:24:20.331  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 225ms - Caller: ca6c2252-010e-454e-b229-f96fd5865d1e - TraceId: fb08f96f7dc4e16dd649b6f51ff28ded
+Trace 2: http://localhost:48888/traces/detail/a053cbb435e0da6fcdfeae556d9fe56b
+  18:24:20.461  api    | Rental returned: 09b28c32-10bd-4966-99e8-0aeb30de59ff
+  18:24:20.463  api    | Request completed: POST /api/rentals/09b28c32-10bd-4966-99e8-0aeb30de59ff/return - Status: 200 - Duration: 92ms - Caller: ca6c2252-010e-454e-b229-f96fd5865d1e - TraceId: a053cbb435e0da6fcdfeae556d9fe56b
+Trace 3: http://localhost:48888/traces/detail/832fd3ba806af4ae1d0dcb3b8a650a87
+  18:24:23.465  api    | The rental 09b28c32-10bd-4966-99e8-0aeb30de59ff was paid, by the event evt_09b28c3210bd496699e80aeb30de59ff
+  18:24:23.465  api    | Request completed: POST /api/webhooks/payments - Status: 204 - Duration: 27ms - Caller: anonymous - TraceId: 832fd3ba806af4ae1d0dcb3b8a650a87
+Trace 4: http://localhost:48888/traces/detail/e06ff1daa4fc6ddb67c95c99b600c274
+  18:24:28.536  api    | Request completed: GET /api/rentals/09b28c32-10bd-4966-99e8-0aeb30de59ff - Status: 200 - Duration: 17ms - Caller: ca6c2252-010e-454e-b229-f96fd5865d1e - TraceId: e06ff1daa4fc6ddb67c95c99b600c274
+Lines with no trace:
+  18:24:21.454  worker | The provider accepted the charge of rental 09b28c32-10bd-4966-99e8-0aeb30de59ff: answered 201
+
+$ bash follow.sh <id of the motorcycle>   (67682bed-fc3b-444e-a48f-06138f3440c3)
+Trace 1: http://localhost:48888/traces/detail/75b50d3cc2bbfb5c8cd0f4efea751068
+  18:24:19.606  api    | Motorcycle created: 67682bed-fc3b-444e-a48f-06138f3440c3
+  18:24:19.628  api    | Request completed: POST /api/admin/motorcycles - Status: 201 - Duration: 632ms - Caller: 3f774878-beb9-4b44-a549-ee6f86377cb4 - TraceId: 75b50d3cc2bbfb5c8cd0f4efea751068
+  18:24:20.489  worker | RabbitMQ Publisher connected successfully
+  18:24:20.499  worker | Message published: MotorcycleCreatedEvent with Id 0e168f8a-d5f3-420d-97ed-9eb9472f2c99 to exchange motorcycle.events with routing key motorcycle.created
+  18:24:20.499  worker | Processing message: 0e168f8a-d5f3-420d-97ed-9eb9472f2c99
+  18:24:20.571  worker | Motorcycle created event 0e168f8a-d5f3-420d-97ed-9eb9472f2c99 handled: Stored
+  18:24:20.571  worker | Message processed successfully on attempt 1
+
+$ bash follow.sh <id of the unconfirmed>   (1e06b710-d91e-493f-8e47-d5bf0f7914c0)
+Trace 1: http://localhost:48888/traces/detail/d571921d02f74a82e1e611c2fb428f58
+  18:24:28.652  api    | Rental created: 1e06b710-d91e-493f-8e47-d5bf0f7914c0
+  18:24:28.653  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 9ms - Caller: ca6c2252-010e-454e-b229-f96fd5865d1e - TraceId: d571921d02f74a82e1e611c2fb428f58
+Trace 2: http://localhost:48888/traces/detail/f6ef1eaa50830c994c07633c9b1d5033
+  18:24:28.698  api    | Rental returned: 1e06b710-d91e-493f-8e47-d5bf0f7914c0
+  18:24:28.699  api    | Request completed: POST /api/rentals/1e06b710-d91e-493f-8e47-d5bf0f7914c0/return - Status: 200 - Duration: 7ms - Caller: ca6c2252-010e-454e-b229-f96fd5865d1e - TraceId: f6ef1eaa50830c994c07633c9b1d5033
+Lines with no trace:
+  18:24:29.472  worker | The provider accepted the charge of rental 1e06b710-d91e-493f-8e47-d5bf0f7914c0: answered 201
+
+$ bash follow.sh not-an-id
+usage: bash follow.sh <id of the rental or of the motorcycle>, as 00000000-0000-0000-0000-000000000000
+exit 2

@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.10, 2027-01-01 (1.10 says what of UC-14 exists, #42; 1.9 says that UC-05 has its screen, #34; 1.8 counts UC-12 as partial, with the confirmation received and recorded once, #68; 1.7 counts UC-09 as existing, with the licence photo asked before the rental, #57; 1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.11, 2027-01-01 (1.11 counts UC-14 as existing, #43; 1.10 says what of UC-14 exists, #42; 1.9 says that UC-05 has its screen, #34; 1.8 counts UC-12 as partial, with the confirmation received and recorded once, #68; 1.7 counts UC-09 as existing, with the licence photo asked before the rental, #57; 1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -27,7 +27,7 @@ A business use case says what an actor achieves, in the language of the business
 | UC-11 | Return a motorcycle | Driver | 5 | P4 | Exists |
 | UC-12 | Pay the amount due | Driver | 5 | – | Partial |
 | UC-13 | Sign in | Administrator, Driver | 1 | – | Planned |
-| UC-14 | Follow a rental end to end | Operator | 6 | – | Planned |
+| UC-14 | Follow a rental end to end | Operator | 6 | – | Exists |
 | UC-15 | Store a notification | Notification consumer | 2 | P1 | Exists |
 
 "Goal step" is the step of the happy path in [roadmap.md](roadmap.md). A use case with no process ("–") has no as-is process because the code does not have it yet; the issue that builds it draws the process.
@@ -235,12 +235,12 @@ A business use case says what an actor achieves, in the language of the business
 - **Actor:** Operator
 - **Goal:** See everything that happened to one rental, across the parts of the platform.
 - **Main flow:**
-  1. The operator opens the monitoring panel and picks a rental or a request.
-  2. The panel shows the path of that request through the API, the database and the messages.
+  1. The operator takes the id of a rental or of a motorcycle and asks for its traces.
+  2. The operator opens one of them in the monitoring panel, which shows the path of that request through the API, the database and the messages.
 - **Exceptions:**
-  - The request left no trace: the panel says so.
+  - Nothing is kept about that id: the operator is told so.
 - **Rules:** none of the numbered rules
-- **Today:** Planned (#43). The trace of one request, with its commands of the database, is seen in the dashboard of the local stack since #41, and the one of a registration up to its notification since #42
+- **Today:** Exists, on the local stack. The operator finds the traces of a rental or of a motorcycle by its id (`MotorcycleRental/follow.sh`, #43) and opens each one in the dashboard of traces (#41, #42), as [the how-to](follow-a-rental.md) says. A rental is several traces, and the one of the request of its charge is not found by id (PA-142)
 
 ## Traceability
 
@@ -267,11 +267,11 @@ Processes to use cases:
 
 Counts by identifier: UC 15
 
-Counts: 15 use cases (12 exist, 1 partial, 2 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
+Counts: 15 use cases (13 exist, 1 partial, 1 planned), 40 steps of main flow, 27 exceptions. Business rules used: 22 of 22; every rule of the process model is applied by at least one use case.
 
 ## Decisions taken in this document
 
-- Use cases the code did not have at the first version are included (UC-12, UC-13, UC-14), because the goal needs them; they are marked "Planned" and trace to a step of the goal, not to an as-is process.
+- Use cases the code did not have at the first version are included (UC-12, UC-13, UC-14), because the goal needs them; they entered as "Planned" (what each is today is in "Overview") and trace to a step of the goal, not to an as-is process.
 - The storing of a notification is its own use case (UC-15) with the consumer as actor, because nobody asks for it: it happens as a consequence of UC-01.
 - Paying (UC-12) belongs to step 5 of the goal as the story added on 2026-12-20; the payment provider is simulated and the use case says so.
 - Cancelling a rental is not a use case: no rule or step of the goal asks for it.

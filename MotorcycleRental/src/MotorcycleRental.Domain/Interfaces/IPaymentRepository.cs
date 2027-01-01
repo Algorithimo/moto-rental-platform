@@ -55,7 +55,8 @@ namespace MotorcycleRental.Domain.Interfaces
 
     /// <summary>
     /// How many charges the provider never accepted, when the oldest of them was stored and the largest number of
-    /// attempts among them; and how many it refused for good.
+    /// attempts among them; how many it refused for good; and how many it accepted and did not confirm, with when the
+    /// oldest of them was accepted.
     /// </summary>
-    public sealed record PaymentLine(int Waiting, DateTime? OldestCreatedAt, int MostAttempts, int Refused);
+    public sealed record PaymentLine(int Waiting, DateTime? OldestCreatedAt, int MostAttempts, int Refused, int Unconfirmed, DateTime? OldestAcceptedAt);
 }

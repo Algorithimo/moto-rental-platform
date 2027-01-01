@@ -1,0 +1,532 @@
+
+=== /traces/detail/fb08f96f7dc4e16dd649b6f51ff28ded
+Detalhes do rastreamento
+18:24:20,105
+Duração
+0,23s
+Recursos
+1
+Profundidade
+2
+Intervalos totais
+3
++
+5
+Detalhes do rastreamento
+18:24:20,105
+Duração
+0,23s
+Recursos
+1
+Profundidade
+2
+Intervalos totais
+3
+Tipo
+(Tudo)
+HTTP
+Banco de dados
+Mensagens
+RPC
+IA Generativa
+Nuvem
+(Outro)
+(Tudo)
+Sem filtros
+Nome
+Recurso
+0ms
+56,54ms
+0,11s
+0,17s
+0,23s
+Ações
+POST api/rentals
+moto-rental-api
+moto-rental-api: POST api/rentals
+0,23s
+postgresql
+postgres
+moto-rental-api
+moto-rental-api: postgresql
+11,02ms
+postgresql
+postgres
+moto-rental-api
+moto-rental-api: postgresql
+3,88ms
+2
+
+=== /traces/detail/a053cbb435e0da6fcdfeae556d9fe56b
+Detalhes do rastreamento
+18:24:20,370
+Duração
+92,72ms
+Recursos
+1
+Profundidade
+2
+Intervalos totais
+3
++
+5
+Detalhes do rastreamento
+18:24:20,370
+Duração
+92,72ms
+Recursos
+1
+Profundidade
+2
+Intervalos totais
+3
+Tipo
+(Tudo)
+HTTP
+Banco de dados
+Mensagens
+RPC
+IA Generativa
+Nuvem
+(Outro)
+(Tudo)
+Sem filtros
+Nome
+Recurso
+0ms
+23,18ms
+46,36ms
+69,54ms
+92,72ms
+Ações
+POST api/rentals/{id}/return
+moto-rental-api
+moto-rental-api: POST api/rentals/{id}/return
+92,72ms
+postgresql
+postgres
+moto-rental-api
+moto-rental-api: postgresql
+9,11ms
+postgresql
+postgres
+moto-rental-api
+moto-rental-api: postgresql
+1,53ms
+2
+
+=== /traces/detail/832fd3ba806af4ae1d0dcb3b8a650a87
+Detalhes do rastreamento
+18:24:23,437
+Duração
+27,87ms
+Recursos
+1
+Profundidade
+2
+Intervalos totais
+2
++
+5
+Detalhes do rastreamento
+18:24:23,437
+Duração
+27,87ms
+Recursos
+1
+Profundidade
+2
+Intervalos totais
+2
+Tipo
+(Tudo)
+HTTP
+Banco de dados
+Mensagens
+RPC
+IA Generativa
+Nuvem
+(Outro)
+(Tudo)
+Sem filtros
+Nome
+Recurso
+0ms
+6,97ms
+13,94ms
+20,9ms
+27,87ms
+Ações
+POST /api/webhooks/payments
+moto-rental-api
+moto-rental-api: POST /api/webhooks/payments
+27,87ms
+postgresql
+postgres
+moto-rental-api
+moto-rental-api: postgresql
+2,21ms
+2
+
+=== /traces/resource/moto-rental-worker
+Carimbo de data/hora
+Resize
+Nome
+Resize
+Intervalos
+Resize
+Duração
+Resize
+Ações
+Resize
+15:24:18,991
+moto-rental-api: POST api/admin/motorcycles
+75b50d3
+moto-rental-api
+(
+5
+)
+moto-rental-worker
+(
+4
+)
+1,58s
+15:24:21,335
+moto-rental-worker: PUT
+9b6f54e
+moto-rental-worker
+(
+1
+)
+78,53ms
+15:24:29,467
+moto-rental-worker: PUT
+aff48c5
+moto-rental-worker
+(
+1
+)
+2,33ms
+2
+
+=== /metrics/resource/moto-rental-api
+Todos os instrumentos
+36
+Microsoft.AspNetCore.Hosting
+2
+Microsoft.AspNetCore.Server.Kestrel
+3
+Npgsql
+7
+System.Net.Http
+5
+System.Runtime
+19
+Todos os instrumentos
+Microsoft.AspNetCore.Hosting
+2
+http.server.active_requests
+Number of active HTTP server requests.
+0
+requests
+http.server.request.duration
+Duration of HTTP server requests.
+P50
+0,025
+seconds
+Microsoft.AspNetCore.Server.Kestrel
+3
+kestrel.active_connections
+Number of connections that are currently active on the server.
+1
+connection
+kestrel.connection.duration
+The duration of connections on the server.
+P50
+5
+seconds
+kestrel.queued_connections
+Number of connections that are currently queued and are waiting to start.
+0
+connections
+Npgsql
+7
+db.client.connection.count
+The number of connections that are currently in state described by the state attribute.
+1
+connection
+db.client.connection.max
+The maximum number of open connections allowed.
+100
+connections
+db.client.operation.duration
+Duration of database client operations.
+P50
+0,005
+seconds
+db.client.operation.npgsql.bytes_read
+The number of bytes read.
+13K
+bytes
+db.client.operation.npgsql.bytes_written
+The number of bytes written.
+18K
+bytes
+db.client.operation.npgsql.executing
+The number of currently executing database commands.
+0
+commands
+db.client.operation.npgsql.prepared_ratio
+The ratio of prepared command executions.
+0
+valor
+System.Net.Http
+5
+http.client.active_requests
+Number of outbound HTTP requests that are currently active on the client.
+0
+requests
+http.client.connection.duration
+The duration of successfully established outbound HTTP connections.
+P50
+30
+seconds
+http.client.open_connections
+Number of outbound HTTP connections that are currently active or idle on the client.
+2
+connections
+http.client.request.duration
+Duration of HTTP client requests.
+P50
+0,005
+seconds
+http.client.request.time_in_queue
+The amount of time requests spent on a queue waiting for an available connection.
+P50
+0,005
+seconds
+System.Runtime
+19
+dotnet.assembly.count
+The number of .NET assemblies that are currently loaded.
+192
+assemblies
+dotnet.exceptions
+The number of exceptions that have been thrown in managed code.
+20
+exceptions
+dotnet.gc.collections
+The number of garbage collections that have occurred since the process has started.
+6
+collections
+dotnet.gc.heap.total_allocated
+The approximate number of bytes allocated on the managed GC heap since the process has started. The returned value does not include any native allocations.
+50,3M
+bytes
+dotnet.gc.last_collection.heap.fragmentation.size
+The heap fragmentation, as observed during the latest garbage collection.
+1,6M
+bytes
+dotnet.gc.last_collection.heap.size
+The managed GC heap size (including fragmentation), as observed during the latest garbage collection.
+16M
+bytes
+dotnet.gc.last_collection.memory.committed_size
+The amount of committed virtual memory in use by the .NET GC, as observed during the latest garbage collection.
+21,1M
+bytes
+dotnet.gc.pause.time
+The total amount of time paused in GC since the process has started.
+0,05
+seconds
+dotnet.jit.compilation.time
+The number of times the JIT compiler (re)compiled methods since the process has started.
+4,319
+seconds
+dotnet.jit.compiled_il.size
+Count of bytes of intermediate language that have been compiled since the process has started.
+2,4M
+bytes
+dotnet.jit.compiled_methods
+The number of times the JIT compiler (re)compiled methods since the process has started.
+32,1K
+methods
+dotnet.monitor.lock_contentions
+The number of times there was contention when trying to acquire a monitor lock since the process has started.
+12
+contentions
+dotnet.process.cpu.count
+The number of processors available to the process.
+6
+cpus
+dotnet.process.cpu.time
+CPU time used by the process.
+6,101
+seconds
+dotnet.process.memory.working_set
+The number of bytes of physical memory mapped to the process context.
+219,8M
+bytes
+dotnet.thread_pool.queue.length
+The number of work items that are currently queued to be processed by the thread pool.
+0
+work_items
+dotnet.thread_pool.thread.count
+The number of thread pool threads that currently exist.
+5
+threads
+dotnet.thread_pool.work_item.count
+The number of work items that the thread pool has completed since the process has started.
+2.351
+work_items
+dotnet.timer.count
+The number of timer instances that are currently active. An active timer is registered to tick at some point in the future and has not yet been canceled.
+7
+timers
+2
+
+=== /metrics/resource/moto-rental-worker
+Todos os instrumentos
+31
+Npgsql
+8
+System.Net.Http
+4
+System.Runtime
+19
+Todos os instrumentos
+Npgsql
+8
+db.client.connection.count
+The number of connections that are currently in state described by the state attribute.
+3
+connections
+db.client.connection.max
+The maximum number of open connections allowed.
+100
+connections
+db.client.connection.npgsql.create_time
+The time it took to create a new connection.
+P50
+0,1
+seconds
+db.client.operation.duration
+Duration of database client operations.
+P50
+0,001
+seconds
+db.client.operation.npgsql.bytes_read
+The number of bytes read.
+50,6K
+bytes
+db.client.operation.npgsql.bytes_written
+The number of bytes written.
+66K
+bytes
+db.client.operation.npgsql.executing
+The number of currently executing database commands.
+0
+commands
+db.client.operation.npgsql.prepared_ratio
+The ratio of prepared command executions.
+0
+valor
+System.Net.Http
+4
+http.client.active_requests
+Number of outbound HTTP requests that are currently active on the client.
+0
+requests
+http.client.open_connections
+Number of outbound HTTP connections that are currently active or idle on the client.
+2
+connections
+http.client.request.duration
+Duration of HTTP client requests.
+P50
+0,005
+seconds
+http.client.request.time_in_queue
+The amount of time requests spent on a queue waiting for an available connection.
+P50
+0,005
+seconds
+System.Runtime
+19
+dotnet.assembly.count
+The number of .NET assemblies that are currently loaded.
+105
+assemblies
+dotnet.exceptions
+The number of exceptions that have been thrown in managed code.
+14
+exceptions
+dotnet.gc.collections
+The number of garbage collections that have occurred since the process has started.
+1
+collection
+dotnet.gc.heap.total_allocated
+The approximate number of bytes allocated on the managed GC heap since the process has started. The returned value does not include any native allocations.
+33,8M
+bytes
+dotnet.gc.last_collection.heap.fragmentation.size
+The heap fragmentation, as observed during the latest garbage collection.
+124K
+bytes
+dotnet.gc.last_collection.heap.size
+The managed GC heap size (including fragmentation), as observed during the latest garbage collection.
+6,9M
+bytes
+dotnet.gc.last_collection.memory.committed_size
+The amount of committed virtual memory in use by the .NET GC, as observed during the latest garbage collection.
+19,3M
+bytes
+dotnet.gc.pause.time
+The total amount of time paused in GC since the process has started.
+0,011
+seconds
+dotnet.jit.compilation.time
+The number of times the JIT compiler (re)compiled methods since the process has started.
+3,963
+seconds
+dotnet.jit.compiled_il.size
+Count of bytes of intermediate language that have been compiled since the process has started.
+1,8M
+bytes
+dotnet.jit.compiled_methods
+The number of times the JIT compiler (re)compiled methods since the process has started.
+25K
+methods
+dotnet.monitor.lock_contentions
+The number of times there was contention when trying to acquire a monitor lock since the process has started.
+41
+contentions
+dotnet.process.cpu.count
+The number of processors available to the process.
+6
+cpus
+dotnet.process.cpu.time
+CPU time used by the process.
+4,797
+seconds
+dotnet.process.memory.working_set
+The number of bytes of physical memory mapped to the process context.
+164,6M
+bytes
+dotnet.thread_pool.queue.length
+The number of work items that are currently queued to be processed by the thread pool.
+0
+work_items
+dotnet.thread_pool.thread.count
+The number of thread pool threads that currently exist.
+3
+threads
+dotnet.thread_pool.work_item.count
+The number of work items that the thread pool has completed since the process has started.
+798
+work_items
+dotnet.timer.count
+The number of timer instances that are currently active. An active timer is registered to tick at some point in the future and has not yet been canceled.
+12
+timers
+2

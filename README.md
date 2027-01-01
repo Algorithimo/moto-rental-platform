@@ -110,7 +110,7 @@ As contas são criadas na primeira partida, e daí em diante ficam no banco: apa
 
 O Keycloak pede perto de 600 MB de memória (o limite do contêiner é 1 GB), uma imagem de 751 MB e cerca de um minuto na primeira partida.
 
-Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak, o simulador de pagamento e o front-end com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os quatro processos não rodam como root, que o simulador e o painel de traces não estão na rede do agente cliente, que a API e o worker enviam ao painel e funcionam sem ele, recusa uma cobrança sem o segredo e aceita com ele, que a API reconhece o evento dessa cobrança na primeira tentativa e recusa um sem assinatura, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, confere a página do front-end, os cabeçalhos e os endereços da API e do Keycloak que ela recebe, que a API aceita a origem da página e nenhuma outra, e que o Keycloak conhece a página e o endereço de volta da entrada, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 numa cópia descartável da pilha ([a saída](docs/milestone-2/032-angular-login/evidence/smoke-red-green.txt)).
+Para conferir se a pilha está utilizável, `bash MotorcycleRental/smoke-test.sh` (na raiz) confere que nenhuma porta do Compose é publicada fora do loopback (`MotorcycleRental/check-ports.sh`) e que o arquivo do Keycloak não traz senha nem papel a mais (`MotorcycleRental/check-realm.sh`), constrói as imagens, sobe a API, o worker, o Keycloak, o simulador de pagamento e o front-end com banco, broker e o emulador das fotos em um projeto do Compose separado, consulta `/health` e `/health/ready` sem token, confere que os quatro processos não rodam como root, que o simulador e o painel de traces não estão na rede do agente cliente, que a API e o worker enviam ao painel e funcionam sem ele, que o identificador do cadastro de uma moto está no log do worker, na linha do evento dela, recusa uma cobrança sem o segredo e aceita com ele, que a API reconhece o evento dessa cobrança na primeira tentativa e recusa um sem assinatura, pega um token de cada pessoa de teste e confere o papel nele, cadastra uma moto do ano de corte (recusada sem token e ao entregador, aceita do administrador), espera o worker gravar a notificação, envia uma foto da CNH e a lê de volta, confere a página do front-end, os cabeçalhos e os endereços da API e do Keycloak que ela recebe, que a API aceita a origem da página e nenhuma outra, e que o Keycloak conhece a página e o endereço de volta da entrada, e remove tudo. Além do Docker, o script precisa do Node na máquina (as conferências). O pipeline roda o mesmo script a cada pull request. Executado em 2026-12-30 numa cópia descartável da pilha ([a saída](docs/milestone-2/032-angular-login/evidence/smoke-red-green.txt)).
 
 #### Simulador de pagamento
 
@@ -302,6 +302,7 @@ docker compose logs api worker | grep <X-Request-ID>       # as linhas do log
 - Os endereços de `/health`, as recusas por excesso de requisições (429) e as buscas do worker na fila não deixam trace.
 - O painel guarda o que recebe enquanto está de pé. Com ele parado, os traces se perdem, e a API e o worker seguem como antes.
 - Com o RabbitMQ parado, cada tentativa de enviar o evento é mais uma parte do trace do cadastro, que só termina quando a notificação é gravada.
+- Para seguir uma locação ou uma moto pelo id dela, `bash MotorcycleRental/follow.sh <id>` lista os traces na ordem do tempo, com o endereço de cada um no painel. Os passos, os limites e as métricas básicas estão em [docs/follow-a-rental.md](docs/follow-a-rental.md).
 
 ## O que a API faz
 
@@ -385,10 +386,10 @@ A devolução grava, na mesma transação, a cobrança do valor final na tabela 
 `GET /health/charges`, só para o administrador (`MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs`), mostra como elas estão:
 
 ```json
-{ "waiting": 1, "oldestAgeSeconds": 24, "mostAttempts": 3, "refused": 0 }
+{ "waiting": 1, "oldestAgeSeconds": 24, "mostAttempts": 3, "refused": 0, "unconfirmed": 2, "oldestUnconfirmedAgeSeconds": 5400 }
 ```
 
-`waiting` conta as que o provedor nunca aceitou. Antigas e com 0 tentativas: não há worker em execução, ou ele não tem provedor (`Payments:Provider`). Com muitas tentativas: o provedor não responde ou recusa o segredo, e o motivo está em `LastError` da linha e no log do worker. `refused` são as recusadas de vez. Não há alerta.
+`waiting` conta as que o provedor nunca aceitou. Antigas e com 0 tentativas: não há worker em execução, ou ele não tem provedor (`Payments:Provider`). Com muitas tentativas: o provedor não responde ou recusa o segredo, e o motivo está em `LastError` da linha e no log do worker. `refused` são as recusadas de vez. `unconfirmed` conta as que o provedor aceitou e ninguém confirmou, e `oldestUnconfirmedAgeSeconds` há quantos segundos a mais antiga delas foi aceita pela primeira vez. Logo depois de uma devolução há sempre alguma por instantes; uma idade de horas quer dizer que as confirmações não chegam ou são recusadas. Não há alerta.
 
 ### Confirmação do pagamento
 
@@ -405,7 +406,7 @@ O provedor avisa que a locação foi paga por um evento assinado, em `POST /api/
 
 A locação diz como está o pagamento dela em `paymentStatus`: `Waiting`, `Paid`, `Refused`, ou `null` quando não há cobrança (ativa, ou devolvida antes da #320). A resposta de uma devolução repetida com a mesma `Idempotency-Key` é a primeira, então pode dizer `Waiting` de uma locação já paga; a leitura da locação diz o estado de agora.
 
-Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minutos, toda confirmação é recusada e a locação continua `Waiting`: só o log diz isso. O `/health/charges` não conta uma cobrança aceita e não confirmada.
+Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minutos, toda confirmação é recusada e a locação continua `Waiting`. O `/health/charges` conta essas cobranças em `unconfirmed`; o motivo só o log diz.
 
 ## Novas tentativas
 
@@ -438,7 +439,7 @@ Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minu
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 | GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário; 429 acima do limite de requisições do endereço |
 | GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde; 429 acima do limite de requisições do endereço. Não entra no `/health/ready` |
-| GET | `/health/charges` | Cobranças que o provedor ainda não aceitou, há quantos segundos a mais antiga espera, o maior número de tentativas entre elas e quantas foram recusadas de vez; 503 e 429 como em `/health/outbox`. Não entra no `/health/ready` |
+| GET | `/health/charges` | Cobranças que o provedor ainda não aceitou, há quantos segundos a mais antiga espera, o maior número de tentativas entre elas, quantas foram recusadas de vez, quantas foram aceitas e não confirmadas e há quantos segundos a mais antiga destas foi aceita; 503 e 429 como em `/health/outbox`. Não entra no `/health/ready` |
 
 As listas de motos, de motos disponíveis e de locações de um entregador, e a de notificações, respondem uma página em `data`: `items`, `page`, `pageSize` e `total` (o da lista inteira). Sem parâmetros vem a primeira página, com 20 itens; `pageSize` vai até 100; uma página depois do fim vem vazia, com o total; página ou tamanho fora do intervalo recebe 400 com o campo.
 

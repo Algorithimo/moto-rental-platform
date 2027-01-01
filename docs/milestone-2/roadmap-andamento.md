@@ -37,6 +37,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T82 | #344 refuse C# code out of format or with warnings in the pipeline | done | 881 integration, 878 unit; no new test | PA-136 |
 | T83 | #35 Driver screen: sign-up with CNH upload | done | 304 of `web/`; B1 to B16 in a browser; no C# changed | PA-138, PA-139, PA-140 |
 | T84 | #42 one trace from the request to the notification, through the broker | done | 889 integration, 887 unit | PA-141 |
+| T85 | #43 follow one rental end to end, and count the charges never confirmed | done | 891 integration, 887 unit | PA-131 closed, PA-142 |
 
 ## Open points
 
@@ -283,7 +284,7 @@ Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/WebhookSet
 If changed: that class, its tests, those scripts and the published template.
 
 ### PA-131 - Charges accepted and never confirmed are in no number
-State: DECIDED by the owner on 2026-12-30: the number is left to the issues of the monitoring. #41 is about HTTP and the database only, so it is for #43, which describes the basic metrics
+State: DECIDED by the owner on 2026-12-30: the number is left to the issues of the monitoring. #41 is about HTTP and the database only, so it is for #43, which describes the basic metrics. CLOSED by #43: `/health/charges` says `unconfirmed` and `oldestUnconfirmedAgeSeconds` (D278); no alert
 Chosen: `/health/charges` stays as it is: it counts what the provider has not accepted, or refused for good. Recommended, because no issue asks for more. The price: with RK-75, a secret or a clock that does not agree, every rental waits for payment and that address looks healthy; only the Warnings of the log tell.
 Other options: one more number there, of the charges accepted long ago and not confirmed; an alert with the monitoring (#43).
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Health/ChargeStateEndpoint.cs`.
@@ -339,6 +340,13 @@ Chosen: every attempt is recorded (D276), because it shows why the notification 
 Other options: record only the attempt that worked, and leave the failures to the log and to `LastError`.
 Where: `MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`, [ADR 0008](../adr/0008-transactional-outbox.md).
 If changed: the span of the dispatcher, and the test of the broker stopped in `EventTraceTests`.
+
+### PA-142 - The trace of the request of a charge is not found by the id of the rental
+State: OPEN
+Chosen: left as it is, and said in [the how-to](../follow-a-rental.md): the worker writes "The provider accepted the charge of rental ..." after the call ended, so that line has no trace id, and the reader takes the `PUT` of that moment in the dashboard. The price: with several charges at once nothing says which is which.
+Other options: the worker opens a span around each charge, and the line and the call are in one trace found by id. It is a change of the worker and of its tests, which #43 did not ask for.
+Where: `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`, `MotorcycleRental/follow.sh`.
+If changed: that class, `WorkerTelemetryTests` and the how-to.
 
 ## Reviewer observations for the end of the milestone
 
@@ -396,6 +404,12 @@ If changed: the span of the dispatcher, and the test of the broker stopped in `E
 | T83 #35 | `web/src/app/registration` | The blocks of the failed read and of "not registered", and the tell, failed and focus of the form, repeat what `motorcycle-form.ts` does: extract when #36 brings the third form. |
 | T83 #35 | `web/src/app/registration/licence-photo.ts` | After no answer or a 500 there is only "Send again": to change the file the person leaves and comes back. As in the prototype. |
 | T83 #35 | `web/src/app/registration/licence-photo.ts` | A file one byte over the limit is shown as "5.0 MB" beside "larger than 5 MB". |
+| T84 #42 | `docs/guide/testing.md`, `README.md` | The line of the smoke test did not say that it checks the identifier of the registration in the log of the worker. Corrected by #43. |
+| T84 #42 | `MotorcycleRental/src/MotorcycleRental.Application/Outbox/EventTrace.cs` | With a stored or received text that is null or cannot be read, and a current activity, the span of `EventTrace.Start` may become its child. A supposition, not tested. |
+| T84 #42 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | The conventions of OpenTelemetry also ask for `messaging.operation.name`, which the code does not write, and the `messaging.*` names still change. |
+| T85 #43 | `MotorcycleRental/follow.sh` | It uses `${1,,}`, which asks for bash 4: with the 3.2 of macOS it would fail. A supposition, not tested. |
+| T85 #43 | `MotorcycleRental/follow.sh` | No test of the pipeline covers it: its check is run by hand. |
+
 
 ## Causes of refusal
 
@@ -411,3 +425,4 @@ If changed: the span of the dispatcher, and the test of the broker stopped in `E
 | T76 #323 | Two rows of the table of the tests did not name a case that the extended test now proves (FT-014, FT-073) | The script compares that each case has a test and each name exists; a test that gained a second case passes. Each test of the plan was then compared with its row, by script. |
 | T80 #34 | "Try again" reading the same page had no test, and the page of the UI test cases did not count those of #34 among the automated ones | The test of "Try again" started on page 1, where the same page and the first are one; the sentence at the top of the page was not read when the rows were updated. |
 | T83 #35 | The sign-up said "Nothing was stored" after a press that got no answer, when the next press found a mistake; and the row of the task said no open point with two criteria met in part | Each test looked at one press, so no test went from the notice of no answer to a second refusal; the row was written without comparing it with `result.md`. |
+| T85 #43 | The table "Overview" of the business use cases still said UC-14 "Planned", against the count and the section; and the working rules and the plan said the script reads no `.env`, when `docker compose`, which it calls, loads it | The state was changed in the section and in the count and the other places that tell it were not searched; the sentence was written about the lines of the script and not about what it calls. |

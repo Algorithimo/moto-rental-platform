@@ -173,7 +173,7 @@ internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository
         return Task.FromResult(Confirmation);
     }
 
-    public PaymentLine Line { get; set; } = new(0, null, 0, 0);
+    public PaymentLine Line { get; set; } = new(0, null, 0, 0, 0, null);
 
     public Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default) => Task.FromResult(Line);
 

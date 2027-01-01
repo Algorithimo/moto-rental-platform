@@ -18,6 +18,8 @@
 #     from the administrator (the API does not believe the provider, or does not reach the database);
 #   - no notification is stored for that motorcycle, which is of the cutoff year (the worker did not send
 #     the event from the outbox, or did not handle it);
+#   - the line of the log of the worker about that event has not the identifier of the registration (the trace was lost
+#     in the outbox or in the message);
 #   - a licence photo sent by the test driver is not read back with the same bytes, or is given with no token
 #     (the API does not reach the storage);
 #   - the front end does not serve its page at its root and at the address of a screen, or serves it for a file that is
@@ -247,6 +249,17 @@ for _ in $(seq 1 30); do
 done
 [ "$stored" = "1" ] || { compose logs --tail 40 worker || true; fail "notifications stored for the motorcycle of the cutoff year: ${stored:-none}"; }
 echo "ok: the worker sent the event and stored the notification of the motorcycle"
+
+# The line of who consumed the event, and not one of who sent it, which has the identifier also with no trace in the message (#42).
+# It is written after the notification is stored.
+handled=
+for _ in $(seq 1 10); do
+  handled=$(compose logs --no-log-prefix worker 2>&1 | grep 'Motorcycle created event .* handled' | grep -F "$request" || true)
+  [ -n "$handled" ] && break
+  sleep 1
+done
+[ -n "$handled" ] || fail "the line of the log of the worker about the event has not the identifier $request of the registration"
+echo "ok: the identifier of the registration is in the log of the worker, in the line about its event"
 
 # The file has the signature of a PNG and nothing else: what is compared is that the bytes come back as they went.
 photo=$(mktemp -d ./.smoke-photo.XXXXXX)

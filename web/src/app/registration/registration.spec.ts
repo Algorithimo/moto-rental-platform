@@ -98,4 +98,15 @@ describe('My registration', () => {
 
     expect(said).toEqual(['15 May 1990', '15 May 1990']);
   });
+
+  it('says to category B that only A or AB can rent, and offers no motorcycle', async () => {
+    const screen = await openedAsDriver('/registration');
+
+    screen.http.expectOne(ME).flush(ok({ ...D1, cnhType: 'B' }));
+    screen.harness.detectChanges();
+
+    expect(screen.said('a')).not.toContain('Choose a motorcycle');
+    expect(screen.said('a')).toContain('Send another photo');
+    expect(screen.page().textContent).toContain('Only A or AB can rent');
+  });
 });

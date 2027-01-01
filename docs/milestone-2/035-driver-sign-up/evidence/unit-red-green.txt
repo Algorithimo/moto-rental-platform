@@ -109,3 +109,14 @@ AssertionError: expected [ '14 May 1990', '15 May 1990' ] to deeply equal [ '15 
  Test Files  1 failed (1)
       Tests  1 failed | 5 passed (6)
 
+=== red 8 (exit 1): **/registration.spec.ts
+     × says to category B that only A or AB can rent, and offers no motorcycle 12ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > says to category B that only A or AB can rent, and offers no motorcycle
+AssertionError: expected [ 'Rent', 'My rentals', …(3) ] to not include 'Choose a motorcycle'
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+
+=== green 8 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+

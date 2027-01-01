@@ -36,13 +36,18 @@ import { sentenceOf } from '../api/refusal';
           <dd>{{ driver.cnhType }}</dd>
         </div>
       </dl>
+      @if (driver.cnhType === 'B') {
+        <p>Only A or AB can rent</p>
+      }
       @if (driver.cnhImageReceived) {
         <div class="message good" role="status">
           <span class="mark" aria-hidden="true">✓</span>
           <p>Licence photo: received</p>
         </div>
         <div class="actions">
-          <a class="button main" routerLink="/rent">Choose a motorcycle</a>
+          @if (driver.cnhType !== 'B') {
+            <a class="button main" routerLink="/rent">Choose a motorcycle</a>
+          }
           <a class="button second" routerLink="/registration/photo">Send another photo</a>
         </div>
       } @else {

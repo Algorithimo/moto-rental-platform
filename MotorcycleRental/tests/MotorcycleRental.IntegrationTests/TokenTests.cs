@@ -17,6 +17,8 @@ namespace MotorcycleRental.IntegrationTests;
 [Collection(ApiCollection.Name)]
 public class TokenTests(ApiFixture api) : IAsyncLifetime
 {
+    private static readonly string[] AdminOnly = ["admin"];
+
     private readonly HttpClient _client = api.NewClient();
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
@@ -49,7 +51,7 @@ public class TokenTests(ApiFixture api) : IAsyncLifetime
     /// <summary>The claim where Keycloak puts the roles by default; the realm of the project writes them in "roles".</summary>
     [Fact]
     public async Task A_role_in_another_claim_is_not_a_role() => await AssertRefusedAsync(
-        api.Issuer.Token(roles: null, t => t.Claims["realm_access"] = new Dictionary<string, object> { ["roles"] = new[] { "admin" } }),
+        api.Issuer.Token(roles: null, t => t.Claims["realm_access"] = new Dictionary<string, object> { ["roles"] = AdminOnly }),
         HttpStatusCode.Forbidden, NotAllowed);
 
     [Fact]

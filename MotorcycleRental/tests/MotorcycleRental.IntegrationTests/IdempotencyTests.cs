@@ -138,7 +138,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(new WhenAKeyIsWritten(act, statement))));
 
     /// <summary>A key that expired long enough ago to be removed.</summary>
-    private Task SeedExpiredKeyAsync(MovableClock clock) => api.OnDatabaseAsync(db =>
+    private Task<KeyHolder?> SeedExpiredKeyAsync(MovableClock clock) => api.OnDatabaseAsync(db =>
     {
         var at = clock.Now.UtcDateTime.AddHours(-25);
         return new IdempotencyStore(db).ClaimAsync(new IdempotencyClaim(Guid.NewGuid(), "old", "old", "hash", at, at.AddSeconds(60)));
@@ -745,7 +745,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(1, await RentalsAsync());
     }
 
-    private Task KeepAsBeforeAsync(string address, string key = Key)
+    private Task<int> KeepAsBeforeAsync(string address, string key = Key)
     {
         var scope = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(address)));
         return api.OnDatabaseAsync(db => db.IdempotencyKeys.Where(r => r.Key == key).ExecuteUpdateAsync(set => set.SetProperty(r => r.Scope, scope)));

@@ -16,7 +16,7 @@ public class OutboxDispatcherLogTests : IDisposable
     public void Dispose() => _unitOfWork.Dispose();
     private readonly RecordingLogger _log = new();
 
-    private Task RoundAsync(IMessagePublisher publisher) =>
+    private Task<DispatchResult> RoundAsync(IMessagePublisher publisher) =>
         new OutboxDispatcher(_unitOfWork, publisher, new OutboxSettings(), Now, _log)
             .DispatchAsync(TestContext.Current.CancellationToken);
 

@@ -75,9 +75,9 @@ public class RentalCreationTripsTests(ApiFixture api) : IAsyncLifetime
         return made;
     }
 
-    private static void AssertTrips(IReadOnlyList<string> expected, IReadOnlyList<string> made) => Assert.True(expected.SequenceEqual(made),
+    private static void AssertTrips(string[] expected, IReadOnlyList<string> made) => Assert.True(expected.SequenceEqual(made),
         $"""
-        The creation of a rental went to the database {made.Count} times, and {expected.Count} were expected.
+        The creation of a rental went to the database {made.Count} times, and {expected.Length} were expected.
         Expected: {string.Join(" | ", expected)}
         Made:     {string.Join(" | ", made)}
         Fewer trips: change the list. One more: each costs about 14 ms at the published API (docs/milestone-1/192-rental-creation-time),

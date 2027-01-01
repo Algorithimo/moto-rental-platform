@@ -20,15 +20,19 @@ function wrongWith({ name, size }: File): string | undefined {
   imports: [RouterLink],
   template: `
     <h1 tabindex="-1">Photo of your licence</h1>
-    @if (driver(); as driver) {
-      @if (driver.cnhImageReceived) {
-        <p>We have a photo. A new one takes its place</p>
-      } @else {
-        <div class="message good" role="status">
-          <span class="mark" aria-hidden="true">✓</span>
-          <p>You are registered. Send the photo of your licence: without it you cannot rent</p>
-        </div>
-      }
+    @if (received(); as stored) {
+      <div class="message good" role="status">
+        <span class="mark" aria-hidden="true">✓</span>
+        <p>Photo received</p>
+      </div>
+      <p>{{ stored.cnhType === 'B' ? 'Only A or AB can rent' : 'You can rent now.' }}</p>
+      <div class="actions">
+        @if (stored.cnhType !== 'B') {
+          <a class="button main" routerLink="/rent">Choose a motorcycle</a>
+        }
+        <a class="button second" routerLink="/registration">See my registration</a>
+      </div>
+    } @else if (driver(); as driver) {
       @if (file(); as file) {
         @if (ofTheFile(); as sentence) {
           <div class="message bad" role="alert">
@@ -36,17 +40,36 @@ function wrongWith({ name, size }: File): string | undefined {
             <p>{{ sentence }}</p>
           </div>
         }
+        @if (sent() !== undefined) {
+          <div class="message busy" role="status">
+            <span class="mark" aria-hidden="true"></span>
+            <p>Sending the photo</p>
+          </div>
+          <p class="sent">
+            <progress max="100" [value]="sent()" aria-label="Part of the photo already sent"></progress> <span>{{ sent() }}%</span>
+          </p>
+        }
         <p class="file"><strong>{{ file.name }}</strong> <span>{{ sizeOf(file) }}</span></p>
         <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
         <div class="actions">
           @if (ofTheFile()) {
             <button type="button" class="main" (click)="choose()">Choose another</button>
+          } @else if (sent() !== undefined) {
+            <button type="button" class="main" disabled>Send</button>
           } @else {
-            <button type="button" class="main">Send</button>
+            <button type="button" class="main" (click)="send()">Send</button>
             <button type="button" class="second" (click)="choose()">Choose another</button>
           }
         </div>
       } @else {
+        @if (driver.cnhImageReceived) {
+          <p>We have a photo. A new one takes its place</p>
+        } @else {
+          <div class="message good" role="status">
+            <span class="mark" aria-hidden="true">✓</span>
+            <p>You are registered. Send the photo of your licence: without it you cannot rent</p>
+          </div>
+        }
         <div class="drop">
           <button type="button" class="main" (click)="choose()">Choose the photo</button>
           <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
@@ -84,6 +107,12 @@ export class LicencePhoto {
   /** What is wrong with the file itself, which only another one mends. */
   protected readonly ofTheFile = signal<string | undefined>(undefined);
 
+  /** The part already sent, from 0 to 100; with none, nothing is on its way. */
+  protected readonly sent = signal<number | undefined>(undefined);
+
+  /** The driver as the API answered after the photo. */
+  protected readonly received = signal<Driver | undefined>(undefined);
+
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -110,6 +139,21 @@ export class LicencePhoto {
     this.ofTheFile.set(wrongWith(file));
     // the button that opened the window is gone
     this.focus('.actions button');
+  }
+
+  protected send(): void {
+    this.sent.set(0);
+    this.api
+      .sendLicencePhoto(this.file()!)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((answer) => {
+        if (typeof answer === 'number') {
+          this.sent.set(answer);
+        } else {
+          this.received.set(answer);
+          this.focus('h1');
+        }
+      });
   }
 
   protected sizeOf({ size }: File): string {

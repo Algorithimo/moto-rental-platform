@@ -128,3 +128,5 @@ app-pages { display: contents; }
 .drop { display: grid; gap: .75rem; padding: 1.25rem; border: 2px dashed #76828f; border-radius: 6px; text-align: center; }
 .file { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; background: var(--wash); border-radius: 6px; }
 .file strong { min-width: 0; overflow-wrap: anywhere; }
+.sent { display: flex; align-items: center; gap: .75rem; font-variant-numeric: tabular-nums; }
+.sent progress { flex: 1; min-width: 0; height: .75rem; accent-color: var(--plate); }

@@ -1,3 +1,6 @@
+import { HttpEventType } from '@angular/common/http';
+import { TestRequest } from '@angular/common/http/testing';
+
 import { ok } from '../motorcycles/testing';
 import { D1, ME, NO_PHOTO, openedAsDriver } from './testing';
 
@@ -22,6 +25,24 @@ async function pick(screen: Screen, file: File) {
   picker(screen).dispatchEvent(new Event('change'));
   await screen.harness.fixture.whenStable();
   screen.harness.detectChanges();
+}
+
+const PHOTO = `http://api.test/api/drivers/${D1.id}/cnh-image`;
+
+/** Answers the request, and waits for what follows. */
+async function refused(screen: Screen, request: TestRequest, body: object, status: number) {
+  request.flush(body, { status, statusText: 'Refused' });
+  await screen.harness.fixture.whenStable();
+  screen.harness.detectChanges();
+}
+/** What is on the screen about a refusal of the file: its sentence, the file and the buttons. */
+const refusalShown = (screen: Screen) => [screen.said('[role="alert"] p'), screen.said('.file strong'), screen.said('button')];
+
+/** Presses the button that sends, answers the read that goes before, and gives the request of the photo. */
+async function sent(screen: Screen, button = 'Send') {
+  await screen.press(button);
+  screen.http.expectOne(ME).flush(ok(NO_PHOTO));
+  return screen.http.expectOne(PHOTO);
 }
 
 describe('the photo of the licence', () => {
@@ -133,5 +154,56 @@ describe('the photo of the licence', () => {
 
     expect(written).toEqual(['', '']);
     expect(screen.said('.file strong')).toEqual(['licence.png']);
+  });
+
+  it('UT-039 says that it is sending, with the part already sent, and closes the button', async () => {
+    const screen = await openedPhoto();
+    const file = fileOf('licence.png');
+    await pick(screen, file);
+    const progress = () => screen.page().querySelector<HTMLProgressElement>('progress')!;
+
+    await screen.press('Send');
+    expect(screen.said('[role="status"] p')).toEqual(['Sending the photo']);
+    expect(screen.button('Send').disabled).toBe(true);
+    expect(screen.said('button')).toEqual(['Sign out', 'Send']);
+    screen.http.expectOne(ME).flush(ok(NO_PHOTO));
+    const request = screen.http.expectOne(PHOTO);
+    request.event({ type: HttpEventType.UploadProgress, loaded: file.size / 4 });
+    screen.harness.detectChanges();
+
+    expect([progress().value, progress().max, progress().getAttribute('aria-label')]).toEqual([25, 100, 'Part of the photo already sent']);
+    expect(screen.page().textContent).toContain('25%');
+    expect(screen.said('.file strong')).toEqual(['licence.png']);
+    expect((request.request.body as FormData).get('file')).toEqual(file);
+  });
+
+  it('UT-040 says that the photo was received and that the person can rent', async () => {
+    const screen = await openedPhoto();
+    await pick(screen, fileOf('licence.png'));
+
+    (await sent(screen)).flush(ok(D1));
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="status"] p')).toEqual(['Photo received']);
+    expect(screen.page().textContent).toContain('You can rent now.');
+    expect(screen.link('Choose a motorcycle').getAttribute('href')).toBe('/rent');
+    expect(screen.link('See my registration').getAttribute('href')).toBe('/registration');
+    expect(screen.all('.file, progress, input, .drop')).toEqual([]);
+    expect(document.activeElement).toBe(screen.page().querySelector('h1'));
+  });
+
+  it('says to category B that only A or AB can rent, after the photo, and offers no motorcycle', async () => {
+    const screen = await openedPhoto({ ...NO_PHOTO, cnhType: 'B' });
+    await pick(screen, fileOf('licence.png'));
+
+    (await sent(screen)).flush(ok({ ...D1, cnhType: 'B' }));
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    expect(screen.page().textContent).toContain('Only A or AB can rent');
+    expect(screen.page().textContent).not.toContain('You can rent now');
+    expect(screen.said('a')).not.toContain('Choose a motorcycle');
+    expect(screen.said('a')).toContain('See my registration');
   });
 });

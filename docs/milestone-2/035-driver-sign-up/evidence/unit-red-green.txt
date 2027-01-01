@@ -591,3 +591,96 @@ AssertionError: expected [] to deeply equal [ '', '' ]
  Test Files  1 passed (1)
       Tests  9 passed (9)
 
+=== red 41 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 29ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ Array(1) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green 41 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 26ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== red 42 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 25ms
+     × UT-040 says that the photo was received and that the person can rent 26ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-040 says that the photo was received and that the person can rent
+AssertionError: expected [ …(2) ] to deeply equal [ 'Photo received' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+
+=== green 42 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 27ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+
+=== red 43 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 39ms
+     × says to category B that only A or AB can rent, after the photo, and offers no motorcycle 46ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > says to category B that only A or AB can rent, after the photo, and offers no motorcycle
+AssertionError: expected 'Driver OneSign outRentMy rentalsMy re…' to contain 'Only A or AB can rent'
+Expected: "Only A or AB can rent"
+Received: "Driver OneSign outRentMy rentalsMy registrationPhoto of your licence✓Photo receivedYou can rent now.Choose a motorcycleSee my registration"
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+
+=== green 43 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 40ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+
+=== red 44 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 30ms
+     × UT-042 shows "File is required" of the API, and offers another file 29ms
+     × shows the refusal of the API of a content that is not of the name, and of a file too large 14ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-042 shows "File is required" of the API, and offers another file
+AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ [ 'File is required' ], …(2) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > shows the refusal of the API of a content that is not of the name, and of a file too large
+AssertionError: expected [ [], [ 'cnh.png' ], …(1) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'File is required' ] } } }
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'Invalid image format. Only PNG, BMP and JPEG are allowed' ] } } }
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+     Errors  2 errors
+
+=== green 43 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+

@@ -91,6 +91,12 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
             Assert.Equal(terms.ExtraDayCharge, plans[i].GetProperty("extraDayCharge").GetDecimal());
         }
 
+        // Today is 10 June 2030
+        Assert.All(plans, p => Assert.Equal("2030-06-11T00:00:00", p.GetProperty("startDate").GetString()));
+        Assert.Equal(
+            ["2030-06-18T00:00:00", "2030-06-26T00:00:00", "2030-07-11T00:00:00", "2030-07-26T00:00:00", "2030-07-31T00:00:00"],
+            plans.Select(p => p.GetProperty("expectedEndDate").GetString()!).ToArray());
+
         // The fixed examples of the rules: 7 days at 30 with 20% and 15 days at 28 with 40%, 50 per extra day
         Assert.Equal(30m, plans[0].GetProperty("dailyRate").GetDecimal());
         Assert.Equal(20m, plans[0].GetProperty("earlyReturnPenaltyPercent").GetDecimal());
@@ -111,5 +117,8 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
 
         Assert.Equal(shown.GetProperty("dailyRate").GetDecimal(), rental.Amount("dailyRate"));
         Assert.Equal(shown.GetProperty("totalAmount").GetDecimal(), rental.Amount("totalAmount"));
+        Assert.Equal(
+            (shown.GetProperty("startDate").GetString(), shown.GetProperty("expectedEndDate").GetString()),
+            (rental.Data.GetProperty("startDate").GetString(), rental.Data.GetProperty("expectedEndDate").GetString()));
     }
 }

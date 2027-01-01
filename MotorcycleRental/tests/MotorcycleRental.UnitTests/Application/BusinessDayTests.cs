@@ -24,6 +24,10 @@ public class BusinessDayTests
         new FixedClock(DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture), TimeZoneInfo.FindSystemTimeZoneById(machine)),
         TimeZoneInfo.FindSystemTimeZoneById(business));
 
+    private static RentalService RentalsOf(FakeUnitOfWork unitOfWork, TimeProvider clock) => new(unitOfWork,
+        new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(), new ProcessReturnRequestValidator(),
+        new PageRequestValidator(), NullLogger<RentalService>.Instance, clock);
+
     private static async Task<RentalResponse> RentAsync(TimeProvider clock)
     {
         var unitOfWork = new FakeUnitOfWork();
@@ -31,8 +35,7 @@ public class BusinessDayTests
         var motorcycle = Renting.Motorcycle();
         unitOfWork.Drivers.Items.Add(driver);
         unitOfWork.Motorcycles.Items.Add(motorcycle);
-        var service = new RentalService(unitOfWork, new CreateRentalRequestValidator(), new SimulateReturnRequestValidator(),
-            new ProcessReturnRequestValidator(), new PageRequestValidator(), NullLogger<RentalService>.Instance, clock);
+        var service = RentalsOf(unitOfWork, clock);
 
         var response = await service.CreateAsync(new CreateRentalRequest(motorcycle.Id, RentalPlan.Days7), Renting.Person);
 
@@ -47,6 +50,17 @@ public class BusinessDayTests
 
         Assert.Equal(new DateTime(2026, 12, 25), rental.StartDate);
         Assert.Equal(new DateTime(2027, 1, 1), rental.ExpectedEndDate);
+    }
+
+    [Theory]
+    [InlineData(Brasilia, 25)]
+    [InlineData("Asia/Tokyo", 26)]
+    public async Task The_plans_say_the_dates_of_a_rental_made_today_in_the_zone_of_the_business(string business, int start)
+    {
+        var plans = await RentalsOf(new FakeUnitOfWork(), At("2026-12-25T00:30:00Z", business: business)).GetPlansAsync();
+
+        var week = plans.Data!.Single(p => p.Plan == RentalPlan.Days7);
+        Assert.Equal((new DateTime(2026, 12, start), new DateTime(2026, 12, start).AddDays(7)), (week.StartDate, week.ExpectedEndDate));
     }
 
     [Fact]

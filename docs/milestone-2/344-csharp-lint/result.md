@@ -19,7 +19,7 @@ Distinct lines of a full build ([evidence](evidence/01-warning-count.txt)). "Que
 | CA1001 | 1, 16 | corrected (`IDisposable`) | 4 | 0 |
 | CA1051 | 2, 0 | corrected | 4 | 0 |
 | CA1304, CA1311 | 4, 0 | 2 places with `#pragma`: a culture would change behaviour | 3 | 0 |
-| CA1305 | 3, 20 | `src/`: 2 places with `#pragma`; `tests/`: corrected | 3, 4 | 0 |
+| CA1305 | 3, 20 | `src/`: 1 place with `#pragma` (`LogLines`, a culture would change the text of the log) and 1 corrected; `tests/`: corrected | 3, 4 | 0 |
 | CA1310 | 0, 7 | corrected | 4 | 0 |
 | CA1707 | 0, 911 | off in `tests/`: the names of the tests | 2 | 0 |
 | CA1711 | 0, 2 | off in `tests/`: the collections of xUnit | 2 | 0 |

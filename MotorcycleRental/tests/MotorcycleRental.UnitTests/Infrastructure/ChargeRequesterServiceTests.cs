@@ -1,10 +1,15 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Payments;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Infrastructure.Payments;
+using MotorcycleRental.Infrastructure.Telemetry;
 using MotorcycleRental.UnitTests.Support;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
 
 namespace MotorcycleRental.UnitTests.Infrastructure;
 
@@ -121,6 +126,35 @@ public sealed class ChargeRequesterServiceTests : IAsyncDisposable
         Assert.Equal([beside.RentalId, later.RentalId], _unitOfWork.Payments.Recorded.Select(r => r.RentalId));
         var entry = Assert.Single(_log.Entries);
         Assert.Equal((LogLevel.Error, $"The answer about the charge of rental {lost.RentalId} could not be recorded; it is asked for again"), (entry.Level, entry.Text));
+    }
+
+    [Fact]
+    public async Task Each_charge_is_asked_in_a_trace_of_its_own_and_what_is_written_of_it_has_that_trace()
+    {
+        using var telemetry = Sdk.CreateTracerProviderBuilder()
+            .SetSampler(TraceStart.NewSampler()).AddSource("MotorcycleRental.Charges").Build();
+        var (lost, beside) = (Charge(), Charge());
+        _unitOfWork.Payments.RecordFailsFor = lost.RentalId;
+        _unitOfWork.Payments.Due.Enqueue([lost, beside]);
+        var inside = new ConcurrentDictionary<Guid, Activity?>();
+        _provider.Answer = async (rental, _) =>
+        {
+            inside[rental] = Activity.Current;
+            // both are in the middle of their call at once
+            await Task.Yield();
+            return ProviderOfTheTest.Accepted;
+        };
+        using var service = Service(WithAProvider());
+
+        await service.StartAsync(TestContext.Current.CancellationToken);
+        await Soon(UntilRecordedAsync(1));
+        await service.StopAsync(TestContext.Current.CancellationToken);
+
+        var spans = new[] { inside[lost.RentalId]!, inside[beside.RentalId]! };
+        Assert.All(spans, span => Assert.Equal(("ask for charge", default(ActivitySpanId), true), (span.DisplayName, span.ParentSpanId, span.Recorded)));
+        Assert.NotEqual(spans[0].TraceId, spans[1].TraceId);
+        // The line about the answer that could not be recorded
+        Assert.Equal(spans[0].TraceId, Assert.Single(_log.Traces));
     }
 
     [Fact]

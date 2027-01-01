@@ -26,7 +26,10 @@ internal sealed class HandlerProbe
     /// <summary>How many times the handling of this event failed.</summary>
     public int FailuresOf(MotorcycleCreatedEvent motorcycleCreated) => Attempts().Count(attempt => attempt.Event == motorcycleCreated.Id && attempt.Error is not null);
 
-    /// <summary>True when an attempt of this event ended with no error: the worker finished with it.</summary>
+    /// <summary>
+    /// True when an attempt of this event ended with no error: the handler returned. The consumer acknowledges the delivery
+    /// after that, so this says nothing about what the broker has heard.
+    /// </summary>
     public bool Handled(MotorcycleCreatedEvent motorcycleCreated) =>
         Attempts().Any(attempt => attempt.Event == motorcycleCreated.Id && attempt is { End: not null, Error: null });
 

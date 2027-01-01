@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Outbox;
@@ -146,19 +147,18 @@ public class OutboxDispatcherTests : IDisposable
     }
 
     [Fact]
-    public async Task A_failed_publication_tells_the_type_of_the_error_and_not_its_message()
+    public async Task A_publication_that_fails_leaves_no_span_and_its_warning_has_the_trace_of_who_stored_the_event()
     {
         using var telemetry = Telemetry();
-        var events = Waiting(2);
-        _publisher.Refuses[events[1].Id] = new TimeoutException("The broker said something");
+        var traces = new[] { WaitingOfARequest(), WaitingOfARequest() };
+        _publisher.Refuses[_unitOfWork.Outbox.Items[1].Id] = new TimeoutException("The broker said something");
+        var log = new RecordingLogger<OutboxDispatcher>();
 
-        await Dispatcher().DispatchAsync(TestContext.Current.CancellationToken);
+        await new OutboxDispatcher(_unitOfWork, _publisher, new OutboxSettings(), Now, log).DispatchAsync(TestContext.Current.CancellationToken);
 
-        Assert.Equal([ActivityStatusCode.Unset, ActivityStatusCode.Error], _publisher.Inside.Select(span => span!.Status));
-        var failed = _publisher.Inside[1]!;
-        Assert.Equal(("System.TimeoutException", (string?)null), (failed.GetTagItem("error.type"), failed.StatusDescription));
-        Assert.Empty(failed.Events);
-        Assert.DoesNotContain(failed.TagObjects, tag => $"{tag.Value}".Contains("The broker said something"));
+        Assert.Equal([true, false], _publisher.Inside.Select(span => span!.Recorded));
+        var warning = Assert.Single(log.Entries.Zip(log.Traces), written => written.First.Level == LogLevel.Warning);
+        Assert.Equal(traces[1], warning.Second);
     }
 
     [Theory]

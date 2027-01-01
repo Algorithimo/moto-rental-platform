@@ -13,7 +13,7 @@ The mistake was in the test, and the consumer does what #211 decided. The test p
 | What | Shown by |
 |---|---|
 | The failure on demand, the same expired wait, in both cases: event 1 (`before`) fails 6 times in 60 s and the others 0 | [02-reproduced.txt](evidence/02-reproduced.txt): with the answer lost by the probe (4a), and with no invented error, each answer of the database held for 300 ms ([patch](evidence/02-door-patch.diff), 4b) |
-| The interval exists with nothing slowed down: the row was seen before the worker had finished in 16 and in 4 of 500 events, and in 1 of 40 first events of a worker. It lasts about a tenth of a millisecond | [03-interval.txt](evidence/03-interval.txt) |
+| The interval exists with nothing slowed down: the row was seen before the worker had finished in 16 and in 4 of 500 events, and in 1 of 40 first events of a worker. It lasts about a tenth of a millisecond. Both counts were taken by asking without a pause; asking each 100 ms, as the test does, gave 0 of 500, so they show that the interval exists and not how often the test met it | [03-interval.txt](evidence/03-interval.txt) |
 | The wait is as #211 wrote it: `git blame` gives 70523cd, 2026-12-27, so there was no good commit to `git bisect` from | – |
 
 **What is an inference.** The reports of the two failed runs ([01-failed-runs.md](evidence/01-failed-runs.md)) have no count by event, so they do not say that this is what happened in them (PA-145).

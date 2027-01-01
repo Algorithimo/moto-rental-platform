@@ -97,27 +97,43 @@ public class EventTraceTests(ApiWithBrokerFixture api) : IAsyncLifetime
 
     private Task<int> StoredAsync(Guid motorcycle) => api.OnDatabaseAsync(db => db.MotorcycleEvents.CountAsync(e => e.MotorcycleId == motorcycle));
 
+    private Task<List<OutboxMessage>> RowsOfAsync(params string[] traces) => api.OnDatabaseAsync(async db =>
+        (await db.OutboxMessages.AsNoTracking().OrderBy(m => m.OccurredAt).ToListAsync())
+            .Where(m => traces.Any(trace => m.TraceParent?.Contains(trace) == true)).ToList());
+
     [Fact]
-    public async Task With_the_broker_stopped_the_attempts_and_the_delivery_are_in_the_trace_of_the_request()
+    public async Task With_the_broker_stopped_no_sending_is_in_the_trace_and_after_it_returns_only_the_one_that_worked()
     {
-        var (motorcycle, trace) = (Guid.Empty, "");
+        var (motorcycle, trace, second) = (Guid.Empty, "", "");
         await api.WithTheBrokerStoppedAsync(async () =>
         {
             (motorcycle, trace) = await RegisterAsync("TRC1F42");
-            await Eventually.TrueAsync(() => Task.FromResult(Named(trace, Send).Count >= 2), "two attempts in the trace");
+            (_, second) = await RegisterAsync("TRC8F42");
+            await Eventually.TrueAsync(async () => (await RowsOfAsync(trace))[0].Attempts >= 2, "two failed attempts in the outbox");
+
+            var waiting = await RowsOfAsync(trace, second);
+            Assert.NotNull(waiting[0].LastError);
+            // the one behind waits its turn
+            Assert.Equal((0, (DateTime?)null), (waiting[1].Attempts, waiting[1].SentAt));
+            await Eventually.TrueAsync(() => Task.FromResult(_spans.Of(trace).Any(s => s.Kind == ActivityKind.Server)), "the request in the trace");
+            Assert.Empty(Named(trace, Send));
         });
 
         // The clients of the broker connect again by themselves every five seconds
         await ProcessedAsync(trace, timeoutSeconds: 60);
+        await ProcessedAsync(second);
         var request = Assert.Single(_spans.Of(trace), s => s.Kind == ActivityKind.Server);
-        var sends = Named(trace, Send);
-        Assert.All(sends, s => Assert.Equal(request.SpanId, s.ParentSpanId));
-        Assert.All(sends.SkipLast(1), s => Assert.NotNull(Error(s)));
-        Assert.Null(Error(sends[^1]));
+        var send = Assert.Single(Named(trace, Send));
+        Assert.Equal((request.SpanId, (object?)null), (send.ParentSpanId, Error(send)));
         var process = Assert.Single(Named(trace, Process));
-        Assert.Equal(sends[^1].SpanId, process.ParentSpanId);
+        Assert.Equal(send.SpanId, process.ParentSpanId);
         Assert.Equal(process.SpanId, Assert.Single(Notifications(trace)).ParentSpanId);
         Assert.Equal(1, await StoredAsync(motorcycle));
+        // The marks are committed at the end of the round of the dispatcher, after the spans
+        List<OutboxMessage> sent = [];
+        await Eventually.TrueAsync(async () => (sent = await RowsOfAsync(trace, second)).All(row => row.SentAt is not null), "both events marked as sent");
+        Assert.True(sent[0].Attempts >= 3, $"{sent[0].Attempts} attempts");
+        Assert.True(sent[0].SentAt <= sent[1].SentAt, "the events were not sent in the order they were stored");
     }
 
     [Fact]
@@ -157,6 +173,26 @@ public class EventTraceTests(ApiWithBrokerFixture api) : IAsyncLifetime
         Assert.Equal(2, sends.Count);
         Assert.Equal(sends.Select(s => s.SpanId), processes.Select(p => p.ParentSpanId));
         Assert.All(sends.Concat(processes), s => Assert.Null(Error(s)));
+        Assert.Equal(processes[0].SpanId, Assert.Single(Notifications(trace)).ParentSpanId);
+        Assert.Equal(1, await StoredAsync(motorcycle));
+    }
+
+    [Fact]
+    public async Task A_sending_whose_confirmation_was_lost_is_not_in_the_trace_and_its_handling_stays()
+    {
+        api.LoseTheNextConfirmation();
+
+        var (motorcycle, trace) = await RegisterAsync("TRC7F42");
+
+        // The parent of the first consumption never comes, so ProcessedAsync would wait for ever
+        await Eventually.TrueAsync(() => Task.FromResult(Named(trace, Process).Count >= 2 && Named(trace, Send).Count >= 1),
+            "two consumptions and the sending that worked in the trace");
+        var send = Assert.Single(Named(trace, Send));
+        var processes = Named(trace, Process);
+        Assert.Null(Error(send));
+        Assert.Equal(2, processes.Count);
+        Assert.DoesNotContain(_spans.Of(trace), s => s.SpanId == processes[0].ParentSpanId);
+        Assert.Equal(send.SpanId, processes[1].ParentSpanId);
         Assert.Equal(processes[0].SpanId, Assert.Single(Notifications(trace)).ParentSpanId);
         Assert.Equal(1, await StoredAsync(motorcycle));
     }

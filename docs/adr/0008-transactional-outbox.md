@@ -119,4 +119,13 @@ Made in #42 (D275, D276). The decision above does not change: the outbox, the or
 - **How it goes on:** the dispatcher publishes each event inside a span whose parent is that text, the publisher writes the current trace in the header `traceparent` of the message, and the consumer handles the delivery inside a child of it. A repeated attempt and a repeated delivery are one more span each, in the same trace.
 - **It decides nothing:** an event with no trace, or with one that cannot be read, is sent and handled, in a trace of its own. The body of the message and the event are as before.
 - **Left:** the trace inside the event (`Payload`), which would put a technical field in the fact; a link between two traces in place of a child, better when one message serves many requests, which is not the case.
-- **Its cost:** with the broker out, the trace of the first event of the line gains one span for each attempt (PA-141).
+- **Its cost:** with the broker out, the trace of the first event of the line gains one span for each attempt (PA-141). Replaced by the addition of #350 below.
+
+## Addition of 2027-01-01: a failed attempt to send is not in the trace
+
+Made in #350 (D284), by the decision of the owner on 2027-01-01 about PA-141. It replaces one thing of the section above: "a repeated attempt ... is one more span". The outbox, the waits, the order and the delivery at least once are the same.
+
+- **What:** the span of a publication that failed, of any cause, is not exported. The trace of the request shows only the sending that worked, with the handling under it; while nothing can be sent it shows no sending.
+- **Where the failures are:** in the row (`Attempts`, `LastError`) and in the warning of the worker, written inside that span and so with the identifier of the trace of the registration.
+- **What stays:** a sending repeated after one that worked and was not marked, and a repeated delivery, are still one more span each.
+- **Its cost:** when the broker got the message and its confirmation was lost, the handling of that delivery has as parent a span that is not there. How the dashboard draws it is in [the result of #350](../milestone-2/350-clean-trace-and-charge-trace/result.md).

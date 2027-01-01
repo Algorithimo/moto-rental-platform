@@ -39,6 +39,11 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T84 | #42 one trace from the request to the notification, through the broker | done | 889 integration, 887 unit | PA-141 |
 | T85 | #43 follow one rental end to end, and count the charges never confirmed | done | 891 integration, 887 unit | PA-131 closed, PA-142 |
 | T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
+| T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
+
+## T87 - #350
+
+A publication that failed leaves no span (D284), and each request for a charge is a trace of its own, found by the id of the rental (D285). The observations of the review of #337 about the testing guide, its result and RK-37 are in the same pull request; RK-37 in the rating of the end of Milestone 1 stays as it was written, because a passed gate is a record and had two causes then. On the same day he confirmed PA-109, PA-134 and PA-135, and left the automatic search for personal data in the dashboard of traces for before that view is published (#308, noted in TM-56 of the [threat model](../threat-model.md) and in the limits of the [how-to](../follow-a-rental.md)). Proofs and what was not checked: [the result](350-clean-trace-and-charge-trace/result.md). The review returned the pull request once: a test read the outbox before the worker had committed it, because it waited only for the spans; the two tests of the charge had the same fault with the root of their trace.
 
 ## Open points
 
@@ -221,7 +226,7 @@ Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/StorageProv
 If changed: that class, its tests, the scripts that start the API and `infra/api.json`.
 
 ### PA-109 - Two photos of one driver sent at the same moment
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01, in the project conversation: kept as it is
 Chosen: one is stored and the other is refused with 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". Until #24 both were answered 200 and the last one stayed, so a client can see the difference. Recommended: no request waits and no answer is new.
 Other options: a lock of the row of the driver, with which both are answered 200 and the second takes the place of the first; it holds a transaction open while the photo travels to the storage.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, D222, [ADR 0006](../adr/0006-concurrency.md).
@@ -294,28 +299,28 @@ If changed: its query, its test and the README.
 D254, of the same issue, was taken by the recommended option and confirmed by the owner on 2026-12-30: the database itself, with one statement, makes sure that a rental is paid only once.
 
 ### PA-134 - The API does not continue a trace begun by who calls it
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01, in the project conversation: kept as it is
 Chosen: each request begins a trace of its own, and the `traceparent` of a client is not read. Recommended: today no caller sends one on purpose, and with the identifier of the caller two requests could have the same one, or ask not to be recorded. The price: if the page of the front end comes to have traces, they will not join the ones of the API.
 Other options: take the trace of who calls, who can then repeat or choose the identifier.
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Telemetry/NoTraceOfTheCaller.cs`, D262.
 If changed: that class, the propagator in `TelemetryRegistration.cs` and `RequestLogTests.An_identifier_sent_by_a_client_is_not_taken`.
 
 ### PA-135 - The text of the SQL is in the trace, with no value
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01, in the project conversation: kept as it is
 Chosen: it stays, because it shows which command took the time. Every command of the platform sends its values as parameters, which do not leave. It tells the names of tables and columns to who opens the dashboard, which asks for a token and answers on this machine only. Recommended, and to look at again before the view is published (#43, #308).
 Other options: only the operation, with no text.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`, D261.
 If changed: `db.query.text` leaves that list, and the tests that find a command by its text.
 
 ### PA-136 - CA1816 is not asked of the test classes
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01: CA1816 stays off in the tests
 Chosen: left out by size (D265): 51 places, the `DisposeAsync` of the test classes, above the 40 of a group, and `dotnet format` does not fix them. It is `suggestion` for `tests/`; in `src/` it is a warning and its three places were corrected.
 Other options: add the call in the 51 places; seal the test classes; turn the rule off for the tests as a rule that does not fit them.
 Where: `MotorcycleRental/.editorconfig`.
 If changed: one line there, and 51 places.
 
 ### PA-138 - The content of the photo is checked only by the API
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01: only the API checks the content of the photo
 Chosen: the screen refuses the name and the size when the file is chosen; a file whose content is not its name (a text named `cnh.png`) is sent and refused by the API (D268). The second criterion of #35 is met in part.
 Other options: read the first bytes in the page, a second copy of the rule of the formats.
 Where: `web/src/app/registration/licence-photo.ts`, D268.
@@ -336,14 +341,14 @@ Where: section 9 of `docs/functional-test-cases.md`, issue #36.
 If changed: one row and the text of #36.
 
 ### PA-141 - With the broker out, each attempt to send is one more span in the trace of the request
-State: OPEN
+State: CHANGED by the owner on 2027-01-01: not even the first failure is in the trace; the failure stays in the log and in the outbox. Built by #350 (D284)
 Chosen: every attempt is recorded (D276), because it shows why the notification was late. The attempts grow apart up to 60 s, so a day without the broker leaves about 1,440 spans in the trace of the first event of the line, and that trace lasts as long as the outage.
 Other options: record only the attempt that worked, and leave the failures to the log and to `LastError`.
 Where: `MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`, [ADR 0008](../adr/0008-transactional-outbox.md).
 If changed: the span of the dispatcher, and the test of the broker stopped in `EventTraceTests`.
 
 ### PA-142 - The trace of the request of a charge is not found by the id of the rental
-State: OPEN
+State: CHANGED by the owner on 2027-01-01: the call is found by the id of the rental. Built by #350 (D285)
 Chosen: left as it is, and said in [the how-to](../follow-a-rental.md): the worker writes "The provider accepted the charge of rental ..." after the call ended, so that line has no trace id, and the reader takes the `PUT` of that moment in the dashboard. The price: with several charges at once nothing says which is which.
 Other options: the worker opens a span around each charge, and the line and the call are in one trace found by id. It is a change of the worker and of its tests, which #43 did not ask for.
 Where: `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`, `MotorcycleRental/follow.sh`.

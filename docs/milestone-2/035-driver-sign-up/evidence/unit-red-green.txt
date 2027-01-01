@@ -363,3 +363,16 @@ Error: No a "Open my registration" on the screen
  Test Files  1 passed (1)
       Tests  10 passed (10)
 
+=== red 27 (exit 1): **/sign-up-form.spec.ts
+     × UT-036 says after 30 seconds with no answer that the person may be registered 19ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 says after 30 seconds with no answer that the person may be registered
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+
+=== green 27 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+

@@ -41,6 +41,14 @@ const ALREADY = 'You are already registered as a driver';
           <span class="mark" aria-hidden="true">!</span>
           <p>{{ sentence }}</p>
         </div>
+      } @else if (lost()) {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>
+            No answer arrived. You may be registered already: open My registration before sending again.
+            <a routerLink="/registration">My registration</a>
+          </p>
+        </div>
       } @else if (!sending()) {
         <p>Two steps: your data, and then a photo of your licence.</p>
       }
@@ -115,6 +123,9 @@ export class SignUpForm {
   /** What is told on top of the form. */
   protected readonly refused = signal<string | undefined>(undefined);
 
+  /** No answer arrived, so the person may be registered. */
+  protected readonly lost = signal(false);
+
   private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -134,6 +145,7 @@ export class SignUpForm {
       return;
     }
     this.sending.set(true);
+    this.lost.set(false);
     // the rules took what is not a category
     this.api
       .signUp(typed as NewDriver)
@@ -153,6 +165,8 @@ export class SignUpForm {
     } else if (refusal.answered) {
       this.tell(refusal.fields);
       this.refused.set(refusal.sentence ?? this.refused());
+    } else {
+      this.lost.set(true);
     }
     this.focusWhereTheCorrectionIs();
   }

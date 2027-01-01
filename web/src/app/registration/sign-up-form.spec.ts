@@ -192,4 +192,24 @@ describe('the sign-up of a driver', () => {
     expect(screen.all('form')).toEqual([]);
     expect(document.activeElement).toBe(screen.page().querySelector('h1'));
   });
+
+  it('UT-036 says after 30 seconds with no answer that the person may be registered', async () => {
+    const screen = await openedForm();
+    vi.useFakeTimers();
+    fill(screen);
+    screen.button('Sign up').click();
+    const request = screen.http.expectOne(DRIVERS);
+
+    vi.advanceTimersByTime(30_000);
+    screen.harness.detectChanges();
+    vi.useRealTimers();
+
+    expect(request.cancelled).toBe(true);
+    expect(screen.said('[role="alert"] p')).toEqual([
+      'No answer arrived. You may be registered already: open My registration before sending again. My registration',
+    ]);
+    expect(screen.link('My registration').getAttribute('href')).toBe('/registration');
+    expect(values(screen)).toEqual(Object.values(TYPED));
+    expect(screen.button('Sign up').disabled).toBe(false);
+  });
 });

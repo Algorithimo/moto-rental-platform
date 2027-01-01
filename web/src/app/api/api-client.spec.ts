@@ -353,4 +353,38 @@ describe('ApiClient: what there is to rent', () => {
 
     expect(answers).toEqual([pageOf(BIKES.slice(5), 2, 6)]);
   });
+
+  it('asks for a rental with the motorcycle, the plan and the key, and no date', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).rent({ motorcycle: BIKES[0], plan: PLANS[1] }, 'key-1').subscribe((rental) => answers.push(rental));
+    const request = http.expectOne('http://api.test/api/rentals');
+    request.flush(ok({ id: 'made' }), { status: 201, statusText: 'Created' });
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ motorcycleId: BIKES[0].id, plan: 'Days15' });
+    expect(request.request.headers.get('Idempotency-Key')).toBe('key-1');
+    expect(answers).toEqual([{ id: 'made' }]);
+  });
+
+  it('after a 401, renews the token once and repeats with the same key', async () => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+    const provider = new FakeProvider();
+    provider.completion = DRIVER;
+    provider.renewal = tokensOf('Driver One', ['driver'], 2);
+    TestBed.configureTestingModule({ providers: provideApp(provider) });
+    await TestBed.inject(Session).complete('/signin/callback');
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(ApiClient).rent({ motorcycle: BIKES[0], plan: PLANS[0] }, 'key-1').subscribe();
+
+    http.expectOne('http://api.test/api/rentals').flush(null, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((done) => setTimeout(done));
+    const repeat = http.expectOne('http://api.test/api/rentals');
+
+    expect(repeat.request.headers.get('Idempotency-Key')).toBe('key-1');
+    expect(repeat.request.headers.get('Authorization')).toBe(`Bearer ${(provider.renewal as Tokens).accessToken}`);
+    expect(provider.asked.filter((what) => what === 'renew')).toEqual(['renew']);
+    repeat.flush(ok({ id: 'made' }));
+  });
 });

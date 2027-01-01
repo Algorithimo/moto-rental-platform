@@ -31,6 +31,27 @@ export interface Plan {
   expectedEndDate: string;
 }
 
+/** What the driver is about to rent. */
+export interface Choice {
+  motorcycle: Motorcycle;
+  plan: Plan;
+}
+
+/** A rental as stored: the part of it that the screens show. */
+export interface Rental {
+  id: string;
+  motorcycleId: string;
+  motorcycleModel: string;
+  /** The one the motorcycle has now. */
+  motorcyclePlate: string;
+  plan: string;
+  /** Days with a time of midnight and no zone. */
+  startDate: string;
+  expectedEndDate: string;
+  dailyRate: number;
+  totalAmount: number;
+}
+
 /** What was stored about a registration. The last three are null when the event kept with it cannot be read. */
 export interface Notification {
   id: string;
@@ -133,6 +154,20 @@ export class ApiClient {
       map(({ data }) => data),
       timeout(LIMIT),
     );
+  }
+
+  /** The key is what lets a repeat be answered and not rented again (ADR 0009). */
+  rent({ motorcycle, plan }: Choice, key: string): Observable<Rental> {
+    return this.http
+      .post<Success<Rental>>(
+        `${this.config.apiUrl}/api/rentals`,
+        { motorcycleId: motorcycle.id, plan: plan.plan },
+        { headers: { 'Idempotency-Key': key } },
+      )
+      .pipe(
+        map(({ data }) => data),
+        timeout(LIMIT),
+      );
   }
 
   /** The driver of who is signed in: 404 when they are not registered. */

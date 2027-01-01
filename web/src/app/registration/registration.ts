@@ -34,14 +34,24 @@ import { ApiClient, Driver } from '../api/api-client';
           <dd>{{ driver.cnhType }}</dd>
         </div>
       </dl>
-      <div class="message good" role="status">
-        <span class="mark" aria-hidden="true">✓</span>
-        <p>Licence photo: received</p>
-      </div>
-      <div class="actions">
-        <a class="button main" routerLink="/rent">Choose a motorcycle</a>
-        <a class="button second" routerLink="/registration/photo">Send another photo</a>
-      </div>
+      @if (driver.cnhImageReceived) {
+        <div class="message good" role="status">
+          <span class="mark" aria-hidden="true">✓</span>
+          <p>Licence photo: received</p>
+        </div>
+        <div class="actions">
+          <a class="button main" routerLink="/rent">Choose a motorcycle</a>
+          <a class="button second" routerLink="/registration/photo">Send another photo</a>
+        </div>
+      } @else {
+        <div class="message warn" role="status">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>Licence photo: not sent</p>
+        </div>
+        <div class="actions">
+          <a class="button main" routerLink="/registration/photo">Send the photo</a>
+        </div>
+      }
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>

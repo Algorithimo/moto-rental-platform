@@ -53,3 +53,16 @@ AssertionError: expected [ 'Licence photo: received' ] to deeply equal [ 'Licenc
  Test Files  1 passed (1)
       Tests  2 passed (2)
 
+=== red 4 (exit 1): **/registration.spec.ts
+     × UT-048 says that the photo was not sent, and leads to send it 25ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-048 says that the photo was not sent, and leads to send it
+AssertionError: expected [ 'Licence photo: received' ] to deeply equal [ 'Licence photo: not sent' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 4 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+

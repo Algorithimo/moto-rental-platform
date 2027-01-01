@@ -31,4 +31,18 @@ describe('My registration', () => {
     expect(screen.link('Send another photo').getAttribute('href')).toBe('/registration/photo');
     expect(screen.page().textContent).not.toContain(D1.id);
   });
+
+  it('UT-048 says that the photo was not sent, and leads to send it', async () => {
+    const screen = await openedAsDriver('/registration');
+
+    screen.http.expectOne(ME).flush(ok({ ...D1, cnhImageUrl: null, cnhImageReceived: false }));
+    screen.harness.detectChanges();
+
+    expect(screen.said('[role="status"] p')).toEqual(['Licence photo: not sent']);
+    expect(screen.said('a')).toContain('Send the photo');
+    expect(screen.link('Send the photo').getAttribute('href')).toBe('/registration/photo');
+    expect(screen.said('a')).not.toContain('Choose a motorcycle');
+    expect(screen.said('a')).not.toContain('Send another photo');
+    expect(facts(screen).length).toBe(5);
+  });
 });

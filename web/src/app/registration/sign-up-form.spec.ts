@@ -212,4 +212,38 @@ describe('the sign-up of a driver', () => {
     expect(values(screen)).toEqual(Object.values(TYPED));
     expect(screen.button('Sign up').disabled).toBe(false);
   });
+
+  it('after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102)', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+
+    await refusedWith(screen, { detail: 'An error occurred while processing your request' }, 500);
+
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.page().textContent).not.toContain('Nothing was stored');
+    expect(values(screen)).toEqual(Object.values(TYPED));
+    expect(screen.button('Sign up').disabled).toBe(false);
+  });
+
+  it('sends one sign-up for a second press', async () => {
+    const screen = await openedForm();
+    fill(screen);
+    const form = screen.page().querySelector('form')!;
+
+    // both before the button is closed on the screen
+    form.requestSubmit();
+    form.requestSubmit();
+
+    expect(screen.http.match(DRIVERS).length).toBe(1);
+  });
+
+  it('cancels the sign-up when it is left', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+    const request = screen.http.expectOne(DRIVERS);
+
+    await screen.harness.navigateByUrl('/rentals');
+
+    expect(request.cancelled).toBe(true);
+  });
 });

@@ -138,6 +138,10 @@ export class SignUpForm {
 
   protected send(event: Event): void {
     event.preventDefault();
+    // one sign-up for each press: a second one may come before the button is closed
+    if (this.sending()) {
+      return;
+    }
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
     this.tell(check(typed, new Date()));
     if (this.refused()) {

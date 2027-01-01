@@ -376,3 +376,16 @@ AssertionError: expected [] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  11 passed (11)
 
+=== red 28 (exit 1): **/sign-up-form.spec.ts
+     × sends one sign-up for a second press 16ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > sends one sign-up for a second press
+AssertionError: expected 2 to be 1 // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+
+=== green 28 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+

@@ -49,3 +49,7 @@ BDD and TDD with the approved cases as the specification. The cases said what ea
 - The warning of D291 is also a component of its own, `rental/unsure.ts`, shown in `/rent` and in the confirmation.
 - UT-077 is one plain test, and the 400 of a text that is not an id another, because the checker of the UI cases finds a number only in a plain `it`.
 - In section 9 of the functional test cases #37 receives FT-072 too: SUC-13 is its screen for what comes after a return, and the checker asks each case of that use case of it.
+
+## The quality gate
+
+On the commit `4e043f8`: build with no warning, format, 901 unit and 901 integration tests, 405 tests of `web/` with lint and build, the 55 requests of the guide of the API ([gate](evidence/gate.txt)), and the checkers of the [pages guide](../../guide/pages.md) ([checkers](evidence/checkers.txt)). The commits after it add these proofs only.

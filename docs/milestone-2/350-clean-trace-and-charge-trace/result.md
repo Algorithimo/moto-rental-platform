@@ -9,7 +9,7 @@
 
 ## Acceptance criteria
 
-The tests are in `MotorcycleRental/tests`; the run on a disposable copy of the local stack is [stack.txt](evidence/stack.txt), made by [proof.mjs](evidence/proof.mjs) on the copy of [stack.sh](evidence/stack.sh).
+The tests are in `MotorcycleRental/tests`; the run on a disposable copy of the local stack is [stack.txt](evidence/stack.txt), made by [proof.mjs](evidence/proof.mjs) on the copy of [stack.sh](evidence/stack.sh). In that file, each text of the dashboard that the script prints was cut to a line "(opened in the dashboard: ...)", and the pictures it names as `c3-accepted-1` to `3`, `c4-no-answer` and `c4-no-connection` were not kept.
 
 | Criterion | State | Proof |
 |---|---|---|
@@ -32,6 +32,10 @@ The tests are in `MotorcycleRental/tests`; the run on a disposable copy of the l
 - Seen red: the two tests of the sending before the code; the one of the lost confirmation with the line of D284 taken out; the sampler and the unit test of the charge before the code; the two integration tests of the charge with the span taken out.
 - [check-follow.sh](../043-follow-a-rental/evidence/check-follow.sh) of #43 passes ([output](evidence/check-follow.txt)). Its sample has a line of a charge with no trace, which the script still has to handle (logs of before), and was not changed.
 - The copy of the stack was removed and what belongs to others stayed the same ([remove.txt](evidence/remove.txt)).
+
+## Returned by the review
+
+Commit 228aad9 was returned for one point, in a test: the one with the broker stopped read the rows of the outbox as soon as the spans arrived, and the worker commits `SentAt` and the attempts after them, at the end of its round. It now waits for both rows to be marked. Proved with a delay of 50 ms before that commit, put only for the run: red with "the events were not sent in the order they were stored", then green. The same error was looked for in the other tests of the issue and found in the two of the charge: they waited for 2 spans at the receiver where the trace has 3, and read the root before it ended. With a delay of 500 ms before the end of the span they failed, and with the wait for the whole trace they pass.
 
 ## What differs from the plan
 

@@ -129,7 +129,9 @@ public class EventTraceTests(ApiWithBrokerFixture api) : IAsyncLifetime
         Assert.Equal(send.SpanId, process.ParentSpanId);
         Assert.Equal(process.SpanId, Assert.Single(Notifications(trace)).ParentSpanId);
         Assert.Equal(1, await StoredAsync(motorcycle));
-        var sent = await RowsOfAsync(trace, second);
+        // The marks are committed at the end of the round of the dispatcher, after the spans
+        List<OutboxMessage> sent = [];
+        await Eventually.TrueAsync(async () => (sent = await RowsOfAsync(trace, second)).All(row => row.SentAt is not null), "both events marked as sent");
         Assert.True(sent[0].Attempts >= 3, $"{sent[0].Attempts} attempts");
         Assert.True(sent[0].SentAt <= sent[1].SentAt, "the events were not sent in the order they were stored");
     }

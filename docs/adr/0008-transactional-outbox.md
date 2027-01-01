@@ -129,4 +129,3 @@ Made in #350 (D284), by the decision of the owner on 2027-01-01 about PA-141. It
 - **Where the failures are:** in the row (`Attempts`, `LastError`) and in the warning of the worker, written inside that span and so with the identifier of the trace of the registration.
 - **What stays:** a sending repeated after one that worked and was not marked, and a repeated delivery, are still one more span each.
 - **Its cost:** when the broker got the message and its confirmation was lost, the handling of that delivery has as parent a span that is not there. How the dashboard draws it is in [the result of #350](../milestone-2/350-clean-trace-and-charge-trace/result.md).
-

@@ -205,7 +205,12 @@ public class ChargeRequestTests(ApiWithBrokerFixture api) : IAsyncLifetime
         var line = Assert.Single(worker.EveryLog.Entries, e => e.Text.Contains(rental.ToString()));
         Assert.NotEqual(default, line.Trace);
         var trace = line.Trace.ToHexString();
-        await Eventually.TrueAsync(() => Task.FromResult(telemetry.Spans(trace) >= 2), "the trace of the charge at the receiver");
+        // The line is written before the span of the request ends, and the root comes after what is under it
+        await Eventually.TrueAsync(() =>
+        {
+            var kept = worker.Spans.Of(trace);
+            return Task.FromResult(kept.Any(s => s.DisplayName == "ask for charge") && telemetry.Spans(trace) >= kept.Count);
+        }, "the whole trace of the charge at the receiver");
         var root = Assert.Single(worker.Spans.Of(trace), s => s.DisplayName == "ask for charge");
         var call = Assert.Single(worker.Spans.Of(trace), s => s.Source.Name == "System.Net.Http");
         Assert.Equal((default, root.SpanId, "PUT", port),

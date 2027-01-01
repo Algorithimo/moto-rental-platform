@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, NewDriver } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
-import { Typed } from './driver-rules';
+import { check, Typed } from './driver-rules';
 
 interface Field {
   name: keyof Typed;
@@ -35,12 +35,18 @@ const ALREADY = 'You are already registered as a driver';
           <span class="mark" aria-hidden="true"></span>
           <p>Signing you up</p>
         </div>
-      } @else {
+      }
+      @if (refused(); as sentence) {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>{{ sentence }}</p>
+        </div>
+      } @else if (!sending()) {
         <p>Two steps: your data, and then a photo of your licence.</p>
       }
       <form class="narrow" (submit)="send($event)">
         @for (field of fields; track field.name) {
-          <div class="field">
+          <div class="field" [class.wrong]="errors()[field.name]">
             <label [for]="field.name">{{ field.label }}</label>
             <input
               autocomplete="off"
@@ -48,19 +54,27 @@ const ALREADY = 'You are already registered as a driver';
               [id]="field.name"
               [name]="field.name"
               [attr.inputmode]="field.numeric ? 'numeric' : null"
+              [attr.aria-describedby]="errors()[field.name] ? field.name + '-error' : null"
+              [attr.aria-invalid]="errors()[field.name] ? 'true' : null"
               [disabled]="sending()"
             />
+            @if (errors()[field.name]; as sentence) {
+              <p class="error" [id]="field.name + '-error'"><span aria-hidden="true">! </span>{{ sentence }}</p>
+            }
           </div>
         }
-        <div class="field">
+        <div class="field" [class.wrong]="errors().cnhType">
           <label for="cnhType">Licence category</label>
           <p class="hint" id="cnhType-hint">Only A or AB can rent</p>
-          <select id="cnhType" name="cnhType" aria-describedby="cnhType-hint" [disabled]="sending()">
+          <select id="cnhType" name="cnhType" [attr.aria-describedby]="errors().cnhType ? 'cnhType-hint cnhType-error' : 'cnhType-hint'" [attr.aria-invalid]="errors().cnhType ? 'true' : null" [disabled]="sending()">
             <option value="">Choose</option>
             <option>A</option>
             <option>B</option>
             <option>AB</option>
           </select>
+          @if (errors().cnhType; as sentence) {
+            <p class="error" id="cnhType-error"><span aria-hidden="true">! </span>{{ sentence }}</p>
+          }
         </div>
         <div class="actions">
           <button type="submit" class="main" [disabled]="sending()">Sign up</button>
@@ -96,8 +110,15 @@ export class SignUpForm {
   /** Why the read brought nothing. */
   protected readonly failure = signal<string | undefined>(undefined);
 
+  /** The mistake of each field, told under it. */
+  protected readonly errors = signal<Partial<Typed>>({});
+  /** What is told on top of the form. */
+  protected readonly refused = signal<string | undefined>(undefined);
+
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   constructor() {
     this.read();
@@ -105,9 +126,27 @@ export class SignUpForm {
 
   protected send(event: Event): void {
     event.preventDefault();
-    const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as NewDriver;
+    const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
+    this.tell(check(typed, new Date()));
+    if (this.refused()) {
+      this.focusWhereTheCorrectionIs();
+      return;
+    }
     this.sending.set(true);
-    this.api.signUp(typed).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    // the rules took what is not a category
+    this.api.signUp(typed as NewDriver).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  }
+
+  private tell(mistakes: Partial<Typed>): void {
+    const count = Object.keys(mistakes).length;
+    this.errors.set(mistakes);
+    this.refused.set(count ? `Correct the ${count === 1 ? 'field' : `${count} fields`} below. Nothing was stored` : undefined);
+  }
+
+  private focusWhereTheCorrectionIs(): void {
+    afterNextRender(() => (this.host.querySelector<HTMLElement>('[aria-invalid]') ?? this.host.querySelector('h1'))?.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected read(): void {

@@ -83,4 +83,30 @@ describe('the sign-up of a driver', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(TYPED);
   });
+
+  it('UT-031 tells the five mistakes under their fields, and sends nothing', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2030, 5, 10));
+    const screen = await openedForm();
+
+    await signUp(screen, { name: '', cnpj: '11.111.111/1111-11', birthDate: '2013-05-15', cnhNumber: '123456', cnhType: '' });
+    vi.useRealTimers();
+    await screen.harness.fixture.whenStable();
+
+    const fields = (Object.keys(LABELS) as (keyof typeof TYPED)[]).map((field) => control(screen, field));
+    const told = fields.map((element) => screen.page().querySelector(`#${element.name}-error`)?.textContent?.trim());
+    expect(told).toEqual([
+      '! Name is required',
+      '! CNPJ is not valid',
+      '! Driver must be at least 18 years old',
+      '! CNH must have 11 digits',
+      '! CNH type is required: A, B or AB',
+    ]);
+    expect(fields.map((element) => element.getAttribute('aria-invalid'))).toEqual(['true', 'true', 'true', 'true', 'true']);
+    expect(control(screen, 'cnhType').getAttribute('aria-describedby')).toBe('cnhType-hint cnhType-error');
+    expect(screen.said('[role="alert"] p')).toEqual(['Correct the 5 fields below. Nothing was stored']);
+    expect(document.activeElement).toBe(control(screen, 'name'));
+    expect(control(screen, 'cnpj').value).toBe('11.111.111/1111-11');
+    screen.http.expectNone(DRIVERS);
+  });
 });

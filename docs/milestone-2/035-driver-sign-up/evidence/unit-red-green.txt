@@ -282,3 +282,16 @@ AssertionError: expected [] to deeply equal [ 'Signing you up' ]
  Test Files  1 passed (1)
       Tests  4 passed (4)
 
+=== red 22 (exit 1): **/sign-up-form.spec.ts
+     × UT-031 tells the five mistakes under their fields, and sends nothing 30ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-031 tells the five mistakes under their fields, and sends nothing
+AssertionError: expected [ undefined, undefined, …(3) ] to deeply equal [ '! Name is required', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 22 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+

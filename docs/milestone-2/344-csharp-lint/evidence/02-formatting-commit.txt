@@ -1,0 +1,24 @@
+V4, dotnet format whitespace, twice: the second run changed nothing (the diff was compared byte by byte).
+V5, for each file of the formatting commit, the content with all white space removed, before and after: files=81 differ=0. The unit tests after it:
+Passed!  - Failed:     0, Passed:   878, Skipped:     0, Total:   878, Duration: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+
+V6, git show --shortstat 67036761ac7d99507fe27a8a0c26fb1e7af592d0:
+67036761ac7d99507fe27a8a0c26fb1e7af592d0 Format the C# code with dotnet format whitespace, nothing else (#344)
+
+ 81 files changed, 99 insertions(+), 86 deletions(-)
+files that are not .cs: 0; files under Migrations/: 0
+
+git blame -L 18,23 of BirthDateTests.cs, without and with --ignore-revs-file .git-blame-ignore-revs:
+f7660a5 (2026-12-26 18:56:16 -0300 18)     {
+6703676 (2027-01-01 10:20:10 -0300 19)         name = "Driver One",
+6703676 (2027-01-01 10:20:10 -0300 20)         cnpj = "12345678000195",
+6703676 (2027-01-01 10:20:10 -0300 21)         birthDate,
+6703676 (2027-01-01 10:20:10 -0300 22)         cnhNumber = "12345678901",
+6703676 (2027-01-01 10:20:10 -0300 23)         cnhType = "A"
+---
+f7660a5 (2026-12-26 18:56:16 -0300 18)     {
+bc6285b (2026-12-30 00:06:09 -0300 19)         name = "Driver One",
+bc6285b (2026-12-30 00:06:09 -0300 20)         cnpj = "12345678000195",
+f7660a5 (2026-12-26 18:56:16 -0300 21)         birthDate,
+f7660a5 (2026-12-26 18:56:16 -0300 22)         cnhNumber = "12345678901",
+f7660a5 (2026-12-26 18:56:16 -0300 23)         cnhType = "A"

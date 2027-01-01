@@ -1,0 +1,36 @@
+V8, dotnet build --no-restore --no-incremental --configuration Release -warnaserror:
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:07.43
+
+V9, the first run of dotnet format --verify-no-changes after the corrections ended with 2 (what the build does not report):
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'Motorcycles' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'Drivers' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'Rentals' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'MotorcycleEvents' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'OutboxMessages' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'Payments' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+<repo>\MotorcycleRental\src\MotorcycleRental.Infrastructure\Data\AppDbContext.cs(9,16): warning CS8618: O propriedade não anulável 'IdempotencyKeys' precisa conter um valor não nulo ao sair do construtor. Considere adicionar o modificador "obrigatório" ou declarar o propriedade como anulável.
+
+V9 at the end, with --verbosity diagnostic: exit 0. Lines about the analysis:
+Executando 9 analisadores em MotorcycleRental.Domain.
+Executando 9 analisadores em MotorcycleRental.Application.
+Executando 9 analisadores em MotorcycleRental.Infrastructure.
+Executando 9 analisadores em MotorcycleRental.Api.
+Executando 9 analisadores em MotorcycleRental.UnitTests.
+Executando 9 analisadores em MotorcycleRental.IntegrationTests.
+Executando 9 analisadores em MotorcycleRental.Worker.
+Executando 9 analisadores em MotorcycleRental.PaymentSimulator.
+Executando 160 analisadores em MotorcycleRental.Domain.
+Executando 160 analisadores em MotorcycleRental.Application.
+Executando 190 analisadores em MotorcycleRental.Infrastructure.
+Executando 208 analisadores em MotorcycleRental.Api.
+Executando 239 analisadores em MotorcycleRental.UnitTests.
+Executando 239 analisadores em MotorcycleRental.IntegrationTests.
+Executando 169 analisadores em MotorcycleRental.Worker.
+Executando 178 analisadores em MotorcycleRental.PaymentSimulator.
+0 de 459 arquivos formatados.
+lines with a warning or a project that did not load: 0

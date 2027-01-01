@@ -1,0 +1,10 @@
+V11, in a throwaway worktree, Newtonsoft.Json 12.0.3 added to the worker, not committed.
+dotnet restore: exit 0
+warning NU1903: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+dotnet build --configuration Release: exit 0
+    2 Warning(s)
+    0 Error(s)
+dotnet restore -p:AuditAsError=true: exit 1
+error NU1903: Warning As Error: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr
+docker build --target worker, with a tag of its own, removed after: exit 0
+warning NU1903: Package 'Newtonsoft.Json' 12.0.3 has a known high severity vulnerability, https://github.com/advisories/GHSA-5crp-9r3c-p9vr

@@ -1,0 +1,8 @@
+V15, "Build and test" of pull request 345 at 8ea2779, run 53145803069: success. All the checks of the pull request passed (Analyze, Build and test, CodeQL, Container smoke test, Front end, Secrets, files and packages).
+SDK of the pipeline: 10.0.405, the same as the local one.
+Build and test:     0 Warning(s)
+Build and test:     0 Error(s)
+Build and test: Passed!  - Failed:     0, Passed:   878, Skipped:     0, Total:   878, Duration: 1 s - MotorcycleRental.UnitTests.dll (net10.0)
+Build and test: Passed!  - Failed:     0, Passed:   881, Skipped:     0, Total:   881, Duration: 2 m 29 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+Time of the job, in seconds: 239 here (Build 18 s, Format 29 s). The three runs of main before it: 231 (3e25343), 190 (176cd14), 194 (760c699).

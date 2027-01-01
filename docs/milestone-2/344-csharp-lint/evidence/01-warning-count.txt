@@ -1,0 +1,38 @@
+V1, on 3e25343 (main), dotnet 10.0.405, dotnet build --no-incremental --configuration Release. Distinct warning lines, by rule and area:
+CS8618 src 14
+CS8631 tests 1
+total 15
+    15 Warning(s)
+
+V2, with .editorconfig (IDE rules at warning) and latest-recommended, before any correction (commit e6e2ce8). By rule and area:
+CA1000 src 4
+CA1001 src 1
+CA1001 tests 16
+CA1051 src 2
+CA1304 src 2
+CA1305 src 3
+CA1305 tests 20
+CA1310 tests 7
+CA1311 src 2
+CA1707 tests 911
+CA1711 tests 2
+CA1716 src 2
+CA1725 src 2
+CA1816 src 3
+CA1816 tests 51
+CA1822 tests 1
+CA1848 src 61
+CA1848 tests 1
+CA1859 tests 7
+CA1861 tests 2
+CA1869 src 2
+CA1873 src 21
+CA1873 tests 1
+CA2201 tests 1
+CA2254 src 2
+CS8618 src 14
+CS8631 tests 1
+total 1142
+    1142 Warning(s)
+
+V3, warnings of the log of V2 in a file under Migrations/: 0; CS8669: 0

@@ -50,6 +50,10 @@ export interface Rental {
   expectedEndDate: string;
   dailyRate: number;
   totalAmount: number;
+  status: 'Active' | 'Completed' | 'Cancelled';
+  /** These two are null while the rental is active. */
+  returnDate: string | null;
+  finalAmount: number | null;
 }
 
 /** What was stored about a registration. The last three are null when the event kept with it cannot be read. */
@@ -168,6 +172,22 @@ export class ApiClient {
         map(({ data }) => data),
         timeout(LIMIT),
       );
+  }
+
+  /** Newest first. */
+  rentalsOf(driver: string, page: number): Observable<Page<Rental>> {
+    return this.http.get<Success<Page<Rental>>>(`${this.config.apiUrl}/api/rentals/driver/${driver}`, { params: { page } }).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The id is what the address of the screen says: anything may be written there. */
+  rental(id: string): Observable<Rental> {
+    return this.http.get<Success<Rental>>(`${this.config.apiUrl}/api/rentals/${encodeURIComponent(id)}`).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
   }
 
   /** The driver of who is signed in: 404 when they are not registered. */

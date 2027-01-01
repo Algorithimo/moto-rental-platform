@@ -354,6 +354,24 @@ describe('ApiClient: what there is to rent', () => {
     expect(answers).toEqual([pageOf(BIKES.slice(5), 2, 6)]);
   });
 
+  it('asks for a page of the rentals of a driver and gives the page in the envelope', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).rentalsOf('d1', 2).subscribe((page) => answers.push(page));
+    http.expectOne('http://api.test/api/rentals/driver/d1?page=2').flush(ok(pageOf([], 2, 0)));
+
+    expect(answers).toEqual([pageOf([], 2, 0)]);
+  });
+
+  it('asks for one rental and gives it, with what was written in the address kept as one step of the path', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).rental('a/b?c').subscribe((rental) => answers.push(rental));
+    http.expectOne('http://api.test/api/rentals/a%2Fb%3Fc').flush(ok({ id: 'made' }));
+
+    expect(answers).toEqual([{ id: 'made' }]);
+  });
+
   it('asks for a rental with the motorcycle, the plan and the key, and no date', () => {
     const answers: unknown[] = [];
 

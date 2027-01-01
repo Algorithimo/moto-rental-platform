@@ -7,7 +7,7 @@ import { Session } from './session';
 import { ADMIN, DRIVER, FakeProvider, provideApp, tokensOf } from './testing';
 
 const OF_ADMIN = ['/motorcycles', '/motorcycles/new', '/notifications'];
-const OF_DRIVER = ['/registration', '/registration/sign-up', '/registration/photo', '/rent', '/rent/confirm', '/rentals'];
+const OF_DRIVER = ['/registration', '/registration/sign-up', '/registration/photo', '/rent', '/rent/confirm', '/rentals', '/rentals/:id', '/rentals/:id/return'];
 /** With nothing chosen, the confirmation gives its place to the list. */
 const DRIVER_SEES = OF_DRIVER.map((url) => (url === '/rent/confirm' ? '/rent' : url));
 /** Every address inside the menu, read from the routes: a new one with no role is seen here. */

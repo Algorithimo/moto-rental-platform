@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, mergeMap, Observable, of, switchMap, timeout } from 'rxjs';
 
@@ -235,14 +235,6 @@ export class ApiClient {
             }),
           );
       }),
-    );
-  }
-
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #36 removes it. */
-  statusOf(path: string): Observable<number> {
-    return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
-      map(({ status }) => status),
-      catchError(({ status }: HttpErrorResponse) => of(status)),
     );
   }
 }

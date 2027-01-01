@@ -143,4 +143,18 @@ describe('My registration', () => {
     await screen.harness.fixture.whenStable();
     expect(TestBed.inject(Location).path()).toBe('/status');
   });
+
+  it('UT-049 says to who comes by the menu after that landing that they are not registered, and does not move', async () => {
+    const screen = await signedInAndNotRegistered();
+
+    [...screen.harness.fixture.nativeElement.querySelectorAll('nav a')].find((link: HTMLElement) => link.textContent?.trim() === 'My registration').click();
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+    screen.http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    expect(screen.url()).toBe('/registration');
+    expect(screen.harness.fixture.nativeElement.querySelector('.nothing p')?.textContent).toBe('You are not registered as a driver yet');
+  });
 });

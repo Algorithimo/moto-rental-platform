@@ -12,7 +12,7 @@ export interface AreaOf {
 export const AREAS: AreaOf[] = [
   { path: 'motorcycles', title: 'Motorcycles', role: 'admin' },
   { path: 'notifications', title: 'Notifications', role: 'admin' },
-  { path: 'rent', title: 'Rent', role: 'driver', reads: '/api/motorcycles/available?pageSize=1' },
+  { path: 'rent', title: 'Rent', role: 'driver' },
   { path: 'rentals', title: 'My rentals', role: 'driver', reads: '/api/motorcycles/available?pageSize=1' },
   { path: 'registration', title: 'My registration', role: 'driver' },
 ];

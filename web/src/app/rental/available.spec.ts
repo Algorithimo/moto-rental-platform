@@ -1,0 +1,80 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+
+import { Page, Plan } from '../api/api-client';
+import { ok, pageOf } from '../motorcycles/testing';
+import { openedAsDriver } from '../registration/testing';
+import { Renting } from './renting';
+import { AVAILABLE_URL, BIKES, PLANS, PLANS_URL } from './testing';
+
+type Screen = Awaited<ReturnType<typeof openedAsDriver>>;
+
+const FIRST = pageOf(BIKES.slice(0, 5), 1, 6);
+
+/** Answers the two reads of the screen, the one of this page among them. */
+function answer(screen: Screen, page: Page<unknown> = FIRST, plans: Plan[] = PLANS, asked = page.page) {
+  screen.http.expectOne(PLANS_URL).flush(ok(plans));
+  screen.http.expectOne(`${AVAILABLE_URL}?page=${asked}`).flush(ok(page));
+  screen.harness.detectChanges();
+}
+
+/** The screen with the plans and the first page already read. */
+async function read() {
+  const screen = await openedAsDriver('/rent');
+  answer(screen);
+  return screen;
+}
+
+const cards = (screen: Screen) => screen.said('.cards > li');
+const checked = (screen: Screen) => screen.all('input[type="radio"]').map((radio) => (radio as HTMLInputElement).checked);
+
+describe('rent, the choice', () => {
+  it('UT-051 says that the motorcycles and the plans are being loaded', async () => {
+    const screen = await openedAsDriver('/rent');
+
+    expect(screen.said('h1')).toEqual(['Choose a plan and a motorcycle']);
+    expect(screen.said('[role="status"]')).toEqual(['Loading motorcycles and plans']);
+    screen.http.expectOne(PLANS_URL);
+    screen.http.expectOne(`${AVAILABLE_URL}?page=1`);
+  });
+
+  it('UT-052 shows the day of the start, the five plans with 7 days chosen and the free motorcycles', async () => {
+    const screen = await read();
+
+    expect(screen.said('p.starts')).toEqual(['The rental starts tomorrow, 11 June 2030.']);
+    expect(screen.said('legend')).toEqual(['1. Plan']);
+    expect(screen.said('h2')).toEqual(['2. Motorcycle']);
+    expect(screen.said('.plan .days')).toEqual(['7 days', '15 days', '30 days', '45 days', '50 days']);
+    expect(screen.said('.plan .sum')).toEqual(['R$ 210.00', 'R$ 420.00', 'R$ 660.00', 'R$ 900.00', 'R$ 900.00']);
+    expect(screen.said('.plan .terms > span:first-child')).toEqual([
+      'R$ 30.00 a day, R$ 50.00 each extra day',
+      'R$ 28.00 a day, R$ 50.00 each extra day',
+      'R$ 22.00 a day, R$ 50.00 each extra day',
+      'R$ 20.00 a day, R$ 50.00 each extra day',
+      'R$ 18.00 a day, R$ 50.00 each extra day',
+    ]);
+    expect(screen.said('.plan .terms > span:last-child')).toEqual([
+      'Early return: 20% of the unused days',
+      'Early return: 40% of the unused days',
+      'Early return: no penalty',
+      'Early return: no penalty',
+      'Early return: no penalty',
+    ]);
+    expect(checked(screen)).toEqual([true, false, false, false, false]);
+    expect(screen.said('.cards .plate')).toEqual(['ABC1D23', 'DEF4G56', 'XYZ9K87', 'BRA2E19', 'JKL1234']);
+    expect(cards(screen)[0]).toBe('ABC1D23Model A2027 Choose');
+    expect(screen.all('.cards button').map((button) => button.getAttribute('aria-label'))[0]).toBe('Choose Model A, ABC1D23');
+    expect(screen.said('nav[aria-label="Pages"] p')).toEqual(['Page 1 of 2, 6 motorcycles']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+  });
+
+  it('keeps the motorcycle and the plan chosen, and goes to the confirmation', async () => {
+    const screen = await read();
+
+    (screen.all('input[type="radio"]')[1] as HTMLInputElement).click();
+    await screen.press('Choose');
+
+    expect(TestBed.inject(Renting).choice()).toEqual({ motorcycle: BIKES[0], plan: PLANS[1] });
+    expect(TestBed.inject(Router).url).toBe('/rent/confirm');
+  });
+});

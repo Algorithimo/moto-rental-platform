@@ -176,3 +176,9 @@ Received: "/registration/sign-up"
  Test Files  1 failed (1)
       Tests  1 failed | 10 passed (11)
 
+=== red 13 (exit 1): **/driver-rules.spec.ts
+
+=== green 13 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+

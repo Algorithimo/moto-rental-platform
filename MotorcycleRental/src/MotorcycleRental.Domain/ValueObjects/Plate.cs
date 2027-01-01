@@ -22,7 +22,9 @@ namespace MotorcycleRental.Domain.ValueObjects
         public static bool HasValidFormat(string value) =>
             Regex.IsMatch(Normalized(value), @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$");
 
+#pragma warning disable CA1304, CA1311 // a culture here would change which plates are accepted
         public static string Normalized(string value) => value.ToUpper().Trim();
+#pragma warning restore CA1304, CA1311
 
         public override string ToString() => Value;
     }

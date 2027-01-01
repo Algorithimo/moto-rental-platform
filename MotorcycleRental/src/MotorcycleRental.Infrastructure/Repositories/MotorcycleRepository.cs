@@ -38,7 +38,9 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(plateFilter))
             {
+#pragma warning disable CA1304, CA1311 // a culture here would change what the filter of the list finds
                 var upperFilter = plateFilter.ToUpper();
+#pragma warning restore CA1304, CA1311
                 query = query.Where(m => m.Plate.Value.Contains(upperFilter));
             }
 

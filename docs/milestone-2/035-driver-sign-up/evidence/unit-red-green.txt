@@ -708,3 +708,16 @@ Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Fu
  Test Files  1 passed (1)
       Tests  14 passed (14)
 
+=== red 45 (exit 1): **/licence-photo.spec.ts
+     × UT-045 says after 30 seconds with no answer to send again, with the same file 27ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-045 says after 30 seconds with no answer to send again, with the same file
+AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+
+=== green 45 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+

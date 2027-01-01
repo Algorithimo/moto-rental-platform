@@ -230,4 +230,28 @@ describe('the photo of the licence', () => {
     await refused(screen, await sent(screen), { detail: 'The photo is larger than 5 MB' }, 413);
     expect(refusalShown(screen)).toEqual([['The photo is larger than 5 MB'], ['other.png'], ['Sign out', 'Choose another']]);
   });
+
+  it('UT-045 says after 30 seconds with no answer to send again, with the same file', async () => {
+    const screen = await openedPhoto();
+    const file = fileOf('licence.png');
+    await pick(screen, file);
+    vi.useFakeTimers();
+    screen.button('Send').click();
+    screen.http.expectOne(ME).flush(ok(NO_PHOTO));
+    const request = screen.http.expectOne(PHOTO);
+
+    vi.advanceTimersByTime(30_000);
+    screen.harness.detectChanges();
+    vi.useRealTimers();
+
+    expect(request.cancelled).toBe(true);
+    expect(refusalShown(screen)).toEqual([
+      ['No answer arrived. Send the photo again: it takes the place of the one before'],
+      ['licence.png'],
+      ['Sign out', 'Send again'],
+    ]);
+    const again = await sent(screen, 'Send again');
+    expect((again.request.body as FormData).get('file')).toEqual(file);
+    expect(screen.said('[role="alert"]')).toEqual([]);
+  });
 });

@@ -49,6 +49,12 @@ function wrongWith({ name, size }: File): string | undefined {
             <progress max="100" [value]="sent()" aria-label="Part of the photo already sent"></progress> <span>{{ sent() }}%</span>
           </p>
         }
+        @if (unsent(); as sentence) {
+          <div class="message bad" role="alert">
+            <span class="mark" aria-hidden="true">!</span>
+            <p>{{ sentence }}</p>
+          </div>
+        }
         <p class="file"><strong>{{ file.name }}</strong> <span>{{ sizeOf(file) }}</span></p>
         <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
         <div class="actions">
@@ -56,6 +62,8 @@ function wrongWith({ name, size }: File): string | undefined {
             <button type="button" class="main" (click)="choose()">Choose another</button>
           } @else if (sent() !== undefined) {
             <button type="button" class="main" disabled>Send</button>
+          } @else if (unsent()) {
+            <button type="button" class="main" (click)="send()">Send again</button>
           } @else {
             <button type="button" class="main" (click)="send()">Send</button>
             <button type="button" class="second" (click)="choose()">Choose another</button>
@@ -113,6 +121,9 @@ export class LicencePhoto {
   /** The driver as the API answered after the photo. */
   protected readonly received = signal<Driver | undefined>(undefined);
 
+  /** Why the photo did not get there, when sending the same file again may work (D269). */
+  protected readonly unsent = signal<string | undefined>(undefined);
+
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -135,6 +146,7 @@ export class LicencePhoto {
       return;
     }
     this.file.set(file);
+    this.unsent.set(undefined);
     // the sentence of the API, which has the last word: the first bytes are read only there (D268)
     this.ofTheFile.set(wrongWith(file));
     // the button that opened the window is gone
@@ -142,6 +154,7 @@ export class LicencePhoto {
   }
 
   protected send(): void {
+    this.unsent.set(undefined);
     this.sent.set(0);
     this.api
       .sendLicencePhoto(this.file()!)
@@ -162,7 +175,9 @@ export class LicencePhoto {
   private failed(error: unknown): void {
     this.sent.set(undefined);
     const refusal = refusalOf(error);
-    if (refusal.answered) {
+    if (!refusal.answered) {
+      this.unsent.set('No answer arrived. Send the photo again: it takes the place of the one before');
+    } else {
       this.ofTheFile.set(refusal.fields['file'] ?? refusal.sentence);
     }
     this.focus('h1');

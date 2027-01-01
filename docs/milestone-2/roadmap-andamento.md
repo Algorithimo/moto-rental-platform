@@ -38,6 +38,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T83 | #35 Driver screen: sign-up with CNH upload | done | 304 of `web/`; B1 to B16 in a browser; no C# changed | PA-138, PA-139, PA-140 |
 | T84 | #42 one trace from the request to the notification, through the broker | done | 889 integration, 887 unit | PA-141 |
 | T85 | #43 follow one rental end to end, and count the charges never confirmed | done | 891 integration, 887 unit | PA-131 closed, PA-142 |
+| T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
 
 ## Open points
 
@@ -348,6 +349,13 @@ Other options: the worker opens a span around each charge, and the line and the 
 Where: `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs`, `MotorcycleRental/follow.sh`.
 If changed: that class, `WorkerTelemetryTests` and the how-to.
 
+### PA-145 - The two failures of the pipeline cannot be read after the fact
+State: OPEN
+Chosen: #337 is closed (D283). The reports of the two runs have no count by event, so their link to the cause is an inference: the code allows it, it gives the same expired wait in both cases, and the other causes were forced and look different. A next failure will tell what it saw, and would open the issue again. In #337 no failure came by itself: 40 cases of the test and one run of the suite, all green before the correction.
+Other options: keep the issue open until a failure of the pipeline shows the cause. Nobody knows when, and the correction would be merged all the same.
+Where: [the result of #337](337-event-queue-test/result.md).
+If changed: the state of the issue and its row in the roadmap.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -409,6 +417,11 @@ If changed: that class, `WorkerTelemetryTests` and the how-to.
 | T84 #42 | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging` | The conventions of OpenTelemetry also ask for `messaging.operation.name`, which the code does not write, and the `messaging.*` names still change. |
 | T85 #43 | `MotorcycleRental/follow.sh` | It uses `${1,,}`, which asks for bash 4: with the 3.2 of macOS it would fail. A supposition, not tested. |
 | T85 #43 | `MotorcycleRental/follow.sh` | No test of the pipeline covers it: its check is run by hand. |
+| T83 #35 | `docs/risk-analysis.md` | RK-72 says "happened again" for a defect of another cause: the sign-up forgot a sending that got no answer, and no copied rule or type was wrong. To adjust the text, or to give that cause a row of its own. |
+| T83 #35 | `docs/functional-test-cases.md` | About PA-140: the row of #36 in section 9 already lists FT-062, the refusal of a driver of category B, proved by the same API test that serves FT-030 (`RentalFlowTests.A_driver_with_category_B_cannot_rent`). |
+| T83 #35 | `web/src/app/registration/sign-up-form.ts` | After a sign-up with no answer, a new one answered 500 or 409 shows two notices together, both true. Read in the code, not run. |
+| T83 #35 | `web/src/app/registration/sign-up-form.ts` | After a 500, a mistake of a field at the next press still says "Nothing was stored", which is false if the 500 came after the save. Read in the code, not run. |
+| T85 #43 | `docs/business-use-cases.md` | UC-13, sign in, is still "Planned" in the table "Overview", though the sign-in exists since #32. |
 
 
 ## Causes of refusal

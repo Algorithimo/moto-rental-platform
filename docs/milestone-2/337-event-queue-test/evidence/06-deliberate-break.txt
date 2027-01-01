@@ -1,0 +1,46 @@
+# Step 9. The test still protects what #211 delivered: a failure that can pass is treated as any other (three attempts, then set aside).
+# On the corrected test. Undone after.
+-            if (TransientFailures.IsTransient(error))
++            if (TransientFailures.IsTransient(error) && attempt < 0)
+
+$ dotnet test <IntegrationTests.dll> --filter "FullyQualifiedName~EventQueueTests.With_the_database_out" --logger "console;verbosity=normal"
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [7 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (4, 0)
+Actual:   Tuple (3, 1)
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [10 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Tuple (4, 0)
+Actual:   Tuple (3, 1)
+Test Run Failed.
+Total tests: 2
+     Failed: 2
+ Total time: 46,0433 Seconds
+
+# Step 7. The new wait, seen expiring on purpose, in the case Closed: the event before the outage is held (worker.Probe.Hold() in place of the guard line)
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [21 s]
+  Error Message:
+   Not true after 20 s: the event sent before the outage handled to the end
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 1  0.0 to now, not ended
+Failures by event: 1: 0, 2: 0, 3: 0, 4: 0
+In the queue: 0 ready (without the one that the worker holds), 1 consumer(s)
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+ Total time: 35,3814 Seconds
+
+# The same, with the broker stopped during the wait (WithTheBrokerStoppedAsync): the attempts are still told
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [24 s]
+  Error Message:
+   Not true after 20 s: the event sent before the outage handled to the end
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 1  0.0 to now, not ended
+Failures by event: 1: 0, 2: 0, 3: 0, 4: 0
+In the queue: could not be read: BrokerUnreachableException
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+ Total time: 52,2770 Seconds

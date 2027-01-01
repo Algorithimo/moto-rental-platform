@@ -30,18 +30,22 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
     {
         await using var worker = await api.StartWorkerOfItsOwnAsync();
         var before = AnEvent();
+        MotorcycleCreatedEvent[] during = [AnEvent(), AnEvent(), AnEvent()];
+        string Seen() => worker.Tell([before, .. during]);
+        // The row is there before the worker knows that it stored it: shut in between, the outage would keep this event
+        // at the head of the queue, and the others would never be tried (#337)
+        worker.Probe.LoseTheNextAnswer();
         await worker.PublishAsync(before);
-        await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 1, "the notification of the event sent before the outage");
+        await Eventually.TrueAsync(() => Task.FromResult(worker.Probe.Handled(before)), "the event sent before the outage handled to the end", seen: Seen);
 
         worker.Door.Shut(outage);
-        MotorcycleCreatedEvent[] during = [AnEvent(), AnEvent(), AnEvent()];
         foreach (var motorcycleCreated in during) await worker.PublishAsync(motorcycleCreated);
         await Eventually.TrueAsync(
             () => Task.FromResult(worker.Probe.FailuresOf(during[0]) >= 4 || worker.DeadLetters() > 0),
-            "a fourth failure of the first event, or an event set aside", timeoutSeconds: 60);
+            "a fourth failure of the first event, or an event set aside", timeoutSeconds: 60, Seen);
         worker.Door.Open();
 
-        await Eventually.TrueAsync(async () => (await StoredAsync()).Count + worker.DeadLetters() >= 4, "every event stored or set aside", timeoutSeconds: 30);
+        await Eventually.TrueAsync(async () => (await StoredAsync()).Count + worker.DeadLetters() >= 4, "every event stored or set aside", timeoutSeconds: 30, Seen);
         Assert.Equal((4, 0), ((await StoredAsync()).Count, worker.DeadLetters()));
         AssertStoredOnce([before, .. during], await StoredAsync());
         Assert.Contains(worker.Log.Warnings, line => line.Contains(during[0].Id.ToString()) && line.Contains("stays in the queue"));

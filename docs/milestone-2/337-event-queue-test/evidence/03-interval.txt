@@ -1,0 +1,92 @@
+# Step 5. Does the interval exist by itself, with no door shut and nothing slowed down?
+
+The row of an event is in the database, and the worker has not finished with the event yet (Handled is false).
+Temporary test, not in the code. Run with the free machine (12 processors) and then on one (ProcessorAffinity = 1).
+
+$ dotnet test <IntegrationTests.dll> --filter "FullyQualifiedName~Temporary_interval" --logger "console;verbosity=detailed"
+
+processors 12; asks every 100 ms: False; row seen with Handled still false: 0 of 500; longest wait after it: 0.0 ms
+processors 12; asks every 100 ms: True; row seen with Handled still false: 0 of 500; longest wait after it: 0.0 ms
+processors 12; asks without a pause, while the event is published; new worker for each: False; row seen with Handled still false: 16 of 500; longest wait after it: 0.0 ms
+processors 12; asks without a pause, while the event is published; new worker for each: True; row seen with Handled still false: 1 of 40; longest wait after it: 0.1 ms
+
+processors 1; asks every 100 ms: False; row seen with Handled still false: 0 of 500; longest wait after it: 0.0 ms
+processors 1; asks every 100 ms: True; row seen with Handled still false: 0 of 500; longest wait after it: 0.0 ms
+processors 1; asks without a pause, while the event is published; new worker for each: False; row seen with Handled still false: 4 of 500; longest wait after it: 0.1 ms
+processors 1; asks without a pause, while the event is published; new worker for each: True; row seen with Handled still false: 1 of 40; longest wait after it: 0.1 ms
+
+What it says:
+- "asks every 100 ms: True" is the measure of the plan (publish, then wait for the row as the test does): zero, which
+  proves nothing. With a worker already warm, the event is handled while the publisher still waits for the confirmation
+  and closes its connection, so the first question comes after the end.
+- So two measures were added to the plan: the question is asked without a pause and begins before the event arrives.
+  The interval is there, with the code as it is: 16 and 4 of 500, and 1 of 40 when the event is the first of its worker,
+  as in the outage test. It is short, a tenth of a millisecond or less.
+- One processor did not make it more frequent here.
+
+The temporary test:
+
+    diff --git a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs
+    index 1cf7023..04d1234 100644
+    --- a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs
+    +++ b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs
+    @@ -154,4 +154,59 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
+             AssertStoredOnce([after], await StoredAsync());
+             Assert.Equal(("this is not an event", 3), worker.OnlyDeadLetter());
+         }
+    +
+    +    [Theory]
+    +    [InlineData(true)]
+    +    [InlineData(false)]
+    +    public async Task Temporary_interval(bool asTheTestDoes)
+    +    {
+    +        await using var worker = await api.StartWorkerOfItsOwnAsync();
+    +        var (seenBefore, longest) = (0, TimeSpan.Zero);
+    +        for (var i = 0; i < 500; i++)
+    +        {
+    +            var sent = AnEvent();
+    +            await worker.PublishAsync(sent);
+    +            Task<bool> Stored() => api.OnDatabaseAsync(db => db.MotorcycleEvents.AnyAsync(e => e.SourceEventId == sent.Id));
+    +            if (asTheTestDoes) await Eventually.TrueAsync(Stored, "the row"); else while (!await Stored()) { }
+    +            if (!worker.Probe.Handled(sent))
+    +            {
+    +                seenBefore++;
+    +                var since = System.Diagnostics.Stopwatch.StartNew();
+    +                while (!worker.Probe.Handled(sent)) await Task.Yield();
+    +                if (since.Elapsed > longest) longest = since.Elapsed;
+    +            }
+    +        }
+    +        TestContext.Current.TestOutputHelper!.WriteLine(FormattableString.Invariant(
+    +            $"processors {Environment.ProcessorCount}; asks every 100 ms: {asTheTestDoes}; row seen with Handled still false: {seenBefore} of 500; longest wait after it: {longest.TotalMilliseconds:0.0} ms"));
+    +    }
+    +
+    +    [Theory]
+    +    [InlineData(500, false)]
+    +    [InlineData(40, true)]
+    +    public async Task Temporary_interval_asked_without_a_pause(int events, bool newWorkerForEach)
+    +    {
+    +        var worker = await api.StartWorkerOfItsOwnAsync();
+    +        var waits = new List<double>();
+    +        for (var i = 0; i < events; i++)
+    +        {
+    +            if (newWorkerForEach && i > 0)
+    +            {
+    +                await worker.DisposeAsync();
+    +                worker = await api.StartWorkerOfItsOwnAsync();
+    +            }
+    +            var sent = AnEvent();
+    +            var publishing = Task.Run(() => worker.PublishAsync(sent));
+    +            while (!await api.OnDatabaseAsync(db => db.MotorcycleEvents.AnyAsync(e => e.SourceEventId == sent.Id))) { }
+    +            if (!worker.Probe.Handled(sent))
+    +            {
+    +                var since = System.Diagnostics.Stopwatch.StartNew();
+    +                while (!worker.Probe.Handled(sent)) await Task.Yield();
+    +                waits.Add(since.Elapsed.TotalMilliseconds);
+    +            }
+    +            await publishing;
+    +        }
+    +        await worker.DisposeAsync();
+    +        TestContext.Current.TestOutputHelper!.WriteLine(FormattableString.Invariant(
+    +            $"processors {Environment.ProcessorCount}; asks without a pause, while the event is published; new worker for each: {newWorkerForEach}; row seen with Handled still false: {waits.Count} of {events}; longest wait after it: {waits.DefaultIfEmpty().Max():0.0} ms"));
+    +    }
+     }

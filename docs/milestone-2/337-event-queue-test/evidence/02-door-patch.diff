@@ -1,0 +1,64 @@
+diff --git a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs
+index 1cf7023..c5487d7 100644
+--- a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs
++++ b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/EventQueueTests.cs
+@@ -32,6 +32,11 @@ public class EventQueueTests(ApiWithBrokerFixture api) : IAsyncLifetime
+         var before = AnEvent();
+         MotorcycleCreatedEvent[] during = [AnEvent(), AnEvent(), AnEvent()];
+         string Seen() => worker.Tell([before, .. during]);
++        var warm = AnEvent();
++        await worker.PublishAsync(warm);
++        await Eventually.TrueAsync(() => Task.FromResult(worker.Probe.Handled(warm)), "the first connection open");
++        await api.ResetAsync();
++        worker.Door.HoldsAnswers = true;
+         await worker.PublishAsync(before);
+         await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 1, "the notification of the event sent before the outage", seen: Seen);
+ 
+diff --git a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/Support/DatabaseDoor.cs b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/Support/DatabaseDoor.cs
+index 14805e1..128f52d 100644
+--- a/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/Support/DatabaseDoor.cs
++++ b/MotorcycleRental/tests/MotorcycleRental.IntegrationTests/Support/DatabaseDoor.cs
+@@ -26,6 +26,9 @@ internal sealed class DatabaseDoor : IDisposable
+     private readonly int _port;
+     private volatile object? _outage;
+ 
++    /// <summary>Temporary (#337): each answer of the database is held for 300 ms, and only then the outage is looked at.</summary>
++    public volatile bool HoldsAnswers;
++
+     public DatabaseDoor(string host, int port)
+     {
+         (_host, _port) = (host, port);
+@@ -45,6 +48,7 @@ internal sealed class DatabaseDoor : IDisposable
+     public void Open()
+     {
+         _outage = null;
++        HoldsAnswers = false;
+         DropAll();
+     }
+ 
+@@ -74,7 +78,7 @@ internal sealed class DatabaseDoor : IDisposable
+             if (_outage is Outage.Closed) return;
+ 
+             await server.ConnectAsync(_host, _port);
+-            await Task.WhenAny(ForwardAsync(client, server), ForwardAsync(server, client));
++            await Task.WhenAny(ForwardAsync(client, server, answers: false), ForwardAsync(server, client, answers: true));
+         }
+         catch (Exception ex) when (ex is SocketException or ObjectDisposedException)
+         {
+@@ -87,7 +91,7 @@ internal sealed class DatabaseDoor : IDisposable
+         }
+     }
+ 
+-    private async Task ForwardAsync(TcpClient from, TcpClient to)
++    private async Task ForwardAsync(TcpClient from, TcpClient to, bool answers)
+     {
+         try
+         {
+@@ -95,6 +99,7 @@ internal sealed class DatabaseDoor : IDisposable
+             var buffer = new byte[8192];
+             for (int read; (read = await source.ReadAsync(buffer)) > 0;)
+             {
++                if (answers && HoldsAnswers) await Task.Delay(300);
+                 if (_outage is not Outage.Silent) await target.WriteAsync(buffer.AsMemory(0, read));
+             }
+         }

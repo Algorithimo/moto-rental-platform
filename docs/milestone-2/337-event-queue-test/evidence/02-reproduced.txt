@@ -1,0 +1,93 @@
+# Step 4. The failure produced on demand, before the correction. Only the lines about the stack are left out.
+# Commit of the code: 4fc7365, plus the change shown in each part. Local machine, containers of the test run.
+
+## 4a. The answer of the event before the outage is lost (one line added before 'before' is published:
+##     worker.Probe.LoseTheNextAnswer();), and the door shuts during the wait of 1 s that follows
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~With_the_database_out" --logger "console;verbosity=normal"
+# The filter also took one test of another class (PaymentWebhookFailureTests), which passed.
+  Passed PaymentWebhookFailureTests.With_the_database_out_the_event_is_answered_500_and_paid_when_it_is_sent_again [972 ms]
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 1  0.0 to 0.0  NpgsqlException
+  event 1  1.0 to 4.1  InvalidOperationException
+  event 1  6.1 to 7.1  InvalidOperationException
+  event 1  11.1 to 12.1  InvalidOperationException
+  event 1  20.1 to 21.1  InvalidOperationException
+  event 1  37.1 to 38.1  InvalidOperationException
+Failures by event: 1: 6, 2: 0, 3: 0, 4: 0
+In the queue: 3 ready (without the one that the worker holds), 1 consumer(s)
+Consumer: The event 32590b84-9ce5-4383-ad26-87568fd109e4 stays in the queue: it failed for a reason that can pass, 1 in a row; next attempt in 00:00:01
+Consumer: The event 32590b84-9ce5-4383-ad26-87568fd109e4 stays in the queue: it failed for a reason that can pass, 2 in a row; next attempt in 00:00:02
+Consumer: The event 32590b84-9ce5-4383-ad26-87568fd109e4 stays in the queue: it failed for a reason that can pass, 3 in a row; next attempt in 00:00:04
+Consumer: The event 32590b84-9ce5-4383-ad26-87568fd109e4 stays in the queue: it failed for a reason that can pass, 4 in a row; next attempt in 00:00:08
+Consumer: The event 32590b84-9ce5-4383-ad26-87568fd109e4 stays in the queue: it failed for a reason that can pass, 5 in a row; next attempt in 00:00:16
+Consumer: The event 32590b84-9ce5-4383-ad26-87568fd109e4 stays in the queue: it failed for a reason that can pass, 6 in a row; next attempt in 00:00:32
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 1  0.0 to 0.0  NpgsqlException
+  event 1  1.0 to 1.0  InvalidOperationException
+  event 1  3.0 to 3.0  InvalidOperationException
+  event 1  7.1 to 7.1  InvalidOperationException
+  event 1  15.1 to 15.1  InvalidOperationException
+  event 1  31.1 to 31.1  InvalidOperationException
+Failures by event: 1: 6, 2: 0, 3: 0, 4: 0
+In the queue: 3 ready (without the one that the worker holds), 1 consumer(s)
+Consumer: The event 34f4451a-ce74-4387-9c25-94c510b1060d stays in the queue: it failed for a reason that can pass, 1 in a row; next attempt in 00:00:01
+Consumer: The event 34f4451a-ce74-4387-9c25-94c510b1060d stays in the queue: it failed for a reason that can pass, 2 in a row; next attempt in 00:00:02
+Consumer: The event 34f4451a-ce74-4387-9c25-94c510b1060d stays in the queue: it failed for a reason that can pass, 3 in a row; next attempt in 00:00:04
+Consumer: The event 34f4451a-ce74-4387-9c25-94c510b1060d stays in the queue: it failed for a reason that can pass, 4 in a row; next attempt in 00:00:08
+Consumer: The event 34f4451a-ce74-4387-9c25-94c510b1060d stays in the queue: it failed for a reason that can pass, 5 in a row; next attempt in 00:00:16
+Consumer: The event 34f4451a-ce74-4387-9c25-94c510b1060d stays in the queue: it failed for a reason that can pass, 6 in a row; next attempt in 00:00:32
+Test Run Failed.
+Total tests: 3
+     Passed: 1
+     Failed: 2
+ Total time: 2,5189 Minutes
+
+## 4b. The real interval: no error invented by the probe. The door holds each answer of the database for 300 ms
+##     and only then looks at the outage. Temporary patch, in 02-door-patch.diff; not in the code
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests --filter "FullyQualifiedName~EventQueueTests.With_the_database_out" --logger "console;verbosity=normal"
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [1 m 2 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 1  0.0 to 3.7  InvalidOperationException
+  event 1  4.7 to 5.7  InvalidOperationException
+  event 1  7.7 to 8.7  InvalidOperationException
+  event 1  12.8 to 13.8  InvalidOperationException
+  event 1  21.8 to 22.8  InvalidOperationException
+  event 1  38.8 to 39.8  InvalidOperationException
+Failures by event: 1: 6, 2: 0, 3: 0, 4: 0
+In the queue: 3 ready (without the one that the worker holds), 1 consumer(s)
+Consumer: The event 6d5c909d-6179-43d2-862a-15df51b30558 stays in the queue: it failed for a reason that can pass, 1 in a row; next attempt in 00:00:01
+Consumer: The event 6d5c909d-6179-43d2-862a-15df51b30558 stays in the queue: it failed for a reason that can pass, 2 in a row; next attempt in 00:00:02
+Consumer: The event 6d5c909d-6179-43d2-862a-15df51b30558 stays in the queue: it failed for a reason that can pass, 3 in a row; next attempt in 00:00:04
+Consumer: The event 6d5c909d-6179-43d2-862a-15df51b30558 stays in the queue: it failed for a reason that can pass, 4 in a row; next attempt in 00:00:08
+Consumer: The event 6d5c909d-6179-43d2-862a-15df51b30558 stays in the queue: it failed for a reason that can pass, 5 in a row; next attempt in 00:00:16
+Consumer: The event 6d5c909d-6179-43d2-862a-15df51b30558 stays in the queue: it failed for a reason that can pass, 6 in a row; next attempt in 00:00:32
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [1 m 2 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 1  0.1 to 0.8  InvalidOperationException
+  event 1  1.8 to 1.8  InvalidOperationException
+  event 1  3.8 to 3.8  InvalidOperationException
+  event 1  7.8 to 7.8  InvalidOperationException
+  event 1  15.9 to 15.9  InvalidOperationException
+  event 1  31.9 to 31.9  InvalidOperationException
+Failures by event: 1: 6, 2: 0, 3: 0, 4: 0
+In the queue: 3 ready (without the one that the worker holds), 1 consumer(s)
+Consumer: The event 48f1f0ca-6f20-473c-bb6d-bb47af6b55f3 stays in the queue: it failed for a reason that can pass, 1 in a row; next attempt in 00:00:01
+Consumer: The event 48f1f0ca-6f20-473c-bb6d-bb47af6b55f3 stays in the queue: it failed for a reason that can pass, 2 in a row; next attempt in 00:00:02
+Consumer: The event 48f1f0ca-6f20-473c-bb6d-bb47af6b55f3 stays in the queue: it failed for a reason that can pass, 3 in a row; next attempt in 00:00:04
+Consumer: The event 48f1f0ca-6f20-473c-bb6d-bb47af6b55f3 stays in the queue: it failed for a reason that can pass, 4 in a row; next attempt in 00:00:08
+Consumer: The event 48f1f0ca-6f20-473c-bb6d-bb47af6b55f3 stays in the queue: it failed for a reason that can pass, 5 in a row; next attempt in 00:00:16
+Consumer: The event 48f1f0ca-6f20-473c-bb6d-bb47af6b55f3 stays in the queue: it failed for a reason that can pass, 6 in a row; next attempt in 00:00:32
+Test Run Failed.
+Total tests: 2
+     Failed: 2
+ Total time: 2,5564 Minutes

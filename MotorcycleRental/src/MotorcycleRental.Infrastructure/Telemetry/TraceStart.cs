@@ -4,8 +4,9 @@ using OpenTelemetry.Trace;
 namespace MotorcycleRental.Infrastructure.Telemetry
 {
     /// <summary>
-    /// What begins a trace: a request received, an HTTP call, and an event sent or received with no trace of its own. A command of the database with nothing behind it does not,
-    /// because the worker looks at the outbox each second. What has a parent does as the parent.
+    /// What begins a trace: a request received, an HTTP call, and an event sent or received with no trace of its own. A command of
+    /// the database with nothing behind it does not, because the worker looks at the outbox each second. What has a parent does
+    /// as the parent.
     /// </summary>
     public static class TraceStart
     {

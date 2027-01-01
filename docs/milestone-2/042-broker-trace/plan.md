@@ -41,7 +41,7 @@ request (API)
 - **Extracting:** the consumer reads the header before its first wait and opens a span of kind `Consumer` after its turn came (`_oneAtATime`). It covers the delivery up to the answer to the broker, with the attempts and waits inside.
 - **No parent, or one that cannot be read:** the span begins a trace of its own. `TraceStart` gains the kinds `Producer` and `Consumer`. A parent marked as not recorded is followed: nothing is recorded.
 - **Names and attributes:** the names of the spans come from our code, never from the message, because the list of D261 does not filter a name. The list gains `messaging.system.name`, `messaging.operation.type` and `messaging.destination.name`, the names of the current semantic conventions, which mark them "Development": they may still change. The destination is written as they say for RabbitMQ: `exchange:routing key`, and `:queue` after it in the consumer, all from our settings. A failure writes `error.type` and the status, never the message of the exception.
-- **Log of the worker:** `appsettings.json` turns on `IncludeScopes` and `SingleLine` of the console, so each line written inside a span has the trace id next to its text.
+- **Log of the worker:** `appsettings.json` names the `simple` formatter of the console and turns on its `IncludeScopes` and `SingleLine`, so each line written inside a span has the trace id next to its text.
 - `IMessagePublisher`, the body of the message and every answer of the API stay as they are. No package, nothing in `infra/`, `.github/` or `.claude/`.
 
 ### Decisions
@@ -172,7 +172,7 @@ Research of 2027-01-01, in the source and the documentation of each library:
 - `RabbitMQ.Client` 6.8.1 gives back a text header as `byte[]`. Test 6 crosses it too.
 - OpenTelemetry 1.22.0, when its sampler drops a span, leaves one marked "not recorded" when there is no parent or a remote one, and none when the parent is local. With nobody listening to the source there is never one. The main branch of the library already differs in that line: read it again when the package is updated.
 - With telemetry off, ASP.NET Core makes the activity of a request and marks it "not recorded".
-- `Host.CreateApplicationBuilder` puts the trace id in the scopes of the log, and the settings are the ones of the design.
+- `Host.CreateApplicationBuilder` puts the trace id in the scopes of the log. The console writes them only when `FormatterName` is named too: found on the stack (C2), after this plan.
 - PostgreSQL 16 does not rewrite the table for this column. `ALTER TABLE` takes an `ACCESS EXCLUSIVE` lock for a moment.
 - `messaging.system` was replaced by `messaging.system.name` in the semantic conventions 1.45.0.
 

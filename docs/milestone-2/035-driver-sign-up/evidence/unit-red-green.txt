@@ -182,3 +182,16 @@ Received: "/registration/sign-up"
  Test Files  1 passed (1)
       Tests  2 passed (2)
 
+=== red 14 (exit 1): **/driver-rules.spec.ts
+     × asks for a company number of 14 digits, whatever the punctuation, and not 14 equal ones 5ms
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > asks for a company number of 14 digits, whatever the punctuation, and not 14 equal ones
+AssertionError: expected [ undefined, undefined, …(5) ] to deeply equal [ 'CNPJ is required', …(6) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 14 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+

@@ -21,4 +21,18 @@ describe('the rules of the sign-up', () => {
       'Name must not exceed 200 characters',
     ]);
   });
+
+  it('asks for a company number of 14 digits, whatever the punctuation, and not 14 equal ones', () => {
+    const typed = ['', '  ', '1234567800019', '123456780001950', '12.345.678/0001-95', '11.111.111/1111-11', '١٢345678000195'];
+
+    expect(typed.map((cnpj) => said('cnpj', cnpj))).toEqual([
+      'CNPJ is required',
+      'CNPJ is required',
+      'CNPJ must have 14 digits',
+      'CNPJ must have 14 digits',
+      undefined,
+      'CNPJ is not valid',
+      'CNPJ must have 14 digits',
+    ]);
+  });
 });

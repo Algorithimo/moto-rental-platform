@@ -1,4 +1,5 @@
 // src/MotorcycleRental.Api/Program.cs
+using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Api.Clock;
@@ -11,6 +12,7 @@ using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
 using MotorcycleRental.Api.Security;
+using MotorcycleRental.Api.Telemetry;
 using MotorcycleRental.Api.Webhooks;
 using MotorcycleRental.Application;
 using MotorcycleRental.Application.Common;
@@ -18,6 +20,8 @@ using MotorcycleRental.Application.Payments;
 using MotorcycleRental.Infrastructure;
 using MotorcycleRental.Infrastructure.Data;
 using MotorcycleRental.Infrastructure.Messaging;
+using MotorcycleRental.Infrastructure.Telemetry;
+using OpenTelemetry.Trace;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,11 +35,13 @@ builder.Logging.SetMinimumLevel(LogLevel.Information);
 
 Log.Logger = new LoggerConfiguration()
     .ReadFrom.Configuration(builder.Configuration)
-    .WriteTo.Console()
-    .WriteTo.File("logs/motorcycle-rental-.txt", rollingInterval: RollingInterval.Day, fileSizeLimitBytes: 10 * 1024 * 1024, rollOnFileSizeLimit: true, retainedFileCountLimit: 7)
+    .WriteTo.ConsoleAndFile("logs/motorcycle-rental-.txt")
     .CreateLogger();
 
 builder.Host.UseSerilog();
+
+// The identifier of a request is made here and never taken from who calls
+builder.Services.AddSingleton<DistributedContextPropagator, NoTraceOfTheCaller>();
 
 // Add services to the container
 builder.Services.AddApiDocument();
@@ -72,6 +78,11 @@ builder.Services.AddPolicies();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPaymentEventReceiver(builder.Configuration);
 builder.Services.AddApplication();
+
+// The traces, sent only when the setting names an address. The requests received are what only the API has; the ones about
+// its health are asked by programs, without end
+builder.Services.AddTelemetry(builder.Configuration, "moto-rental-api", traces => traces.AddAspNetCoreInstrumentation(
+    options => options.Filter = context => !context.Request.Path.StartsWithSegments("/health")));
 
 // Health checks: "live" has none (the process answers); "ready" asks what the API needs to do its work
 const string ReadyTag = "ready";

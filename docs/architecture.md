@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.13, 2026-12-30 (1.13 has the screen of the notifications, #34; 1.12 has the address that receives the events of the payment and the two columns they fill, #68; 1.11 has the screens of the fleet, #33; 1.10 has the charge that the worker asks for: its table, the call to the simulator and the address of its state, #320; 1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31, #32, #320 and #68. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.14, 2027-01-01 (1.14 has the traces and the metrics of the API and of the worker, and the dashboard that receives them, #41; 1.13 has the screen of the notifications, #34; 1.12 has the address that receives the events of the payment and the two columns they fill, #68; 1.11 has the screens of the fleet, #33; 1.10 has the charge that the worker asks for: its table, the call to the simulator and the address of its state, #320; 1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31, #32, #320, #68, #34 and #41. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -37,7 +37,7 @@ flowchart TB
   payment["Payment simulator"]
 
   front["Angular front end<br/>sign-in and an area for each role"]
-  telemetry["Traces, metrics and their view<br/>planned (#41 to #43)"]
+  telemetry["Dashboard of traces and metrics"]
 
   client -->|"requests"| api
   front -->|"requests with a token, from the browser"| api
@@ -56,11 +56,8 @@ flowchart TB
   api -.->|"keys that check a token"| idp
   payment -->|"signed confirmation of a payment"| api
   api -.->|"live events (#69)"| front
-  api -.->|"spans and metrics"| telemetry
-  worker -.->|"spans and metrics"| telemetry
-
-  classDef planned fill:#d1e7dd,stroke:#0f5132,stroke-dasharray:5 4
-  class telemetry planned
+  api -->|"spans and metrics"| telemetry
+  worker -->|"spans and metrics"| telemetry
 ```
 
 | Part | What it does | Talks to, and for what | Where in the code | State |
@@ -76,7 +73,7 @@ flowchart TB
 | Angular front end | Signs people in and shows the areas of their role. The administrator lists and registers motorcycles (#33) and sees the notifications (#34); the other areas make one request to the API; `/status` says whether the API answers. Those screens are planned (#35 to #37) | The API and Keycloak, from the browser. The tokens stay in the memory of the page (D236), but for the ID token, which goes in the address of the sign-out. Its files and `/config.json` are served by nginx | `web` | exists, on the local stack only (#31, #32) |
 | Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The worker sends that request after each return (#320) | Whatever address it is given: the signed events. In the Compose file that is the API, which checks each and marks the rental as paid (#68) | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator` | exists, on the local stack only (#67) |
 | Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
-| Traces, metrics and their view | Follow one request across the parts | API, worker | – | planned (#41 to #43) |
+| Traces, metrics and their view | The API and the worker send a trace of each request, with its commands of the database, one of each call to the payment simulator, and metrics; the dashboard keeps them in a temporary file and shows them. Only a list of names leaves (D261), and with no `Telemetry:OtlpEndpoint` nothing is sent | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry`; the dashboard is an image of others, in `MotorcycleRental/docker-compose.yml` | exists, on the local stack only (#41); the trace through the messages is planned (#42), and so is how a rental is followed (#43) |
 | Redis | Cache | – | – | deferred (#39), see section 8 |
 
 The payment simulator is a program from outside, and no real money moves. It answers at two addresses, each with a secret of its own: the charges (`PUT /charges/{rentalId}`, port 8090 of the machine) and the controls that a test uses to choose a delivery (`GET` and `PUT /mode`, port 8091). Its contract is [ADR 0012](adr/0012-payment-events-and-live-updates.md), and how to use it is in the [README](../README.md).
@@ -98,15 +95,10 @@ Today it runs on one computer, from `MotorcycleRental/docker-compose.yml`. Every
 | `keycloak-db` | `postgres:16-alpine` | none | `postgres` healthy | always; it creates the database of Keycloak when it is missing, and ends |
 | `keycloak` | `quay.io/keycloak/keycloak:26.8.4` | 8180 | `keycloak-db` ended with success | always |
 | `payment-simulator` | `MotorcycleRental/Dockerfile`, target `payment-simulator` | 8090, 8091 | – | always |
+| `telemetry` | `mcr.microsoft.com/aspire/dashboard:17.0.1` | 18888 | – | always; nobody waits for it |
 | `web` | `web/Dockerfile` | 4200 | – | always; it is in a network of its own |
 | `client-agent` | `MotorcycleRental/client-agent` | none | `api` and `egress-proxy` started | on demand |
 | `egress-proxy` | `MotorcycleRental/client-agent/proxy` | none | – | on demand |
-
-What Milestone 2 adds to the local stack. The name of each new service is chosen in its issue.
-
-| Added | State |
-|---|---|
-| Dashboard of traces and metrics | planned (#41) |
 
 The cloud: the environment as the templates have it is in [architecture-review.md](architecture-review.md), section 2, and the one wanted is in [architecture-target.md](architecture-target.md). It is turned off since 2026-12-29 until Milestone 5.
 
@@ -319,7 +311,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 | Storage of the photos | The photos were lost when the container was made again | [RK-03](risk-analysis.md); [the photo after it](milestone-1/024-licence-photo-storage/evidence/08-stack.txt) | reasoned |
 | Index and simpler total, planned (#312) | The list of the available motorcycles leaves the target as the motorcycles grow | [the measurement](milestone-2/039-redis-cache/measurement.md) | measured |
 | Redis, deferred (#39) | The measurement did not show the need for it | [the same measurement](milestone-2/039-redis-cache/measurement.md), D184 | measured, against it |
-| Traces, planned (#41 to #43) | To see where the time of a rental went, a program had to be written | [the program](milestone-1/192-rental-creation-time/measure.mjs), [the result](milestone-1/192-rental-creation-time/result.md) | reasoned |
+| Traces and metrics (#41); through the messages, planned (#42) | To see where the time of a rental went, a program had to be written | [the program](milestone-1/192-rental-creation-time/measure.mjs), [the result](milestone-1/192-rental-creation-time/result.md) | reasoned |
 | Live channel, planned (#69) | A screen would show a motorcycle already taken. How often is not known | none | none |
 | Front end (#31) and payment simulator | No technical limitation: the requirements ask for them (FR-32, FR-33, FR-28) | none | none |
 
@@ -332,6 +324,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 - Without a worker, events wait in the outbox and no notification appears; charges wait too.
 - A charge that is never accepted, or that is refused for good, tells nobody: it is seen at `/health/charges` and in the log (RK-73).
 - When the API and the payment provider have different secrets of the events, or clocks more than five minutes apart, every confirmation is refused and the rental goes on waiting; only the log says it (RK-75).
+- Telemetry is lost, and nothing else, when the dashboard is down, silent or restarted: nobody waits for it, and what was not received is not sent again.
 - Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.
 - Nothing runs in the cloud today, so nothing here says how the published environment behaves now.
 
@@ -342,7 +335,7 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 | Section | Derived from | Counted |
 |---|---|---|
 | 2. Parts | `MotorcycleRental/src`, `web`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
-| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 12 |
+| 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 13 |
 | 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 7, unique indexes: 10, foreign keys: 3 |
 | 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 24, endpoints of controllers: 19 |
 | 6. Decisions | `docs/adr` | decision records: 11 |

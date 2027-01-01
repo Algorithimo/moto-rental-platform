@@ -240,7 +240,7 @@ A business use case says what an actor achieves, in the language of the business
 - **Exceptions:**
   - The request left no trace: the panel says so.
 - **Rules:** none of the numbered rules
-- **Today:** Planned. #41 to #43
+- **Today:** Planned (#42, #43). The trace of one request, with its commands of the database, is seen in the dashboard of the local stack since #41
 
 ## Traceability
 

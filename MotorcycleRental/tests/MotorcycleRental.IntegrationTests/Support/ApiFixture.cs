@@ -23,7 +23,8 @@ public class ApiFixture : IAsyncLifetime
 {
     public static readonly DateTime Today = new(2030, 6, 10);
 
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").Build();
+    // The secret is made at each run: the one of the library is "postgres", which a search finds everywhere
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:16-alpine").WithPassword(Guid.NewGuid().ToString("N")).Build();
     // The account and the key live for one run. The emulator turns its public default account off when it is given another.
     private const string StorageAccount = "suite";
     private static readonly string StorageKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(64));

@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.12, 2026-12-30 (1.12 takes #34, closed, out of section 9, #34; 1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.13, 2027-01-01 (1.13 says what proves the part of FR-34 that exists, #41; 1.12 takes #34, closed, out of section 9, #34; 1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -539,7 +539,7 @@ Counts: cases: 121; main flows: 15; alternative flows: 46; exceptions: 60; autom
 | FR-31 | FT-001, FT-007 to FT-009 |
 | FR-32 | FT-012, FT-019, FT-025 |
 | FR-33 | FT-029, FT-037, FT-041, FT-049, FT-054, FT-072, FT-078, FT-089 |
-| FR-34 | no case: SUC-19 is not detailed. Proved by nothing yet: planned (#41, #42, #43) |
+| FR-34 | no case: SUC-19 is not detailed. The trace of one request is proved by `TelemetryTests` (#41); the rest is planned (#42, #43) |
 
 ### Medium and low risks
 
@@ -559,6 +559,7 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-35 | FT-032 |
 | RK-39 | FT-080 |
 | RK-53 | FT-022. That the worker runs after the start of the stack is checked by `MotorcycleRental/smoke-test.sh` |
+| RK-76 | no case: it is about what leaves the process, which nobody sees in an answer. Proved by `TelemetryPrivacyTests`, `TelemetryTests` and `WorkerTelemetryTests` (integration) |
 | RK-57 | FT-005, FT-010 |
 | RK-60 | FT-097: to everybody the rental of a driver with no person is one of somebody else. That nobody reaches or claims such a driver is proved by `DriverIdentityTests.A_driver_stored_with_no_person_is_read_by_the_administrator_only_and_claimed_by_nobody` (integration) |
 | RK-63 | FT-119 |

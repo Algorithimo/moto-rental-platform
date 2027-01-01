@@ -1,0 +1,42 @@
+C8, 2026-12-30: the restore with the three packages at 1.22.0, before any code. The paths of the machine are cut.
+
+$ dotnet restore MotorcycleRental/MotorcycleRental.sln --force -p:AuditAsError=true
+  Determinando os projetos a serem restaurados...
+  MotorcycleRental.PaymentSimulator restaurado (em 138 ms).
+  MotorcycleRental.Domain restaurado (em 138 ms).
+  MotorcycleRental.Application restaurado (em 278 ms).
+  MotorcycleRental.Worker restaurado (em 1,29 seg).
+  MotorcycleRental.UnitTests restaurado (em 1,3 seg).
+  MotorcycleRental.IntegrationTests restaurado (em 1,3 seg).
+  MotorcycleRental.Api restaurado (em 1,3 seg).
+  MotorcycleRental.Infrastructure restaurado (em 1,3 seg).
+exit code 0, no warning NU190x
+
+$ dotnet list <Api, Worker> package --include-transitive, the lines of OpenTelemetry and of what they bring
+Api:
+   > OpenTelemetry.Instrumentation.AspNetCore           1.22.0       1.22.0   
+   > Npgsql                                                     10.0.4   
+   > OpenTelemetry                                              1.22.0   
+   > OpenTelemetry.Api                                          1.22.0   
+   > OpenTelemetry.Api.ProviderBuilderExtensions                1.22.0   
+   > OpenTelemetry.Exporter.OpenTelemetryProtocol               1.22.0   
+   > OpenTelemetry.Extensions.Hosting                           1.22.0   
+   > System.Diagnostics.DiagnosticSource                        11.0.1   
+Worker:
+   > Npgsql                                                       10.0.4   
+   > OpenTelemetry                                                1.22.0   
+   > OpenTelemetry.Api                                            1.22.0   
+   > OpenTelemetry.Api.ProviderBuilderExtensions                  1.22.0   
+   > OpenTelemetry.Exporter.OpenTelemetryProtocol                 1.22.0   
+   > OpenTelemetry.Extensions.Hosting                             1.22.0   
+   > System.Diagnostics.DiagnosticSource                          11.0.1   
+
+The published advisories of the two repositories (gh api repos/<repository>/security-advisories), for the packages used here:
+GHSA-4625-4j76-fww9 | medium | 2026-04-27 | OpenTelemetry.Exporter.OpenTelemetryProtocol >= 1.8.0, <=1.15.2, fixed in 1.15.3
+GHSA-g94r-2vxg-569j | medium | 2026-04-23 | OpenTelemetry.Api >= 0.5.0-beta.2, < 1.15.3, fixed in 1.15.3; OpenTelemetry.Extensions.Propagators >= 1.3.1, < 1.15.3, fixed in 1.15.3
+GHSA-mr8r-92fq-pj8p | medium | 2026-04-23 | OpenTelemetry.Exporter.OpenTelemetryProtocol >=1.13.1, < 1.15.3, fixed in 1.15.3
+GHSA-q834-8qmm-v933 | medium | 2026-04-23 | OpenTelemetry.Exporter.OpenTelemetryProtocol >=1.13.1, < 1.15.2, fixed in 1.15.2
+GHSA-8785-wc3w-h8q6 | high | 2025-03-05 | OpenTelemetry.Api 1.10.0-beta.1, 1.10.0-rc.1, 1.10.0, 1.11.0-rc.1, 1.11.0, 1.11.1, fixed in 1.11.2
+GHSA-vh2m-22xx-q94f | medium | 2024-04-12 | OpenTelemetry.Instrumentation.Http < 1.8.1, fixed in 1.8.1; OpenTelemetry.Instrumentation.AspNetCore < 1.8.1, fixed in 1.8.1
+GHSA-6xq4-gr25-qg2x | high | 2026-11-06 | OpenTelemetry.Instrumentation.AspNetCore >=1.15.2, < 1.20.2, fixed in 1.20.2
+None of them covers 1.22.0.

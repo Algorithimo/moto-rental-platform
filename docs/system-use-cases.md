@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.11, 2026-12-30 (1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.12, 2027-01-01 (1.12 says what of SUC-19 exists since #41; 1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -421,7 +421,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 | SUC-05 | Correct a plate | `PUT /api/admin/motorcycles/{id}/plate` | BR-01, BR-02, BR-05 | FR-02, FR-04 | #33 leaves it out of the screen unless time remains |
 | SUC-06 | Remove a motorcycle | `DELETE /api/admin/motorcycles/{id}` | BR-06 | FR-05 | #33 leaves it out of the screen unless time remains |
 | SUC-07 | Store a notification | none: the worker | BR-04 | FR-06, FR-07, FR-08 | Nobody asks for it and no screen shows it: the worker does it |
-| SUC-19 | Follow a request across the parts | none: a monitoring panel, planned (#41 to #43) | none | FR-34 | The panel is chosen in the issues that build it |
+| SUC-19 | Follow a request across the parts | none: a monitoring panel, planned (#42, #43) | none | FR-34 | The trace of one request is seen in the dashboard of the local stack (#41); the messages and the page that explains how to follow a rental are planned |
 
 The health addresses, `GET /health`, `GET /health/ready`, `GET /health/outbox` and `GET /health/charges`, serve no use case: they are for whoever runs the platform.
 
@@ -430,7 +430,7 @@ The health addresses, `GET /health`, `GET /health/ready`, `GET /health/outbox` a
 | Open choice | Use cases | Where it is decided |
 |---|---|---|
 | How the expected end is shown before confirming | SUC-11, SUC-12 | decided in #36 |
-| The monitoring panel | SUC-19 | decided in #41 and #43 |
+| What the monitoring panel shows of a rental | SUC-19 | decided in #43 |
 
 ## 10. Traceability
 

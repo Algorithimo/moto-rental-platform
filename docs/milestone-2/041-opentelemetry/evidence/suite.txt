@@ -1,0 +1,11 @@
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   (exit 0; the lines of the build were cut)
+Aprovado!  – Com falha:     0, Aprovado:   878, Ignorado:     0, Total:   878, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   881, Ignorado:     0, Total:   881, Duração: 3 m 49 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln, 2027-01-01, after main was merged with #34   (exit 0; the lines of the build were cut)
+Aprovado!  – Com falha:     0, Aprovado:   878, Ignorado:     0, Total:   878, Duração: 2 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   881, Ignorado:     0, Total:   881, Duração: 3 m 45 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+$ npm run lint && npm test && npm run build, in web/, same day   (exit 0)
+Test Files  21 passed (21)
+     Tests  244 passed (244)

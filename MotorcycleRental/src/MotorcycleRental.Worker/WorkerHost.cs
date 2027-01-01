@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using MotorcycleRental.Application;
 using MotorcycleRental.Infrastructure;
+using MotorcycleRental.Infrastructure.Telemetry;
 
 namespace MotorcycleRental.Worker
 {
@@ -17,6 +18,7 @@ namespace MotorcycleRental.Worker
             var builder = Host.CreateApplicationBuilder(args);
             configure?.Invoke(builder.Configuration);
 
+            builder.Services.AddTelemetry(builder.Configuration, "moto-rental-worker");
             builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddApplication();
             builder.Services.AddMotorcycleEventConsumer(builder.Configuration);

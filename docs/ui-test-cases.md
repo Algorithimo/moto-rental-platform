@@ -256,7 +256,7 @@ The loading states pass on the way and are not asserted here. A rental starts on
 | SUC-03 A1, A2 and SUC-08 A1 | They look as the main flow, and have no case of their own |
 | SUC-01 A3, A4, E6; SUC-12 A2, A4; SUC-15 A3, A5; SUC-02 A4, E1; SUC-09 A1 and the flows of requests the screens do not make | The person sees nothing, or the screen never asks: the table "Flows with no state" of the README of the prototype |
 | SUC-05, SUC-06, SUC-07 and SUC-17 | No screen in Milestone 2 |
-| SUC-19, follow a request across the parts | Its panel is chosen in #41 and #43 (D201) |
+| SUC-19, follow a request across the parts | The dashboard of #41 is not a screen of the application, and its panel is of #43 (D201) |
 | Time on the screens | No requirement states one |
 | Portuguese | The screens of Milestone 2 are in English (PA-98) |
 

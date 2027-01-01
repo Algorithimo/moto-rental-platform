@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.RateLimiting;
 using MotorcycleRental.Api.Limits;
 using MotorcycleRental.Api.Security;
+using MotorcycleRental.Api.Telemetry;
 using MotorcycleRental.Application.Common;
 
 namespace MotorcycleRental.Api.Middleware
@@ -41,11 +42,10 @@ namespace MotorcycleRental.Api.Middleware
 
         public async Task InvokeAsync(HttpContext context)
         {
-            var requestId = Guid.NewGuid().ToString();
+            var traceId = RequestIdentifier.Of(context);
             var stopwatch = Stopwatch.StartNew();
 
-            // Add request ID to response headers
-            context.Response.Headers.Append("X-Request-ID", requestId);
+            context.Response.Headers.Append("X-Request-ID", traceId);
 
             // The time spent in the application so far, told to the client as the answer starts (ADR 0010)
             context.Response.OnStarting(() =>
@@ -78,25 +78,25 @@ namespace MotorcycleRental.Api.Middleware
 
                 if (refused)
                 {
-                    WarnOncePerWindow(context, requestId);
+                    WarnOncePerWindow(context, traceId);
                 }
                 else if (!silent)
                 {
                     _logger.LogInformation(
-                        "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - Caller: {Caller} - RequestId: {RequestId}",
+                        "Request completed: {Method} {Path} - Status: {StatusCode} - Duration: {Duration}ms - Caller: {Caller} - TraceId: {TraceId}",
                         LogValue.CleanAndCut(context.Request.Method),
                         LogValue.CleanAndCut(context.Request.Path.ToString()),
                         status,
                         stopwatch.ElapsedMilliseconds,
                         // the id of the person in the provider, and nothing else of the token: no name and no e-mail
                         LogValue.CleanAndCut(context.User.Subject() ?? "anonymous"),
-                        requestId
+                        traceId
                     );
                 }
             }
         }
 
-        private void WarnOncePerWindow(HttpContext context, string requestId)
+        private void WarnOncePerWindow(HttpContext context, string traceId)
         {
             var now = _clock.GetTimestamp();
             var last = Interlocked.Read(ref _warnedAt);
@@ -109,11 +109,11 @@ namespace MotorcycleRental.Api.Middleware
             }
 
             _logger.LogWarning(
-                "Limit of requests reached: {Method} {Path} - Status: {StatusCode} - RequestId: {RequestId}. Other refusals are not written for {Seconds} seconds",
+                "Limit of requests reached: {Method} {Path} - Status: {StatusCode} - TraceId: {TraceId}. Other refusals are not written for {Seconds} seconds",
                 LogValue.CleanAndCut(context.Request.Method),
                 LogValue.CleanAndCut(context.Request.Path.ToString()),
                 StatusCodes.Status429TooManyRequests,
-                requestId,
+                traceId,
                 _limits.Window.TotalSeconds
             );
         }

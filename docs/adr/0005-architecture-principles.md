@@ -28,7 +28,7 @@ Chosen: **option 2**.
 | # | Principle | Enforced by |
 |---|---|---|
 | 1 | **Domain** (entities, value objects, rules, interfaces of the persistence of its entities) depends on nothing but the base library: no other project, no package | `ArchitectureTests.The_domain_depends_on_nothing_but_the_base_library` |
-| 2 | **Application** (use cases as services, validators, DTOs, interfaces of external services) depends on the domain and on abstractions; never on the infrastructure, the API, EF Core, Npgsql, RabbitMQ, ASP.NET Core or Serilog | `ArchitectureTests.The_application_depends_on_the_domain_and_on_no_technology_of_the_outside` |
+| 2 | **Application** (use cases as services, validators, DTOs, interfaces of external services) depends on the domain and on abstractions; never on the infrastructure, the API, EF Core, Npgsql, RabbitMQ, ASP.NET Core, Serilog or OpenTelemetry | `ArchitectureTests.The_application_depends_on_the_domain_and_on_no_technology_of_the_outside` |
 | 3 | **Infrastructure** (database, broker, storage) implements the interfaces and depends on the application and the domain; never on the API | The build: the API references the infrastructure, and a reference back is refused as circular |
 | 4 | **API** (controllers, startup) depends on the others; its controllers talk to the application and never to the infrastructure. Only the startup wires the infrastructure in | `ArchitectureTests.Controllers_talk_to_the_application_and_never_to_the_infrastructure` |
 | 5 | No dependency cycle between projects | The build |

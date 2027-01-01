@@ -266,7 +266,7 @@ All of it is planned (#69 and #70), but for what the platform does, which asks f
 
 - Too many requests (429, section 3) can happen in any screen. Its sentence takes the place of the one of `fleet-error`, and it is not drawn.
 - SUC-05, SUC-06, SUC-07 and SUC-17 have no screen in Milestone 2.
-- SUC-19 (follow a request across the parts) is left out: it belongs to the operator, and its panel is chosen in #41 and #43 (D201).
+- SUC-19 (follow a request across the parts) is left out: it belongs to the operator, and its panel is of #43 (D201); the dashboard of #41 is not a screen of the application.
 
 ## What was decided, and what is not
 

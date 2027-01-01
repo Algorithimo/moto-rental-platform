@@ -8,6 +8,9 @@
 #   - the process of the API, of the worker, of the payment simulator or of the front end runs as root;
 #   - the payment simulator shares a network with the client agent, takes a charge with no secret, does not take one with
 #     it and say that it is simulated, or has its controls at the address of the charges;
+#   - the address the API or the worker sends its telemetry to is not the service that receives it, or that service shares
+#     a network with the client agent. It is not started here: both have to start and serve with nobody at the address;
+#   - a line of the log of the API, other than the entry of the request, has not the identifier the client was answered;
 #   - the API takes an event with no signature, or does not acknowledge the first attempt of one of the simulator
 #     (the two do not have the same secret of the events, or the simulator does not reach the API);
 #   - a test person gets no token, or one with another role, audience, issuer or life, or with no id;
@@ -59,14 +62,23 @@ bash init-env.sh
 bash check-ports.sh
 bash check-realm.sh
 
-# The client agent decides by itself what to do, and the simulator can say that a rental was paid.
+# The client agent decides by itself what to do, the simulator can say that a rental was paid, and who receives the telemetry asks for no key.
 docker compose --profile '*' config --format json | node -e '
   const { services } = JSON.parse(require("fs").readFileSync(0, "utf8"));
-  const [agent, simulator] = ["client-agent", "payment-simulator"].map(name => Object.keys(services[name].networks));
-  const shared = simulator.filter(network => agent.includes(network));
-  if (shared.length || !simulator.length || !agent.length) { console.log("networks of both: " + shared); process.exit(1); }
-' || fail "the payment simulator shares a network with the client agent"
-echo "ok: the payment simulator is in no network of the client agent"
+  const [agent, ...others] = ["client-agent", "payment-simulator", "telemetry"].map(name => Object.keys(services[name].networks));
+  const shared = others.flat().filter(network => agent.includes(network));
+  if (shared.length || others.some(networks => !networks.length) || !agent.length) { console.log("networks of both: " + shared); process.exit(1); }
+' || fail "the payment simulator or the telemetry shares a network with the client agent"
+echo "ok: the payment simulator and the telemetry are in no network of the client agent"
+
+docker compose config --format json | node -e '
+  const { services } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+  for (const name of ["api", "worker"]) {
+    const address = services[name].environment.Telemetry__OtlpEndpoint ?? "";
+    if (address !== "http://telemetry:18890") { console.log(name + " sends to \"" + address + "\""); process.exit(1); }
+  }
+' || fail "the telemetry is sent to another address than the one of the service that receives it"
+echo "ok: the API and the worker send their telemetry to the service that receives it"
 
 compose up --detach --build --wait api worker keycloak payment-simulator web
 
@@ -210,14 +222,22 @@ done
 # The first token makes the API read the keys of the provider. A token goes to curl by the standard input: it is in no command line.
 body='{"identifier":"smoke-1","year":2024,"model":"Smoke","plate":"SMK1A23"}'
 register() { # <expected status> <who> [person]
-  status=$({ [ -z "${3:-}" ] || printf 'Authorization: Bearer %s' "$(bash get-token.sh "$3")"; } | curl --silent --output /dev/null --write-out '%{http_code}' \
-    --header @- --header 'Content-Type: application/json' --data "$body" "$url/api/admin/motorcycles" || true)
+  answer=$({ [ -z "${3:-}" ] || printf 'Authorization: Bearer %s' "$(bash get-token.sh "$3")"; } | curl --silent --dump-header - --output /dev/null --write-out '%{http_code}' \
+    --header @- --header 'Content-Type: application/json' --data "$body" "$url/api/admin/motorcycles" | tr -d '\r' || true)
+  status=${answer##*$'\n'}
   [ "$status" = "$1" ] || fail "registering a motorcycle $2 answered $status, and not $1"
   echo "ok: registering a motorcycle $2 answered $1"
 }
 register 401 "with no token"
 register 403 "as the test driver" driver
 register 201 "as the test administrator (database and keys of the provider reached)" admin
+
+# One identifier in the header and in every line of the log of that request (#41)
+request=$(printf '%s\n' "$answer" | sed -n 's/^X-Request-ID: //Ip')
+[ -n "$request" ] || fail "the answer has no X-Request-ID"
+lines=$(compose logs --no-log-prefix api 2>&1 | grep -F "$request" || true)
+printf '%s\n' "$lines" | grep -q 'Motorcycle created' || fail "the line of the log about the motorcycle has not the identifier $request of the answer"
+echo "ok: the identifier of the answer is in the lines of the log of its request"
 
 stored=0
 for _ in $(seq 1 30); do

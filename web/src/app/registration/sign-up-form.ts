@@ -1,10 +1,12 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiClient, NewDriver } from '../api/api-client';
 import { refusalOf } from '../api/refusal';
 import { check, Typed } from './driver-rules';
+import { FailedRead } from '../tell/failed-read';
+import { focusAfterRender } from '../tell/focus';
 import { registrationRead } from './registration-read';
 
 interface Field {
@@ -20,7 +22,7 @@ const ALREADY = 'You are already registered as a driver';
 /** The sign-up of a driver (the prototype, screen "signup"). */
 @Component({
   selector: 'app-sign-up-form',
-  imports: [RouterLink],
+  imports: [FailedRead, RouterLink],
   template: `
     <h1 tabindex="-1">Sign up as a driver</h1>
     @if (mine.driver() || refusedAsRegistered()) {
@@ -89,12 +91,8 @@ const ALREADY = 'You are already registered as a driver';
           <button type="submit" class="main" [disabled]="sending()">Sign up</button>
         </div>
       </form>
-    } @else if (mine.failure()) {
-      <div class="message bad" role="alert">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>{{ mine.failure() }}</p>
-      </div>
-      <div class="actions"><button type="button" class="main" (click)="mine.read()">Try again</button></div>
+    } @else if (mine.failure(); as sentence) {
+      <app-failed-read [sentence]="sentence" (again)="mine.read()" />
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -125,8 +123,7 @@ export class SignUpForm {
   private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
+  private readonly focus = focusAfterRender();
 
   protected send(event: Event): void {
     event.preventDefault();
@@ -137,7 +134,7 @@ export class SignUpForm {
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
     this.tell(check(typed, new Date()));
     if (Object.keys(this.errors()).length) {
-      this.focusWhereTheCorrectionIs();
+      this.focus('[aria-invalid]', 'h1');
       return;
     }
     this.sending.set(true);
@@ -163,18 +160,12 @@ export class SignUpForm {
     } else {
       this.lost.set(true);
     }
-    this.focusWhereTheCorrectionIs();
+    this.focus('[aria-invalid]', 'h1');
   }
 
   private tell(mistakes: Partial<Typed>): void {
     const count = Object.keys(mistakes).length;
     this.errors.set(mistakes);
     this.refused.set(count && !this.lost() ? `Correct the ${count === 1 ? 'field' : `${count} fields`} below. Nothing was stored` : undefined);
-  }
-
-  private focusWhereTheCorrectionIs(): void {
-    afterNextRender(() => (this.host.querySelector<HTMLElement>('[aria-invalid]') ?? this.host.querySelector('h1'))?.focus(), {
-      injector: this.injector,
-    });
   }
 }

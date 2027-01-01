@@ -6,11 +6,12 @@ import { RouterLink } from '@angular/router';
 import { ApiClient, Notification, Page } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
 import { Pages } from '../list/pages';
+import { FailedRead } from '../tell/failed-read';
 
 /** What was stored about the motorcycles of the cutoff year, for the administrator (the prototype, screen "notifications"). */
 @Component({
   selector: 'app-notification-list',
-  imports: [DatePipe, Pages, RouterLink],
+  imports: [DatePipe, FailedRead, Pages, RouterLink],
   template: `
     <h1>Notifications</h1>
     <!-- the sentence of the empty list says it -->
@@ -57,12 +58,8 @@ import { Pages } from '../list/pages';
         <app-pages [page]="page" [counted]="counted()" (turn)="read($event)" />
       </div>
       }
-    } @else if (failure()) {
-      <div class="message bad" role="alert">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>{{ failure() }}</p>
-      </div>
-      <div class="actions"><button type="button" class="main" (click)="read(asked)">Try again</button></div>
+    } @else if (failure(); as sentence) {
+      <app-failed-read [sentence]="sentence" (again)="read(asked)" />
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>

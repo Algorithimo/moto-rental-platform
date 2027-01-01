@@ -2,12 +2,14 @@ import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Navigation, Router, RouterLink } from '@angular/router';
 
+import { FailedRead } from '../tell/failed-read';
+import { NotRegistered } from '../tell/not-registered';
 import { registrationRead } from './registration-read';
 
 /** What is stored about the driver who is signed in (the prototype, screen "registration"). */
 @Component({
   selector: 'app-registration',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, FailedRead, NotRegistered, RouterLink],
   template: `
     <h1>My registration</h1>
     @if (mine.driver(); as driver) {
@@ -57,16 +59,9 @@ import { registrationRead } from './registration-read';
         </div>
       }
     } @else if (mine.unregistered()) {
-      <div class="nothing">
-        <p>You are not registered as a driver yet</p>
-        <a class="button main" routerLink="/registration/sign-up">Sign up</a>
-      </div>
-    } @else if (mine.failure()) {
-      <div class="message bad" role="alert">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>{{ mine.failure() }}</p>
-      </div>
-      <div class="actions"><button type="button" class="main" (click)="mine.read()">Try again</button></div>
+      <app-not-registered />
+    } @else if (mine.failure(); as sentence) {
+      <app-failed-read [sentence]="sentence" (again)="mine.read()" />
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>

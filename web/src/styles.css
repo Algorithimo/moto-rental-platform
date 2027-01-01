@@ -112,6 +112,8 @@ td[data-head='Year'] { white-space: nowrap; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 /* the component of the pages draws nothing of its own: its "nav" is what is laid out */
 app-pages { display: contents; }
+/* as the pages: the message, the button and the box are rows of the screen */
+app-failed-read, app-not-registered { display: contents; }
 .pager nav.pager { flex: 1; }
 /* on the narrowest window the count wraps between the two buttons, and "Next" stays on their line */
 .pager nav.pager p { flex: 1 1 0; min-width: 6rem; }

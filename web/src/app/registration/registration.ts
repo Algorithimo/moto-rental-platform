@@ -1,17 +1,53 @@
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 
 import { ApiClient, Driver } from '../api/api-client';
 
 /** What is stored about the driver who is signed in (the prototype, screen "registration"). */
 @Component({
   selector: 'app-registration',
+  imports: [DatePipe, RouterLink],
   template: `
     <h1>My registration</h1>
-    <div class="message busy" role="status">
-      <span class="mark" aria-hidden="true"></span>
-      <p>Loading your registration</p>
-    </div>
+    @if (driver(); as driver) {
+      <dl class="facts">
+        <div>
+          <dt>Name</dt>
+          <dd>{{ driver.name }}</dd>
+        </div>
+        <div>
+          <dt>Company number (CNPJ)</dt>
+          <dd>{{ companyNumber(driver.cnpj) }}</dd>
+        </div>
+        <div>
+          <dt>Birth date</dt>
+          <dd>{{ driver.birthDate | date: 'd MMMM y' }}</dd>
+        </div>
+        <div>
+          <dt>Licence number (CNH)</dt>
+          <dd>{{ driver.cnhNumber }}</dd>
+        </div>
+        <div>
+          <dt>Licence category</dt>
+          <dd>{{ driver.cnhType }}</dd>
+        </div>
+      </dl>
+      <div class="message good" role="status">
+        <span class="mark" aria-hidden="true">✓</span>
+        <p>Licence photo: received</p>
+      </div>
+      <div class="actions">
+        <a class="button main" routerLink="/rent">Choose a motorcycle</a>
+        <a class="button second" routerLink="/registration/photo">Send another photo</a>
+      </div>
+    } @else {
+      <div class="message busy" role="status">
+        <span class="mark" aria-hidden="true"></span>
+        <p>Loading your registration</p>
+      </div>
+    }
   `,
 })
 export class Registration {
@@ -22,6 +58,10 @@ export class Registration {
 
   constructor() {
     this.read();
+  }
+
+  protected companyNumber(digits: string): string {
+    return digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
   }
 
   protected read(): void {

@@ -1,3 +1,4 @@
+import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
 
 describe('My registration', () => {
@@ -6,5 +7,24 @@ describe('My registration', () => {
 
     expect(screen.said('[role="status"] p')).toEqual(['Loading your registration']);
     expect(screen.http.expectOne(ME).request.method).toBe('GET');
+  });
+
+  it('UT-047 shows what is stored about the driver, with the photo received', async () => {
+    const screen = await openedAsDriver('/registration');
+
+    screen.http.expectOne(ME).flush(ok(D1));
+    screen.harness.detectChanges();
+
+    expect(screen.said('dl > div')).toEqual([
+      'Name Driver One',
+      'Company number (CNPJ) 12.345.678/0001-95',
+      'Birth date 15 May 1990',
+      'Licence number (CNH) 12345678901',
+      'Licence category A',
+    ]);
+    expect(screen.said('[role="status"] p')).toEqual(['Licence photo: received']);
+    expect(screen.link('Choose a motorcycle').getAttribute('href')).toBe('/rent');
+    expect(screen.link('Send another photo').getAttribute('href')).toBe('/registration/photo');
+    expect(screen.page().textContent).not.toContain(D1.id);
   });
 });

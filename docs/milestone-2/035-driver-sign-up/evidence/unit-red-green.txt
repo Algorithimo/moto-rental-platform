@@ -17,3 +17,21 @@ AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
  Test Files  1 passed (1)
       Tests  1 passed (1)
 
+=== red 3 (exit 1): **/registration.spec.ts
+     × UT-047 shows what is stored about the driver, with the photo received 17ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-047 shows what is stored about the driver, with the photo received
+AssertionError: expected [] to deeply equal [ 'Name Driver One', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 3 (exit 1): **/registration.spec.ts
+     × UT-047 shows what is stored about the driver, with the photo received 21ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-047 shows what is stored about the driver, with the photo received
+AssertionError: expected [ 'NameDriver One', …(4) ] to deeply equal [ 'Name Driver One', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+

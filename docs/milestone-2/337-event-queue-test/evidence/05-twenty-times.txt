@@ -1,0 +1,68 @@
+# Step 8. The case with the correction, twenty times in a row in each of the two conditions that produced the failure.
+# Each run is a new process with new containers, and has the two cases, Closed and Silent. The two series ran at the same time.
+$ for i in $(seq 1 20); do dotnet test <IntegrationTests.dll> --filter "FullyQualifiedName~EventQueueTests.With_the_database_out" --logger "console;verbosity=normal" || break; done
+
+## The final test: the answer of the event before the outage is lost (the condition of 4a)
+run 01: Closed Passed [18 s]; Silent Passed [23 s]
+run 02: Closed Passed [18 s]; Silent Passed [23 s]
+run 03: Closed Passed [17 s]; Silent Passed [23 s]
+run 04: Closed Passed [17 s]; Silent Passed [23 s]
+run 05: Closed Passed [18 s]; Silent Passed [23 s]
+run 06: Closed Passed [18 s]; Silent Passed [23 s]
+run 07: Closed Passed [18 s]; Silent Passed [23 s]
+run 08: Closed Passed [18 s]; Silent Passed [23 s]
+run 09: Closed Passed [18 s]; Silent Passed [23 s]
+run 10: Closed Passed [18 s]; Silent Passed [23 s]
+run 11: Closed Passed [18 s]; Silent Passed [23 s]
+run 12: Closed Passed [18 s]; Silent Passed [23 s]
+run 13: Closed Passed [17 s]; Silent Passed [23 s]
+run 14: Closed Passed [17 s]; Silent Passed [23 s]
+run 15: Closed Passed [18 s]; Silent Passed [23 s]
+run 16: Closed Passed [18 s]; Silent Passed [23 s]
+run 17: Closed Passed [18 s]; Silent Passed [23 s]
+run 18: Closed Passed [18 s]; Silent Passed [23 s]
+run 19: Closed Passed [18 s]; Silent Passed [23 s]
+run 20: Closed Passed [18 s]; Silent Passed [23 s]
+cases passed: 40, failed: 0
+
+## With the door that holds each answer for 300 ms, in place of the line that loses the answer (the condition of 4b)
++        // The row is there before the worker knows that it stored it: shut in between, the outage would keep this event
++        // at the head of the queue, and the others would never be tried (#337)
++        var warm = AnEvent();
++        await worker.PublishAsync(warm);
++        await Eventually.TrueAsync(() => Task.FromResult(worker.Probe.Handled(warm)), "the first connection open");
++        await api.ResetAsync();
++        worker.Door.HoldsAnswers = true;
+-        await Eventually.TrueAsync(async () => (await StoredAsync()).Count == 1, "the notification of the event sent before the outage", seen: Seen);
++        await Eventually.TrueAsync(() => Task.FromResult(worker.Probe.Handled(before)), "the event sent before the outage handled to the end", seen: Seen);
++    /// <summary>Temporary (#337): each answer of the database is held for 300 ms, and only then the outage is looked at.</summary>
++    public volatile bool HoldsAnswers;
++
++        HoldsAnswers = false;
+-            await Task.WhenAny(ForwardAsync(client, server), ForwardAsync(server, client));
++            await Task.WhenAny(ForwardAsync(client, server, answers: false), ForwardAsync(server, client, answers: true));
+-    private async Task ForwardAsync(TcpClient from, TcpClient to)
++    private async Task ForwardAsync(TcpClient from, TcpClient to, bool answers)
++                if (answers && HoldsAnswers) await Task.Delay(300);
+
+run 01: Closed Passed [17 s]; Silent Passed [24 s]
+run 02: Closed Passed [17 s]; Silent Passed [24 s]
+run 03: Closed Passed [17 s]; Silent Passed [24 s]
+run 04: Closed Passed [18 s]; Silent Passed [24 s]
+run 05: Closed Passed [17 s]; Silent Passed [24 s]
+run 06: Closed Passed [17 s]; Silent Passed [24 s]
+run 07: Closed Passed [17 s]; Silent Passed [24 s]
+run 08: Closed Passed [17 s]; Silent Passed [24 s]
+run 09: Closed Passed [17 s]; Silent Passed [24 s]
+run 10: Closed Passed [17 s]; Silent Passed [24 s]
+run 11: Closed Passed [17 s]; Silent Passed [24 s]
+run 12: Closed Passed [17 s]; Silent Passed [24 s]
+run 13: Closed Passed [17 s]; Silent Passed [24 s]
+run 14: Closed Passed [17 s]; Silent Passed [24 s]
+run 15: Closed Passed [17 s]; Silent Passed [24 s]
+run 16: Closed Passed [17 s]; Silent Passed [24 s]
+run 17: Closed Passed [17 s]; Silent Passed [24 s]
+run 18: Closed Passed [17 s]; Silent Passed [24 s]
+run 19: Closed Passed [17 s]; Silent Passed [24 s]
+run 20: Closed Passed [17 s]; Silent Passed [24 s]
+cases passed: 40, failed: 0

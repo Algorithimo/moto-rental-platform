@@ -1,0 +1,149 @@
+# Step 6. The other hypotheses, each forced on purpose, and the case repeated as it was before the correction.
+# Commit of the code: 4fc7365, plus the change shown in each part, undone after.
+$ dotnet test <IntegrationTests.dll> --filter "FullyQualifiedName~EventQueueTests.With_the_database_out" --logger "console;verbosity=normal"
+
+## Hypothesis 1. The events take turns (the consumer publishes a copy and acknowledges, in place of giving the event back)
+-                    _channel!.BasicNack(delivery.DeliveryTag, multiple: false, requeue: true);
++                    _channel!.BasicPublish(_options.ExchangeName, _options.RoutingKey, delivery.BasicProperties, Encoding.UTF8.GetBytes(message));
++                    _channel!.BasicAck(delivery.DeliveryTag, multiple: false);
+
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 2  0.0 to 3.1  InvalidOperationException
+  event 3  4.1 to 5.1  InvalidOperationException
+  event 4  7.1 to 8.1  InvalidOperationException
+  event 2  12.1 to 13.1  InvalidOperationException
+  event 3  21.1 to 22.1  InvalidOperationException
+  event 4  38.2 to 39.2  InvalidOperationException
+Failures by event: 1: 0, 2: 2, 3: 2, 4: 2
+In the queue: 2 ready (without the one that the worker holds), 1 consumer(s)
+Consumer: The event fe1787a4-84a7-475c-9932-eb1fef8ce319 stays in the queue: it failed for a reason that can pass, 1 in a row; next attempt in 00:00:01
+Consumer: The event 9a5fea31-1953-49fa-9be5-f63bff49f97d stays in the queue: it failed for a reason that can pass, 2 in a row; next attempt in 00:00:02
+Consumer: The event 921c8a4c-00ff-47be-84dc-c0cd8074514f stays in the queue: it failed for a reason that can pass, 3 in a row; next attempt in 00:00:04
+Consumer: The event fe1787a4-84a7-475c-9932-eb1fef8ce319 stays in the queue: it failed for a reason that can pass, 4 in a row; next attempt in 00:00:08
+Consumer: The event 9a5fea31-1953-49fa-9be5-f63bff49f97d stays in the queue: it failed for a reason that can pass, 5 in a row; next attempt in 00:00:16
+Consumer: The event 921c8a4c-00ff-47be-84dc-c0cd8074514f stays in the queue: it failed for a reason that can pass, 6 in a row; next attempt in 00:00:32
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 2  0.0 to 0.0  InvalidOperationException
+  event 3  1.0 to 1.0  InvalidOperationException
+  event 4  3.1 to 3.1  InvalidOperationException
+  event 2  7.1 to 7.1  InvalidOperationException
+  event 3  15.1 to 15.1  InvalidOperationException
+  event 4  31.1 to 31.1  InvalidOperationException
+Failures by event: 1: 0, 2: 2, 3: 2, 4: 2
+In the queue: 2 ready (without the one that the worker holds), 1 consumer(s)
+Consumer: The event 007bc3fe-1a59-4ae9-81b2-700206e4e2bd stays in the queue: it failed for a reason that can pass, 1 in a row; next attempt in 00:00:01
+Consumer: The event ca566fbe-cc32-4b5c-b126-2819dad0037e stays in the queue: it failed for a reason that can pass, 2 in a row; next attempt in 00:00:02
+Consumer: The event bcab6661-744e-48c9-920a-1804fe202e8c stays in the queue: it failed for a reason that can pass, 3 in a row; next attempt in 00:00:04
+Consumer: The event 007bc3fe-1a59-4ae9-81b2-700206e4e2bd stays in the queue: it failed for a reason that can pass, 4 in a row; next attempt in 00:00:08
+Consumer: The event ca566fbe-cc32-4b5c-b126-2819dad0037e stays in the queue: it failed for a reason that can pass, 5 in a row; next attempt in 00:00:16
+Consumer: The event bcab6661-744e-48c9-920a-1804fe202e8c stays in the queue: it failed for a reason that can pass, 6 in a row; next attempt in 00:00:32
+Test Run Failed.
+Total tests: 2
+     Failed: 2
+ Total time: 2,5335 Minutes
+
+## Hypothesis 2. One attempt takes very long. As the plan says (only the limit of a command, 30 s): the case passes, in 51 s
+-        (database.Host, database.Port, database.Timeout, database.CommandTimeout) = ("127.0.0.1", Door.Port, 1, 1);
++        (database.Host, database.Port, database.Timeout, database.CommandTimeout) = ("127.0.0.1", Door.Port, 1, 30);
+
+  Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [16 s]
+  Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [51 s]
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 1,6395 Minutes
+
+## Hypothesis 2, with the limit of opening a connection at 30 s too (not in the plan): the silent case expires
+-        (database.Host, database.Port, database.Timeout, database.CommandTimeout) = ("127.0.0.1", Door.Port, 1, 1);
++        (database.Host, database.Port, database.Timeout, database.CommandTimeout) = ("127.0.0.1", Door.Port, 30, 30);
+
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+  event 2  0.0 to now, not ended
+Failures by event: 1: 0, 2: 0, 3: 0, 4: 0
+In the queue: 2 ready (without the one that the worker holds), 1 consumer(s)
+  Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [16 s]
+Test Run Failed.
+Total tests: 2
+     Passed: 1
+     Failed: 1
+ Total time: 1,7882 Minutes
+
+## Hypothesis 3. The consumer is gone (the worker is stopped after the door shuts)
++        await worker.StopAsync();
+
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+Failures by event: 1: 0, 2: 0, 3: 0, 4: 0
+In the queue: 3 ready (without the one that the worker holds), 0 consumer(s)
+Consumer: Fatal error in MotorcycleEventConsumer
+  Failed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [1 m 1 s]
+  Error Message:
+   Not true after 60 s: a fourth failure of the first event, or an event set aside
+Attempts that failed or did not end, in order (seconds since the first attempt):
+Failures by event: 1: 0, 2: 0, 3: 0, 4: 0
+In the queue: 3 ready (without the one that the worker holds), 0 consumer(s)
+Consumer: Fatal error in MotorcycleEventConsumer
+Test Run Failed.
+Total tests: 2
+     Failed: 2
+ Total time: 2,5230 Minutes
+
+## The case as it was before the guard line and the correction, repeated
+# Only one line was added, which prints what the probe saw when the wait of the fourth failure ends:
++        TestContext.Current.TestOutputHelper!.WriteLine($"processors {Environment.ProcessorCount}{Environment.NewLine}{worker.Probe.Tell([before, .. during])}");
+
+### Ten times, free machine
+     20 Failures by event: 1: 0, 2: 4, 3: 0, 4: 0
+     20 processors 12
+passed: 20, failed: 0
+
+### Ten times, on one processor (ProcessorAffinity = 1)
+     20 Failures by event: 1: 0, 2: 4, 3: 0, 4: 0
+     20 processors 1
+passed: 20, failed: 0
+
+### The time of each attempt in the 40 cases above (4 attempts each, always of event 2, the first of the outage)
+72 attempts of 0.0 s
+8 attempts of 0.1 s
+52 attempts of 1.0 s
+8 attempts of 1.1 s
+2 attempts of 3.0 s
+18 attempts of 3.1 s
+
+### One of them in full
+  Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Silent) [23 s]
+  Standard Output Messages:
+ processors 12
+ Attempts that failed or did not end, in order (seconds since the first attempt):
+   event 2  0.0 to 3.1  InvalidOperationException
+   event 2  4.1 to 5.1  InvalidOperationException
+   event 2  7.1 to 8.1  InvalidOperationException
+   event 2  12.1 to 13.1  InvalidOperationException
+ Failures by event: 1: 0, 2: 4, 3: 0, 4: 0
+  Passed EventQueueTests.With_the_database_out_for_longer_than_three_attempts_each_event_is_stored_once_after_it_returns(outage: Closed) [16 s]
+  Standard Output Messages:
+ processors 12
+ Attempts that failed or did not end, in order (seconds since the first attempt):
+   event 2  0.0 to 0.0  InvalidOperationException
+   event 2  1.0 to 1.0  InvalidOperationException
+   event 2  3.0 to 3.1  InvalidOperationException
+   event 2  7.1 to 7.1  InvalidOperationException
+ Failures by event: 1: 0, 2: 4, 3: 0, 4: 0
+Test Run Successful.
+Total tests: 2
+     Passed: 2
+ Total time: 1,1419 Minutes
+
+### The whole integration suite, once
+Passed!  - Failed:     0, Passed:   894, Skipped:     0, Total:   894, Duration: 3 m 42 s - MotorcycleRental.IntegrationTests.dll (net10.0)

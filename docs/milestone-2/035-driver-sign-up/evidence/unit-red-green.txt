@@ -120,3 +120,16 @@ AssertionError: expected [ 'Rent', 'My rentals', …(3) ] to not include 'Choose
  Test Files  1 passed (1)
       Tests  7 passed (7)
 
+=== red 9 (exit 1): **/registration.spec.ts
+     × UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration 29ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration
+AssertionError: expected '/registration' to be '/registration/sign-up' // Object.is equality
+Expected: "/registration/sign-up"
+Received: "/registration"
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+
+=== green 9 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+

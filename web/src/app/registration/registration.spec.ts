@@ -1,8 +1,31 @@
+import { Location } from '@angular/common';
+import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { DRIVER, FakeProvider, provideApp } from '../auth/testing';
 
 import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
+
+/** A driver who is not registered comes back from the provider: the shell is not there yet. */
+async function signedInAndNotRegistered() {
+  sessionStorage.clear();
+  const provider = new FakeProvider();
+  provider.completion = DRIVER;
+  TestBed.configureTestingModule({ providers: provideApp(provider) });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl('/status');
+  await harness.navigateByUrl('/signin/callback?code=the-code&state=the-state');
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne(ME).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+  await harness.fixture.whenStable();
+  harness.detectChanges();
+  return { harness, http, url: () => TestBed.inject(Router).url };
+}
 
 /** The name and the value of each line of what is stored. */
 const facts = (screen: Awaited<ReturnType<typeof openedAsDriver>>) =>
@@ -108,5 +131,16 @@ describe('My registration', () => {
     expect(screen.said('a')).not.toContain('Choose a motorcycle');
     expect(screen.said('a')).toContain('Send another photo');
     expect(screen.page().textContent).toContain('Only A or AB can rent');
+  });
+
+  it('UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration', async () => {
+    const screen = await signedInAndNotRegistered();
+
+    expect(screen.url()).toBe('/registration/sign-up');
+    expect(screen.harness.fixture.nativeElement.querySelector('h1')?.textContent).toBe('Sign up as a driver');
+
+    TestBed.inject(Location).back();
+    await screen.harness.fixture.whenStable();
+    expect(TestBed.inject(Location).path()).toBe('/status');
   });
 });

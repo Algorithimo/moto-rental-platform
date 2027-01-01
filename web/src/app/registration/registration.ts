@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Navigation, Router, RouterLink } from '@angular/router';
 
 import { ApiClient, Driver } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
@@ -86,6 +86,9 @@ export class Registration {
   protected readonly failure = signal<string | undefined>(undefined);
 
   private readonly api = inject(ApiClient);
+  private readonly router = inject(Router);
+  // after the sign-in the navigation has ended when the shell creates this screen, and with the shell there it has not
+  private readonly arrived = signedInBy(this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation());
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
@@ -105,11 +108,20 @@ export class Registration {
         next: (driver) => this.driver.set(driver),
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 404) {
-            this.unregistered.set(true);
+            if (this.arrived) {
+              void this.router.navigateByUrl('/registration/sign-up', { replaceUrl: true });
+            } else {
+              this.unregistered.set(true);
+            }
           } else {
             this.failure.set(sentenceOf(error));
           }
         },
       });
   }
+}
+
+/** Back and Forward bring the state of a navigation again, and then it is not a sign-in. */
+function signedInBy(navigation: Navigation | null): boolean {
+  return navigation?.trigger !== 'popstate' && !!navigation?.extras.state?.['signedIn'];
 }

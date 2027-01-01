@@ -572,7 +572,7 @@ describe('rent, an end that is not known', () => {
 });
 
 describe('rent, a token that ends before the confirmation', () => {
-  async function signedInAs(renewal: FakeProvider['renewal'], beforeTheAnswer = () => {}) {
+  async function signedInAs(renewal: FakeProvider['renewal'], beforeTheAnswer: () => unknown = () => undefined) {
     const provider = new FakeProvider();
     provider.completion = DRIVER;
     provider.renewal = renewal;

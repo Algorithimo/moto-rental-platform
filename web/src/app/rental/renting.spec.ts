@@ -19,6 +19,9 @@ const HAS_RENTAL = 'Driver already has an active rental';
 type Answer = (request: ReturnType<HttpTestingController['expectOne']>) => void;
 const refusal = (status: number, detail: string): Answer => (request) => request.flush({ title: 'Refused', status, detail }, { status, statusText: 'Refused' });
 
+/** The errors are what these tests send: what they ask about is the key. */
+const ignore = () => undefined;
+
 describe('Renting, the keys', () => {
   let http: HttpTestingController;
   let renting: Renting;
@@ -38,7 +41,7 @@ describe('Renting, the keys', () => {
 
   /** Presses for this choice, and gives the request that left. */
   function send(choice = CHOICE) {
-    const subscription = renting.rent(choice).subscribe({ error: () => {} });
+    const subscription = renting.rent(choice).subscribe({ error: ignore });
     const request = http.expectOne(URL);
     return { request, subscription, key: request.request.headers.get('Idempotency-Key')! };
   }
@@ -133,7 +136,7 @@ describe('Renting, the keys', () => {
   it('says of an answer whether it came by a repeat', () => {
     const repeated: boolean[] = [];
     const press = () => {
-      renting.rent(CHOICE).subscribe({ next: (answer) => repeated.push(answer.repeated), error: () => {} });
+      renting.rent(CHOICE).subscribe({ next: (answer) => repeated.push(answer.repeated), error: ignore });
       return http.expectOne(URL);
     };
 

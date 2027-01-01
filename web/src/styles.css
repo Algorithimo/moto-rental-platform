@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #e4e9ee; color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
-h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
 h1 { font-size: 1.625rem; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
 a { color: var(--plate); text-underline-offset: .2em; }
@@ -77,9 +77,9 @@ form { display: grid; gap: 1.25rem; }
 form.narrow { max-width: 30rem; }
 .field { display: grid; gap: .25rem; min-width: 0; }
 .field label { font-weight: 600; }
-.field input { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; font: inherit; color: var(--ink); background: #fff; border: 1px solid #76828f; border-radius: 6px; }
-.field input:disabled { background: var(--wash); color: var(--soft); border-color: var(--line); opacity: 1; }
-.field.wrong input { border: 2px solid var(--bad); }
+.field input, .field select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; font: inherit; color: var(--ink); background: #fff; border: 1px solid #76828f; border-radius: 6px; }
+.field input:disabled, .field select:disabled { background: var(--wash); color: var(--soft); border-color: var(--line); opacity: 1; }
+.field.wrong input, .field.wrong select { border: 2px solid var(--bad); }
 .field .error { color: var(--bad); font-weight: 600; font-size: .9375rem; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
 .search { display: flex; align-items: end; gap: .75rem; }
@@ -117,3 +117,9 @@ app-pages { display: contents; }
 .pager nav.pager p { flex: 1 1 0; min-width: 6rem; }
 .pager p { font-size: .9375rem; text-align: center; }
 .pager button { padding-inline: .75rem; }
+
+/* Driver: what is stored about them */
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--soft); }
+/* a long name wraps and does not widen the page */
+.facts dd { min-width: 0; overflow-wrap: anywhere; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }

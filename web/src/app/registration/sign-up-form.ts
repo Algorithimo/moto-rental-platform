@@ -109,20 +109,17 @@ export class SignUpForm {
     { name: 'birthDate', label: 'Birth date', type: 'date' },
     { name: 'cnhNumber', label: 'Licence number (CNH)', numeric: true },
   ];
-  protected readonly unregistered = signal(false);
-
-  protected readonly sending = signal(false);
-  protected readonly registered = signal(false);
   protected readonly already = ALREADY;
-
+  /** What the read of the registration brought: neither yet while it runs. */
+  protected readonly registered = signal(false);
+  protected readonly unregistered = signal(false);
   /** Why the read brought nothing. */
   protected readonly failure = signal<string | undefined>(undefined);
-
+  protected readonly sending = signal(false);
   /** The mistake of each field, told under it. */
   protected readonly errors = signal<Partial<Typed>>({});
   /** What is told on top of the form. */
   protected readonly refused = signal<string | undefined>(undefined);
-
   /** No answer arrived, so the person may be registered. */
   protected readonly lost = signal(false);
 

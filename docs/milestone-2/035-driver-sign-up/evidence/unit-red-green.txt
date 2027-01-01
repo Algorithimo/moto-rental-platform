@@ -484,3 +484,14 @@ AssertionError: expected false to be true // Object.is equality
  Test Files  1 failed (1)
       Tests  1 failed | 19 passed (20)
 
+=== red 34 (exit 1): **/licence-photo.spec.ts
+     × UT-037 asks who has no photo to choose one, and says which 61ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-037 asks who has no photo to choose one, and says which
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers/me", found none.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 34 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+

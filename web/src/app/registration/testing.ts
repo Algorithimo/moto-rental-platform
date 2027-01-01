@@ -25,3 +25,5 @@ export function openedAsDriver(url: string) {
   provider.completion = DRIVER;
   return openedAt(url, provider);
 }
+
+export const NO_PHOTO: Driver = { ...D1, cnhImageUrl: null, cnhImageReceived: false };

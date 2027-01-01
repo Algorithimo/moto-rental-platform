@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { APP_CONFIG } from '../config/app-config';
@@ -237,5 +237,18 @@ describe('ApiClient, the photo of the licence', () => {
     expect(request.request.headers.has('Content-Type')).toBe(false);
     request.flush(stored);
     expect(told).toEqual([D1]);
+  });
+
+  it('tells the part of the file already sent, with or with no total, 100 at most', () => {
+    send();
+    const request = photo();
+
+    request.event({ type: HttpEventType.UploadProgress, loaded: 50, total: 400 });
+    request.event({ type: HttpEventType.UploadProgress, loaded: 101 });
+    // what was sent counts the envelope of the file too
+    request.event({ type: HttpEventType.UploadProgress, loaded: 300, total: 300 });
+    request.flush(stored);
+
+    expect(told).toEqual([25, 51, 100, D1]);
   });
 });

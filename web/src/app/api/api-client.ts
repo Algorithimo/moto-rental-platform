@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, of, switchMap, timeout } from 'rxjs';
+import { catchError, map, mergeMap, Observable, of, switchMap, timeout } from 'rxjs';
 
 import { APP_CONFIG } from '../config/app-config';
 
@@ -127,13 +127,26 @@ export class ApiClient {
     );
   }
 
-  /** Reads who is registered first: a 401 of that read renews the token, which the photo may not get to see (D273). */
-  sendLicencePhoto(file: File): Observable<Driver> {
+  /**
+   * The part already sent, from 0 to 100, and then the driver. It reads who is registered first: a 401 of that read renews
+   * the token, which the photo may not get to see (D273).
+   */
+  sendLicencePhoto(file: File): Observable<number | Driver> {
     return this.myRegistration().pipe(
       switchMap(({ id }) => {
         const form = new FormData();
         form.append('file', file);
-        return this.http.post<Success<Driver>>(`${this.config.apiUrl}/api/drivers/${id}/cnh-image`, form).pipe(map(({ data }) => data));
+        return this.http
+          .post<Success<Driver>>(`${this.config.apiUrl}/api/drivers/${id}/cnh-image`, form, { reportProgress: true, observe: 'events' })
+          .pipe(
+            mergeMap((event): (number | Driver)[] => {
+              if (event.type === HttpEventType.UploadProgress) {
+                // "total" may be missing, and "loaded" counts the envelope of the file too
+                return [Math.min(100, Math.round((event.loaded / file.size) * 100))];
+              }
+              return event.type === HttpEventType.Response ? [event.body!.data] : [];
+            }),
+          );
       }),
     );
   }

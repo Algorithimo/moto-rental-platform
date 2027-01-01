@@ -428,3 +428,17 @@ AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
  Test Files  1 passed (1)
       Tests  15 passed (15)
 
+=== red 31 (exit 1): **/api-client.spec.ts
+     × tells the part of the file already sent, with or with no total, 100 at most 10ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > tells the part of the file already sent, with or with no total, 100 at most
+AssertionError: expected [ { …(11) } ] to deeply equal [ 25, 51, 100, { …(11) } ]
+- Expected
++ Received
+      "cnhImageReceived": true,
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+
+=== green 31 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+

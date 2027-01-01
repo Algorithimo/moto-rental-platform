@@ -208,3 +208,21 @@ AssertionError: expected [ undefined, undefined, …(3) ] to deeply equal [ 'CNH
  Test Files  1 passed (1)
       Tests  4 passed (4)
 
+=== red 16 (exit 1): **/driver-rules.spec.ts
+     × asks for a driver from 18 to 100 years old, by the day 6ms
+     × counts the years of who was born on 29 February as the API does 1ms
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > asks for a driver from 18 to 100 years old, by the day
+AssertionError: expected [ undefined, undefined, …(4) ] to deeply equal [ 'Birth date is required', …(5) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > counts the years of who was born on 29 February as the API does
+AssertionError: expected undefined to be 'Driver must be at least 18 years old' // Object.is equality
+- Expected:
++ Received:
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+
+=== green 16 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+

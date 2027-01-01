@@ -48,4 +48,28 @@ describe('the rules of the sign-up', () => {
     ]);
     expect(['', 'A', 'B', 'AB'].map((type) => said('cnhType', type))).toEqual(['CNH type is required: A, B or AB', undefined, undefined, undefined]);
   });
+
+  it('asks for a driver from 18 to 100 years old, by the day', () => {
+    // today is 10 June 2030
+    const typed = ['', '2012-06-10', '2012-06-11', '1930-06-10', '1930-06-09', '20000-01-01'];
+
+    expect(typed.map((birthDate) => said('birthDate', birthDate))).toEqual([
+      'Birth date is required',
+      undefined,
+      'Driver must be at least 18 years old',
+      undefined,
+      'Birth date cannot be more than 100 years ago',
+      'Driver must be at least 18 years old',
+    ]);
+  });
+
+  it('counts the years of who was born on 29 February as the API does', () => {
+    const born = '2012-02-29';
+
+    expect(said('birthDate', born, new Date(2030, 1, 28))).toBe('Driver must be at least 18 years old');
+    expect(said('birthDate', born, new Date(2030, 2, 1))).toBeUndefined();
+    // on a 29 February, the day 18 years before is the 28th
+    expect(said('birthDate', '2010-02-28', new Date(2028, 1, 29))).toBeUndefined();
+    expect(said('birthDate', '2010-03-01', new Date(2028, 1, 29))).toBe('Driver must be at least 18 years old');
+  });
 });

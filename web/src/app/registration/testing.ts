@@ -1,4 +1,6 @@
 import { Driver } from '../api/api-client';
+import { DRIVER, FakeProvider } from '../auth/testing';
+import { openedAt } from '../motorcycles/testing';
 
 /** What the API answered about the driver of the functional cases, copied from a running copy of it. */
 export const D1: Driver = {
@@ -14,3 +16,12 @@ export const D1: Driver = {
   createdAt: '2027-01-01T14:29:30.11875Z',
   updatedAt: '2027-01-01T14:29:49.0794004Z',
 };
+
+export const ME = 'http://api.test/api/drivers/me';
+
+/** The application with a driver signed in, on this address. */
+export function openedAsDriver(url: string) {
+  const provider = new FakeProvider();
+  provider.completion = DRIVER;
+  return openedAt(url, provider);
+}

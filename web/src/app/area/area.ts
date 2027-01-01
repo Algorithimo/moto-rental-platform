@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { ApiClient } from '../api/api-client';
 import { AreaOf } from './areas';
 
-/** Stands in for a screen until #35 and #36 build it. Its request shows that the token works, is renewed and is refused. */
+/** Stands in for a screen until #36 builds it. Its request shows that the token works, is renewed and is refused. */
 @Component({
   selector: 'app-area',
   template: `

@@ -8,6 +8,7 @@ import { MotorcycleForm } from './motorcycles/motorcycle-form';
 import { MotorcycleList } from './motorcycles/motorcycle-list';
 import { NotificationList } from './notifications/notification-list';
 import { NotFound } from './not-found/not-found';
+import { Registration } from './registration/registration';
 import { Shell } from './shell/shell';
 import { Callback } from './signin/callback';
 import { SignIn } from './signin/sign-in';
@@ -28,6 +29,7 @@ export const routes: Routes = [
       { path: 'motorcycles', component: MotorcycleList, canActivate: [has('admin')] },
       { path: 'motorcycles/new', component: MotorcycleForm, canActivate: [has('admin')] },
       { path: 'notifications', component: NotificationList, canActivate: [has('admin')] },
+      { path: 'registration', component: Registration, canActivate: [has('driver')] },
       // the areas whose screens are still to come
       ...AREAS.filter(({ reads }) => reads).map((area) => ({ path: area.path, component: Area, canActivate: [has(area.role)], data: area })),
     ],

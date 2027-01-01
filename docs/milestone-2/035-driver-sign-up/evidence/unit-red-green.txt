@@ -4,3 +4,16 @@
  Test Files  1 passed (1)
       Tests  13 passed (13)
 
+=== red 2 (exit 1): **/registration.spec.ts
+     × UT-046 says "Loading your registration" while the API is asked 63ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-046 says "Loading your registration" while the API is asked
+AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 2 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+

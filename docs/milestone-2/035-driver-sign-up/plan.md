@@ -65,7 +65,7 @@ Three routes inside the shell, role `driver`, folder `web/src/app/registration/`
 
 1. Each of the three reads `GET /api/drivers/me` when it opens; none keeps the driver for the others.
 2. After the sign-in a new driver lands on the form, and after the sign-up on the photo.
-3. The photo is checked by name and size when it is chosen; then it is sent with its progress.
+3. The photo is checked by name and size when it is chosen. "Send" reads `/me` again, which renews a token that ended (D273), and then sends the photo with its progress.
 4. The menu "My registration" stays marked on the three (`web/src/app/shell/shell.ts:19` matches the beginning of the address).
 
 ### Decisions taken in this plan
@@ -74,13 +74,14 @@ The coder adds them to `docs/milestones.md`.
 
 | # | Decision | Reason, and what was not chosen |
 |---|---|---|
-| D266 | `signin/callback.ts` navigates with the state `{ signedIn: true }`. `/registration` that reads 404 in that navigation goes to the form with `replaceUrl`; opened any other way it says "You are not registered as a driver yet" | UT-002 and UT-029 ask for the form after the sign-in, UT-049 for the other state from the menu. `firstScreen()` and its tests do not change. Not chosen: the form as first screen, which would greet every registered driver with "You are already registered"; a mark in the address |
+| D266 | `signin/callback.ts` navigates with the state `{ signedIn: true }`. `/registration` that reads 404 in that navigation goes to the form with `replaceUrl`; opened any other way it says "You are not registered as a driver yet". The state is read in the constructor from `currentNavigation() ?? lastSuccessfulNavigation()`, and ignored when the trigger is `popstate` | The callback is outside the shell, so the screen is created after that navigation ended and `currentNavigation()` is null by then. The order matters: with the shell already there, `lastSuccessfulNavigation()` is the navigation before, and `currentNavigation()` is not null. UT-002 and UT-029 ask for the form after the sign-in, UT-049 for the other state from the menu. `firstScreen()` and its tests do not change. Not chosen: the form as first screen, which would greet every registered driver with "You are already registered"; a mark in the address |
 | D267 | The time limit of the upload is 30 seconds **with no progress**, not for the whole upload | 5 MB on a slow connection takes longer than 30 seconds while it works. Not chosen: `LIMIT` for the whole; no limit, which waits as long as the browser does |
 | D268 | The name (ending in `.png`, `.bmp`, `.jpg` or `.jpeg`, any case) and the size (over 5 x 1024 x 1024 bytes) are refused when the file is chosen, with the sentences of the API. The first bytes are left to the API, whose refusal is shown in the same place | The criterion asks for the type before the upload. `accept` only helps: a person can pick "all files". Not chosen: reading the first bytes in the page, a second copy of a rule |
 | D269 | 400 and 413 of the photo are of the file: the screen offers "Choose another". Anything else (no answer, 404, 409, 429, 500) keeps the file and offers "Send again" | PA-102, and repeating the same refused file cannot help. "File is required" (UT-042) is drawn with the box to choose; here it has the same layout as the other refusals |
 | D270 | The screen knows "already registered" by comparing the 409 with that one sentence, which it also writes itself when `/me` answers 200 | One constant. If the API changes it, the person still reads the sentence of the API over the form, and check B3 fails. Not chosen: one more read after each 409, with failures of its own |
 | D271 | A driver of category B is not told "You can rent now" and is not offered "Choose a motorcycle"; they read "Only A or AB can rent" | The prototype draws category A only. To tell B that they can rent is false (FR-17) |
 | D272 | No preview of the photo | The policy of the page is `img-src 'self'`, and the prototype draws none |
+| D273 | `sendLicencePhoto(file)` reads `/me` first and sends the photo to the id it answers; "Send again" does both again | A 401 to a large body may reach the browser as a broken connection: Kestrel answers, drains the body for 5 seconds at most and closes. The interceptor renews only on a 401 it sees (`web/src/app/auth/auth.interceptor.ts:34`), so with an ended token "Send again" would fail for ever. The read has no body, so its 401 arrives and the token is renewed. It costs one small request, and the screen passes no id. Not chosen: renewing before every upload, or reading the end of the token in the page, which need a new way into `Session`; treating "no answer" as 401 in the interceptor, which would renew on every fall of the network |
 
 ## Alternatives considered
 
@@ -160,7 +161,12 @@ D1 is the driver of the functional cases. "Stored" is what the API keeps. Unless
 | 413 whose answer arrives as a broken connection | As with no answer. Only for a file that the screen let pass | The photo of before |
 | Pressed twice | One request | One photo |
 | They leave while it is sent | The request is cancelled. If all had arrived, it may be stored; the screen, opened again, says what there is | The photo of before or the new one |
-| **Token** ended during either call | The interceptor renews once and the whole request is repeated; the progress starts again. The wait for the renewal counts in the 30 seconds with no progress | Once: a request refused with 401 stored nothing |
+| The read before the photo gets no answer in 30 seconds, or a 429 or 500 | As the same failure of the photo: no answer or its sentence, the file and "Send again". The photo does not leave | The photo of before |
+| The read before the photo answers 404 | "Driver not found", the file and "Send again" | Nothing |
+| **Token** ended before the sign-up | The interceptor renews once and repeats the request | One driver: a request refused with 401 stored nothing |
+| Token ended before "Send" | The read gets the 401, the interceptor renews once, and the photo leaves once with the new token. "Sending the photo" is shown from the press | One photo |
+| Token ends between the read and the photo | If the 401 arrives: renewal, and the whole photo again, the progress from the start. If it arrives as a broken connection: as with no answer, and "Send again" works, because its read renews | The photo of before, and then the new one |
+| Token ends while the photo is being sent | Nothing changes: the API checks it when the request begins | The new one |
 | The renewal is refused or not answered | The sign-in, with its sentence (PA-119). What was typed or chosen is lost, accepted in PA-126 | Nothing |
 | The role was taken away (403) | "Your account may not open this page" | Nothing |
 
@@ -174,8 +180,8 @@ Each slice ends with `npm run lint`, `npm test` and `npm run build` green, and i
 
 1. `api/api-client.spec.ts`: `myRegistration()` asks `GET /api/drivers/me` and gives the driver out of the envelope.
 2. `registration/registration.spec.ts`: UT-046, UT-047, UT-048, UT-050 with "Try again", UT-049.
-3. The same file: the birth date is the same day with the browser in another time zone (format it from the text before the `T`, or prove that the pipe does it); category B has no "Choose a motorcycle".
-4. After the sign-in with 404: lands on `/registration/sign-up`, and the history has no `/registration`. In this slice the address has a screen with its title only; no text about being built.
+3. The same file: the birth date is the same day with the browser in another time zone (`DatePipe` reads it as local, so the text is not cut); category B has no "Choose a motorcycle".
+4. After the sign-in with 404: lands on `/registration/sign-up`, and the history has no `/registration`. The test goes through `/signin/callback` with the shell not there yet; one that starts inside the shell passes with the wrong code. A second test: after that landing, "My registration" in the menu says "You are not registered as a driver yet" and does not move. In this slice the address has a screen with its title only; no text about being built.
 5. `auth/guards.spec.ts` (`OF_DRIVER`) and `app.spec.ts` (`INSIDE`) gain the routes of each slice. `signin/callback.spec.ts`: no change expected.
 6. `shell.spec.ts` UT-106: stays green with no change; the harness has no answer for `/me`, which is the loading state.
 
@@ -186,12 +192,13 @@ Each slice ends with `npm run lint`, `npm test` and `npm run build` green, and i
 
 ### Slice 3: the photo
 
-1. `api/api-client.spec.ts`: `sendLicencePhoto(id, file)` posts a `FormData` with `file` and sets no `Content-Type`; gives the percentage and then the driver; fails after 30 seconds with no event; goes on past 30 seconds while events come; is cancelled by the unsubscription.
-2. `registration/licence-photo.spec.ts`: UT-037 to UT-045, sizes of exactly 5 MB and one byte more, extension in capitals, 413 and 400 of the API, PA-102 with the same file sent again, 409, second press, leaving, not registered, failed read, category B, the same file chosen twice in a row (empty the value of the input after each choice).
+1. `api/api-client.spec.ts`: `sendLicencePhoto(file)` reads `/me` and then posts to the id of the answer a `FormData` with `file`, with no `Content-Type` set; gives the percentage, also when the event has no `total`, and then the driver; fails after 30 seconds with no event; goes on past 30 seconds while events come; is cancelled by the unsubscription, during the read too. When the read fails, no photo leaves. With the interceptor: the read answers 401, one renewal, and one photo leaves, with the new token. The photo ends with status 0 and it is called again: it reads `/me` again.
+2. `registration/licence-photo.spec.ts`: UT-037 to UT-045, sizes of exactly 5 MB and one byte more, extension in capitals, 413 and 400 of the API, PA-102 with the same file sent again, 409, second press, leaving, not registered, failed read, category B, a failed read before the photo (the file stays), the same file chosen twice in a row (the value of the input is emptied after each choice). jsdom has no `DataTransfer`: put the file with `Object.defineProperty(input, 'files', { value: [file], configurable: true })` and a `change` event. That property is not emptied by `value = ''`, so the test of the same file looks at the assignment of `value`, and B5 proves it in the browser.
 
 Design that the tests ask for, and no more:
 
-- `sendLicencePhoto` is an `Observable<number | Driver>`: `reportProgress: true, observe: 'events'`, `timeout(LIMIT)` **before** any filter of the events, so that each event starts the count again.
+- `sendLicencePhoto` is an `Observable<number | Driver>`: `reportProgress: true, observe: 'events'`, `timeout(LIMIT)` **before** any filter of the events, so that each event starts the count again. The read is `myRegistration()` with its own limit, joined by `switchMap`; the limit of the upload is on the `post`, not on both.
+- The percentage is `loaded` over `file.size`, 100 at most: `total` may be missing, and `loaded` counts the envelope too.
 - The progress is the element `<progress>`, with a name for who does not see it. No `style` attribute: the policy refuses it.
 - "Choose the photo" and "Choose another" are buttons that open a hidden `<input type="file" accept=".png,.bmp,.jpg,.jpeg">`.
 - From `docs/prototype/style.css` to `web/src/styles.css`, only what is used: `.field select`, `dl` and `dd`, `.facts`, `.drop`, `.file`, and the progress.
@@ -220,11 +227,11 @@ Files are chosen with `DOM.setFileInputFiles`; the photos are made by the script
 | B2 | Sign-up with punctuation, then a PNG | 201, photo screen, "Photo received"; the row has 14 and 11 digits |
 | B3 | Each mistake typed in the screen, and the same body sent to the API by the script | The sentences of both are equal, field by field; so are "You are already registered as a driver", the format and the size (RK-72) |
 | B4 | **The blob.** List the container `licence-photos` of the emulator, as `docs/milestone-1/024-licence-photo-storage/evidence/storage-check.mjs` does | One blob `cnh/<driver id>/<name>.png`, the name in `"Drivers"."CNHImageUrl"`, with the bytes that were sent |
-| B5 | "Send another photo", a JPEG | One blob, the new one |
+| B5 | "Send another photo", a JPEG; before "Send", "Choose another" and the same file again | The file is shown both times; one blob, the new one |
 | B6 | `cnh.gif` and a file over 5 MB | The sentence, and no request to `cnh-image` |
 | B7 | A text named `cnh.png` | The 400 of the API in the screen; the blob of before stays |
 | B8 | Exactly 5 MB with the network slowed by the browser so that it takes more than 30 seconds | The progress grows and it ends in "Photo received" |
-| B9 | A token that has ended, then a photo close to 5 MB | 401, one renewal, 200; one blob. Note what the browser receives for the 401 |
+| B9 | A token that has ended (20 seconds of life and the wait, as the script of #32 does), then a photo close to 5 MB, twice: at full speed, and with the network slowed so that the upload takes more than 5 seconds (15 or so) | Both times: the read 401, one renewal, the read 200, one `cnh-image` 200; one blob. As a control, on the slow network the script sends the same photo from the page with no valid token and writes down what the browser receives, a 401 or a broken connection: it is a record and fails nothing |
 | B10 | The database stopped, then the sign-up | 500 with its sentence; everything typed stays; started again, sending works |
 | B11 | The storage stopped, then a photo | 500 with its sentence, the file stays; started again, "Send again" works |
 | B12 | The answer of the sign-up, and then of a photo, is cut after the API did the work; sent again | UT-036 and then UT-035, one row; UT-045 and then "Photo received", one blob |
@@ -268,7 +275,7 @@ Files are chosen with `DOM.setFileInputFiles`; the photos are made by the script
 
 | Page | What goes stale |
 |---|---|
-| `CLAUDE.md` | Line 19, "the other screens are still to come (#35 to #37)"; the line of the front end, "244 tests". A pattern only if one was settled: the candidate is the time limit by silence of an upload (D267) |
+| `CLAUDE.md` | Line 19, "the other screens are still to come (#35 to #37)"; the line of the front end, "244 tests". A pattern only if one was settled: the candidates are the time limit by silence of an upload (D267) and the read before a large body (D273) |
 | `README.md` | Line 13, "As outras áreas ... (#35 a #37)": the sign-up, the photo and the registration exist; #36 and #37 remain |
 | `docs/guide/testing.md` | Line 12, 244 tests; a row for the browser check; any hurdle found |
 | `docs/architecture.md` | Line 73 and the version in line 3, "#35 to #37" |
@@ -280,23 +287,19 @@ Files are chosen with `DOM.setFileInputFiles`; the photos are made by the script
 | `docs/risk-analysis.md` | RK-72 covers the rules of the driver too (FR-33, B3); a line in the history; the version. No new risk: RK-78 stays free |
 | `docs/collaborations.md` | Section 5, what the front end does with the errors of these screens, and the version |
 | `docs/business-use-cases.md` | Only if a sentence says that the screen of the driver is not built |
-| `docs/milestones.md` | D266 to D272 |
+| `docs/milestones.md` | D266 to D273 |
 | `docs/roadmap.html` | 35 in `SNAPSHOT.closed`, line 85, and the date |
 | `docs/roadmap.md` | The row of the phase and a line of the history |
 | `docs/milestone-2/roadmap-andamento.md` | The row T83 |
 
-Totals of `check-artifacts.mjs` do not change: no identifier is created. Free numbers after this plan: D273, PA-138, RK-78, T84. PA-137 was left unused by #344 (`docs/milestone-2/344-csharp-lint/plan.md:85`).
+Totals of `check-artifacts.mjs` do not change: no identifier is created. Free numbers after this plan: D274, PA-138, RK-78, T84. PA-137 was left unused by #344 (`docs/milestone-2/344-csharp-lint/plan.md:85`).
 
 `docs/milestone-2/088-ui-test-cases/evidence/deliberate-breaks.mjs` takes cases of #34 as examples of an open issue (UT-022) and is out of date since #34 closed, not by this issue. It is evidence of #88 and is not corrected here.
 
 ## Not confirmed
 
-Said from knowledge of the libraries, because `node_modules` is not in the checkout. The first three decide code of slice 3; a red test or the browser check proves each.
+A researcher read, in the sources of the locked versions and running nothing, how the libraries behave (the upload progress of `HttpClient`, `timeout`, the router, jsdom, `DatePipe`, the end of a request in Kestrel), and the plan follows it. What is left:
 
-1. `HttpClient` of Angular 21.2, as `web/` configures it, uses `XMLHttpRequest` and reports the progress of what is sent. With the `fetch` backend it would not.
-2. The numeric `timeout` of rxjs 7.8 counts again after each value, and not once for the whole.
-3. When the API answers 401 or 413 before it reads a large body, the browser receives the status and not a broken connection. If it does not, the renewal never starts for a large photo: B9 is the check. The way out, without the API: read `/me` right before the upload, which renews the token.
-4. `Router.currentNavigation()` still has the state when the component is created from the callback. It works so for the list of #33.
-5. jsdom lets a test put files in an `<input type="file">`, by defining its `files`.
-6. `DatePipe` reads a date and time with no zone as local, so the day does not move.
-7. Some phones convert a HEIC photo to JPEG when `accept` names only these types. If one does not, the person reads the refusal of the format.
+1. Whether a 401, 413 or 429 answered before a large body was read survives the end of the connection on a slow network. The design does not depend on it: a 413 or 429 that is lost is told as "no answer". The control of B9 writes down what Chromium does.
+2. The same, and the progress, in Firefox and Safari: the browser check runs in Edge.
+3. Some phones convert a HEIC photo to JPEG when `accept` names only these types. If one does not, the person reads the refusal of the format.

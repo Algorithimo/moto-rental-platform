@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
@@ -15,9 +16,7 @@ namespace MotorcycleRental.Api.OpenApi
         {
             var responses = operation.Responses ??= [];
 
-#pragma warning disable CA1305 // a status code is the same digits in any culture
-            void Add(int status, string description) => responses.TryAdd(status.ToString(), new OpenApiResponse { Description = description });
-#pragma warning restore CA1305
+            void Add(int status, string description) => responses.TryAdd(status.ToString(CultureInfo.InvariantCulture), new OpenApiResponse { Description = description });
 
             Add(StatusCodes.Status429TooManyRequests, "Too many requests from this address: Retry-After says in how many seconds to try again.");
             if (operation.RequestBody is { Content: { } content })

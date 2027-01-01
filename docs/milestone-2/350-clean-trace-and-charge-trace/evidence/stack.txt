@@ -1,0 +1,137 @@
+## C1: the broker stopped
+outbox, broker out: 2 false BrokerUnreachableException: None of the specified endpoints were reachable
+
+(opened in the dashboard: trace e035c0de13a133f63f3f4e8be7453048, picture c1-broker-out.png)
+ok   while the broker is out the trace has the registration and no sending
+outbox, broker back: 5 true BrokerUnreachableException: None of the specified endpoints were reachable
+
+(opened in the dashboard: trace e035c0de13a133f63f3f4e8be7453048, picture c1-broker-back.png)
+ok   after it returns the trace has the sending, the handling and the insert
+
+## C2: follow.sh of that motorcycle
+Trace 1: http://localhost:48888/traces/detail/e035c0de13a133f63f3f4e8be7453048
+  21:13:30.005  api    | Motorcycle created: 6ce96086-2985-4f3b-a9a2-133920f28807
+  21:13:30.031  api    | Request completed: POST /api/admin/motorcycles - Status: 201 - Duration: 696ms - Caller: 583cf1ee-d9e0-4dba-a6f8-5c10572b4be7 - TraceId: e035c0de13a133f63f3f4e8be7453048
+  21:13:46.833  worker | Event b85e6556-96c7-43d2-8dee-08d5d82202cc was not sent at attempt 1; it is tried again, and the events after it wait RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints 
+  21:14:06.686  worker | Event b85e6556-96c7-43d2-8dee-08d5d82202cc was not sent at attempt 2; it is tried again, and the events after it wait RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints 
+  21:14:18.625  worker | Event b85e6556-96c7-43d2-8dee-08d5d82202cc was not sent at attempt 3; it is tried again, and the events after it wait RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints 
+  21:14:22.646  worker | Event b85e6556-96c7-43d2-8dee-08d5d82202cc was not sent at attempt 4; it is tried again, and the events after it wait RabbitMQ.Client.Exceptions.BrokerUnreachableException: None of the specified endpoints 
+  21:14:30.668  worker | RabbitMQ Publisher connected successfully
+  21:14:30.680  worker | Processing message: b85e6556-96c7-43d2-8dee-08d5d82202cc
+  21:14:30.685  worker | Message published: MotorcycleCreatedEvent with Id b85e6556-96c7-43d2-8dee-08d5d82202cc to exchange motorcycle.events with routing key motorcycle.created
+  21:14:30.759  worker | Motorcycle created event b85e6556-96c7-43d2-8dee-08d5d82202cc handled: Stored
+  21:14:30.759  worker | Message processed successfully on attempt 1
+ok   the warnings of the attempts are listed in the trace of the registration
+
+## C5: the confirmation of the broker lost (memory alarm: the publication is read only after it)
+outbox, alarm on: 1 false TimeoutException: The operation has timed out.
+outbox, alarm off: 2 true TimeoutException: The operation has timed out.; notifications stored: 1
+Trace 1: http://localhost:48888/traces/detail/e0afcbb4e7a48a517fa7549fa41f6bda
+  21:14:44.386  api    | Motorcycle created: b7155ed8-3603-4567-bf5f-1194587d625a
+  21:14:44.388  api    | Request completed: POST /api/admin/motorcycles - Status: 201 - Duration: 26ms - Caller: 583cf1ee-d9e0-4dba-a6f8-5c10572b4be7 - TraceId: e0afcbb4e7a48a517fa7549fa41f6bda
+  21:15:04.714  worker | Event 2ee0495e-5e13-4cac-ae59-ae2eaade2336 was not sent at attempt 1; it is tried again, and the events after it wait System.TimeoutException: The operation has timed out.    at RabbitMQ.Util.BlockingCell`
+  21:15:06.788  worker | Processing message: 2ee0495e-5e13-4cac-ae59-ae2eaade2336
+  21:15:06.793  worker | Message published: MotorcycleCreatedEvent with Id 2ee0495e-5e13-4cac-ae59-ae2eaade2336 to exchange motorcycle.events with routing key motorcycle.created
+  21:15:06.794  worker | Motorcycle created event 2ee0495e-5e13-4cac-ae59-ae2eaade2336 handled: Stored
+  21:15:06.794  worker | Message processed successfully on attempt 1
+  21:15:06.797  worker | Processing message: 2ee0495e-5e13-4cac-ae59-ae2eaade2336
+  21:15:06.799  worker | Motorcycle created event 2ee0495e-5e13-4cac-ae59-ae2eaade2336 handled: AlreadyHandled
+  21:15:06.799  worker | Message processed successfully on attempt 1
+
+(opened in the dashboard: trace e0afcbb4e7a48a517fa7549fa41f6bda, picture c5-confirmation-lost.png)
+
+## C3: the charges
+
+$ bash follow.sh 3d2ef549-51be-4044-842e-2536dc2addea
+Trace 1: http://localhost:48888/traces/detail/7949b730d77f5cfacea782d205e76bb2
+  21:15:26.867  api    | Rental created: 3d2ef549-51be-4044-842e-2536dc2addea
+  21:15:26.888  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 203ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: 7949b730d77f5cfacea782d205e76bb2
+Trace 2: http://localhost:48888/traces/detail/2fbe251a557384f670184435d24fea30
+  21:15:27.002  api    | Rental returned: 3d2ef549-51be-4044-842e-2536dc2addea
+  21:15:27.004  api    | Request completed: POST /api/rentals/3d2ef549-51be-4044-842e-2536dc2addea/return - Status: 200 - Duration: 75ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: 2fbe251a557384f670184435d24fea30
+Trace 3: http://localhost:48888/traces/detail/8d54fe479946b539b4201356f008cbf2
+  21:15:30.144  worker | The provider accepted the charge of rental 3d2ef549-51be-4044-842e-2536dc2addea: answered 201
+Trace 4: http://localhost:48888/traces/detail/4ed45ceaf26b315bb5b99d407cf3c210
+  21:15:32.119  api    | The rental 3d2ef549-51be-4044-842e-2536dc2addea was paid, by the event evt_3d2ef54951be4044842e2536dc2addea
+  21:15:32.120  api    | Request completed: POST /api/webhooks/payments - Status: 204 - Duration: 40ms - Caller: anonymous - TraceId: 4ed45ceaf26b315bb5b99d407cf3c210
+
+(opened in the dashboard: trace 8d54fe479946b539b4201356f008cbf2, picture c3-accepted-1.png)
+ok   accepted the charge: the trace listed by the id of the rental shows the call: 8d54fe479946b539b4201356f008cbf2
+
+$ bash follow.sh 68557c13-f04b-41dd-91ff-13ffe225b2b7
+Trace 1: http://localhost:48888/traces/detail/dbb831a226ea13cdee30c086b4303c80
+  21:15:27.067  api    | Rental created: 68557c13-f04b-41dd-91ff-13ffe225b2b7
+  21:15:27.067  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 23ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: dbb831a226ea13cdee30c086b4303c80
+Trace 2: http://localhost:48888/traces/detail/53f4026abca5a2b272c54e4a7e1e5443
+  21:15:27.121  api    | Rental returned: 68557c13-f04b-41dd-91ff-13ffe225b2b7
+  21:15:27.121  api    | Request completed: POST /api/rentals/68557c13-f04b-41dd-91ff-13ffe225b2b7/return - Status: 200 - Duration: 8ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: 53f4026abca5a2b272c54e4a7e1e5443
+Trace 3: http://localhost:48888/traces/detail/c8dbdca480f06b82fe9cbb47af46c4e5
+  21:15:30.145  worker | The provider accepted the charge of rental 68557c13-f04b-41dd-91ff-13ffe225b2b7: answered 201
+Trace 4: http://localhost:48888/traces/detail/05acae68570b595a29c7dcf51ef8cf44
+  21:15:32.128  api    | The rental 68557c13-f04b-41dd-91ff-13ffe225b2b7 was paid, by the event evt_68557c13f04b41dd91ff13ffe225b2b7
+  21:15:32.128  api    | Request completed: POST /api/webhooks/payments - Status: 204 - Duration: 48ms - Caller: anonymous - TraceId: 05acae68570b595a29c7dcf51ef8cf44
+
+(opened in the dashboard: trace c8dbdca480f06b82fe9cbb47af46c4e5, picture c3-accepted-2.png)
+ok   accepted the charge: the trace listed by the id of the rental shows the call: c8dbdca480f06b82fe9cbb47af46c4e5
+
+$ bash follow.sh 7632b3c7-824c-47de-8010-c0ed277ccff9
+Trace 1: http://localhost:48888/traces/detail/3271ad4ca43c94b8897023d9511eccfb
+  21:15:27.170  api    | Rental created: 7632b3c7-824c-47de-8010-c0ed277ccff9
+  21:15:27.171  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 7ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: 3271ad4ca43c94b8897023d9511eccfb
+Trace 2: http://localhost:48888/traces/detail/f5aede10c8f480e030ec57547889e753
+  21:15:27.218  api    | Rental returned: 7632b3c7-824c-47de-8010-c0ed277ccff9
+  21:15:27.218  api    | Request completed: POST /api/rentals/7632b3c7-824c-47de-8010-c0ed277ccff9/return - Status: 200 - Duration: 6ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: f5aede10c8f480e030ec57547889e753
+Trace 3: http://localhost:48888/traces/detail/e24ac4617d1a618fccc3d08a0393d9c1
+  21:15:30.145  worker | The provider accepted the charge of rental 7632b3c7-824c-47de-8010-c0ed277ccff9: answered 201
+Trace 4: http://localhost:48888/traces/detail/3205b44dc56129486e3cc27d014e237a
+  21:15:32.126  api    | The rental 7632b3c7-824c-47de-8010-c0ed277ccff9 was paid, by the event evt_7632b3c7824c47de8010c0ed277ccff9
+  21:15:32.126  api    | Request completed: POST /api/webhooks/payments - Status: 204 - Duration: 49ms - Caller: anonymous - TraceId: 3205b44dc56129486e3cc27d014e237a
+
+(opened in the dashboard: trace e24ac4617d1a618fccc3d08a0393d9c1, picture c3-accepted-3.png)
+ok   accepted the charge: the trace listed by the id of the rental shows the call: e24ac4617d1a618fccc3d08a0393d9c1
+ok   three charges asked for together have three traces: ["8d54fe479946b539b4201356f008cbf2","c8dbdca480f06b82fe9cbb47af46c4e5","e24ac4617d1a618fccc3d08a0393d9c1"]
+
+$ bash follow.sh a3142bf9-9db0-42ea-aa13-2915b955c7b5
+Trace 1: http://localhost:48888/traces/detail/a86ab206a4f9d05cf822fabb95566e50
+  21:16:13.060  api    | Rental created: a3142bf9-9db0-42ea-aa13-2915b955c7b5
+  21:16:13.061  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 8ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: a86ab206a4f9d05cf822fabb95566e50
+Trace 2: http://localhost:48888/traces/detail/d696466eac8ee813e9c7957429c3e823
+  21:16:13.133  api    | Rental returned: a3142bf9-9db0-42ea-aa13-2915b955c7b5
+  21:16:13.134  api    | Request completed: POST /api/rentals/a3142bf9-9db0-42ea-aa13-2915b955c7b5/return - Status: 200 - Duration: 23ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: d696466eac8ee813e9c7957429c3e823
+Trace 3: http://localhost:48888/traces/detail/78090cfcc1cebd1fdcaf010cdbd2f0a8
+  21:16:13.255  worker | The provider refused the charge of rental a3142bf9-9db0-42ea-aa13-2915b955c7b5 for good
+
+(opened in the dashboard: trace 78090cfcc1cebd1fdcaf010cdbd2f0a8, picture c3-refused.png)
+ok   for good: the trace listed by the id of the rental shows the call: 78090cfcc1cebd1fdcaf010cdbd2f0a8
+
+## C4: no connection and no answer in time, in the log of the container
+
+$ bash follow.sh 8dac25b1-204e-4077-ac61-d4f730549a1a
+Trace 1: http://localhost:48888/traces/detail/b7b79938d97a0ba89962df8e74c51d4e
+  21:16:27.876  api    | Rental created: 8dac25b1-204e-4077-ac61-d4f730549a1a
+  21:16:27.877  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 8ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: b7b79938d97a0ba89962df8e74c51d4e
+Trace 2: http://localhost:48888/traces/detail/a2eda0e3ed22fa3cac9dbfbaa1ec3caf
+  21:16:27.922  api    | Rental returned: 8dac25b1-204e-4077-ac61-d4f730549a1a
+  21:16:27.922  api    | Request completed: POST /api/rentals/8dac25b1-204e-4077-ac61-d4f730549a1a/return - Status: 200 - Duration: 6ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: a2eda0e3ed22fa3cac9dbfbaa1ec3caf
+Trace 3: http://localhost:48888/traces/detail/ba403d570358aa2b78c0c57e91750e96
+  21:16:38.298  worker | The charge of rental 8dac25b1-204e-4077-ac61-d4f730549a1a was not accepted in attempt 1: no answer in 10 s
+
+(opened in the dashboard: trace ba403d570358aa2b78c0c57e91750e96, picture c4-no-answer.png)
+ok   no answer in: the trace listed by the id of the rental shows the call: ba403d570358aa2b78c0c57e91750e96
+
+$ bash follow.sh 6a02a1f9-6788-43e1-a2ec-aed7b3ff1af1
+Trace 1: http://localhost:48888/traces/detail/9f89f85576b69f18e4119cbb5e20e60e
+  21:16:53.691  api    | Rental created: 6a02a1f9-6788-43e1-a2ec-aed7b3ff1af1
+  21:16:53.692  api    | Request completed: POST /api/rentals - Status: 201 - Duration: 8ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: 9f89f85576b69f18e4119cbb5e20e60e
+Trace 2: http://localhost:48888/traces/detail/b0c035961c86ec50da5bd6bd3c2caa00
+  21:16:53.744  api    | Rental returned: 6a02a1f9-6788-43e1-a2ec-aed7b3ff1af1
+  21:16:53.744  api    | Request completed: POST /api/rentals/6a02a1f9-6788-43e1-a2ec-aed7b3ff1af1/return - Status: 200 - Duration: 7ms - Caller: 6c5a501e-33d1-41cf-bdc7-c6c7b8ad0c2f - TraceId: b0c035961c86ec50da5bd6bd3c2caa00
+Trace 3: http://localhost:48888/traces/detail/f8cb5f003e8cc6031af2370571a75baa
+  21:16:54.836  worker | The charge of rental 6a02a1f9-6788-43e1-a2ec-aed7b3ff1af1 was not accepted in attempt 1: no connection (ConnectionRefused)
+
+(opened in the dashboard: trace f8cb5f003e8cc6031af2370571a75baa, picture c4-no-connection.png)
+ok   no connection (ConnectionRefused): the trace listed by the id of the rental shows the call: f8cb5f003e8cc6031af2370571a75baa
+ok   the log of the worker was read
+
+ALL PASSED
+proof exit 0

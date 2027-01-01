@@ -1,0 +1,4 @@
+ok: each trace of the id, in the order of time, with its lines; the line with no trace apart
+ok: an id of no line ends with 1
+ok: what is not an id is refused with 2
+ok: when Compose fails, its error is the answer

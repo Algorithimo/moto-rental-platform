@@ -39,11 +39,11 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T84 | #42 one trace from the request to the notification, through the broker | done | 889 integration, 887 unit | PA-141 |
 | T85 | #43 follow one rental end to end, and count the charges never confirmed | done | 891 integration, 887 unit | PA-131 closed, PA-142 |
 | T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
-| T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | TOTALS | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
+| T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
 
 ## T87 - #350
 
-A publication that failed leaves no span (D284), and each request for a charge is a trace of its own, found by the id of the rental (D285). The observations of the review of #337 about the testing guide, its result and RK-37 are in the same pull request; RK-37 in the rating of the end of Milestone 1 stays as it was written, because a passed gate is a record and had two causes then. Proofs and what was not checked: [the result](350-clean-trace-and-charge-trace/result.md).
+A publication that failed leaves no span (D284), and each request for a charge is a trace of its own, found by the id of the rental (D285). The observations of the review of #337 about the testing guide, its result and RK-37 are in the same pull request; RK-37 in the rating of the end of Milestone 1 stays as it was written, because a passed gate is a record and had two causes then. On the same day he confirmed PA-109, PA-134 and PA-135, and left the automatic search for personal data in the dashboard of traces for before that view is published (#308, noted in TM-56 of the [threat model](../threat-model.md) and in the limits of the [how-to](../follow-a-rental.md)). Proofs and what was not checked: [the result](350-clean-trace-and-charge-trace/result.md).
 
 ## Open points
 
@@ -226,7 +226,7 @@ Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/StorageProv
 If changed: that class, its tests, the scripts that start the API and `infra/api.json`.
 
 ### PA-109 - Two photos of one driver sent at the same moment
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01, in the project conversation: kept as it is
 Chosen: one is stored and the other is refused with 409, "The driver was changed or deleted by another request. Read it again and repeat the operation". Until #24 both were answered 200 and the last one stayed, so a client can see the difference. Recommended: no request waits and no answer is new.
 Other options: a lock of the row of the driver, with which both are answered 200 and the second takes the place of the first; it holds a transaction open while the photo travels to the storage.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs`, D222, [ADR 0006](../adr/0006-concurrency.md).
@@ -299,14 +299,14 @@ If changed: its query, its test and the README.
 D254, of the same issue, was taken by the recommended option and confirmed by the owner on 2026-12-30: the database itself, with one statement, makes sure that a rental is paid only once.
 
 ### PA-134 - The API does not continue a trace begun by who calls it
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01, in the project conversation: kept as it is
 Chosen: each request begins a trace of its own, and the `traceparent` of a client is not read. Recommended: today no caller sends one on purpose, and with the identifier of the caller two requests could have the same one, or ask not to be recorded. The price: if the page of the front end comes to have traces, they will not join the ones of the API.
 Other options: take the trace of who calls, who can then repeat or choose the identifier.
 Where: `MotorcycleRental/src/MotorcycleRental.Api/Telemetry/NoTraceOfTheCaller.cs`, D262.
 If changed: that class, the propagator in `TelemetryRegistration.cs` and `RequestLogTests.An_identifier_sent_by_a_client_is_not_taken`.
 
 ### PA-135 - The text of the SQL is in the trace, with no value
-State: OPEN
+State: CONFIRMED by the owner on 2027-01-01, in the project conversation: kept as it is
 Chosen: it stays, because it shows which command took the time. Every command of the platform sends its values as parameters, which do not leave. It tells the names of tables and columns to who opens the dashboard, which asks for a token and answers on this machine only. Recommended, and to look at again before the view is published (#43, #308).
 Other options: only the operation, with no text.
 Where: `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`, D261.

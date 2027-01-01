@@ -1,0 +1,6 @@
+dotnet build --no-incremental -warnaserror
+    0 Aviso(s)
+    0 Erro(s)
+build exit 0
+dotnet format --verify-no-changes
+format exit 0

@@ -2,6 +2,23 @@ import { ok } from '../motorcycles/testing';
 import { D1, ME, openedAsDriver } from './testing';
 
 const notRegistered = { detail: 'Driver not found' };
+const DRIVERS = 'http://api.test/api/drivers';
+const TYPED = { name: 'Driver One', cnpj: '12.345.678/0001-95', birthDate: '1990-05-15', cnhNumber: '123.456.789-01', cnhType: 'A' };
+const LABELS = { name: 'Full name', cnpj: 'Company number (CNPJ)', birthDate: 'Birth date', cnhNumber: 'Licence number (CNH)', cnhType: 'Licence category' };
+type Screen = Awaited<ReturnType<typeof openedAsDriver>>;
+
+/** The control of a field, an input or the list of the categories. */
+const control = (screen: Screen, field: keyof typeof TYPED) => screen.input(LABELS[field]) as HTMLInputElement;
+const fill = (screen: Screen, typed = TYPED) => {
+  for (const field of Object.keys(LABELS) as (keyof typeof TYPED)[]) {
+    control(screen, field).value = typed[field];
+  }
+};
+/** Fills the form and presses "Sign up". */
+const signUp = async (screen: Screen, typed = TYPED) => {
+  fill(screen, typed);
+  await screen.press('Sign up');
+};
 
 /** The sign-up, opened by a driver who is not registered. */
 async function openedForm() {
@@ -52,5 +69,18 @@ describe('the sign-up of a driver', () => {
     screen.harness.detectChanges();
     expect(screen.all('form').length).toBe(1);
     expect(screen.said('[role="alert"]')).toEqual([]);
+  });
+
+  it('UT-030 closes the fields and the button while it signs up, with what was typed', async () => {
+    const screen = await openedForm();
+
+    await signUp(screen);
+
+    expect(screen.said('[role="status"] p')).toEqual(['Signing you up']);
+    expect(screen.all('input, select').map((element) => (element as HTMLInputElement).disabled)).toEqual([true, true, true, true, true]);
+    expect(screen.button('Sign up').disabled).toBe(true);
+    const request = screen.http.expectOne(DRIVERS);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(TYPED);
   });
 });

@@ -269,3 +269,16 @@ AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
  Test Files  1 passed (1)
       Tests  3 passed (3)
 
+=== red 21 (exit 1): **/sign-up-form.spec.ts
+     × UT-030 closes the fields and the button while it signs up, with what was typed 37ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-030 closes the fields and the button while it signs up, with what was typed
+AssertionError: expected [] to deeply equal [ 'Signing you up' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+
+=== green 21 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+

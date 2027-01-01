@@ -3,7 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
-import { ApiClient } from '../api/api-client';
+import { ApiClient, NewDriver } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
 import { Typed } from './driver-rules';
 
@@ -30,8 +30,15 @@ const ALREADY = 'You are already registered as a driver';
       </div>
       <div class="actions"><a class="button main" routerLink="/registration">Open my registration</a></div>
     } @else if (unregistered()) {
-      <p>Two steps: your data, and then a photo of your licence.</p>
-      <form class="narrow">
+      @if (sending()) {
+        <div class="message busy" role="status">
+          <span class="mark" aria-hidden="true"></span>
+          <p>Signing you up</p>
+        </div>
+      } @else {
+        <p>Two steps: your data, and then a photo of your licence.</p>
+      }
+      <form class="narrow" (submit)="send($event)">
         @for (field of fields; track field.name) {
           <div class="field">
             <label [for]="field.name">{{ field.label }}</label>
@@ -41,13 +48,14 @@ const ALREADY = 'You are already registered as a driver';
               [id]="field.name"
               [name]="field.name"
               [attr.inputmode]="field.numeric ? 'numeric' : null"
+              [disabled]="sending()"
             />
           </div>
         }
         <div class="field">
           <label for="cnhType">Licence category</label>
           <p class="hint" id="cnhType-hint">Only A or AB can rent</p>
-          <select id="cnhType" name="cnhType" aria-describedby="cnhType-hint">
+          <select id="cnhType" name="cnhType" aria-describedby="cnhType-hint" [disabled]="sending()">
             <option value="">Choose</option>
             <option>A</option>
             <option>B</option>
@@ -55,7 +63,7 @@ const ALREADY = 'You are already registered as a driver';
           </select>
         </div>
         <div class="actions">
-          <button type="submit" class="main">Sign up</button>
+          <button type="submit" class="main" [disabled]="sending()">Sign up</button>
         </div>
       </form>
     } @else if (failure()) {
@@ -81,6 +89,7 @@ export class SignUpForm {
   ];
   protected readonly unregistered = signal(false);
 
+  protected readonly sending = signal(false);
   protected readonly registered = signal(false);
   protected readonly already = ALREADY;
 
@@ -92,6 +101,13 @@ export class SignUpForm {
 
   constructor() {
     this.read();
+  }
+
+  protected send(event: Event): void {
+    event.preventDefault();
+    const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as NewDriver;
+    this.sending.set(true);
+    this.api.signUp(typed).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
   }
 
   protected read(): void {

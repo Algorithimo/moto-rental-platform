@@ -4,12 +4,13 @@ import { Navigation, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ApiClient, Motorcycle, Page } from '../api/api-client';
-import { refusalOf, UNEXPECTED } from '../api/refusal';
+import { sentenceOf } from '../api/refusal';
+import { Pages } from '../list/pages';
 
 /** The fleet, for the administrator (the prototype, screen "fleet"). */
 @Component({
   selector: 'app-motorcycle-list',
-  imports: [RouterLink],
+  imports: [Pages, RouterLink],
   template: `
     <div class="head">
       <h1>Motorcycles</h1>
@@ -64,11 +65,7 @@ import { refusalOf, UNEXPECTED } from '../api/refusal';
           @if (filter() && pages() === 1) {
             <p>{{ counted() }}</p>
           } @else {
-            <nav class="pager" aria-label="Pages">
-              <button type="button" class="second" [disabled]="page.page === 1" (click)="turn(page.page - 1)">Previous</button>
-              <p>Page {{ page.page }} of {{ pages() }}, {{ counted() }}</p>
-              <button type="button" class="second" [disabled]="page.page === pages()" (click)="turn(page.page + 1)">Next</button>
-            </nav>
+            <app-pages [page]="page" [counted]="counted()" (turn)="turn($event)" />
           }
           @if (filter()) {
             <button type="button" class="second" (click)="box.value = ''; search('')">Clear the search</button>
@@ -183,9 +180,4 @@ function whereElse(plate: string, items: Motorcycle[], page: number, from: numbe
 /** Back and Forward bring the state of a navigation again, and then it is not news. */
 function registeredBy(navigation: Navigation | null): string | undefined {
   return navigation?.trigger === 'popstate' ? undefined : (navigation?.extras.state?.['registered'] as string | undefined);
-}
-
-function sentenceOf(error: unknown): string {
-  const refusal = refusalOf(error);
-  return (refusal.answered && (refusal.sentence ?? Object.values(refusal.fields)[0])) || UNEXPECTED;
 }

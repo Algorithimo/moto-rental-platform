@@ -17,6 +17,18 @@ export interface Motorcycle extends NewMotorcycle {
   id: string;
 }
 
+/** What was stored about a registration. The last three are null when the event kept with it cannot be read. */
+export interface Notification {
+  id: string;
+  motorcycleId: string;
+  year: number;
+  /** An instant, in UTC. */
+  storedAt: string;
+  identifier: string | null;
+  model: string | null;
+  plate: string | null;
+}
+
 /** A page of a list: "total" counts the whole list, and "pageSize" is how many a page holds. */
 export interface Page<T> {
   items: T[];
@@ -61,6 +73,14 @@ export class ApiClient {
       );
   }
 
+  /** Newest first. */
+  notifications(page: number): Observable<Page<Notification>> {
+    return this.http.get<Success<Page<Notification>>>(`${this.config.apiUrl}/api/admin/notifications`, { params: { page } }).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
   registerMotorcycle(motorcycle: NewMotorcycle): Observable<Motorcycle> {
     return this.http.post<Success<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, motorcycle).pipe(
       map(({ data }) => data),
@@ -68,7 +88,7 @@ export class ApiClient {
     );
   }
 
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #34 to #36 remove it. */
+  /** The status of a read, 0 with no answer. For the areas that are not built yet: #35 and #36 remove it. */
   statusOf(path: string): Observable<number> {
     return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
       map(({ status }) => status),

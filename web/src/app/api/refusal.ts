@@ -27,3 +27,9 @@ export function refusalOf(error: unknown): Refusal | { answered: false } {
   const fields = Object.fromEntries(Object.entries(errors).map(([name, [first]]) => [name, first]));
   return { answered: true, sentence: detail ?? (Object.keys(fields).length ? undefined : UNEXPECTED), fields };
 }
+
+/** The one sentence of a read that brought nothing: the first that the API said, or the general one. */
+export function sentenceOf(error: unknown): string {
+  const refusal = refusalOf(error);
+  return (refusal.answered && (refusal.sentence ?? Object.values(refusal.fields)[0])) || UNEXPECTED;
+}

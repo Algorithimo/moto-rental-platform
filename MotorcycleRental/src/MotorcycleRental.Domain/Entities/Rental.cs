@@ -13,7 +13,7 @@ namespace MotorcycleRental.Domain.Entities
         public Guid MotorcycleId { get; private set; }
         public Guid DriverId { get; private set; }
         public RentalPlan Plan { get; private set; }
-        public RentalPeriod Period { get; private set; }
+        public RentalPeriod Period { get; private set; } = null!;
         public decimal DailyRate { get; private set; }
         public decimal TotalAmount { get; private set; }
         public RentalStatus Status { get; private set; }

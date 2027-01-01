@@ -15,11 +15,11 @@ namespace MotorcycleRental.Domain.Entities
         public string? Subject { get; }
 
         /// <summary>The code the platform makes: the id. A driver stored before #29 keeps the one it chose.</summary>
-        public string Identifier { get; private set; }
-        public string Name { get; private set; }
-        public ValueObjects.CNPJ CNPJ { get; private set; }
+        public string Identifier { get; private set; } = null!;
+        public string Name { get; private set; } = null!;
+        public ValueObjects.CNPJ CNPJ { get; private set; } = null!;
         public DateTime BirthDate { get; private set; }
-        public CNH CNH { get; private set; }
+        public CNH CNH { get; private set; } = null!;
         public CNHType CNHType { get; private set; }
         public string? CNHImageUrl { get; private set; }
 

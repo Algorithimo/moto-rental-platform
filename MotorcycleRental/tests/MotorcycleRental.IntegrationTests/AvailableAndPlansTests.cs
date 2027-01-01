@@ -79,7 +79,7 @@ public class AvailableAndPlansTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(5, plans.Length);
         Assert.Equal(
             ["Days7", "Days15", "Days30", "Days45", "Days50"],
-            plans.Select(p => p.GetProperty("plan").GetString()).ToArray());
+            plans.Select(p => p.GetProperty("plan").GetString()!).ToArray());
 
         for (var i = 0; i < plans.Length; i++)
         {

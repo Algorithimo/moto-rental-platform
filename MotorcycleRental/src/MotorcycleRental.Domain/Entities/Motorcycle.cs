@@ -7,10 +7,10 @@ namespace MotorcycleRental.Domain.Entities
     {
         private readonly List<Rental> _rentals = new();
 
-        public string Identifier { get; private set; }
+        public string Identifier { get; private set; } = null!;
         public int Year { get; private set; }
-        public string Model { get; private set; }
-        public Plate Plate { get; private set; }
+        public string Model { get; private set; } = null!;
+        public Plate Plate { get; private set; } = null!;
 
         // Navigation
         public IReadOnlyCollection<Rental> Rentals => _rentals.AsReadOnly();

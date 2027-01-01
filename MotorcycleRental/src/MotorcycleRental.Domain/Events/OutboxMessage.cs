@@ -10,8 +10,8 @@ namespace MotorcycleRental.Domain.Events
     {
         public const int MaxErrorLength = 500;
 
-        public string Type { get; private set; }
-        public string Payload { get; private set; }
+        public string Type { get; private set; } = null!;
+        public string Payload { get; private set; } = null!;
         public DateTime OccurredAt { get; private set; }
 
         /// <summary>The place in the line, given by the database when the row is stored.</summary>

@@ -57,7 +57,9 @@ function wrongWith({ name, size }: File): string | undefined {
           </div>
         }
         <p class="file"><strong>{{ file.name }}</strong> <span>{{ sizeOf(file) }}</span></p>
-        <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
+        @if (sent() === undefined && !unsent()) {
+          <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
+        }
         <div class="actions">
           @if (ofTheFile()) {
             <button type="button" class="main" (click)="choose()">Choose another</button>

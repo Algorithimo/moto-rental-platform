@@ -175,6 +175,8 @@ describe('the photo of the licence', () => {
     expect(screen.page().textContent).toContain('25%');
     expect(screen.said('.file strong')).toEqual(['licence.png']);
     expect((request.request.body as FormData).get('file')).toEqual(file);
+    // the prototype, "photo-loading": no hint with the file on its way
+    expect(screen.said('.hint')).toEqual([]);
   });
 
   it('UT-040 says that the photo was received and that the person can rent', async () => {
@@ -250,6 +252,8 @@ describe('the photo of the licence', () => {
       ['licence.png'],
       ['Sign out', 'Send again'],
     ]);
+    // the prototype, "photo-error": no hint under a file that was sent
+    expect(screen.said('.hint')).toEqual([]);
     const again = await sent(screen, 'Send again');
     expect((again.request.body as FormData).get('file')).toEqual(file);
     expect(screen.said('[role="alert"]')).toEqual([]);

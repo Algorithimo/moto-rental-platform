@@ -765,3 +765,21 @@ AssertionError: expected false to be true // Object.is equality
  Test Files  1 failed (1)
       Tests  1 failed | 18 passed (19)
 
+
+=== red 49, design pass (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 41ms
+     × UT-045 says after 30 seconds with no answer to send again, with the same file 21ms
+ FAIL   web  src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ 'PNG, BMP or JPEG, up to 5 MB' ] to deeply equal []
+- Expected
++ Received
+ FAIL   web  src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-045 says after 30 seconds with no answer to send again, with the same file
+AssertionError: expected [ 'PNG, BMP or JPEG, up to 5 MB' ] to deeply equal []
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+
+=== green 49 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  19 passed (19)

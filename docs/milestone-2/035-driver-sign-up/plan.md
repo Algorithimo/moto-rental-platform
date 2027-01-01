@@ -265,7 +265,7 @@ Files are chosen with `DOM.setFileInputFiles`; the photos are made by the script
 
 ## Files the coder may touch
 
-**Code and tests, all under `web/src/`:** the new folder `app/registration/` (`registration.ts`, `sign-up-form.ts`, `driver-rules.ts`, `licence-photo.ts`, their `.spec.ts`, and a `testing.ts` only if the fixtures are shared); `app/api/api-client.ts` and its spec (the comment of `statusOf` then names #36 only); `app/app.routes.ts`, `app/app.spec.ts`; `app/area/areas.ts` and, for its comment, `app/area/area.ts`; `app/auth/guards.spec.ts`; `app/signin/callback.ts` and its spec; `styles.css`.
+**Code and tests, all under `web/src/`:** the new folder `app/registration/` (`registration.ts`, `sign-up-form.ts`, `driver-rules.ts`, `licence-photo.ts`, `registration-read.ts` (the read of `/me` of the three screens), their `.spec.ts`, and a `testing.ts` only if the fixtures are shared); `app/api/api-client.ts` and its spec (the comment of `statusOf` then names #36 only); `app/app.routes.ts`, `app/app.spec.ts`; `app/area/areas.ts` and, for its comment, `app/area/area.ts`; `app/auth/guards.spec.ts`; `app/signin/callback.ts` and its spec; `styles.css`.
 
 **Evidence:** `docs/milestone-2/035-driver-sign-up/evidence/**` and `result.md`; `docs/milestone-2/032-angular-login/evidence/browser.mjs`.
 

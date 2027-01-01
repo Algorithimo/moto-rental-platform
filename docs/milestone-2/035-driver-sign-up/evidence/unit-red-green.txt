@@ -783,3 +783,17 @@ AssertionError: expected [ 'PNG, BMP or JPEG, up to 5 MB' ] to deeply equal []
 === green 49 (exit 0): **/licence-photo.spec.ts
  Test Files  1 passed (1)
       Tests  19 passed (19)
+=== red 50, review (exit 1): **/sign-up-form.spec.ts
+     × UT-036 keeps saying that the person may be registered, and not that nothing was stored, when the next press finds a mistake 57ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   web  src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 keeps saying that the person may be registered, and not that nothing was stored, when the next press finds a mistake
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+
+=== green 50 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+

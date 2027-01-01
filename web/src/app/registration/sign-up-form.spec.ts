@@ -9,6 +9,7 @@ const notRegistered = { detail: 'Driver not found' };
 const DRIVERS = 'http://api.test/api/drivers';
 const TYPED = { name: 'Driver One', cnpj: '12.345.678/0001-95', birthDate: '1990-05-15', cnhNumber: '123.456.789-01', cnhType: 'A' };
 const LABELS = { name: 'Full name', cnpj: 'Company number (CNPJ)', birthDate: 'Birth date', cnhNumber: 'Licence number (CNH)', cnhType: 'Licence category' };
+const LOST = 'No answer arrived. You may be registered already: open My registration before sending again. My registration';
 type Screen = Awaited<ReturnType<typeof openedAsDriver>>;
 
 /** The control of a field, an input or the list of the categories. */
@@ -205,12 +206,26 @@ describe('the sign-up of a driver', () => {
     vi.useRealTimers();
 
     expect(request.cancelled).toBe(true);
-    expect(screen.said('[role="alert"] p')).toEqual([
-      'No answer arrived. You may be registered already: open My registration before sending again. My registration',
-    ]);
+    expect(screen.said('[role="alert"] p')).toEqual([LOST]);
     expect(screen.link('My registration').getAttribute('href')).toBe('/registration');
     expect(values(screen)).toEqual(Object.values(TYPED));
     expect(screen.button('Sign up').disabled).toBe(false);
+  });
+
+  it('UT-036 keeps saying that the person may be registered, and not that nothing was stored, when the next press finds a mistake', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+    screen.http.expectOne(DRIVERS).error(new ProgressEvent('error'));
+    await screen.harness.fixture.whenStable();
+    screen.harness.detectChanges();
+
+    await signUp(screen, { ...TYPED, name: '' });
+
+    expect(screen.said('[role="alert"] p')).toEqual([LOST]);
+    expect(screen.link('My registration').getAttribute('href')).toBe('/registration');
+    expect(screen.page().querySelector('#name-error')?.textContent?.trim()).toBe('! Name is required');
+    expect(document.activeElement).toBe(control(screen, 'name'));
+    screen.http.expectNone(DRIVERS);
   });
 
   it('after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102)', async () => {

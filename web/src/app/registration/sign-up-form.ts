@@ -36,12 +36,7 @@ const ALREADY = 'You are already registered as a driver';
           <p>Signing you up</p>
         </div>
       }
-      @if (refused(); as sentence) {
-        <div class="message bad" role="alert">
-          <span class="mark" aria-hidden="true">!</span>
-          <p>{{ sentence }}</p>
-        </div>
-      } @else if (lost()) {
+      @if (lost()) {
         <div class="message bad" role="alert">
           <span class="mark" aria-hidden="true">!</span>
           <p>
@@ -49,7 +44,13 @@ const ALREADY = 'You are already registered as a driver';
             <a routerLink="/registration">My registration</a>
           </p>
         </div>
-      } @else if (!sending()) {
+      }
+      @if (refused(); as sentence) {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>{{ sentence }}</p>
+        </div>
+      } @else if (!lost() && !sending()) {
         <p>Two steps: your data, and then a photo of your licence.</p>
       }
       <form class="narrow" (submit)="send($event)">
@@ -118,7 +119,7 @@ export class SignUpForm {
   protected readonly errors = signal<Partial<Typed>>({});
   /** What is told on top of the form. */
   protected readonly refused = signal<string | undefined>(undefined);
-  /** No answer arrived, so the person may be registered. */
+  /** A sign-up got no answer, so the person may be registered: no later refusal of this form undoes that. */
   protected readonly lost = signal(false);
 
   private readonly api = inject(ApiClient);
@@ -135,12 +136,11 @@ export class SignUpForm {
     }
     const typed = Object.fromEntries(new FormData(event.target as HTMLFormElement)) as unknown as Typed;
     this.tell(check(typed, new Date()));
-    if (this.refused()) {
+    if (Object.keys(this.errors()).length) {
       this.focusWhereTheCorrectionIs();
       return;
     }
     this.sending.set(true);
-    this.lost.set(false);
     // the rules took what is not a category
     this.api
       .signUp(typed as NewDriver)
@@ -169,7 +169,7 @@ export class SignUpForm {
   private tell(mistakes: Partial<Typed>): void {
     const count = Object.keys(mistakes).length;
     this.errors.set(mistakes);
-    this.refused.set(count ? `Correct the ${count === 1 ? 'field' : `${count} fields`} below. Nothing was stored` : undefined);
+    this.refused.set(count && !this.lost() ? `Correct the ${count === 1 ? 'field' : `${count} fields`} below. Nothing was stored` : undefined);
   }
 
   private focusWhereTheCorrectionIs(): void {

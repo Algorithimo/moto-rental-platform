@@ -10,6 +10,8 @@ namespace MotorcycleRental.Application.Mappings
             return new RentalResponse(
                 rental.Id,
                 rental.MotorcycleId,
+                rental.Motorcycle.Model,
+                rental.Motorcycle.Plate.Value,
                 rental.DriverId,
                 rental.Plan,
                 rental.Period.StartDate,

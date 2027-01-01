@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using MotorcycleRental.Domain.Enums;
@@ -43,12 +44,34 @@ public class RentalFlowTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(new DateTime(2030, 6, 18), rental.Day("expectedEndDate"));
         Assert.Equal(210m, rental.Amount("totalAmount"));
         Assert.Equal("Active", rental.Data.GetProperty("status").GetString());
+        Assert.Equal(("Model A", "ABC1D23"), MotorcycleOf(rental.Data));
 
         var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
         Assert.Equal(("Active", new DateTime(2030, 6, 11), new DateTime(2030, 6, 18)),
             (read.Data.GetProperty("status").GetString(), read.Day("startDate"), read.Day("expectedEndDate")));
+        Assert.Equal(("Model A", "ABC1D23"), MotorcycleOf(read.Data));
         Assert.Equal((JsonValueKind.Null, JsonValueKind.Null),
             (read.Data.GetProperty("returnDate").ValueKind, read.Data.GetProperty("finalAmount").ValueKind));
+    }
+
+    private static (string?, string?) MotorcycleOf(JsonElement rental) =>
+        (rental.GetProperty("motorcycleModel").GetString(), rental.GetProperty("motorcyclePlate").GetString());
+
+    [Fact]
+    public async Task The_return_says_the_motorcycle_and_a_plate_corrected_later_is_the_one_read()
+    {
+        var rental = await RentForSevenDaysAsync();
+
+        var returned = await api.Client.PostAsync($"/api/rentals/{rental.Id}/return", new { returnDate = "2030-06-18" });
+        Assert.Equal(("Model A", "ABC1D23"), MotorcycleOf(returned.Data));
+
+        var motorcycle = rental.Data.GetProperty("motorcycleId").GetGuid();
+        using var corrected = await api.Client.PutAsJsonAsync($"/api/admin/motorcycles/{motorcycle}/plate",
+            new { plate = "XYZ9K87" }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, corrected.StatusCode);
+
+        var read = await api.Client.ReadAsync($"/api/rentals/{rental.Id}");
+        Assert.Equal(("Model A", "XYZ9K87"), MotorcycleOf(read.Data));
     }
 
     [Fact]

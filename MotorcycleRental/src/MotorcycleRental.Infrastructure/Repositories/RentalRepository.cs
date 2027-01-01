@@ -24,6 +24,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
         public async Task<(IReadOnlyList<Rental> Items, int Total)> GetPageByDriverAsync(Guid driverId, int page, int pageSize)
         {
             return await DbSet
+                .Include(r => r.Motorcycle)
                 .Include(r => r.Payment)
                 .Where(r => r.DriverId == driverId)
                 .OrderByDescending(r => r.CreatedAt)

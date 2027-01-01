@@ -45,4 +45,20 @@ describe('My registration', () => {
     expect(screen.said('a')).not.toContain('Send another photo');
     expect(facts(screen).length).toBe(5);
   });
+
+  it('UT-050 says the sentence of the API after a 500, and "Try again" reads again', async () => {
+    const screen = await openedAsDriver('/registration');
+
+    screen.http.expectOne(ME).flush({ detail: 'An error occurred while processing your request' }, { status: 500, statusText: 'Internal Server Error' });
+    screen.harness.detectChanges();
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+
+    await screen.press('Try again');
+    expect(screen.said('[role="status"] p')).toEqual(['Loading your registration']);
+    expect(screen.said('[role="alert"]')).toEqual([]);
+    screen.http.expectOne(ME).flush(ok(D1));
+    screen.harness.detectChanges();
+    expect(facts(screen).length).toBe(5);
+  });
 });

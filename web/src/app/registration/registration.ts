@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, Driver } from '../api/api-client';
+import { sentenceOf } from '../api/refusal';
 
 /** What is stored about the driver who is signed in (the prototype, screen "registration"). */
 @Component({
@@ -52,6 +53,12 @@ import { ApiClient, Driver } from '../api/api-client';
           <a class="button main" routerLink="/registration/photo">Send the photo</a>
         </div>
       }
+    } @else if (failure()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>{{ failure() }}</p>
+      </div>
+      <div class="actions"><button type="button" class="main" (click)="read()">Try again</button></div>
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -62,6 +69,9 @@ import { ApiClient, Driver } from '../api/api-client';
 })
 export class Registration {
   protected readonly driver = signal<Driver | undefined>(undefined);
+
+  /** Why the read brought nothing. */
+  protected readonly failure = signal<string | undefined>(undefined);
 
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
@@ -75,9 +85,13 @@ export class Registration {
   }
 
   protected read(): void {
+    this.failure.set(undefined);
     this.api
       .myRegistration()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((driver) => this.driver.set(driver));
+      .subscribe({
+        next: (driver) => this.driver.set(driver),
+        error: (error: unknown) => this.failure.set(sentenceOf(error)),
+      });
   }
 }

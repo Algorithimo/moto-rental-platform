@@ -66,3 +66,20 @@ AssertionError: expected [ 'Licence photo: received' ] to deeply equal [ 'Licenc
  Test Files  1 passed (1)
       Tests  3 passed (3)
 
+=== red 5 (exit 1): **/registration.spec.ts
+     × UT-050 says the sentence of the API after a 500, and "Try again" reads again 14ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-050 says the sentence of the API after a 500, and "Try again" reads again
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/me: 500 Internal Server Error
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 500, statusText: 'Internal Server Error', url: 'http://api.test/api/drivers/me', redirected: undefined, responseType: undefined, error: { detail: 'An error occurred while processing your request' } }
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+     Errors  1 error
+
+=== green 5 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+

@@ -1,0 +1,813 @@
+=== red 1 (exit 1): **/api-client.spec.ts
+
+=== green 1 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+
+=== red 2 (exit 1): **/registration.spec.ts
+     × UT-046 says "Loading your registration" while the API is asked 63ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-046 says "Loading your registration" while the API is asked
+AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 2 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+=== red 3 (exit 1): **/registration.spec.ts
+     × UT-047 shows what is stored about the driver, with the photo received 17ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-047 shows what is stored about the driver, with the photo received
+AssertionError: expected [] to deeply equal [ 'Name Driver One', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 3 (exit 1): **/registration.spec.ts
+     × UT-047 shows what is stored about the driver, with the photo received 21ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-047 shows what is stored about the driver, with the photo received
+AssertionError: expected [ 'NameDriver One', …(4) ] to deeply equal [ 'Name Driver One', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== red 4 (exit 1): **/registration.spec.ts
+     × UT-047 shows what is stored about the driver, with the photo received 24ms
+     × UT-048 says that the photo was not sent, and leads to send it 13ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-047 shows what is stored about the driver, with the photo received
+AssertionError: expected [ 'NameDriver One', …(4) ] to deeply equal [ 'Name Driver One', …(4) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-048 says that the photo was not sent, and leads to send it
+AssertionError: expected [ 'Licence photo: received' ] to deeply equal [ 'Licence photo: not sent' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+
+=== green 3 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 4 (exit 1): **/registration.spec.ts
+     × UT-048 says that the photo was not sent, and leads to send it 25ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-048 says that the photo was not sent, and leads to send it
+AssertionError: expected [ 'Licence photo: received' ] to deeply equal [ 'Licence photo: not sent' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 4 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== red 5 (exit 1): **/registration.spec.ts
+     × UT-050 says the sentence of the API after a 500, and "Try again" reads again 14ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-050 says the sentence of the API after a 500, and "Try again" reads again
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/me: 500 Internal Server Error
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 500, statusText: 'Internal Server Error', url: 'http://api.test/api/drivers/me', redirected: undefined, responseType: undefined, error: { detail: 'An error occurred while processing your request' } }
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+     Errors  1 error
+
+=== green 5 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+=== red 6 (exit 1): **/registration.spec.ts
+     × UT-049 says that who asks is not registered, and leads to the sign-up without moving by itself 17ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-049 says that who asks is not registered, and leads to the sign-up without moving by itself
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 6 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+=== green-from-the-start 7 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+=== deliberate-break (birth date formatted in UTC) 7 (exit 1): **/registration.spec.ts
+     × says the same birth date with the browser in any time zone 24ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > says the same birth date with the browser in any time zone
+AssertionError: expected [ '14 May 1990', '15 May 1990' ] to deeply equal [ '15 May 1990', '15 May 1990' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+
+=== red 8 (exit 1): **/registration.spec.ts
+     × says to category B that only A or AB can rent, and offers no motorcycle 12ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > says to category B that only A or AB can rent, and offers no motorcycle
+AssertionError: expected [ 'Rent', 'My rentals', …(3) ] to not include 'Choose a motorcycle'
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+
+=== green 8 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+=== red 9 (exit 1): **/registration.spec.ts
+     × UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration 29ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration
+AssertionError: expected '/registration' to be '/registration/sign-up' // Object.is equality
+Expected: "/registration/sign-up"
+Received: "/registration"
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+
+=== green 9 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+=== deliberate-break (only currentNavigation) 9 (exit 1): **/registration.spec.ts
+     × UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration 45ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > UT-029, UT-002 leads a new driver who has just signed in to the sign-up, and Back does not return to an empty registration
+AssertionError: expected '/registration' to be '/registration/sign-up' // Object.is equality
+Expected: "/registration/sign-up"
+Received: "/registration"
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+
+=== green-from-the-start 10 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+=== deliberate-break (last navigation first) 10 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+=== green-from-the-start 11 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+=== deliberate-break (last navigation first) 11 (exit 1): **/registration.spec.ts
+     × does not take the sign-in that led to another screen as the way to My registration 35ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > does not take the sign-in that led to another screen as the way to My registration
+AssertionError: expected '/registration/sign-up' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/registration/sign-up"
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green-from-the-start 12 (exit 0): **/registration.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+=== deliberate-break (popstate not ignored) 12 (exit 1): **/registration.spec.ts
+     × does not take Back to the entry of the sign-in as a new sign-in 52ms
+ FAIL  |web| src/app/registration/registration.spec.ts > My registration > does not take Back to the entry of the sign-in as a new sign-in
+AssertionError: expected '/registration/sign-up' to be '/registration' // Object.is equality
+Expected: "/registration"
+Received: "/registration/sign-up"
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+
+=== red 13 (exit 1): **/driver-rules.spec.ts
+
+=== green 13 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 14 (exit 1): **/driver-rules.spec.ts
+     × asks for a company number of 14 digits, whatever the punctuation, and not 14 equal ones 5ms
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > asks for a company number of 14 digits, whatever the punctuation, and not 14 equal ones
+AssertionError: expected [ undefined, undefined, …(5) ] to deeply equal [ 'CNPJ is required', …(6) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 14 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== red 15 (exit 1): **/driver-rules.spec.ts
+     × asks for a licence number of 11 digits and for its category 5ms
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > asks for a licence number of 11 digits and for its category
+AssertionError: expected [ undefined, undefined, …(3) ] to deeply equal [ 'CNH number is required', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+
+=== green 15 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+=== red 16 (exit 1): **/driver-rules.spec.ts
+     × asks for a driver from 18 to 100 years old, by the day 6ms
+     × counts the years of who was born on 29 February as the API does 1ms
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > asks for a driver from 18 to 100 years old, by the day
+AssertionError: expected [ undefined, undefined, …(4) ] to deeply equal [ 'Birth date is required', …(5) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/driver-rules.spec.ts > the rules of the sign-up > counts the years of who was born on 29 February as the API does
+AssertionError: expected undefined to be 'Driver must be at least 18 years old' // Object.is equality
+- Expected:
++ Received:
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+
+=== green 16 (exit 0): **/driver-rules.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+=== red 17 (exit 1): **/api-client.spec.ts
+
+=== green 17 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+
+=== red 18 (exit 1): **/sign-up-form.spec.ts
+     × UT-029 asks for the five things of a driver, and for no identifier 60ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-029 asks for the five things of a driver, and for no identifier
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers/me", found none.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 18 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+=== red 19 (exit 1): **/sign-up-form.spec.ts
+     × UT-035 says on opening that the person is registered already, with no form 20ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-035 says on opening that the person is registered already, with no form
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 19 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 20 (exit 1): **/sign-up-form.spec.ts
+     × shows no form while it does not know who is registered, and "Try again" reads again 17ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > shows no form while it does not know who is registered, and "Try again" reads again
+AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+
+=== green 20 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+
+=== red 21 (exit 1): **/sign-up-form.spec.ts
+     × UT-030 closes the fields and the button while it signs up, with what was typed 37ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-030 closes the fields and the button while it signs up, with what was typed
+AssertionError: expected [] to deeply equal [ 'Signing you up' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+
+=== green 21 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+=== red 22 (exit 1): **/sign-up-form.spec.ts
+     × UT-031 tells the five mistakes under their fields, and sends nothing 30ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-031 tells the five mistakes under their fields, and sends nothing
+AssertionError: expected [ undefined, undefined, …(3) ] to deeply equal [ '! Name is required', …(4) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 22 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+=== red 23 (exit 1): **/sign-up-form.spec.ts
+     × opens the photo after a 201, and Back does not show the form again 36ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > opens the photo after a 201, and Back does not show the form again
+AssertionError: expected '/registration/sign-up' to be '/registration/photo' // Object.is equality
+Expected: "/registration/photo"
+Received: "/registration/sign-up"
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+
+=== green 23 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+
+=== red 24 (exit 1): **/sign-up-form.spec.ts
+     × UT-032 says that the company number exists, with the form as typed 20ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'CNPJ already exists' ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers: 409 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 409, statusText: 'Refused', url: 'http://api.test/api/drivers', redirected: undefined, responseType: undefined, error: { detail: 'CNPJ already exists' } }
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+     Errors  1 error
+
+=== green 24 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+=== green-from-the-start 25 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+=== deliberate-break (the fields of the API dropped) 25 (exit 1): **/sign-up-form.spec.ts
+     × shows under their fields what the API refuses and the screen accepted 18ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > shows under their fields what the API refuses and the screen accepted
+AssertionError: expected [ undefined, undefined ] to deeply equal [ '! CNPJ is not valid', …(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+
+=== deliberate-break (the sentence of the API dropped) 25 (exit 1): **/sign-up-form.spec.ts
+     × UT-032 says that the company number exists, with the form as typed 21ms
+     × UT-033 says that the licence number exists, with the form as typed 26ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'CNPJ already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-033 says that the licence number exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'CNH already exists' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 7 passed (9)
+
+=== red 26 (exit 1): **/sign-up-form.spec.ts
+     × UT-035 says so too when the API answers the sign-up that the person is registered already 21ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-035 says so too when the API answers the sign-up that the person is registered already
+Error: No a "Open my registration" on the screen
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green 26 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+
+=== red 27 (exit 1): **/sign-up-form.spec.ts
+     × UT-036 says after 30 seconds with no answer that the person may be registered 19ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 says after 30 seconds with no answer that the person may be registered
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+
+=== green 27 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+
+=== red 28 (exit 1): **/sign-up-form.spec.ts
+     × sends one sign-up for a second press 16ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > sends one sign-up for a second press
+AssertionError: expected 2 to be 1 // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+
+=== green 28 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+
+=== deliberate-break (the sign-up not cancelled on leaving) 29 (exit 1): **/sign-up-form.spec.ts
+     × cancels the sign-up when it is left 23ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > cancels the sign-up when it is left
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+
+=== deliberate-break (PA-102: nothing stored said after a 500) 29 (exit 1): **/sign-up-form.spec.ts
+     × UT-032 says that the company number exists, with the form as typed 21ms
+     × UT-033 says that the licence number exists, with the form as typed 12ms
+     × shows under their fields what the API refuses and the screen accepted 42ms
+     × after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102) 20ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
+AssertionError: expected [ Array(1) ] to deeply equal [ 'CNPJ already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-033 says that the licence number exists, with the form as typed
+AssertionError: expected [ Array(1) ] to deeply equal [ 'CNH already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > shows under their fields what the API refuses and the screen accepted
+AssertionError: expected [ 'undefined. Nothing was stored' ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102)
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+
+=== red 30 (exit 1): **/api-client.spec.ts
+
+=== green 30 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+
+=== red 31 (exit 1): **/api-client.spec.ts
+     × tells the part of the file already sent, with or with no total, 100 at most 10ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > tells the part of the file already sent, with or with no total, 100 at most
+AssertionError: expected [ { …(11) } ] to deeply equal [ 25, 51, 100, { …(11) } ]
+- Expected
++ Received
+      "cnhImageReceived": true,
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+
+=== green 31 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+
+=== red 32 (exit 1): **/api-client.spec.ts
+     × gives the photo up after 30 seconds with nothing sent, and not while something is 11ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > gives the photo up after 30 seconds with nothing sent, and not while something is
+AssertionError: expected [ 10, 20, 30 ] to deeply equal [ 10, 20, 30, 'gave up' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+
+=== green 32 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+
+=== green-from-the-start 33 (exit 0): **/api-client.spec.ts
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+
+=== deliberate-break (the photo leaves though the read failed) 33 (exit 1): **/api-client.spec.ts
+     × sends no photo when the read fails, and reads again on the next call 10ms
+     × with a token that ended, renews it on the read and sends one photo with the new one 1ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > sends no photo when the read fails, and reads again on the next call
+AssertionError: expected [ 'gave up', { …(11) } ] to deeply equal [ 'gave up', 'gave up', { …(11) } ]
+- Expected
++ Received
+      "cnhImageReceived": true,
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > sends no photo when the read fails, and reads again on the next call
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > with a token that ended, renews it on the read and sends one photo with the new one
+Error: Expected no open requests, found 1: POST http://api.test/api/drivers/x/cnh-image
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > with a token that ended, renews it on the read and sends one photo with the new one
+Error: Cannot configure the test module when the test module has already been instantiated. Make sure you are not using `inject` before `TestBed.configureTestingModule`.
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+
+=== deliberate-break (leaving does not cancel) 33 (exit 1): **/api-client.spec.ts
+     × cancels what is on its way when it is left, the read and the photo 7ms
+ FAIL  |web| src/app/api/api-client.spec.ts > ApiClient, the photo of the licence > cancels what is on its way when it is left, the read and the photo
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+
+=== red 34 (exit 1): **/licence-photo.spec.ts
+     × UT-037 asks who has no photo to choose one, and says which 61ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-037 asks who has no photo to choose one, and says which
+Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers/me", found none.
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+
+=== green 34 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+=== red 35 (exit 1): **/licence-photo.spec.ts
+     × UT-041 says that a new photo takes the place of the one there is, and shows none 20ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-041 says that a new photo takes the place of the one there is, and shows none
+AssertionError: expected 'Driver OneSign outRentMy rentalsMy re…' to contain 'We have a photo. A new one takes its …'
+Expected: "We have a photo. A new one takes its place"
+Received: "Driver OneSign outRentMy rentalsMy registrationPhoto of your licence✓You are registered. Send the photo of your licence: without it you cannot rentChoose the photoPNG, BMP or JPEG, up to 5 MB"
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+
+=== green 35 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+
+=== red 36 (exit 1): **/licence-photo.spec.ts
+     × shows no box for the photo while it does not know who is registered, and "Try again" reads again 15ms
+     × says to who is not registered that they are not, and leads to the sign-up 9ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > shows no box for the photo while it does not know who is registered, and "Try again" reads again
+AssertionError: expected [] to deeply equal [ 'Loading your registration' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > says to who is not registered that they are not, and leads to the sign-up
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/me: 404 Not Found
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 404, statusText: 'Not Found', url: 'http://api.test/api/drivers/me', redirected: undefined, responseType: undefined, error: { detail: 'Driver not found' } }
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+     Errors  1 error
+
+=== green 36 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+=== red 37 (exit 1): **/licence-photo.spec.ts
+     × UT-038 shows the name and the size of what was chosen, and sends nothing yet 28ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-038 shows the name and the size of what was chosen, and sends nothing yet
+AssertionError: expected [] to deeply equal [ 'licence.png 1.2 MB' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 37 (exit 1): **/licence-photo.spec.ts
+     × UT-038 shows the name and the size of what was chosen, and sends nothing yet 24ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-038 shows the name and the size of what was chosen, and sends nothing yet
+AssertionError: expected [ 'licence.png1.2 MB' ] to deeply equal [ 'licence.png 1.2 MB' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 37 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+
+=== red 38 (exit 1): **/licence-photo.spec.ts
+     × UT-043 refuses another type when it is chosen, with the sentence of the API, and sends nothing 24ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-043 refuses another type when it is chosen, with the sentence of the API, and sends nothing
+AssertionError: expected [] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+
+=== green 38 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+
+=== red 39 (exit 1): **/licence-photo.spec.ts
+     × UT-044 refuses a file of one byte over 5 MB when it is chosen, and accepts exactly 5 MB 22ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-044 refuses a file of one byte over 5 MB when it is chosen, and accepts exactly 5 MB
+AssertionError: expected [] to deeply equal [ 'The photo is larger than 5 MB' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+
+=== green 39 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+
+=== red 40 (exit 1): **/licence-photo.spec.ts
+     × empties the window after each choice, so the same file can be chosen again 38ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > empties the window after each choice, so the same file can be chosen again
+AssertionError: expected [] to deeply equal [ '', '' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+
+=== green 40 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+
+=== red 41 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 29ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ Array(1) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== green 41 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 26ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 9 passed (10)
+
+=== red 42 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 25ms
+     × UT-040 says that the photo was received and that the person can rent 26ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-040 says that the photo was received and that the person can rent
+AssertionError: expected [ …(2) ] to deeply equal [ 'Photo received' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+
+=== green 42 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 27ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+
+=== red 43 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 39ms
+     × says to category B that only A or AB can rent, after the photo, and offers no motorcycle 46ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > says to category B that only A or AB can rent, after the photo, and offers no motorcycle
+AssertionError: expected 'Driver OneSign outRentMy rentalsMy re…' to contain 'Only A or AB can rent'
+Expected: "Only A or AB can rent"
+Received: "Driver OneSign outRentMy rentalsMy registrationPhoto of your licence✓Photo receivedYou can rent now.Choose a motorcycleSee my registration"
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+
+=== green 43 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 40ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+
+=== red 44 (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 30ms
+     × UT-042 shows "File is required" of the API, and offers another file 29ms
+     × shows the refusal of the API of a content that is not of the name, and of a file too large 14ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ …(2) ] to deeply equal [ 'Sending the photo' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-042 shows "File is required" of the API, and offers another file
+AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ [ 'File is required' ], …(2) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > shows the refusal of the API of a content that is not of the name, and of a file too large
+AssertionError: expected [ [], [ 'cnh.png' ], …(1) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'File is required' ] } } }
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'Invalid image format. Only PNG, BMP and JPEG are allowed' ] } } }
+ Test Files  1 failed (1)
+      Tests  3 failed | 11 passed (14)
+     Errors  2 errors
+
+=== green 43 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+
+=== red 44 (exit 1): **/licence-photo.spec.ts
+     × UT-042 shows "File is required" of the API, and offers another file 38ms
+     × shows the refusal of the API of a content that is not of the name, and of a file too large 24ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-042 shows "File is required" of the API, and offers another file
+AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ [ 'File is required' ], …(2) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > shows the refusal of the API of a content that is not of the name, and of a file too large
+AssertionError: expected [ [], [ 'cnh.png' ], …(1) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'File is required' ] } } }
+HttpErrorResponse: Http failure response for http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image: 400 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 400, statusText: 'Refused', url: 'http://api.test/api/drivers/729191da-6d2d-4ce1-ade3-13dfff62a272/cnh-image', redirected: undefined, responseType: undefined, error: { errors: { file: [ 'Invalid image format. Only PNG, BMP and JPEG are allowed' ] } } }
+ Test Files  1 failed (1)
+      Tests  2 failed | 12 passed (14)
+     Errors  2 errors
+
+=== green 44 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+
+=== red 45 (exit 1): **/licence-photo.spec.ts
+     × UT-045 says after 30 seconds with no answer to send again, with the same file 27ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-045 says after 30 seconds with no answer to send again, with the same file
+AssertionError: expected [ [], [ 'licence.png' ], …(1) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+
+=== green 45 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+
+=== red 46 (exit 1): **/licence-photo.spec.ts
+     × after a 500, says the sentence of the API and sends the same file again (PA-102) 51ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > after a 500, says the sentence of the API and sends the same file again (PA-102)
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+
+=== green 46 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+
+=== red 47 (exit 1): **/licence-photo.spec.ts
+     × sends one photo for a second press 22ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > sends one photo for a second press
+AssertionError: expected 2 to be 1 // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+
+=== green 47 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+
+=== deliberate-break (the sentence of the API dropped) 48 (exit 1): **/licence-photo.spec.ts
+     × keeps the file when the driver was changed by another request, or the read before the photo fails 39ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > keeps the file when the driver was changed by another request, or the read before the photo fails
+AssertionError: expected [ …(3) ] to deeply equal [ …(3) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+
+=== deliberate-break (the photo not cancelled on leaving) 48 (exit 1): **/licence-photo.spec.ts
+     × cancels the photo when it is left 32ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > cancels the photo when it is left
+AssertionError: expected false to be true // Object.is equality
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 18 passed (19)
+
+
+=== red 49, design pass (exit 1): **/licence-photo.spec.ts
+     × UT-039 says that it is sending, with the part already sent, and closes the button 41ms
+     × UT-045 says after 30 seconds with no answer to send again, with the same file 21ms
+ FAIL   web  src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-039 says that it is sending, with the part already sent, and closes the button
+AssertionError: expected [ 'PNG, BMP or JPEG, up to 5 MB' ] to deeply equal []
+- Expected
++ Received
+ FAIL   web  src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-045 says after 30 seconds with no answer to send again, with the same file
+AssertionError: expected [ 'PNG, BMP or JPEG, up to 5 MB' ] to deeply equal []
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+
+=== green 49 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+=== red 50, review (exit 1): **/sign-up-form.spec.ts
+     × UT-036 keeps saying that the person may be registered, and not that nothing was stored, when the next press finds a mistake 57ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   web  src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 keeps saying that the person may be registered, and not that nothing was stored, when the next press finds a mistake
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+
+=== green 50 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+
+=== green 51, starts green (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+
+=== deliberate-break (the lost sign-up forgotten at the next send) 51 (exit 1): **/sign-up-form.spec.ts
+     × UT-036 keeps saying it when the sign-up sent after no answer is refused by the API with a 400 37ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   web  src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 keeps saying it when the sign-up sent after no answer is refused by the API with a 400
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 passed (16)
+

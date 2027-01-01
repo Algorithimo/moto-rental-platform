@@ -1,9 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
+import { Tokens } from '../auth/identity-provider';
+import { Session } from '../auth/session';
+import { DRIVER, FakeProvider, provideApp, tokensOf } from '../auth/testing';
 import { APP_CONFIG } from '../config/app-config';
 import { ApiClient, ApiStatus } from './api-client';
+import { D1 } from '../registration/testing';
 
 describe('ApiClient.health', () => {
   let http: HttpTestingController;
@@ -147,5 +151,173 @@ describe('ApiClient, the motorcycles', () => {
     expect(gaveUp).toEqual(['list', 'register']);
     expect(requests.map(({ cancelled }) => cancelled)).toEqual([true, true]);
     vi.useRealTimers();
+  });
+});
+
+describe('ApiClient, the driver', () => {
+  const url = 'http://api.test/api/drivers';
+  let http: HttpTestingController;
+  let api: ApiClient;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+  });
+
+  afterEach(() => http.verify());
+
+  it('asks who is registered and gives the driver', () => {
+    const answers: unknown[] = [];
+
+    api.myRegistration().subscribe((driver) => answers.push(driver));
+
+    const request = http.expectOne(`${url}/me`);
+    expect(request.request.method).toBe('GET');
+    request.flush({ success: true, data: D1, message: null, errors: [] });
+    expect(answers).toEqual([D1]);
+  });
+
+  it('signs the driver up with what was typed', () => {
+    const typed = { name: 'Driver One', cnpj: '12.345.678/0001-95', birthDate: '1990-05-15', cnhNumber: '123.456.789-01', cnhType: 'A' as const };
+    const answers: unknown[] = [];
+
+    api.signUp(typed).subscribe((driver) => answers.push(driver));
+
+    const request = http.expectOne(url);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(typed);
+    request.flush({ success: true, data: D1, message: 'Driver created successfully', errors: [] }, { status: 201, statusText: 'Created' });
+    expect(answers).toEqual([D1]);
+  });
+});
+
+describe('ApiClient, the photo of the licence', () => {
+  const me = 'http://api.test/api/drivers/me';
+  const url = `http://api.test/api/drivers/${D1.id}/cnh-image`;
+  const file = new File([new Uint8Array(200)], 'cnh.png');
+  const stored = { success: true, data: D1, message: 'CNH image updated successfully', errors: [] };
+  let http: HttpTestingController;
+  let api: ApiClient;
+  let told: unknown[];
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } },
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+    told = [];
+  });
+
+  afterEach(() => http.verify());
+
+  const send = () => api.sendLicencePhoto(file).subscribe({ next: (value) => told.push(value), error: () => told.push('gave up') });
+  /** Answers who is registered, and gives the request of the photo. */
+  const photo = () => {
+    http.expectOne(me).flush({ success: true, data: D1, message: null, errors: [] });
+    return http.expectOne(url);
+  };
+
+  it('reads who is registered and then posts the file to that driver', () => {
+    send();
+    http.expectNone(url);
+    const request = photo();
+
+    expect(request.request.method).toBe('POST');
+    expect((request.request.body as FormData).get('file')).toEqual(file);
+    // the browser writes it, with the boundary of the parts
+    expect(request.request.headers.has('Content-Type')).toBe(false);
+    request.flush(stored);
+    expect(told).toEqual([D1]);
+  });
+
+  it('tells the part of the file already sent, with or with no total, 100 at most', () => {
+    send();
+    const request = photo();
+
+    request.event({ type: HttpEventType.UploadProgress, loaded: 50, total: 400 });
+    request.event({ type: HttpEventType.UploadProgress, loaded: 101 });
+    // what was sent counts the envelope of the file too
+    request.event({ type: HttpEventType.UploadProgress, loaded: 300, total: 300 });
+    request.flush(stored);
+
+    expect(told).toEqual([25, 51, 100, D1]);
+  });
+
+  it('gives the photo up after 30 seconds with nothing sent, and not while something is', () => {
+    vi.useFakeTimers();
+    send();
+    const request = photo();
+
+    for (let lap = 1; lap <= 3; lap++) {
+      vi.advanceTimersByTime(29_999);
+      request.event({ type: HttpEventType.UploadProgress, loaded: 20 * lap });
+    }
+    expect(told).toEqual([10, 20, 30]);
+    vi.advanceTimersByTime(29_999);
+    expect(told.length).toBe(3);
+    vi.advanceTimersByTime(1);
+
+    expect(told).toEqual([10, 20, 30, 'gave up']);
+    expect(request.cancelled).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it('cancels what is on its way when it is left, the read and the photo', () => {
+    send().unsubscribe();
+    expect(http.expectOne(me).cancelled).toBe(true);
+    http.expectNone(url);
+
+    const sending = send();
+    const request = photo();
+    sending.unsubscribe();
+
+    expect(request.cancelled).toBe(true);
+  });
+
+  it('sends no photo when the read fails, and reads again on the next call', () => {
+    send();
+    http.expectOne(me).flush({ detail: 'Driver not found' }, { status: 404, statusText: 'Not Found' });
+    http.expectNone(url);
+
+    send();
+    photo().error(new ProgressEvent('error'));
+    send();
+    photo().flush(stored);
+
+    expect(told).toEqual(['gave up', 'gave up', D1]);
+  });
+
+  it('with a token that ended, renews it on the read and sends one photo with the new one', async () => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+    const provider = new FakeProvider();
+    provider.completion = DRIVER;
+    provider.renewal = tokensOf('Driver One', ['driver'], 2);
+    TestBed.configureTestingModule({ providers: provideApp(provider) });
+    await TestBed.inject(Session).complete('/signin/callback');
+    http = TestBed.inject(HttpTestingController);
+    api = TestBed.inject(ApiClient);
+    send();
+
+    http.expectOne(me).flush(null, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((done) => setTimeout(done));
+    const request = photo();
+
+    expect(request.request.headers.get('Authorization')).toBe(`Bearer ${(provider.renewal as Tokens).accessToken}`);
+    expect(provider.asked.filter((what) => what === 'renew')).toEqual(['renew']);
+    request.flush(stored);
+    expect(told).toEqual([D1]);
   });
 });

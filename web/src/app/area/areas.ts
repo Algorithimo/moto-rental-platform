@@ -14,5 +14,5 @@ export const AREAS: AreaOf[] = [
   { path: 'notifications', title: 'Notifications', role: 'admin' },
   { path: 'rent', title: 'Rent', role: 'driver', reads: '/api/motorcycles/available?pageSize=1' },
   { path: 'rentals', title: 'My rentals', role: 'driver', reads: '/api/motorcycles/available?pageSize=1' },
-  { path: 'registration', title: 'My registration', role: 'driver', reads: '/api/motorcycles/available?pageSize=1' },
+  { path: 'registration', title: 'My registration', role: 'driver' },
 ];

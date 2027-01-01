@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, of, timeout } from 'rxjs';
+import { catchError, map, mergeMap, Observable, of, switchMap, timeout } from 'rxjs';
 
 import { APP_CONFIG } from '../config/app-config';
 
@@ -27,6 +27,30 @@ export interface Notification {
   identifier: string | null;
   model: string | null;
   plate: string | null;
+}
+
+export interface NewDriver {
+  name: string;
+  cnpj: string;
+  birthDate: string;
+  cnhNumber: string;
+  cnhType: 'A' | 'B' | 'AB';
+}
+
+export interface Driver {
+  id: string;
+  identifier: string;
+  name: string;
+  /** 14 digits. */
+  cnpj: string;
+  /** A day with a time of midnight and no zone. */
+  birthDate: string;
+  cnhNumber: string;
+  cnhType: 'A' | 'B' | 'AB';
+  cnhImageUrl: string | null;
+  cnhImageReceived: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** A page of a list: "total" counts the whole list, and "pageSize" is how many a page holds. */
@@ -81,6 +105,14 @@ export class ApiClient {
     );
   }
 
+  /** The driver of who is signed in: 404 when they are not registered. */
+  myRegistration(): Observable<Driver> {
+    return this.http.get<Success<Driver>>(`${this.config.apiUrl}/api/drivers/me`).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
   registerMotorcycle(motorcycle: NewMotorcycle): Observable<Motorcycle> {
     return this.http.post<Success<Motorcycle>>(`${this.config.apiUrl}/api/admin/motorcycles`, motorcycle).pipe(
       map(({ data }) => data),
@@ -88,7 +120,40 @@ export class ApiClient {
     );
   }
 
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #35 and #36 remove it. */
+  signUp(driver: NewDriver): Observable<Driver> {
+    return this.http.post<Success<Driver>>(`${this.config.apiUrl}/api/drivers`, driver).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /**
+   * The part already sent, from 0 to 100, and then the driver. It reads who is registered first: a 401 of that read renews
+   * the token, which the photo may not get to see (D273).
+   */
+  sendLicencePhoto(file: File): Observable<number | Driver> {
+    return this.myRegistration().pipe(
+      switchMap(({ id }) => {
+        const form = new FormData();
+        form.append('file', file);
+        return this.http
+          .post<Success<Driver>>(`${this.config.apiUrl}/api/drivers/${id}/cnh-image`, form, { reportProgress: true, observe: 'events' })
+          .pipe(
+            // before anything is left out, so each event starts the count again: 30 seconds with no progress (D267)
+            timeout(LIMIT),
+            mergeMap((event): (number | Driver)[] => {
+              if (event.type === HttpEventType.UploadProgress) {
+                // "total" may be missing, and "loaded" counts the envelope of the file too
+                return [Math.min(100, Math.round((event.loaded / file.size) * 100))];
+              }
+              return event.type === HttpEventType.Response ? [event.body!.data] : [];
+            }),
+          );
+      }),
+    );
+  }
+
+  /** The status of a read, 0 with no answer. For the areas that are not built yet: #36 removes it. */
   statusOf(path: string): Observable<number> {
     return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
       map(({ status }) => status),

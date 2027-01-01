@@ -1,0 +1,5 @@
+
+B12. "npm start" and the API run by the SDK
+ok   signed in, and the API answers: ["GET /.well-known/openid-configuration 200","GET /.well-known/openid-configuration 200","POST /protocol/openid-connect/token 200","GET /api/admin/motorcycles 200"]
+
+ALL PASSED

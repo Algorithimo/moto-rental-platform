@@ -30,6 +30,7 @@ export class Callback {
       'no-answer': () => '/signin/unavailable',
       'not-asked': () => '/',
     }[answer]();
-    await this.router.navigateByUrl(address, { replaceUrl: true });
+    // "signedIn" tells My registration that the person did not choose to open it (D266)
+    await this.router.navigateByUrl(address, { replaceUrl: true, state: { signedIn: true } });
   }
 }

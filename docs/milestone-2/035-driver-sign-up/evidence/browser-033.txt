@@ -1,0 +1,56 @@
+
+C1. No motorcycle stored; PQR2S34 is registered with the keyboard alone
+ok   UT-013: the screen says that none is registered, and the database has none
+ok   UT-017: Test Administrator Sign out Motorcycles Notifications Register a motorcycle Identifier Year Model Plate ABC1234 or ABC1D23; kept in capitals Register Cancel
+ok   UT-016: said, and its row marked: {"pager":"Page 1 of 1, 1 motorcycle","marked":["PQR2S34"],"calls":["POST /api/admin/motorcycles 201","GET /api/admin/motorcycles 200"]}
+ok   one row in the database (criterion 1): 1 with the plate, 1 in all
+
+C2. The same plate in small letters
+ok   "Plate already exists", and one row (criterion 2): {"alert":"Plate already exists","rows":1}
+
+C3. The mistakes of UT-019, by the screen and straight to the API
+ok   the screen sends nothing: []
+ok   the four sentences are the same, the year too (RK-72): {"screen":["Identifier is required","Year must be between 1900 and 2028","Model is required","Plate must be in format ABC1234 or ABC1D23"],"api":["Identifier is required","Year must be between 1900 and 2028","Model is required","Plate must be in format ABC1234 or ABC1D23"],"status":400}
+
+C4. 25 more stored by the API: pages, search, and a registration on the second page
+ok   25 stored: {"rows":26}
+ok   the order of the API is the one the screen compares by (Not confirmed, 1): ABC1004 ABC1014 ABC1024 ABC1034 ABC1044 ABC1054 ABC1064 ABC1074 ABC1084 ABC1094 ABC1104 ABC1114 ABC1A23 ABC1B23 ABC1C23 ABC1D23 ABC1E23 ABC1F23 ABC1G23 ABC1H23 ABC1I23 ABC1J23 ABC1K23 ABC1L23 ABC1M23 PQR2S34
+ok   UT-010: 20 of 26: Page 1 of 2, 26 motorcycles
+ok   UT-011: the other 6, and "Next" closed: ["ABC1I23","ABC1J23","ABC1K23","ABC1L23","ABC1M23","PQR2S34"]
+ok   "Previous" goes back: Page 1 of 2, 26 motorcycles
+ok   UT-012: only what has it: {"plates":["PQR2S34"],"pager":"1 motorcycle"}
+ok   a search with more than one page: Page 1 of 2, 25 motorcycles
+ok   UT-014: No plate has “zzz”
+ok   "Clear the search" brings the whole list: Page 1 of 2, 26 motorcycles
+ok   its row marked in page 2, with 2 reads (Not confirmed, 3): {"pager":"Page 2 of 2, 27 motorcycles","marked":["XYZ9K87"],"reads":2}
+
+C5. The database stops
+ok   the list: the sentence of the API, read from a 500 of another origin (Not confirmed, 2 and 4): {"alert":"An error occurred while processing your request","calls":["GET /api/admin/motorcycles 500"],"after":"0.1 s"}
+ok   the registration: the sentence of the API, and what was typed stays (PA-102): {"alert":"An error occurred while processing your request","typed":["MOTO-2024","2024","Model A","NEW1A23"],"calls":["POST /api/admin/motorcycles 500"],"after":"8.1 s"}
+ok   started again, it is registered: 1 row
+
+C6. The answer of a registration is lost after the API gave it
+ok   UT-021, when the API had answered 201: {"answerDropped":201,"alert":"No answer arrived. The motorcycle may have been registered: look for its plate before sending again. Open the list","rows":1}
+ok   pressed again: "Plate already exists", one row: {"alert":"Plate already exists","rows":1}
+ok   "Open the list" has it: ["LOS7A11"]
+
+C7. The driver at /motorcycles/new
+ok   UT-007, with nothing of the form: Rent a motorcycle by the day Your account may not open this page Sign in with an account that may open it. Sign in with another account
+
+C8. The token ends with the form filled
+ok   401, one renewal, 201: ["POST /api/admin/motorcycles 401","POST /protocol/openid-connect/token 200","POST /api/admin/motorcycles 201"]
+ok   what was typed was not lost: MOTO-902 2026 Model D
+
+C11. The token ended and the provider does not answer (PA-119)
+ok   put out, and told: Rent a motorcycle by the day Sign-in is unavailable now. Try again later You were signed out The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser Try again
+ok   one 401, nothing kept in the browser, nothing registered: {"calls":["POST /api/admin/motorcycles 401"],"kept":"{\"local\":{},\"session\":{}}","rows":0}
+ok   the provider back, "Try again" signs in anew: {"passwordAsked":false,"url":"/motorcycles"}
+
+C11, second part. The screen that asked for the renewal is left while the provider is silent
+ok   left for the form, and put out from there: {"left":"/motorcycles/new","url":"/signin/unavailable","text":"Rent a motorcycle by the day Sign-in is unavailable now. Try again later You were signed out The sign-in service did not answer, so your session there may still be open. On a shared computer, close the browser Try again"}
+
+C9. The console of every tab, in every step
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":36,"others":[]}
+ok   no error thrown in a page: []
+
+ALL PASSED

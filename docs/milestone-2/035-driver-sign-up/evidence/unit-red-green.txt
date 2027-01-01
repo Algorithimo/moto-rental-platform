@@ -389,44 +389,6 @@ AssertionError: expected 2 to be 1 // Object.is equality
  Test Files  1 passed (1)
       Tests  14 passed (14)
 
-=== deliberate-break (PA-102: nothing stored said after a 500) 29 (exit 1): **/sign-up-form.spec.ts
-     × UT-030 closes the fields and the button while it signs up, with what was typed 23ms
-     × opens the photo after a 201, and Back does not show the form again 15ms
-     × UT-032 says that the company number exists, with the form as typed 19ms
-     × UT-033 says that the licence number exists, with the form as typed 15ms
-     × shows under their fields what the API refuses and the screen accepted 16ms
-     × UT-035 says so too when the API answers the sign-up that the person is registered already 16ms
-     × UT-036 says after 30 seconds with no answer that the person may be registered 9ms
-     × after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102) 5004ms
-     × sends one sign-up for a second press 12ms
-     × cancels the sign-up when it is left 5008ms
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-030 closes the fields and the button while it signs up, with what was typed
-AssertionError: expected [] to deeply equal [ 'Signing you up' ]
-- Expected
-+ Received
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > opens the photo after a 201, and Back does not show the form again
-Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers", found none.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
-Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers", found none.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-033 says that the licence number exists, with the form as typed
-Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers", found none.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > shows under their fields what the API refuses and the screen accepted
-Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers", found none.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-035 says so too when the API answers the sign-up that the person is registered already
-Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers", found none.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-036 says after 30 seconds with no answer that the person may be registered
-Error: Expected one matching request for criteria "Match URL: http://api.test/api/drivers", found none.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102)
-Error: Test timed out in 5000ms.
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > sends one sign-up for a second press
-AssertionError: expected +0 to be 1 // Object.is equality
-- Expected
-+ Received
- FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > cancels the sign-up when it is left
-Error: Test timed out in 5000ms.
- Test Files  1 failed (1)
-      Tests  10 failed | 4 passed (14)
-
 === deliberate-break (the sign-up not cancelled on leaving) 29 (exit 1): **/sign-up-form.spec.ts
      × cancels the sign-up when it is left 23ms
  FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > cancels the sign-up when it is left
@@ -435,4 +397,28 @@ AssertionError: expected false to be true // Object.is equality
 + Received
  Test Files  1 failed (1)
       Tests  1 failed | 13 passed (14)
+
+=== deliberate-break (PA-102: nothing stored said after a 500) 29 (exit 1): **/sign-up-form.spec.ts
+     × UT-032 says that the company number exists, with the form as typed 21ms
+     × UT-033 says that the licence number exists, with the form as typed 12ms
+     × shows under their fields what the API refuses and the screen accepted 42ms
+     × after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102) 20ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
+AssertionError: expected [ Array(1) ] to deeply equal [ 'CNPJ already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-033 says that the licence number exists, with the form as typed
+AssertionError: expected [ Array(1) ] to deeply equal [ 'CNH already exists' ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > shows under their fields what the API refuses and the screen accepted
+AssertionError: expected [ 'undefined. Nothing was stored' ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > after a 500, says the sentence of the API, keeps what was typed and does not say that nothing was stored (PA-102)
+AssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
 

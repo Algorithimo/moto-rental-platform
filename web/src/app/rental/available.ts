@@ -35,23 +35,30 @@ import { Renting } from './renting';
         }
       </fieldset>
       <h2>2. Motorcycle</h2>
-      <ul class="cards">
-        @for (motorcycle of shown.page.items; track motorcycle.id) {
-          <li>
-            <span class="plate">{{ motorcycle.plate }}</span>
-            <p><strong>{{ motorcycle.model }}</strong><br />{{ motorcycle.year }}</p>
-            <button
-              type="button"
-              class="second"
-              [attr.aria-label]="'Choose ' + motorcycle.model + ', ' + motorcycle.plate"
-              (click)="choose(motorcycle)"
-            >
-              Choose
-            </button>
-          </li>
-        }
-      </ul>
-      <app-pages [page]="shown.page" [counted]="counted()" (turn)="read($event)" />
+      @if (shown.page.total === 0) {
+        <div class="nothing">
+          <p>No motorcycle is free now</p>
+          <button type="button" class="second" (click)="again()">Look again</button>
+        </div>
+      } @else {
+        <ul class="cards">
+          @for (motorcycle of shown.page.items; track motorcycle.id) {
+            <li>
+              <span class="plate">{{ motorcycle.plate }}</span>
+              <p><strong>{{ motorcycle.model }}</strong><br />{{ motorcycle.year }}</p>
+              <button
+                type="button"
+                class="second"
+                [attr.aria-label]="'Choose ' + motorcycle.model + ', ' + motorcycle.plate"
+                (click)="choose(motorcycle)"
+              >
+                Choose
+              </button>
+            </li>
+          }
+        </ul>
+        <app-pages [page]="shown.page" [counted]="counted()" (turn)="read($event)" />
+      }
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -88,12 +95,25 @@ export class Available {
     this.running = forkJoin({ plans: this.api.plans(), page: this.api.availableMotorcycles(page) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (answer) => this.shown.set(answer),
+        next: (answer) => {
+          const last = Math.ceil(answer.page.total / answer.page.pageSize);
+          // others rented since the page was offered: the last one that exists is read
+          if (last > 0 && page > last) {
+            this.read(last);
+          } else {
+            this.shown.set(answer);
+          }
+        },
         error: (error: unknown) => {
           this.shown.set(undefined);
           this.failure.set(sentenceOf(error));
         },
       });
+  }
+
+  protected again(): void {
+    this.shown.set(undefined);
+    this.read(this.asked);
   }
 
   protected choose(motorcycle: Motorcycle): void {

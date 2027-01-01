@@ -308,3 +308,20 @@ Received: "/registration/sign-up"
  Test Files  1 passed (1)
       Tests  6 passed (6)
 
+=== red 24 (exit 1): **/sign-up-form.spec.ts
+     × UT-032 says that the company number exists, with the form as typed 20ms
+ FAIL  |web| src/app/registration/sign-up-form.spec.ts > the sign-up of a driver > UT-032 says that the company number exists, with the form as typed
+AssertionError: expected [] to deeply equal [ 'CNPJ already exists' ]
+- Expected
++ Received
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+HttpErrorResponse: Http failure response for http://api.test/api/drivers: 409 Refused
+Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, normalizedNames: { constructor: 'Function<Map>', get: 'Function<get>', set: 'Function<set>', has: 'Function<has>', delete: 'Function<delete>', clear: 'Function<clear>', entries: 'Function<entries>', forEach: 'Function<forEach>', keys: 'Function<keys>', size: +0, values: 'Function<values>' }, lazyInit: undefined, lazyUpdate: null, constructor: 'Function<HttpHeaders>', has: 'Function<has>', get: 'Function<get>', keys: 'Function<keys>', getAll: 'Function<getAll>', append: 'Function<append>', set: 'Function<set>', delete: 'Function<delete>', maybeSetNormalizedName: 'Function<maybeSetNormalizedName>', init: 'Function<init>', copyFrom: 'Function<copyFrom>', clone: 'Function<clone>', applyUpdate: 'Function<applyUpdate>', addHeaderEntry: 'Function<addHeaderEntry>', setHeaderEntries: 'Function<setHeaderEntries>', forEach: 'Function<forEach>' }, status: 409, statusText: 'Refused', url: 'http://api.test/api/drivers', redirected: undefined, responseType: undefined, error: { detail: 'CNPJ already exists' } }
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+     Errors  1 error
+
+=== green 24 (exit 0): **/sign-up-form.spec.ts
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+

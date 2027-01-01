@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiClient, NewDriver } from '../api/api-client';
-import { sentenceOf } from '../api/refusal';
+import { refusalOf, sentenceOf } from '../api/refusal';
 import { check, Typed } from './driver-rules';
 
 interface Field {
@@ -139,7 +139,20 @@ export class SignUpForm {
       .signUp(typed as NewDriver)
       .pipe(takeUntilDestroyed(this.destroyRef))
       // in place of the form, so that Back does not show it again
-      .subscribe(() => void this.router.navigateByUrl('/registration/photo', { replaceUrl: true }));
+      .subscribe({
+        next: () => void this.router.navigateByUrl('/registration/photo', { replaceUrl: true }),
+        error: (error: unknown) => this.failed(error),
+      });
+  }
+
+  private failed(error: unknown): void {
+    this.sending.set(false);
+    const refusal = refusalOf(error);
+    if (refusal.answered) {
+      this.tell(refusal.fields);
+      this.refused.set(refusal.sentence ?? this.refused());
+    }
+    this.focusWhereTheCorrectionIs();
   }
 
   private tell(mistakes: Partial<Typed>): void {

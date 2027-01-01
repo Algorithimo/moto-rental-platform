@@ -24,6 +24,13 @@ const signUp = async (screen: Screen, typed = TYPED) => {
   await screen.press('Sign up');
 };
 
+const refusedWith = async (screen: Screen, body: object, status: number) => {
+  screen.http.expectOne(DRIVERS).flush(body, { status, statusText: 'Refused' });
+  await screen.harness.fixture.whenStable();
+  screen.harness.detectChanges();
+};
+const values = (screen: Screen) => (Object.keys(LABELS) as (keyof typeof TYPED)[]).map((field) => control(screen, field).value);
+
 /** The sign-up, opened by a driver who is not registered. */
 async function openedForm() {
   const screen = await openedAsDriver('/registration/sign-up');
@@ -132,5 +139,18 @@ describe('the sign-up of a driver', () => {
     TestBed.inject(Location).back();
     await screen.harness.fixture.whenStable();
     expect(TestBed.inject(Location).path()).toBe('/registration');
+  });
+
+  it('UT-032 says that the company number exists, with the form as typed', async () => {
+    const screen = await openedForm();
+    await signUp(screen);
+
+    await refusedWith(screen, { detail: 'CNPJ already exists' }, 409);
+
+    expect(screen.said('[role="alert"] p')).toEqual(['CNPJ already exists']);
+    expect(screen.said('[role="status"]')).toEqual([]);
+    expect(values(screen)).toEqual(Object.values(TYPED));
+    expect(control(screen, 'name').disabled).toBe(false);
+    expect(screen.button('Sign up').disabled).toBe(false);
   });
 });

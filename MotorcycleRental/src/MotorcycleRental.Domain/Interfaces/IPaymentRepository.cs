@@ -22,10 +22,10 @@ namespace MotorcycleRental.Domain.Interfaces
         Task RecordAcceptedAsync(ClaimedCharge claim, DateTime acceptedAt, DateTime nextAttemptAt);
 
         /// <summary>The provider refused the charge for good: it is not asked for again.</summary>
-        Task RecordRefusedAsync(ClaimedCharge claim, string error);
+        Task RecordRefusedAsync(ClaimedCharge claim, string reason);
 
         /// <summary>The request failed. Nothing is written when somebody else claimed the charge after this claim ended.</summary>
-        Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt);
+        Task RecordFailedAsync(ClaimedCharge claim, string reason, DateTime nextAttemptAt);
 
         /// <summary>
         /// Pays the payment of the rental, when this is its amount and it is not paid yet, in one statement: of two events

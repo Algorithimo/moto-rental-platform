@@ -28,16 +28,16 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .SetProperty(x => x.NextAttemptAt, nextAttemptAt)
                 .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
-        public Task RecordRefusedAsync(ClaimedCharge claim, string error) =>
+        public Task RecordRefusedAsync(ClaimedCharge claim, string reason) =>
             StillWaiting(claim).ExecuteUpdateAsync(p => p
                 .SetProperty(x => x.Status, PaymentStatus.Refused)
-                .SetProperty(x => x.LastError, error)
+                .SetProperty(x => x.LastError, reason)
                 .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
-        public Task RecordFailedAsync(ClaimedCharge claim, string error, DateTime nextAttemptAt) =>
+        public Task RecordFailedAsync(ClaimedCharge claim, string reason, DateTime nextAttemptAt) =>
             StillWaiting(claim).Where(p => p.NextAttemptAt == claim.ClaimedUntil)
                 .ExecuteUpdateAsync(p => p
-                    .SetProperty(x => x.LastError, error)
+                    .SetProperty(x => x.LastError, reason)
                     .SetProperty(x => x.NextAttemptAt, nextAttemptAt)
                     .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 

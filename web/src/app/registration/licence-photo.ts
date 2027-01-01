@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
@@ -21,11 +21,20 @@ import { sentenceOf } from '../api/refusal';
           <p>You are registered. Send the photo of your licence: without it you cannot rent</p>
         </div>
       }
-      <div class="drop">
-        <button type="button" class="main" (click)="choose()">Choose the photo</button>
+      @if (file(); as file) {
+        <p class="file"><strong>{{ file.name }}</strong> <span>{{ sizeOf(file) }}</span></p>
         <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
-      </div>
-      <input #picker type="file" accept=".png,.bmp,.jpg,.jpeg" hidden />
+        <div class="actions">
+          <button type="button" class="main">Send</button>
+          <button type="button" class="second" (click)="choose()">Choose another</button>
+        </div>
+      } @else {
+        <div class="drop">
+          <button type="button" class="main" (click)="choose()">Choose the photo</button>
+          <p class="hint">PNG, BMP or JPEG, up to 5 MB</p>
+        </div>
+      }
+      <input #picker type="file" accept=".png,.bmp,.jpg,.jpeg" hidden (change)="chosen(picker)" />
     } @else if (unregistered()) {
       <div class="nothing">
         <p>You are not registered as a driver yet</p>
@@ -52,9 +61,13 @@ export class LicencePhoto {
   /** Why the read brought nothing. */
   protected readonly failure = signal<string | undefined>(undefined);
 
+  protected readonly file = signal<File | undefined>(undefined);
+
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
 
   constructor() {
     this.read();
@@ -62,6 +75,24 @@ export class LicencePhoto {
 
   protected choose(): void {
     this.picker()!.nativeElement.click();
+  }
+
+  protected chosen(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+    this.file.set(file);
+    // the button that opened the window is gone
+    this.focus('.actions button');
+  }
+
+  protected sizeOf({ size }: File): string {
+    return size < 1024 * 1024 ? `${Math.max(1, Math.round(size / 1024))} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  private focus(selector: string): void {
+    afterNextRender(() => this.host.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
   }
 
   protected read(): void {

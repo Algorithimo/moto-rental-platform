@@ -11,6 +11,19 @@ async function openedPhoto(driver = NO_PHOTO) {
   return screen;
 }
 
+type Screen = Awaited<ReturnType<typeof openedPhoto>>;
+const fileOf = (name: string, size = 1_258_291) => new File([new Uint8Array(size)], name);
+const picker = (screen: Screen) => screen.page().querySelector<HTMLInputElement>('input[type="file"]')!;
+
+/** Picks the file in the window that the browser opens. */
+async function pick(screen: Screen, file: File) {
+  // jsdom has no DataTransfer, by which a test would fill the input
+  Object.defineProperty(picker(screen), 'files', { value: [file], configurable: true });
+  picker(screen).dispatchEvent(new Event('change'));
+  await screen.harness.fixture.whenStable();
+  screen.harness.detectChanges();
+}
+
 describe('the photo of the licence', () => {
   it('UT-037 asks who has no photo to choose one, and says which', async () => {
     const screen = await openedPhoto();
@@ -56,5 +69,20 @@ describe('the photo of the licence', () => {
     expect(screen.said('.nothing p')).toEqual(['You are not registered as a driver yet']);
     expect(screen.link('Sign up').getAttribute('href')).toBe('/registration/sign-up');
     expect(screen.all('.drop, input, [role="alert"]')).toEqual([]);
+  });
+
+  it('UT-038 shows the name and the size of what was chosen, and sends nothing yet', async () => {
+    const screen = await openedPhoto();
+    const opened = vi.spyOn(picker(screen), 'click');
+
+    await screen.press('Choose the photo');
+    expect(opened).toHaveBeenCalledOnce();
+    await pick(screen, fileOf('licence.png'));
+
+    expect([...screen.said('.file strong'), ...screen.said('.file span')]).toEqual(['licence.png', '1.2 MB']);
+    expect(screen.said('.hint')).toEqual([HINT]);
+    expect(screen.said('button')).toEqual(['Sign out', 'Send', 'Choose another']);
+    expect(document.activeElement).toBe(screen.button('Send'));
+    screen.http.expectNone(() => true);
   });
 });

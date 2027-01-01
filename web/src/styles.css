@@ -123,3 +123,8 @@ app-pages { display: contents; }
 .facts dt { color: var(--soft); }
 /* a long name wraps and does not widen the page */
 .facts dd { min-width: 0; overflow-wrap: anywhere; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The photo: the box to choose it, and what was chosen */
+.drop { display: grid; gap: .75rem; padding: 1.25rem; border: 2px dashed #76828f; border-radius: 6px; text-align: center; }
+.file { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; background: var(--wash); border-radius: 6px; }
+.file strong { min-width: 0; overflow-wrap: anywhere; }

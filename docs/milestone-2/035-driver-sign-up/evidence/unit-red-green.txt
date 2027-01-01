@@ -530,3 +530,25 @@ Serialized Error: { headers: { headers: { constructor: 'Function<Map>', get: 'Fu
  Test Files  1 passed (1)
       Tests  4 passed (4)
 
+=== red 37 (exit 1): **/licence-photo.spec.ts
+     × UT-038 shows the name and the size of what was chosen, and sends nothing yet 28ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-038 shows the name and the size of what was chosen, and sends nothing yet
+AssertionError: expected [] to deeply equal [ 'licence.png 1.2 MB' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 37 (exit 1): **/licence-photo.spec.ts
+     × UT-038 shows the name and the size of what was chosen, and sends nothing yet 24ms
+ FAIL  |web| src/app/registration/licence-photo.spec.ts > the photo of the licence > UT-038 shows the name and the size of what was chosen, and sends nothing yet
+AssertionError: expected [ 'licence.png1.2 MB' ] to deeply equal [ 'licence.png 1.2 MB' ]
+- Expected
++ Received
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+
+=== green 37 (exit 0): **/licence-photo.spec.ts
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+

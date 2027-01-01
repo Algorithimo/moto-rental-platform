@@ -87,6 +87,25 @@ describe('rent, the confirmation', () => {
     screen.http.expectNone(URL);
   });
 
+  it('moves the focus to the title when it opens and as each state arrives, for who uses the keyboard', async () => {
+    const screen = await confirming();
+    const title = () => screen.all('h1')[0];
+    const focused = async () => {
+      await screen.harness.fixture.whenStable();
+      return document.activeElement;
+    };
+    expect(await focused()).toBe(title());
+
+    tap(screen, 'Confirm the rental');
+    expect(await focused()).toBe(title());
+    title().blur();
+    lose(screen);
+    expect(await focused()).toBe(title());
+    title().blur();
+    pressAndRent(screen, 'Try again');
+    expect(await focused()).toBe(title());
+  });
+
   it('UT-059 says that it is renting, with the button closed, and sends one request for two presses', async () => {
     const screen = await confirming();
 

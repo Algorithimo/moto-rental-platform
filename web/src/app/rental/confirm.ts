@@ -9,6 +9,7 @@ import { ApiClient, Driver } from '../api/api-client';
 import { refusalOf, sentenceOf } from '../api/refusal';
 
 import { BUSY, HAS_RENTAL, NOT_AVAILABLE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
+import { focusAfterRender } from '../tell/focus';
 import { Rented, Renting } from './renting';
 import { Unsure } from './unsure';
 
@@ -40,7 +41,7 @@ const NO_ANSWER = 'No answer arrived. Try again: you will not rent twice';
   imports: [CurrencyPipe, DatePipe, RouterLink, Unsure],
   template: `
     @let at = state();
-    <h1>{{ at.at === 'done' ? 'Rental confirmed' : 'Check and confirm' }}</h1>
+    <h1 tabindex="-1">{{ at.at === 'done' ? 'Rental confirmed' : 'Check and confirm' }}</h1>
     @switch (at.at) {
       @case ('sending') {
         <div class="message busy" role="status">
@@ -180,6 +181,12 @@ export class Confirm {
   });
 
   private running?: Subscription;
+  /** To the title: the button that was pressed closes or goes, and would take the focus with it. */
+  private readonly focus = focusAfterRender();
+
+  constructor() {
+    this.focus('h1');
+  }
 
   protected send(): void {
     // a second press can arrive before the screen draws the button closed
@@ -187,6 +194,7 @@ export class Confirm {
       return;
     }
     this.state.set({ at: 'sending' });
+    this.focus('h1');
     this.running = this.renting
       .rent(this.chosen)
       .pipe(
@@ -195,8 +203,14 @@ export class Confirm {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (rented) => this.state.set({ at: 'done', ...rented }),
-        error: (error: HttpErrorResponse) => this.failed(error),
+        next: (rented) => {
+          this.state.set({ at: 'done', ...rented });
+          this.focus('h1');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.failed(error);
+          this.focus('h1');
+        },
       });
   }
 

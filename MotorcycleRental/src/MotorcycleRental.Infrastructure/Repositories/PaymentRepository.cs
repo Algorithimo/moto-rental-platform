@@ -60,16 +60,18 @@ namespace MotorcycleRental.Infrastructure.Repositories
         }
 
         // One statement, so one instant. A charge accepted once is not waiting for the provider, also when a later
-        // request for it fails
+        // request for it fails: it waits for its confirmation
         public Task<PaymentLine> ReadLineAsync(CancellationToken cancellationToken = default) =>
             Context.Database
                 .SqlQuery<PaymentLine>($"""
-                    SELECT count(*) FILTER (WHERE "Status" = 'Waiting')::int AS "Waiting",
-                           min("CreatedAt") FILTER (WHERE "Status" = 'Waiting') AS "OldestCreatedAt",
-                           coalesce(max("Attempts") FILTER (WHERE "Status" = 'Waiting'), 0) AS "MostAttempts",
-                           count(*) FILTER (WHERE "Status" = 'Refused')::int AS "Refused"
+                    SELECT count(*) FILTER (WHERE "Status" = 'Waiting' AND "AcceptedAt" IS NULL)::int AS "Waiting",
+                           min("CreatedAt") FILTER (WHERE "Status" = 'Waiting' AND "AcceptedAt" IS NULL) AS "OldestCreatedAt",
+                           coalesce(max("Attempts") FILTER (WHERE "Status" = 'Waiting' AND "AcceptedAt" IS NULL), 0) AS "MostAttempts",
+                           count(*) FILTER (WHERE "Status" = 'Refused')::int AS "Refused",
+                           count(*) FILTER (WHERE "Status" = 'Waiting' AND "AcceptedAt" IS NOT NULL)::int AS "Unconfirmed",
+                           min("AcceptedAt") FILTER (WHERE "Status" = 'Waiting') AS "OldestAcceptedAt"
                     FROM "Payments"
-                    WHERE "AcceptedAt" IS NULL OR "Status" = 'Refused'
+                    WHERE "Status" IN ('Waiting', 'Refused')
                     """)
                 .SingleAsync(cancellationToken);
 

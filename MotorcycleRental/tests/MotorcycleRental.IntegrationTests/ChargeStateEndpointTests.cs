@@ -27,11 +27,13 @@ public class ChargeStateEndpointTests(ApiFixture api) : IAsyncLifetime
     [Fact]
     public async Task The_administrator_sees_how_many_wait_the_oldest_and_the_attempts_and_nothing_of_a_rental()
     {
-        Assert.Equal((HttpStatusCode.OK, """{"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0}"""), await GetAsync(api.Client));
+        Assert.Equal((HttpStatusCode.OK, """{"waiting":0,"oldestAgeSeconds":0,"mostAttempts":0,"refused":0,"unconfirmed":0,"oldestUnconfirmedAgeSeconds":0}"""), await GetAsync(api.Client));
 
         // One tried five times and never accepted, one accepted and then failing, one refused
         var due = DateTime.UtcNow;
         var rentals = await api.StoreChargesAsync(due, due, due);
+        // accepted 30 s after it was stored: the two ages are not the same number
+        var accepted = (await api.PaymentOfAsync(rentals[1])).CreatedAt.AddSeconds(30);
         await api.OnDatabaseAsync(async db =>
         {
             var payments = new PaymentRepository(db);
@@ -39,7 +41,7 @@ public class ChargeStateEndpointTests(ApiFixture api) : IAsyncLifetime
             {
                 foreach (var claim in await payments.ClaimDueAsync(due, due, 10))
                 {
-                    if (claim.RentalId == rentals[1] && attempt == 1) await payments.RecordAcceptedAsync(claim, due, due);
+                    if (claim.RentalId == rentals[1] && attempt == 1) await payments.RecordAcceptedAsync(claim, accepted, due);
                     if (claim.RentalId == rentals[2]) await payments.RecordRefusedAsync(claim, "answered 422");
                 }
             }
@@ -53,7 +55,7 @@ public class ChargeStateEndpointTests(ApiFixture api) : IAsyncLifetime
         }));
         using var client = host.CreateClient();
 
-        Assert.Equal((HttpStatusCode.OK, """{"waiting":1,"oldestAgeSeconds":95,"mostAttempts":5,"refused":1}"""), await GetAsync(client));
+        Assert.Equal((HttpStatusCode.OK, """{"waiting":1,"oldestAgeSeconds":95,"mostAttempts":5,"refused":1,"unconfirmed":1,"oldestUnconfirmedAgeSeconds":65}"""), await GetAsync(client));
     }
 
     [Fact]

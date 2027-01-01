@@ -25,9 +25,10 @@ namespace MotorcycleRental.Api.Health
                 return Results.Text("Unhealthy", "text/plain", statusCode: StatusCodes.Status503ServiceUnavailable);
             }
 
-            return Results.Ok(new Answer(state.Waiting, (long)state.OldestAge.TotalSeconds, state.MostAttempts, state.Refused));
+            return Results.Ok(new Answer(state.Waiting, (long)state.OldestAge.TotalSeconds, state.MostAttempts, state.Refused,
+                state.Unconfirmed, (long)state.OldestUnconfirmedAge.TotalSeconds));
         }
 
-        private sealed record Answer(int Waiting, long OldestAgeSeconds, int MostAttempts, int Refused);
+        private sealed record Answer(int Waiting, long OldestAgeSeconds, int MostAttempts, int Refused, int Unconfirmed, long OldestUnconfirmedAgeSeconds);
     }
 }

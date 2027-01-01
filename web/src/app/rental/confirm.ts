@@ -10,6 +10,7 @@ import { refusalOf, sentenceOf } from '../api/refusal';
 
 import { BUSY, HAS_RENTAL, NOT_AVAILABLE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
 import { Rented, Renting } from './renting';
+import { Unsure } from './unsure';
 
 /** With nothing chosen (a reload, an address typed) there is nothing to confirm. The router puts the list in its place in the history. */
 export const somethingChosen: CanActivateFn = () =>
@@ -36,7 +37,7 @@ const NO_ANSWER = 'No answer arrived. Try again: you will not rent twice';
 /** What was chosen, to be confirmed, and how the request ended (the prototype, screen "confirm"). */
 @Component({
   selector: 'app-confirm',
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, Unsure],
   template: `
     @let at = state();
     <h1>{{ at.at === 'done' ? 'Rental confirmed' : 'Check and confirm' }}</h1>
@@ -83,11 +84,8 @@ const NO_ANSWER = 'No answer arrived. Try again: you will not rent twice';
         </div>
       }
     }
-    @if (renting.unsure() && (at.at === 'form' || at.at === 'refused' || at.at === 'unknown')) {
-      <div class="message warn unsure" role="status">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>We do not know how your last request to rent ended. You may have a rental already. <a routerLink="/rentals">My rentals</a></p>
-      </div>
+    @if (at.at === 'form' || at.at === 'refused' || at.at === 'unknown') {
+      <app-unsure />
     }
     @let summary = shown();
     <div class="bike">

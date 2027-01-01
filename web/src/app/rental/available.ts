@@ -9,13 +9,15 @@ import { sentenceOf } from '../api/refusal';
 import { Pages } from '../list/pages';
 import { FailedRead } from '../tell/failed-read';
 import { Renting } from './renting';
+import { Unsure } from './unsure';
 
 /** The plans and the free motorcycles, for the driver to choose (the prototype, screen "available"). */
 @Component({
   selector: 'app-available',
-  imports: [CurrencyPipe, DatePipe, FailedRead, Pages],
+  imports: [CurrencyPipe, DatePipe, FailedRead, Pages, Unsure],
   template: `
     <h1>Choose a plan and a motorcycle</h1>
+    <app-unsure />
     @if (failure(); as sentence) {
       <app-failed-read [sentence]="sentence" (again)="read(asked)" />
     } @else if (shown(); as shown) {

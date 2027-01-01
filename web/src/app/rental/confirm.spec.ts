@@ -417,14 +417,26 @@ describe('rent, an end that is not known', () => {
     expect(unsure(screen)).toEqual([]);
   });
 
-  it('shows the sentence of the limit of requests and tries again with the same key', async () => {
+  it('shows the sentence of a first request turned away by the limit, with no doubt, and tries again with the same key', async () => {
     const screen = await confirming();
     const key = confirmAndRefuse(screen, TOO_MANY);
 
     expect(alert(screen)).toEqual([TOO_MANY.detail]);
-    expect(unsure(screen)).toEqual([UNSURE]);
+    expect(unsure(screen)).toEqual([]);
     expect(actions(screen)).toEqual(['Try again']);
     expect(pressAndRent(screen, 'Try again')).toBe(key);
+  });
+
+  it('keeps the doubt of a request with no answer when the next one is turned away by the limit', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the rental');
+    const key = lose(screen);
+
+    tap(screen, 'Try again');
+    expect(refused(screen, TOO_MANY)).toBe(key);
+
+    expect(alert(screen)).toEqual([TOO_MANY.detail]);
+    expect(unsure(screen)).toEqual([UNSURE]);
   });
 
   it('UT-069 asks again each 3 seconds while the first request runs, and then shows its rental', async () => {

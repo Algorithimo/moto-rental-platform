@@ -186,4 +186,39 @@ describe('rent, the choice', () => {
 
     expect([plans.cancelled, motorcycles.cancelled]).toEqual([true, true]);
   });
+
+  const URL = 'http://api.test/api/rentals';
+  const UNSURE = '!We do not know how your last request to rent ended. You may have a rental already. My rentals';
+
+  /** From the list to the confirmation of the first motorcycle, and presses. */
+  async function rentTheFirst(screen: Screen) {
+    await screen.press('Choose');
+    screen.button('Confirm the rental').click();
+    screen.harness.detectChanges();
+    return screen.http.expectOne(URL);
+  }
+
+  it('warns that the end of a request with no answer is not known', async () => {
+    const screen = await read();
+    expect(screen.said('.unsure')).toEqual([]);
+    (await rentTheFirst(screen)).error(new ProgressEvent('error'));
+
+    await screen.harness.navigateByUrl('/rent');
+    answer(screen);
+
+    expect(screen.said('.unsure')).toEqual([UNSURE]);
+    expect(screen.link('My rentals').getAttribute('href')).toBe('/rentals');
+    expect(screen.said('.cards > li')).toHaveLength(5);
+  });
+
+  it('warns the same after the screen is left while the request runs, also while it reads', async () => {
+    const screen = await read();
+    const request = await rentTheFirst(screen);
+
+    await screen.harness.navigateByUrl('/rent');
+
+    expect(request.cancelled).toBe(true);
+    expect(screen.said('.unsure')).toEqual([UNSURE]);
+    answer(screen);
+  });
 });

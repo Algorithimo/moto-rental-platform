@@ -75,14 +75,23 @@ describe('Renting, the keys', () => {
     ['429', true, refusal(429, 'Too many requests. Try again in 30 seconds')],
     ['500', true, refusal(500, 'An error occurred while processing your request')],
     ['no answer', true, lost],
-  ])('after %s, keeps the key: %s', (_, kept, answer) => {
+  ])('after %s, keeps the key: %s', (name, kept, answer) => {
     const first = send();
     answer(first.request);
 
-    expect(renting.unsure()).toBe(kept);
+    // the limit turned the request away before it ran: nothing is in doubt
+    expect(renting.unsure()).toBe(kept && name !== '429');
     const second = send();
     expect(second.key === first.key).toBe(kept);
     lost(second.request);
+  });
+
+  it('keeps the doubt of a request with no answer through a 429 of the next one', () => {
+    lost(send().request);
+
+    refusal(429, 'Too many requests. Try again in 30 seconds')(send().request);
+
+    expect(renting.unsure()).toBe(true);
   });
 
   it('keeps the key when the time is over', () => {

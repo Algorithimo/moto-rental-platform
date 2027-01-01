@@ -12,11 +12,11 @@ dashboard=${DASHBOARD_URL:-http://localhost:18888}
 
 # One line of both logs as "time, service, trace, message"; a line in another form, as one of a stack trace, is left out.
 lines() {
-  docker compose logs --no-color --no-log-prefix --timestamps "$1" 2>&1 | tr -d '\r' | sed -nE "$2"
+  docker compose logs --no-color --no-log-prefix --timestamps "$1" | tr -d '\r' | sed -nE "$2"
 }
 all=$(
   # [12:00:00 INF] <trace> <message>
-  lines api 's/^([^ ]+) \[[^]]*\] ([0-9a-f]{32})? *(.*)$/\1\tapi\t\2\t\3/p'
+  lines api 's/^([^ ]+) \[[^]]*\] ([0-9a-f]{32})? *(.*)$/\1\tapi\t\2\t\3/p' &&
   # info: <class>[0] => SpanId:<span>, TraceId:<trace>, ParentId:<span> <message>
   lines worker 's/^([^ ]+) [a-z]+: [^ ]+\[[0-9]+\] (=> SpanId:[^ ]+ TraceId:([0-9a-f]{32}), ParentId:[^ ]+ )?(.*)$/\1\tworker\t\3\t\4/p'
 )

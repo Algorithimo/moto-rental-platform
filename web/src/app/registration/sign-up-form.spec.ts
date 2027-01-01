@@ -36,4 +36,21 @@ describe('the sign-up of a driver', () => {
     expect(screen.link('Open my registration').getAttribute('href')).toBe('/registration');
     expect(screen.all('form')).toEqual([]);
   });
+
+  it('shows no form while it does not know who is registered, and "Try again" reads again', async () => {
+    const screen = await openedAsDriver('/registration/sign-up');
+    expect(screen.said('[role="status"] p')).toEqual(['Loading your registration']);
+
+    screen.http.expectOne(ME).flush({ detail: 'An error occurred while processing your request' }, { status: 500, statusText: 'Internal Server Error' });
+    screen.harness.detectChanges();
+    expect(screen.said('[role="alert"] p')).toEqual(['An error occurred while processing your request']);
+    expect(screen.all('form')).toEqual([]);
+
+    await screen.press('Try again');
+    expect(screen.said('[role="status"] p')).toEqual(['Loading your registration']);
+    screen.http.expectOne(ME).flush(notRegistered, { status: 404, statusText: 'Not Found' });
+    screen.harness.detectChanges();
+    expect(screen.all('form').length).toBe(1);
+    expect(screen.said('[role="alert"]')).toEqual([]);
+  });
 });

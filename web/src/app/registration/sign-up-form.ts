@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient } from '../api/api-client';
+import { sentenceOf } from '../api/refusal';
 import { Typed } from './driver-rules';
 
 interface Field {
@@ -57,6 +58,17 @@ const ALREADY = 'You are already registered as a driver';
           <button type="submit" class="main">Sign up</button>
         </div>
       </form>
+    } @else if (failure()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>{{ failure() }}</p>
+      </div>
+      <div class="actions"><button type="button" class="main" (click)="read()">Try again</button></div>
+    } @else {
+      <div class="message busy" role="status">
+        <span class="mark" aria-hidden="true"></span>
+        <p>Loading your registration</p>
+      </div>
     }
   `,
 })
@@ -72,6 +84,9 @@ export class SignUpForm {
   protected readonly registered = signal(false);
   protected readonly already = ALREADY;
 
+  /** Why the read brought nothing. */
+  protected readonly failure = signal<string | undefined>(undefined);
+
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -80,6 +95,7 @@ export class SignUpForm {
   }
 
   protected read(): void {
+    this.failure.set(undefined);
     this.api
       .myRegistration()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -88,6 +104,8 @@ export class SignUpForm {
         error: (error: unknown) => {
           if (error instanceof HttpErrorResponse && error.status === 404) {
             this.unregistered.set(true);
+          } else {
+            this.failure.set(sentenceOf(error));
           }
         },
       });

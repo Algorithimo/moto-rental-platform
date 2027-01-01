@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -21,7 +22,7 @@ public class CorsLimitTests(ApiFixture api)
     private WebApplicationFactory<Program> LimitedHost(int permits, Action<IWebHostBuilder>? configure = null) =>
         api.NewHost(b =>
         {
-            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
+            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString(CultureInfo.InvariantCulture));
             b.UseSetting("Cors:AllowedOrigins:0", Allowed);
             configure?.Invoke(b);
         });

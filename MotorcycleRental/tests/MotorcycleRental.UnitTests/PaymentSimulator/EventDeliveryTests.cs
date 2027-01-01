@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
@@ -346,7 +347,7 @@ public class EventDeliveryTests : IDisposable
                 $"{request.Method} {request.RequestUri}",
                 request.Content!.Headers.ContentType?.ToString(),
                 Assert.Single(request.Headers.GetValues("webhook-id")),
-                DateTimeOffset.FromUnixTimeSeconds(long.Parse(Assert.Single(request.Headers.GetValues("webhook-timestamp")))),
+                DateTimeOffset.FromUnixTimeSeconds(long.Parse(Assert.Single(request.Headers.GetValues("webhook-timestamp")), CultureInfo.InvariantCulture)),
                 Assert.Single(request.Headers.GetValues("webhook-signature")),
                 await request.Content.ReadAsByteArrayAsync(cancellationToken)));
             await OnDelivery();

@@ -48,6 +48,6 @@ public class WorkerTests
 
         Assert.Contains("MotorcycleRental.Application", references);
         Assert.Contains("MotorcycleRental.Infrastructure", references);
-        Assert.DoesNotContain(references, name => name == "MotorcycleRental.Api" || name.StartsWith("Microsoft.AspNetCore"));
+        Assert.DoesNotContain(references, name => name == "MotorcycleRental.Api" || name.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal));
     }
 }

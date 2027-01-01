@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -78,7 +79,7 @@ public sealed class PaymentSimulatorTests : IAsyncLifetime
         using var body = new MemoryStream();
         await http.Request.Body.CopyToAsync(body);
         var headers = http.Request.Headers;
-        var delivery = new Delivery(http.Request.Path, headers["webhook-id"].Single()!, long.Parse(headers["webhook-timestamp"].Single()!),
+        var delivery = new Delivery(http.Request.Path, headers["webhook-id"].Single()!, long.Parse(headers["webhook-timestamp"].Single()!, CultureInfo.InvariantCulture),
             headers["webhook-signature"].Single()!, body.ToArray());
         _received.Enqueue(delivery);
         await _answer(http, delivery);

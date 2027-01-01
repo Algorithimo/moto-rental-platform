@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
@@ -73,7 +74,7 @@ public class ValuesTheDatabaseRefusesTests(ApiFixture api) : IAsyncLifetime
         var rental = await api.Client.RentAsync(motorcycle.Id, "Days7");
         // 210 of the plan and 50 for each day after its end
         var lastDay = ExpectedEnd.AddDays((double)decimal.Floor((Rental.LargestAmount - 210m) / 50m));
-        Task<Answer> On(DateTime day) => api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = day.ToString("yyyy-MM-dd") });
+        Task<Answer> On(DateTime day) => api.Client.PostAsync($"/api/rentals/{rental.Id}/simulate-return", new { returnDate = day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
 
         (await On(lastDay.AddDays(1))).AssertInvalid("returnDate", "Return date is too far in the future");
         (await On(new DateTime(9999, 12, 31))).AssertInvalid("returnDate", "Return date is too far in the future");

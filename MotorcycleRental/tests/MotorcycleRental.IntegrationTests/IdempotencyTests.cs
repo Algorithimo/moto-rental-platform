@@ -1005,7 +1005,7 @@ public class IdempotencyTests(ApiFixture api) : IAsyncLifetime
         await Eventually.TrueAsync(() => Task.FromResult(Volatile.Read(ref attempts) == 1), "one removal tried");
         Assert.True(await HasKeyAsync("old"));
         await Eventually.TrueAsync(() => Task.FromResult(log.Entries.Any(entry =>
-                entry.Level == LogLevel.Warning && entry.Exception is IOException && entry.Category.EndsWith("IdempotencyMiddleware"))),
+                entry.Level == LogLevel.Warning && entry.Exception is IOException && entry.Category.EndsWith("IdempotencyMiddleware", StringComparison.Ordinal))),
             "the failure is a warning of the middleware");
 
         fails = false;

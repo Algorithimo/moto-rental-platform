@@ -1,3 +1,4 @@
+using System.Globalization;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using DotNet.Testcontainers.Builders;
@@ -121,7 +122,7 @@ public class ApiFixture : IAsyncLifetime
             var registered = services.Single(s => s.ServiceType == typeof(TimeProvider)).ImplementationInstance as TimeProvider;
             Assert.True(registered is not null, "The API is expected to register its clock as an instance: this test reads the time zone from it");
             services.RemoveAll<TimeProvider>();
-            services.AddSingleton<TimeProvider>(new FixedClock(DateTimeOffset.Parse(instant), registered.LocalTimeZone));
+            services.AddSingleton<TimeProvider>(new FixedClock(DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture), registered.LocalTimeZone));
         });
     });
 

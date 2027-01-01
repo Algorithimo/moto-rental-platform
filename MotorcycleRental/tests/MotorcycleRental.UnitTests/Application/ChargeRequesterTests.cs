@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using MotorcycleRental.Application.ExternalServices;
 using MotorcycleRental.Application.Payments;
@@ -36,7 +37,7 @@ public class ChargeRequesterTests : IDisposable
         var record = Assert.Single(_unitOfWork.Payments.Recorded);
         Assert.Equal((recorded, claim.RentalId, outcome == ChargeOutcome.Accepted ? null : detail), (record.What, record.RentalId, record.Error));
         var entry = Assert.Single(_log.Entries);
-        Assert.Equal((level, string.Format(line, claim.RentalId)), (entry.Level, entry.Text));
+        Assert.Equal((level, string.Format(CultureInfo.InvariantCulture, line, claim.RentalId)), (entry.Level, entry.Text));
     }
 
     private async Task<double> SecondsUntilTheNextAsync(ChargeOutcome outcome, int attempts)

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
@@ -36,8 +37,8 @@ public class RequestLimitTests(ApiFixture api) : IAsyncLifetime
     private WebApplicationFactory<Program> LimitedHost(int permits, int windowSeconds = 60, Action<IWebHostBuilder>? configure = null) =>
         api.NewHost(b =>
         {
-            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString());
-            b.UseSetting("RateLimit:WindowSeconds", windowSeconds.ToString());
+            b.UseSetting("RateLimit:PermitsPerMinute", permits.ToString(CultureInfo.InvariantCulture));
+            b.UseSetting("RateLimit:WindowSeconds", windowSeconds.ToString(CultureInfo.InvariantCulture));
             configure?.Invoke(b);
         });
 

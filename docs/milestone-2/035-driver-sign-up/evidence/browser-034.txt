@@ -1,0 +1,33 @@
+
+N1. Nothing stored
+ok   UT-025: Test Administrator Sign out Motorcycles Notifications Notifications No notification yet. One is stored when a motorcycle of 2024 is registered Register a motorcycle
+
+N2. A motorcycle of 2024, registered by the screen while the worker is stopped
+ok   nothing arrives by itself: stored by the worker, and the screen still says none
+ok   after a refresh it is listed (criterion 1): {"rows":[["1 January 2027, 12:40","JKL1234","MOTO-006","Model C","2024"]],"storedAt":"2027-01-01T15:40:27.452708Z","calls":["GET /api/admin/notifications 200"]}
+
+N3. Another year, then 2024 again
+ok   newest first, and none for the one of 2025 (FT-028): {"plates":["MNO5P67","JKL1234"],"pager":"Page 1 of 1, 2 notifications"}
+
+N4. 22 more stored by the API: pages
+ok   20 of 24, in the order of the API: Page 1 of 2, 24 notifications
+ok   the order is newest first: 24 of the API
+ok   the other 4: ["ABC1B23","ABC1A23","MNO5P67","JKL1234"]
+
+N5. The kept event of the newest cannot be read (D258)
+ok   the API answers no identifier, model and plate: {"id":"82c79fda-7542-446b-84ad-2b399b7c536e","motorcycleId":"93eb57ae-73d9-4b6b-bbd2-8018b0ecc21a","year":2024,"storedAt":"2027-01-01T15:40:33.572545Z","identifier":null,"model":null,"plate":null}
+ok   the row says it: ["1 January 2027, 12:40","Not available","Not available","Not available","2024"]
+
+N6. The fleet, whose pager moved; then the database stops
+ok   the fleet turns its pages, the buttons on one line: {"pager":"Page 2 of 2, 25 motorcycles","layout":"{\"overflow\":0,\"pagerLines\":1}"}
+ok   UT-027: the sentence of the API, of a 500: {"text":"Test Administrator Sign out Motorcycles Notifications Notifications One is stored when a motorcycle of 2024 is registered. ! An error occurred while processing your request Try again","calls":["GET /api/admin/notifications 500"]}
+ok   started again, "Try again" reads the list: 19 plates and one "Not available"
+
+N7. The driver at /notifications
+ok   refused, with nothing of the list: Rent a motorcycle by the day Your account may not open this page Sign in with an account that may open it. Sign in with another account
+
+The console of every tab, in every step
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":50,"others":[]}
+ok   no error thrown in a page: []
+
+ALL PASSED

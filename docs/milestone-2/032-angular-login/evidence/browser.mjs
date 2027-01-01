@@ -21,8 +21,9 @@ const browser = await openBrowser();
 browser.knows(secret);
 const { person } = browser;
 
-// The administrator sees the fleet, empty here, since #33: the read is asked again by "Search"
-const FIRST = { admin: 'No motorcycle registered yet', driver: 'The API answered' };
+// The administrator sees the fleet, empty here, since #33: the read is asked again by "Search". The driver, never
+// registered here, lands on the sign-up since #35
+const FIRST = { admin: 'No motorcycle registered yet', driver: 'Only A or AB can rent' };
 class Tab extends browser.Tab {
   async signIn(who) { await super.signIn(who); await this.shows(FIRST[who]); }
   /** Presses "Search" in the fleet and gives the first answer: the page may still show the one of before. */
@@ -89,7 +90,8 @@ async function checks() {
   await a.go('/rent'); await a.shows('may not open this page'); await a.picture('ut-007-forbidden');
   check('the administrator at /rent: UT-007, with no menu', (await a.text()) === 'Rent a motorcycle by the day Your account may not open this page Sign in with an account that may open it. Sign in with another account', await a.url());
   await d.signIn('driver'); await d.picture('ut-106-driver');
-  check('the menu of UT-106, and the API answers', (await d.text()) === 'Test Driver Sign out Rent My rentals My registration My registration This screen is not built yet The API answered 200 Ask the API again', await d.text());
+  const form = await d.text();
+  check('the menu of UT-106, and the sign-up form of who is not registered', (await d.url()) === '/registration/sign-up' && form.startsWith('Test Driver Sign out Rent My rentals My registration Sign up as a driver Two steps') && form.endsWith('Sign up'), form);
   await d.go('/motorcycles'); await d.shows('may not open this page');
   check('the driver at /motorcycles: UT-007, with no menu', !(await d.text()).includes('Sign out'), await d.url());
   await d.press('Sign in with another account'); await d.shows('You signed out');

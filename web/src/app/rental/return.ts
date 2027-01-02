@@ -9,6 +9,7 @@ import { ApiClient, Rental, Simulation } from '../api/api-client';
 import { refusalOf, sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
 import { oneRental } from './one-rental';
+import { Renting } from './renting';
 import { NOT_ACTIVE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
 import { repeatWhileStillRunning } from './still-running';
 
@@ -188,6 +189,7 @@ export class ReturnRental {
   /** Of the return whose end is not known: kept while the screen is open (D301). */
   private key?: string;
   private readonly api = inject(ApiClient);
+  private readonly renting = inject(Renting);
   private readonly destroyRef = inject(DestroyRef);
   private readonly one = oneRental((rental) => {
     this.date.set(suggested(rental));
@@ -263,6 +265,8 @@ export class ReturnRental {
       return;
     }
     this.state.set({ at: 'registering', simulation });
+    // before the answer, which can be lost too (D302)
+    this.renting.forget();
     this.running = this.api
       .returnMotorcycle(this.one.id, this.date(), (this.key ??= crypto.randomUUID()))
       .pipe(

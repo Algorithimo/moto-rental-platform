@@ -4,7 +4,8 @@ import { Router } from '@angular/router';
 import { ACTIVE } from '../api/testing';
 import { ok, openedAt } from '../motorcycles/testing';
 import { openedAsDriver } from '../registration/testing';
-import { EARLY, LATE, NO_PENALTY, ON_DAY, RETURNED, START_DAY } from './testing';
+import { Renting } from './renting';
+import { BIKES, EARLY, LATE, NO_PENALTY, ON_DAY, PLANS, RETURNED, START_DAY } from './testing';
 
 const RENTAL_URL = `http://api.test/api/rentals/${ACTIVE.id}`;
 const ADDRESS = `/rentals/${ACTIVE.id}/return`;
@@ -576,5 +577,39 @@ describe('return, the first request still running', () => {
     screen.http.expectNone(RETURN);
     tap(screen, 'Try again');
     expect(keyOf(sent(screen))).toBe(key);
+  });
+});
+
+const RENT = 'http://api.test/api/rentals';
+
+/** A request to rent M1 for 7 days, from the page: its answer is never received, or is. */
+function rent(screen: Screen, answered = false) {
+  TestBed.inject(Renting).rent({ motorcycle: BIKES[0], plan: PLANS[0] }).subscribe({ error: () => undefined });
+  const request = screen.http.expectOne(RENT);
+  if (answered) {
+    request.flush(ok(ACTIVE), { status: 201, statusText: 'Created' });
+  } else {
+    request.error(new ProgressEvent('error'));
+  }
+  return request.request.headers.get('Idempotency-Key')!;
+}
+
+describe('return, what it changes in the rental screens (D302)', () => {
+  it.each([
+    ['answered', (screen: Screen) => returned(screen)],
+    ['lost', (screen: Screen) => lose(screen)],
+  ])('rents the same again with another key after a lost rental and its return, %s', async (_, end) => {
+    const screen = await opened();
+    const first = rent(screen);
+    type(screen, '2030-06-14');
+    tap(screen, 'See the amount');
+    answerAmount(screen);
+    tap(screen, 'Return this motorcycle');
+    tap(screen, 'Confirm the return');
+
+    end(screen);
+
+    expect(TestBed.inject(Renting).unsure()).toBe(false);
+    expect(rent(screen)).not.toBe(first);
   });
 });

@@ -20,10 +20,10 @@ import { FailedRead } from '../tell/failed-read';
     @if (page()?.total !== 0) {
       <p>One is stored when a motorcycle of 2024 is registered.</p>
     }
-    @if (added(); as count) {
+    @if (added() > 0) {
       <div class="message good" role="status">
         <span class="mark" aria-hidden="true">✓</span>
-        <p>{{ count }} new {{ count === 1 ? 'notification' : 'notifications' }}</p>
+        <p>{{ added() }} new {{ added() === 1 ? 'notification' : 'notifications' }}</p>
       </div>
     }
     @if (stopped()) {
@@ -94,12 +94,12 @@ export class NotificationList {
   /** The page of the last read, for "Try again". */
   protected asked = 1;
   /** How many were stored when the person last read the list: what came after is counted from it. */
-  private totalOnRead = 0;
-  protected readonly added = signal<number | undefined>(undefined);
+  private readonly totalOnRead = signal(0);
+  protected readonly added = computed(() => (this.page()?.total ?? 0) - this.totalOnRead());
   protected readonly stopped = signal(false);
 
+  /** The read of the person or, after it, the questions about the page shown. */
   private running?: Subscription;
-  private asking?: Subscription;
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -113,8 +113,6 @@ export class NotificationList {
     this.failure.set(undefined);
     // a read of the person takes away the question under way and what it said
     this.running?.unsubscribe();
-    this.asking?.unsubscribe();
-    this.added.set(undefined);
     this.stopped.set(false);
     this.running = this.api
       .notifications(page)
@@ -122,21 +120,17 @@ export class NotificationList {
       .subscribe({
         next: (answer) => {
           this.page.set(answer);
-          this.totalOnRead = answer.total;
+          this.totalOnRead.set(answer.total);
           this.ask(page);
         },
         error: (error: unknown) => this.failure.set(sentenceOf(error)),
       });
   }
 
-  /** Asks again for the page shown, and counts what came since the read of the person. */
+  /** Asks again for the page shown. */
   private ask(page: number): void {
-    this.asking = askAgain(() => this.api.notifications(page), this.stopped)
+    this.running = askAgain(() => this.api.notifications(page), this.stopped)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((answer) => {
-        this.page.set(answer);
-        const since = answer.total - this.totalOnRead;
-        this.added.set(since > 0 ? since : undefined);
-      });
+      .subscribe((answer) => this.page.set(answer));
   }
 }

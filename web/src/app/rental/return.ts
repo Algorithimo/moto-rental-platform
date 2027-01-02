@@ -2,8 +2,8 @@ import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import { Subscription, timer } from 'rxjs';
 
 import { ApiClient, Rental, Simulation } from '../api/api-client';
 import { refusalOf, sentenceOf } from '../api/refusal';
@@ -54,7 +54,7 @@ type State =
           @case ('done') {
             <div class="message good" role="status">
               <span class="mark" aria-hidden="true">✓</span>
-              <p>Returned. {{ end.amount | currency: 'BRL' : 'R$ ' }}</p>
+              <p>Returned. {{ end.amount | currency: 'BRL' : 'R$ ' }}. The charge was asked for</p>
             </div>
           }
           @case ('confirm') {
@@ -89,7 +89,7 @@ type State =
         </dl>
         <div class="actions">
           @if (at.at === 'done') {
-            <a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a>
+            <a class="button main" [routerLink]="['/rentals', rental.id, 'payment']" [replaceUrl]="true">Follow the payment</a>
           } @else {
             <button type="button" class="main" [disabled]="at.at === 'registering' || at.at === 'running'" (click)="send(at.simulation)">{{ at.at === 'unknown' ? 'Try again' : 'Confirm the return' }}</button>
           }
@@ -191,6 +191,7 @@ export class ReturnRental {
   private key?: string;
   private readonly api = inject(ApiClient);
   private readonly renting = inject(Renting);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly one = oneRental((rental) => {
     this.date.set(suggested(rental));
@@ -289,7 +290,13 @@ export class ReturnRental {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (rental) => this.show({ at: 'done', simulation, rental }),
+        next: (rental) => {
+          this.show({ at: 'done', simulation, rental });
+          // in the place of this screen in the history, so that Back does not end in a rental that is not active (D328)
+          timer(3000)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => void this.router.navigate(['/rentals', rental.id, 'payment'], { replaceUrl: true }));
+        },
         error: (error: HttpErrorResponse) => this.notReturned(error, simulation),
       });
   }

@@ -393,3 +393,55 @@ describe('return, a rental that is not active', () => {
     screen.http.expectNone(() => true);
   });
 });
+
+/** The return of this day is confirmed and refused: gives the key that was sent. */
+function refuseReturn(screen: Screen, body: Problem) {
+  tap(screen, 'Confirm the return');
+  return refuse(screen, RETURN, body).headers.get('Idempotency-Key')!;
+}
+
+describe('return, a return refused for its date', () => {
+  it.each([
+    ['UT-095 before today', BEFORE_TODAY, BEFORE_TODAY.detail],
+    ['UT-096 after the expected end', AFTER_END, AFTER_END.detail],
+    ['before the start', BEFORE_START, BEFORE_START.detail],
+    ['with a field that the API does not accept', REQUIRED, 'Return date is required'],
+  ])('%s: says why over the form, and offers to choose the date again', async (_, body, sentence) => {
+    const screen = await confirming();
+
+    refuseReturn(screen, body);
+
+    expect(screen.said('h1')).toEqual(['Return the motorcycle']);
+    expect(alert(screen)).toEqual([sentence]);
+    expect(dateField(screen).value).toBe('2030-06-14');
+    expect(dateField(screen).getAttribute('aria-invalid')).toBe('true');
+    expect(actions(screen)).toEqual(['Choose the date again']);
+  });
+
+  it('goes back to the form with the date that was typed', async () => {
+    const screen = await confirming();
+    refuseReturn(screen, AFTER_END);
+
+    tap(screen, 'Choose the date again');
+
+    expect(alert(screen)).toEqual([]);
+    expect(dateField(screen).value).toBe('2030-06-14');
+    expect(actions(screen)).toEqual(['See the amount']);
+    screen.http.expectNone(() => true);
+  });
+
+  it('sends another key for another date, because the old one would repeat the refusal', async () => {
+    const screen = await confirming();
+    const first = refuseReturn(screen, AFTER_END);
+    type(screen, '2030-06-18');
+    tap(screen, 'See the amount');
+    answerAmount(screen, ON_DAY);
+    tap(screen, 'Return this motorcycle');
+
+    tap(screen, 'Confirm the return');
+
+    const request = sent(screen);
+    expect(request.request.body).toEqual({ returnDate: '2030-06-18' });
+    expect(keyOf(request)).not.toBe(first);
+  });
+});

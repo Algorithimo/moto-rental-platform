@@ -17,7 +17,7 @@ type State =
   | { at: 'calculating' }
   | { at: 'amount' | 'confirm' | 'registering'; simulation: Simulation }
   | { at: 'done'; simulation: Simulation; rental: Rental }
-  | { at: 'refused'; sentence: string }
+  | { at: 'refused'; sentence: string; of: 'simulation' | 'return' }
   | { at: 'failed'; sentence: string };
 
 /** The driver returns the motorcycle of one rental (the prototype, screen "return"). */
@@ -144,6 +144,10 @@ type State =
           <div class="actions">
             <button type="button" class="main" (click)="state.set({ at: 'confirm', simulation: at.simulation })">Return this motorcycle</button>
           </div>
+        } @else if (at.at === 'refused' && at.of === 'return') {
+          <div class="actions">
+            <button type="button" class="main" (click)="state.set({ at: 'form' })">Choose the date again</button>
+          </div>
         } @else {
           <div class="actions">
             <button type="button" class="main" [disabled]="at.at === 'calculating'" (click)="simulate()">{{ at.at === 'failed' ? 'Try again' : 'See the amount' }}</button>
@@ -203,17 +207,33 @@ export class ReturnRental {
   }
 
   private notSimulated(error: HttpErrorResponse): void {
+    if (this.answeredForBoth(error)) {
+      return;
+    }
+    const sentence = sentenceOf(error);
+    this.state.set(tellsTheEnd(error) ? { at: 'refused', sentence, of: 'simulation' } : { at: 'failed', sentence });
+  }
+
+  private notReturned(error: HttpErrorResponse): void {
+    if (!this.answeredForBoth(error) && tellsTheEnd(error)) {
+      this.state.set({ at: 'refused', sentence: sentenceOf(error), of: 'return' });
+    }
+  }
+
+  /** What a simulation and a return say the same way. */
+  private answeredForBoth(error: HttpErrorResponse): boolean {
     // the interceptor and the session lead away from the screen
     if (error.status === 401 || error.status === 403) {
-      return;
+      return true;
     }
     if (said(error, NOT_ACTIVE)) {
       this.state.set({ at: 'not-active' });
     } else if (error.status === 404) {
       this.one.notFound.set(true);
     } else {
-      this.state.set({ at: tellsTheEnd(error) ? 'refused' : 'failed', sentence: sentenceOf(error) });
+      return false;
     }
+    return true;
   }
 
   protected send(simulation: Simulation): void {
@@ -227,7 +247,7 @@ export class ReturnRental {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (rental) => this.state.set({ at: 'done', simulation, rental }),
-        error: (error: HttpErrorResponse) => said(error, NOT_ACTIVE) && this.state.set({ at: 'not-active' }),
+        error: (error: HttpErrorResponse) => this.notReturned(error),
       });
   }
 

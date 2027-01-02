@@ -155,3 +155,181 @@ describe('the notifications', () => {
     expect(request.cancelled).toBe(true);
   });
 });
+
+const NEW: Notification = { id: 'a1f0c3d2-0000-4000-8000-000000000001', motorcycleId: 'a1f0c3d2-0000-4000-8000-000000000002', year: 2024, storedAt: '2030-06-10T12:00:00.000000Z', identifier: 'MOTO-2024', model: 'Model A', plate: 'PQR2S34' };
+const NEWER: Notification = { ...NEW, id: 'a1f0c3d2-0000-4000-8000-000000000003', plate: 'STU3V45' };
+const STOPPED = 'Live updates stopped. Reconnecting';
+const PAGE_1 = `${API}?page=1`;
+
+const added = (screen: Screen) => screen.said('.message.good[role="status"] p');
+const bad = (screen: Screen) => screen.said('.message.bad[role="alert"] p');
+const plates = (screen: Screen) => screen.said('tbody .plate');
+
+/** The screen with its first read answered, opened from another one with the clock of the test. */
+async function watching(first: Page<Notification> = pageOf(STORED)) {
+  const screen = await openedAt('/nowhere');
+  vi.useFakeTimers();
+  await screen.harness.navigateByUrl('/notifications');
+  read(screen, 1, first);
+  return screen;
+}
+
+function pass(screen: Screen, milliseconds: number) {
+  vi.advanceTimersByTime(milliseconds);
+  screen.harness.detectChanges();
+}
+
+/** The question that leaves 5 seconds after the last answer, and not before. */
+function question(screen: Screen, url = PAGE_1) {
+  pass(screen, 4999);
+  screen.http.expectNone(url);
+  pass(screen, 1);
+  return screen.http.expectOne(url);
+}
+
+function brings(screen: Screen, page: Page<Notification>) {
+  question(screen, `${API}?page=${page.page}`).flush(ok(page));
+  screen.harness.detectChanges();
+}
+
+/** Presses and draws, without waiting: the clock is the one of the test. */
+function tap(screen: Screen, name: string) {
+  screen.button(name).click();
+  screen.harness.detectChanges();
+}
+
+function asksNoMore(screen: Screen) {
+  pass(screen, 120_000);
+  screen.http.expectNone(() => true);
+}
+
+describe('the notifications that are asked again', () => {
+  beforeEach(() => vi.stubEnv('TZ', 'America/Sao_Paulo'));
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+  });
+
+  it('UT-024 puts the new one on top and says how many came since the read of the person', async () => {
+    const screen = await watching();
+    brings(screen, pageOf(STORED));
+    expect(added(screen)).toEqual([]);
+    const row = screen.all('tbody tr')[0];
+
+    const request = question(screen);
+    expect(screen.all('.message')).toEqual([]);
+    request.flush(ok(pageOf([NEW, ...STORED])));
+    screen.harness.detectChanges();
+
+    expect(added(screen)).toEqual(['1 new notification']);
+    expect(screen.all('h1 + p + .message.good + table')).toHaveLength(1);
+    expect(plates(screen)).toEqual(['PQR2S34', 'MNO5P67', 'JKL1234']);
+    expect(screen.all('tbody tr')[1]).toBe(row);
+
+    brings(screen, pageOf([NEWER, NEW, ...STORED]));
+    expect(added(screen)).toEqual(['2 new notifications']);
+    expect(plates(screen)).toEqual(['STU3V45', 'PQR2S34', 'MNO5P67', 'JKL1234']);
+  });
+
+  it('UT-024 takes the sentence away with another page, and counts from that read', async () => {
+    const screen = await watching(pageOf(STORED, 1, 22));
+    brings(screen, pageOf([NEW, ...STORED], 1, 23));
+    expect(added(screen)).toEqual(['1 new notification']);
+
+    tap(screen, 'Next');
+    read(screen, 2, pageOf(STORED, 2, 23));
+
+    expect(added(screen)).toEqual([]);
+    brings(screen, pageOf(STORED, 2, 23));
+    expect(added(screen)).toEqual([]);
+    brings(screen, pageOf(STORED, 2, 24));
+    expect(added(screen)).toEqual(['1 new notification']);
+  });
+
+  it('UT-024 shows the first one of an empty list', async () => {
+    const screen = await watching(pageOf([]));
+
+    brings(screen, pageOf([NEW]));
+
+    expect(added(screen)).toEqual(['1 new notification']);
+    expect(plates(screen)).toEqual(['PQR2S34']);
+    expect(screen.all('.nothing')).toEqual([]);
+  });
+
+  it('UT-026 keeps the list and says that the updates stopped, until a question is answered with the list of now', async () => {
+    const screen = await watching();
+
+    question(screen).error(new ProgressEvent('error'));
+    screen.harness.detectChanges();
+    expect(bad(screen)).toEqual([STOPPED]);
+    expect(screen.all('h1 + p + .message.bad + table')).toHaveLength(1);
+    expect(plates(screen)).toEqual(['MNO5P67', 'JKL1234']);
+
+    question(screen).flush({ detail: 'An error occurred while processing your request' }, { status: 500, statusText: 'Server Error' });
+    screen.harness.detectChanges();
+    expect(bad(screen)).toEqual([STOPPED]);
+
+    brings(screen, pageOf([NEW, ...STORED]));
+    expect(bad(screen)).toEqual([]);
+    expect(plates(screen)).toEqual(['PQR2S34', 'MNO5P67', 'JKL1234']);
+    expect(added(screen)).toEqual(['1 new notification']);
+  });
+
+  it('UT-026 says it over the empty list too', async () => {
+    const screen = await watching(pageOf([]));
+
+    question(screen).error(new ProgressEvent('error'));
+    screen.harness.detectChanges();
+
+    expect(bad(screen)).toEqual([STOPPED]);
+    expect(screen.all('.message.bad + .nothing')).toHaveLength(1);
+    brings(screen, pageOf([]));
+    expect(bad(screen)).toEqual([]);
+    expect(added(screen)).toEqual([]);
+  });
+
+  it('cancels the question under way when the page is turned, and asks then for the new one', async () => {
+    const screen = await watching(pageOf(STORED, 1, 22));
+    const request = question(screen);
+
+    tap(screen, 'Next');
+
+    expect(request.cancelled).toBe(true);
+    read(screen, 2, pageOf(STORED, 2, 22));
+    question(screen, `${API}?page=2`);
+    screen.http.expectNone(PAGE_1);
+  });
+
+  it('asks no more when it is left between two questions', async () => {
+    const screen = await watching();
+    brings(screen, pageOf(STORED));
+
+    await screen.harness.navigateByUrl('/nowhere');
+
+    asksNoMore(screen);
+  });
+
+  it('cancels the question under way when it is left', async () => {
+    const screen = await watching();
+    const request = question(screen);
+
+    await screen.harness.navigateByUrl('/nowhere');
+
+    expect(request.cancelled).toBe(true);
+    asksNoMore(screen);
+  });
+
+  it('asks nothing after a failed first read before "Try again"', async () => {
+    const screen = await openedAt('/nowhere');
+    vi.useFakeTimers();
+    await screen.harness.navigateByUrl('/notifications');
+    screen.http.expectOne(PAGE_1).flush({ detail: 'An error occurred while processing your request' }, { status: 500, statusText: 'Server Error' });
+    screen.harness.detectChanges();
+
+    asksNoMore(screen);
+    tap(screen, 'Try again');
+    read(screen, 1, pageOf(STORED));
+
+    question(screen);
+  });
+});

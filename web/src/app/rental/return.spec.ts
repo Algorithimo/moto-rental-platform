@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 
@@ -279,6 +280,8 @@ describe('return, a date that changes', () => {
 const RETURN = `${RENTAL_URL}/return`;
 const QUESTION = 'Return on 14 June 2030 for R$ 114.00? It cannot be undone';
 const CLOSING = ['Return date14 June 2030', 'Days used3', 'Final amountR$ 114.00'];
+const DONE = '✓Returned. R$ 114.00. The charge was asked for';
+const PAYMENT = `/rentals/${ACTIVE.id}/payment`;
 
 /** The amount of 14 June is on the screen, and the return of it is asked: the screen is the confirmation. */
 async function confirming() {
@@ -347,18 +350,17 @@ describe('return, returning', () => {
     sent(screen);
   });
 
-  it('UT-092 says that it was returned, with what was charged, and leads to the rental', async () => {
+  it('UT-092 says that it was returned, with what was charged and asked for, and leads to the payment', async () => {
     const screen = await confirming();
     tap(screen, 'Confirm the return');
 
     returned(screen);
 
     expect(screen.said('h1')).toEqual(['Motorcycle returned']);
-    expect(status(screen)).toEqual(['✓Returned. R$ 114.00']);
+    expect(status(screen)).toEqual([DONE]);
     expect(facts(screen)).toEqual(CLOSING);
-    expect(actions(screen)).toEqual(['See the rental']);
-    expect(screen.link('See the rental').getAttribute('href')).toBe(`/rentals/${ACTIVE.id}`);
-    expect(screen.page().textContent).not.toContain('charge was asked');
+    expect(actions(screen)).toEqual(['Follow the payment']);
+    expect(screen.link('Follow the payment').getAttribute('href')).toBe(PAYMENT);
   });
 
   it('UT-092 shows the date and the amount of the answer of the return, and the days used of the simulation (D300)', async () => {
@@ -367,7 +369,7 @@ describe('return, returning', () => {
 
     returned(screen, { ...RETURNED, returnDate: '2030-06-15T00:00:00', finalAmount: 138 });
 
-    expect(status(screen)).toEqual(['✓Returned. R$ 138.00']);
+    expect(status(screen)).toEqual(['✓Returned. R$ 138.00. The charge was asked for']);
     expect(facts(screen)).toEqual(['Return date15 June 2030', 'Days used3', 'Final amountR$ 138.00']);
   });
 });
@@ -504,7 +506,7 @@ describe('return, an end that is not known', () => {
 
     expect(keyOf(repeat)).toBe(key);
     expect(repeat.request.body).toEqual({ returnDate: '2030-06-14' });
-    expect(status(screen)).toEqual(['✓Returned. R$ 114.00']);
+    expect(status(screen)).toEqual([DONE]);
   });
 
   it('says that no answer arrived after 30 seconds, and cancels the request', async () => {
@@ -579,7 +581,7 @@ describe('return, the first request still running', () => {
     pass(screen);
     expect(returned(screen)).toBe(key);
 
-    expect(status(screen)).toEqual(['✓Returned. R$ 114.00']);
+    expect(status(screen)).toEqual([DONE]);
   });
 
   it('UT-098 ends in "Rental is not active" when the first request died after it returned (FT-104)', async () => {
@@ -770,5 +772,71 @@ describe('return, the focus and the period', () => {
     const screen = await opened({ ...ACTIVE, startDate: `${start}T00:00:00`, expectedEndDate: `${end}T00:00:00` });
 
     expect(screen.said('p.period')).toEqual([`Your rental of 7 days, ${said}.`]);
+  });
+});
+
+describe('return, on to the payment', () => {
+  /** Returned, with the screen reached from another one and the clock of the test before the answer. */
+  async function doneFromElsewhere() {
+    today(14);
+    const screen = await openedAsDriver('/nowhere');
+    await screen.harness.navigateByUrl(ADDRESS);
+    answerRead(screen);
+    tap(screen, 'See the amount');
+    answerAmount(screen);
+    tap(screen, 'Return this motorcycle');
+    vi.useFakeTimers();
+    tap(screen, 'Confirm the return');
+    returned(screen);
+    return screen;
+  }
+
+  async function wait(screen: Screen, milliseconds: number) {
+    await vi.advanceTimersByTimeAsync(milliseconds);
+    screen.harness.detectChanges();
+  }
+
+  /** "Back" does not end in the return of a rental that is not active (D328). */
+  function theReturnIsNotBehind() {
+    const location = TestBed.inject(Location);
+    expect(location.path()).toBe(PAYMENT);
+    location.back();
+    expect(location.path()).toBe('/nowhere');
+  }
+
+  it('UT-092 goes to the payment by itself after 3 seconds, in the place of the return in the history', async () => {
+    const screen = await doneFromElsewhere();
+
+    await wait(screen, 2999);
+    expect(url()).toBe(ADDRESS);
+    await wait(screen, 1);
+
+    expect(url()).toBe(PAYMENT);
+    expect(screen.said('h1')).toEqual(['Payment of the rental']);
+    screen.http.expectOne(RENTAL_URL);
+    theReturnIsNotBehind();
+  });
+
+  it('UT-092 goes to the payment by the link, in the place of the return in the history', async () => {
+    const screen = await doneFromElsewhere();
+
+    screen.link('Follow the payment').click();
+    await wait(screen, 0);
+
+    expect(url()).toBe(PAYMENT);
+    expect(screen.said('h1')).toEqual(['Payment of the rental']);
+    theReturnIsNotBehind();
+  });
+
+  it('UT-092 opens nothing when the screen was left before the 3 seconds', async () => {
+    const screen = await doneFromElsewhere();
+    expect(status(screen)).toEqual([DONE]);
+    await wait(screen, 2999);
+
+    await screen.harness.navigateByUrl('/nowhere');
+    await wait(screen, 60_000);
+
+    expect(url()).toBe('/nowhere');
+    screen.http.expectNone(RENTAL_URL);
   });
 });

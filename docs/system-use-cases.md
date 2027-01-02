@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.16, 2027-01-01 (1.16 says that the screens of the rental exist, SUC-11 to SUC-13, and how the dates are known before renting, #36; 1.15 says how SUC-19 is done, #43; 1.14 says what of SUC-19 exists since #42; 1.13 says that the screens of the sign-up, of the photo and of the registration exist, SUC-08 to SUC-10, #35; 1.12 says what of SUC-19 exists since #41; 1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.17, 2027-01-01 (1.17 says that the screen of the return exists, SUC-14 and SUC-15, #37; 1.16 says that the screens of the rental exist, SUC-11 to SUC-13, and how the dates are known before renting, #36; 1.15 says how SUC-19 is done, #43; 1.14 says what of SUC-19 exists since #42; 1.13 says that the screens of the sign-up, of the photo and of the registration exist, SUC-08 to SUC-10, #35; 1.12 says what of SUC-19 exists since #41; 1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -32,9 +32,9 @@ A use case here says how the platform, **as Milestone 2 leaves it**, answers eac
 | SUC-10 | Send the licence photo | Driver | UC-07 | exists (#35) | yes |
 | SUC-11 | See available motorcycles and plans | Driver | UC-08 | exists (#36) | yes |
 | SUC-12 | Rent a motorcycle | Driver | UC-09 | exists (#36) | yes |
-| SUC-13 | See one's own rentals | Driver | UC-09, UC-11 | exists (#36); the return is planned (#37) | yes |
-| SUC-14 | Simulate a return | Driver | UC-10 | planned (#37) | yes |
-| SUC-15 | Return a motorcycle | Driver | UC-11 | planned (#37) | yes |
+| SUC-13 | See one's own rentals | Driver | UC-09, UC-11 | exists (#36, #37) | yes |
+| SUC-14 | Simulate a return | Driver | UC-10 | exists (#37) | yes |
+| SUC-15 | Return a motorcycle | Driver | UC-11 | exists (#37) | yes |
 | SUC-16 | Follow the payment of a rental | Driver | UC-12 | planned (#70) | yes |
 | SUC-17 | Receive the confirmation of a payment | Payment provider | UC-12 | none | yes |
 | SUC-18 | See changes without refreshing | Administrator, Driver | UC-05, UC-08, UC-12 | planned (#70) | yes |
@@ -75,7 +75,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
   1. The person asks to sign in, and the application sends them to the identity provider.
   2. The person proves who they are at the identity provider.
   3. The provider sends the person back to the application, with what the application exchanges for a token. The token carries the role, `admin` or `driver`.
-  4. The application shows what the role may use and hides the rest. The screen of the return (#37) is not built yet, and says so. The API checks the token and the role at each request.
+  4. The application shows what the role may use and hides the rest. The API checks the token and the role at each request.
 - **Alternative flows:**
   - A1. The person has no account: they create one at the identity provider and get the role driver.
   - A2. The person signs out, and nothing of their role is shown any more. The session at the provider ends too; when the provider does not answer, the application says that it may still be open. A token already given is not expected to end with the sign-out ([ADR 0003](adr/0003-identity-provider.md)).
@@ -159,7 +159,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-06.
 - **Requirements:** FR-10, FR-11, FR-33.
-- **Screen:** planned by the prototype (`signup`) and built in `web/src/app/registration` (#35). Of FR-33, the screen of the return is planned (#37).
+- **Screen:** planned by the prototype (`signup`) and built in `web/src/app/registration` (#35).
 - **Precondition:** signed in with the role driver. Not yet registered as a driver.
 - **Endpoint:** `POST /api/drivers`.
 - **Main flow:**
@@ -183,7 +183,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-06.
 - **Requirements:** FR-12, FR-33.
-- **Screen:** planned by the prototype (`registration`) and built in `web/src/app/registration` (#35). Of FR-33, the screen of the return is planned (#37).
+- **Screen:** planned by the prototype (`registration`) and built in `web/src/app/registration` (#35).
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
 - **Endpoint:** `GET /api/drivers/me`, `GET /api/drivers/{id}`, `GET /api/drivers/by-identifier/{identifier}`, `GET /api/drivers/{id}/cnh-image`.
 - **Main flow:**
@@ -202,7 +202,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-07.
 - **Requirements:** FR-13, FR-14, FR-33.
-- **Screen:** planned by the prototype (`photo`) and built in `web/src/app/registration` (#35). Of FR-33, the screen of the return is planned (#37).
+- **Screen:** planned by the prototype (`photo`) and built in `web/src/app/registration` (#35).
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
 - **Endpoint:** `POST /api/drivers/{id}/cnh-image`.
 - **Main flow:**
@@ -227,7 +227,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-08.
 - **Requirements:** FR-15, FR-16, FR-33.
-- **Screen:** planned by the prototype (`available`) and built in `web/src/app/rental` (#36). Of FR-33, the screen of the return is planned (#37).
+- **Screen:** planned by the prototype (`available`) and built in `web/src/app/rental` (#36).
 - **Precondition:** signed in, for the motorcycles. The plans are public: they are the price list a person reads before creating an account (D198).
 - **Endpoint:** `GET /api/motorcycles/available`, `GET /api/rentals/plans`.
 - **Main flow:**
@@ -247,7 +247,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-09.
 - **Requirements:** FR-17, FR-18, FR-19, FR-20, FR-21, FR-22, FR-33.
-- **Screen:** planned by the prototype (`confirm`) and built in `web/src/app/rental` (#36). Of FR-33, the screen of the return is planned (#37).
+- **Screen:** planned by the prototype (`confirm`) and built in `web/src/app/rental` (#36).
 - **Precondition:** registered as a driver (SUC-08), and a motorcycle and a plan chosen (SUC-11). Signed in as that driver.
 - **Endpoint:** `POST /api/rentals`.
 - **Main flow:**
@@ -280,7 +280,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-09, UC-11.
 - **Requirements:** FR-27, FR-33.
-- **Screen:** planned by the prototype (`rentals`, `rental`) and built in `web/src/app/rental` (#36); the return from it is planned (#37).
+- **Screen:** planned by the prototype (`rentals`, `rental`) and built in `web/src/app/rental` (#36); since #37 a returned rental shows the day, the penalty and the extra days, and its card opens it (D303).
 - **Precondition:** registered as a driver (SUC-08). Signed in as that driver.
 - **Endpoint:** `GET /api/rentals/{id}`, `GET /api/rentals/driver/{driverId}`.
 - **Main flow:**
@@ -300,7 +300,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-10.
 - **Requirements:** FR-23, FR-25, FR-33.
-- **Screen:** planned (#37).
+- **Screen:** planned by the prototype (`return`) and built in `web/src/app/rental` (#37).
 - **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver.
 - **Endpoint:** `POST /api/rentals/{id}/simulate-return`.
 - **Main flow:**
@@ -325,7 +325,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver. The driver confirms their own return (D245).
 - **Business use case:** UC-11.
 - **Requirements:** FR-22, FR-24, FR-25, FR-26, FR-33.
-- **Screen:** planned (#37).
+- **Screen:** planned by the prototype (`return`) and built in `web/src/app/rental` (#37).
 - **Precondition:** an active rental of the driver (SUC-13). Signed in as that driver.
 - **Endpoint:** `POST /api/rentals/{id}/return`.
 - **Main flow:**

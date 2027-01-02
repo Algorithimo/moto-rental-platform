@@ -1,0 +1,70 @@
+
+R1. Each amount on the screen against the answer of the network
+ok   R1 the date is filled with today (D299): {"date":"2027-01-01","today":"2027-01-01"}
+ok   R1 early: each row equals the field of the answer, and so does the sentence: {"facts":["Return date1 January 2027","Days used3","Days chargedR$ 90.00","PenaltyR$ 24.00","Extra daysR$ 0.00","Final amountR$ 114.00"],"sentence":"Early return detected. A penalty of R$ 24.00 will be applied."}
+ok   R1 on the expected day: each row equals the field of the answer, and so does the sentence: {"facts":["Return date5 January 2027","Days used7","Days chargedR$ 210.00","PenaltyR$ 0.00","Extra daysR$ 0.00","Final amountR$ 210.00"],"sentence":"Return on expected date. No additional charges."}
+ok   R1 late: each row equals the field of the answer, and so does the sentence: {"facts":["Return date7 January 2027","Days used9","Days chargedR$ 210.00","PenaltyR$ 0.00","Extra daysR$ 100.00","Final amountR$ 310.00"],"sentence":"Late return detected. An additional fee of R$ 100.00 will be applied."}
+ok   R1 on the first day: each row equals the field of the answer, and so does the sentence: {"facts":["Return date29 December 2026","Days used1","Days chargedR$ 30.00","PenaltyR$ 36.00","Extra daysR$ 0.00","Final amountR$ 66.00"],"sentence":"Early return detected. A penalty of R$ 36.00 will be applied."}
+ok   R1 a plan with no penalty: each row equals the field of the answer, and so does the sentence: {"facts":["Return date1 January 2027","Days used3","Days chargedR$ 66.00","PenaltyR$ 0.00","Extra daysR$ 0.00","Final amountR$ 66.00"],"sentence":"Early return detected. No penalty will be applied; the days used are charged."}
+ok   R1 no penalty in the plan of 30 days: Early return detected. No penalty will be applied; the days used are charged.
+
+R2. Confirm
+ok   R2 "Go back" shows the same amount, with no new request: ["Return date1 January 2027","Days used3","Days chargedR$ 90.00","PenaltyR$ 24.00","Extra daysR$ 0.00","Final amountR$ 114.00"]
+ok   R2 Completed in the database, on the day, with the amount shown: {"asked":["Return on 1 January 2027 for R$ 114.00? It cannot be undone"],"status":"Completed","final":114,"sent":1}
+ok   R2 its screen says Completed, with the day, the penalty and the extra days: ["Plan7 days","Starts29 December 2026","Expected end5 January 2027","Returned1 January 2027","PenaltyR$ 24.00","Extra daysR$ 0.00","ChargedR$ 114.00"]
+ok   R2 the list says Completed, and its card opens it (D303): ["Plan7 daysStarts29 December 2026Expected end5 January 2027Returned1 January 2027ChargedR$ 114.00"]
+ok   R2 the motorcycle is in the available list again: ["ABC1D23","BRA2E19","DEF4G56","XYZ9K87"]
+
+R3. Each refusal, caused for real
+ok   R3 a simulation, no date: the sentence of the API, and the rental is not changed: {"screen":["Return date is required"],"api":"400 Return date is required","ways":["See the amount"]}
+ok   R3 a simulation, before the start: the sentence of the API, and the rental is not changed: {"screen":["Return date cannot be before the rental start date"],"api":"409 Return date cannot be before the rental start date","ways":["See the amount"]}
+ok   R3 a simulation, too far ahead: the sentence of the API, and the rental is not changed: {"screen":["Return date is too far in the future"],"api":"400 Return date is too far in the future","ways":["See the amount"]}
+ok   R3 a return, before today: the sentence of the API, and the rental is not changed: {"screen":["Return date cannot be before today. Send today's date"],"api":"409 Return date cannot be before today. Send today's date","ways":["Choose the date again"]}
+ok   R3 before today: the form has the date that was typed, with the focus on it: 2026-12-31
+ok   R3 a return, after the expected end: the sentence of the API, and the rental is not changed: {"screen":["Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed"],"api":"409 Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed","ways":["Choose the date again"]}
+ok   R3 after the expected end: the form has the date that was typed, with the focus on it: 2027-01-06
+ok   R3 a return, before the start, moved after the amount was seen: the sentence of the API, and the rental is not changed: {"screen":["Return date cannot be before the rental start date"],"api":"409 Return date cannot be before the rental start date","ways":["Choose the date again"]}
+ok   R3 before the start, moved after the amount was seen: the form has the date that was typed, with the focus on it: 2027-01-01
+ok   R3 returned elsewhere: "Rental is not active" at the confirmation: ["Rental is not active"]
+ok   R3 returned elsewhere: "Rental is not active" at the simulation: ["Rental is not active"]
+ok   R3 by the address of a returned rental: no request to return: 0
+
+R4. The answer is cut after the return was stored
+ok   R4 no answer, with the return stored: {"status":200}
+ok   R4 the first answer, one return, the same key and date: {"sameKey":true,"body":"{\"returnDate\":\"2027-01-01\"}"}
+
+R5. The database stops, then the confirmation (PA-102)
+ok   R5 the 500 with its sentence, the date and the amount, and nothing about what was stored: {"alerts":["An error occurred while processing your request"],"facts":["Return date1 January 2027","Days used3","Final amountR$ 114.00"],"calls":["POST /api/rentals/{id}/return 500"]}
+ok   R5 then one return, with the same key: {"sent":2}
+
+R6. The first request held in the database and its answer cut
+ok   R6 repeats 3 seconds apart, then returned with nothing pressed, one key: {"between":[3025,3024,3017,3029,3012]}
+
+R6. A claim with no answer, as a process that died leaves it (FT-104)
+ok   R6 still running for the 60 seconds, then "Rental is not active", one return: {"seconds":61,"sent":22}
+
+R7. Scenario 14, from end to end (D302)
+ok   R7 the return answered: the list no longer says that there may be a rental: []
+ok   R7 the return answered: the same again has another key, and a second rental is stored: {"rows":["Completed","Active"],"sameBody":true,"sameKey":false}
+ok   R7 the answer of the return lost too: the list no longer says that there may be a rental: []
+ok   R7 the answer of the return lost too: the same again has another key, and a second rental is stored: {"rows":["Completed","Active"],"sameBody":true,"sameKey":false}
+
+R3. A failed simulation
+ok   R3 a failed simulation says that nothing was stored: ["An error occurred while processing your request"]
+
+R9. The keyboard alone from the rental to the return
+ok   R9 the path is completed, the focus visible at every stop and on the title of each state: {"invisible":[],"done":"Motorcycle returned"}
+
+R8. The four widths
+ok   R8 no horizontal scroll, and what is pressed has 44 pixels: []
+     measured: 52 times, on return-form, return-early, return-confirm, return-done, rental-completed, rentals, return-no-date, return-before-today, return-not-active, return-no-answer, return-500, return-still-running, return-error
+
+R9. The console of every tab, in every step
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":24,"others":[]}
+ok   no error thrown in a page: []
+ok   R9 the policy that curl receives is the one of the server: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental/
+ok   R9 the policy that the browser received has the same directives, but for the address of the antivirus: base-uri 'self'; connect-src 'self' http://localhost:8080 http://localhost:8180/realms/moto-rental/; default-src 'none'; form-action 'none'; frame-ancestors 'none'; img-src 'self'; script-src 'self'; style-src 'self'
+
+ALL PASSED
+nothing of i28 is left
+the containers, volumes, networks and images of others are the same

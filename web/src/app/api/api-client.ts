@@ -51,9 +51,27 @@ export interface Rental {
   dailyRate: number;
   totalAmount: number;
   status: 'Active' | 'Completed' | 'Cancelled';
-  /** These two are null while the rental is active. */
+  /** These four are null while the rental is active. */
   returnDate: string | null;
+  penaltyAmount: number | null;
+  additionalAmount: number | null;
   finalAmount: number | null;
+}
+
+/** What a return on this day would cost: nothing of it is stored. */
+export interface Simulation {
+  /** A day with a time of midnight and no zone. */
+  returnDate: string;
+  /** The days used: from the start to the return, both counted. */
+  totalDays: number;
+  dailyRate: number;
+  /** Of the days charged. */
+  baseAmount: number;
+  penaltyAmount: number;
+  /** Of the extra days. */
+  additionalAmount: number;
+  finalAmount: number;
+  message: string;
 }
 
 /** What was stored about a registration. The last three are null when the event kept with it cannot be read. */
@@ -102,6 +120,9 @@ export interface Page<T> {
 
 /** For a whole call of a screen, the renewal of the token included: with none it would wait as long as the browser does. */
 const LIMIT = 30_000;
+
+/** An empty field sends no date: that the date is required is said by the API. */
+const dayOf = (returnDate: string) => (returnDate ? { returnDate } : {});
 
 /** What every success of the API answers: the result is in "data" (ADR 0007). */
 interface Success<T> {
@@ -188,6 +209,25 @@ export class ApiClient {
       map(({ data }) => data),
       timeout(LIMIT),
     );
+  }
+
+  simulateReturn(id: string, returnDate: string): Observable<Simulation> {
+    return this.http.post<Success<Simulation>>(`${this.config.apiUrl}/api/rentals/${encodeURIComponent(id)}/simulate-return`, dayOf(returnDate)).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The key is what lets a repeat be answered and not returned again (ADR 0009). */
+  returnMotorcycle(id: string, returnDate: string, key: string): Observable<Rental> {
+    return this.http
+      .post<Success<Rental>>(`${this.config.apiUrl}/api/rentals/${encodeURIComponent(id)}/return`, dayOf(returnDate), {
+        headers: { 'Idempotency-Key': key },
+      })
+      .pipe(
+        map(({ data }) => data),
+        timeout(LIMIT),
+      );
   }
 
   /** The driver of who is signed in: 404 when they are not registered. */

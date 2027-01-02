@@ -1,6 +1,6 @@
 # System use cases
 
-Version 1.17, 2027-01-01 (1.17 says that the screen of the return exists, SUC-14 and SUC-15, #37; 1.16 says that the screens of the rental exist, SUC-11 to SUC-13, and how the dates are known before renting, #36; 1.15 says how SUC-19 is done, #43; 1.14 says what of SUC-19 exists since #42; 1.13 says that the screens of the sign-up, of the photo and of the registration exist, SUC-08 to SUC-10, #35; 1.12 says what of SUC-19 exists since #41; 1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
+Version 1.18, 2027-01-02 (1.18 says that the screens of SUC-16 and SUC-18 exist and ask again every 5 s, with no live channel, #70; 1.17 says that the screen of the return exists, SUC-14 and SUC-15, #37; 1.16 says that the screens of the rental exist, SUC-11 to SUC-13, and how the dates are known before renting, #36; 1.15 says how SUC-19 is done, #43; 1.14 says what of SUC-19 exists since #42; 1.13 says that the screens of the sign-up, of the photo and of the registration exist, SUC-08 to SUC-10, #35; 1.12 says what of SUC-19 exists since #41; 1.11 says that the screen of the notifications exists, SUC-04, #34; 1.10 says that the confirmation of a payment is received and that a rental tells its payment, in SUC-16 and SUC-17, with an event of another amount as SUC-17 E4, #68; 1.9 says that the screens of the fleet exist, SUC-02 and SUC-03, #33; 1.8 says that the platform asks for the charge after a return, in SUC-15 to SUC-17, with the refusal for good as SUC-16 E2, #320; 1.7 says that the front end signs people in, SUC-01, #32; 1.1 says what the API asks of who calls, #28; 1.2, that a driver reaches only what is theirs, #29; 1.3, that the screens of SUC-18 also read the state from time to time, #66, and that the payment simulator exists, #67; 1.4, that the photo is checked by its content, takes the place of the one before and is read back, #24; 1.5, that the licence photo is asked before a rental, in SUC-09 and SUC-12, #57; 1.6, that the driver confirms their own return, in SUC-15, #303), checked against the code at commit `85f9852` (#85) and, for the sign-in and what belongs to a driver, with #28 and #29, with the local identity provider of #27. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 18 and 19 of the method ([scope.md](scope.md)). Derived from the [business use cases](business-use-cases.md), the [requirements](requirements-specification.md), the [business rules](process.md), the [architecture overview](architecture.md), the [decision records](adr/README.md) and the code.
 
 ## 1. How to read this page
 
@@ -35,9 +35,9 @@ A use case here says how the platform, **as Milestone 2 leaves it**, answers eac
 | SUC-13 | See one's own rentals | Driver | UC-09, UC-11 | exists (#36, #37) | yes |
 | SUC-14 | Simulate a return | Driver | UC-10 | exists (#37) | yes |
 | SUC-15 | Return a motorcycle | Driver | UC-11 | exists (#37) | yes |
-| SUC-16 | Follow the payment of a rental | Driver | UC-12 | planned (#70) | yes |
+| SUC-16 | Follow the payment of a rental | Driver | UC-12 | exists (#70, step 1); live channel planned (#70) | yes |
 | SUC-17 | Receive the confirmation of a payment | Payment provider | UC-12 | none | yes |
-| SUC-18 | See changes without refreshing | Administrator, Driver | UC-05, UC-08, UC-12 | planned (#70) | yes |
+| SUC-18 | See changes without refreshing | Administrator, Driver | UC-05, UC-08, UC-12 | exists (#70, step 1: the screens ask again); live channel planned (#70) | yes |
 | SUC-19 | Follow a request across the parts | Operator | UC-14 | none: the dashboard of traces (#43) | no |
 
 ## 3. What any request can receive
@@ -148,7 +148,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Alternative flows:**
   - A1. None stored, or the page is after the last one: an empty list.
   - A2. Another page or page size is asked for.
-  - A3. A motorcycle of the cutoff year was just registered and the worker did not store the notification yet: it is listed at a later request, or appears by itself (SUC-18), planned (#69, #70).
+  - A3. A motorcycle of the cutoff year was just registered and the worker did not store the notification yet: it is listed at a later request, and on the screen it appears by itself (SUC-18): the screen asks every 5 s (#70). Being told by the live channel is planned (#69, #70).
 - **Exceptions:** none beyond section 3.
 - **Rules:** BR-04.
 
@@ -237,7 +237,7 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Alternative flows:**
   - A1. No motorcycle is free: an empty list, and the plans are still shown.
   - A2. Another page or page size is asked for.
-  - A3. A motorcycle is rented or returned by someone else: the list changes at the next request, or by itself (SUC-18), planned (#69, #70).
+  - A3. A motorcycle is rented or returned by someone else: the list changes at the next request, and on the screen by itself (SUC-18): the screen asks every 5 s (#70). Being told by the live channel is planned (#69, #70).
   - A4. The dates of a plan are wanted before renting: the answer of the plans brings the start and the expected end of a rental made today, and the screen calculates no date and no amount (D287).
 - **Exceptions:** none beyond section 3.
 - **Rules:** BR-14, BR-15.
@@ -357,15 +357,15 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Driver.
 - **Business use case:** UC-12.
 - **Requirements:** FR-28, FR-29.
-- **Screen:** planned (#70).
+- **Screen:** planned by the prototype (`payment`) and built in `web/src/app/rental` (#70, step 1).
 - **Precondition:** a rental just returned (SUC-15), by the signed-in driver.
 - **Endpoint:** none of its own. The state comes with the rental, in the readings of SUC-13, as `paymentStatus`: `Waiting`, `Paid`, `Refused`, or nothing for a rental with no charge (D255). The driver never asks for the charge.
 - **Main flow:**
   1. After a return, the platform asks the payment provider for the charge of the final amount (PA-93, decided by the owner on 2026-12-29, #320). While the provider does not answer, it asks again, with a wait that grows. The provider is a simulator where no real money moves (#67).
-  2. The screen shows "waiting for payment", planned (#70).
-  3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, planned (#69, #70).
+  2. The screen shows "waiting for payment" and reads the rental again every 5 s.
+  3. The provider confirms (SUC-17), and the screen shows "payment confirmed" with no reload, at its next question (SUC-18). The live channel that tells the screen is planned (#69, #70).
 - **Alternative flows:**
-  - A1. The connection of the live channel dropped: on reconnecting, the screen reads the current state again, planned (#70).
+  - A1. A question of the screen has no answer: the screen says that the updates stopped and asks again; the next answer shows the state of now. The same for a dropped live channel is planned (#69, #70).
 - **Exceptions:**
   - E1. The confirmation does not arrive: the rental stays waiting for payment. The platform asks the provider for the same charge again each hour (#320, [ADR 0012](adr/0012-payment-events-and-live-updates.md)).
   - E2. The provider refuses the charge for good: the payment is refused and nobody asks for it again. The rental stays completed, and the driver can rent again (#320).
@@ -400,15 +400,15 @@ A refusal is problem details, with `errors` by field or a `detail` ([ADR 0007](a
 - **Actor:** Administrator, Driver.
 - **Business use case:** UC-05, UC-08, UC-12.
 - **Requirements:** FR-29.
-- **Screen:** planned (#70).
+- **Screen:** planned by the prototype (`payment`, `available`, `notifications`) and built in `web/src/app` (#70, step 1).
 - **Precondition:** signed in.
 - **Endpoint:** none yet. The live channel is SignalR over WebSocket ([ADR 0012](adr/0012-payment-events-and-live-updates.md)), planned (#69).
 - **Main flow:**
   1. After the sign-in, the application connects to the live channel with the token, planned (#69, #70).
   2. The platform sends each person what their role may see, planned (#69): to a driver, the confirmation of their own payment and the motorcycles that stopped or started being available; to an administrator, each new notification.
-  3. The screen that shows the list or the payment changes with no reload, planned (#70). It also reads the state again from time to time: alone at first, and then, more spaced, as a reserve for a notice that is lost, planned (#70).
+  3. The screen that shows the list or the payment changes with no reload. Today it does so by reading the state again every 5 s, with no live channel (#70, step 1); with the channel it goes on reading, more spaced, as a reserve for a notice that is lost, planned (#69, #70).
 - **Alternative flows:**
-  - A1. The connection drops: the application reconnects and reads the current state again, planned (#70).
+  - A1. The connection drops: a question with no answer makes the screen say that the updates stopped, and it asks again. The live channel reconnecting and reading the current state is planned (#69, #70).
 - **Exceptions:**
   - E1. A connection with no valid token: refused, planned (#69).
   - E2. A request for the events of another role: refused, planned (#69).

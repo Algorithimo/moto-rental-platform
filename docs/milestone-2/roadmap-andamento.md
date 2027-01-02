@@ -43,6 +43,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
 | T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 decided |
+| T91 | #70 Screens: live updates, step 1: the screens ask again every 5 s | step 1 done; the issue stays open for step 2 (#69) | component tests of `web/`; no C# changed | PA-169, PA-170 |
 
 ## T87 - #350
 
@@ -397,6 +398,20 @@ Other options: fill the stack with the seven motorcycles and a second rental bef
 Where: `web/e2e/happy-path.spec.ts`.
 If changed: the data the test makes before the path.
 
+### PA-169 - Two sentences of the payment that the prototype does not draw
+State: OPEN
+Chosen: recommended, "Payment refused" and "No charge was asked for this rental", since ADR 0012 names the state and the prototype does not draw it.
+Other options: other words, or draw the two states in the prototype first.
+Where: `web/src/app/rental/payment.ts`, `web/src/app/rental/rental.ts`.
+If changed: the sentences and their tests.
+
+### PA-170 - A screen that asks keeps the session of who left it open
+State: OPEN
+Chosen: recommended, accept it: to ask while the screen is open renews the token, so the session does not end by being idle while it is open.
+Other options: stop asking while the page is hidden.
+Where: `web/src/app/api/ask-again.ts`.
+If changed: that function and its tests.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -472,6 +487,12 @@ If changed: the data the test makes before the path.
 | T90 #38 | `web/e2e` | The folder has no type check, only lint. |
 | T90 #38 | `MotorcycleRental/end-to-end.sh` | It repeats the wait for `/health/ready` of `smoke-test.sh` and the generation of a password of `init-env.sh`. |
 | T89 #37 | `docs/milestone-2/037-driver-return/result.md` | "In the browser" says that the run found no defect of the application, and only the section after it tells what the review found. |
+| T91 #70 | `web/src/app/rental/available.ts` | When the last motorcycle of a page that is not the last one is rented, it leaves with no sentence. |
+| T91 #70 | `web/src/app/rental/available.ts` | When the page 2 is gone and the page 1 is shown, nothing is said. |
+| T91 #70 | `web/src/app/rental/available.ts` | "was just rented" is said also when the administrator removes or edits the motorcycle. |
+| T91 #70 | `web/src/app/rental/available.ts` | The plans are not asked again: their dates grow old after midnight with the screen open. |
+| T91 #70 | `web/src/app/rental/payment.ts` | A 404 or a 400 at a later question shows "Live updates stopped" with no end. |
+| T91 #70 | `web/src/app/rental/available.ts` | Where the keyboard focus goes when the card that has it leaves: to be looked at in the browser. |
 
 ## Causes of refusal
 

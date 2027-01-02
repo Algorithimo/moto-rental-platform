@@ -167,3 +167,71 @@ describe('return, the amount', () => {
     screen.http.expectNone(() => true);
   });
 });
+
+/** The refusals of a date, as the API answered them to the same copy. */
+const REQUIRED = { title: 'Bad Request', status: 400, errors: { returnDate: ['Return date is required'] } };
+const TOO_FAR = { title: 'Bad Request', status: 400, errors: { returnDate: ['Return date is too far in the future'] } };
+const BEFORE_START = problem(409, 'Return date cannot be before the rental start date');
+const BEFORE_TODAY = problem(409, "Return date cannot be before today. Send today's date");
+const AFTER_END = problem(409, "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed");
+
+type Problem = { status: number };
+
+function refuse(screen: Screen, address: string, body: Problem) {
+  const request = screen.http.expectOne(address);
+  request.flush(body, { status: body.status, statusText: 'Refused' });
+  screen.harness.detectChanges();
+  return request.request;
+}
+
+describe('return, a simulation that is refused', () => {
+  it.each([
+    ['UT-086 with no date', '', REQUIRED, 'Return date is required'],
+    ['UT-087 before the start', '2030-06-10', BEFORE_START, BEFORE_START.detail],
+    ['UT-088 too far ahead', '9999-12-31', TOO_FAR, 'Return date is too far in the future'],
+  ])('%s: says why, on the field, and keeps the date', async (_, date, body, sentence) => {
+    const screen = await opened();
+    type(screen, date);
+    tap(screen, 'See the amount');
+
+    expect(refuse(screen, SIMULATE, body).body).toEqual(date ? { returnDate: date } : {});
+
+    expect(alert(screen)).toEqual([sentence]);
+    expect(dateField(screen).value).toBe(date);
+    expect(dateField(screen).getAttribute('aria-invalid')).toBe('true');
+    expect(screen.all(`#${dateField(screen).getAttribute('aria-describedby')}`)[0].textContent).toContain(sentence);
+    expect(actions(screen)).toEqual(['See the amount']);
+    expect(screen.page().textContent).not.toContain('Nothing was stored');
+  });
+
+  it.each([
+    [500, FAILED],
+    [429, 'Too many requests. Try again in 60 seconds'],
+    [0, FAILED],
+  ])('UT-089 says after a %i that nothing was stored, and asks again', async (code, sentence) => {
+    const screen = await opened();
+    tap(screen, 'See the amount');
+
+    simulation(screen).flush(code ? problem(code, sentence) : null, { status: code, statusText: 'Failed' });
+    screen.harness.detectChanges();
+
+    expect(alert(screen)).toEqual([sentence]);
+    expect(screen.said('p.stored')).toEqual(['Nothing was stored']);
+    expect(actions(screen)).toEqual(['Try again']);
+    expect(dateField(screen).getAttribute('aria-invalid')).toBeNull();
+    tap(screen, 'Try again');
+    answerAmount(screen);
+    expect(alert(screen)).toEqual([]);
+    expect(screen.said('p.said')).toEqual([EARLY.message]);
+  });
+
+  it('says that the rental was not found when it is no longer there', async () => {
+    const screen = await opened();
+    tap(screen, 'See the amount');
+
+    refuse(screen, SIMULATE, problem(404, 'Rental not found'));
+
+    expect(alert(screen)).toEqual(['Rental not found']);
+    expect(actions(screen)).toEqual(['See my rentals']);
+  });
+});

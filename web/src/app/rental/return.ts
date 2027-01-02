@@ -1,13 +1,22 @@
 import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, Rental, Simulation } from '../api/api-client';
+import { sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
 import { oneRental } from './one-rental';
+import { tellsTheEnd } from './rental-refusals';
 
-type State = { at: 'form' } | { at: 'calculating' } | { at: 'amount'; simulation: Simulation };
+/** "refused": the date was not accepted. "failed": the simulation brought nothing. */
+type State =
+  | { at: 'form' }
+  | { at: 'calculating' }
+  | { at: 'amount'; simulation: Simulation }
+  | { at: 'refused'; sentence: string }
+  | { at: 'failed'; sentence: string };
 
 /** The driver returns the motorcycle of one rental (the prototype, screen "return"). */
 @Component({
@@ -15,7 +24,13 @@ type State = { at: 'form' } | { at: 'calculating' } | { at: 'amount'; simulation
   imports: [CurrencyPipe, DatePipe, FailedRead, RouterLink],
   template: `
     <h1 tabindex="-1">Return the motorcycle</h1>
-    @if (rental(); as rental) {
+    @if (notFound()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>Rental not found</p>
+      </div>
+      <div class="actions"><a class="button main" routerLink="/rentals">See my rentals</a></div>
+    } @else if (rental(); as rental) {
       <p class="period">Your rental of {{ rental.plan.replace('Days', '') }} days, {{ rental.startDate | date: firstDayOf(rental) }} to {{ rental.expectedEndDate | date: 'd MMMM y' }}.</p>
       @let at = state();
       @if (at.at === 'calculating') {
@@ -23,10 +38,19 @@ type State = { at: 'form' } | { at: 'calculating' } | { at: 'amount'; simulation
           <span class="mark" aria-hidden="true"></span>
           <p>Calculating</p>
         </div>
+      } @else if (at.at === 'refused' || at.at === 'failed') {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p id="date-message">{{ at.sentence }}</p>
+        </div>
+        @if (at.at === 'failed') {
+          <p class="stored">Nothing was stored</p>
+        }
       }
-      <div class="field">
+      <div class="field" [class.wrong]="at.at === 'refused'">
         <label for="return-date">Return date</label>
-        <input id="return-date" type="date" [value]="date()" [disabled]="at.at === 'calculating'" (input)="change($any($event.target).value)" />
+        <input id="return-date" type="date" [value]="date()" [disabled]="at.at === 'calculating'" [attr.aria-invalid]="at.at === 'refused' || null"
+          [attr.aria-describedby]="at.at === 'refused' ? 'date-message' : null" (input)="change($any($event.target).value)" />
       </div>
       <p class="hint">You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate.</p>
       @if (at.at === 'amount') {
@@ -62,15 +86,9 @@ type State = { at: 'form' } | { at: 'calculating' } | { at: 'amount'; simulation
         </div>
       } @else {
         <div class="actions">
-          <button type="button" class="main" [disabled]="at.at === 'calculating'" (click)="simulate()">See the amount</button>
+          <button type="button" class="main" [disabled]="at.at === 'calculating'" (click)="simulate()">{{ at.at === 'failed' ? 'Try again' : 'See the amount' }}</button>
         </div>
       }
-    } @else if (notFound()) {
-      <div class="message bad" role="alert">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>Rental not found</p>
-      </div>
-      <div class="actions"><a class="button main" routerLink="/rentals">See my rentals</a></div>
     } @else if (failure(); as sentence) {
       <app-failed-read [sentence]="sentence" (again)="read()" />
     } @else {
@@ -101,7 +119,22 @@ export class ReturnRental {
     this.api
       .simulateReturn(this.one.id, this.date())
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((simulation) => this.state.set({ at: 'amount', simulation }));
+      .subscribe({
+        next: (simulation) => this.state.set({ at: 'amount', simulation }),
+        error: (error: HttpErrorResponse) => this.notSimulated(error),
+      });
+  }
+
+  private notSimulated(error: HttpErrorResponse): void {
+    // the interceptor and the session lead away from the screen
+    if (error.status === 401 || error.status === 403) {
+      return;
+    }
+    if (error.status === 404) {
+      this.one.notFound.set(true);
+    } else {
+      this.state.set({ at: tellsTheEnd(error) ? 'refused' : 'failed', sentence: sentenceOf(error) });
+    }
   }
 
   /** The month and the year of the start are said only when the end has another (the prototype, "11 to 18 June 2030"). */

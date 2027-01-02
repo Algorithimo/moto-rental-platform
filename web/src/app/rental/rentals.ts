@@ -62,9 +62,7 @@ import { NotRegistered } from '../tell/not-registered';
                   </div>
                 }
               </dl>
-              @if (rental.status === 'Active') {
-                <a class="button second" [routerLink]="['/rentals', rental.id]">Open this rental</a>
-              }
+              <a class="button second" [routerLink]="['/rentals', rental.id]">Open this rental</a>
             </li>
           }
         </ul>

@@ -1,0 +1,27 @@
+commit a7f9678 (the commits after it add pages and proofs only)
+
+dotnet build --no-incremental -warnaserror
+  MotorcycleRental.IntegrationTests -> <repo>/MotorcycleRental\tests\MotorcycleRental.IntegrationTests\bin\Debug\net10.0\MotorcycleRental.IntegrationTests.dll
+
+Compilação com êxito.
+    0 Aviso(s)
+    0 Erro(s)
+
+Tempo Decorrido 00:00:37.22
+dotnet format --verify-no-changes
+build exit 0
+format exit 0
+integration exit 0
+unit exit 0
+dotnet test
+Aprovado!  – Com falha:     0, Aprovado:   901, Ignorado:     0, Total:   901, Duração: 5 s - MotorcycleRental.UnitTests.dll (net10.0)
+Aprovado!  – Com falha:     0, Aprovado:   901, Ignorado:     0, Total:   901, Duração: 5 m 16 s - MotorcycleRental.IntegrationTests.dll (net10.0)
+
+web: lint, test, build, on commit 0ca4003, after the review (no C# changed since the .NET run above)
+All files pass linting.
+0
+ Test Files  30 passed (30)
+      Tests  473 passed (473)
+                    | Initial total | 423.61 kB |               108.54 kB
+Application bundle generation complete. [9.298 seconds] - 2027-01-02T01:10:59.078Z
+npm audit --omit=dev: found 0 vulnerabilities

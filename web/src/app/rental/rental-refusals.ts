@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { refusalOf } from '../api/refusal';
 
 // The sentences of the API that the screen tells apart by their words (D293); the other refusals go by their status
+export const NOT_ACTIVE = 'Rental is not active';
 export const HAS_RENTAL = 'Driver already has an active rental';
 export const NOT_AVAILABLE = 'Motorcycle is not available';
 export const BUSY = 'The motorcycle was changed or deleted by another request. Read it again and repeat the operation';

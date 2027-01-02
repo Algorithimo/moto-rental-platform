@@ -1,0 +1,284 @@
+commit 4bb51c7 with the pages of the working tree
+== tool tests
+✔ a summary with no time of the first iteration says so, and is not an error (3.1295ms)
+✔ the conditions name the iteration that is not sampled (1.545ms)
+ℹ tests 100
+ℹ suites 0
+ℹ pass 100
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4330.768
+exit 0
+== artifacts
+24 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 121, NFR 16, RK 53, SUC 19, UC 15, UT 106
+0 problems
+exit 0
+== references
+MotorcycleRental/docker-compose.yml:23  |  pgadmin:
+MotorcycleRental/docker-compose.yml:36  |  rabbitmq:
+MotorcycleRental/docker-compose.yml:4  |  postgres:
+MotorcycleRental/docker-compose.yml:9  |  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run "bash init-env.sh" in this folder first}
+MotorcycleRental/docs/README.md:1  |  # Enunciado de origem (desafio de back-end)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:103  |  [HttpDelete("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:11  |  [Route("api/admin/motorcycles")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:29  |  [HttpGet]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:47  |  [HttpGet("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:67  |  [HttpPost]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:85  |  [HttpPut("{id}/plate")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/NotificationsController.cs:31  |  [HttpGet]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/AvailableMotorcyclesController.cs:28  |  [HttpGet("available")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:108  |  /// <response code="413">The photo is larger than {{maxPhotoSize}}.</response>
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:118  |  {
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:123  |  
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:46  |  [HttpGet("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:62  |  [HttpGet("by-identifier/{identifier}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:85  |  [HttpPost]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:110  |  public async Task<IActionResult> Create([FromBody] CreateRentalRequest request)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:142  |  public async Task<IActionResult> SimulateReturn(Guid id, [FromBody] SimulateReturnRequest request)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:176  |  public async Task<IActionResult> ProcessReturn(Guid id, [FromBody] ProcessReturnRequest request)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:31  |  [HttpGet("plans")]
+MotorcycleRental/src/MotorcycleRental.Api/Middleware/RequestLoggingMiddleware.cs:48  |  context.Response.Headers.Append("X-Request-ID", traceId);
+MotorcycleRental/src/MotorcycleRental.Api/MotorcycleRental.Api.csproj:4  |  <TargetFramework>net10.0</TargetFramework>
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:113  |  app.UseCors(CorsSettings.PolicyName);
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:118  |  if (app.Configuration.GetValue<bool>("Swagger:Enabled"))
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:119  |  {
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:134  |  app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting().AllowA
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:135  |  app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTa
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:137  |  app.MapGet(OutboxStateEndpoint.Path, OutboxStateEndpoint.AnswerAsync).RequireAuthorization(Policies.Administra
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:152  |  if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:38  |  .WriteTo.ConsoleAndFile("logs/motorcycle-rental-.txt")
+MotorcycleRental/src/MotorcycleRental.Api/Program.cs:89  |  var healthChecks = builder.Services.AddHealthChecks()
+MotorcycleRental/src/MotorcycleRental.Api/appsettings.json:16  |  "Provider": "None"
+MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25  |  if (motorcycleCreated.Year != _settings.CutoffYear)
+MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:180  |  $"{folder}/{Guid.NewGuid():N}{extension}",
+MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:64  |  if (await _unitOfWork.Drivers.ExistsByCNPJAsync(request.CNPJ))
+MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:70  |  if (await _unitOfWork.Drivers.ExistsByCNHAsync(request.CNHNumber))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:245  |  if (hasRentals)
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:63  |  if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:91  |  await _unitOfWork.Outbox.AddAsync(registered.ToOutboxMessage());
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:92  |  await _unitOfWork.CommitAsync();
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:95  |  
+MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs:96  |  await _unitOfWork.Rentals.AddAsync(rental);
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:32  |  .Must(BeAtLeast18YearsOld).WithMessage("Driver must be at least 18 years old")
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateMotorcycleRequestValidator.cs:34  |  .Must(Plate.HasValidFormat)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:64  |  public bool CanRent()
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:70  |  public bool HasActiveRental()
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:78  |  if (!CanRent())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:82  |  if (HasActiveRental())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30  |  if (HasActiveRental())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:46  |  if (!IsAvailable())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:53  |  private bool HasActiveRental()
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:100  |  Status = RentalStatus.Completed;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:109  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:112  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:138  |  return new RentalReturnResult(
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:62  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:84  |  
+MotorcycleRental/src/MotorcycleRental.Domain/MotorcycleRental.Domain.csproj:1  |  <Project Sdk="Microsoft.NET.Sdk">
+MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15  |  new(RentalPlan.Days7, DailyRate: 30m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
+MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:16  |  new(RentalPlan.Days15, DailyRate: 28m, EarlyReturnPenaltyRate: 0.40m, ExtraDayCharge),
+MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:17  |  new(RentalPlan.Days30, DailyRate: 22m, EarlyReturnPenaltyRate: 0m, ExtraDayCharge),
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:19  |  if (number.Length != 11)
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:19  |  if (value.Length != 14)
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:31  |  public static bool Accept(string fileName, ReadOnlySpan<byte> start) => FormatOf(fileName)?.StartsIn(start) ??
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:23  |  Regex.IsMatch(Normalized(value), @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$");
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/RentalPeriod.cs:31  |  
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:39  |  cnpj.HasIndex(c => c.Value)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:56  |  cnh.HasIndex(c => c.Number)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38  |  plate.HasIndex(p => p.Value)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:100  |  builder.HasIndex(r => new { r.DriverId, r.Status })
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104  |  builder.HasIndex(r => r.MotorcycleId)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:97  |  builder.HasIndex(r => new { r.MotorcycleId, r.Status })
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:114  |  switch (MessagingProviderSetting.Read(configuration))
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:50  |  services.AddSingleton(new MotorcycleNotificationSettings(
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:59  |  if (MessagingProviderSetting.Read(configuration) == MessagingProvider.RabbitMQ)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:94  |  switch (MessagingProviderSetting.Read(configuration))
+MotorcycleRental/src/MotorcycleRental.Infrastructure/DependencyInjection.cs:97  |  services.AddHostedService<MotorcycleEventConsumer>();
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:112  |  _channel!.BasicNack(delivery.DeliveryTag, multiple: false, requeue: true);
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:142  |  for (var attempt = 1; ; attempt++)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:184  |  await Task.Delay(wait, stopping);
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:214  |  _connection!.PublishConfirmed(
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:236  |  var outcome = await handler.HandleAsync(motorcycleCreatedEvent);
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:46  |  InitializeRabbitMQ();
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:55  |  _channel!.BasicQos(prefetchSize: 0, prefetchCount: 1, global: false);
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs:72  |  throw;
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:49  |  Connection().PublishConfirmed(_options.ExchangeName, actualRoutingKey, body, properties =>
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/RabbitMQPublisher.cs:89  |  var connection = factory.CreateConnection();
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/MotorcycleRepository.cs:50  |  public async Task<(IReadOnlyList<Motorcycle> Items, int Total)> GetPageAvailableAsync(int page, int pageSize)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs:49  |  public async Task<bool> WithPendingAsync(int max, Func<IReadOnlyList<OutboxMessage>, Task> work)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs:30  |  for (var attempt = 1; ; attempt++)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs:30  |  public async Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:16  |  : this(logger, Path.Combine(Directory.GetCurrentDirectory(), "temp-storage"))
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/TempStorageService.cs:92  |  var fullPath = Path.GetFullPath(Path.Combine(baseFolder, fileName));
+MotorcycleRental/src/MotorcycleRental.Worker/WorkerHost.cs:22  |  builder.Services.AddInfrastructure(builder.Configuration);
+MotorcycleRental/tests/MotorcycleRental.UnitTests/Domain/RentalPricingTests.cs:11  |  public class RentalPricingTests
+README.md:1  |  # Motorcycle Rental API
+
+docs/diagnosis.md: 100 references, 0 broken
+
+MotorcycleRental/src/MotorcycleRental.Api/Security/Policies.cs:8  |  public const string Administrator = nameof(Administrator);
+MotorcycleRental/src/MotorcycleRental.Application/Common/Caller.cs:17  |  public bool MayRead(Driver driver) => IsAdministrator || driver.BelongsTo(Subject);
+MotorcycleRental/src/MotorcycleRental.Application/Common/ClockExtensions.cs:10  |  public static DateTime Today(this TimeProvider clock) => clock.GetLocalNow().Date;
+MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25  |  if (motorcycleCreated.Year != _settings.CutoffYear)
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:245  |  if (hasRentals)
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:63  |  if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:91  |  await _unitOfWork.Outbox.AddAsync(registered.ToOutboxMessage());
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:32  |  .Must(BeAtLeast18YearsOld).WithMessage("Driver must be at least 18 years old")
+MotorcycleRental/src/MotorcycleRental.Application/Validators/CreateDriverRequestValidator.cs:40  |  RuleFor(x => x.CNHType)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:52  |  public bool BelongsTo(string subject) => Subject is not null && Subject == subject;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:64  |  public bool CanRent()
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:82  |  if (HasActiveRental())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:86  |  if (CNHImageUrl is null)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:30  |  if (HasActiveRental())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:46  |  if (!IsAvailable())
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Motorcycle.cs:70  |  if (year < 1900 || year > currentYear + 1)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:115  |  // What is charged at the daily rate: the days of the plan, or only the days used on an early return
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:138  |  return new RentalReturnResult(
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:50  |  Status = RentalStatus.Active;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:53  |  /// <summary>
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:84  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:91  |  var lastDay = today.Date > Period.ExpectedEndDate ? today.Date : Period.ExpectedEndDate;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:96  |  Period = Period.WithReturnDate(returnDate);
+MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15  |  new(RentalPlan.Days7, DailyRate: 30m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
+MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:17  |  new(RentalPlan.Days30, DailyRate: 22m, EarlyReturnPenaltyRate: 0m, ExtraDayCharge),
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNH.cs:19  |  if (number.Length != 11)
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/CNPJ.cs:19  |  if (value.Length != 14)
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:31  |  public static bool Accept(string fileName, ReadOnlySpan<byte> start) => FormatOf(fileName)?.StartsIn(start) ??
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/Plate.cs:23  |  Regex.IsMatch(Normalized(value), @"^[A-Z]{3}[0-9]{1}[A-Z0-9]{1}[0-9]{2}$");
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:39  |  cnpj.HasIndex(c => c.Value)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:56  |  cnh.HasIndex(c => c.Number)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/DriverConfiguration.cs:87  |  builder.HasIndex(d => d.Identifier)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:38  |  plate.HasIndex(p => p.Value)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/MotorcycleConfiguration.cs:56  |  builder.HasIndex(m => m.Identifier)
+
+docs/process.md: 35 references, 0 broken
+
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:103  |  [HttpDelete("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:29  |  [HttpGet]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:67  |  [HttpPost]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/MotorcyclesController.cs:85  |  [HttpPut("{id}/plate")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Admin/NotificationsController.cs:31  |  [HttpGet]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/AvailableMotorcyclesController.cs:28  |  [HttpGet("available")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:46  |  [HttpGet("{id}")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/Driver/DriversController.cs:85  |  [HttpPost]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:142  |  public async Task<IActionResult> SimulateReturn(Guid id, [FromBody] SimulateReturnRequest request)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:176  |  public async Task<IActionResult> ProcessReturn(Guid id, [FromBody] ProcessReturnRequest request)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:31  |  [HttpGet("plans")]
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:51  |  public async Task<IActionResult> GetById(Guid id)
+MotorcycleRental/src/MotorcycleRental.Api/Controllers/RentalsController.cs:70  |  public async Task<IActionResult> GetByDriverId(
+MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs:30  |  public async Task InvokeAsync(HttpContext context, IIdempotencyStore store)
+MotorcycleRental/src/MotorcycleRental.Application/Common/Caller.cs:17  |  public bool MayRead(Driver driver) => IsAdministrator || driver.BelongsTo(Subject);
+MotorcycleRental/src/MotorcycleRental.Application/Common/ClockExtensions.cs:10  |  public static DateTime Today(this TimeProvider clock) => clock.GetLocalNow().Date;
+MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs:25  |  if (motorcycleCreated.Year != _settings.CutoffYear)
+MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:203  |  await _storageService.TryRemoveAsync(previous);
+MotorcycleRental/src/MotorcycleRental.Application/Services/DriverService.cs:64  |  if (await _unitOfWork.Drivers.ExistsByCNPJAsync(request.CNPJ))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:63  |  if (await _unitOfWork.Motorcycles.ExistsByPlateAsync(request.Plate))
+MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs:91  |  await _unitOfWork.Outbox.AddAsync(registered.ToOutboxMessage());
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:54  |  public void UpdateCNHImage(string imageUrl)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Driver.cs:86  |  if (CNHImageUrl is null)
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:112  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:48  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:53  |  /// <summary>
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:62  |  
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:91  |  var lastDay = today.Date > Period.ExpectedEndDate ? today.Date : Period.ExpectedEndDate;
+MotorcycleRental/src/MotorcycleRental.Domain/Entities/Rental.cs:96  |  Period = Period.WithReturnDate(returnDate);
+MotorcycleRental/src/MotorcycleRental.Domain/Pricing/RentalPlanCatalog.cs:15  |  new(RentalPlan.Days7, DailyRate: 30m, EarlyReturnPenaltyRate: 0.20m, ExtraDayCharge),
+MotorcycleRental/src/MotorcycleRental.Domain/ValueObjects/LicencePhotoFormats.cs:31  |  public static bool Accept(string fileName, ReadOnlySpan<byte> start) => FormatOf(fileName)?.StartsIn(start) ??
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Configurations/RentalConfiguration.cs:104  |  builder.HasIndex(r => r.MotorcycleId)
+MotorcycleRental/src/MotorcycleRental.Infrastructure/Storage/BlobStorageService.cs:30  |  public async Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType)
+
+docs/requirements-specification.md: 33 references, 0 broken
+
+
+168 references, 0 broken
+exit 0
+== plan
+1 plans checked, 0 problems
+exit 0
+== roadmap
+147 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+== roadmap against GitHub
+WARNING: not compared: GitHub answered 404
+exit 0
+== UI cases
+in the sources: states 104, walk steps compared 42, functional cases 121
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit 0
+== functional cases
+in the sources: flows 121, requirements 34, risks 23, tests 1299, sentences 795, issues 147
+flows with a case: 121 of 121 (main 15, alternative 46, exceptions 60)
+cases with a requirement of their card: 121 of 121
+requirements: 29 with a case, 5 listed with none
+states: automated 108, automated and checked by a script 2, partly automated 3, no test 0, planned 6, checked by a script 2, partly checked by a script 0
+tests pointed to: 189; sentences checked: 69; open issues named: 2; issues that receive cases: 3
+0 differences
+exit 0
+== use cases
+business use cases in the source: 15, functional requirements: 34
+endpoints of the controllers and of the events: 20, health addresses: 4
+system use cases: 19 (15 detailed, 4 not)
+business use cases: 15 of 15
+requirements: 34 of 34 (29 detailed, 5 only not detailed, 0 not covered)
+endpoints: 20 of 20, 4 with no use case
+sentences checked: 66; planned or decided issues mentioned: 23
+recount for the use case points (main flow steps + alternative flows + exceptions of its system use cases):
+  UC-01 (SUC-03): 3 + 3 + 2 = 8, weight 15
+  UC-02 (SUC-02): 2 + 4 + 2 = 8, weight 15
+  UC-05 (SUC-04, SUC-18): 5 + 4 + 2 = 11, weight 15
+  UC-06 (SUC-08, SUC-09): 6 + 5 + 6 = 17, weight 15
+  UC-07 (SUC-10): 3 + 1 + 6 = 10, weight 15
+  UC-08 (SUC-11, SUC-18): 6 + 5 + 2 = 13, weight 15
+  UC-09 (SUC-12, SUC-13): 5 + 7 + 15 = 27, weight 15
+  UC-10 (SUC-14): 2 + 5 + 5 = 12, weight 15
+  UC-11 (SUC-13, SUC-15): 6 + 8 + 12 = 26, weight 15
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 8 = 23, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+== collaborations
+sources: parts 13, actors 5, system use cases 19, ports 18, states of a rental 3, states of a payment 3, failures of ADR 0012 29
+collaborations: 7
+system use cases: 19 (10 in a collaboration, 9 left out)
+participants: 11 (API, Administrator, Angular front end, Driver, Keycloak, Live channel, Payment simulator, PostgreSQL, RabbitMQ, Storage of the photos, Worker)
+ports: 18; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 13 (#69 #70)
+0 differences
+exit 0
+== architecture
+endpoints in the code: 24 (19 of controllers, 5 of Program.cs)
+tables: 7, unique indexes: 10, foreign keys: 3
+  Drivers: Id, BirthDate, CNHImageUrl, CNHType, CreatedAt, Identifier, Name, Subject, UpdatedAt, xmin, CNHNumber, CNPJ
+  Motorcycles: Id, CreatedAt, Identifier, Model, UpdatedAt, Year, Plate
+  Payments: Id, AcceptedAt, AmountInCents, Attempts, ConfirmedAt, CreatedAt, EventId, LastError, NextAttemptAt, RentalId, Status, UpdatedAt
+  Rentals: Id, AdditionalAmount, CreatedAt, DailyRate, DriverId, FinalAmount, MotorcycleId, PenaltyAmount, Plan, ReturnDate, Status, TotalAmount, UpdatedAt, xmin, EndDate, ExpectedEndDate, StartDate
+  MotorcycleEvents: Id, CreatedAt, EventData, EventType, MotorcycleId, ProcessedAt, SourceEventId, UpdatedAt, Year
+  OutboxMessages: Id, Attempts, CreatedAt, LastError, OccurredAt, Payload, Position, SentAt, TraceParent, Type, UpdatedAt
+  IdempotencyKeys: Id, Body, ClaimedAt, ContentType, ExpiresAt, Key, Location, RequestHash, Scope, Status
+services: 13 (postgres, pgadmin, rabbitmq, storage, telemetry, api, worker, keycloak-db, keycloak, payment-simulator, web, client-agent, egress-proxy)
+decision records: 11, qualities: 16
+endpoints: 24 in the code, 24 in the page
+operations of the document tests: 19, the same
+tables: 7 and 7; unique indexes: 10; foreign keys: 3
+services: 13; decision records: 11; qualities: 16 and 16
+addressed: 4, planned: 10, open: 2; planned issues mentioned: 18
+0 differences
+exit 0
+== prototype
+screens 13, states 104 in the README, 104 in the prototype, 104 drawn
+walks: 14 use cases of 14, 18 of 18 walks end; SUC-19 is left out (D201)
+flows: 113 in the 14 use cases, 81 in a state, 32 in the list of the ones with none
+sentences: 44 of the API, 108 of the screen; amounts: 5 plans, 5 returns
+look: 5480 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 119, all to be of the folder
+23 seconds, 0 differences
+exit 0
+== roadmap against GitHub, with the pull request 353
+compared 147 listed issues: 0 problems, 0 warnings
+exit 0

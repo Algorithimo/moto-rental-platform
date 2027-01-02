@@ -123,6 +123,7 @@ app-failed-read, app-not-registered, app-unsure { display: contents; }
 
 /* Driver: what is stored about them */
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.said { font-weight: 600; }
 .facts dt { color: var(--soft); }
 /* a long name wraps and does not widen the page */
 .facts dd { min-width: 0; overflow-wrap: anywhere; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }

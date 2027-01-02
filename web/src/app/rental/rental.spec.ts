@@ -1,6 +1,7 @@
 import { ACTIVE, COMPLETED } from '../api/testing';
 import { ok } from '../motorcycles/testing';
 import { openedAsDriver } from '../registration/testing';
+import { RETURNED } from './testing';
 
 /** Node runs the tests; no types of it are installed for one line. */
 declare const process: { env: Record<string, string | undefined> };
@@ -9,7 +10,7 @@ const urlOf = (id: string) => `http://api.test/api/rentals/${id}`;
 
 type Screen = Awaited<ReturnType<typeof openedAsDriver>>;
 
-async function read(rental: typeof ACTIVE | typeof COMPLETED = ACTIVE) {
+async function read(rental: typeof ACTIVE | typeof COMPLETED | typeof RETURNED = ACTIVE) {
   const screen = await openedAsDriver(`/rentals/${rental.id}`);
   screen.http.expectOne(urlOf(rental.id)).flush(ok(rental));
   screen.harness.detectChanges();
@@ -41,8 +42,15 @@ describe('one rental', () => {
     const screen = await read(COMPLETED);
 
     expect(screen.said('.bike p')).toEqual(['Model ACompleted']);
-    expect(facts(screen)).toEqual(['Plan7 days', 'Starts1 May 2030', 'Expected end8 May 2030', 'ChargedR$ 210.00']);
+    expect(facts(screen)).toEqual(['Plan7 days', 'Starts1 May 2030', 'Expected end8 May 2030', 'Returned8 May 2030', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'ChargedR$ 210.00']);
     expect(actions(screen)).toEqual([['Back to my rentals', '/rentals']]);
+  });
+
+  it('UT-076 shows of a returned rental the day, the penalty, the extra days and what was charged', async () => {
+    const screen = await read(RETURNED);
+
+    expect(screen.said('.bike p')).toEqual(['Model ACompleted']);
+    expect(facts(screen).slice(3)).toEqual(['Returned14 June 2030', 'PenaltyR$ 24.00', 'Extra daysR$ 0.00', 'ChargedR$ 114.00']);
   });
 
   it('shows no identifier', async () => {

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpEventType, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Observable } from 'rxjs';
 
 import { Tokens } from '../auth/identity-provider';
 import { Session } from '../auth/session';
@@ -383,6 +384,57 @@ describe('ApiClient: what there is to rent', () => {
     expect(request.request.body).toEqual({ motorcycleId: BIKES[0].id, plan: 'Days15' });
     expect(request.request.headers.get('Idempotency-Key')).toBe('key-1');
     expect(answers).toEqual([{ id: 'made' }]);
+  });
+
+  it('asks what a return would cost, with the date and no key, and gives it', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).simulateReturn('r/1', '2030-06-14').subscribe((simulation) => answers.push(simulation));
+    const request = http.expectOne('http://api.test/api/rentals/r%2F1/simulate-return');
+    request.flush(ok({ totalDays: 3 }));
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ returnDate: '2030-06-14' });
+    expect(request.request.headers.has('Idempotency-Key')).toBe(false);
+    expect(answers).toEqual([{ totalDays: 3 }]);
+  });
+
+  it('returns a motorcycle with the date and the key, and gives the rental', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).returnMotorcycle('r/1', '2030-06-14', 'key-1').subscribe((rental) => answers.push(rental));
+    const request = http.expectOne('http://api.test/api/rentals/r%2F1/return');
+    request.flush(ok({ id: 'r/1' }));
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ returnDate: '2030-06-14' });
+    expect(request.request.headers.get('Idempotency-Key')).toBe('key-1');
+    expect(answers).toEqual([{ id: 'r/1' }]);
+  });
+
+  it('sends no date when the field is empty, so that the API says that it is required', () => {
+    TestBed.inject(ApiClient).simulateReturn('r1', '').subscribe();
+
+    const request = http.expectOne('http://api.test/api/rentals/r1/simulate-return');
+
+    expect(request.request.body).toEqual({});
+    request.flush(ok({}));
+  });
+
+  it.each<[string, (api: ApiClient) => Observable<unknown>]>([
+    ['a simulation', (api) => api.simulateReturn('r1', '2030-06-14')],
+    ['a return', (api) => api.returnMotorcycle('r1', '2030-06-14', 'key-1')],
+  ])('gives up %s after 30 seconds and cancels the request', (_, ask) => {
+    vi.useFakeTimers();
+    const errors: unknown[] = [];
+    ask(TestBed.inject(ApiClient)).subscribe({ error: (error: unknown) => errors.push(error) });
+    const request = http.expectOne(() => true);
+
+    vi.advanceTimersByTime(30_000);
+    vi.useRealTimers();
+
+    expect(request.cancelled).toBe(true);
+    expect(errors).toHaveLength(1);
   });
 
   it('after a 401, renews the token once and repeats with the same key', async () => {

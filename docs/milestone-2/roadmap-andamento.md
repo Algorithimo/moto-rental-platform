@@ -41,6 +41,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
 | T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
+| T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
 
 ## T87 - #350
 
@@ -49,6 +50,10 @@ A publication that failed leaves no span (D284), and each request for a charge i
 ## T88 - #36
 
 The driver chooses a plan and a free motorcycle, sees the dates and the total before confirming, rents and sees their rentals; the answer of the plans has the dates and every answer with a rental has the model and the plate, with no migration (D287 to D298). A repeat after an unknown end takes the same key, and the page says that the person may have a rental already. On 2027-01-01, in the project conversation, the owner decided PA-139 and PA-140. Proofs, limits and what was not checked: [the result](036-driver-rental/result.md).
+
+## T89 - #37
+
+The driver chooses the day, sees what the return would cost as the API answers it, confirms and sees the rental closed; a return with no known end is tried again with the same key, and sending one makes the page forget the keys of the requests to rent (D299 to D303). No C# changed. Proofs, limits and what was not checked: [the result](037-driver-return/result.md).
 
 ## Open points
 
@@ -161,7 +166,7 @@ Where: #31 to #37, #70, and the refusals of the API.
 If changed: a new issue for the codes, and the words of the screens.
 
 ### PA-99 - Three things the screens need and the API does not give
-State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype) for the first two items: the answer of a rental gains model and plate, in #36, and #24 also accepts JPEG (built on 2026-12-30). OPEN for the third, the days used, which was not asked
+State: DECIDED by the owner on 2026-12-29, in the project conversation ("Sim pra tudo", to the five questions of the prototype) for the first two items: the answer of a rental gains model and plate, in #36, and #24 also accepts JPEG (built on 2026-12-30). OPEN for the third, the days used, which was not asked: #37 built the recommendation (D300), which the owner can reverse
 Chosen: the prototype shows the model and the plate of a rental, marked as planned (#36), and the photo in JPEG as accepted (#24; until then, as planned). Recommended: the answer of a rental gains model and plate, in #36, because it has only the id of the motorcycle and a driver has no address that reads one; and #24 also accepts JPEG, because the camera of a phone usually saves JPEG or HEIC (general knowledge, not read in a source). Third and small: the screen of a registered return shows the days used, which only the simulation brings; recommended, the screen keeps the ones of the simulation.
 Other options: the screens of a rental show no motorcycle; the photo stays PNG or BMP only; the answer of a return gains the days used.
 Where: `RentalResponse`, #35, #36, #37; the states `rentals-list`, `rental-active`, `rental-completed`, `return-done` and `return-done-b`.
@@ -366,6 +371,13 @@ Other options: keep the issue open until a failure of the pipeline shows the cau
 Where: [the result of #337](337-event-queue-test/result.md).
 If changed: the state of the issue and its row in the roadmap.
 
+### PA-149 - The card of a returned rental gains a button the prototype does not draw
+State: OPEN
+Chosen: "Open this rental" is on every card of My rentals (D303), because with no button the day, the penalty and the extra days of a returned rental are seen only right after the return.
+Other options: leave the card as drawn, and then only the address opens a returned rental. To change it is one line.
+Where: `web/src/app/rental/rentals.ts`.
+If changed: that line and its test.
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -433,6 +445,11 @@ If changed: the state of the issue and its row in the roadmap.
 | T83 #35 | `web/src/app/registration/sign-up-form.ts` | After a 500, a mistake of a field at the next press still says "Nothing was stored", which is false if the 500 came after the save. Read in the code, not run. |
 | T85 #43 | `docs/business-use-cases.md` | UC-13, sign in, is still "Planned" in the table "Overview", though the sign-in exists since #32. |
 
+| T88 #36 | `web/src/app/rental/unsure.ts` | The notice of doubt in `/rent` stays after the person saw the rental in My rentals. |
+| T88 #36 | `web/src/app/rental/confirm.ts` | A 403 at the confirmation leaves the doubt on. |
+| T88 #36 | `web/src/app/rental/confirm.ts` | "Nothing was charged." is shown beside the notice of doubt. |
+| T88 #36 | `web/src/app/rental/confirm.spec.ts`, `web/src/app/shell/shell.spec.ts` | Fixtures written again that `rental/testing.ts` and `api/testing.ts` have. |
+| T88 #36 | `docs/milestone-2/036-driver-rental/result.md` | It does not say that the characterization was not run. |
 
 ## Causes of refusal
 
@@ -449,3 +466,4 @@ If changed: the state of the issue and its row in the roadmap.
 | T80 #34 | "Try again" reading the same page had no test, and the page of the UI test cases did not count those of #34 among the automated ones | The test of "Try again" started on page 1, where the same page and the first are one; the sentence at the top of the page was not read when the rows were updated. |
 | T83 #35 | The sign-up said "Nothing was stored" after a press that got no answer, when the next press found a mistake; and the row of the task said no open point with two criteria met in part | Each test looked at one press, so no test went from the notice of no answer to a second refusal; the row was written without comparing it with `result.md`. |
 | T85 #43 | The table "Overview" of the business use cases still said UC-14 "Planned", against the count and the section; and the working rules and the plan said the script reads no `.env`, when `docker compose`, which it calls, loads it | The state was changed in the section and in the count and the other places that tell it were not searched; the sentence was written about the lines of the script and not about what it calls. |
+| T89 #37 | The date field of the return erased what was typed with the keyboard, and a whole date typed gave another day, so the driver could not choose the date | The component tests and the browser script assigned the whole value of the field, and the plan had no scenario of typing. |

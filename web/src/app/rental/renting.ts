@@ -25,6 +25,14 @@ export class Renting {
 
   private readonly api = inject(ApiClient);
 
+  /**
+   * To be called when a return is sent: an active rental to return tells how the requests to rent ended, and a kept key
+   * would bring the old rental back for the same motorcycle and plan (D302).
+   */
+  forget(): void {
+    this.keys.set(new Map());
+  }
+
   /** Each subscription is a send, and leaving it keeps the key. */
   rent(choice: Choice): Observable<Rented> {
     const of = `${choice.motorcycle.id} ${choice.plan.plan}`;
@@ -37,12 +45,12 @@ export class Renting {
       return this.api.rent(choice, key).pipe(
         tap({
           next: () => {
-            this.keys.set(new Map());
+            this.forget();
             this.choice.set(undefined);
           },
           error: (error: unknown) => {
             if (said(error, HAS_RENTAL)) {
-              this.keys.set(new Map());
+              this.forget();
             } else if (tellsTheEnd(error)) {
               this.keys.update((keys) => new Map([...keys].filter(([name]) => name !== of)));
             } else if (error instanceof HttpErrorResponse && error.status === 429) {

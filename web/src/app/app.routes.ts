@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 
-import { Area } from './area/area';
 import { has, refused, signedIn, signedOut, start } from './auth/guards';
 import { Home } from './home/home';
 import { MotorcycleForm } from './motorcycles/motorcycle-form';
@@ -12,6 +11,7 @@ import { Available } from './rental/available';
 import { Confirm, somethingChosen } from './rental/confirm';
 import { RentalView } from './rental/rental';
 import { Rentals } from './rental/rentals';
+import { ReturnRental } from './rental/return';
 import { Registration } from './registration/registration';
 import { SignUpForm } from './registration/sign-up-form';
 import { Shell } from './shell/shell';
@@ -41,8 +41,7 @@ export const routes: Routes = [
       { path: 'rent/confirm', component: Confirm, canActivate: [has('driver'), somethingChosen] },
       { path: 'rentals', component: Rentals, canActivate: [has('driver')] },
       { path: 'rentals/:id', component: RentalView, canActivate: [has('driver')] },
-      // #37 builds it
-      { path: 'rentals/:id/return', component: Area, canActivate: [has('driver')], data: { title: 'Return this motorcycle' } },
+      { path: 'rentals/:id/return', component: ReturnRental, canActivate: [has('driver')] },
     ],
   },
   { path: '**', component: NotFound },

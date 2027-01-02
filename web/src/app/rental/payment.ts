@@ -10,8 +10,8 @@ import { FailedRead } from '../tell/failed-read';
 import { focusAfterRender } from '../tell/focus';
 import { oneRental } from './one-rental';
 
-const STOPPED = 'Live updates stopped. Reconnecting; the state will be read again';
-const LATE = 'The confirmation has not arrived. The rental stays waiting for payment';
+/** A good event may still pay a refused charge (ADR 0012). */
+const unsettled = ({ paymentStatus }: Rental) => paymentStatus === 'Waiting' || paymentStatus === 'Refused';
 
 /** The payment of a rental returned, which the API confirms later (the prototype, screens "payment-*"). */
 @Component({
@@ -77,10 +77,10 @@ export class Payment {
       return undefined;
     }
     if (this.stopped()) {
-      return { tone: 'bad', mark: '!', text: STOPPED };
+      return { tone: 'bad', mark: '!', text: 'Live updates stopped. Reconnecting; the state will be read again' };
     }
     if (this.late()) {
-      return { tone: 'bad', mark: '!', text: LATE };
+      return { tone: 'bad', mark: '!', text: 'The confirmation has not arrived. The rental stays waiting for payment' };
     }
     return { tone: 'busy', mark: '', text: 'Waiting for payment' };
   });
@@ -89,7 +89,7 @@ export class Payment {
     this.focus('h1');
   }
 
-  /** Asks again only while the charge is waited for or was refused: a good event may still pay a refused one (ADR 0012). */
+  /** Asks again only while the charge is not settled. */
   private ask(rental: Rental): void {
     // 60 seconds from the first read shown, past the three repeats of the provider (D327)
     this.lateTimer ??= timer(60_000)
@@ -97,12 +97,12 @@ export class Payment {
       .subscribe(() => this.late.set(true));
     this.running?.unsubscribe();
     this.stopped.set(false);
-    if (rental.paymentStatus !== 'Waiting' && rental.paymentStatus !== 'Refused') {
+    if (!unsettled(rental)) {
       return;
     }
     this.running = askAgain(() => this.api.rental(this.one.id), this.stopped)
       .pipe(
-        takeWhile(({ paymentStatus }) => paymentStatus === 'Waiting' || paymentStatus === 'Refused', true),
+        takeWhile(unsettled, true),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((answer) => this.one.rental.set(answer));

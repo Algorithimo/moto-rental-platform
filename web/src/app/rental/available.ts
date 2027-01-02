@@ -12,6 +12,8 @@ import { FailedRead } from '../tell/failed-read';
 import { Renting } from './renting';
 import { Unsure } from './unsure';
 
+const conjunction = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+
 /** The plans and the free motorcycles, for the driver to choose (the prototype, screen "available"). */
 @Component({
   selector: 'app-available',
@@ -96,8 +98,8 @@ export class Available {
   /** The page of the last read, for "Try again". */
   protected asked = 1;
 
+  /** The read of the person or, after it, the questions about the page shown. */
   private running?: Subscription;
-  private asking?: Subscription;
   private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -111,15 +113,14 @@ export class Available {
     this.asked = page;
     this.failure.set(undefined);
     this.running?.unsubscribe();
-    // a read of the person takes away what was said and the updates of the page before
-    this.asking?.unsubscribe();
+    // a read of the person takes away what was said
     this.stopped.set(false);
     this.news.set(undefined);
     this.running = forkJoin({ plans: this.api.plans(), page: this.api.availableMotorcycles(page) })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (answer) => {
-          const last = Math.ceil(answer.page.total / answer.page.pageSize);
+          const last = lastPage(answer.page);
           // others rented since the page was offered: the last one that exists is read
           if (last > 0 && page > last) {
             this.read(last);
@@ -137,21 +138,20 @@ export class Available {
 
   /** Asks again for the page shown, and not for the plans (PA-105): each answer is drawn over the list. */
   private ask(page: number): void {
-    this.asking = askAgain(() => this.api.availableMotorcycles(page), this.stopped)
+    this.running = askAgain(() => this.api.availableMotorcycles(page), this.stopped)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((answer) => this.brought(answer));
   }
 
   private brought(answer: Page<Motorcycle>): void {
-    const last = Math.ceil(answer.total / answer.pageSize);
+    const last = lastPage(answer);
     // the page shown is gone: the last one that exists is read
     if (last > 0 && this.asked > last) {
       this.read(last);
       return;
     }
     const { plans, page: before } = this.shown()!;
-    const same = before.items.length === answer.items.length && before.items.every(({ id }, index) => id === answer.items[index].id);
-    if (!same) {
+    if (idsOf(before) !== idsOf(answer)) {
       const left = surelyLeft(before, answer).map(({ plate }) => plate);
       this.news.set(left.length ? `${conjunction.format(left)} ${left.length === 1 ? 'was' : 'were'} just rented and left the list` : undefined);
     }
@@ -170,22 +170,22 @@ export class Available {
   }
 }
 
-const conjunction = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+const lastPage = ({ total, pageSize }: Page<unknown>) => Math.ceil(total / pageSize);
+
+const idsOf = ({ items }: Page<Motorcycle>) => items.map(({ id }) => id).join();
 
 /**
- * The motorcycles that surely left between two answers of the same page. One that is not on the page may have moved to the page
- * before, when no one that stayed is before it, or to the page after, when no one that stayed is after it and there is one.
+ * The motorcycles that surely left between two answers of the same page. One that is not on the page may only have moved: to the
+ * page before, unless this is the first page or one that stayed is before it; to the page after, unless this is the last page or
+ * one that stayed is after it.
  */
 function surelyLeft(before: Page<Motorcycle>, now: Page<Motorcycle>): Motorcycle[] {
-  const isHere = (id: string) => now.items.some((item) => item.id === id);
-  const last = Math.ceil(now.total / now.pageSize);
-  const stayedAt = before.items.flatMap((item, index) => (isHere(item.id) ? [index] : []));
-  return before.items.filter((item, index) => {
-    if (isHere(item.id)) {
-      return false;
-    }
-    const maybeBefore = now.page > 1 && !stayedAt.some((at) => at < index);
-    const maybeAfter = now.page < last && !stayedAt.some((at) => at > index);
-    return !maybeBefore && !maybeAfter;
-  });
+  const here = now.items.map(({ id }) => id);
+  const stayed = before.items.map(({ id }) => here.includes(id));
+  return before.items.filter(
+    (_, index) =>
+      !stayed[index] &&
+      (now.page === 1 || stayed.slice(0, index).includes(true)) &&
+      (now.page >= lastPage(now) || stayed.slice(index + 1).includes(true)),
+  );
 }

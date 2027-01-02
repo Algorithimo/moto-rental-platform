@@ -279,3 +279,7 @@ sentences: 44 of the API, 108 of the screen; amounts: 5 plans, 5 returns
 look: 5480 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
 22 seconds, 0 differences
 exit 0
+
+== roadmap against GitHub, with the pull request opened
+compared 147 listed issues: 0 problems, 0 warnings
+exit 0

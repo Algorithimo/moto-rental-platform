@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ACTIVE } from '../api/testing';
 import { ok, openedAt } from '../motorcycles/testing';
 import { openedAsDriver } from '../registration/testing';
+import { EARLY, LATE, NO_PENALTY, ON_DAY, START_DAY } from './testing';
 
 const RENTAL_URL = `http://api.test/api/rentals/${ACTIVE.id}`;
 const ADDRESS = `/rentals/${ACTIVE.id}/return`;
@@ -40,6 +41,38 @@ async function opened(rental: object = ACTIVE, day = 14) {
 }
 
 afterEach(() => vi.useRealTimers());
+
+const SIMULATE = `${RENTAL_URL}/simulate-return`;
+
+/** Presses and draws, without waiting: also with the clock of a test. */
+function tap(screen: Screen, name: string) {
+  screen.button(name).click();
+  screen.harness.detectChanges();
+}
+
+/** Writes in the date field, as a person who types. */
+function type(screen: Screen, date: string) {
+  const field = dateField(screen);
+  field.value = date;
+  field.dispatchEvent(new Event('input'));
+  screen.harness.detectChanges();
+}
+
+const simulation = (screen: Screen) => screen.http.expectOne(SIMULATE);
+
+function answerAmount(screen: Screen, body: object = EARLY) {
+  simulation(screen).flush(ok(body));
+  screen.harness.detectChanges();
+}
+
+/** The amount of this day is on the screen. */
+async function amount(body: object = EARLY, rental: object = ACTIVE) {
+  const screen = await opened(rental);
+  type(screen, (body as typeof EARLY).returnDate.slice(0, 10));
+  tap(screen, 'See the amount');
+  answerAmount(screen, body);
+  return screen;
+}
 
 describe('return, the screen and its read', () => {
   it('asks for the role of the driver', async () => {
@@ -104,5 +137,33 @@ describe('return, the date', () => {
     const screen = await opened(ACTIVE, day);
 
     expect(dateField(screen).value).toBe(date);
+  });
+});
+
+describe('return, the amount', () => {
+  it('UT-080 says that it is calculating, with the date and the button closed', async () => {
+    const screen = await opened();
+
+    tap(screen, 'See the amount');
+
+    expect(status(screen)).toEqual(['Calculating']);
+    expect(dateField(screen).disabled).toBe(true);
+    expect(screen.button('See the amount').disabled).toBe(true);
+    expect(simulation(screen).request.body).toEqual({ returnDate: '2030-06-14' });
+  });
+
+  it.each([
+    ['UT-081 early', EARLY, ['Return date14 June 2030', 'Days used3', 'Days chargedR$ 90.00', 'PenaltyR$ 24.00', 'Extra daysR$ 0.00', 'Final amountR$ 114.00']],
+    ['UT-082 on the expected day', ON_DAY, ['Return date18 June 2030', 'Days used7', 'Days chargedR$ 210.00', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'Final amountR$ 210.00']],
+    ['UT-083 late', LATE, ['Return date20 June 2030', 'Days used9', 'Days chargedR$ 210.00', 'PenaltyR$ 0.00', 'Extra daysR$ 100.00', 'Final amountR$ 310.00']],
+    ['UT-084 on the first day', START_DAY, ['Return date11 June 2030', 'Days used1', 'Days chargedR$ 30.00', 'PenaltyR$ 36.00', 'Extra daysR$ 0.00', 'Final amountR$ 66.00']],
+    ['UT-085 with no penalty', NO_PENALTY, ['Return date21 June 2030', 'Days used10', 'Days chargedR$ 220.00', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'Final amountR$ 220.00']],
+  ])('%s: every amount and the sentence are the ones of the API', async (_, body, rows) => {
+    const screen = await amount(body);
+
+    expect(screen.said('p.said')).toEqual([body.message]);
+    expect(facts(screen)).toEqual(rows);
+    expect(actions(screen)).toEqual(['Return this motorcycle']);
+    screen.http.expectNone(() => true);
   });
 });

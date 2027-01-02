@@ -15,6 +15,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
         private IMotorcycleEventRepository? _motorcycleEvents;
         private IOutboxRepository? _outbox;
         private IPaymentRepository? _payments;
+        private ILiveChangeRepository? _liveChanges;
 
         public UnitOfWork(AppDbContext context)
         {
@@ -38,6 +39,9 @@ namespace MotorcycleRental.Infrastructure.Repositories
 
         public IPaymentRepository Payments =>
             _payments ??= new PaymentRepository(_context);
+
+        public ILiveChangeRepository LiveChanges =>
+            _liveChanges ??= new LiveChangeRepository(_context);
 
         public async Task<int> CommitAsync()
         {

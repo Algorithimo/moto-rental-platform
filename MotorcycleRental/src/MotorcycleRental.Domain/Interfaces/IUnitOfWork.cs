@@ -8,6 +8,7 @@
         IMotorcycleEventRepository MotorcycleEvents { get; }
         IOutboxRepository Outbox { get; }
         IPaymentRepository Payments { get; }
+        ILiveChangeRepository LiveChanges { get; }
 
         Task<int> CommitAsync();
 

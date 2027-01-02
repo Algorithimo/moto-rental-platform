@@ -185,6 +185,39 @@ internal sealed class FakePayments : FakeRepository<Payment>, IPaymentRepository
     }
 }
 
+/// <summary>The table of changes, with a clock of its own. What a reading and a removal ask of the rows is SQL, and is tested on the real database.</summary>
+internal sealed class FakeLiveChanges : FakeRepository<LiveChange>, ILiveChangeRepository
+{
+    /// <summary>The time of the database.</summary>
+    public DateTime Now { get; set; } = new(2030, 6, 10, 12, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>Since when each reading asked, the ones that failed included.</summary>
+    public List<DateTime> ReadSince { get; } = [];
+
+    /// <summary>Set to make a reading fail, or never end.</summary>
+    public Func<CancellationToken, Task> BeforeAReading { get; set; } = _ => Task.CompletedTask;
+
+    public async Task<LiveChangeReading> ReadAsync(DateTime? lastReadAt, TimeSpan lookBack, CancellationToken cancellationToken = default)
+    {
+        var since = (lastReadAt ?? Now) - lookBack;
+        ReadSince.Add(since);
+        await BeforeAReading(cancellationToken);
+        return new LiveChangeReading(Now, [.. Items.Where(c => c.CreatedAt >= since).OrderBy(c => c.CreatedAt)]);
+    }
+
+    /// <summary>When each removal was asked, and of what age.</summary>
+    public List<(DateTime At, TimeSpan Age, int Max)> Removals { get; } = [];
+
+    /// <summary>What a removal answers: how many went.</summary>
+    public Func<int, CancellationToken, Task<int>> Removal { get; set; } = (_, _) => Task.FromResult(0);
+
+    public Task<int> RemoveOlderAsync(TimeSpan age, int max, CancellationToken cancellationToken = default)
+    {
+        Removals.Add((Now, age, max));
+        return Removal(max, cancellationToken);
+    }
+}
+
 internal sealed class FakeUnitOfWork : IUnitOfWork
 {
     public FakeMotorcycles Motorcycles { get; } = new();
@@ -193,6 +226,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     public FakeMotorcycleEvents MotorcycleEvents { get; } = new();
     public FakeOutbox Outbox { get; } = new();
     public FakePayments Payments { get; } = new();
+    public FakeLiveChanges LiveChanges { get; } = new();
 
     public FakeUnitOfWork() => Rentals = new FakeRentals(Drivers, Motorcycles);
 
@@ -208,6 +242,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     IMotorcycleEventRepository IUnitOfWork.MotorcycleEvents => MotorcycleEvents;
     IOutboxRepository IUnitOfWork.Outbox => Outbox;
     IPaymentRepository IUnitOfWork.Payments => Payments;
+    ILiveChangeRepository IUnitOfWork.LiveChanges => LiveChanges;
 
     public Task<int> CommitAsync()
     {
@@ -221,7 +256,7 @@ internal sealed class FakeUnitOfWork : IUnitOfWork
     {
         foreach (var repository in Repositories) repository.Discard();
     }
-    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox, Payments];
+    private IEnumerable<IFakeChangeTracking> Repositories => [Motorcycles, Drivers, Rentals, MotorcycleEvents, Outbox, Payments, LiveChanges];
     public void Dispose() { }
 }
 
@@ -234,6 +269,7 @@ internal sealed class FailingUnitOfWork(Exception failure) : IUnitOfWork
     public IMotorcycleEventRepository MotorcycleEvents => throw failure;
     public IOutboxRepository Outbox => throw failure;
     public IPaymentRepository Payments => throw failure;
+    public ILiveChangeRepository LiveChanges => throw failure;
     public Task<int> CommitAsync() => throw failure;
     public void DiscardChanges() { }
     public void Dispose() { }

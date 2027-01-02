@@ -34,13 +34,13 @@ public class LiveAccessTests(ApiFixture api) : IAsyncLifetime
         ["that does not say who"] = t => t.Claims.Remove("sub"),
     };
 
-    public static TheoryData<string?> EachDefect => [null, .. Defects.Keys];
+    public static TheoryData<string> EachDefect => ["that did not come", .. Defects.Keys];
 
     [Theory]
     [MemberData(nameof(EachDefect))]
-    public async Task With_no_good_token_nothing_opens(string? defect)
+    public async Task With_no_good_token_nothing_opens(string defect)
     {
-        var token = defect is null ? null : api.Issuer.Token(["driver"], Defects[defect]);
+        var token = Defects.TryGetValue(defect, out var defective) ? api.Issuer.Token(["driver"], defective) : null;
 
         (await AskToOpenAsync(_host, LiveScreen.Driver, token)).AssertProblem(HttpStatusCode.Unauthorized,
             "Sign in to do this. If you had signed in, sign in again: your session may have ended.");

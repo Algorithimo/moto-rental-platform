@@ -43,7 +43,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
 | T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 decided |
-| T91 | #70 Screens: live updates, step 1: the screens ask again every 5 s | step 1 done; the issue stays open for step 2 (#69) | component tests of `web/`; no C# changed | PA-169, PA-170 |
+| T91 | #70 Screens: live updates, step 1: the screens ask again every 5 s | step 1 done; the issue stays open for step 2 (#69) | 522 tests of `web/` with lint and build, 2 end-to-end tests, a browser check and the measurement on a local copy (median 2.1 to 2.8 s, slowest 5.0 s, 11 or 12 requests a minute); no C# changed | PA-169, PA-170 |
 
 ## T87 - #350
 
@@ -492,7 +492,8 @@ If changed: that function and its tests.
 | T91 #70 | `web/src/app/rental/available.ts` | "was just rented" is said also when the administrator removes or edits the motorcycle. |
 | T91 #70 | `web/src/app/rental/available.ts` | The plans are not asked again: their dates grow old after midnight with the screen open. |
 | T91 #70 | `web/src/app/rental/payment.ts` | A 404 or a 400 at a later question shows "Live updates stopped" with no end. |
-| T91 #70 | `web/src/app/rental/available.ts` | Where the keyboard focus goes when the card that has it leaves: to be looked at in the browser. |
+| T91 #70 | `web/src/app/rental/available.ts` | Where the keyboard focus goes when the card that has it leaves. Looked at in the browser on 2027-01-02: to the page, and the next Tab to the button of the neighbouring card; nothing to change. |
+| T91 #70 | `web/src/app/rental/available.ts` | When the page shown is gone and the last one is asked, the plans are not read again. |
 
 ## Causes of refusal
 

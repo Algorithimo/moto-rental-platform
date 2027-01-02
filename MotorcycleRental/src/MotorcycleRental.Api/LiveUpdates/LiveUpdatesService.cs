@@ -5,7 +5,7 @@ namespace MotorcycleRental.Api.LiveUpdates
 {
     /// <summary>
     /// Runs the rounds of this instance. It is in the API and not in the worker because only here are the connections, and
-    /// each instance reads for its own (D305).
+    /// each instance reads for its own (ADR 0012).
     /// </summary>
     public sealed class LiveUpdatesService(
         IServiceScopeFactory scopes,

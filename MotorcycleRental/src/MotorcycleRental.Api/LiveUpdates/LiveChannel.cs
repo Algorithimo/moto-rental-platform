@@ -8,7 +8,7 @@ namespace MotorcycleRental.Api.LiveUpdates
 {
     /// <summary>
     /// The names and the bodies of the messages, which are a contract with the front end. Each is a hint that carries ids and a
-    /// state: the page reads the rest from the API (D307).
+    /// state: the page reads the rest from the API (ADR 0012).
     /// </summary>
     public sealed class LiveChannel(IHubContext<DriverHub> drivers, IHubContext<AdministratorHub> administrators) : ILiveChannel
     {

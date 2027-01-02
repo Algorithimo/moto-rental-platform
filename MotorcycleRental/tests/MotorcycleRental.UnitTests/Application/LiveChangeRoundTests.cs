@@ -22,7 +22,9 @@ public sealed class LiveChangeRoundTests : IDisposable
 
     private LiveChangeRound Round(LiveUpdatesSettings settings) => new(_screens, settings, _log);
 
-    private Task RunAsync(LiveChangeRound? round = null) => (round ?? _round).RunAsync(_unitOfWork, TestContext.Current.CancellationToken);
+    /// <summary>With a limit, so a round that waits for a screen is a red test and not a suite that never ends.</summary>
+    private Task RunAsync(LiveChangeRound? round = null) => (round ?? _round).RunAsync(_unitOfWork, TestContext.Current.CancellationToken)
+        .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
 
     /// <summary>A change stored that long before the time of the database.</summary>
     private LiveChange Stored(double secondsAgo = 0)
@@ -155,10 +157,10 @@ public sealed class LiveChangeRoundTests : IDisposable
         _screens.Takes = _ => new TaskCompletionSource().Task;
         var (first, second) = (Stored(secondsAgo: 2), Stored(secondsAgo: 1));
 
-        await RunAsync().WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        await RunAsync();
         Passes(1);
         var third = Stored();
-        await RunAsync().WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        await RunAsync();
 
         Assert.Equal([first, second, third], _screens.Told);
     }

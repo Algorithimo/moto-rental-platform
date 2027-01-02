@@ -1,0 +1,170 @@
+Pull request #354, job "End-to-end test". Times and results as GitHub shows them; no trace is committed.
+
+== Green, head cb6f494: run 53249993287, job 1m58s. Green again, head ce5d5af (with the correction): run 53251441357, job 2m5s, "Build and test" 5m2s, every check passed.
+
+== First break in the pipeline (B5, commit 836be0e on cb6f494): run 53250595903, job 2m15s, red at STEP 1 and not at step 5.
+== The test was at fault: two notices on the screen at once. Artifact end-to-end-traces, 1673526 bytes, 7 days.
+Running 2 tests using 1 worker
+
+  ✘  1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (2.8s)
+  -  2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns
+
+
+  1) happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification › 1. the administrator registers a motorcycle 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "Motorcycle ERG9R66 registered"
+    Error: strict mode violation: getByRole('status') resolved to 2 elements:
+        1) <div role="status" class="message good">…</div> aka getByText('✓Motorcycle ERG9R66')
+        2) <div role="status" class="message busy">…</div> aka getByRole('status').filter({ hasText: 'Loading the motorcycles' })
+
+    Call log:
+      - Expect "toContainText" getByRole('status') with timeout 20000ms
+      - waiting for getByRole('status')
+        3 × locator resolved to <div role="status" class="message busy">…</div>
+          - unexpected value "Registering"
+
+
+      67 |
+      68 |     // UT-016 and UT-010
+    > 69 |     await expect(page.getByRole('status')).toContainText(`Motorcycle ${motorcycle.plate} registered`);
+         |                                            ^
+      70 |     const row = page.getByRole('row').filter({ hasText: motorcycle.plate });
+      71 |     await expect(row).toHaveClass(/\bnew\b/);
+      72 |     await expect(row.getByRole('cell')).toHaveText([motorcycle.plate, motorcycle.identifier, motorcycle.year, motorcycle.model]);
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/happy-path-the-administrat-07e41-e-and-sees-its-notification/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/happy-path-the-administrat-07e41-e-and-sees-its-notification/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/happy-path-the-administrat-07e41-e-and-sees-its-notification/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/happy-path-the-administrat-07e41-e-and-sees-its-notification/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification ───
+  1 did not run
+
+== The same failure made on purpose on a disposable copy (the list answers 3 s late), before the correction: red.
+Running 2 tests using 1 worker
+
+  x  1 happy-path.spec.ts:54:1 › the administrator registers a motorcycle and sees its notification (7.6s)
+  -  2 happy-path.spec.ts:93:1 › a new driver signs up, rents and returns
+
+
+  1) happy-path.spec.ts:54:1 › the administrator registers a motorcycle and sees its notification › 1. the administrator registers a motorcycle 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('status')
+    Expected substring: "Motorcycle JEJ8Y16 registered"
+    Error: strict mode violation: getByRole('status') resolved to 2 elements:
+        1) <div role="status" class="message good">…</div> aka getByText('✓Motorcycle JEJ8Y16')
+        2) <div role="status" class="message busy">…</div> aka getByRole('status').filter({ hasText: 'Loading the motorcycles' })
+
+    Call log:
+
+== The same delay, with the notice read by its sentence: green.
+Running 2 tests using 1 worker
+
+  ok 1 happy-path.spec.ts:57:1 › the administrator registers a motorcycle and sees its notification (10.6s)
+  ok 2 happy-path.spec.ts:96:1 › a new driver signs up, rents and returns (5.1s)
+
+  2 passed (16.9s)
+
+== Second break in the pipeline (B5, commit 290994c on ce5d5af): run 53252062199. Checks:
+End-to-end test	fail	3m1s
+Front end	fail	25s
+Analyze (actions)	pass	41s
+Analyze (csharp)	pass	2m21s
+Build and test	pass	5m4s
+CodeQL	pass	3s
+Container smoke test	pass	1m58s
+Secrets, files and packages	pass	8s
+
+== Its log:
+Running 2 tests using 1 worker
+
+  ✓  1 happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification (7.8s)
+  ✘  2 happy-path.spec.ts:94:1 › a new driver signs up, rents and returns (23.1s)
+
+
+  1) happy-path.spec.ts:94:1 › a new driver signs up, rents and returns › 5. the driver returns it ─
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('status').filter({ hasText: 'Returned. R$ 114.00' })
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Returned. R$ 114.00' }) with timeout 20000ms
+      - waiting for getByRole('status').filter({ hasText: 'Returned. R$ 114.00' })
+
+
+      186 |     await page.getByRole('button', { name: 'Confirm the return' }).click();
+      187 |     // UT-092
+    > 188 |     await expect(notice(page, 'Returned. R$ 114.00')).toBeVisible();
+          |                                                       ^
+      189 |     await expect(fact(page, 'Days used')).toHaveText('3');
+      190 |     await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
+      191 |
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/happy-path-a-new-driver-signs-up-rents-and-returns/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/happy-path-a-new-driver-signs-up-rents-and-returns/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/happy-path-a-new-driver-signs-up-rents-and-returns/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/happy-path-a-new-driver-signs-up-rents-and-returns/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    happy-path.spec.ts:94:1 › a new driver signs up, rents and returns ─────────────────────────────
+  1 passed (32.0s)
+
+== Its artifact: end-to-end-traces, 1902361 bytes, created 2027-01-02T05:09:58Z, expires 2027-01-09. It holds, in
+== happy-path-a-new-driver-signs-up-rents-and-returns/: trace.zip (1914687), test-failed-1.png (24359), error-context.md (8637).
+== The trace, downloaded to a temporary folder (erased after) and opened with "npx playwright trace open", actions 76 to 81 and the broken request:
+   76. 0:02.800    Click                                                     42ms
+                   getByRole('button', { name: 'Return this motorcycle' })
+   77. 0:02.843    Expect "toBeVisible"                                      29ms
+                   getByText('Return on 6 January 2027 for R$ 114.00? It cannot be undone')
+   78. 0:02.872    Expect "toBeVisible"                                       3ms
+                   getByRole('button', { name: 'Go back' })
+   79. 0:02.876    Click                                                     34ms
+                   getByRole('button', { name: 'Confirm the return' })
+   80. 0:02.911    Expect "toBeVisible"                                     20.0s  ✗
+                   getByRole('status').filter({ hasText: 'Returned. R$ 114.00' })
+   81. 0:22.917  After Hooks                                                192ms
+   38. 0:02.908  POST     404      broken                                               6ms      443           
+
+== The break is in no commit:
+$ git log --oneline origin/main..HEAD   # after the push without the break
+ce5d5af Read a notice by its sentence, because a screen may show two at once (#38)
+cb6f494 Keep the proof of the end-to-end test and of its five breaks (#38)
+e75fc2b Record the end-to-end test in the pages (#38)
+9cc6067 Run the end-to-end test in a job of its own (#38)
+dc6d9ee Return the motorcycle and see it free again (#38)
+fcdc2d2 Rent the motorcycle on the end-to-end path (#38)
+29771f1 Sign up a new driver and send the licence photo (#38)
+1d5bc89 Wait for the notification of the motorcycle (#38)
+da1898f Register a motorcycle in a real browser against a new stack (#38)
+$ git diff origin/main -- web/src
+(end: no difference)
+$ git log origin/main..origin/claude/project-thread-xmdolu -- web/src
+(end: no commit)

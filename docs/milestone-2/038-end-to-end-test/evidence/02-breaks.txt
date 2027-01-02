@@ -5,33 +5,31 @@
     >     return this.http.post<Success<Motorcycle>>(`${this.config.apiUrl}/api/admin/broken`, motorcycle).pipe(
 Running 2 tests using 1 worker
 
-  x  1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (23.3s)
-  -  2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns
+  x  1 happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification (23.7s)
+  -  2 happy-path.spec.ts:94:1 › a new driver signs up, rents and returns
 
 
-  1) happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification › 1. the administrator registers a motorcycle 
+  1) happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification › 1. the administrator registers a motorcycle 
 
-    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toBeVisible() failed
 
-    Locator: getByRole('status')
-    Expected substring: "Motorcycle ILP6N86 registered"
+    Locator: getByRole('status').filter({ hasText: 'Motorcycle EOY9R97 registered' })
+    Expected: visible
     Timeout: 20000ms
     Error: element(s) not found
 
     Call log:
-      - Expect "toContainText" getByRole('status') with timeout 20000ms
-      - waiting for getByRole('status')
-        2 × locator resolved to <div role="status" class="message busy">…</div>
-          - unexpected value "Registering"
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Motorcycle EOY9R97 registered' }) with timeout 20000ms
+      - waiting for getByRole('status').filter({ hasText: 'Motorcycle EOY9R97 registered' })
 
 
-      67 |
-      68 |     // UT-016 and UT-010
-    > 69 |     await expect(page.getByRole('status')).toContainText(`Motorcycle ${motorcycle.plate} registered`);
-         |                                            ^
-      70 |     const row = page.getByRole('row').filter({ hasText: motorcycle.plate });
-      71 |     await expect(row).toHaveClass(/\bnew\b/);
-      72 |     await expect(row.getByRole('cell')).toHaveText([motorcycle.plate, motorcycle.identifier, motorcycle.year, motorcycle.model]);
+      70 |
+      71 |     // UT-016 and UT-010
+    > 72 |     await expect(notice(page, `Motorcycle ${motorcycle.plate} registered`)).toBeVisible();
+         |                                                                             ^
+      73 |     const row = page.getByRole('row').filter({ hasText: motorcycle.plate });
+      74 |     await expect(row).toHaveClass(/\bnew\b/);
+      75 |     await expect(row.getByRole('cell')).toHaveText([motorcycle.plate, motorcycle.identifier, motorcycle.year, motorcycle.model]);
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\happy-path-the-administrat-07e41-e-and-sees-its-notification\test-failed-1.png
@@ -48,7 +46,7 @@ Running 2 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification ───
+    happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification ───
   1 did not run
 --- B1: exit 1, stopped at the step: yes, traces: 1, screenshots: 1
 ok   B1
@@ -57,34 +55,34 @@ ok   B1
     >       Notifications__CutoffYear: "1999"
 Running 2 tests using 1 worker
 
-  x  1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (1.0m)
-  -  2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns
+  x  1 happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification (1.0m)
+  -  2 happy-path.spec.ts:94:1 › a new driver signs up, rents and returns
 
 
-  1) happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification › 2. the administrator sees its notification 
+  1) happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification › 2. the administrator sees its notification 
 
     Error: expect(locator).toBeVisible() failed
 
-    Locator: getByRole('row').filter({ hasText: 'DUB4G56' })
+    Locator: getByRole('row').filter({ hasText: 'KKX6Y99' })
     Expected: visible
     Timeout: 3000ms
     Error: element(s) not found
 
     Call log:
-      - Expect "toBeVisible" getByRole('row').filter({ hasText: 'DUB4G56' }) with timeout 3000ms
-      - waiting for getByRole('row').filter({ hasText: 'DUB4G56' })
+      - Expect "toBeVisible" getByRole('row').filter({ hasText: 'KKX6Y99' }) with timeout 3000ms
+      - waiting for getByRole('row').filter({ hasText: 'KKX6Y99' })
 
 
     Call Log:
     - Timeout 60000ms exceeded while waiting on the predicate
 
-      82 |       await menu(page).getByRole('link', { name: 'Notifications' }).click();
-      83 |       await expect(row).toBeVisible({ timeout: 3_000 });
-    > 84 |     }).toPass({ timeout: 60_000, intervals: [1_000, 5_000] });
+      85 |       await menu(page).getByRole('link', { name: 'Notifications' }).click();
+      86 |       await expect(row).toBeVisible({ timeout: 3_000 });
+    > 87 |     }).toPass({ timeout: 60_000, intervals: [1_000, 5_000] });
          |        ^
-      85 |     await expect(row.getByRole('cell').nth(2)).toHaveText(motorcycle.identifier);
-      86 |     await expect(row.getByRole('cell').nth(3)).toHaveText(motorcycle.model);
-      87 |     await expect(row.getByRole('cell').nth(4)).toHaveText(motorcycle.year);
+      88 |     await expect(row.getByRole('cell').nth(2)).toHaveText(motorcycle.identifier);
+      89 |     await expect(row.getByRole('cell').nth(3)).toHaveText(motorcycle.model);
+      90 |     await expect(row.getByRole('cell').nth(4)).toHaveText(motorcycle.year);
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\happy-path-the-administrat-07e41-e-and-sees-its-notification\test-failed-1.png
@@ -101,7 +99,7 @@ Running 2 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification ───
+    happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification ───
   1 did not run
 --- B2: exit 1, stopped at the step: yes, traces: 1, screenshots: 1
 ok   B2
@@ -112,11 +110,11 @@ ok   B2
     >           .post<Success<Driver>>(`${this.config.apiUrl}/api/drivers/${id}/broken`, form, { reportProgress: true, observe: 'events' })
 Running 2 tests using 1 worker
 
-  ok 1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (4.5s)
-  x  2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns (21.9s)
+  ok 1 happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification (9.4s)
+  x  2 happy-path.spec.ts:94:1 › a new driver signs up, rents and returns (21.8s)
 
 
-  1) happy-path.spec.ts:91:1 › a new driver signs up, rents and returns › 3. a new driver signs up and sends the photo 
+  1) happy-path.spec.ts:94:1 › a new driver signs up, rents and returns › 3. a new driver signs up and sends the photo 
 
     Error: expect(locator).toBeVisible() failed
 
@@ -130,13 +128,13 @@ Running 2 tests using 1 worker
       - waiting for getByText('Photo received')
 
 
-      115 |     await page.getByRole('button', { name: 'Send', exact: true }).click();
-      116 |     // UT-040
-    > 117 |     await expect(page.getByText('Photo received')).toBeVisible();
+      118 |     await page.getByRole('button', { name: 'Send', exact: true }).click();
+      119 |     // UT-040
+    > 120 |     await expect(page.getByText('Photo received')).toBeVisible();
           |                                                    ^
-      118 |     await expect(page.getByRole('link', { name: 'See my registration' })).toBeVisible();
-      119 |   });
-      120 |
+      121 |     await expect(page.getByRole('link', { name: 'See my registration' })).toBeVisible();
+      122 |   });
+      123 |
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\happy-path-a-new-driver-signs-up-rents-and-returns\test-failed-1.png
@@ -153,8 +151,8 @@ Running 2 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    happy-path.spec.ts:91:1 › a new driver signs up, rents and returns ─────────────────────────────
-  1 passed (27.6s)
+    happy-path.spec.ts:94:1 › a new driver signs up, rents and returns ─────────────────────────────
+  1 passed (32.3s)
 --- B3: exit 1, stopped at the step: yes, traces: 1, screenshots: 1
 ok   B3
 === B4: expected to stop at "4. the driver rents it"
@@ -164,31 +162,31 @@ ok   B3
     >         `${this.config.apiUrl}/api/broken`,
 Running 2 tests using 1 worker
 
-  ok 1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (8.5s)
-  x  2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns (23.0s)
+  ok 1 happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification (8.4s)
+  x  2 happy-path.spec.ts:94:1 › a new driver signs up, rents and returns (22.9s)
 
 
-  1) happy-path.spec.ts:91:1 › a new driver signs up, rents and returns › 4. the driver rents it ───
+  1) happy-path.spec.ts:94:1 › a new driver signs up, rents and returns › 4. the driver rents it ───
 
-    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toBeVisible() failed
 
-    Locator: getByRole('status')
-    Expected substring: "Rented. It starts tomorrow, 3 January 2027"
+    Locator: getByRole('status').filter({ hasText: 'Rented. It starts tomorrow, 3 January 2027' })
+    Expected: visible
     Timeout: 20000ms
     Error: element(s) not found
 
     Call log:
-      - Expect "toContainText" getByRole('status') with timeout 20000ms
-      - waiting for getByRole('status')
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Rented. It starts tomorrow, 3 January 2027' }) with timeout 20000ms
+      - waiting for getByRole('status').filter({ hasText: 'Rented. It starts tomorrow, 3 January 2027' })
 
 
-      142 |
-      143 |     // UT-060
-    > 144 |     await expect(page.getByRole('status')).toContainText(`Rented. It starts tomorrow, ${written(start)}`);
-          |                                            ^
-      145 |     await expect(page.getByRole('link', { name: 'See my rentals' })).toBeVisible();
-      146 |   });
-      147 |
+      145 |
+      146 |     // UT-060
+    > 147 |     await expect(notice(page, `Rented. It starts tomorrow, ${written(start)}`)).toBeVisible();
+          |                                                                                 ^
+      148 |     await expect(page.getByRole('link', { name: 'See my rentals' })).toBeVisible();
+      149 |   });
+      150 |
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\happy-path-a-new-driver-signs-up-rents-and-returns\test-failed-1.png
@@ -205,8 +203,8 @@ Running 2 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    happy-path.spec.ts:91:1 › a new driver signs up, rents and returns ─────────────────────────────
-  1 passed (32.7s)
+    happy-path.spec.ts:94:1 › a new driver signs up, rents and returns ─────────────────────────────
+  1 passed (32.4s)
 --- B4: exit 1, stopped at the step: yes, traces: 1, screenshots: 1
 ok   B4
 === B5: expected to stop at "5. the driver returns it"
@@ -216,31 +214,31 @@ ok   B4
     >       .post<Success<Rental>>(`${this.config.apiUrl}/api/rentals/${encodeURIComponent(id)}/broken`, dayOf(returnDate), {
 Running 2 tests using 1 worker
 
-  ok 1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (4.6s)
-  x  2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns (24.9s)
+  ok 1 happy-path.spec.ts:55:1 › the administrator registers a motorcycle and sees its notification (8.4s)
+  x  2 happy-path.spec.ts:94:1 › a new driver signs up, rents and returns (24.8s)
 
 
-  1) happy-path.spec.ts:91:1 › a new driver signs up, rents and returns › 5. the driver returns it ─
+  1) happy-path.spec.ts:94:1 › a new driver signs up, rents and returns › 5. the driver returns it ─
 
-    Error: expect(locator).toContainText(expected) failed
+    Error: expect(locator).toBeVisible() failed
 
-    Locator: getByRole('status')
-    Expected substring: "Returned. R$ 114.00"
+    Locator: getByRole('status').filter({ hasText: 'Returned. R$ 114.00' })
+    Expected: visible
     Timeout: 20000ms
     Error: element(s) not found
 
     Call log:
-      - Expect "toContainText" getByRole('status') with timeout 20000ms
-      - waiting for getByRole('status')
+      - Expect "toBeVisible" getByRole('status').filter({ hasText: 'Returned. R$ 114.00' }) with timeout 20000ms
+      - waiting for getByRole('status').filter({ hasText: 'Returned. R$ 114.00' })
 
 
-      183 |     await page.getByRole('button', { name: 'Confirm the return' }).click();
-      184 |     // UT-092
-    > 185 |     await expect(page.getByRole('status')).toContainText('Returned. R$ 114.00');
-          |                                            ^
-      186 |     await expect(fact(page, 'Days used')).toHaveText('3');
-      187 |     await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
-      188 |
+      186 |     await page.getByRole('button', { name: 'Confirm the return' }).click();
+      187 |     // UT-092
+    > 188 |     await expect(notice(page, 'Returned. R$ 114.00')).toBeVisible();
+          |                                                       ^
+      189 |     await expect(fact(page, 'Days used')).toHaveText('3');
+      190 |     await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
+      191 |
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results\happy-path-a-new-driver-signs-up-rents-and-returns\test-failed-1.png
@@ -257,7 +255,7 @@ Running 2 tests using 1 worker
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
-    happy-path.spec.ts:91:1 › a new driver signs up, rents and returns ─────────────────────────────
-  1 passed (30.7s)
+    happy-path.spec.ts:94:1 › a new driver signs up, rents and returns ─────────────────────────────
+  1 passed (34.7s)
 --- B5: exit 1, stopped at the step: yes, traces: 1, screenshots: 1
 ok   B5

@@ -132,6 +132,18 @@ describe('Renting, the keys', () => {
     lost(again.request);
   });
 
+  it('forgets every key and the doubt when a return is sent (D302)', () => {
+    const first = send();
+    lost(first.request);
+
+    renting.forget();
+
+    expect(renting.unsure()).toBe(false);
+    const again = send();
+    expect(again.key).not.toBe(first.key);
+    lost(again.request);
+  });
+
   it('forgets the choice once it is rented, and keeps it after a refusal', () => {
     renting.choice.set(CHOICE);
 

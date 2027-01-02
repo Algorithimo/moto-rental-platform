@@ -2,8 +2,10 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { ApiClient, Notification, Page } from '../api/api-client';
+import { askAgain } from '../api/ask-again';
 import { sentenceOf } from '../api/refusal';
 import { Pages } from '../list/pages';
 import { FailedRead } from '../tell/failed-read';
@@ -17,6 +19,18 @@ import { FailedRead } from '../tell/failed-read';
     <!-- the sentence of the empty list says it -->
     @if (page()?.total !== 0) {
       <p>One is stored when a motorcycle of 2024 is registered.</p>
+    }
+    @if (added(); as count) {
+      <div class="message good" role="status">
+        <span class="mark" aria-hidden="true">✓</span>
+        <p>{{ count }} new {{ count === 1 ? 'notification' : 'notifications' }}</p>
+      </div>
+    }
+    @if (stopped()) {
+      <div class="message bad" role="alert">
+        <span class="mark" aria-hidden="true">!</span>
+        <p>Live updates stopped. Reconnecting</p>
+      </div>
     }
     @if (page(); as page) {
       @if (page.total === 0) {
@@ -79,7 +93,13 @@ export class NotificationList {
   protected readonly failure = signal<string | undefined>(undefined);
   /** The page of the last read, for "Try again". */
   protected asked = 1;
+  /** How many were stored when the person last read the list: what came after is counted from it. */
+  private totalOnRead = 0;
+  protected readonly added = signal<number | undefined>(undefined);
+  protected readonly stopped = signal(false);
 
+  private running?: Subscription;
+  private asking?: Subscription;
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -91,12 +111,32 @@ export class NotificationList {
     this.asked = page;
     this.page.set(undefined);
     this.failure.set(undefined);
-    this.api
+    // a read of the person takes away the question under way and what it said
+    this.running?.unsubscribe();
+    this.asking?.unsubscribe();
+    this.added.set(undefined);
+    this.stopped.set(false);
+    this.running = this.api
       .notifications(page)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (answer) => this.page.set(answer),
+        next: (answer) => {
+          this.page.set(answer);
+          this.totalOnRead = answer.total;
+          this.ask(page);
+        },
         error: (error: unknown) => this.failure.set(sentenceOf(error)),
+      });
+  }
+
+  /** Asks again for the page shown, and counts what came since the read of the person. */
+  private ask(page: number): void {
+    this.asking = askAgain(() => this.api.notifications(page), this.stopped)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((answer) => {
+        this.page.set(answer);
+        const since = answer.total - this.totalOnRead;
+        this.added.set(since > 0 ? since : undefined);
       });
   }
 }

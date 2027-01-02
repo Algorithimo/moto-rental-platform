@@ -1,7 +1,7 @@
-commit a7f9678 with the pages of the working tree
+commit 0ca4003 with the pages of the working tree
 == tool tests
-✔ a summary with no time of the first iteration says so, and is not an error (0.3062ms)
-✔ the conditions name the iteration that is not sampled (0.2428ms)
+✔ a summary with no time of the first iteration says so, and is not an error (0.3244ms)
+✔ the conditions name the iteration that is not sampled (0.182ms)
 ℹ tests 100
 ℹ suites 0
 ℹ pass 100
@@ -9,7 +9,7 @@ commit a7f9678 with the pages of the working tree
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 4164.3964
+ℹ duration_ms 4201.2346
 exit 0
 == artifacts
 24 pages read
@@ -213,7 +213,7 @@ states of options not chosen: signup-form, return-done-b, signup-identifier-exis
 0 differences
 exit 0
 == functional cases
-in the sources: flows 121, requirements 34, risks 22, tests 1295, sentences 795, issues 147
+in the sources: flows 121, requirements 34, risks 22, tests 1299, sentences 795, issues 147
 flows with a case: 121 of 121 (main 15, alternative 46, exceptions 60)
 cases with a requirement of their card: 121 of 121
 requirements: 29 with a case, 5 listed with none
@@ -279,7 +279,6 @@ sentences: 44 of the API, 108 of the screen; amounts: 5 plans, 5 returns
 look: 5480 texts measured at 360 and 1280 px; keyboard: 28 states, 53 stops of the focus; double click: 28 states; requests: 120, all to be of the folder
 22 seconds, 0 differences
 exit 0
-
-== roadmap against GitHub, with the pull request opened
+== roadmap against GitHub, with the pull request 353
 compared 147 listed issues: 0 problems, 0 warnings
 exit 0

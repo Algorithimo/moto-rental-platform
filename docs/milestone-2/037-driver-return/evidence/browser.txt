@@ -8,6 +8,13 @@ ok   R1 on the first day: each row equals the field of the answer, and so does t
 ok   R1 a plan with no penalty: each row equals the field of the answer, and so does the sentence: {"facts":["Return date1 January 2027","Days used3","Days chargedR$ 66.00","PenaltyR$ 0.00","Extra daysR$ 0.00","Final amountR$ 66.00"],"sentence":"Early return detected. No penalty will be applied; the days used are charged."}
 ok   R1 no penalty in the plan of 30 days: Early return detected. No penalty will be applied; the days used are charged.
 
+R10. The date typed with the keys (found by the review)
+ok   R10 "01052027" in the order of the language is 1 May 2027: {"language":"pt-BR","order":["day","month","year"],"value":"2027-05-01"}
+ok   R10 the date simulated and the one of the confirmation are the one typed: {"sent":"{\"returnDate\":\"2027-05-01\"}","simulated":"2027-05-01","typedQuestion":"Return on 1 May 2027 for R$ 6,010.00? It cannot be undone"}
+ok   R10 the field made anew has the date typed: 2027-05-01
+ok   R10 "05" on the day changes only the day, and the amounts go: 2027-05-05
+ok   R10 Backspace erases the part only: the day typed after it completes the same month and year: {"erased":"","then":"2027-05-07"}
+
 R2. Confirm
 ok   R2 "Go back" shows the same amount, with no new request: ["Return date1 January 2027","Days used3","Days chargedR$ 90.00","PenaltyR$ 24.00","Extra daysR$ 0.00","Final amountR$ 114.00"]
 ok   R2 Completed in the database, on the day, with the amount shown: {"asked":["Return on 1 January 2027 for R$ 114.00? It cannot be undone"],"status":"Completed","final":114,"sent":1}
@@ -38,7 +45,7 @@ ok   R5 the 500 with its sentence, the date and the amount, and nothing about wh
 ok   R5 then one return, with the same key: {"sent":2}
 
 R6. The first request held in the database and its answer cut
-ok   R6 repeats 3 seconds apart, then returned with nothing pressed, one key: {"between":[3025,3024,3017,3029,3012]}
+ok   R6 repeats 3 seconds apart, then returned with nothing pressed, one key: {"between":[3032,3024,3035,3015,3028]}
 
 R6. A claim with no answer, as a process that died leaves it (FT-104)
 ok   R6 still running for the 60 seconds, then "Rental is not active", one return: {"seconds":61,"sent":22}

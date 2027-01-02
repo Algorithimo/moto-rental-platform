@@ -41,7 +41,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
 | T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
-| T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 469 of `web/`; R1 to R9 in a browser | PA-149; PA-99, third item, built as recommended |
+| T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
 
 ## T87 - #350
 
@@ -466,3 +466,4 @@ If changed: that line and its test.
 | T80 #34 | "Try again" reading the same page had no test, and the page of the UI test cases did not count those of #34 among the automated ones | The test of "Try again" started on page 1, where the same page and the first are one; the sentence at the top of the page was not read when the rows were updated. |
 | T83 #35 | The sign-up said "Nothing was stored" after a press that got no answer, when the next press found a mistake; and the row of the task said no open point with two criteria met in part | Each test looked at one press, so no test went from the notice of no answer to a second refusal; the row was written without comparing it with `result.md`. |
 | T85 #43 | The table "Overview" of the business use cases still said UC-14 "Planned", against the count and the section; and the working rules and the plan said the script reads no `.env`, when `docker compose`, which it calls, loads it | The state was changed in the section and in the count and the other places that tell it were not searched; the sentence was written about the lines of the script and not about what it calls. |
+| T89 #37 | The date field of the return erased what was typed with the keyboard, and a whole date typed gave another day, so the driver could not choose the date | The component tests and the browser script assigned the whole value of the field, and the plan had no scenario of typing. |

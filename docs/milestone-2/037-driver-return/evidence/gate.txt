@@ -17,13 +17,11 @@ dotnet test
 Aprovado!  – Com falha:     0, Aprovado:   901, Ignorado:     0, Total:   901, Duração: 5 s - MotorcycleRental.UnitTests.dll (net10.0)
 Aprovado!  – Com falha:     0, Aprovado:   901, Ignorado:     0, Total:   901, Duração: 5 m 16 s - MotorcycleRental.IntegrationTests.dll (net10.0)
 
-web: lint, test, build
-> web@0.0.0 lint
-> ng lint
-Linting "web"...
+web: lint, test, build, on commit 0ca4003, after the review (no C# changed since the .NET run above)
 All files pass linting.
-                    | Initial total | 421.77 kB |               108.08 kB
-Application bundle generation complete. [4.556 seconds] - 2027-01-02T00:49:50.987Z
+0
  Test Files  30 passed (30)
-      Tests  469 passed (469)
+      Tests  473 passed (473)
+                    | Initial total | 423.61 kB |               108.54 kB
+Application bundle generation complete. [9.298 seconds] - 2027-01-02T01:10:59.078Z
 npm audit --omit=dev: found 0 vulnerabilities

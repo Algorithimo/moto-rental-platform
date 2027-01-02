@@ -1,4 +1,4 @@
-// R1 to R9 of the plan of #37: the return in a real browser, with the API and the database of the disposable copy.
+// R1 to R10 of the plan of #37: the return in a real browser, with the API and the database of the disposable copy.
 //   folder=$(bash docs/milestone-2/028-api-authorization/evidence/local-copy.sh make)
 //   node docs/milestone-2/037-driver-return/evidence/browser.mjs "$(cygpath -m "$folder")" [pictures] [pictures of the prototype]
 //   bash docs/milestone-2/028-api-authorization/evidence/local-copy.sh remove "$folder"
@@ -96,6 +96,17 @@ class Tab extends browser.Tab {
   actions() { return this.said('.actions > *'); }
   date() { return this.run('document.querySelector("#return-date").value'); }
   setDate(date) { return this.run(`(() => { const field = document.querySelector('#return-date'); field.value = ${JSON.stringify(date)}; field.dispatchEvent(new Event('input', { bubbles: true })); })()`); }
+  /** A key as the keyboard sends it, which is what fills the parts of a date field one by one. */
+  async stroke(key, code, windowsVirtualKeyCode, text) {
+    await this.send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode, text });
+    await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode });
+  }
+  async digits(typed) { for (const digit of typed) await this.stroke(digit, `Digit${digit}`, 48 + Number(digit), digit); }
+  /** The focus on one part of the date field: "0" is the first, and the order is the one of the language of the browser. */
+  async onPart(index) {
+    await this.run(`(() => { const field = document.querySelector('#return-date'); field.blur(); field.focus(); })()`);
+    for (let i = 0; i < index; i += 1) await this.stroke('ArrowRight', 'ArrowRight', 39);
+  }
   /** Holds the requests, or the answers, of an address; "held" is the one stopped. */
   async holds(path, requestStage = 'Request') { this.held = undefined; await this.send('Fetch.enable', { patterns: [{ urlPattern: `${API[0]}${path}`, requestStage }] }); }
   /** The answer is lost after the API did the work. */
@@ -200,7 +211,7 @@ async function checks() {
   for (const plate of ['ABC1D23', 'DEF4G56', 'XYZ9K87', 'BRA2E19']) await motorcycle(plate);
   const me = await register('driver', '12345678000195', '12345678901');
   await secondPerson();
-  const other = await register('second', '11222333000181', '98765432109');
+  await register('second', '11222333000181', '98765432109');
   const d = await Tab.open(await browser.person());
   await d.signIn('driver');
   /** A new active rental of the driver that started three days ago, so that today is in it. */
@@ -226,6 +237,32 @@ async function checks() {
   r = await fresh(30);
   await d.toReturn(); await d.amount(); const free = await amounts(d, 'a plan with no penalty');
   check('R1 no penalty in the plan of 30 days', free.penaltyAmount === 0, free.message);
+
+  console.log('\nR10. The date typed with the keys (found by the review)');
+  r = await fresh();
+  await d.toReturn();
+  const { language, order } = await d.run(`({ language: navigator.language, order: new Intl.DateTimeFormat(navigator.language, { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).filter((p) => p.type !== 'literal').map((p) => p.type) })`);
+  await d.onPart(0);
+  await d.digits(order.map((part) => ({ day: '01', month: '05', year: '2027' })[part]).join(''));
+  check('R10 "01052027" in the order of the language is 1 May 2027', (await d.date()) === '2027-05-01', { language, order, value: await d.date() });
+  d.posts.length = 0;
+  await d.amount();
+  const simulated = (await d.answered('/api/rentals/{id}/simulate-return')).data.returnDate.slice(0, 10);
+  await d.press('Return this motorcycle'); await d.shows('It cannot be undone');
+  const typedQuestion = (await d.said('p.question'))[0];
+  check('R10 the date simulated and the one of the confirmation are the one typed', d.posts[0].body === '{"returnDate":"2027-05-01"}' && simulated === '2027-05-01' && typedQuestion.startsWith('Return on 1 May 2027 '), { sent: d.posts[0].body, simulated, typedQuestion });
+  await d.press('Go back'); await d.shows('Days charged');
+  check('R10 the field made anew has the date typed', (await d.date()) === '2027-05-01', await d.date());
+  await d.onPart(order.indexOf('day'));
+  await d.digits('05');
+  // the page draws after the event: the amounts are waited for
+  await until('the amounts to go', async () => (await d.facts()).length === 0);
+  check('R10 "05" on the day changes only the day, and the amounts go', (await d.date()) === '2027-05-05', await d.date());
+  await d.onPart(order.indexOf('day'));
+  await d.stroke('Backspace', 'Backspace', 8);
+  const erased = await d.date();
+  await d.digits('07');
+  check('R10 Backspace erases the part only: the day typed after it completes the same month and year', erased === '' && (await d.date()) === '2027-05-07', { erased, then: await d.date() });
 
   console.log('\nR2. Confirm');
   r = await fresh();

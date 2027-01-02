@@ -86,6 +86,10 @@ R1: 7 days, 11 to 18 June 2030, R$ 30.00 a day, of D1. Today is 14 June 2030 unl
 
 14. Given a request to rent M1 for 7 days whose answer was lost after the rental was stored, when D1 returns M1 and rents it again for 7 days in the same page, then the new request has another key and a second rental is stored. The same when the answer of the return is lost. `/rent` no longer says that the person may have a rental already.
 
+**Typing the date** (entered by the review of the pull request)
+
+16. Given the date filled, when D1 types in the field with the keys, then only the part typed changes: nothing the page does writes over it, also while the date is incomplete and reads as empty; Backspace erases one part. The date simulated and the one of the confirmation are the one typed, and a field made again (after "Go back" or a refused return) has it.
+
 **Leaving**
 
 15. Given a simulation, a return or the wait for the next try, when D1 leaves the screen, then it is cancelled and nothing else leaves. A return that had reached the API may be stored: opening the rental, or its return, tells which (scenario 13). If it is still at work and D1 returns again with a new key, one of the two is refused with "Rental is not active", and one return is stored.
@@ -114,6 +118,7 @@ All are component or unit tests of `web/` (Vitest, the HTTP replaced by `HttpTes
 | 16 | a lost rental, its return (answered, and lost) and the same rental again: another key | 14 | same |
 | 17 | leaving cancels the simulation, the return and the wait | 15 | same |
 | 18 | the focus goes to the title at each change of state, and to the date after "Choose the date again"; the period in one month, in two and in two years | 6 | same |
+| 19 | added by the review: an input event with an empty value writes nothing on the field; the field made again has the date | 16 | same |
 
 Each UT number is in a plain `it`, because the checker of the UI cases finds it only there.
 
@@ -140,6 +145,7 @@ Script `evidence/browser.mjs`, with `docs/tools/local-browser.mjs` and the way o
 | R7 | scenario 14 from end to end: two rentals in the database, the second active | D302 |
 | R8 | pictures at 1100, 550, 390 and 320 pixels: nothing overflows, no button under 44 pixels; compared with the pictures of the prototype | prototype |
 | R9 | keyboard alone from the rental to the return; no error in the console under the policy of the page | accessibility |
+| R10 | added by the review: real keys in the date field, in the order of the language of the browser: a whole date, "05" on the day, Backspace on a part; the date simulated and confirmed is the typed one | 16; "Let the driver choose a return date" |
 
 ### What the API already proves
 

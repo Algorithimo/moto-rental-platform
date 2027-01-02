@@ -197,7 +197,7 @@ internal sealed class FakeLiveChanges : FakeRepository<LiveChange>, ILiveChangeR
     /// <summary>Set to make a reading fail, or never end.</summary>
     public Func<CancellationToken, Task> BeforeAReading { get; set; } = _ => Task.CompletedTask;
 
-    public async Task<LiveChangeReading> ReadAsync(DateTime? lastReadAt, TimeSpan lookBack, CancellationToken cancellationToken = default)
+    public async Task<LiveChangeReading> ReadAsync(DateTime? lastReadAt, TimeSpan lookBack, TimeSpan limit, CancellationToken cancellationToken = default)
     {
         var since = (lastReadAt ?? Now) - lookBack;
         ReadSince.Add(since);
@@ -211,7 +211,7 @@ internal sealed class FakeLiveChanges : FakeRepository<LiveChange>, ILiveChangeR
     /// <summary>What a removal answers: how many went.</summary>
     public Func<int, CancellationToken, Task<int>> Removal { get; set; } = (_, _) => Task.FromResult(0);
 
-    public Task<int> RemoveOlderAsync(TimeSpan age, int max, CancellationToken cancellationToken = default)
+    public Task<int> RemoveOlderAsync(TimeSpan age, int max, TimeSpan limit, CancellationToken cancellationToken = default)
     {
         Removals.Add((Now, age, max));
         return Removal(max, cancellationToken);

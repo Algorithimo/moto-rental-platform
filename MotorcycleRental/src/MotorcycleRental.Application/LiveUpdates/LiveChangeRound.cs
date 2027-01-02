@@ -33,7 +33,7 @@ namespace MotorcycleRental.Application.LiveUpdates
             LiveChangeReading reading;
             try
             {
-                reading = await WithinTheLimitAsync(limit => unitOfWork.LiveChanges.ReadAsync(_lastReadAt, settings.LookBack, limit), stopping);
+                reading = await WithinTheLimitAsync(stop => unitOfWork.LiveChanges.ReadAsync(_lastReadAt, settings.LookBack, settings.RoundTimeout, stop), stopping);
             }
             catch (Exception ex) when (!stopping.IsCancellationRequested)
             {
@@ -76,7 +76,7 @@ namespace MotorcycleRental.Application.LiveUpdates
             _removedAt = now;
             try
             {
-                var removed = await WithinTheLimitAsync(limit => unitOfWork.LiveChanges.RemoveOlderAsync(settings.RemoveAfter, RemovedAtOnce, limit), stopping);
+                var removed = await WithinTheLimitAsync(stop => unitOfWork.LiveChanges.RemoveOlderAsync(settings.RemoveAfter, RemovedAtOnce, settings.RoundTimeout, stop), stopping);
                 // a full part may have left some behind
                 if (removed == RemovedAtOnce) _removedAt = null;
             }

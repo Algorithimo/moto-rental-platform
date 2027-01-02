@@ -7,14 +7,14 @@ namespace MotorcycleRental.Domain.Interfaces
     {
         /// <summary>
         /// The changes since <paramref name="lookBack"/> before the last reading, or before now when there was none, the oldest
-        /// first. Every time is of the clock of the database.
+        /// first. Every time is of the clock of the database. It is given up after <paramref name="limit"/>.
         /// </summary>
-        Task<LiveChangeReading> ReadAsync(DateTime? lastReadAt, TimeSpan lookBack, CancellationToken cancellationToken = default);
+        Task<LiveChangeReading> ReadAsync(DateTime? lastReadAt, TimeSpan lookBack, TimeSpan limit, CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Removes at most <paramref name="max"/> changes older than <paramref name="age"/>, and answers how many. It waits for
         /// nobody: what another instance is removing is left to it.
         /// </summary>
-        Task<int> RemoveOlderAsync(TimeSpan age, int max, CancellationToken cancellationToken = default);
+        Task<int> RemoveOlderAsync(TimeSpan age, int max, TimeSpan limit, CancellationToken cancellationToken = default);
     }
 }

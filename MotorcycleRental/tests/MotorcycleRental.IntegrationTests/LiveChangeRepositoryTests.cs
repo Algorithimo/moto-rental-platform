@@ -11,16 +11,17 @@ namespace MotorcycleRental.IntegrationTests;
 public class LiveChangeRepositoryTests(ApiFixture api) : IAsyncLifetime
 {
     private static readonly TimeSpan LookBack = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(5);
 
     public async ValueTask InitializeAsync() => await api.ResetAsync();
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private Task<LiveChangeReading> ReadAsync(DateTime? lastReadAt = null) =>
-        api.OnDatabaseAsync(db => new LiveChangeRepository(db).ReadAsync(lastReadAt, LookBack, TestContext.Current.CancellationToken));
+        api.OnDatabaseAsync(db => new LiveChangeRepository(db).ReadAsync(lastReadAt, LookBack, Limit, TestContext.Current.CancellationToken));
 
     private Task<int> RemoveAsync(TimeSpan age, int max = 500) =>
-        api.OnDatabaseAsync(db => new LiveChangeRepository(db).RemoveOlderAsync(age, max, TestContext.Current.CancellationToken));
+        api.OnDatabaseAsync(db => new LiveChangeRepository(db).RemoveOlderAsync(age, max, Limit, TestContext.Current.CancellationToken));
 
     private async Task<Guid> StoreAsync(DateTime at)
     {
@@ -111,7 +112,7 @@ public class LiveChangeRepositoryTests(ApiFixture api) : IAsyncLifetime
         var now = (await ReadAsync()).ReadAt;
         for (var i = 0; i < 3; i++) await StoreAsync(now.AddHours(-2 - i));
         await using var other = await HeldTransaction.StartAsync(api, async db =>
-            Assert.Equal(1, await new LiveChangeRepository(db).RemoveOlderAsync(TimeSpan.FromHours(1), 1, TestContext.Current.CancellationToken)));
+            Assert.Equal(1, await new LiveChangeRepository(db).RemoveOlderAsync(TimeSpan.FromHours(1), 1, Limit, TestContext.Current.CancellationToken)));
 
         Assert.Equal(2, await RemoveAsync(TimeSpan.FromHours(1)).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
     }

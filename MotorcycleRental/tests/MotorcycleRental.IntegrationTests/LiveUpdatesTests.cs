@@ -181,7 +181,7 @@ public class LiveUpdatesTests(ApiFixture api) : IAsyncLifetime
 
         door.Shut(Enum.Parse<Outage>(outage));
         var meanwhile = OfMotorcycle(await StoreAsync(), true);
-        await Eventually.TrueAsync(() => Task.FromResult(Failed().Length >= 3), "three rounds that failed", timeoutSeconds: 40);
+        await Eventually.TrueAsync(() => Task.FromResult(Failed().Length >= 3), "three rounds that failed");
         using var client = host.CreateClient();
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/health", TestContext.Current.CancellationToken)).StatusCode);
         Assert.Equal([before], screen.Told);

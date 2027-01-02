@@ -390,9 +390,9 @@ Other options: leave it out, and a red run depends on whoever merges reading it;
 Where: `.github/rulesets/main.json`.
 If changed: that line and the pages that count the checks.
 
-### PA-160 - Some UI test cases are met with the data of one run, and not with the ones written in the case
+### PA-160 - Some UI and functional test cases are met with the data of one run, and not with the ones written in the case
 State: OPEN
-Chosen: recommended, accept. The path goes through each of the 19 cases, and what one run does not show (the third column of "The steps and the cases" in the [plan](038-end-to-end-test/plan.md)) has its test at a lower level.
+Chosen: recommended, accept. The path goes through each of the 19 UI cases and of the seven functional cases of the issue, and what one run does not show (the third column of "The steps and the cases" in the [plan](038-end-to-end-test/plan.md), among it parts of FT-025, FT-041 and FT-089) has its test at a lower level.
 Other options: fill the stack with the seven motorcycles and a second rental before the path, which makes it slower and proves again what the component tests prove.
 Where: `web/e2e/happy-path.spec.ts`.
 If changed: the data the test makes before the path.
@@ -469,6 +469,8 @@ If changed: the data the test makes before the path.
 | T88 #36 | `web/src/app/rental/confirm.ts` | "Nothing was charged." is shown beside the notice of doubt. |
 | T88 #36 | `web/src/app/rental/confirm.spec.ts`, `web/src/app/shell/shell.spec.ts` | Fixtures written again that `rental/testing.ts` and `api/testing.ts` have. |
 | T88 #36 | `docs/milestone-2/036-driver-rental/result.md` | It does not say that the characterization was not run. |
+| T90 #38 | `web/e2e` | The folder has no type check, only lint. |
+| T90 #38 | `MotorcycleRental/end-to-end.sh` | It repeats the wait for `/health/ready` of `smoke-test.sh` and the generation of a password of `init-env.sh`. |
 | T89 #37 | `docs/milestone-2/037-driver-return/result.md` | "In the browser" says that the run found no defect of the application, and only the section after it tells what the review found. |
 
 ## Causes of refusal

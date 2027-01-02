@@ -15,7 +15,7 @@ Pull request #354. Plan: [plan.md](plan.md). No C# and no screen changed.
 |---|---|---|
 | The workflow runs the scenario on pull requests and passes | met | Green on #354, job of 1 min 58 s and 2 min 5 s ([pipeline](evidence/03-pipeline.txt)) |
 | Breaking any step makes the job fail with a trace attached | met | B5 in the pipeline, with the artifact and the trace opened at step 5 ([pipeline](evidence/03-pipeline.txt)); B1 to B5 on a disposable copy, each red at its step with a trace and a screenshot ([breaks](evidence/02-breaks.txt)) |
-| The functional test cases of the issue | met through the path | [green](evidence/01-green.txt) |
+| The functional test cases of the issue | met in part | The path goes through the seven ([green](evidence/01-green.txt)); what one run does not show of FT-025 is in `NotificationListingTests`, of FT-041 in `LicencePhotoUploadTests` and `RequestLimitTests`, of FT-089 in `IdempotencyTests` and `ChargeRequestTests` (PA-160) |
 | The UI test cases of the issue | met in part | The path goes through the 19; what the data of one run does not show is in the third column of "The steps and the cases" of the plan (PA-160) |
 
 Gate: 473 tests of `web/` with lint, build and audit, and 901 unit and 901 integration tests of .NET ([gate](evidence/04-gate.txt)).
@@ -23,6 +23,10 @@ Gate: 473 tests of `web/` with lint, build and audit, and 901 unit and 901 integ
 ## What the pipeline found
 
 The first run with the break of step 5 stopped at **step 1**. After a registration the screen shows "Motorcycle ... registered" and, while the list is read, "Loading the motorcycles": both are a `status`, and the test asked for the one `status` of the page. It had passed every time on this machine and once on the runner. Made on purpose with an answer 3 s late, it failed the same way; each notice is now read by its sentence, and the same delay passes. RK-89 says that it happened, and the [testing guide](../../guide/testing.md) has the hurdle.
+
+## What the review found
+
+The pull request was refused for the records and for three checks that were missing; the code, the job and the breaks were accepted. The functional cases were told as met, where the plan has them in part. The test did not check, and nothing said so, the five plans with their prices (UT-052), the plan of the rental (UT-075) and the column "Stored at" (UT-023): each has its assertion now, seen failing with another expected value ([review](evidence/05-review.txt)). Also from the review: the count of risks in `CLAUDE.md` was old; D314 and RK-11 told of the trace and not of the log; RK-89 had no word of midnight.
 
 ## Against the plan
 

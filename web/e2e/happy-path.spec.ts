@@ -43,7 +43,9 @@ const fact = (page: Page, name: string) => page.locator('dt', { hasText: new Reg
 const DAY = 24 * 60 * 60 * 1000;
 const daysAfter = (date: Date, days: number) => new Date(date.getTime() + days * DAY);
 /** As the screens write a day: "3 January 2027". */
-const written = (date: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+const written = (date: Date, timeZone = 'UTC') => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone }).format(date);
+/** The day of an instant of this run, in the zone of the browser. */
+const today = () => written(new Date(), 'America/Sao_Paulo');
 
 /** Key by key, month, day and year: a date field is never filled, and what it holds after is checked. */
 async function typeDate(field: Locator, date: Date) {
@@ -53,6 +55,7 @@ async function typeDate(field: Locator, date: Date) {
 }
 
 test('the administrator registers a motorcycle and sees its notification', async ({ page }) => {
+  const before = today();
   await test.step('1. the administrator registers a motorcycle', async () => {
     await signIn(page, 'admin');
     await expect(page.getByRole('heading', { name: 'Motorcycles', level: 1 })).toBeVisible();
@@ -85,6 +88,8 @@ test('the administrator registers a motorcycle and sees its notification', async
       await menu(page).getByRole('link', { name: 'Notifications' }).click();
       await expect(row).toBeVisible({ timeout: 3_000 });
     }).toPass({ timeout: 60_000, intervals: [1_000, 5_000] });
+    // stored at a day of this run: two days when it crosses midnight
+    await expect(row.getByRole('cell').nth(0)).toHaveText(new RegExp(`^(${before}|${today()}), \\d{2}:\\d{2}$`));
     await expect(row.getByRole('cell').nth(2)).toHaveText(motorcycle.identifier);
     await expect(row.getByRole('cell').nth(3)).toHaveText(motorcycle.model);
     await expect(row.getByRole('cell').nth(4)).toHaveText(motorcycle.year);
@@ -129,6 +134,8 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     const start = new Date(`${(await sentence.innerText()).replace(/^.*tomorrow, |\.\s*$/g, '')} UTC`);
     const end = daysAfter(start, 7);
     await expect(page.getByRole('radio')).toHaveCount(5);
+    await expect(page.locator('.plan .days')).toHaveText(['7 days', '15 days', '30 days', '45 days', '50 days']);
+    await expect(page.locator('.plan .sum')).toHaveText(['R$ 210.00', 'R$ 420.00', 'R$ 660.00', 'R$ 900.00', 'R$ 900.00']);
     await expect(page.getByRole('radio', { name: /^7 days/ })).toBeChecked();
     await expect(page.getByText('Page 1 of 1, 1 motorcycle')).toBeVisible();
     await page.getByRole('button', { name: `Choose ${motorcycle.model}, ${motorcycle.plate}` }).click();
@@ -162,6 +169,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     await expect(page.getByText(motorcycle.plate)).toBeVisible();
     await expect(page.getByText(motorcycle.model)).toBeVisible();
     await expect(page.getByText('Active', { exact: true })).toBeVisible();
+    await expect(fact(page, 'Plan')).toHaveText('7 days');
     await expect(fact(page, 'Starts')).toHaveText(written(start));
     await expect(fact(page, 'Expected end')).toHaveText(written(daysAfter(start, 7)));
     await expect(fact(page, 'A day')).toHaveText('R$ 30.00');

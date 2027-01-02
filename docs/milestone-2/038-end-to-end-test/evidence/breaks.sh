@@ -40,8 +40,8 @@ for name in "$@"; do
   mv "$file.whole" "$file"
   file=
 
-  # the report of Playwright, which ends before the script prints nothing more
-  sed -n '/^Running /,$p' "$log" | sed "s|$copy|<copy>|g"
+  # the report of Playwright alone: the logs of the containers and the lines with a path of the machine are left out
+  sed -n '/^Running /,/^--- last lines of the logs ---$/p' "$log" | grep -vE '^ +at |^--- last lines'
   traces=$(find "$results" -name trace.zip 2>/dev/null | wc -l)
   shots=$(find "$results" -name '*.png' 2>/dev/null | wc -l)
   # the header of a failure ends with the title of the failed step

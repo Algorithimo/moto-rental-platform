@@ -24,6 +24,7 @@ test.describe.configure({ mode: 'serial' });
 
 async function signIn(page: Page, person: 'admin' | 'driver') {
   await page.goto('/');
+  await expect(page.getByText('Sign in to choose a motorcycle, follow your rentals or manage the fleet.')).toBeVisible();
   await page.getByRole('button', { name: 'Sign in' }).click(); // UT-001
   // the page of the provider (UT-002)
   await page.locator('#username').fill(`${person}@example.test`);
@@ -56,6 +57,8 @@ test('the administrator registers a motorcycle and sees its notification', async
     await expect(page.getByText('No motorcycle registered yet')).toBeVisible();
 
     await page.getByRole('link', { name: 'Register a motorcycle' }).click(); // UT-017
+    await expect(page.getByText('ABC1234 or ABC1D23; kept in capitals')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Cancel' })).toBeVisible();
     await page.getByLabel('Identifier').fill(motorcycle.identifier);
     await page.getByLabel('Year').fill(motorcycle.year);
     await page.getByLabel('Model').fill(motorcycle.model);
@@ -91,6 +94,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     // UT-029: never registered, so the sign-up opens by itself, with no field "Identifier"
     await expect(page.getByRole('heading', { name: 'Sign up as a driver' })).toBeVisible();
     await expect(page.getByLabel('Identifier')).toHaveCount(0);
+    await expect(page.getByText('Only A or AB can rent')).toBeVisible();
     await page.getByLabel('Full name').fill(driver.name);
     await page.getByLabel('Company number (CNPJ)').fill(driver.cnpj);
     await typeDate(page.getByLabel('Birth date'), new Date('1990-05-15'));
@@ -100,6 +104,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
 
     // UT-037
     await expect(page.getByText('You are registered. Send the photo of your licence: without it you cannot rent')).toBeVisible();
+    await expect(page.getByText('PNG, BMP or JPEG, up to 5 MB')).toBeVisible();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Choose the photo' }).click();
     await (await chooser).setFiles({ name: 'licence.png', mimeType: 'image/png', buffer: photo });
@@ -122,6 +127,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     const end = daysAfter(start, 7);
     await expect(page.getByRole('radio')).toHaveCount(5);
     await expect(page.getByRole('radio', { name: /^7 days/ })).toBeChecked();
+    await expect(page.getByText('Page 1 of 1, 1 motorcycle')).toBeVisible();
     await page.getByRole('button', { name: `Choose ${motorcycle.model}, ${motorcycle.plate}` }).click();
 
     // UT-058
@@ -137,5 +143,51 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     // UT-060
     await expect(page.getByRole('status')).toContainText(`Rented. It starts tomorrow, ${written(start)}`);
     await expect(page.getByRole('link', { name: 'See my rentals' })).toBeVisible();
+  });
+
+  await test.step('5. the driver returns it', async () => {
+    // the start shown by "Rented", which the test of step 4 compared with this one
+    const start = new Date(`${await fact(page, 'Starts').innerText()} UTC`);
+    const day = daysAfter(start, 3);
+    await menu(page).getByRole('link', { name: 'My rentals' }).click();
+    // UT-071
+    const card = page.getByRole('listitem').filter({ hasText: motorcycle.plate });
+    await expect(card.getByText('Active', { exact: true })).toBeVisible();
+    await expect(card).toContainText(motorcycle.model);
+    await card.getByRole('link', { name: 'Open this rental' }).click();
+    // UT-075
+    await expect(page.getByText(motorcycle.plate)).toBeVisible();
+    await expect(page.getByText(motorcycle.model)).toBeVisible();
+    await expect(page.getByText('Active', { exact: true })).toBeVisible();
+    await expect(fact(page, 'Starts')).toHaveText(written(start));
+    await expect(fact(page, 'Expected end')).toHaveText(written(daysAfter(start, 7)));
+    await expect(fact(page, 'A day')).toHaveText('R$ 30.00');
+    await expect(fact(page, 'Total of the plan')).toHaveText('R$ 210.00');
+    await page.getByRole('link', { name: 'Return this motorcycle' }).click();
+
+    // UT-079: the field comes filled, and the keys write over each part
+    await typeDate(page.getByLabel('Return date'), day);
+    await page.getByRole('button', { name: 'See the amount' }).click();
+    // UT-081
+    await expect(page.getByText('Early return detected. A penalty of R$ 24.00 will be applied.')).toBeVisible();
+    await expect(fact(page, 'Return date')).toHaveText(written(day));
+    await expect(fact(page, 'Days used')).toHaveText('3');
+    await expect(fact(page, 'Days charged')).toHaveText('R$ 90.00');
+    await expect(fact(page, 'Penalty')).toHaveText('R$ 24.00');
+    await expect(fact(page, 'Extra days')).toHaveText('R$ 0.00');
+    await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
+    await page.getByRole('button', { name: 'Return this motorcycle' }).click();
+    // UT-090
+    await expect(page.getByText(`Return on ${written(day)} for R$ 114.00? It cannot be undone`)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Go back' })).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm the return' }).click();
+    // UT-092
+    await expect(page.getByRole('status')).toContainText('Returned. R$ 114.00');
+    await expect(fact(page, 'Days used')).toHaveText('3');
+    await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
+
+    // and the motorcycle is free again
+    await menu(page).getByRole('link', { name: 'Rent', exact: true }).click();
+    await expect(page.getByRole('button', { name: `Choose ${motorcycle.model}, ${motorcycle.plate}` })).toBeVisible();
   });
 });

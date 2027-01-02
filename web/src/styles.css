@@ -60,8 +60,7 @@ p.busy::before { content: ''; }
 .mark, p.message::before { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; font-weight: 700; line-height: 1; color: #fff; }
 .bad { color: var(--bad); background: var(--bad-wash); }
 .good { color: var(--good); background: var(--good-wash); }
-.busy { color: var(--ink); background: var(--wash); border-color: var(--line); }
-.news { color: var(--ink); background: var(--wash); border-color: var(--line); }
+.busy, .news { color: var(--ink); background: var(--wash); border-color: var(--line); }
 .warn { color: var(--warn); background: var(--warn-wash); }
 .bad .mark, p.bad::before { background: var(--bad); }
 .good .mark, p.good::before { background: var(--good); }

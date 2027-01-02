@@ -153,20 +153,30 @@ describe('return, the amount', () => {
     expect(simulation(screen).request.body).toEqual({ returnDate: '2030-06-14' });
   });
 
-  it.each([
-    ['UT-081 early', EARLY, ['Return date14 June 2030', 'Days used3', 'Days chargedR$ 90.00', 'PenaltyR$ 24.00', 'Extra daysR$ 0.00', 'Final amountR$ 114.00']],
-    ['UT-082 on the expected day', ON_DAY, ['Return date18 June 2030', 'Days used7', 'Days chargedR$ 210.00', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'Final amountR$ 210.00']],
-    ['UT-083 late', LATE, ['Return date20 June 2030', 'Days used9', 'Days chargedR$ 210.00', 'PenaltyR$ 0.00', 'Extra daysR$ 100.00', 'Final amountR$ 310.00']],
-    ['UT-084 on the first day', START_DAY, ['Return date11 June 2030', 'Days used1', 'Days chargedR$ 30.00', 'PenaltyR$ 36.00', 'Extra daysR$ 0.00', 'Final amountR$ 66.00']],
-    ['UT-085 with no penalty', NO_PENALTY, ['Return date21 June 2030', 'Days used10', 'Days chargedR$ 220.00', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'Final amountR$ 220.00']],
-  ])('%s: every amount and the sentence are the ones of the API', async (_, body, rows) => {
+  async function shows(body: typeof EARLY, rows: string[]) {
     const screen = await amount(body);
 
     expect(screen.said('p.said')).toEqual([body.message]);
     expect(facts(screen)).toEqual(rows);
     expect(actions(screen)).toEqual(['Return this motorcycle']);
     screen.http.expectNone(() => true);
-  });
+  }
+
+  // one plain "it" for each case: the checker of the UI cases finds the number only there
+  it('UT-081 shows an early return with every amount and the sentence of the API', () =>
+    shows(EARLY, ['Return date14 June 2030', 'Days used3', 'Days chargedR$ 90.00', 'PenaltyR$ 24.00', 'Extra daysR$ 0.00', 'Final amountR$ 114.00']));
+
+  it('UT-082 shows a return on the expected day the same way', () =>
+    shows(ON_DAY, ['Return date18 June 2030', 'Days used7', 'Days chargedR$ 210.00', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'Final amountR$ 210.00']));
+
+  it('UT-083 shows a late return the same way', () =>
+    shows(LATE, ['Return date20 June 2030', 'Days used9', 'Days chargedR$ 210.00', 'PenaltyR$ 0.00', 'Extra daysR$ 100.00', 'Final amountR$ 310.00']));
+
+  it('UT-084 shows a return on the first day the same way', () =>
+    shows(START_DAY, ['Return date11 June 2030', 'Days used1', 'Days chargedR$ 30.00', 'PenaltyR$ 36.00', 'Extra daysR$ 0.00', 'Final amountR$ 66.00']));
+
+  it('UT-085 shows a plan with no penalty the same way', () =>
+    shows(NO_PENALTY, ['Return date21 June 2030', 'Days used10', 'Days chargedR$ 220.00', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'Final amountR$ 220.00']));
 });
 
 /** The refusals of a date, as the API answered them to the same copy. */
@@ -186,11 +196,7 @@ function refuse(screen: Screen, address: string, body: Problem) {
 }
 
 describe('return, a simulation that is refused', () => {
-  it.each([
-    ['UT-086 with no date', '', REQUIRED, 'Return date is required'],
-    ['UT-087 before the start', '2030-06-10', BEFORE_START, BEFORE_START.detail],
-    ['UT-088 too far ahead', '9999-12-31', TOO_FAR, 'Return date is too far in the future'],
-  ])('%s: says why, on the field, and keeps the date', async (_, date, body, sentence) => {
+  async function refusedFor(date: string, body: Problem, sentence: string) {
     const screen = await opened();
     type(screen, date);
     tap(screen, 'See the amount');
@@ -203,13 +209,15 @@ describe('return, a simulation that is refused', () => {
     expect(screen.all(`#${dateField(screen).getAttribute('aria-describedby')}`)[0].textContent).toContain(sentence);
     expect(actions(screen)).toEqual(['See the amount']);
     expect(screen.page().textContent).not.toContain('Nothing was stored');
-  });
+  }
 
-  it.each([
-    [500, FAILED],
-    [429, 'Too many requests. Try again in 60 seconds'],
-    [0, FAILED],
-  ])('UT-089 says after a %i that nothing was stored, and asks again', async (code, sentence) => {
+  it('UT-086 says on the field that the date is required', () => refusedFor('', REQUIRED, 'Return date is required'));
+
+  it('UT-087 says that the date is before the start, and keeps it', () => refusedFor('2030-06-10', BEFORE_START, BEFORE_START.detail));
+
+  it('UT-088 says that the date is too far ahead, and keeps it', () => refusedFor('9999-12-31', TOO_FAR, 'Return date is too far in the future'));
+
+  async function failedWith(code: number, sentence: string) {
     const screen = await opened();
     tap(screen, 'See the amount');
 
@@ -224,7 +232,14 @@ describe('return, a simulation that is refused', () => {
     answerAmount(screen);
     expect(alert(screen)).toEqual([]);
     expect(screen.said('p.said')).toEqual([EARLY.message]);
-  });
+  }
+
+  it('UT-089 says after a 500 that nothing was stored, and asks again', () => failedWith(500, FAILED));
+
+  it.each([
+    [429, 'Too many requests. Try again in 60 seconds'],
+    [0, FAILED],
+  ])('says the same after a %i', failedWith);
 
   it('says that the rental was not found when it is no longer there', async () => {
     const screen = await opened();
@@ -402,12 +417,7 @@ function refuseReturn(screen: Screen, body: Problem) {
 }
 
 describe('return, a return refused for its date', () => {
-  it.each([
-    ['UT-095 before today', BEFORE_TODAY, BEFORE_TODAY.detail],
-    ['UT-096 after the expected end', AFTER_END, AFTER_END.detail],
-    ['before the start', BEFORE_START, BEFORE_START.detail],
-    ['with a field that the API does not accept', REQUIRED, 'Return date is required'],
-  ])('%s: says why over the form, and offers to choose the date again', async (_, body, sentence) => {
+  async function refusedWith(body: Problem, sentence: string) {
     const screen = await confirming();
 
     refuseReturn(screen, body);
@@ -417,7 +427,16 @@ describe('return, a return refused for its date', () => {
     expect(dateField(screen).value).toBe('2030-06-14');
     expect(dateField(screen).getAttribute('aria-invalid')).toBe('true');
     expect(actions(screen)).toEqual(['Choose the date again']);
-  });
+  }
+
+  it('UT-095 says that the date is before today, and offers to choose it again', () => refusedWith(BEFORE_TODAY, BEFORE_TODAY.detail));
+
+  it('UT-096 says that the date is after the expected end, and offers to choose it again', () => refusedWith(AFTER_END, AFTER_END.detail));
+
+  it.each<[string, Problem, string]>([
+    ['before the start', BEFORE_START, BEFORE_START.detail],
+    ['with a field that the API does not accept', REQUIRED, 'Return date is required'],
+  ])('says the same of a return %s', (_, body, sentence) => refusedWith(body, sentence));
 
   it('goes back to the form with the date that was typed', async () => {
     const screen = await confirming();
@@ -492,10 +511,7 @@ describe('return, an end that is not known', () => {
     expect(alert(screen)).toEqual([NO_ANSWER]);
   });
 
-  it.each([
-    ['UT-097 a 500 (PA-102)', BROKEN],
-    ['a 429', TOO_MANY],
-  ])('%s: shows the sentence of the API, keeps the date and the amount, and uses the same key again', async (_, body) => {
+  async function keptAfter(body: Problem & { detail: string }) {
     const screen = await confirming();
     const key = refuseReturn(screen, body);
 
@@ -505,7 +521,11 @@ describe('return, an end that is not known', () => {
     expect(screen.page().textContent).not.toContain('Nothing was stored');
     tap(screen, 'Try again');
     expect(returned(screen)).toBe(key);
-  });
+  }
+
+  it('UT-097 shows the error of a 500, keeps the date and the amount, and uses the same key again (PA-102)', () => keptAfter(BROKEN));
+
+  it('does the same after a 429', () => keptAfter(TOO_MANY));
 
   it('says nothing of how the return ended while it leads away after a 403', async () => {
     const screen = await confirming();

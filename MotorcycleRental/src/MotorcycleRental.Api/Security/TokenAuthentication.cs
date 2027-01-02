@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 using MotorcycleRental.Domain.Entities;
 
@@ -66,7 +67,14 @@ namespace MotorcycleRental.Api.Security
                 return;
             }
 
-            if (!context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return;
+            // A browser cannot put a header on a WebSocket, so its token comes in the address: there, and nowhere else (D306)
+            if (context.Request.Headers.Authorization.Count == 0 && context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<HubMetadata>() is not null)
+            {
+                context.Token = context.Request.Query["access_token"];
+            }
+
+            if (string.IsNullOrEmpty(context.Token)
+                && !context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) return;
 
             // Keys that cannot be read are a failure of ours and leave here as one: the library would answer 401, and
             // send a person with a good token to sign in again at a provider that is down. Once in memory, nobody waits.

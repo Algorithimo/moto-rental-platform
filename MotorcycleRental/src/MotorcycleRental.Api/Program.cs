@@ -8,6 +8,7 @@ using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Health;
 using MotorcycleRental.Api.Idempotency;
 using MotorcycleRental.Api.Limits;
+using MotorcycleRental.Api.LiveUpdates;
 using MotorcycleRental.Api.Middleware;
 using MotorcycleRental.Api.OpenApi;
 using MotorcycleRental.Api.Requests;
@@ -78,6 +79,7 @@ builder.Services.AddPolicies();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddPaymentEventReceiver(builder.Configuration);
 builder.Services.AddApplication();
+builder.Services.AddLiveUpdates();
 
 // The traces, sent only when the setting names an address. The requests received are what only the API has; the ones about
 // its health are asked by programs, without end
@@ -131,6 +133,7 @@ app.UseAuthorization();
 app.UseMiddleware<IdempotencyMiddleware>();
 
 app.MapControllers();
+app.MapLiveUpdates();
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).DisableRateLimiting().AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains(ReadyTag) }).AllowAnonymous();
 // How late the outbox is, and how the charges are: beside the health addresses, and no part of them

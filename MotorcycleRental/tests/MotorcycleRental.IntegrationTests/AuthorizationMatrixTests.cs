@@ -55,6 +55,11 @@ public class AuthorizationMatrixTests(ApiFixture api) : IAsyncLifetime
         { "POST", "/api/rentals/{id}/return", NotSignedIn, "400", WrongRole },
         { "GET", "/api/rentals/{id}", NotSignedIn, "404", "404" },
         { "GET", "/api/rentals/driver/{driverId}", NotSignedIn, "404", "404" },
+        // 400: what is asked here is not a WebSocket. Who may open one is in LiveAccessTests
+        { "GET", "/api/live/driver", NotSignedIn, "400", WrongRole },
+        { "GET", "/api/live/driver/negotiate", NotSignedIn, "400", WrongRole },
+        { "GET", "/api/live/administrator", NotSignedIn, WrongRole, "400" },
+        { "GET", "/api/live/administrator/negotiate", NotSignedIn, WrongRole, "400" },
     };
 
     [Theory]

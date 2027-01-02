@@ -479,6 +479,15 @@ function lose(screen: Screen) {
 }
 
 describe('return, an end that is not known', () => {
+  it('says that the rental was not found under the title of the return, not of its confirmation', async () => {
+    const screen = await confirming();
+
+    refuseReturn(screen, problem(404, 'Rental not found'));
+
+    expect(screen.said('h1')).toEqual(['Return the motorcycle']);
+    expect(alert(screen)).toEqual(['Rental not found']);
+  });
+
   it('UT-097 says that no answer arrived, and returns once by trying again with the same key and date', async () => {
     const screen = await confirming();
     tap(screen, 'Confirm the return');
@@ -702,11 +711,23 @@ describe('return, the focus and the period', () => {
     expect(await focused(screen)).toBe(dateField(screen));
   });
 
-  it('moves it as a return is done, and as a simulation fails', async () => {
+  it('moves it as a return is done', async () => {
     const screen = await confirming();
     tap(screen, 'Confirm the return');
     title(screen).blur();
     returned(screen);
+    expect(await focused(screen)).toBe(title(screen));
+  });
+
+  it('moves it as a simulation fails', async () => {
+    const screen = await opened();
+    await focused(screen);
+    tap(screen, 'See the amount');
+    await focused(screen);
+    title(screen).blur();
+
+    refuse(screen, SIMULATE, problem(500, FAILED));
+
     expect(await focused(screen)).toBe(title(screen));
   });
 

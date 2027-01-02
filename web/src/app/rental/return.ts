@@ -176,6 +176,9 @@ export class ReturnRental {
   protected readonly state = signal<State>({ at: 'form' });
   protected readonly title = computed(() => {
     const { at } = this.state();
+    if (this.notFound()) {
+      return 'Return the motorcycle';
+    }
     if (at === 'done') {
       return 'Motorcycle returned';
     }

@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Cors.Infrastructure;
 using Microsoft.AspNetCore.Http.Connections;
+using Microsoft.AspNetCore.SignalR;
 using MotorcycleRental.Api.Cors;
 using MotorcycleRental.Api.Errors;
 using MotorcycleRental.Api.Security;
+using MotorcycleRental.Application.LiveUpdates;
+using MotorcycleRental.Infrastructure.LiveUpdates;
 
 namespace MotorcycleRental.Api.LiveUpdates
 {
@@ -12,15 +15,26 @@ namespace MotorcycleRental.Api.LiveUpdates
         public const string DriverPath = "/api/live/driver";
         public const string AdministratorPath = "/api/live/administrator";
 
-        public static IServiceCollection AddLiveUpdates(this IServiceCollection services)
+        /// <summary>With "LiveUpdates:Enabled" off nothing is registered, and the addresses do not exist.</summary>
+        public static IServiceCollection AddLiveUpdates(this IServiceCollection services, IConfiguration configuration)
         {
+            var settings = LiveUpdatesSetting.Read(configuration);
+            if (!settings.Enabled) return services;
+
             services.AddSignalR();
+            services.AddSingleton<IUserIdProvider, PersonOfTheToken>();
+            services.AddSingleton(settings);
             services.AddSingleton<LiveConnections>();
+            services.AddSingleton<ILiveChannel, LiveChannel>();
+            services.AddSingleton<LiveChangeRound>();
+            services.AddHostedService<LiveUpdatesService>();
             return services;
         }
 
         public static void MapLiveUpdates(this WebApplication app)
         {
+            if (app.Services.GetService<LiveConnections>() is null) return;
+
             // The library adds it only inside its own endpoints, and what is asked below comes before them
             app.UseWebSockets();
             Map<DriverHub>(app, DriverPath, Policies.Driver);

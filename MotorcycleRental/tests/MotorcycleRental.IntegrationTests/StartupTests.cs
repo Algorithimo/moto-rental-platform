@@ -177,9 +177,10 @@ public class StartupTests(ApiFixture api)
 public class StartupWithBrokerTests(ApiWithBrokerFixture api)
 {
     [Fact]
-    public void The_API_works_in_no_background_and_cannot_publish_even_with_a_broker_configured()
+    public void The_API_only_reads_for_the_open_screens_in_the_background_and_cannot_publish_even_with_a_broker_configured()
     {
-        Assert.DoesNotContain(api.HostedServices(), type => type.Namespace!.StartsWith("MotorcycleRental", StringComparison.Ordinal));
+        Assert.Equal([typeof(MotorcycleRental.Api.LiveUpdates.LiveUpdatesService)],
+            api.HostedServices().Where(type => type.Namespace!.StartsWith("MotorcycleRental", StringComparison.Ordinal)));
         Assert.Null(api.OnHost(services => services.GetService<MotorcycleRental.Application.ExternalServices.IMessagePublisher>()));
     }
 

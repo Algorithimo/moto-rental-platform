@@ -1,6 +1,6 @@
 import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -115,7 +115,7 @@ type State =
         }
         <div class="field" [class.wrong]="at.at === 'refused'">
           <label for="return-date">Return date</label>
-          <input id="return-date" type="date" [value]="date()" [disabled]="at.at === 'calculating'" [attr.aria-invalid]="at.at === 'refused' || null"
+          <input #field id="return-date" type="date" [disabled]="at.at === 'calculating'" [attr.aria-invalid]="at.at === 'refused' || null"
             [attr.aria-describedby]="at.at === 'refused' ? 'date-message' : null" (input)="change($any($event.target).value)" />
         </div>
         <p class="hint">You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate.</p>
@@ -182,6 +182,7 @@ export class ReturnRental {
     return at === 'confirm' || at === 'registering' || at === 'running' || at === 'unknown' ? 'Confirm the return' : 'Return the motorcycle';
   });
   private readonly focus = focusAfterRender();
+  private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
   private running?: Subscription;
   /** Of the return whose end is not known: kept while the screen is open (D301). */
   private key?: string;
@@ -201,6 +202,13 @@ export class ReturnRental {
 
   constructor() {
     this.focus('h1');
+    // written only into a new field: a write while the date is typed would erase a half-typed one, which reads as empty
+    effect(() => {
+      const field = this.field();
+      if (field) {
+        field.nativeElement.value = untracked(this.date);
+      }
+    });
   }
 
   /** What was said is of the date of before: an amount is never beside another one. */

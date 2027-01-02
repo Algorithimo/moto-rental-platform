@@ -710,6 +710,27 @@ describe('return, the focus and the period', () => {
     expect(await focused(screen)).toBe(title(screen));
   });
 
+  it('does not write back what is being typed', async () => {
+    const screen = await opened();
+    const field = dateField(screen);
+    const written = vi.fn();
+    // the DOM of the test has no half-typed date: a browser then tells an empty value, and a write of it would erase the field
+    Object.defineProperty(field, 'value', { configurable: true, get: () => '', set: written });
+
+    field.dispatchEvent(new Event('input'));
+    screen.harness.detectChanges();
+
+    expect(written).not.toHaveBeenCalled();
+  });
+
+  it('has the date again in the field that "Go back" makes anew', async () => {
+    const screen = await amount(LATE);
+    tap(screen, 'Return this motorcycle');
+    tap(screen, 'Go back');
+
+    expect(dateField(screen).value).toBe(LATE.returnDate.slice(0, 10));
+  });
+
   it('leaves it on the date while the date is typed', async () => {
     const screen = await amount();
     await focused(screen);

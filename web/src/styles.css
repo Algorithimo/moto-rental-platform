@@ -61,13 +61,17 @@ p.busy::before { content: ''; }
 .bad { color: var(--bad); background: var(--bad-wash); }
 .good { color: var(--good); background: var(--good-wash); }
 .busy { color: var(--ink); background: var(--wash); border-color: var(--line); }
+.news { color: var(--ink); background: var(--wash); border-color: var(--line); }
 .warn { color: var(--warn); background: var(--warn-wash); }
 .bad .mark, p.bad::before { background: var(--bad); }
 .good .mark, p.good::before { background: var(--good); }
 .warn .mark, p.warn::before { background: var(--warn); }
+.news .mark { color: #fff; background: var(--plate); }
 .busy .mark, p.busy::before { border: 3px solid var(--line); border-top-color: var(--plate); animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .busy .mark, p.busy::before { animation: none; } }
+.amount { font-size: 2.5rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.simulated { padding: .75rem 1rem; background: var(--warn-wash); color: var(--warn); border-radius: 6px; font-weight: 600; }
 /* the button of the sign-in is as wide as its words, as the prototype draws it */
 app-sign-in main > button, app-callback main > button { justify-self: start; }
 .nothing { display: grid; gap: 1rem; justify-items: center; text-align: center; padding: 2.5rem 1rem; background: var(--wash); border-radius: 6px; }

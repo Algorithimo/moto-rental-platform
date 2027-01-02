@@ -33,6 +33,14 @@ async function signIn(page: Page, person: 'admin' | 'driver') {
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 
+/** What a screen tells beside a name, as "Starts". */
+const fact = (page: Page, name: string) => page.locator('dt', { hasText: new RegExp(`^${name}$`) }).locator('+ dd');
+
+const DAY = 24 * 60 * 60 * 1000;
+const daysAfter = (date: Date, days: number) => new Date(date.getTime() + days * DAY);
+/** As the screens write a day: "3 January 2027". */
+const written = (date: Date) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+
 /** Key by key, month, day and year: a date field is never filled, and what it holds after is checked. */
 async function typeDate(field: Locator, date: Date) {
   const [year, month, day] = date.toISOString().slice(0, 10).split('-');
@@ -103,5 +111,31 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     // UT-040
     await expect(page.getByText('Photo received')).toBeVisible();
     await expect(page.getByRole('link', { name: 'See my registration' })).toBeVisible();
+  });
+
+  await test.step('4. the driver rents it', async () => {
+    await page.getByRole('link', { name: 'Choose a motorcycle' }).click();
+    // UT-052: the day of the start is the one of the API, read from the screen and not from the clock of the test
+    const sentence = page.getByText(/^The rental starts tomorrow, .+\.$/);
+    await expect(sentence).toBeVisible();
+    const start = new Date(`${(await sentence.innerText()).replace(/^.*tomorrow, |\.\s*$/g, '')} UTC`);
+    const end = daysAfter(start, 7);
+    await expect(page.getByRole('radio')).toHaveCount(5);
+    await expect(page.getByRole('radio', { name: /^7 days/ })).toBeChecked();
+    await page.getByRole('button', { name: `Choose ${motorcycle.model}, ${motorcycle.plate}` }).click();
+
+    // UT-058
+    await expect(page.getByText(motorcycle.plate)).toBeVisible();
+    await expect(fact(page, 'Plan')).toHaveText('7 days');
+    await expect(fact(page, 'Starts')).toHaveText(written(start));
+    await expect(fact(page, 'Expected end')).toHaveText(written(end));
+    await expect(fact(page, 'A day')).toHaveText('R$ 30.00');
+    await expect(fact(page, 'Total')).toHaveText('R$ 210.00');
+    await expect(page.getByRole('link', { name: 'Change plan or motorcycle' })).toBeVisible();
+    await page.getByRole('button', { name: 'Confirm the rental' }).click();
+
+    // UT-060
+    await expect(page.getByRole('status')).toContainText(`Rented. It starts tomorrow, ${written(start)}`);
+    await expect(page.getByRole('link', { name: 'See my rentals' })).toBeVisible();
   });
 });

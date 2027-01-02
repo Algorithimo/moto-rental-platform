@@ -88,15 +88,17 @@ compare('menus', Object.keys(MENUS).map((role) => `menu, ${role === 'admin' ? 'a
 
 const byName = Object.fromEntries(ofState.map((c) => [c.name, c]));
 const COMPONENT = 'component \\(#\\d+\\)(?:, in `web/[\\w./-]+\\.spec\\.ts`)?';
-const TEST = new RegExp(`^(${COMPONENT}(; ${COMPONENT})?(; end to end \\(#\\d+\\))?|end to end \\(#\\d+\\)|not automated: .+)$`);
+const END_TO_END = 'end to end \\(#\\d+\\)(?:, in `web/e2e/[\\w./-]+\\.spec\\.ts`)?';
+const TEST = new RegExp(`^(${COMPONENT}(; ${COMPONENT})?(; ${END_TO_END})?|${END_TO_END}|not automated: .+)$`);
 for (const c of cases) {
   if (!TEST.test(c.test)) differ(`test: ${c.number}: "${c.test}"`);
-  // A closed issue wrote its test: the row says the file, and one of its tests has the identifier of the case. An open one has no file.
-  for (const [, n, file] of all(c.test, /\(#(\d+)\)(?:, in `([^`]+)`)?/g)) {
+  // A closed issue wrote its test: the row says the file, and one of its tests has the identifier of the case (the
+  // end-to-end one names it in a comment of the step). An open one has no file.
+  for (const [, kind, n, file] of all(c.test, /(component|end to end) \(#(\d+)\)(?:, in `([^`]+)`)?/g)) {
     if (!listed.includes(+n)) differ(`test: ${c.number}: #${n} is not in the roadmap`);
     if (closed.includes(+n) !== Boolean(file)) differ(`test: ${c.number}: #${n} is ${file ? 'open and names a file' : 'closed and names no file'}`);
     if (file && !existsSync(join(root, file))) differ(`test: ${c.number}: not found: ${file}`);
-    else if (file && !new RegExp(`\\bit\\(\\s*['"\`]${c.number} `).test(read(file))) differ(`test: ${c.number}: no test of ${file} has its identifier`);
+    else if (file && !new RegExp(kind === 'component' ? `\\bit\\(\\s*['"\`]${c.number} ` : `//.*\\b${c.number}\\b`).test(read(file))) differ(`test: ${c.number}: no test of ${file} has its identifier`);
   }
   for (const [ft] of all(c.line, /FT-\d+/g)) if (!functional.includes(ft)) differ(`data: ${c.number}: ${ft} is not a functional test case`);
   const automated = !c.test.startsWith('not automated');

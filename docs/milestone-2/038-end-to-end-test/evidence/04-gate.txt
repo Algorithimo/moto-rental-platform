@@ -1,0 +1,19 @@
+$ in web/: npm run lint; npm test; npm run build; npm audit --omit=dev; in web/e2e: npm ci; npm audit
+All files pass linting.
+Application bundle generation complete. [4.449 seconds] - 2027-01-02T04:31:21.856Z
+ Test Files  30 passed (30)
+      Tests  473 passed (473)
+Application bundle generation complete. [6.638 seconds] - 2027-01-02T04:31:48.567Z
+found 0 vulnerabilities
+found 0 vulnerabilities
+found 0 vulnerabilities
+exit 0
+
+$ the build stage of web/Dockerfile, then "ls /web/e2e" in it
+ls: /web/e2e: No such file or directory
+
+$ dotnet test MotorcycleRental/MotorcycleRental.sln   # no C# changed
+unit: 901 passed of 901
+integration: 900 passed, 1 failed: ChargeRequestTests.The_notification_of_a_motorcycle_arrives_while_the_provider_is_stopped_silent_or_failing(provider: "failing"), BrokerUnreachableException (connection.start was never received)
+$ dotnet test MotorcycleRental/tests/MotorcycleRental.IntegrationTests   # again
+integration: 901 passed of 901

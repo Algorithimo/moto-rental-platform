@@ -1,0 +1,52 @@
+The three assertions asked by the review, on a disposable copy of the stack. Only the report of Playwright: no log, no path.
+
+== Green, nothing changed
+Running 2 tests using 1 worker
+  ok 1 happy-path.spec.ts:57:1 › the administrator registers a motorcycle and sees its notification (9.1s)
+  ok 2 happy-path.spec.ts:99:1 › a new driver signs up, rents and returns (4.4s)
+  2 passed (14.8s)
+exit 0
+
+== UT-023 with another expected value
+Running 2 tests using 1 worker
+  x  1 happy-path.spec.ts:57:1 › the administrator registers a motorcycle and sees its notification (24.6s)
+  -  2 happy-path.spec.ts:99:1 › a new driver signs up, rents and returns
+  1) happy-path.spec.ts:57:1 › the administrator registers a motorcycle and sees its notification › 2. the administrator sees its notification 
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: getByRole('row').filter({ hasText: 'FOH8W89' }).getByRole('cell').first()
+    Expected pattern: /^(1 January 2000), \d{2}:\d{2}$/
+    Received string:  "2 January 2027, 02:41"
+    Timeout: 20000ms
+exit 1
+
+== UT-052 with another expected value
+Running 2 tests using 1 worker
+  ok 1 happy-path.spec.ts:57:1 › the administrator registers a motorcycle and sees its notification (4.5s)
+  x  2 happy-path.spec.ts:99:1 › a new driver signs up, rents and returns (22.8s)
+  1) happy-path.spec.ts:99:1 › a new driver signs up, rents and returns › 4. the driver rents it ───
+    Error: expect(locator).toHaveText(expected) failed
+    Locator: locator('.plan .sum')
+    Timeout: 20000ms
+    - Expected  - 1
+    + Received  + 1
+      Array [
+        "R$ 210.00",
+    -   "R$ 421.00",
+    +   "R$ 420.00",
+        "R$ 660.00",
+        "R$ 900.00",
+        "R$ 900.00",
+      ]
+exit 1
+
+== UT-075 with another expected value
+Running 2 tests using 1 worker
+  ok 1 happy-path.spec.ts:57:1 › the administrator registers a motorcycle and sees its notification (8.2s)
+  x  2 happy-path.spec.ts:99:1 › a new driver signs up, rents and returns (23.5s)
+  1) happy-path.spec.ts:99:1 › a new driver signs up, rents and returns › 5. the driver returns it ─
+    Error: expect(locator).toHaveText(expected) failed
+    Locator:  locator('dt').filter({ hasText: /^Plan$/ }).locator('+ dd')
+    Expected: "15 days"
+    Received: "7 days"
+    Timeout:  20000ms
+exit 1

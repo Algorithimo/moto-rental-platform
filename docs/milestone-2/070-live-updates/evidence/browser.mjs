@@ -72,7 +72,7 @@ async function checks() {
   check('the lists and the amount stay', JSON.stringify(await plates()) === JSON.stringify(kept) && (await notifications.said('tbody tr')).length === 5 && (await payment.said('p.amount'))[0] === 'R$ 114.00', { plates: await plates(), amount: await payment.said('p.amount') });
   // changed with the API down
   sql(`delete from "Motorcycles" where "Id" = '${bikes.BRA2E19}'`);
-  sql(`insert into "MotorcycleEvents" ("Id", "CreatedAt", "UpdatedAt", "EventData", "EventType", "MotorcycleId", "ProcessedAt", "SourceEventId", "Year") values (gen_random_uuid(), now(), now(), '{}', 'MotorcycleRegistered', gen_random_uuid(), now(), gen_random_uuid(), 2024)`);
+  sql(`insert into "MotorcycleEvents" ("Id", "CreatedAt", "UpdatedAt", "EventData", "EventType", "MotorcycleId", "ProcessedAt", "SourceEventId", "Year") values (gen_random_uuid(), now(), now(), '{}', 'MotorcycleCreated', gen_random_uuid(), now(), gen_random_uuid(), 2024)`);
   sql(`update "Payments" set "Status" = 'Paid' where "RentalId" = '${made.id}'`);
   run('docker', ['start', 'i28_api']);
   await ready();

@@ -100,7 +100,9 @@ export async function session(copy) {
     /** Starts these services of the copy, with a higher limit of requests: every tab comes from the same address. */
     start(...services) {
       const file = join(stack, 'docker-compose.yml');
-      writeFileSync(file, readFileSync(file, 'utf8').replace(/^( +)Swagger__Enabled: "true"$/m, '$&\n$1RateLimit__PermitsPerMinute: "1000"'));
+      const compose = readFileSync(file, 'utf8');
+      // once: the copy is used again, and a key written twice is refused
+      if (!compose.includes('RateLimit__PermitsPerMinute')) writeFileSync(file, compose.replace(/^( +)Swagger__Enabled: "true"$/m, '$&\n$1RateLimit__PermitsPerMinute: "1000"'));
       start(...services);
     },
     ready: () => until('the API', async () => (await fetch(`${API[0]}/health/ready`)).ok, 90),

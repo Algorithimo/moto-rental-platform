@@ -15,7 +15,7 @@ const PAYMENT_TABS = 3;
 
 const { browser, Tab, sql, openDatabase, register, start, ready } = await session(process.argv[2]);
 
-const notification = `insert into "MotorcycleEvents" ("Id", "CreatedAt", "UpdatedAt", "EventData", "EventType", "MotorcycleId", "ProcessedAt", "SourceEventId", "Year") values (gen_random_uuid(), now(), now(), '{}', 'MotorcycleRegistered', gen_random_uuid(), now(), gen_random_uuid(), 2024)`;
+const notification = `insert into "MotorcycleEvents" ("Id", "CreatedAt", "UpdatedAt", "EventData", "EventType", "MotorcycleId", "ProcessedAt", "SourceEventId", "Year") values (gen_random_uuid(), now(), now(), '{}', 'MotorcycleCreated', gen_random_uuid(), now(), gen_random_uuid(), 2024)`;
 // only one with no rental: the ones of the payments stay
 const removal = `delete from "Motorcycles" where "Id" = (select m."Id" from "Motorcycles" m where not exists (select 1 from "Rentals" r where r."MotorcycleId" = m."Id") order by random() limit 1)`;
 const flip = (rental) => `update "Payments" set "Status" = case "Status" when 'Waiting' then 'Refused' else 'Waiting' end where "RentalId" = '${rental}'`;

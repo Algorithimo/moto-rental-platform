@@ -1,6 +1,6 @@
 // The whole path of the application in a real browser, against a new stack (#38). The five steps are the ones of the
 // issue; the comments name the cases of docs/ui-test-cases.md that each step goes through.
-import { expect, Page, test } from '@playwright/test';
+import { expect, Locator, Page, test } from '@playwright/test';
 import { randomInt } from 'node:crypto';
 
 const passwords = { admin: process.env['TEST_ADMIN_PASSWORD'], driver: process.env['TEST_DRIVER_PASSWORD'] };
@@ -12,6 +12,12 @@ if (!passwords.admin || !passwords.driver) {
 const digits = (count: number) => Array.from({ length: count }, () => randomInt(10)).join('');
 const letters = (count: number) => Array.from({ length: count }, () => String.fromCharCode(65 + randomInt(26))).join('');
 const motorcycle = { identifier: `E2E-${digits(6)}`, year: '2024', model: 'Honda CG 160', plate: `${letters(3)}${digits(1)}${letters(1)}${digits(2)}` };
+// a company number that starts with "12" cannot have all its digits equal
+const driver = { name: 'Maria Souza', cnpj: `12.${digits(3)}.${digits(3)}/${digits(4)}-${digits(2)}`, licence: digits(11) };
+
+/** A real PNG of one pixel, followed by zeros up to 1.2 MB: the size of the case UT-038. */
+const photo = Buffer.alloc(Math.round(1.2 * 1024 * 1024));
+Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64').copy(photo);
 
 // the second test needs the motorcycle of the first
 test.describe.configure({ mode: 'serial' });
@@ -26,6 +32,13 @@ async function signIn(page: Page, person: 'admin' | 'driver') {
 }
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main' });
+
+/** Key by key, month, day and year: a date field is never filled, and what it holds after is checked. */
+async function typeDate(field: Locator, date: Date) {
+  const [year, month, day] = date.toISOString().slice(0, 10).split('-');
+  await field.pressSequentially(`${month}${day}${year}`);
+  await expect(field).toHaveValue(`${year}-${month}-${day}`);
+}
 
 test('the administrator registers a motorcycle and sees its notification', async ({ page }) => {
   await test.step('1. the administrator registers a motorcycle', async () => {
@@ -61,5 +74,34 @@ test('the administrator registers a motorcycle and sees its notification', async
     await expect(row.getByRole('cell').nth(2)).toHaveText(motorcycle.identifier);
     await expect(row.getByRole('cell').nth(3)).toHaveText(motorcycle.model);
     await expect(row.getByRole('cell').nth(4)).toHaveText(motorcycle.year);
+  });
+});
+
+test('a new driver signs up, rents and returns', async ({ page }) => {
+  await test.step('3. a new driver signs up and sends the photo', async () => {
+    await signIn(page, 'driver');
+    // UT-029: never registered, so the sign-up opens by itself, with no field "Identifier"
+    await expect(page.getByRole('heading', { name: 'Sign up as a driver' })).toBeVisible();
+    await expect(page.getByLabel('Identifier')).toHaveCount(0);
+    await page.getByLabel('Full name').fill(driver.name);
+    await page.getByLabel('Company number (CNPJ)').fill(driver.cnpj);
+    await typeDate(page.getByLabel('Birth date'), new Date('1990-05-15'));
+    await page.getByLabel('Licence number (CNH)').fill(driver.licence);
+    await page.getByLabel('Licence category').selectOption('A');
+    await page.getByRole('button', { name: 'Sign up' }).click();
+
+    // UT-037
+    await expect(page.getByText('You are registered. Send the photo of your licence: without it you cannot rent')).toBeVisible();
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Choose the photo' }).click();
+    await (await chooser).setFiles({ name: 'licence.png', mimeType: 'image/png', buffer: photo });
+    // UT-038
+    await expect(page.getByText('licence.png')).toBeVisible();
+    await expect(page.getByText('1.2 MB')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Choose another' })).toBeVisible();
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    // UT-040
+    await expect(page.getByText('Photo received')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'See my registration' })).toBeVisible();
   });
 });

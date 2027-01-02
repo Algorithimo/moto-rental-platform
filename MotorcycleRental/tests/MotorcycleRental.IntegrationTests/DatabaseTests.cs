@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using MotorcycleRental.Api.LiveUpdates;
 using MotorcycleRental.IntegrationTests.Support;
 
 namespace MotorcycleRental.IntegrationTests;
@@ -27,6 +28,7 @@ public class DatabaseTests(ApiFixture api)
     [Fact]
     public void The_suite_runs_without_a_broker()
     {
-        Assert.DoesNotContain(api.HostedServices(), type => type.Namespace!.StartsWith("MotorcycleRental", StringComparison.Ordinal));
+        // what works in the background reads the changes for the open screens, and no broker
+        Assert.Equal([typeof(LiveUpdatesService)], api.HostedServices().Where(type => type.Namespace!.StartsWith("MotorcycleRental", StringComparison.Ordinal)));
     }
 }

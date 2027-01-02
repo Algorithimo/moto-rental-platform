@@ -1,0 +1,62 @@
+.env: random passwords written
+ok: the stack is up
+ok: the photo of the licence: 200
+
+L1 (criterion 4, S7): no good token
+ok: no token: 401
+ok: a token changed after it was signed: 401
+
+L2 (criterion 4, S8): the address of another role
+ok: a driver at the address of the administrator: 403
+ok: an administrator at the address of the drivers: 403
+
+L3 (S9): the page of another site
+ok: another site, with a good token: 403
+ok: the API itself, which serves no page that needs it: 403
+ok: the page of the front end: 101
+ok: a program, with no origin: 101
+ok: four pages are open: two of D1, one of D3 and one of the administrator
+
+L4 (criterion 3, S5): a new notification
+ok: the administrator was told notificationAdded 01b54e76-d854-4213-a1e1-a96fe5925732, which is in GET /api/admin/notifications
+
+L5 (criterion 2, S4): a motorcycle rented, and then returned
+ok: the return: 200
+ok: the pages of both drivers were told not available, and then available
+
+L6 (criterion 1, S1 and S6): the payment, by the simulator
+ok: both pages of D1 were told Paid, and neither D3 nor the administrator, who had a later notice each
+what D1 was told:
+  open
+  availabilityChanged {"motorcycleId":"59cab3c7-687e-43ff-bda2-6a7e2b8d17a5","available":false}
+  availabilityChanged {"motorcycleId":"59cab3c7-687e-43ff-bda2-6a7e2b8d17a5","available":true}
+  paymentChanged {"rentalId":"ffdfed2c-296a-4667-804f-df333165056f","status":"Paid"}
+  availabilityChanged {"motorcycleId":"60e9d90d-44e3-4e54-b1f7-708d110d38c3","available":false}
+what D3 was told:
+  open
+  availabilityChanged {"motorcycleId":"59cab3c7-687e-43ff-bda2-6a7e2b8d17a5","available":false}
+  availabilityChanged {"motorcycleId":"59cab3c7-687e-43ff-bda2-6a7e2b8d17a5","available":true}
+  availabilityChanged {"motorcycleId":"60e9d90d-44e3-4e54-b1f7-708d110d38c3","available":false}
+what the administrator was told:
+  open
+  notificationAdded {"notificationId":"01b54e76-d854-4213-a1e1-a96fe5925732"}
+  notificationAdded {"notificationId":"2f4dd608-893b-4bd8-a0dc-d10bea98118c"}
+
+L7: the API stops with the four pages open
+ok: the code it ends with: 0
+ok: every page was closed, in 10 s
+
+L8: no token in any log
+      1 /api/live/driver - Status: 403 - Duration: 6ms - Caller: 95a50bd8-13d4-44fe-becb-aa6f80fb171d - TraceId: ec0c8
+      1 /api/live/driver - Status: 403 - Duration: 2ms - Caller: 7e145932-3849-4ef0-a2b1-4f9df68c9e88 - TraceId: d1713
+      1 /api/live/driver - Status: 403 - Duration: 1ms - Caller: 95a50bd8-13d4-44fe-becb-aa6f80fb171d - TraceId: 77482
+      1 /api/live/driver - Status: 401 - Duration: 9ms - Caller: anonymous - TraceId: 2dfee00071b6e6587c128c20f2deda8c
+      1 /api/live/driver - Status: 401 - Duration: 30ms - Caller: anonymous - TraceId: 7bda912d20139961d963e3c1407b2e2
+      1 /api/live/driver - Status: 101 - Duration: 7ms - Caller: 95a50bd8-13d4-44fe-becb-aa6f80fb171d - TraceId: 8ec30
+      1 /api/live/driver - Status: 101 - Duration: 27ms - Caller: 95a50bd8-13d4-44fe-becb-aa6f80fb171d - TraceId: 8a92
+      1 /api/live/driver - Status: 101 - Duration: 11466ms - Caller: 95a50bd8-13d4-44fe-becb-aa6f80fb171d - TraceId: 8
+ok: 388 lines of all the containers: the requests of the channel are there by their path, and no token
+
+the checks took 28 s, with the stack up
+STACK PROOF PASSED
+ok: the containers and volumes of others are the same

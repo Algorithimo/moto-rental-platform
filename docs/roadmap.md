@@ -163,4 +163,5 @@ Dated entries of what was actually done, oldest first. Add an entry when a miles
 | 2027-01-01 | Issue #37 closed: the driver sees what a return would cost, with the days used, the penalty or the extra days, confirms it and sees the rental completed. A return with no known end is tried again with the same key. |
 | 2027-01-02 | Issue #38 closed: the pipeline follows steps 1 to 5 of the happy path in a real browser, against a new local stack, and keeps the traces and the screenshots when a step fails. |
 | 2027-01-02 | Step 1 of #70 built: the screens of the payment, of the free motorcycles and of the notifications read the state again every 5 s, with no live channel. The issue stays open for step 2, with the channel of #69. |
+| 2027-01-02 | Issue #69 closed: the API tells who is connected, over WebSocket, that their payment was confirmed or refused, that a motorcycle was rented or returned and that there is a new notification. No screen listens to it yet: that is step 2 of #70. |
 | 2025-08 | Original API written as a back-end coding challenge: .NET 9, PostgreSQL, RabbitMQ, Docker Compose for dependencies. |

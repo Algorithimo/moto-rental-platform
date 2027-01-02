@@ -16,6 +16,7 @@ namespace MotorcycleRental.Infrastructure.Data
         public DbSet<MotorcycleEvent> MotorcycleEvents { get; set; } = null!;
         public DbSet<OutboxMessage> OutboxMessages { get; set; } = null!;
         public DbSet<Payment> Payments { get; set; } = null!;
+        public DbSet<LiveChange> LiveChanges { get; set; } = null!;
         public DbSet<IdempotencyRecord> IdempotencyKeys { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

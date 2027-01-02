@@ -1,6 +1,6 @@
 # Collaborations
 
-Version 1.16, 2027-01-02 (1.16 says in COL-07 that the screens ask again, #70; 1.15 says in section 5 what the screen of the return does with each answer, #37; 1.14 says in section 5 what the screens of the rental do with each answer, #36; 1.13 says in COL-02 that a failed publication leaves no span and that the charge is a trace found by the id of the rental, #350; 1.12 says how SUC-19 is done, #43, and that only the API and the worker send traces; 1.11 says what carries the trace in COL-02, and that SUC-19 waits for #43 only, #42; 1.10 says in section 5 what the screens of the driver do with each answer, #35; 1.9 has the dashboard of traces and metrics, #41; 1.8 has the confirmation of a payment as #68 built it: COL-06, the reading of its state in COL-07 and the state `Paid`; 1.7 says in section 5 what the screens of the fleet do with each answer, and in COL-01 who is put out when the renewal gets no answer, #33; 1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57, #320 and #68. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
+Version 1.17, 2027-01-02 (1.17 has the live channel of the API and who writes the rows it reads, #69; 1.16 says in COL-07 that the screens ask again, #70; 1.15 says in section 5 what the screen of the return does with each answer, #37; 1.14 says in section 5 what the screens of the rental do with each answer, #36; 1.13 says in COL-02 that a failed publication leaves no span and that the charge is a trace found by the id of the rental, #350; 1.12 says how SUC-19 is done, #43, and that only the API and the worker send traces; 1.11 says what carries the trace in COL-02, and that SUC-19 waits for #43 only, #42; 1.10 says in section 5 what the screens of the driver do with each answer, #35; 1.9 has the dashboard of traces and metrics, #41; 1.8 has the confirmation of a payment as #68 built it: COL-06, the reading of its state in COL-07 and the state `Paid`; 1.7 says in section 5 what the screens of the fleet do with each answer, and in COL-01 who is put out when the renewal gets no answer, #33; 1.6 has the charge as #320 built it: COL-05, its two ports and the states of a payment; 1.5 says that the front end signs people in and calls the API with their token, #32: COL-01 and section 5; 1.4 takes out of section 6 who confirms a return, answered by D245 (#303); 1.3 says in COL-04 that the licence photo is asked before renting, #57; 1.2 says that the application of the front end exists, #31, and puts the two cases of a photo that is not there in their steps in COL-03; 1.1 has the licence photo as #24 built it: COL-03 and the port of the storage). Checked against the code at commit `0dfed68`, with the changes of #24, #31, #32, #57, #320 and #68. **Version 1.0 was approved by the owner on 2026-12-30** ([milestones](milestones.md)). Steps 27 and 28 of the method ([scope](scope.md)). Derived from the [architecture overview](architecture.md), the [system use cases](system-use-cases.md), the decision records [0003](adr/0003-identity-provider.md), [0006](adr/0006-concurrency.md), [0007](adr/0007-error-shape-and-status-codes.md), [0008](adr/0008-transactional-outbox.md), [0009](adr/0009-idempotency-key.md), [0011](adr/0011-motorcycle-row-lock.md) and [0012](adr/0012-payment-events-and-live-updates.md), and the code.
 
 ## 1. How to read this page
 
@@ -41,6 +41,8 @@ The four modules are `Domain`, `Application`, `Infrastructure` and `Api`; who de
 | `IMotorcycleEventRepository` | Domain | calls outside | `MotorcycleEventRepository` | API, Worker | COL-02 |
 | `IOutboxRepository` | Domain | calls outside | `OutboxRepository` | API, Worker | COL-02 |
 | `IPaymentRepository` | Domain | calls outside | `PaymentRepository` | API, Worker | COL-05 |
+| `ILiveChangeRepository` | Domain | calls outside | `LiveChangeRepository` | API | COL-07 |
+| `ILiveChannel` | Application | calls outside | `LiveChannel` | API | COL-07 |
 | `IPaymentProvider` | Application | calls outside | `HttpPaymentProvider`, by the setting `Payments:Provider` | Worker | COL-05 |
 
 ## 3. The collaborations
@@ -127,7 +129,7 @@ sequenceDiagram
 | 1 to 4 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs` |
 | 5 to 8 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/OutboxRepository.cs` |
 | 9 to 11 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs`, `MotorcycleRental/src/MotorcycleRental.Application/Notifications/MotorcycleCreatedHandler.cs` |
-| 12 | planned (#69) | the table of changes of [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
+| 12 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/20270102015210_LiveChanges.cs`, a trigger in the statement of the fact (D304) |
 | 13 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Messaging/MotorcycleEventConsumer.cs` |
 
 The trace of the request goes with the event and decides nothing: step 3 stores it in the row, step 6 writes it in the message, and the worker opens a span for each publication and for each delivery (`MotorcycleRental/src/MotorcycleRental.Application/Outbox/EventTrace.cs`, #42). The span of a publication that failed is not exported (`MotorcycleRental/src/MotorcycleRental.Application/Outbox/OutboxDispatcher.cs`, #350). A trace that is missing or cannot be read stops no event. The charge is not a message: the worker begins a trace for each request it makes of it (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/ChargeRequesterService.cs`, #350).
@@ -226,7 +228,7 @@ sequenceDiagram
 |---|---|---|
 | 1 to 2 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 | 3 to 4 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs` |
-| 5 | planned (#69) | how it enters with no trip to the database more is decided in #69 |
+| 5 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/20270102015210_LiveChanges.cs`, a trigger in the statement of the fact (D304): no trip to the database more (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RentalCreationTripsTests.cs`) |
 | 6 to 7 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 
 No event is stored.
@@ -279,10 +281,10 @@ sequenceDiagram
 | 1 to 2 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 | 3 to 4 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/RentalRepository.cs` |
 | 5 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Services/RentalService.cs`, `MotorcycleRental/src/MotorcycleRental.Domain/Entities/Payment.cs` |
-| 6 | planned (#69) | the table of changes |
+| 6 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/20270102015210_LiveChanges.cs`, a trigger in the statement of the fact (D304) |
 | 7 to 8 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Idempotency/IdempotencyMiddleware.cs` |
 | 9 to 11 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/PaymentRepository.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/HttpPaymentProvider.cs`, `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs` |
-| 12 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs` records the answer; the row of a refusal, in the table of changes, is planned (#69) |
+| 12 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Payments/ChargeRequester.cs` records the answer; the row of a refusal is written by the trigger of `Payments` (D304) |
 
 **If it stops here**
 
@@ -326,7 +328,7 @@ sequenceDiagram
 |---|---|---|
 | 1 | exists | the sender: `MotorcycleRental/src/MotorcycleRental.PaymentSimulator/EventDelivery.cs`; the address: `MotorcycleRental/src/MotorcycleRental.Api/Webhooks/PaymentWebhookEndpoint.cs` |
 | 2 to 3 | exists | `MotorcycleRental/src/MotorcycleRental.Application/Payments/PaymentEventReceiver.cs`; one conditional statement, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/PaymentRepository.cs` |
-| 4 | planned (#69) | the table of changes |
+| 4 | exists | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/20270102015210_LiveChanges.cs`, a trigger in the statement of the fact (D304) |
 | 5 | exists | `MotorcycleRental/src/MotorcycleRental.Api/Webhooks/PaymentWebhookEndpoint.cs`; the answers are in [ADR 0012](adr/0012-payment-events-and-live-updates.md) |
 
 **If it stops here**
@@ -370,12 +372,12 @@ sequenceDiagram
 
 | Steps | State | Where |
 |---|---|---|
-| 1 | planned (#69, #70) | the channel is a part of the API, one address for each role |
+| 1 | planned (#70) | the channel is a part of the API and exists, one address for each role (`MotorcycleRental/src/MotorcycleRental.Api/LiveUpdates/LiveEndpoints.cs`); the screen that connects does not |
 | 2 to 3 | exists | the screens of the payment, of the free motorcycles and of the notifications read the state, and read it again every 5 s (`web/src/app/api/ask-again.ts`, #70) |
-| 4 to 6 | planned (#69) | each instance of the API reads the table of changes itself |
+| 4 to 6 | exists | each instance of the API reads the table of changes itself: `MotorcycleRental/src/MotorcycleRental.Application/LiveUpdates/LiveChangeRound.cs`, `MotorcycleRental/src/MotorcycleRental.Infrastructure/Repositories/LiveChangeRepository.cs`, `MotorcycleRental/src/MotorcycleRental.Api/LiveUpdates/LiveChannel.cs` |
 | 7 to 8 | planned (#70) | the screen reads again what the notice names, with the same reads as in steps 2 to 3 |
 
-Before the channel exists the screen asks every 5 s (#70, step 1). After it, the screen goes on asking, more spaced, as a reserve (planned (#70): [ADR 0012](adr/0012-payment-events-and-live-updates.md), "Changed on 2026-12-30").
+Until it listens to the channel the screen asks every 5 s (#70, step 1). After that, the screen goes on asking, more spaced, as a reserve (planned (#70): [ADR 0012](adr/0012-payment-events-and-live-updates.md), "Changed on 2026-12-30").
 
 **If it stops here**
 
@@ -470,15 +472,13 @@ Every refusal of the API is problem details, with `errors` by field or a `detail
 
 ## 6. What is not decided
 
-| Open choice | Collaborations | Where it is decided |
-|---|---|---|
-| How the row of a rental enters with no trip to the database more | COL-04 | decided in #69 |
+Nothing. How the row of a rental enters with no trip to the database more is D304, kept by `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/RentalCreationTripsTests.cs`.
 
 ## 7. Traceability
 
 Counts by identifier: COL 7
 
-Counts: collaborations: 7; system use cases: 19; in a collaboration: 10; left out: 9; ports: 18; states of a rental: 3; states of a payment: 3; failures of ADR 0012 cited: 29.
+Counts: collaborations: 7; system use cases: 19; in a collaboration: 10; left out: 9; ports: 20; states of a rental: 3; states of a payment: 3; failures of ADR 0012 cited: 29.
 
 | Collaboration | System use cases | Records |
 |---|---|---|

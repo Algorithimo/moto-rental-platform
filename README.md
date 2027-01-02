@@ -267,6 +267,9 @@ O que a API faz ao subir depende de configuração, e não do nome do ambiente (
 | `Payments:AskAgainAfterSeconds` | Só no worker: depois de quanto tempo uma cobrança aceita é pedida de novo, enquanto a confirmação não chega | `3600` | `3600` |
 | `Payments:Webhook:Secret` | Só na API: o segredo com que ela confere os eventos do provedor de pagamento, o mesmo do provedor (`whsec_` e de 24 a 64 bytes em base64). Sem ele a API sobe, avisa no log, e o endereço dos eventos não existe; com um valor em outra forma, ela não sobe | Vazio | O do `.env` |
 | `Payments:Webhook:ToleranceSeconds` | Só na API: a diferença aceita entre a hora do evento e a da API, para mais e para menos, de 1 a 3600 | `300` | `300` |
+| `LiveUpdates:Enabled` | Só na API: `true`, `false`. Com `false` os dois endereços do canal ao vivo não existem | `true` | `true` |
+| `LiveUpdates:PollingIntervalSeconds`, `LiveUpdates:RoundTimeoutSeconds` | Só na API: segundos entre duas leituras das mudanças, feitas só enquanto há alguém conectado, e quanto cada uma pode demorar | `1`, `5` | `1`, `5` |
+| `LiveUpdates:LookBackSeconds`, `LiveUpdates:RemoveAfterMinutes` | Só na API: quanto cada leitura volta atrás da anterior, para não perder o que foi gravado com atraso, e depois de quantos minutos uma mudança é apagada, tempo que precisa ser maior que o primeiro | `60`, `60` | `60`, `60` |
 | `Telemetry:OtlpEndpoint` | Na API e no worker: para onde vão os traces e as métricas, um endereço `http` ou `https` que receba OTLP por HTTP. Sem ele nada é registrado nem enviado; com um valor que não é um endereço, o processo não sobe. No Compose, `http://telemetry:18890` | Vazio | Vazio |
 | `Swagger:Enabled` | `true`, `false` | `false` | `true` |
 | `Swagger:AuthorizationUrl`, `Swagger:TokenUrl` | Endereços do provedor de identidade que o navegador abre; com os dois, a página do Swagger oferece a tela de entrada dele. Sem eles, recebe só um token colado | Vazios | O Keycloak local |
@@ -409,6 +412,20 @@ A locação diz como está o pagamento dela em `paymentStatus`: `Waiting`, `Paid
 
 Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minutos, toda confirmação é recusada e a locação continua `Waiting`. O `/health/charges` conta essas cobranças em `unconfirmed`; o motivo só o log diz.
 
+### Atualizações ao vivo
+
+Quem está conectado é avisado do que mudou, por WebSocket (SignalR), em um endereço para cada papel (`MotorcycleRental/src/MotorcycleRental.Api/LiveUpdates/LiveEndpoints.cs`). As telas ainda não o escutam (etapa 2 da #70): leem o estado de novo a cada 5 s.
+
+| Endereço | Aviso | Quando | Quem recebe |
+|---|---|---|---|
+| `/api/live/driver` | `paymentChanged`, `{ "rentalId", "status" }` | A cobrança foi paga, ou recusada de vez | Só o entregador da locação, em todas as páginas que tem abertas |
+| `/api/live/driver` | `availabilityChanged`, `{ "motorcycleId", "available" }` | Uma moto foi alugada ou devolvida | Todos os entregadores |
+| `/api/live/administrator` | `notificationAdded`, `{ "notificationId" }` | Uma notificação foi gravada | Todos os administradores |
+
+Um aviso é só uma dica: leva identificadores, pode chegar duas vezes ou se perder, e o estado é lido da API. As mudanças são gravadas por gatilhos do banco, no mesmo comando do fato, e cada instância da API as lê uma vez por segundo enquanto há alguém conectado a ela.
+
+O token vai no endereço (`?access_token=`), porque o navegador não põe cabeçalho em um WebSocket; só nesses dois endereços ele vale ali, e não aparece no log. Sem token válido a resposta é 401; com o outro papel, ou de uma página fora de `Cors:AllowedOrigins`, 403; o que não é WebSocket, 400 ou 405. A conexão é encerrada quando o token vence.
+
 ## Novas tentativas
 
 `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/RetryService.cs` é um laço escrito à mão: até 3 tentativas, com 1 segundo de espera entre elas, só para uma falha que pode passar (tempo esgotado, conexão perdida com o banco), reconhecida por `MotorcycleRental/src/MotorcycleRental.Infrastructure/Services/TransientFailures.cs`. A recusa de uma regra de negócio ou do domínio é respondida na primeira tentativa. É usado nas operações de moto (`MotorcycleRental/src/MotorcycleRental.Application/Services/MotorcycleService.cs`), e não nas de entregador e de locação. Nenhuma biblioteca de resiliência é usada.
@@ -437,6 +454,7 @@ Se a API e o provedor tiverem segredos diferentes, ou relógios a mais de 5 minu
 | POST | `/api/rentals/{id}/simulate-return` | Simula a devolução |
 | POST | `/api/rentals/{id}/return` | Processa a devolução |
 | POST | `/api/webhooks/payments` | Recebe o evento assinado do provedor de pagamento; só existe com `Payments:Webhook:Secret`. Não está no Swagger |
+| GET | `/api/live/driver`, `/api/live/administrator` | O canal ao vivo de cada papel, só por WebSocket. Não está no Swagger |
 | GET | `/health` | Responde se o processo está de pé; não confere banco nem broker |
 | GET | `/health/ready` | 200 quando o banco aceita conexão e, se houver broker configurado, ele também; 503 caso contrário; 429 acima do limite de requisições do endereço |
 | GET | `/health/outbox` | Atraso do outbox: eventos à espera, há quantos segundos o mais antigo da fila espera e quantas vezes foi tentado; 503 quando o banco não responde; 429 acima do limite de requisições do endereço. Não entra no `/health/ready` |

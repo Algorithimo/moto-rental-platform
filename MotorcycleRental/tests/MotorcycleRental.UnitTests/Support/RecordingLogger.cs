@@ -14,9 +14,12 @@ internal sealed class RecordingLogger<T> : ILogger<T>
     public bool IsEnabled(LogLevel logLevel) => true;
     public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
     {
-        Traces.Add(Activity.Current?.TraceId);
-        Entries.Add((formatter(state, exception), exception, logLevel,
-            // the template is the last value of the state, with a placeholder or without one
-            (string)((IReadOnlyList<KeyValuePair<string, object?>>)state!)[^1].Value!));
+        lock (Entries)
+        {
+            Traces.Add(Activity.Current?.TraceId);
+            Entries.Add((formatter(state, exception), exception, logLevel,
+                // the template is the last value of the state, with a placeholder or without one
+                (string)((IReadOnlyList<KeyValuePair<string, object?>>)state!)[^1].Value!));
+        }
     }
 }

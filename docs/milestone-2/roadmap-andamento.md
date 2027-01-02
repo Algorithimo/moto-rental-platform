@@ -44,6 +44,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
 | T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 decided |
 | T91 | #70 Screens: live updates, step 1: the screens ask again every 5 s | step 1 done; the issue stays open for step 2 (#69) | 522 tests of `web/` with lint and build, 2 end-to-end tests, a browser check and the measurement on a local copy (median 2.1 to 2.8 s, slowest 5.0 s, 11 or 12 requests a minute); no C# changed | PA-169, PA-170 |
+| T92 | #69 Live updates over WebSocket: payment confirmed, availability, notifications | done | 960 integration, 924 unit; L1 to L8 on a disposable copy of the local stack | none |
 
 ## T87 - #350
 
@@ -412,6 +413,10 @@ Other options: stop asking while the page is hidden.
 Where: `web/src/app/api/ask-again.ts`.
 If changed: that function and its tests.
 
+## T92 - #69
+
+The API tells who is connected, over WebSocket, of their payment, of a motorcycle rented or returned and of a new notification. Triggers write each change in the statement of its fact, and each instance reads the changes once a second while it has somebody connected (D304 to D308). No screen listens to it yet: that is step 2 of #70. Proofs, limits and what was not checked: [the result](069-live-updates/result.md).
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -486,7 +491,6 @@ If changed: that function and its tests.
 | T88 #36 | `docs/milestone-2/036-driver-rental/result.md` | It does not say that the characterization was not run. |
 | T90 #38 | `web/e2e` | The folder has no type check, only lint. |
 | T90 #38 | `MotorcycleRental/end-to-end.sh` | It repeats the wait for `/health/ready` of `smoke-test.sh` and the generation of a password of `init-env.sh`. |
-| T89 #37 | `docs/milestone-2/037-driver-return/result.md` | "In the browser" says that the run found no defect of the application, and only the section after it tells what the review found. |
 | T91 #70 | `web/src/app/rental/available.ts` | When the last motorcycle of a page that is not the last one is rented, it leaves with no sentence. |
 | T91 #70 | `web/src/app/rental/available.ts` | When the page 2 is gone and the page 1 is shown, nothing is said. |
 | T91 #70 | `web/src/app/rental/available.ts` | "was just rented" is said also when the administrator removes or edits the motorcycle. |

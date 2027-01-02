@@ -24,11 +24,22 @@ function answerRead(screen: Screen, rental: object = ACTIVE) {
   screen.harness.detectChanges();
 }
 
-async function opened(rental: object = ACTIVE) {
+/** Only the clock is moved: the day of the browser is what fills the date (D299). */
+function today(day: number) {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2030, 5, day, 12));
+}
+
+const dateField = (screen: Screen) => screen.input('Return date');
+
+async function opened(rental: object = ACTIVE, day = 14) {
+  today(day);
   const screen = await openedAsDriver(ADDRESS);
   answerRead(screen, rental);
   return screen;
 }
+
+afterEach(() => vi.useRealTimers());
 
 describe('return, the screen and its read', () => {
   it('asks for the role of the driver', async () => {
@@ -67,5 +78,31 @@ describe('return, the screen and its read', () => {
     await screen.press('Try again');
     screen.http.expectOne(RENTAL_URL);
     expect(status(screen)).toEqual(['Loading the rental']);
+  });
+});
+
+describe('return, the date', () => {
+  it('UT-079 shows the rental, a date and the way to see the amount', async () => {
+    const screen = await opened();
+
+    expect(screen.said('h1')).toEqual(['Return the motorcycle']);
+    expect(screen.said('p.period')).toEqual(['Your rental of 7 days, 11 to 18 June 2030.']);
+    expect(dateField(screen).type).toBe('date');
+    expect(dateField(screen).value).toBe('2030-06-14');
+    expect(actions(screen)).toEqual(['See the amount']);
+    expect(screen.said('p.hint')).toEqual([
+      'You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate.',
+    ]);
+    screen.http.expectNone(() => true);
+  });
+
+  it.each([
+    [10, '2030-06-11'],
+    [14, '2030-06-14'],
+    [20, '2030-06-20'],
+  ])('fills the date, on %i June, with the later of today and the start (D299)', async (day, date) => {
+    const screen = await opened(ACTIVE, day);
+
+    expect(dateField(screen).value).toBe(date);
   });
 });

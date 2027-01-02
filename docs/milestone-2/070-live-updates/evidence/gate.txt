@@ -1,0 +1,14 @@
+$ cd web && npm run lint
+Linting "web"...
+All files pass linting.
+exit 0
+
+$ npm test
+ Test Files  31 passed (31)
+      Tests  522 passed (522)
+exit 0
+
+$ npm run build
+                    | Initial total | 432.11 kB |               110.48 kB
+Application bundle generation complete. [5.309 seconds] - 2027-01-02T08:07:15.994Z
+exit 0

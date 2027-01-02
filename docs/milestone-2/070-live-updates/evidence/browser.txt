@@ -1,0 +1,23 @@
+$ node docs/milestone-2/070-live-updates/evidence/browser.mjs <folder of the copy>    (code of commit 0788b92a)
+
+UT-024, FT-028. A notification stored with the list open
+ok   the new one is in the list, with no load of the page: ["JKL1234","BRA2E19","XYZ9K87","DEF4G56","ABC1D23"]
+
+UT-055, FT-052, FT-115. Rented by another driver, and back when returned
+ok   it left, with the sentence and the plan marked: {"plates":["ABC1D23","BRA2E19","JKL1234","XYZ9K87"],"news":["DEF4G56 was just rented and left the list"]}
+ok   the focus stays on the button of a card that stayed: Choose Model A, XYZ9K87
+ok   it is back, and the sentence is gone: []
+
+The keyboard focus when the card that has it leaves
+ok   Tab goes on in the list, not from the top of the page: {"afterItLeft":"BODY","afterTab":"Choose Model A, JKL1234"}
+
+UT-026, UT-056, UT-101, FT-106, FT-116. The API stops and comes back with the three screens open
+ok   the lists and the amount stay: {"plates":["ABC1D23","BRA2E19","JKL1234","XYZ9K87"],"amount":["R$ 114.00"]}
+ok   the state of now is on the three screens, with no load of the page: [true,true,true]
+
+The console
+ok   no error of ours in the console: []
+ok   no violation of the policy but the ones of the antivirus of the machine: {"ofTheAntivirus":24,"others":[]}
+ok   no error thrown in a page: []
+
+ALL PASSED

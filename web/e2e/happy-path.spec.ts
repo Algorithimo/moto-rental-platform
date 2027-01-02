@@ -81,13 +81,9 @@ test('the administrator registers a motorcycle and sees its notification', async
 
   await test.step('2. the administrator sees its notification', async () => {
     await page.getByRole('link', { name: 'See the notifications' }).click();
-    // UT-023: the worker stores it some seconds after the registration, and the link of the open screen reads nothing again
+    // UT-023 and UT-024: the worker stores it some seconds after the registration, and the open screen shows it by itself
     const row = page.getByRole('row').filter({ hasText: motorcycle.plate });
-    await expect(async () => {
-      await menu(page).getByRole('link', { name: 'Motorcycles' }).click();
-      await menu(page).getByRole('link', { name: 'Notifications' }).click();
-      await expect(row).toBeVisible({ timeout: 3_000 });
-    }).toPass({ timeout: 60_000, intervals: [1_000, 5_000] });
+    await expect(row).toBeVisible({ timeout: 60_000 });
     // stored at a day of this run: two days when it crosses midnight
     await expect(row.getByRole('cell').nth(0)).toHaveText(new RegExp(`^(${before}|${today()}), \\d{2}:\\d{2}$`));
     await expect(row.getByRole('cell').nth(2)).toHaveText(motorcycle.identifier);
@@ -134,8 +130,11 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     const start = new Date(`${(await sentence.innerText()).replace(/^.*tomorrow, |\.\s*$/g, '')} UTC`);
     const end = daysAfter(start, 7);
     await expect(page.getByRole('radio')).toHaveCount(5);
-    await expect(page.locator('.plan .days')).toHaveText(['7 days', '15 days', '30 days', '45 days', '50 days']);
-    await expect(page.locator('.plan .sum')).toHaveText(['R$ 210.00', 'R$ 420.00', 'R$ 660.00', 'R$ 900.00', 'R$ 900.00']);
+    // each choice is named by its label: the days, the total and the terms
+    const plans = [[7, '210'], [15, '420'], [30, '660'], [45, '900'], [50, '900']] as const;
+    for (const [index, [days, sum]] of plans.entries()) {
+      await expect(page.getByRole('radio').nth(index)).toHaveAccessibleName(new RegExp(`^${days} days\\s*R\\$\\s*${sum}\\.00`));
+    }
     await expect(page.getByRole('radio', { name: /^7 days/ })).toBeChecked();
     await expect(page.getByText('Page 1 of 1, 1 motorcycle')).toBeVisible();
     await page.getByRole('button', { name: `Choose ${motorcycle.model}, ${motorcycle.plate}` }).click();
@@ -155,7 +154,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'See my rentals' })).toBeVisible();
   });
 
-  await test.step('5. the driver returns it', async () => {
+  await test.step('5. the driver returns it and follows the payment', async () => {
     // the start shown by "Rented", which the test of step 4 compared with this one
     const start = new Date(`${await fact(page, 'Starts').innerText()} UTC`);
     const day = daysAfter(start, 3);
@@ -196,6 +195,22 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     await expect(notice(page, 'Returned. R$ 114.00')).toBeVisible();
     await expect(fact(page, 'Days used')).toHaveText('3');
     await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
+
+    // UT-092 and UT-099: the payment opens by itself. From here to "Payment confirmed" nothing is reloaded or opened
+    await expect(page.getByRole('heading', { name: 'Payment of the rental', level: 1 })).toBeVisible();
+    await expect(notice(page, 'Waiting for payment')).toBeVisible();
+    await expect(page.getByText('R$ 114.00', { exact: true })).toBeVisible();
+    await expect(page.getByText('Simulated payment: no real money moves')).toBeVisible();
+    // UT-100: the simulator confirms some seconds after the charge, and the screen asks again
+    await expect(notice(page, 'Payment confirmed')).toBeVisible({ timeout: 60_000 });
+
+    // UT-076: what the return told, in the rental
+    await page.getByRole('link', { name: 'See the rental' }).click();
+    await expect(notice(page, 'Payment confirmed')).toBeVisible();
+    await expect(fact(page, 'Returned')).toHaveText(written(day));
+    await expect(fact(page, 'Penalty')).toHaveText('R$ 24.00');
+    await expect(fact(page, 'Extra days')).toHaveText('R$ 0.00');
+    await expect(fact(page, 'Charged')).toHaveText('R$ 114.00');
 
     // and the motorcycle is free again
     await menu(page).getByRole('link', { name: 'Rent', exact: true }).click();

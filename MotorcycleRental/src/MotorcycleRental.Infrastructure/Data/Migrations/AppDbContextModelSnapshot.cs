@@ -243,6 +243,41 @@ namespace MotorcycleRental.Infrastructure.Data.Migrations
                     b.ToTable("Rentals", (string)null);
                 });
 
+            modelBuilder.Entity("MotorcycleRental.Domain.Events.LiveChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("Available")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("PaymentStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("RecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_LiveChanges_CreatedAt");
+
+                    b.ToTable("LiveChanges", (string)null);
+                });
+
             modelBuilder.Entity("MotorcycleRental.Domain.Events.MotorcycleEvent", b =>
                 {
                     b.Property<Guid>("Id")

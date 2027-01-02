@@ -85,7 +85,7 @@ namespace MotorcycleRental.Application.Services
                         return ApiResponse<RentalResponse>.NotFound("Motorcycle not found");
                     }
 
-                    // Criar locação
+                    // Criar locação. A trigger of the database stores with it what the open screens are told (D304)
                     var rental = Rental.Create(
                         driver,
                         motorcycle,
@@ -217,7 +217,7 @@ namespace MotorcycleRental.Application.Services
                     return ApiResponse<RentalResponse>.NotFound("Rental not found");
                 }
 
-                // Processar devolução
+                // Processar devolução. A trigger tells the open screens, as in the creation (D304)
                 rental.ProcessReturn(request.ReturnDate!.Value, _clock.Today());
 
                 await _unitOfWork.Rentals.UpdateAsync(rental);

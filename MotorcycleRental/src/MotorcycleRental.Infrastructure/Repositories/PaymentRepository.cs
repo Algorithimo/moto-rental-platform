@@ -28,6 +28,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
                 .SetProperty(x => x.NextAttemptAt, nextAttemptAt)
                 .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
+        // A trigger tells the driver, as when it is paid (D304)
         public Task RecordRefusedAsync(ClaimedCharge claim, string reason) =>
             StillWaiting(claim).ExecuteUpdateAsync(p => p
                 .SetProperty(x => x.Status, PaymentStatus.Refused)
@@ -42,7 +43,7 @@ namespace MotorcycleRental.Infrastructure.Repositories
                     .SetProperty(x => x.UpdatedAt, DateTime.UtcNow));
 
         // The condition and the change are one statement: the second of two events waits for the row, finds it paid and
-        // changes nothing. Paid is never left and the amount never changes, so the read after it cannot be late
+        // changes nothing. Paid is never left and the amount never changes, so the read after it cannot be late. A trigger tells the driver (D304)
         public async Task<PaymentConfirmation> ConfirmAsync(Guid rentalId, long amountInCents, string eventId, DateTime confirmedAt)
         {
             var paid = await DbSet

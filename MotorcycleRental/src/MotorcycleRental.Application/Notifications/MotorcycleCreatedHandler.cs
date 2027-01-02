@@ -42,7 +42,7 @@ namespace MotorcycleRental.Application.Notifications
             );
             notification.MarkAsProcessed();
 
-            await _unitOfWork.MotorcycleEvents.AddAsync(notification);
+            await _unitOfWork.MotorcycleEvents.AddAsync(notification); // a trigger tells the open screens (D304)
 
             try
             {

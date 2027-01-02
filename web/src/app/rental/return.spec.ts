@@ -445,3 +445,75 @@ describe('return, a return refused for its date', () => {
     expect(keyOf(request)).not.toBe(first);
   });
 });
+
+const NO_ANSWER = 'No answer arrived. Try again: the motorcycle will not be returned twice';
+const TOO_MANY = problem(429, 'Too many requests. Try again in 60 seconds');
+const BROKEN = problem(500, FAILED);
+
+/** The return that left gets no answer: gives its key. */
+function lose(screen: Screen) {
+  const request = sent(screen);
+  request.error(new ProgressEvent('error'));
+  screen.harness.detectChanges();
+  return keyOf(request);
+}
+
+describe('return, an end that is not known', () => {
+  it('UT-097 says that no answer arrived, and returns once by trying again with the same key and date', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+    const key = lose(screen);
+
+    expect(screen.said('h1')).toEqual(['Confirm the return']);
+    expect(alert(screen)).toEqual([NO_ANSWER]);
+    expect(facts(screen)).toEqual(CLOSING);
+    expect(actions(screen)).toEqual(['Try again']);
+    tap(screen, 'Try again');
+    const repeat = sent(screen);
+    repeat.flush(ok(RETURNED));
+    screen.harness.detectChanges();
+
+    expect(keyOf(repeat)).toBe(key);
+    expect(repeat.request.body).toEqual({ returnDate: '2030-06-14' });
+    expect(status(screen)).toEqual(['✓Returned. R$ 114.00']);
+  });
+
+  it('says that no answer arrived after 30 seconds, and cancels the request', async () => {
+    const screen = await confirming();
+    vi.useFakeTimers();
+    tap(screen, 'Confirm the return');
+    const request = sent(screen);
+
+    vi.advanceTimersByTime(30_000);
+    screen.harness.detectChanges();
+
+    expect(request.cancelled).toBe(true);
+    expect(alert(screen)).toEqual([NO_ANSWER]);
+  });
+
+  it.each([
+    ['UT-097 a 500 (PA-102)', BROKEN],
+    ['a 429', TOO_MANY],
+  ])('%s: shows the sentence of the API, keeps the date and the amount, and uses the same key again', async (_, body) => {
+    const screen = await confirming();
+    const key = refuseReturn(screen, body);
+
+    expect(alert(screen)).toEqual([body.detail]);
+    expect(facts(screen)).toEqual(CLOSING);
+    expect(actions(screen)).toEqual(['Try again']);
+    expect(screen.page().textContent).not.toContain('Nothing was stored');
+    tap(screen, 'Try again');
+    expect(returned(screen)).toBe(key);
+  });
+
+  it('says nothing of how the return ended while it leads away after a 403', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+
+    refuse(screen, RETURN, problem(403, 'Forbidden'));
+    await screen.harness.fixture.whenStable();
+
+    expect(alert(screen)).toEqual([]);
+    expect(url()).toBe('/signin/forbidden');
+  });
+});

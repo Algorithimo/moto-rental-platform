@@ -6,16 +6,19 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { ApiClient, Rental, Simulation } from '../api/api-client';
-import { sentenceOf } from '../api/refusal';
+import { refusalOf, sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
 import { oneRental } from './one-rental';
-import { NOT_ACTIVE, said, tellsTheEnd } from './rental-refusals';
+import { NOT_ACTIVE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
+
+const NO_ANSWER = 'No answer arrived. Try again: the motorcycle will not be returned twice';
 
 /** "refused": the date was not accepted. "failed": the simulation brought nothing. */
 type State =
   | { at: 'form' | 'not-active' }
   | { at: 'calculating' }
   | { at: 'amount' | 'confirm' | 'registering'; simulation: Simulation }
+  | { at: 'unknown'; simulation: Simulation; sentence: string }
   | { at: 'done'; simulation: Simulation; rental: Rental }
   | { at: 'refused'; sentence: string; of: 'simulation' | 'return' }
   | { at: 'failed'; sentence: string };
@@ -62,8 +65,13 @@ type State =
           </div>
         </dl>
         <div class="actions"><a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a></div>
-      } @else if (at.at === 'confirm' || at.at === 'registering') {
-        @if (at.at === 'confirm') {
+      } @else if (at.at === 'confirm' || at.at === 'registering' || at.at === 'unknown') {
+        @if (at.at === 'unknown') {
+          <div class="message bad" role="alert">
+            <span class="mark" aria-hidden="true">!</span>
+            <p>{{ at.sentence }}</p>
+          </div>
+        } @else if (at.at === 'confirm') {
           <p class="question">Return on {{ at.simulation.returnDate | date: 'd MMMM y' }} for {{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}? It cannot be undone</p>
         } @else {
           <div class="message busy" role="status">
@@ -86,7 +94,7 @@ type State =
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="main" [disabled]="at.at !== 'confirm'" (click)="send(at.simulation)">Confirm the return</button>
+          <button type="button" class="main" [disabled]="at.at === 'registering'" (click)="send(at.simulation)">{{ at.at === 'unknown' ? 'Try again' : 'Confirm the return' }}</button>
           @if (at.at === 'confirm') {
             <button type="button" class="second" (click)="state.set({ at: 'amount', simulation: at.simulation })">Go back</button>
           }
@@ -173,9 +181,11 @@ export class ReturnRental {
     if (at === 'done') {
       return 'Motorcycle returned';
     }
-    return at === 'confirm' || at === 'registering' ? 'Confirm the return' : 'Return the motorcycle';
+    return at === 'confirm' || at === 'registering' || at === 'unknown' ? 'Confirm the return' : 'Return the motorcycle';
   });
   private running?: Subscription;
+  /** Of the return whose end is not known: kept while the screen is open (D301). */
+  private key?: string;
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly one = oneRental((rental) => {
@@ -214,9 +224,19 @@ export class ReturnRental {
     this.state.set(tellsTheEnd(error) ? { at: 'refused', sentence, of: 'simulation' } : { at: 'failed', sentence });
   }
 
-  private notReturned(error: HttpErrorResponse): void {
-    if (!this.answeredForBoth(error) && tellsTheEnd(error)) {
+  private notReturned(error: HttpErrorResponse, simulation: Simulation): void {
+    if (tellsTheEnd(error)) {
+      this.key = undefined;
+    }
+    if (this.answeredForBoth(error)) {
+      return;
+    }
+    if (tellsTheEnd(error)) {
       this.state.set({ at: 'refused', sentence: sentenceOf(error), of: 'return' });
+    } else {
+      // after 90 seconds of "still running" the first request has not answered either
+      const answered = refusalOf(error).answered && !said(error, STILL_RUNNING);
+      this.state.set({ at: 'unknown', simulation, sentence: answered ? sentenceOf(error) : NO_ANSWER });
     }
   }
 
@@ -243,11 +263,11 @@ export class ReturnRental {
     }
     this.state.set({ at: 'registering', simulation });
     this.running = this.api
-      .returnMotorcycle(this.one.id, this.date(), crypto.randomUUID())
+      .returnMotorcycle(this.one.id, this.date(), (this.key ??= crypto.randomUUID()))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (rental) => this.state.set({ at: 'done', simulation, rental }),
-        error: (error: HttpErrorResponse) => this.notReturned(error),
+        error: (error: HttpErrorResponse) => this.notReturned(error, simulation),
       });
   }
 

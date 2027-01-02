@@ -3,3 +3,5 @@ dist
 .angular
 # For "ng serve" only: in the image nginx answers /config.json from API_URL, and nothing must answer in its place
 public/config.json
+# The end-to-end test (#38) is not part of the application
+e2e

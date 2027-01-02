@@ -45,6 +45,18 @@ import { FailedRead } from '../tell/failed-read';
             <dd>{{ rental.totalAmount | currency: 'BRL' : 'R$ ' }}</dd>
           </div>
         } @else {
+          <div>
+            <dt>Returned</dt>
+            <dd>{{ rental.returnDate | date: 'd MMMM y' }}</dd>
+          </div>
+          <div>
+            <dt>Penalty</dt>
+            <dd>{{ rental.penaltyAmount | currency: 'BRL' : 'R$ ' }}</dd>
+          </div>
+          <div>
+            <dt>Extra days</dt>
+            <dd>{{ rental.additionalAmount | currency: 'BRL' : 'R$ ' }}</dd>
+          </div>
           <div class="total">
             <dt>Charged</dt>
             <dd>{{ rental.finalAmount | currency: 'BRL' : 'R$ ' }}</dd>

@@ -50,12 +50,14 @@ describe('my rentals', () => {
     expect(busy(screen)).toEqual([]);
   });
 
-  it('opens only the active rental', async () => {
+  it('opens each rental, the returned one too (D303)', async () => {
     const screen = await read();
 
     const links = screen.all('.rental a');
-    expect(links.map((link) => [link.textContent!.trim(), link.getAttribute('href')])).toEqual([['Open this rental', `/rentals/${ACTIVE.id}`]]);
-    expect(screen.all('.rental')[0].contains(links[0])).toBe(true);
+    expect(links.map((link) => [link.textContent!.trim(), link.getAttribute('href')])).toEqual([
+      ['Open this rental', `/rentals/${ACTIVE.id}`],
+      ['Open this rental', `/rentals/${COMPLETED.id}`],
+    ]);
   });
 
   it('UT-072 says that there is no rental yet, and leads to the choice', async () => {

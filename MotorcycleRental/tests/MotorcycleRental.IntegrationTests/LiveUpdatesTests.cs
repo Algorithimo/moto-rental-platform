@@ -122,6 +122,24 @@ public class LiveUpdatesTests(ApiFixture api) : IAsyncLifetime
         Assert.Equal(another.Told, hers.Told);
     }
 
+    /// <summary>One statement stores them all, the newest first, so one round reads them all: a page that took them in another order would keep the wrong state.</summary>
+    [Fact]
+    public async Task The_changes_of_one_motorcycle_in_the_same_round_are_told_in_the_order_they_happened()
+    {
+        var motorcycle = Guid.NewGuid();
+        await using var host = NewHost();
+        await using var screen = await DriverAsync(host);
+
+        await api.OnDatabaseAsync(db => db.Database.ExecuteSqlAsync($"""
+            INSERT INTO "LiveChanges" ("Id", "Kind", "RecordId", "Available", "CreatedAt")
+            SELECT gen_random_uuid(), 'Availability', {motorcycle}, n % 2 = 0, now() + n * interval '1 millisecond' FROM generate_series(100, 1, -1) n
+            """, TestContext.Current.CancellationToken));
+        var last = OfMotorcycle(await StoreAsync(), true);
+
+        await screen.UntilToldAsync(last);
+        Assert.Equal([.. Enumerable.Range(1, 100).Select(n => OfMotorcycle(motorcycle, n % 2 == 0))], screen.Told.Where(told => told != last));
+    }
+
     [Fact]
     public async Task Each_of_two_instances_tells_its_own_screens_once()
     {

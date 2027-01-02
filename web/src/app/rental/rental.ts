@@ -1,12 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
-import { ApiClient, Rental } from '../api/api-client';
-import { sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
+import { oneRental } from './one-rental';
 
 /** One rental of the driver, by its address (the prototype, screen "rental"). */
 @Component({
@@ -87,33 +84,9 @@ import { FailedRead } from '../tell/failed-read';
   `,
 })
 export class RentalView {
-  protected readonly rental = signal<Rental | undefined>(undefined);
-  protected readonly notFound = signal(false);
-  protected readonly failure = signal<string | undefined>(undefined);
-
-  private readonly id: string = inject(ActivatedRoute).snapshot.params['id'];
-  private readonly api = inject(ApiClient);
-  private readonly destroyRef = inject(DestroyRef);
-
-  constructor() {
-    this.read();
-  }
-
-  protected read(): void {
-    this.failure.set(undefined);
-    this.api
-      .rental(this.id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (rental) => this.rental.set(rental),
-        error: (error: unknown) => {
-          // 404: no such rental, or one of another driver. 400: what is in the address is not an id
-          if (error instanceof HttpErrorResponse && (error.status === 404 || error.status === 400)) {
-            this.notFound.set(true);
-          } else {
-            this.failure.set(sentenceOf(error));
-          }
-        },
-      });
-  }
+  private readonly one = oneRental();
+  protected readonly rental = this.one.rental;
+  protected readonly notFound = this.one.notFound;
+  protected readonly failure = this.one.failure;
+  protected readonly read = this.one.read;
 }

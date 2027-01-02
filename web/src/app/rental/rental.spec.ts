@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+
 import { ACTIVE, COMPLETED } from '../api/testing';
 import { ok } from '../motorcycles/testing';
 import { openedAsDriver } from '../registration/testing';
@@ -21,6 +23,8 @@ const facts = (screen: Screen) => screen.all('.facts > div').map((row) => row.te
 const actions = (screen: Screen) => screen.all('.actions > *').map((action) => [action.textContent!.trim(), action.getAttribute('href')]);
 
 describe('one rental', () => {
+  afterEach(() => vi.useRealTimers());
+
   it('UT-074 says that the rental is being loaded', async () => {
     const screen = await openedAsDriver(`/rentals/${ACTIVE.id}`);
 
@@ -43,7 +47,7 @@ describe('one rental', () => {
 
     expect(screen.said('.bike p')).toEqual(['Model ACompleted']);
     expect(facts(screen)).toEqual(['Plan7 days', 'Starts1 May 2030', 'Expected end8 May 2030', 'Returned8 May 2030', 'PenaltyR$ 0.00', 'Extra daysR$ 0.00', 'ChargedR$ 210.00']);
-    expect(actions(screen)).toEqual([['Back to my rentals', '/rentals']]);
+    expect(actions(screen)).toEqual([['Follow the payment', `/rentals/${COMPLETED.id}/payment`], ['Back to my rentals', '/rentals']]);
   });
 
   it('UT-076 shows of a returned rental the day, the penalty, the extra days and what was charged', async () => {
@@ -51,6 +55,66 @@ describe('one rental', () => {
 
     expect(screen.said('.bike p')).toEqual(['Model ACompleted']);
     expect(facts(screen).slice(3)).toEqual(['Returned14 June 2030', 'PenaltyR$ 24.00', 'Extra daysR$ 0.00', 'ChargedR$ 114.00']);
+  });
+
+  /** The rental read with the clock of the test, and then time enough for any question to leave. */
+  async function readAndWait(rental: { id: string; paymentStatus: string | null }) {
+    const screen = await openedAsDriver('/nowhere');
+    vi.useFakeTimers();
+    await screen.harness.navigateByUrl(`/rentals/${rental.id}`);
+    screen.http.expectOne(urlOf(rental.id)).flush(ok(rental));
+    screen.harness.detectChanges();
+    vi.advanceTimersByTime(120_000);
+    screen.harness.detectChanges();
+    screen.http.expectNone(urlOf(rental.id));
+    vi.useRealTimers();
+    return screen;
+  }
+
+  const BACK = [['Back to my rentals', '/rentals']];
+
+  it('UT-076 says that the payment of a returned rental is confirmed, and asks nothing again', async () => {
+    const screen = await readAndWait({ ...RETURNED, paymentStatus: 'Paid' });
+
+    expect(screen.said('.facts + .message.good[role="status"] p')).toEqual(['Payment confirmed']);
+    expect(screen.all('.facts + .message.good + .actions')).toHaveLength(1);
+    expect(actions(screen)).toEqual(BACK);
+  });
+
+  it('UT-076 says that the payment was refused', async () => {
+    const screen = await readAndWait({ ...RETURNED, paymentStatus: 'Refused' });
+
+    expect(screen.said('.facts + .message.bad[role="alert"] p')).toEqual(['Payment refused']);
+    expect(screen.all('.facts + .message.bad + .actions')).toHaveLength(1);
+    expect(actions(screen)).toEqual(BACK);
+  });
+
+  it('UT-076 says that the payment is waiting, and leads to the screen of the payment', async () => {
+    const screen = await readAndWait(RETURNED);
+
+    expect(screen.said('.facts + p.payment')).toEqual(['Waiting for payment']);
+    expect(screen.all('.facts + p.payment + .actions')).toHaveLength(1);
+    expect(actions(screen)).toEqual([['Follow the payment', `/rentals/${ACTIVE.id}/payment`], ...BACK]);
+    expect(screen.link('Follow the payment').classList).toContain('main');
+
+    await screen.press('Follow the payment', 'a');
+
+    expect(screen.said('h1')).toEqual(['Payment of the rental']);
+    screen.http.expectOne(urlOf(ACTIVE.id));
+  });
+
+  it('UT-076 says nothing of payment of an active rental or of one with none, only of one that has it', async () => {
+    const said = (screen: Screen) => screen.said('.message, p.payment');
+    for (const rental of [ACTIVE, { ...RETURNED, paymentStatus: null }]) {
+      const screen = await readAndWait(rental);
+      expect(said(screen)).toEqual([]);
+      expect(screen.page().textContent).not.toContain('Follow the payment');
+      TestBed.resetTestingModule();
+    }
+
+    const screen = await readAndWait({ ...RETURNED, paymentStatus: 'Paid' });
+
+    expect(said(screen)).toEqual(['✓Payment confirmed']);
   });
 
   it('shows no identifier', async () => {

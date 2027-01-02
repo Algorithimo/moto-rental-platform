@@ -56,6 +56,8 @@ export interface Rental {
   penaltyAmount: number | null;
   additionalAmount: number | null;
   finalAmount: number | null;
+  /** Of the charge of the return: null when none was asked for, as for a rental returned before it existed. */
+  paymentStatus: 'Waiting' | 'Paid' | 'Refused' | null;
 }
 
 /** What a return on this day would cost: nothing of it is stored. */

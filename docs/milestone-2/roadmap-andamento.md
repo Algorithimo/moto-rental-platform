@@ -42,7 +42,9 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
-| T90 | #69 Live updates over WebSocket: payment confirmed, availability, notifications | paused | The whole suite and the run on Compose are still to be made | none |
+| T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 decided |
+| T91 | #70 Screens: live updates, step 1: the screens ask again every 5 s | step 1 done; the issue stays open for step 2 (#69) | 522 tests of `web/` with lint and build, 2 end-to-end tests, a browser check and the measurement on a local copy (median 2.1 to 2.8 s, slowest 5.0 s, 11 or 12 requests a minute); no C# changed | PA-169, PA-170 |
+| T92 | #69 Live updates over WebSocket: payment confirmed, availability, notifications | done | @I@ integration, @U@ unit; L1 to L8 on Compose | none |
 
 ## T87 - #350
 
@@ -56,9 +58,9 @@ The driver chooses a plan and a free motorcycle, sees the dates and the total be
 
 The driver chooses the day, sees what the return would cost as the API answers it, confirms and sees the rental closed; a return with no known end is tried again with the same key, and sending one makes the page forget the keys of the requests to rent (D299 to D303). No C# changed. Proofs, limits and what was not checked: [the result](037-driver-return/result.md).
 
-## T90 - #69
+## T90 - #38
 
-The API tells who is connected, over WebSocket, of their payment, of a motorcycle rented or returned and of a new notification. Triggers write each change in the statement of its fact, and each instance reads the changes once a second while it has somebody connected (D304 to D308). No screen uses it: that is #70. Proofs, limits and what was not checked: [the result](069-live-updates/result.md).
+A browser follows steps 1 to 5 of the happy path against a new stack, with passwords and data made by the run, in a job of its own (D312 to D314). Each step was seen failing by breaking it in a disposable copy, and the last one in the pipeline too. Proofs, limits and what was not checked: [the result](038-end-to-end-test/result.md).
 
 ## Open points
 
@@ -383,6 +385,38 @@ Other options: leave the card as drawn, and then only the address opens a return
 Where: `web/src/app/rental/rentals.ts`.
 If changed: that line and its test.
 
+### PA-159 - Whether "End-to-end test" is a required check of `main`
+State: DECIDED by the owner on 2027-01-02, as recommended ("Sim pros dois"): it is required. The ruleset was applied the same day, with eight checks
+Chosen: recommended, yes. The line is in `.github/rulesets/main.json`, which has eight checks, and nothing was applied on GitHub. To apply it, after the merge of #38 and with the word of the owner, the `PUT` of the [cloud guide](../guide/cloud.md); then the open pull requests are updated from `main`.
+Other options: leave it out, and a red run depends on whoever merges reading it; then the line leaves the file. As a required check, a failed download or a failure of GitHub also blocks the merge.
+Where: `.github/rulesets/main.json`.
+If changed: that line and the pages that count the checks.
+
+### PA-160 - Some UI and functional test cases are met with the data of one run, and not with the ones written in the case
+State: DECIDED by the owner on 2027-01-02, as recommended ("Sim pros dois"): accepted
+Chosen: recommended, accept. The path goes through each of the 19 UI cases and of the seven functional cases of the issue, and what one run does not show (the third column of "The steps and the cases" in the [plan](038-end-to-end-test/plan.md), among it parts of FT-025, FT-041 and FT-089) has its test at a lower level.
+Other options: fill the stack with the seven motorcycles and a second rental before the path, which makes it slower and proves again what the component tests prove.
+Where: `web/e2e/happy-path.spec.ts`.
+If changed: the data the test makes before the path.
+
+### PA-169 - Two sentences of the payment that the prototype does not draw
+State: OPEN
+Chosen: recommended, "Payment refused" and "No charge was asked for this rental", since ADR 0012 names the state and the prototype does not draw it.
+Other options: other words, or draw the two states in the prototype first.
+Where: `web/src/app/rental/payment.ts`, `web/src/app/rental/rental.ts`.
+If changed: the sentences and their tests.
+
+### PA-170 - A screen that asks keeps the session of who left it open
+State: OPEN
+Chosen: recommended, accept it: to ask while the screen is open renews the token, so the session does not end by being idle while it is open.
+Other options: stop asking while the page is hidden.
+Where: `web/src/app/api/ask-again.ts`.
+If changed: that function and its tests.
+
+## T92 - #69
+
+The API tells who is connected, over WebSocket, of their payment, of a motorcycle rented or returned and of a new notification. Triggers write each change in the statement of its fact, and each instance reads the changes once a second while it has somebody connected (D304 to D308). No screen listens to it yet: that is step 2 of #70. Proofs, limits and what was not checked: [the result](069-live-updates/result.md).
+
 ## Reviewer observations for the end of the milestone
 
 | Task | File | Observation |
@@ -455,6 +489,15 @@ If changed: that line and its test.
 | T88 #36 | `web/src/app/rental/confirm.ts` | "Nothing was charged." is shown beside the notice of doubt. |
 | T88 #36 | `web/src/app/rental/confirm.spec.ts`, `web/src/app/shell/shell.spec.ts` | Fixtures written again that `rental/testing.ts` and `api/testing.ts` have. |
 | T88 #36 | `docs/milestone-2/036-driver-rental/result.md` | It does not say that the characterization was not run. |
+| T90 #38 | `web/e2e` | The folder has no type check, only lint. |
+| T90 #38 | `MotorcycleRental/end-to-end.sh` | It repeats the wait for `/health/ready` of `smoke-test.sh` and the generation of a password of `init-env.sh`. |
+| T91 #70 | `web/src/app/rental/available.ts` | When the last motorcycle of a page that is not the last one is rented, it leaves with no sentence. |
+| T91 #70 | `web/src/app/rental/available.ts` | When the page 2 is gone and the page 1 is shown, nothing is said. |
+| T91 #70 | `web/src/app/rental/available.ts` | "was just rented" is said also when the administrator removes or edits the motorcycle. |
+| T91 #70 | `web/src/app/rental/available.ts` | The plans are not asked again: their dates grow old after midnight with the screen open. |
+| T91 #70 | `web/src/app/rental/payment.ts` | A 404 or a 400 at a later question shows "Live updates stopped" with no end. |
+| T91 #70 | `web/src/app/rental/available.ts` | Where the keyboard focus goes when the card that has it leaves. Looked at in the browser on 2027-01-02: to the page, and the next Tab to the button of the neighbouring card; nothing to change. |
+| T91 #70 | `web/src/app/rental/available.ts` | When the page shown is gone and the last one is asked, the plans are not read again. |
 
 ## Causes of refusal
 

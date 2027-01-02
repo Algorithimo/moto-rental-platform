@@ -235,7 +235,7 @@ A date and "See the amount" (screen), with nothing stored; then the amount and t
 
 ### `payment`: payment, driver
 
-All of it is planned (#69 and #70), but for what the platform does, which asks for the charge since #320 and receives its confirmation since #68, as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
+The screen exists since step 1 of #70 and reads the rental again every 5 s; the live channel is planned (#69). The platform asks for the charge since #320 and receives its confirmation since #68, as [ADR 0012](../adr/0012-payment-events-and-live-updates.md) decides, and every state says "Simulated payment: no real money moves" (screen).
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
@@ -261,7 +261,7 @@ All of it is planned (#69 and #70), but for what the platform does, which asks f
 | SUC-03 A1, A2; SUC-08 A1 | Looks as the main flow. What category B cannot do is `confirm-category-b` |
 | SUC-04 A2; SUC-13 A3 | The pager of `fleet-page-2` |
 | SUC-09 A3 | The API answers the photo (#24), and no screen shows it back |
-| SUC-16 E2 | The provider refuses the charge for good (#320). What the screen says of a refused payment is chosen in #70 |
+| SUC-16 E2 | The provider refuses the charge for good (#320). The screen says "Payment refused" (#70, PA-169), and it is not drawn |
 | SUC-10 E6 | Two photos of one driver saved at the same moment. The sentence of the API says to repeat (#24) |
 
 - Too many requests (429, section 3) can happen in any screen. Its sentence takes the place of the one of `fleet-error`, and it is not drawn.

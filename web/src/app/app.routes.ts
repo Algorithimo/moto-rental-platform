@@ -9,6 +9,7 @@ import { NotFound } from './not-found/not-found';
 import { LicencePhoto } from './registration/licence-photo';
 import { Available } from './rental/available';
 import { Confirm, somethingChosen } from './rental/confirm';
+import { Payment } from './rental/payment';
 import { RentalView } from './rental/rental';
 import { Rentals } from './rental/rentals';
 import { ReturnRental } from './rental/return';
@@ -42,6 +43,7 @@ export const routes: Routes = [
       { path: 'rentals', component: Rentals, canActivate: [has('driver')] },
       { path: 'rentals/:id', component: RentalView, canActivate: [has('driver')] },
       { path: 'rentals/:id/return', component: ReturnRental, canActivate: [has('driver')] },
+      { path: 'rentals/:id/payment', component: Payment, canActivate: [has('driver')] },
     ],
   },
   { path: '**', component: NotFound },

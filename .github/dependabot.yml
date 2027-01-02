@@ -43,9 +43,11 @@ updates:
       day: monday
     open-pull-requests-limit: 0
 
-  # The front end (#31)
+  # The front end (#31) and its end-to-end test (#38)
   - package-ecosystem: npm
-    directory: /web
+    directories:
+      - /web
+      - /web/e2e
     schedule:
       interval: weekly
       day: monday

@@ -165,3 +165,39 @@ jobs:
 
       - name: Build the image, start the stack and check it
         run: bash MotorcycleRental/smoke-test.sh
+
+  # The whole path in a real browser, against a stack of its own with passwords made by the run (#38). No path filter,
+  # for the reason of "Front end".
+  end-to-end-test:
+    name: End-to-end test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: web/.nvmrc
+
+      - run: npm ci
+        working-directory: web/e2e
+
+      - run: npx playwright install --with-deps --only-shell chromium
+        working-directory: web/e2e
+
+      # A limit of its own, shorter than the one of the job: a step that reaches it has failed and the trace is uploaded,
+      # while a job that reaches its own is cancelled and uploads nothing.
+      - name: Start the stack and follow the path
+        timeout-minutes: 12
+        run: bash MotorcycleRental/end-to-end.sh
+
+      # Public for anyone signed in to GitHub: what a trace holds opens only the stack of this run, removed by now (D314).
+      - name: Upload the traces and screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: end-to-end-traces
+          path: web/e2e/test-results/
+          retention-days: 7

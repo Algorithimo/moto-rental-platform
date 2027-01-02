@@ -613,3 +613,35 @@ describe('return, what it changes in the rental screens (D302)', () => {
     expect(rent(screen)).not.toBe(first);
   });
 });
+
+describe('return, leaving the screen', () => {
+  it('cancels the simulation', async () => {
+    const screen = await opened();
+    tap(screen, 'See the amount');
+    const request = simulation(screen);
+
+    await screen.harness.navigateByUrl('/registration');
+
+    expect(request.cancelled).toBe(true);
+  });
+
+  it('cancels the return', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+    const request = sent(screen);
+
+    await screen.harness.navigateByUrl('/registration');
+
+    expect(request.cancelled).toBe(true);
+  });
+
+  it('asks no more when it is left between repeats', async () => {
+    const { screen } = await stillRunning();
+
+    await screen.harness.navigateByUrl('/registration');
+    screen.http.match(() => true);
+    pass(screen, 90_000);
+
+    screen.http.expectNone(RETURN);
+  });
+});

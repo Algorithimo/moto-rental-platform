@@ -10,6 +10,7 @@ import { refusalOf, sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
 import { oneRental } from './one-rental';
 import { NOT_ACTIVE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
+import { repeatWhileStillRunning } from './still-running';
 
 const NO_ANSWER = 'No answer arrived. Try again: the motorcycle will not be returned twice';
 
@@ -17,7 +18,7 @@ const NO_ANSWER = 'No answer arrived. Try again: the motorcycle will not be retu
 type State =
   | { at: 'form' | 'not-active' }
   | { at: 'calculating' }
-  | { at: 'amount' | 'confirm' | 'registering'; simulation: Simulation }
+  | { at: 'amount' | 'confirm' | 'registering' | 'running'; simulation: Simulation }
   | { at: 'unknown'; simulation: Simulation; sentence: string }
   | { at: 'done'; simulation: Simulation; rental: Rental }
   | { at: 'refused'; sentence: string; of: 'simulation' | 'return' }
@@ -65,7 +66,7 @@ type State =
           </div>
         </dl>
         <div class="actions"><a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a></div>
-      } @else if (at.at === 'confirm' || at.at === 'registering' || at.at === 'unknown') {
+      } @else if (at.at === 'confirm' || at.at === 'registering' || at.at === 'running' || at.at === 'unknown') {
         @if (at.at === 'unknown') {
           <div class="message bad" role="alert">
             <span class="mark" aria-hidden="true">!</span>
@@ -76,7 +77,7 @@ type State =
         } @else {
           <div class="message busy" role="status">
             <span class="mark" aria-hidden="true"></span>
-            <p>Registering the return</p>
+            <p>{{ at.at === 'running' ? 'Your first request is still being processed. Trying again in a moment' : 'Registering the return' }}</p>
           </div>
         }
         <dl class="facts">
@@ -94,7 +95,7 @@ type State =
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="main" [disabled]="at.at === 'registering'" (click)="send(at.simulation)">{{ at.at === 'unknown' ? 'Try again' : 'Confirm the return' }}</button>
+          <button type="button" class="main" [disabled]="at.at === 'registering' || at.at === 'running'" (click)="send(at.simulation)">{{ at.at === 'unknown' ? 'Try again' : 'Confirm the return' }}</button>
           @if (at.at === 'confirm') {
             <button type="button" class="second" (click)="state.set({ at: 'amount', simulation: at.simulation })">Go back</button>
           }
@@ -181,7 +182,7 @@ export class ReturnRental {
     if (at === 'done') {
       return 'Motorcycle returned';
     }
-    return at === 'confirm' || at === 'registering' || at === 'unknown' ? 'Confirm the return' : 'Return the motorcycle';
+    return at === 'confirm' || at === 'registering' || at === 'running' || at === 'unknown' ? 'Confirm the return' : 'Return the motorcycle';
   });
   private running?: Subscription;
   /** Of the return whose end is not known: kept while the screen is open (D301). */
@@ -264,7 +265,11 @@ export class ReturnRental {
     this.state.set({ at: 'registering', simulation });
     this.running = this.api
       .returnMotorcycle(this.one.id, this.date(), (this.key ??= crypto.randomUUID()))
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        repeatWhileStillRunning(() => this.state.set({ at: 'running', simulation })),
+        // after the repeats: leaving the screen also ends the wait for the next one
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (rental) => this.state.set({ at: 'done', simulation, rental }),
         error: (error: HttpErrorResponse) => this.notReturned(error, simulation),

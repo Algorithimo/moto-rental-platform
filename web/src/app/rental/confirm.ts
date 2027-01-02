@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CanActivateFn, Router, RouterLink } from '@angular/router';
-import { retry, Subscription, throwError, timer } from 'rxjs';
+import { Subscription } from 'rxjs';
 
 import { ApiClient, Driver } from '../api/api-client';
 import { refusalOf, sentenceOf } from '../api/refusal';
@@ -11,6 +11,7 @@ import { refusalOf, sentenceOf } from '../api/refusal';
 import { BUSY, HAS_RENTAL, NOT_AVAILABLE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
 import { focusAfterRender } from '../tell/focus';
 import { Rented, Renting } from './renting';
+import { repeatWhileStillRunning } from './still-running';
 import { Unsure } from './unsure';
 
 /** With nothing chosen (a reload, an address typed) there is nothing to confirm. The router puts the list in its place in the history. */
@@ -28,10 +29,6 @@ type State =
   | ({ at: 'done' } & Rented)
   | { at: 'refused'; why: Why; sentence: string }
   | { at: 'unknown'; sentence: string };
-
-/** For 90 seconds, longer than the API keeps the key of a request that died (D292). */
-const REPEAT_AFTER = 3000;
-const REPEATS = 30;
 
 const NO_ANSWER = 'No answer arrived. Try again: you will not rent twice';
 
@@ -198,7 +195,7 @@ export class Confirm {
     this.running = this.renting
       .rent(this.chosen)
       .pipe(
-        retry({ count: REPEATS, delay: (error: unknown) => this.repeat(error) }),
+        repeatWhileStillRunning(() => this.state.set({ at: 'running' })),
         // after the repeats: leaving the screen also ends the wait for the next one
         takeUntilDestroyed(this.destroyRef),
       )
@@ -212,15 +209,6 @@ export class Confirm {
           this.focus('h1');
         },
       });
-  }
-
-  /** Only "still running" is asked again by the page itself. */
-  private repeat(error: unknown) {
-    if (!said(error, STILL_RUNNING)) {
-      return throwError(() => error);
-    }
-    this.state.set({ at: 'running' });
-    return timer(REPEAT_AFTER);
   }
 
   private failed(error: HttpErrorResponse): void {

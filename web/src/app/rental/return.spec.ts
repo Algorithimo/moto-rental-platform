@@ -175,7 +175,7 @@ const BEFORE_START = problem(409, 'Return date cannot be before the rental start
 const BEFORE_TODAY = problem(409, "Return date cannot be before today. Send today's date");
 const AFTER_END = problem(409, "Return date cannot be after the expected end of the rental. Send a date up to it, or today's date if it has already passed");
 
-type Problem = { status: number };
+interface Problem { status: number }
 
 function refuse(screen: Screen, address: string, body: Problem) {
   const request = screen.http.expectOne(address);
@@ -515,5 +515,66 @@ describe('return, an end that is not known', () => {
 
     expect(alert(screen)).toEqual([]);
     expect(url()).toBe('/signin/forbidden');
+  });
+});
+
+const STILL_RUNNING = problem(409, 'The first request with this Idempotency-Key is still running. Try again in a moment');
+const RUNNING = 'Your first request is still being processed. Trying again in a moment';
+
+function pass(screen: Screen, milliseconds = 3000) {
+  vi.advanceTimersByTime(milliseconds);
+  screen.harness.detectChanges();
+}
+
+/** Confirms, with the clock of the test, and is told that the first request still runs. */
+async function stillRunning() {
+  const screen = await confirming();
+  vi.useFakeTimers();
+  const key = refuseReturn(screen, STILL_RUNNING);
+  return { screen, key };
+}
+
+describe('return, the first request still running', () => {
+  it('UT-098 asks again each 3 seconds with the same key, and then shows the return', async () => {
+    const { screen, key } = await stillRunning();
+
+    expect(screen.said('h1')).toEqual(['Confirm the return']);
+    expect(status(screen)).toEqual([RUNNING]);
+    expect(screen.button('Confirm the return').disabled).toBe(true);
+    expect(actions(screen)).toEqual(['Confirm the return']);
+    pass(screen, 2999);
+    screen.http.expectNone(RETURN);
+    pass(screen, 1);
+    expect(refuse(screen, RETURN, STILL_RUNNING).headers.get('Idempotency-Key')).toBe(key);
+    pass(screen);
+    expect(returned(screen)).toBe(key);
+
+    expect(status(screen)).toEqual(['✓Returned. R$ 114.00']);
+  });
+
+  it('UT-098 ends in "Rental is not active" when the first request died after it returned (FT-104)', async () => {
+    const { screen } = await stillRunning();
+    pass(screen);
+
+    refuse(screen, RETURN, NOT_ACTIVE);
+
+    expect(alert(screen)).toEqual(['Rental is not active']);
+    expect(actions(screen)).toEqual(['See the rental']);
+  });
+
+  it('stops asking after 90 seconds, says that no answer arrived, and "Try again" sends the same key', async () => {
+    const { screen, key } = await stillRunning();
+
+    for (let repeat = 1; repeat <= 30; repeat++) {
+      expect(status(screen)).toEqual([RUNNING]);
+      pass(screen);
+      refuse(screen, RETURN, STILL_RUNNING);
+    }
+
+    expect(alert(screen)).toEqual([NO_ANSWER]);
+    pass(screen);
+    screen.http.expectNone(RETURN);
+    tap(screen, 'Try again');
+    expect(keyOf(sent(screen))).toBe(key);
   });
 });

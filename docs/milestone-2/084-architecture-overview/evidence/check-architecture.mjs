@@ -38,6 +38,8 @@ for (const [, call, argument] of all(read(`${api}/Program.cs`), /\bapp\.(Map\w*)
     mapped.push(`GET ${/Path = "([^"]+)"/.exec(read(`${api}/Health/${argument.slice(0, -'.Path'.length)}.cs`))?.[1]}`);
   } else if (call === 'MapPost' && /^\w+WebhookEndpoint\.Path$/.test(argument)) {
     mapped.push(`POST ${/Path = "([^"]+)"/.exec(read(`${api}/Webhooks/${argument.slice(0, -'.Path'.length)}.cs`))?.[1]}`);
+  } else if (call === 'MapLiveUpdates') {
+    for (const [, path] of all(read(`${api}/LiveUpdates/LiveEndpoints.cs`), /\w+Path = "([^"]+)"/g)) mapped.push(`GET ${path}`);
   } else if (call !== 'MapControllers') differ(`endpoints: a call of Program.cs that this script does not know: ${call}(${argument})`);
 }
 const endpoints = [...controllers, ...mapped];

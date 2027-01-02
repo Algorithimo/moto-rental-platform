@@ -7,7 +7,7 @@
 - Decided by: the repository owner for who asks for the charge (the platform, when it registers the return: PA-93, 2026-12-29); the rest is the recommended option, taken without waiting (D208 to D210 in [milestones.md](../milestones.md))
 - Issue: #66
 
-The simulator is built (#67); how it keeps the charges and what a restart changes is D218 in [milestones.md](../milestones.md). The request of the charge is built (#320, 2026-12-30), as recommended below: one row for each payment, a line of its own in the worker, and D251 to D253 in the same page. The event is received (#68, 2026-12-30): the signature and the time are checked over the bytes, the payment is paid by one conditional statement, and the rental tells its payment; the choices are D254 to D256. The decision did not change. The live channel is not built yet: it is what #69 and #70 build from.
+The simulator is built (#67); how it keeps the charges and what a restart changes is D218 in [milestones.md](../milestones.md). The request of the charge is built (#320, 2026-12-30), as recommended below: one row for each payment, a line of its own in the worker, and D251 to D253 in the same page. The event is received (#68, 2026-12-30): the signature and the time are checked over the bytes, the payment is paid by one conditional statement, and the rental tells its payment; the choices are D254 to D256. The live channel of the API is built (#69, 2027-01-01): its rows are written by triggers of the database, the ids remembered between rounds are the ones of the rows, and the choices are D304 to D308. The decision did not change. The screens are what #70 builds from it.
 
 ## Context and problem
 

@@ -212,7 +212,7 @@ A business use case says what an actor achieves, in the language of the business
   - The same confirmation arrives twice: recorded once.
   - A confirmation that does not come from the provider: refused.
 - **Rules:** none of the numbered rules
-- **Today:** Partial. The platform asks the provider for the charge after each return (#320; the provider is a simulator, built by #67; no real money), receives the confirmation, records it once and refuses one that is not of the provider (#68). The driver reads the state with the rental; seeing it on a screen, without refreshing, is planned: #69 and #70
+- **Today:** Partial. The platform asks the provider for the charge after each return (#320; the provider is a simulator, built by #67; no real money), receives the confirmation, records it once and refuses one that is not of the provider (#68). The driver reads the state with the rental; seeing it on a screen, without refreshing, is planned: #70, over the live channel of the API (#69)
 
 ## Package D: access and operation
 

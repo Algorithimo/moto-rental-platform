@@ -4,7 +4,7 @@ What can go wrong with this system when somebody wants it to, where it is treate
 
 ## 1. How to read this page
 
-**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67 for who asks it for the charges, with #320, and for who receives its events, with #68, and of the photos, with #24, these four on 2026-12-30; and the front end, with #31, and its sign-in, with #32, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day; and the traces and metrics, with #41, on the same day), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
+**Checked at:** 2026-12-29, commit b5b5466 (the rows of the local identity provider, with #27, of who calls the API, with #28, of what belongs to each driver, with #29, of the payment simulator, with #67 for who asks it for the charges, with #320, and for who receives its events, with #68, and of the photos, with #24, these four on 2026-12-30; and the front end, with #31, and its sign-in, with #32, on the same day; and the reason of RK-10, with #57, on the same day; and the state of TM-14, with #303, on the same day; and the traces and metrics, with #41, on the same day; and the live channel, with #69, on 2027-01-01), by reading the code, the templates and the pages. Nothing was attacked or run for it, and the published environment is described from its templates, not from a look at it. A statement about today is true of that commit.
 
 **Sources:** the [risk analysis](risk-analysis.md), the [decisions](milestones.md), the [decision records](adr/README.md), the code in `MotorcycleRental/src`, the templates in `infra`, the pipeline in `.github/workflows`, the local stack in `MotorcycleRental/docker-compose.yml` and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -171,7 +171,7 @@ flowchart TB
 | TB-5 | GitHub and the cloud account | Images, deploys, migrations | A short-lived token that GitHub signs for the branch `main` only (`infra/github-identity.sh`); a change enters `main` by a pull request with its required checks green (`.github/rulesets/main.json`: seven since #31, "Front end" the seventh, applied right after its merge) |
 | TB-6 | The local stack and the rest of the network | Requests to the local services, and what the client agent sends out | The ports answer only to the machine itself (`MotorcycleRental/check-ports.sh`); the client agent reaches the API, the identity provider and one allowed host (`MotorcycleRental/client-agent/proxy/allowed-hosts`) |
 | TB-7 | The platform and the identity provider | Sign-ins, tokens, keys | Locally: a random password for the console, for each test person and for its database (`MotorcycleRental/init-env.sh`), and the port answers only to the machine itself. The API checks signature, issuer, audience and expiry of a token (`MotorcycleRental/src/MotorcycleRental.Api/Security/TokenAuthentication.cs`), and reads the keys by http inside the network of Compose. The page signs a person in with the code flow and PKCE, and keeps the tokens in its memory (`web/src/app/auth/oidc-provider.ts`, #32); the ID token alone also goes in the address of the sign-out, to the provider (`id_token_hint`). Published: it does not exist yet |
-| TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | The simulator asks for one secret to take a charge and for another, at a port apart, to change what it delivers (`MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`); its ports answer only to the machine itself, and it signs each event. The worker sends the secret of the charges in one header, to the one address of its settings, and follows no redirect (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/HttpPaymentProvider.cs`, #320); the amount comes from the rental, never from a request, and what the provider answers is not stored or written to the log beyond its status. The API believes an event only with the signature of the secret of the two sides, checked over the bytes as they came, and a time at most 5 minutes from now (`MotorcycleRental/src/MotorcycleRental.Application/Payments/WebhookVerifier.cs`, #68); with no secret the address does not exist. The secrets are random (`MotorcycleRental/init-env.sh`). The live channel does not exist yet (#69) |
+| TB-8 | The platform and the payment provider | Charge requests, confirmations of payment, live events | The simulator asks for one secret to take a charge and for another, at a port apart, to change what it delivers (`MotorcycleRental/src/MotorcycleRental.PaymentSimulator/Simulator.cs`); its ports answer only to the machine itself, and it signs each event. The worker sends the secret of the charges in one header, to the one address of its settings, and follows no redirect (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Payments/HttpPaymentProvider.cs`, #320); the amount comes from the rental, never from a request, and what the provider answers is not stored or written to the log beyond its status. The API believes an event only with the signature of the secret of the two sides, checked over the bytes as they came, and a time at most 5 minutes from now (`MotorcycleRental/src/MotorcycleRental.Application/Payments/WebhookVerifier.cs`, #68); with no secret the address does not exist. The secrets are random (`MotorcycleRental/init-env.sh`). The live channel (`MotorcycleRental/src/MotorcycleRental.Api/LiveUpdates`, #69) opens only as a WebSocket, to the role of its address, for a page of `Cors:AllowedOrigins` or a program that sends no `Origin`, and ends when the token ends. The token goes in the address, because a browser cannot put a header on a WebSocket: it is accepted there at these two addresses only, and is in no line of the log and in nothing sent to the telemetry (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LiveTokenSecrecyTests.cs`); a proxy put in front of the API has to leave the query out of its own log |
 | TB-9 | The platform and whoever reads its records | Log entries, traces and metrics | The access to the cloud account; the method and the path of a request are cleaned before they are written (`MotorcycleRental/src/MotorcycleRental.Application/Common/LogValue.cs`). Of a trace or a metric only the names of a list leave, with no path, query, message or stack (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry/OnlyAllowedNames.cs`, #41). Locally the dashboard asks for a random token, its page answers only to the machine itself, and what sends to it is not asked who it is: only the containers of its network reach that port, and the client agent is not one of them (`MotorcycleRental/smoke-test.sh`). Published: no telemetry is sent (`infra/api.json`) |
 
 ## 5. Threats
@@ -274,16 +274,16 @@ The other categories have no row: the local stack holds invented data and serves
 
 A token that was changed, or signed by somebody else, is refused (#28, `MotorcycleRental/tests/MotorcycleRental.IntegrationTests/TokenTests.cs`). Repudiation is TM-05. Information disclosure and denial of service depend on the published provider, which is not chosen, and are looked at before the plan of #30.
 
-### TB-8: payment provider and live channel (the channel does not exist yet)
+### TB-8: payment provider and live channel
 
 | # | Boundary | Category | Threat | State | Risk | Where it is treated, accepted or open |
 |---|---|---|---|---|---|---|
 | TM-48 | TB-8 | Spoofing | A confirmation of payment is forged | treated | RK-14 | #68: an event with no signature, with a wrong one or changed after it was signed is refused, and so is an old one (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/PaymentWebhookTests.cs`, `MotorcycleRental/tests/MotorcycleRental.UnitTests/Application/WebhookVerifierTests.cs`). The answer does not say which was wrong |
 | TM-49 | TB-8 | Tampering | The same confirmation is processed twice | treated | RK-14 | #68, D254: one statement of the database pays only what is not paid, also with many deliveries at the same moment (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/PaymentWebhookTests.cs`) |
 | TM-50 | TB-8 | Elevation of privilege | What the simulator offers for tests can be used by a client | treated | none | #67: the controls are at a port of their own with a secret of their own (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/PaymentSimulatorTests.cs`), and the simulator shares no network with the client agent (`MotorcycleRental/smoke-test.sh`) |
-| TM-51 | TB-8 | Information disclosure | A driver receives in the live channel the events of another | open | none | #69 |
+| TM-51 | TB-8 | Information disclosure | A driver receives in the live channel the events of another | treated | none | #69: a payment is sent to the connections of its person, known by the `sub` of the token, and the hubs have no method that a client can call (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LiveUpdatesTests.cs`); each role has its address (`MotorcycleRental/tests/MotorcycleRental.IntegrationTests/LiveAccessTests.cs`). What every driver is told of a motorcycle does not say who rented it |
 
-Repudiation: each event leaves its id with the payment, and a secret shared by the two sides proves nothing to a third person ([ADR 0012](adr/0012-payment-events-and-live-updates.md)). Denial of service is TM-09, which covers the new address too, and a provider that is down holds only its own line.
+Repudiation: each event leaves its id with the payment, and a secret shared by the two sides proves nothing to a third person ([ADR 0012](adr/0012-payment-events-and-live-updates.md)). Denial of service is TM-09, which covers the address of the events and each opening of the live channel; how many connections one person keeps open has no limit (RK-85). A provider that is down holds only its own line.
 
 ### TB-9: logs, traces and monitoring
 
@@ -367,7 +367,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 **Threats whose risk is "none".** The register has no row for them, for one of these reasons:
 
 - they were treated by an issue before they had a row, or before the component was used: TM-11, TM-12, TM-18, TM-32, TM-40, TM-43, TM-44, TM-50, TM-52, TM-58;
-- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-47, TM-51, TM-56;
+- they come with a component that does not exist yet, and its issue answers them: TM-22, TM-23, TM-27, TM-47, TM-56;
 - they are recorded in a decision or in an issue, and not in the register: TM-06 (ADR 0009, D211), TM-07 (D104, D198), TM-41 (#166).
 
 **Risks of the register with no threat here:**
@@ -417,7 +417,7 @@ Questions, not answers. The plan of the issue named answers each one, and says w
 
 ## 9. Traceability
 
-There are 58 threats: 40 treated, 6 accepted and 12 open. 39 come from a risk of the register and 19 have none.
+There are 58 threats: 41 treated, 6 accepted and 11 open. 39 come from a risk of the register and 19 have none.
 
 **Threats by boundary:** TB-1 has 19, TB-2 has 5, TB-3 has 4, TB-4 has 5, TB-5 has 10, TB-6 has 2, TB-7 has 4, TB-8 has 4, TB-9 has 5.
 
@@ -455,7 +455,6 @@ The 10 security risks of the register each have at least one threat.
 | #39 | TM-22 |
 | #40 | TM-23 |
 | #308 | TM-56, TM-57 |
-| #69 | TM-51 |
 | #166 | TM-41 |
 | #302 | TM-39 |
 | #304 | TM-54 |

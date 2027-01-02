@@ -28,7 +28,7 @@ Done on 2027-01-01, by [the plan](plan.md).
 R1 to R10 pass ([browser.txt](evidence/browser.txt), pictures `evidence/37-*.png`), on a disposable copy of the stack, with Edge, and the copy was removed with nothing of others changed.
 
 - The pictures at 1100 and 390 pixels were read beside the states of the prototype. The titles, sentences and order are the same. The differences: the screens are wider and the buttons are not of the whole width (PA-139, D298); the date is a field of the browser, shown in the format of its language, and "Try another day" is not built; "The charge was asked for" and the way to the payment are of #70; a refused date has the red border of a wrong field.
-- The run found no defect of the application. The script needed one correction of its own before it passed.
+- The run of that moment found no defect of the application; the review then found one that the script could not see (next section). The script needed one correction of its own before it passed.
 - The skill `impeccable` was not run.
 
 ## What the review found

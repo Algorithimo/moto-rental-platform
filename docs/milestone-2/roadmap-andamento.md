@@ -42,6 +42,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
+| T90 | #69 Live updates over WebSocket: payment confirmed, availability, notifications | paused | The whole suite and the run on Compose are still to be made | none |
 
 ## T87 - #350
 
@@ -54,6 +55,10 @@ The driver chooses a plan and a free motorcycle, sees the dates and the total be
 ## T89 - #37
 
 The driver chooses the day, sees what the return would cost as the API answers it, confirms and sees the rental closed; a return with no known end is tried again with the same key, and sending one makes the page forget the keys of the requests to rent (D299 to D303). No C# changed. Proofs, limits and what was not checked: [the result](037-driver-return/result.md).
+
+## T90 - #69
+
+The API tells who is connected, over WebSocket, of their payment, of a motorcycle rented or returned and of a new notification. Triggers write each change in the statement of its fact, and each instance reads the changes once a second while it has somebody connected (D304 to D308). No screen uses it: that is #70. Proofs, limits and what was not checked: [the result](069-live-updates/result.md).
 
 ## Open points
 

@@ -1,6 +1,6 @@
 # Architecture overview
 
-Version 1.20, 2027-01-01 (1.20 has the screen of the return, #37; 1.19 has the screens of the rental and what the plans and a rental answer since #36; 1.18 says that a failed attempt to send is not in the trace and that each request for a charge is a trace of its own, #350; 1.17 says how a rental is followed and what `/health/charges` counts, #43; 1.16 has the trace that goes through the messages and the column where it waits, #42; 1.15 has the screens of the driver for the sign-up, the photo and the registration, #35; 1.14 has the traces and the metrics of the API and of the worker, and the dashboard that receives them, #41; 1.13 has the screen of the notifications, #34; 1.12 has the address that receives the events of the payment and the two columns they fill, #68; 1.11 has the screens of the fleet, #33; 1.10 has the charge that the worker asks for: its table, the call to the simulator and the address of its state, #320; 1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31, #32, #320, #68, #34, #41 and #42. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
+Version 1.21, 2027-01-01 (1.21 has the live channel, its two addresses and the table of changes, #69; 1.20 has the screen of the return, #37; 1.19 has the screens of the rental and what the plans and a rental answer since #36; 1.18 says that a failed attempt to send is not in the trace and that each request for a charge is a trace of its own, #350; 1.17 says how a rental is followed and what `/health/charges` counts, #43; 1.16 has the trace that goes through the messages and the column where it waits, #42; 1.15 has the screens of the driver for the sign-up, the photo and the registration, #35; 1.14 has the traces and the metrics of the API and of the worker, and the dashboard that receives them, #41; 1.13 has the screen of the notifications, #34; 1.12 has the address that receives the events of the payment and the two columns they fill, #68; 1.11 has the screens of the fleet, #33; 1.10 has the charge that the worker asks for: its table, the call to the simulator and the address of its state, #320; 1.9 has the front end signing people in and calling the API with their token, #32; 1.8 takes out of `POST /api/rentals` that the licence photo asked before renting is planned, #57; 1.7 adds the front end, #31; 1.6 has the storage of the photos and the endpoint that reads one, #24; 1.5 names the page that is the home of the ports, of the order of the calls and of the states of a rental, #89; 1.4 adds the payment simulator, #67; 1.3 says that each driver reaches only what is theirs and adds the column and the endpoint of it, #29; 1.2 adds the decision record of the payment and of the live channel, #66; 1.1 adds the local identity provider, #27). Checked against the code at commit d9d301f, with the changes of #27, #29, #67, #24, #31, #32, #320, #68, #34, #41 and #42. Written under the owner's standing instruction; approved by the owner on 2026-12-30 ([milestones](milestones.md), LCA). Steps 16 and 17 of the method ([scope](scope.md)).
 
 Derived from the code, the [requirements specification](requirements-specification.md), the [decision records](adr/README.md), the [threat model](threat-model.md) and the issues of [Milestone 2](milestone-2/README.md).
 
@@ -55,7 +55,7 @@ flowchart TB
 
   api -.->|"keys that check a token"| idp
   payment -->|"signed confirmation of a payment"| api
-  api -.->|"live events (#69)"| front
+  api -.->|"what changed, over WebSocket"| front
   api -->|"spans and metrics"| telemetry
   worker -->|"spans and metrics"| telemetry
 ```
@@ -72,7 +72,7 @@ flowchart TB
 | Keycloak | Signs people in and says their role. It starts with a test administrator and a test driver | PostgreSQL: its accounts, roles and keys. Its tokens are asked for by a script, `MotorcycleRental/get-token.sh`, and by the front end (`web/src/app/auth/oidc-provider.ts`, #32) | `MotorcycleRental/keycloak` | exists, on the local stack only; its tokens checked by the API (#28) |
 | Angular front end | Signs people in and shows the areas of their role. The administrator lists and registers motorcycles (#33) and sees the notifications (#34); the driver signs up, sends the photo of the licence and sees their registration (#35), chooses a plan and a free motorcycle, rents and sees their rentals (#36), and returns the motorcycle, seeing the amount before confirming (#37); `/status` says whether the API answers | The API and Keycloak, from the browser. The tokens stay in the memory of the page (D236), but for the ID token, which goes in the address of the sign-out. Its files and `/config.json` are served by nginx | `web` | exists, on the local stack only (#31, #32) |
 | Payment simulator | Accepts a charge request for a rental and later sends a signed payment event. The worker sends that request after each return (#320) | Whatever address it is given: the signed events. In the Compose file that is the API, which checks each and marks the rental as paid (#68) | `MotorcycleRental/src/MotorcycleRental.PaymentSimulator` | exists, on the local stack only (#67) |
-| Live channel | Tells the screens what changed, a part of the API | Front end | – | planned (#69) |
+| Live channel | Tells the open screens what changed, a part of the API: a payment to its driver, a motorcycle rented or returned to every driver, a new notification to every administrator. Each message is a hint that carries ids. Each instance of the API reads the table of changes once a second while somebody is connected to it. `LiveUpdates:Enabled` turns it off | PostgreSQL: reads and removes the changes. The front end will connect to it, planned (#70) | `MotorcycleRental/src/MotorcycleRental.Api/LiveUpdates`, `MotorcycleRental/src/MotorcycleRental.Application/LiveUpdates` | exists, with no screen that uses it yet (#69) |
 | Traces, metrics and their view | The API and the worker send a trace of each request, with its commands of the database, one of each request for a charge, with the call to the payment simulator, and metrics; the trace of a registration goes on in the worker, through the outbox and the message, up to the notification, with no step for an attempt to send that failed (#350); the dashboard keeps them in a temporary file and shows them. Only a list of names leaves (D261), and with no `Telemetry:OtlpEndpoint` nothing is sent | – | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Telemetry`; the dashboard is an image of others, in `MotorcycleRental/docker-compose.yml` | exists, on the local stack only (#41, #42); a rental or a motorcycle is followed by its id with `MotorcycleRental/follow.sh` (#43, [how to](follow-a-rental.md)), its charges included (#350) |
 | Redis | Cache | – | – | deferred (#39), see section 8 |
 
@@ -204,6 +204,15 @@ erDiagram
     timestamptz ClaimedAt
     timestamptz ExpiresAt
   }
+  LiveChanges {
+    uuid Id PK
+    string Kind
+    uuid RecordId
+    string PaymentStatus
+    boolean Available
+    string Subject
+    timestamptz CreatedAt
+  }
 ```
 
 `MotorcycleEvents` holds the id of a motorcycle with no foreign key. `xmin` is a column of PostgreSQL itself, used as the version of a rental and of a driver. `CNHImageUrl` has the name of the photo in the storage; the address the API answers is made from the id of the driver. The two indexes of `Rentals` are unique among the active rentals only; `IdempotencyKeys` has one unique index over `Scope` and `Key` together. The unique index of `Payments` allows one payment for each rental, although the drawing shows many.
@@ -217,6 +226,9 @@ erDiagram
 | `MotorcycleEvents` | The notifications | `Id`, `MotorcycleId`, `EventType`, `EventData`, `Year`, `SourceEventId`, `ProcessedAt`, `CreatedAt`, `UpdatedAt` | `UX_MotorcycleEvents_SourceEventId` | DR-04 |
 | `OutboxMessages` | Events waiting to be sent, and the sent ones for a time | `Id`, `Position`, `Type`, `Payload`, `OccurredAt`, `SentAt`, `Attempts`, `LastError`, `TraceParent`, `CreatedAt`, `UpdatedAt` | – | FR-06 |
 | `IdempotencyKeys` | The first answer to a request, to repeat it | `Id`, `Scope`, `Key`, `RequestHash`, `Status`, `Body`, `ContentType`, `Location`, `ClaimedAt`, `ExpiresAt` | `UX_IdempotencyKeys_Scope_Key` | FR-22 |
+| `LiveChanges` | What the open screens are told, for about an hour | `Id`, `Kind`, `RecordId`, `PaymentStatus`, `Available`, `Subject`, `CreatedAt` | – | FR-29 |
+
+The rows of `LiveChanges` are written by triggers of `Rentals`, `Payments` and `MotorcycleEvents`, in the statement that stores the fact (`MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/20270102015210_LiveChanges.cs`, D304), and never by the C#. They have no foreign key. `Subject` is the person to tell, of a payment only. With nobody connected nobody removes the old ones; the next round does.
 
 A rental returned before #320 has no payment. `EventId` and `ConfirmedAt` are empty until the confirmation arrives (#68), and the worker never writes them.
 
@@ -246,16 +258,14 @@ The API believes a token signed by the identity provider and reads the role in i
 | POST | `/api/rentals/{id}/simulate-return` | Shows what a return would cost | the driver | the driver | FR-23, FR-25 |
 | POST | `/api/rentals/{id}/return` | Returns the motorcycle; takes `Idempotency-Key` | the driver | the driver | FR-24, FR-25, FR-22, FR-26 |
 | POST | `/api/webhooks/payments` | Receives the signed event that says a rental was paid. Exists only with `Payments:Webhook:Secret` set | who has the secret of the events; a token gives nothing here | the payment provider | FR-28 |
+| GET | `/api/live/driver` | Opens the live channel of the drivers, as a WebSocket: their payments and the motorcycles rented and returned. The token goes in the address, and the page has to be of `Cors:AllowedOrigins`. Exists only with `LiveUpdates:Enabled` on; the screens are planned (#70) | driver | driver | FR-29 |
+| GET | `/api/live/administrator` | The same for the administrators: the new notifications; the screens are planned (#70) | administrator | administrator | FR-29 |
 | GET | `/health` | Says that the process answers | anyone | anyone | – |
 | GET | `/health/ready` | Asks the database and the configured broker | anyone | anyone | – |
 | GET | `/health/outbox` | Tells how late the outbox is, in numbers only | administrator | administrator | – |
 | GET | `/health/charges` | Tells how many charges wait, were refused, or were accepted and not confirmed, in numbers only | administrator | administrator | – |
 
 With `Swagger:Enabled` on, the API also serves its document and the page of it, to anyone.
-
-| Method | Path | Planned endpoint | Requirement |
-|---|---|---|---|
-| – | none decided | Live channel over WebSocket, planned (#69) | FR-29 |
 
 ## 6. Decisions
 
@@ -269,7 +279,7 @@ With `Swagger:Enabled` on, the API also serves its document and the page of it, 
 - [0009](adr/0009-idempotency-key.md): a repeated request with the same key gets the first answer.
 - [0010](adr/0010-response-time-measurement.md): the response time is measured by k6.
 - [0011](adr/0011-motorcycle-row-lock.md): a rule about a motorcycle and its rentals is kept by a lock of its row.
-- [0012](adr/0012-payment-events-and-live-updates.md): a payment is confirmed by a signed event of a simulator, and the screens are told over SignalR; of it, the simulator (#67), the request of the charge (#320) and the confirmation (#68) are built.
+- [0012](adr/0012-payment-events-and-live-updates.md): a payment is confirmed by a signed event of a simulator, and the screens are told over SignalR; of it, the simulator (#67), the request of the charge (#320), the confirmation (#68) and the live channel of the API (#69) are built.
 
 ## 7. Qualities
 
@@ -313,7 +323,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 | Index and simpler total, planned (#312) | The list of the available motorcycles leaves the target as the motorcycles grow | [the measurement](milestone-2/039-redis-cache/measurement.md) | measured |
 | Redis, deferred (#39) | The measurement did not show the need for it | [the same measurement](milestone-2/039-redis-cache/measurement.md), D184 | measured, against it |
 | Traces and metrics (#41), through the messages too (#42) | To see where the time of a rental went, a program had to be written | [the program](milestone-1/192-rental-creation-time/measure.mjs), [the result](milestone-1/192-rental-creation-time/result.md) | reasoned |
-| Live channel, planned (#69) | A screen would show a motorcycle already taken. How often is not known | none | none |
+| Live channel (#69) | A screen would show a motorcycle already taken. How often is not known | none | none |
 | Front end (#31) and payment simulator | No technical limitation: the requirements ask for them (FR-32, FR-33, FR-28) | none | none |
 
 ## 9. Limits and known threats
@@ -325,6 +335,7 @@ From the simple to the complex. A part costs something, so it needs a limitation
 - Without a worker, events wait in the outbox and no notification appears; charges wait too.
 - A charge that is never accepted, or that is refused for good, tells nobody: it is seen at `/health/charges` and in the log (RK-73), as is one that was accepted and never confirmed (RK-75, since #43).
 - When the API and the payment provider have different secrets of the events, or clocks more than five minutes apart, every confirmation is refused and the rental goes on waiting; only the log says it (RK-75).
+- A notice of the live channel can be lost: with the channel off, the connection down, or in the instant before the server registers it. It is a hint, and the state is read from the API (planned (#70)).
 - Telemetry is lost, and nothing else, when the dashboard is down, silent or restarted: nobody waits for it, and what was not received is not sent again.
 - Load was measured for the two lists of motorcycles ([measurement](milestone-2/039-redis-cache/measurement.md)) and, small, for the events ([baseline](outbox-baseline.md)). How many requests a second the platform takes as a whole is not known.
 - Nothing runs in the cloud today, so nothing here says how the published environment behaves now.
@@ -337,8 +348,8 @@ The other threats, each with its state, are in sections 5 and 6 of the [threat m
 |---|---|---|
 | 2. Parts | `MotorcycleRental/src`, `web`, `MotorcycleRental/docker-compose.yml`, the issues of the planned parts | – |
 | 3. Where it runs | `MotorcycleRental/docker-compose.yml`, `MotorcycleRental/Dockerfile` | services: 13 |
-| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 7, unique indexes: 10, foreign keys: 3 |
-| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 24, endpoints of controllers: 19 |
+| 4. Data model | `MotorcycleRental/src/MotorcycleRental.Infrastructure/Data/Migrations/AppDbContextModelSnapshot.cs`, data requirements | tables: 8, unique indexes: 10, foreign keys: 3 |
+| 5. Endpoints | `MotorcycleRental/src/MotorcycleRental.Api/Controllers`, `MotorcycleRental/src/MotorcycleRental.Api/Program.cs`, functional requirements, business use cases | endpoints: 26, endpoints of controllers: 19 |
 | 6. Decisions | `docs/adr` | decision records: 11 |
 | 7. Qualities | non-functional requirements | qualities: 16, addressed: 4, planned: 10, open: 2 |
 | 8. Why each part is here | the evidence and the records each row links | – |

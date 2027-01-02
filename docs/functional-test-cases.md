@@ -1,6 +1,6 @@
 # Functional test cases
 
-Version 1.20, 2027-01-01 (1.20 says what proves RK-84, #37; 1.19 takes #37, closed, out of section 9, #37; 1.18 has FT-053 and FT-072 automated and takes #36, closed, out of section 9, with FT-030 among its cases as PA-140 decided, #36; 1.17 says what proves that a failed send is not in the trace and that the charge is found by the rental, #350; 1.16 says what proves the rest of FR-34, #43; 1.15 says what proves the trace of a registration, #42; 1.14 takes #35, closed, out of section 9 and adds the rules of the driver to RK-72, #35; 1.13 says what proves the part of FR-34 that exists, #41; 1.12 takes #34, closed, out of section 9, #34; 1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
+Version 1.21, 2027-01-01 (1.21 has what the live channel tells and refuses, FT-108, FT-117 and FT-118, and in part FT-028, FT-052 and FT-115, and takes #69, closed, out of section 9, #69; 1.20 says what proves RK-84, #37; 1.19 takes #37, closed, out of section 9, #37; 1.18 has FT-053 and FT-072 automated and takes #36, closed, out of section 9, with FT-030 among its cases as PA-140 decided, #36; 1.17 says what proves that a failed send is not in the trace and that the charge is found by the rental, #350; 1.16 says what proves the rest of FR-34, #43; 1.15 says what proves the trace of a registration, #42; 1.14 takes #35, closed, out of section 9 and adds the rules of the driver to RK-72, #35; 1.13 says what proves the part of FR-34 that exists, #41; 1.12 takes #34, closed, out of section 9, #34; 1.11, the confirmation of a payment, in FT-107 to FT-114, and an event of another amount, FT-121, #68; 1.10 takes #33, closed, out of section 9 and says what keeps RK-72, #33; 1.9, the charge of a return, in FT-089, FT-105 and FT-107, and its refusal for good, FT-120, #320; 1.8, the tests that were missing, #323; 1.7, the sign-in in the front end, whose tests are of the project `web`, #32; 1.6, what a return registered before its day charges, as D245 says (#303); 1.5, the photo asked before a rental, #57; 1.1 has the cases of the sign-in that #28 built; 1.2, the ones of what belongs to a driver, #29; 1.3, the one of the payment simulator, #67; 1.4, the photo that is checked by its content, replaced and read back, #24), checked against the code at commit `1c825c5` (#86) and, for the sign-in and what belongs to a driver, with #28 and #29; FT-111, with #67; FT-037, FT-041 to FT-048 and FT-119, with #24; FT-039 and FT-067, with #57; FT-089 and FT-120, with #320. Written under the standing instruction; approved by the owner on 2026-12-30. Steps 20 and 21 of the method ([scope.md](scope.md)). Derived from the [system use cases](system-use-cases.md) and the [test plan](test-plan.md), with the [requirements](requirements-specification.md), the [decision records](adr/README.md) and the tests that exist.
 
 ## 1. How to read this page
 
@@ -89,7 +89,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-025 | SUC-04 main | FR-09, FR-32 | notifications of `AAA1A11`, `BBB2B22` and `CCC3C33`, stored in this order | the list is asked for | the three, `CCC3C33` first, with the total of 3; the first has the year, identifier, model and plate of its event | automated |
 | FT-026 | SUC-04 A1 | FR-09 | none stored; two stored | the list is asked for; the page after the last is asked for | an empty list, with the total of 0; of 2 | automated |
 | FT-027 | SUC-04 A2 | FR-09 | five notifications stored | pages 1 and 2 are asked for, three in a page | three and two, newest first, with the total of 5 in each | automated |
-| FT-028 | SUC-04 A3 | FR-09 | the worker running, the list open | the motorcycle of the cutoff year is registered | the notification is in a later answer of the list, once; on the screen it appears by itself | partly automated: a later request; appearing by itself is planned (#69, #70) |
+| FT-028 | SUC-04 A3 | FR-09 | the worker running, the list open | the motorcycle of the cutoff year is registered | the notification is in a later answer of the list, once; on the screen it appears by itself | partly automated: a later request, and what the administrator is told; the screen is planned (#70) |
 
 ## 5. Driver registration
 
@@ -138,7 +138,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 | FT-049 | SUC-11 main | FR-15, FR-16, FR-33 | motorcycles of `Model A` and `Model B` stored out of order, two of them rented | the available ones and the plans are asked for | the ones with no active rental, by model and then by plate, with their total; the plans of 7, 15, 30, 45 and 50 days, at 30.00, 28.00, 22.00, 20.00 and 18.00 a day, with their totals, the penalty of 20% and 40% on the first two and 50.00 for an extra day | automated |
 | FT-050 | SUC-11 A1 | FR-15, FR-16 | no motorcycle registered; M1 registered and rented | the available ones and the plans are asked for | an empty list, and the five plans | automated |
 | FT-051 | SUC-11 A2 | FR-15 | five motorcycles with no rental | pages 1, 2 and 3 are asked for, two in a page | two, two and one, each motorcycle once, with the total of 5 in each page | automated |
-| FT-052 | SUC-11 A3 | FR-15 | M1 and M2 free, the list open | another driver rents M1; then returns it | the next answer of the list has only M2, and then M1 again; on the screen it changes by itself | partly automated: the next request; changing by itself is planned (#69, #70) |
+| FT-052 | SUC-11 A3 | FR-15 | M1 and M2 free, the list open | another driver rents M1; then returns it | the next answer of the list has only M2, and then M1 again; on the screen it changes by itself | partly automated: the next request, and what each driver is told; the screen is planned (#70) |
 | FT-053 | SUC-11 A4 | FR-16 | today is 10 June 2030, no rental | the plan of 7 days is looked at before renting | the driver knows that the rental would end on 18 June 2030, from the answer of the plans (D287) | automated |
 
 ### SUC-12 Rent a motorcycle
@@ -216,7 +216,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#69, #70) |
+| FT-105 | SUC-16 main | FR-28, FR-29 | R1 just returned, 210.00 to pay | D1 stays on the screen of the return | "waiting for payment", and then "payment confirmed" with no reload, when the provider confirms the charge that the platform asked for | planned (#70) |
 | FT-106 | SUC-16 A1 | FR-29 | R1 waiting for payment, and the live connection dropped | the provider confirms, and then the application reconnects | the screen reads the current state again and shows R1 as paid | planned (#70) |
 | FT-107 | SUC-16 E1 | FR-28 | R1 returned, and a confirmation that never arrives | D1 looks at R1 | R1 is still waiting for payment, and the platform asks the provider for the same charge again each hour | automated |
 | FT-120 | SUC-16 E2 | FR-28 | R1 active, and a provider that refuses the charges | D1 returns M1; the provider accepts charges again; D1 rents M1 again and returns it | the payment of R1 is refused after one request, nobody asks for it again, R1 stays completed, and the new rental is created and charged | automated |
@@ -225,7 +225,7 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-108 | SUC-17 main | FR-28 | R1 returned and waiting for payment | the provider sends a signed event that says R1 was paid | the event is acknowledged, R1 is paid, the id of the event is recorded, and D1 is told | partly automated: all but the last; that D1 is told is planned (#69) |
+| FT-108 | SUC-17 main | FR-28 | R1 returned and waiting for payment | the provider sends a signed event that says R1 was paid | the event is acknowledged, R1 is paid, the id of the event is recorded, and D1 is told | automated |
 | FT-109 | SUC-17 A1 | FR-28 | the event of R1 applied; or R1 waiting for payment | the same event arrives again; twice at the same moment | both are acknowledged, and R1 is marked as paid once | automated |
 | FT-110 | SUC-17 A2 | FR-28 | R1 already paid | another event says that R1 was paid | R1 is not changed again | automated |
 | FT-111 | SUC-17 A3 | FR-28 | R1 waiting for payment, and a receiver that fails; that takes too long | the provider sends the event | it sends the event again, waiting longer each time, and stops when it is acknowledged | automated |
@@ -238,10 +238,10 @@ A driver who rents has sent the photo of the licence, which a rental asks for, u
 
 | Case | Flow | Requirement | Given | When | Then | State |
 |---|---|---|---|---|---|---|
-| FT-115 | SUC-18 main | FR-29 | D1, D3 and an administrator signed in, each with the application open | R1 is paid; M2 is rented; the motorcycle of the cutoff year is registered | D1 sees the payment of R1, and D3 does not; both drivers see M2 leave the list; the administrator sees the new notification. No page is reloaded | planned (#69, #70) |
+| FT-115 | SUC-18 main | FR-29 | D1, D3 and an administrator signed in, each with the application open | R1 is paid; M2 is rented; the motorcycle of the cutoff year is registered | D1 sees the payment of R1, and D3 does not; both drivers see M2 leave the list; the administrator sees the new notification. No page is reloaded | partly automated: what each is told, and that D3 is not told of R1; the screens are planned (#70) |
 | FT-116 | SUC-18 A1 | FR-29 | D3 with the list of motorcycles open, and the live connection dropped | M2 is rented, and then the application reconnects | the list is read again and does not have M2 | planned (#70) |
-| FT-117 | SUC-18 E1 | FR-29 | no token; a token that is not valid | a connection to the live channel | refused, and no event is received | planned (#69) |
-| FT-118 | SUC-18 E2 | FR-29 | D1 signed in | D1 asks for the events of the administrator | refused, and no notification is received | planned (#69) |
+| FT-117 | SUC-18 E1 | FR-29 | no token; a token that is not valid | a connection to the live channel | refused, and no event is received | automated |
+| FT-118 | SUC-18 E2 | FR-29 | D1 signed in | D1 asks for the events of the administrator | refused, and no notification is received | automated |
 
 ## 7. The shared refusals
 
@@ -365,6 +365,11 @@ The tests are in `MotorcycleRental/tests/MotorcycleRental.UnitTests` and `Motorc
 | `ListPagesTests.Walking_the_pages_returns_every_row_once_in_the_order_of_the_list` | integration | FT-012, FT-015, FT-049, FT-051, FT-075 |
 | `ListPagesTests.With_no_parameters_the_first_page_has_the_default_size_and_the_total` | integration | FT-012, FT-072 |
 | `ListPagesTests.With_nothing_stored_the_list_is_empty_with_a_total_of_zero` | integration | FT-074 |
+| `LiveAccessTests.The_address_of_another_role_does_not_open` | integration | FT-118 |
+| `LiveAccessTests.With_no_good_token_nothing_opens` | integration | FT-117 |
+| `LiveNotificationTests.A_notification_that_the_worker_stores_reaches_the_administrator_and_no_driver` | integration | FT-028, FT-115 |
+| `LiveUpdatesTests.A_motorcycle_rented_and_returned_is_told_to_every_driver_without_who_rented_it` | integration | FT-052, FT-115 |
+| `LiveUpdatesTests.The_confirmation_of_a_payment_reaches_its_driver_in_every_open_page_and_nobody_else` | integration | FT-108, FT-115 |
 | `MotorcycleNotificationTests.A_motorcycle_of_the_cutoff_year_produces_one_stored_notification_and_its_event_is_marked_as_sent` | integration | FT-022 |
 | `MotorcycleNotificationTests.With_the_broker_stopped_a_registration_succeeds_and_its_notification_appears_after_the_broker_returns` | integration | FT-022 |
 | `MotorcyclePlateTests.A_plate_in_small_letters_or_with_spaces_is_registered_and_kept_in_capitals` | integration | FT-016, FT-020 |
@@ -465,7 +470,6 @@ The owner approved this list on 2026-12-30 (PA-96 of the [progress page](milesto
 | Issue | Cases | Why |
 |---|---|---|
 | #38 | FT-001, FT-019, FT-025, FT-029, FT-041, FT-054, FT-089 | The happy path from end to end |
-| #69 | FT-028, FT-052, FT-105, FT-108, FT-115, FT-117, FT-118 | Brings the live channel |
 | #70 | FT-028, FT-052, FT-105 to FT-107, FT-115, FT-116 | Shows the payment and the live changes |
 
 Cases that no screen issue receives: FT-002, FT-005 to FT-011, FT-016, FT-017, FT-038, FT-040, FT-044, FT-046, FT-059, FT-061, FT-069, FT-074 to FT-077, FT-085, FT-095, FT-097, FT-103, FT-109, FT-110, FT-112 to FT-114, FT-117, FT-118, FT-119, FT-120, FT-121
@@ -476,13 +480,13 @@ The first eight are of the identity provider and of the API. The others need a r
 
 None. #323 wrote the tests that this list had (PA-95, decided by the owner on 2026-12-30), and with them the ones of the sentences of 405 and 415 (section 7).
 
-Proved in part only because the rest is planned: FT-028, FT-052, FT-108
+Proved in part only because the rest is planned: FT-028, FT-052, FT-115
 
 ## 10. Traceability
 
 Counts by identifier: FT 121
 
-Counts: cases: 121; main flows: 15; alternative flows: 46; exceptions: 60; automated: 108; automated and checked by a script: 2; partly automated: 3; no test: 0; planned: 6; checked by a script: 2; partly checked by a script: 0; tests: 189; requirements with a case: 29; requirements with no case: 5.
+Counts: cases: 121; main flows: 15; alternative flows: 46; exceptions: 60; automated: 111; automated and checked by a script: 2; partly automated: 3; no test: 0; planned: 3; checked by a script: 2; partly checked by a script: 0; tests: 194; requirements with a case: 29; requirements with no case: 5.
 
 ### System use cases to cases
 
@@ -572,3 +576,4 @@ The high risks are in section 4 of the [test plan](test-plan.md). These are the 
 | RK-75 | FT-112, FT-113. That the two sides of the local stack have the same secret is checked by `MotorcycleRental/smoke-test.sh` |
 | RK-83 | FT-019, FT-029, FT-054, the three requests of a screen that store something. What the screen says when no answer comes is proved by the tests of `web/` (UT-068, `web/src/app/rental/confirm.spec.ts`) and by the browser check of #36 |
 | RK-84 | FT-078, FT-089, the simulation and the return, which take the date of the field. What the field does while it is typed in, which no answer of the API shows, is proved by `return.spec.ts: does not write back what is being typed` (web) and by R10 of the browser check of #37 |
+| RK-85 | FT-115, the pages that are open at the same time. That one that does not read is closed and holds nobody is proved by `LiveUpdatesTests.A_client_that_stops_reading_holds_nobody_and_loses_its_connection` (integration) |

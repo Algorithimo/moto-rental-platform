@@ -9,11 +9,11 @@ import { ApiClient, Rental, Simulation } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
 import { oneRental } from './one-rental';
-import { tellsTheEnd } from './rental-refusals';
+import { NOT_ACTIVE, said, tellsTheEnd } from './rental-refusals';
 
 /** "refused": the date was not accepted. "failed": the simulation brought nothing. */
 type State =
-  | { at: 'form' }
+  | { at: 'form' | 'not-active' }
   | { at: 'calculating' }
   | { at: 'amount' | 'confirm' | 'registering'; simulation: Simulation }
   | { at: 'done'; simulation: Simulation; rental: Rental }
@@ -34,6 +34,14 @@ type State =
       </div>
       <div class="actions"><a class="button main" routerLink="/rentals">See my rentals</a></div>
     } @else if (rental(); as rental) {
+      @if (at.at === 'not-active') {
+        <div class="message bad" role="alert">
+          <span class="mark" aria-hidden="true">!</span>
+          <p>Rental is not active</p>
+        </div>
+        <p class="ended">It was already returned.</p>
+        <div class="actions"><a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a></div>
+      } @else {
       @if (at.at === 'done') {
         <div class="message good" role="status">
           <span class="mark" aria-hidden="true">✓</span>
@@ -142,6 +150,7 @@ type State =
           </div>
         }
       }
+      }
     } @else if (failure(); as sentence) {
       <app-failed-read [sentence]="sentence" (again)="read()" />
     } @else {
@@ -165,7 +174,12 @@ export class ReturnRental {
   private running?: Subscription;
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly one = oneRental((rental) => this.date.set(suggested(rental)));
+  private readonly one = oneRental((rental) => {
+    this.date.set(suggested(rental));
+    if (rental.status !== 'Active') {
+      this.state.set({ at: 'not-active' });
+    }
+  });
   protected readonly rental = this.one.rental;
   protected readonly notFound = this.one.notFound;
   protected readonly failure = this.one.failure;
@@ -193,7 +207,9 @@ export class ReturnRental {
     if (error.status === 401 || error.status === 403) {
       return;
     }
-    if (error.status === 404) {
+    if (said(error, NOT_ACTIVE)) {
+      this.state.set({ at: 'not-active' });
+    } else if (error.status === 404) {
       this.one.notFound.set(true);
     } else {
       this.state.set({ at: tellsTheEnd(error) ? 'refused' : 'failed', sentence: sentenceOf(error) });
@@ -209,7 +225,10 @@ export class ReturnRental {
     this.running = this.api
       .returnMotorcycle(this.one.id, this.date(), crypto.randomUUID())
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((rental) => this.state.set({ at: 'done', simulation, rental }));
+      .subscribe({
+        next: (rental) => this.state.set({ at: 'done', simulation, rental }),
+        error: (error: HttpErrorResponse) => said(error, NOT_ACTIVE) && this.state.set({ at: 'not-active' }),
+      });
   }
 
   /** The month and the year of the start are said only when the end has another (the prototype, "11 to 18 June 2030"). */

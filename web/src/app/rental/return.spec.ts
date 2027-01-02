@@ -355,3 +355,41 @@ describe('return, returning', () => {
     expect(facts(screen)).toEqual(['Return date15 June 2030', 'Days used3', 'Final amountR$ 138.00']);
   });
 });
+
+const NOT_ACTIVE = problem(409, 'Rental is not active');
+
+describe('return, a rental that is not active', () => {
+  async function notActive(screen: Screen) {
+    expect(screen.said('h1')).toEqual(['Return the motorcycle']);
+    expect(alert(screen)).toEqual(['Rental is not active']);
+    expect(screen.said('p.ended')).toEqual(['It was already returned.']);
+    expect(actions(screen)).toEqual(['See the rental']);
+    expect(screen.link('See the rental').getAttribute('href')).toBe(`/rentals/${ACTIVE.id}`);
+    expect(screen.all('input, .facts')).toEqual([]);
+  }
+
+  it('UT-094 says so when the amount is asked', async () => {
+    const screen = await opened();
+    tap(screen, 'See the amount');
+
+    refuse(screen, SIMULATE, NOT_ACTIVE);
+
+    await notActive(screen);
+  });
+
+  it('UT-094 says so when the return is confirmed', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+
+    refuse(screen, RETURN, NOT_ACTIVE);
+
+    await notActive(screen);
+  });
+
+  it('UT-094 says so when the address of a returned rental is opened, and asks for no return', async () => {
+    const screen = await opened(RETURNED);
+
+    await notActive(screen);
+    screen.http.expectNone(() => true);
+  });
+});

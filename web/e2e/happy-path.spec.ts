@@ -48,4 +48,18 @@ test('the administrator registers a motorcycle and sees its notification', async
     await expect(row.getByRole('cell')).toHaveText([motorcycle.plate, motorcycle.identifier, motorcycle.year, motorcycle.model]);
     await expect(page.getByText('Page 1 of 1, 1 motorcycle')).toBeVisible();
   });
+
+  await test.step('2. the administrator sees its notification', async () => {
+    await page.getByRole('link', { name: 'See the notifications' }).click();
+    // UT-023: the worker stores it some seconds after the registration, and the link of the open screen reads nothing again
+    const row = page.getByRole('row').filter({ hasText: motorcycle.plate });
+    await expect(async () => {
+      await menu(page).getByRole('link', { name: 'Motorcycles' }).click();
+      await menu(page).getByRole('link', { name: 'Notifications' }).click();
+      await expect(row).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 60_000, intervals: [1_000, 5_000] });
+    await expect(row.getByRole('cell').nth(2)).toHaveText(motorcycle.identifier);
+    await expect(row.getByRole('cell').nth(3)).toHaveText(motorcycle.model);
+    await expect(row.getByRole('cell').nth(4)).toHaveText(motorcycle.year);
+  });
 });

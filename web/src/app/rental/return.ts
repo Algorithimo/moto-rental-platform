@@ -1,8 +1,9 @@
 import { CurrencyPipe, DatePipe, formatDate } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { ApiClient, Rental, Simulation } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
@@ -14,7 +15,8 @@ import { tellsTheEnd } from './rental-refusals';
 type State =
   | { at: 'form' }
   | { at: 'calculating' }
-  | { at: 'amount' | 'confirm'; simulation: Simulation }
+  | { at: 'amount' | 'confirm' | 'registering'; simulation: Simulation }
+  | { at: 'done'; simulation: Simulation; rental: Rental }
   | { at: 'refused'; sentence: string }
   | { at: 'failed'; sentence: string };
 
@@ -24,7 +26,7 @@ type State =
   imports: [CurrencyPipe, DatePipe, FailedRead, RouterLink],
   template: `
     @let at = state();
-    <h1 tabindex="-1">{{ at.at === 'confirm' ? 'Confirm the return' : 'Return the motorcycle' }}</h1>
+    <h1 tabindex="-1">{{ title() }}</h1>
     @if (notFound()) {
       <div class="message bad" role="alert">
         <span class="mark" aria-hidden="true">!</span>
@@ -32,8 +34,35 @@ type State =
       </div>
       <div class="actions"><a class="button main" routerLink="/rentals">See my rentals</a></div>
     } @else if (rental(); as rental) {
-      @if (at.at === 'confirm') {
-        <p class="question">Return on {{ at.simulation.returnDate | date: 'd MMMM y' }} for {{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}? It cannot be undone</p>
+      @if (at.at === 'done') {
+        <div class="message good" role="status">
+          <span class="mark" aria-hidden="true">✓</span>
+          <p>Returned. {{ at.rental.finalAmount | currency: 'BRL' : 'R$ ' }}</p>
+        </div>
+        <dl class="facts">
+          <div>
+            <dt>Return date</dt>
+            <dd>{{ at.rental.returnDate | date: 'd MMMM y' }}</dd>
+          </div>
+          <div>
+            <dt>Days used</dt>
+            <dd>{{ at.simulation.totalDays }}</dd>
+          </div>
+          <div class="total">
+            <dt>Final amount</dt>
+            <dd>{{ at.rental.finalAmount | currency: 'BRL' : 'R$ ' }}</dd>
+          </div>
+        </dl>
+        <div class="actions"><a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a></div>
+      } @else if (at.at === 'confirm' || at.at === 'registering') {
+        @if (at.at === 'confirm') {
+          <p class="question">Return on {{ at.simulation.returnDate | date: 'd MMMM y' }} for {{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}? It cannot be undone</p>
+        } @else {
+          <div class="message busy" role="status">
+            <span class="mark" aria-hidden="true"></span>
+            <p>Registering the return</p>
+          </div>
+        }
         <dl class="facts">
           <div>
             <dt>Return date</dt>
@@ -49,8 +78,10 @@ type State =
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="main">Confirm the return</button>
-          <button type="button" class="second" (click)="state.set({ at: 'amount', simulation: at.simulation })">Go back</button>
+          <button type="button" class="main" [disabled]="at.at !== 'confirm'" (click)="send(at.simulation)">Confirm the return</button>
+          @if (at.at === 'confirm') {
+            <button type="button" class="second" (click)="state.set({ at: 'amount', simulation: at.simulation })">Go back</button>
+          }
         </div>
       } @else {
         <p class="period">Your rental of {{ rental.plan.replace('Days', '') }} days, {{ rental.startDate | date: firstDayOf(rental) }} to {{ rental.expectedEndDate | date: 'd MMMM y' }}.</p>
@@ -124,6 +155,14 @@ type State =
 export class ReturnRental {
   protected readonly date = signal('');
   protected readonly state = signal<State>({ at: 'form' });
+  protected readonly title = computed(() => {
+    const { at } = this.state();
+    if (at === 'done') {
+      return 'Motorcycle returned';
+    }
+    return at === 'confirm' || at === 'registering' ? 'Confirm the return' : 'Return the motorcycle';
+  });
+  private running?: Subscription;
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly one = oneRental((rental) => this.date.set(suggested(rental)));
@@ -159,6 +198,18 @@ export class ReturnRental {
     } else {
       this.state.set({ at: tellsTheEnd(error) ? 'refused' : 'failed', sentence: sentenceOf(error) });
     }
+  }
+
+  protected send(simulation: Simulation): void {
+    // a second press can arrive before the screen draws the button closed
+    if (this.running && !this.running.closed) {
+      return;
+    }
+    this.state.set({ at: 'registering', simulation });
+    this.running = this.api
+      .returnMotorcycle(this.one.id, this.date(), crypto.randomUUID())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((rental) => this.state.set({ at: 'done', simulation, rental }));
   }
 
   /** The month and the year of the start are said only when the end has another (the prototype, "11 to 18 June 2030"). */

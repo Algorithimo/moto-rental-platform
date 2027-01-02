@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ACTIVE } from '../api/testing';
 import { ok, openedAt } from '../motorcycles/testing';
 import { openedAsDriver } from '../registration/testing';
-import { EARLY, LATE, NO_PENALTY, ON_DAY, START_DAY } from './testing';
+import { EARLY, LATE, NO_PENALTY, ON_DAY, RETURNED, START_DAY } from './testing';
 
 const RENTAL_URL = `http://api.test/api/rentals/${ACTIVE.id}`;
 const ADDRESS = `/rentals/${ACTIVE.id}/return`;
@@ -292,5 +292,66 @@ describe('return, the confirmation', () => {
     expect(dateField(screen).value).toBe('2030-06-14');
     expect(actions(screen)).toEqual(['Return this motorcycle']);
     screen.http.expectNone(() => true);
+  });
+});
+
+const sent = (screen: Screen) => screen.http.expectOne(RETURN);
+const keyOf = (request: ReturnType<typeof sent>) => request.request.headers.get('Idempotency-Key')!;
+
+/** Answers the return that left, and gives its key. */
+function returned(screen: Screen, rental: object = RETURNED) {
+  const request = sent(screen);
+  request.flush(ok(rental));
+  screen.harness.detectChanges();
+  return keyOf(request);
+}
+
+describe('return, returning', () => {
+  it('UT-091 says that it is registering the return, with the button closed', async () => {
+    const screen = await confirming();
+
+    tap(screen, 'Confirm the return');
+
+    expect(status(screen)).toEqual(['Registering the return']);
+    expect(screen.button('Confirm the return').disabled).toBe(true);
+    expect(actions(screen)).toEqual(['Confirm the return']);
+    expect(facts(screen)).toEqual(CLOSING);
+    const request = sent(screen);
+    expect(request.request.body).toEqual({ returnDate: '2030-06-14' });
+    expect(keyOf(request)).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('sends one request for two presses before the screen is drawn again', async () => {
+    const screen = await confirming();
+
+    screen.button('Confirm the return').click();
+    screen.button('Confirm the return').click();
+    screen.harness.detectChanges();
+
+    sent(screen);
+  });
+
+  it('UT-092 says that it was returned, with what was charged, and leads to the rental', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+
+    returned(screen);
+
+    expect(screen.said('h1')).toEqual(['Motorcycle returned']);
+    expect(status(screen)).toEqual(['✓Returned. R$ 114.00']);
+    expect(facts(screen)).toEqual(CLOSING);
+    expect(actions(screen)).toEqual(['See the rental']);
+    expect(screen.link('See the rental').getAttribute('href')).toBe(`/rentals/${ACTIVE.id}`);
+    expect(screen.page().textContent).not.toContain('charge was asked');
+  });
+
+  it('UT-092 shows the date and the amount of the answer of the return, and the days used of the simulation (D300)', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+
+    returned(screen, { ...RETURNED, returnDate: '2030-06-15T00:00:00', finalAmount: 138 });
+
+    expect(status(screen)).toEqual(['✓Returned. R$ 138.00']);
+    expect(facts(screen)).toEqual(['Return date15 June 2030', 'Days used3', 'Final amountR$ 138.00']);
   });
 });

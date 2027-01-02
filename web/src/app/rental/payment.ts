@@ -2,7 +2,7 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { Subscription, takeWhile, timer } from 'rxjs';
+import { takeWhile, timer } from 'rxjs';
 
 import { ApiClient, Rental } from '../api/api-client';
 import { askAgain } from '../api/ask-again';
@@ -55,8 +55,6 @@ export class Payment {
   private readonly focus = focusAfterRender();
   private readonly stopped = signal(false);
   private readonly late = signal(false);
-  private running?: Subscription;
-  private lateTimer?: Subscription;
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly one = oneRental((rental) => this.ask(rental));
@@ -89,18 +87,16 @@ export class Payment {
     this.focus('h1');
   }
 
-  /** Asks again only while the charge is not settled. */
+  /** Asks again only while the charge is not settled. Called once: by the first read that works. */
   private ask(rental: Rental): void {
     // 60 seconds from the first read shown, past the three repeats of the provider (D327)
-    this.lateTimer ??= timer(60_000)
+    timer(60_000)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.late.set(true));
-    this.running?.unsubscribe();
-    this.stopped.set(false);
     if (!unsettled(rental)) {
       return;
     }
-    this.running = askAgain(() => this.api.rental(this.one.id), this.stopped)
+    askAgain(() => this.api.rental(this.one.id), this.stopped)
       .pipe(
         takeWhile(unsettled, true),
         takeUntilDestroyed(this.destroyRef),

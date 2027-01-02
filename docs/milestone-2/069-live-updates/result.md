@@ -42,6 +42,7 @@ The whole suite: 901 unit and 901 integration tests before, 924 and 960 after, n
 - The addresses of the negotiation of SignalR are refused by this code. To ask for WebSocket alone does not close them.
 - SignalR adds spans of its own to the traces, and the framework writes the whole address in one line of the log of Development, token included. Both are off.
 - **A defect found before the merge.** Against a database that accepts and never answers, the first round took 34 s and not its limit: cancelling the command does not stop Npgsql before the 30 s of its own limit. The test had passed, because it waited up to 40 s. It now waits 20 s, was seen red, and the limit of the round is the one of the command too.
+- **The unpublished commits were rewritten before the first push.** The scanner of the gate took the example key of the WebSocket standard (RFC 6455), written in `page.mjs`, for a secret. It opened nothing, but every commit counts, so a correction on top would still be refused. The key is now random at each run, `.gitleaks.toml` was not touched, and the proof on Compose was run again.
 - RK-85 was added: nothing limits how many connections one person keeps open.
 - `check-architecture.mjs`, of #84, reads the two addresses from `LiveEndpoints.cs`.
 - While this waited, `main` received #38 and step 1 of #70. Decisions and risks kept their numbers; the task is T92 and not T90.

@@ -645,3 +645,68 @@ describe('return, leaving the screen', () => {
     screen.http.expectNone(RETURN);
   });
 });
+
+describe('return, the focus and the period', () => {
+  const title = (screen: Screen) => screen.all('h1')[0];
+
+  async function focused(screen: Screen) {
+    await screen.harness.fixture.whenStable();
+    return document.activeElement;
+  }
+
+  it('moves the focus to the title when it opens and as each state arrives, for who uses the keyboard', async () => {
+    const screen = await opened();
+    const onTitle = async () => {
+      expect(await focused(screen)).toBe(title(screen));
+      title(screen).blur();
+    };
+    await onTitle();
+    tap(screen, 'See the amount');
+    await onTitle();
+    answerAmount(screen);
+    await onTitle();
+    tap(screen, 'Return this motorcycle');
+    await onTitle();
+    tap(screen, 'Go back');
+    await onTitle();
+    tap(screen, 'Return this motorcycle');
+    tap(screen, 'Confirm the return');
+    await onTitle();
+    lose(screen);
+    await onTitle();
+    tap(screen, 'Try again');
+    refuse(screen, RETURN, AFTER_END);
+    await onTitle();
+    tap(screen, 'Choose the date again');
+
+    expect(await focused(screen)).toBe(dateField(screen));
+  });
+
+  it('moves it as a return is done, and as a simulation fails', async () => {
+    const screen = await confirming();
+    tap(screen, 'Confirm the return');
+    title(screen).blur();
+    returned(screen);
+    expect(await focused(screen)).toBe(title(screen));
+  });
+
+  it('leaves it on the date while the date is typed', async () => {
+    const screen = await amount();
+    await focused(screen);
+    dateField(screen).focus();
+
+    type(screen, '2030-06-18');
+
+    expect(await focused(screen)).toBe(dateField(screen));
+  });
+
+  it.each([
+    ['in one month', '2030-06-11', '2030-06-18', '11 to 18 June 2030'],
+    ['in two months', '2030-06-11', '2030-07-11', '11 June to 11 July 2030'],
+    ['in two years', '2030-12-20', '2031-01-03', '20 December 2030 to 3 January 2031'],
+  ])('says the period %s', async (_, start, end, said) => {
+    const screen = await opened({ ...ACTIVE, startDate: `${start}T00:00:00`, expectedEndDate: `${end}T00:00:00` });
+
+    expect(screen.said('p.period')).toEqual([`Your rental of 7 days, ${said}.`]);
+  });
+});

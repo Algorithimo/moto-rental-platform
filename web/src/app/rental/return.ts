@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import { ApiClient, Rental, Simulation } from '../api/api-client';
 import { refusalOf, sentenceOf } from '../api/refusal';
 import { FailedRead } from '../tell/failed-read';
+import { focusAfterRender } from '../tell/focus';
 import { oneRental } from './one-rental';
 import { Renting } from './renting';
 import { NOT_ACTIVE, said, STILL_RUNNING, tellsTheEnd } from './rental-refusals';
@@ -47,44 +48,35 @@ type State =
         <p class="ended">It was already returned.</p>
         <div class="actions"><a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a></div>
       } @else {
-      @if (at.at === 'done') {
-        <div class="message good" role="status">
-          <span class="mark" aria-hidden="true">✓</span>
-          <p>Returned. {{ at.rental.finalAmount | currency: 'BRL' : 'R$ ' }}</p>
-        </div>
-        <dl class="facts">
-          <div>
-            <dt>Return date</dt>
-            <dd>{{ at.rental.returnDate | date: 'd MMMM y' }}</dd>
-          </div>
-          <div>
-            <dt>Days used</dt>
-            <dd>{{ at.simulation.totalDays }}</dd>
-          </div>
-          <div class="total">
-            <dt>Final amount</dt>
-            <dd>{{ at.rental.finalAmount | currency: 'BRL' : 'R$ ' }}</dd>
-          </div>
-        </dl>
-        <div class="actions"><a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a></div>
-      } @else if (at.at === 'confirm' || at.at === 'registering' || at.at === 'running' || at.at === 'unknown') {
-        @if (at.at === 'unknown') {
-          <div class="message bad" role="alert">
-            <span class="mark" aria-hidden="true">!</span>
-            <p>{{ at.sentence }}</p>
-          </div>
-        } @else if (at.at === 'confirm') {
-          <p class="question">Return on {{ at.simulation.returnDate | date: 'd MMMM y' }} for {{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}? It cannot be undone</p>
-        } @else {
-          <div class="message busy" role="status">
-            <span class="mark" aria-hidden="true"></span>
-            <p>{{ at.at === 'running' ? 'Your first request is still being processed. Trying again in a moment' : 'Registering the return' }}</p>
-          </div>
+      @if (at.at === 'done' || at.at === 'confirm' || at.at === 'registering' || at.at === 'running' || at.at === 'unknown') {
+        @let end = at.at === 'done' ? { date: at.rental.returnDate, amount: at.rental.finalAmount } : { date: at.simulation.returnDate, amount: at.simulation.finalAmount };
+        @switch (at.at) {
+          @case ('done') {
+            <div class="message good" role="status">
+              <span class="mark" aria-hidden="true">✓</span>
+              <p>Returned. {{ end.amount | currency: 'BRL' : 'R$ ' }}</p>
+            </div>
+          }
+          @case ('confirm') {
+            <p class="question">Return on {{ end.date | date: 'd MMMM y' }} for {{ end.amount | currency: 'BRL' : 'R$ ' }}? It cannot be undone</p>
+          }
+          @case ('unknown') {
+            <div class="message bad" role="alert">
+              <span class="mark" aria-hidden="true">!</span>
+              <p>{{ at.sentence }}</p>
+            </div>
+          }
+          @default {
+            <div class="message busy" role="status">
+              <span class="mark" aria-hidden="true"></span>
+              <p>{{ at.at === 'running' ? 'Your first request is still being processed. Trying again in a moment' : 'Registering the return' }}</p>
+            </div>
+          }
         }
         <dl class="facts">
           <div>
             <dt>Return date</dt>
-            <dd>{{ at.simulation.returnDate | date: 'd MMMM y' }}</dd>
+            <dd>{{ end.date | date: 'd MMMM y' }}</dd>
           </div>
           <div>
             <dt>Days used</dt>
@@ -92,13 +84,17 @@ type State =
           </div>
           <div class="total">
             <dt>Final amount</dt>
-            <dd>{{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}</dd>
+            <dd>{{ end.amount | currency: 'BRL' : 'R$ ' }}</dd>
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="main" [disabled]="at.at === 'registering' || at.at === 'running'" (click)="send(at.simulation)">{{ at.at === 'unknown' ? 'Try again' : 'Confirm the return' }}</button>
+          @if (at.at === 'done') {
+            <a class="button main" [routerLink]="['/rentals', rental.id]">See the rental</a>
+          } @else {
+            <button type="button" class="main" [disabled]="at.at === 'registering' || at.at === 'running'" (click)="send(at.simulation)">{{ at.at === 'unknown' ? 'Try again' : 'Confirm the return' }}</button>
+          }
           @if (at.at === 'confirm') {
-            <button type="button" class="second" (click)="state.set({ at: 'amount', simulation: at.simulation })">Go back</button>
+            <button type="button" class="second" (click)="show({ at: 'amount', simulation: at.simulation })">Go back</button>
           }
         </div>
       } @else {
@@ -152,11 +148,11 @@ type State =
             </div>
           </dl>
           <div class="actions">
-            <button type="button" class="main" (click)="state.set({ at: 'confirm', simulation: at.simulation })">Return this motorcycle</button>
+            <button type="button" class="main" (click)="show({ at: 'confirm', simulation: at.simulation })">Return this motorcycle</button>
           </div>
         } @else if (at.at === 'refused' && at.of === 'return') {
           <div class="actions">
-            <button type="button" class="main" (click)="state.set({ at: 'form' })">Choose the date again</button>
+            <button type="button" class="main" (click)="chooseAgain()">Choose the date again</button>
           </div>
         } @else {
           <div class="actions">
@@ -185,6 +181,7 @@ export class ReturnRental {
     }
     return at === 'confirm' || at === 'registering' || at === 'running' || at === 'unknown' ? 'Confirm the return' : 'Return the motorcycle';
   });
+  private readonly focus = focusAfterRender();
   private running?: Subscription;
   /** Of the return whose end is not known: kept while the screen is open (D301). */
   private key?: string;
@@ -202,19 +199,24 @@ export class ReturnRental {
   protected readonly failure = this.one.failure;
   protected readonly read = this.one.read;
 
+  constructor() {
+    this.focus('h1');
+  }
+
   /** What was said is of the date of before: an amount is never beside another one. */
   protected change(date: string): void {
     this.date.set(date);
+    // not "show": the focus stays on the date that is being typed
     this.state.set({ at: 'form' });
   }
 
   protected simulate(): void {
-    this.state.set({ at: 'calculating' });
+    this.show({ at: 'calculating' });
     this.api
       .simulateReturn(this.one.id, this.date())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (simulation) => this.state.set({ at: 'amount', simulation }),
+        next: (simulation) => this.show({ at: 'amount', simulation }),
         error: (error: HttpErrorResponse) => this.notSimulated(error),
       });
   }
@@ -224,7 +226,7 @@ export class ReturnRental {
       return;
     }
     const sentence = sentenceOf(error);
-    this.state.set(tellsTheEnd(error) ? { at: 'refused', sentence, of: 'simulation' } : { at: 'failed', sentence });
+    this.show(tellsTheEnd(error) ? { at: 'refused', sentence, of: 'simulation' } : { at: 'failed', sentence });
   }
 
   private notReturned(error: HttpErrorResponse, simulation: Simulation): void {
@@ -235,11 +237,11 @@ export class ReturnRental {
       return;
     }
     if (tellsTheEnd(error)) {
-      this.state.set({ at: 'refused', sentence: sentenceOf(error), of: 'return' });
+      this.show({ at: 'refused', sentence: sentenceOf(error), of: 'return' });
     } else {
       // after 90 seconds of "still running" the first request has not answered either
       const answered = refusalOf(error).answered && !said(error, STILL_RUNNING);
-      this.state.set({ at: 'unknown', simulation, sentence: answered ? sentenceOf(error) : NO_ANSWER });
+      this.show({ at: 'unknown', simulation, sentence: answered ? sentenceOf(error) : NO_ANSWER });
     }
   }
 
@@ -250,9 +252,10 @@ export class ReturnRental {
       return true;
     }
     if (said(error, NOT_ACTIVE)) {
-      this.state.set({ at: 'not-active' });
+      this.show({ at: 'not-active' });
     } else if (error.status === 404) {
       this.one.notFound.set(true);
+      this.focus('h1');
     } else {
       return false;
     }
@@ -264,20 +267,31 @@ export class ReturnRental {
     if (this.running && !this.running.closed) {
       return;
     }
-    this.state.set({ at: 'registering', simulation });
+    this.show({ at: 'registering', simulation });
     // before the answer, which can be lost too (D302)
     this.renting.forget();
     this.running = this.api
       .returnMotorcycle(this.one.id, this.date(), (this.key ??= crypto.randomUUID()))
       .pipe(
-        repeatWhileStillRunning(() => this.state.set({ at: 'running', simulation })),
+        repeatWhileStillRunning(() => this.show({ at: 'running', simulation })),
         // after the repeats: leaving the screen also ends the wait for the next one
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (rental) => this.state.set({ at: 'done', simulation, rental }),
+        next: (rental) => this.show({ at: 'done', simulation, rental }),
         error: (error: HttpErrorResponse) => this.notReturned(error, simulation),
       });
+  }
+
+  protected chooseAgain(): void {
+    this.state.set({ at: 'form' });
+    this.focus('#return-date');
+  }
+
+  /** A new state, and the focus on the title: the button that was pressed closes or goes, and would take the focus with it. */
+  protected show(state: State): void {
+    this.state.set(state);
+    this.focus('h1');
   }
 
   /** The month and the year of the start are said only when the end has another (the prototype, "11 to 18 June 2030"). */

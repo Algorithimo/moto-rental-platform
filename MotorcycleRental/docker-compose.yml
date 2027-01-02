@@ -252,6 +252,8 @@ services:
     environment:
       # The worker asks for the charges (#320), and the API receives their events (#68)
       Webhook__Url: http://api:8080/api/webhooks/payments
+      # Seconds from the charge to its confirmation. The end-to-end test asks for more, to see the payment waiting (#70).
+      Webhook__ConfirmAfterSeconds: ${PAYMENT_CONFIRM_AFTER_SECONDS:-2}
       Webhook__Secret: ${PAYMENT_WEBHOOK_SECRET:?run "bash init-env.sh" in this folder first}
       Charges__Secret: ${PAYMENT_CHARGE_SECRET:?run "bash init-env.sh" in this folder first}
       Controls__Secret: ${PAYMENT_CONTROL_SECRET:?run "bash init-env.sh" in this folder first}

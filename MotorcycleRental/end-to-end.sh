@@ -14,12 +14,14 @@ random() { head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'; }
 TEST_ADMIN_PASSWORD=$(random)
 TEST_DRIVER_PASSWORD=$(random)
 export TEST_ADMIN_PASSWORD TEST_DRIVER_PASSWORD
+# the payment screen opens 3 s after the return: with the 2 s of the Compose file it could be paid before that
+export PAYMENT_CONFIRM_AFTER_SECONDS=10
 
 finish() {
   code=$?
   if [ "$code" -ne 0 ]; then
     echo "--- last lines of the logs ---"
-    compose logs --tail 40 api worker keycloak web || true
+    compose logs --tail 40 api worker keycloak payment-simulator web || true
   fi
   compose down --volumes --remove-orphans >/dev/null 2>&1 || true
   exit "$code"
@@ -29,8 +31,7 @@ trap finish EXIT
 bash init-env.sh
 # what a killed run left has the passwords of that run
 compose down --volumes --remove-orphans
-# no payment simulator: nothing of the path shows a payment before #70
-compose up --detach --build --wait api worker keycloak web
+compose up --detach --build --wait api worker keycloak payment-simulator web
 
 status=000
 for _ in $(seq 1 30); do

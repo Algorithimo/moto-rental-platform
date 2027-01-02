@@ -33,7 +33,7 @@ R1 to R10 pass ([browser.txt](evidence/browser.txt), pictures `evidence/37-*.png
 
 ## What the review found
 
-The pull request was refused for one defect. The date field was bound to what its own `input` event stored: a date that is incomplete reads as empty, and the page wrote that back, which erased what was typed; "01052027" typed in Edge in Portuguese became 10 May 2027, with no warning. The field is now written only when it is made. The tests and the browser script had assigned the whole value, and the plan had no scenario of typing: scenario 16 and R10, with real keys, were added. Also from the review: a 404 at the confirmation kept the title "Confirm the return"; the focus after a failed simulation had no test, though a test name promised it; the introduction of the UI test cases was out of date; an unused variable of the script.
+The pull request was refused for one defect. The date field was bound to what its own `input` event stored: a date that is incomplete reads as empty, and the page wrote that back, which erased what was typed; "01052027" typed in Edge in Portuguese became 10 May 2027, with no warning. The field is now written only when it is made. The tests and the browser script had assigned the whole value, and the plan had no scenario of typing: scenario 16 and R10, with real keys, were added. The risk register gains RK-84, a risk nobody had foreseen. Also from the review: a 404 at the confirmation kept the title "Confirm the return"; the focus after a failed simulation had no test, though a test name promised it; the introduction of the UI test cases was out of date; an unused variable of the script.
 
 ## Known limit
 

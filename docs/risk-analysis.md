@@ -163,7 +163,7 @@ Every divergence is a risk here, or is explained.
 - 2027-01-01, #37: RK-84 is added. Not foreseen: the review found that the date field of the return erased what was typed. RK-72 is about rules and types copied from the API, and RK-83 about what was stored.
 - 2027-01-01, #337: RK-37 happened again: a test of the event queue failed twice in the pipeline for a reason that was not of the change. The cause is in the test and not in the consumer, so RK-05 does not change. No risk is added, and none changes its level.
 - 2027-01-02, #38: RK-89 is added, and RK-11 says what a public trace of the end-to-end test holds. No risk changes its level.
-- 2027-01-02, #69: RK-85 is added, foreseen: an open connection is a cost that lasts, and the limit counts only its opening. RK-19 says what is built; no level changes.
+- 2027-01-02, #69: RK-85 is added, foreseen: an open connection is a cost that lasts, and the limit counts only its opening. RK-19 says what is built; no level changes. One defect was found before the merge, a round that took 34 s and not its 5 s against a silent database: it is the failure F27 of ADR 0012, foreseen, and it held no request.
 
 ### Rating of 2026-12-29, end of Milestone 1
 

@@ -1,0 +1,50 @@
+$ node docs/milestone-2/084-architecture-overview/evidence/check-architecture.mjs
+services: 13; decision records: 11; qualities: 16 and 16
+addressed: 5, planned: 9, open: 2; planned issues mentioned: 18
+0 differences
+exit 0
+
+$ node docs/milestone-2/085-system-use-cases/evidence/check-use-cases.mjs
+  UC-12 (SUC-16, SUC-17, SUC-18): 10 + 5 + 8 = 23, weight 15
+  UC-13 (SUC-01): 4 + 4 + 6 = 14, weight 15
+0 differences
+exit 0
+
+$ node docs/milestone-2/086-functional-test-cases/evidence/check-test-cases.mjs
+states: automated 111, automated and checked by a script 2, partly automated 6, no test 0, planned 0, checked by a script 2, partly checked by a script 0
+tests pointed to: 200; sentences checked: 69; open issues named: 1; issues that receive cases: 1
+0 differences
+exit 0
+
+$ node docs/milestone-2/088-ui-test-cases/evidence/check-ui-cases.mjs
+cases: cases 106, screens 13, states 104, menu 2, component 99, end to end 21, not automated 6
+states of options not chosen: signup-form, return-done-b, signup-identifier-exists, payment-asking-b, payment-not-asked-b
+0 differences
+exit 0
+
+$ node docs/milestone-2/089-collaborations/evidence/check-collaborations.mjs
+ports: 20; states: 3 of a rental, 3 of a payment; failures cited: 29
+planned or decided issues mentioned: 3 (#70)
+0 differences
+exit 0
+
+$ node docs/tools/check-artifacts.mjs
+24 pages read
+definitions: BR 22, COL 7, DR 5, FR 34, FT 121, NFR 16, RK 55, SUC 19, UC 15, UT 106
+0 problems
+exit 0
+
+$ node docs/tools/check-roadmap.mjs
+147 listed issues, 57 tasks: 0 problems, 0 warnings
+exit 0
+
+$ node docs/tools/check-plan.mjs docs/milestone-2/069-live-updates/plan.md
+1 plans checked, 0 problems
+exit 0
+
+$ node docs/issues/001-diagnosis/check-references.mjs
+
+
+168 references, 0 broken
+exit 0
+

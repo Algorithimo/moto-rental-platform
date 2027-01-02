@@ -44,7 +44,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
 | T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 decided |
 | T91 | #70 Screens: live updates, step 1: the screens ask again every 5 s | step 1 done; the issue stays open for step 2 (#69) | 522 tests of `web/` with lint and build, 2 end-to-end tests, a browser check and the measurement on a local copy (median 2.1 to 2.8 s, slowest 5.0 s, 11 or 12 requests a minute); no C# changed | PA-169, PA-170 |
-| T92 | #69 Live updates over WebSocket: payment confirmed, availability, notifications | done | @I@ integration, @U@ unit; L1 to L8 on Compose | none |
+| T92 | #69 Live updates over WebSocket: payment confirmed, availability, notifications | done | 960 integration, 924 unit; L1 to L8 on a disposable copy of the local stack | none |
 
 ## T87 - #350
 

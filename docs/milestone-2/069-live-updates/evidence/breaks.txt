@@ -33,3 +33,8 @@ The_payment_of_a_driver_with_no_person_says_nothing_and_is_paid [FAIL]
 == the line of the framework with the address is written again
 It_is_in_no_line_of_the_log_and_in_nothing_sent_to_the_telemetry(environment: "Development") [FAIL]
      Aprovados: 1
+
+== the changes are read in no order
+The_changes_of_one_motorcycle_in_the_same_round_are_told_in_the_order_they_happened [FAIL]
+== a round is limited by the token alone
+With_the_database_out_nothing_is_told_and_what_happened_meanwhile_is_told_when_it_is_back(outage: "Silent") [FAIL]

@@ -63,6 +63,7 @@ Commands, patterns and hurdles of this area; when to open it is in "Read before 
 
 | Hurdle | Solution |
 |---|---|
+| A query against a database that accepts and never answers ended 34 s after its `CancellationToken` was cancelled at 0.5 s: Npgsql waited the 30 s of its own limit for a command. The test was green because it waited up to 40 s (#69). | A limit that matters is given to the command too (`SetCommandTimeout`), and the wait of its test is near the limit it is there to keep. |
 | A deliberate break made a unit test wait for ever, and not fail: the code under test waited for a send that never ends, and the test awaited it with no limit (#69). | Put `WaitAsync` with a limit on what a test awaits when the break it is for is a wait. |
 | A driver of the local stack finds no registration, and nobody can return their rental: they were stored before #29, or the realm was erased and made again, so the person has another `sub` (RK-60, PA-103). | Write the person in the row, in `MotorcycleRental/`: read `sub` in `bash get-token.sh driver --claims`, and then `docker compose exec -T postgres psql -U postgres -d motorcycle_rental_dev -c "UPDATE \"Drivers\" SET \"Subject\" = '<sub>' WHERE \"CNPJ\" = '<company number>'"`. When the data can go: `docker compose down --volumes`. |
 | Adding the sign-in made 61 integration tests fail with two `TimeProvider`: `AddAuthentication` registers the clock of the system when none is there yet (#28). | Register the clock of the business before it, as `Program.cs` does. |

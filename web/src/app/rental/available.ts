@@ -2,7 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { forkJoin, Subscription } from 'rxjs';
+import { forkJoin, of, Subscription, switchMap } from 'rxjs';
 
 import { ApiClient, Motorcycle, Page, Plan } from '../api/api-client';
 import { askAgain } from '../api/ask-again';
@@ -95,7 +95,7 @@ export class Available {
   /** What surely left the page shown, kept while the page does not change. */
   protected readonly news = signal<string | undefined>(undefined);
   protected readonly stopped = signal(false);
-  /** The page of the last read, for "Try again". */
+  /** The page asked for: the one read, or the one answered when the page shown was gone. Its questions and "Try again" use it. */
   protected asked = 1;
 
   /** The read of the person or, after it, the questions about the page shown. */
@@ -126,7 +126,7 @@ export class Available {
             this.read(last);
           } else {
             this.shown.set(answer);
-            this.ask(page);
+            this.ask();
           }
         },
         error: (error: unknown) => {
@@ -137,24 +137,32 @@ export class Available {
   }
 
   /** Asks again for the page shown, and not for the plans (PA-105): each answer is drawn over the list. */
-  private ask(page: number): void {
-    this.running = askAgain(() => this.api.availableMotorcycles(page), this.stopped)
+  private ask(): void {
+    this.running = askAgain(
+      () =>
+        this.api.availableMotorcycles(this.asked).pipe(
+          // the page shown is gone: the question is of the last one that exists, and its failure is a question with no answer
+          switchMap((answer) => {
+            const last = lastPage(answer);
+            return last > 0 && this.asked > last ? this.api.availableMotorcycles(last) : of(answer);
+          }),
+        ),
+      this.stopped,
+    )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((answer) => this.brought(answer));
   }
 
   private brought(answer: Page<Motorcycle>): void {
-    const last = lastPage(answer);
-    // the page shown is gone: the last one that exists is read
-    if (last > 0 && this.asked > last) {
-      this.read(last);
-      return;
-    }
     const { plans, page: before } = this.shown()!;
-    if (idsOf(before) !== idsOf(answer)) {
+    // two answers of one page are compared; another page is drawn without the warning
+    if (answer.page !== before.page) {
+      this.news.set(undefined);
+    } else if (idsOf(before) !== idsOf(answer)) {
       const left = surelyLeft(before, answer).map(({ plate }) => plate);
       this.news.set(left.length ? `${conjunction.format(left)} ${left.length === 1 ? 'was' : 'were'} just rented and left the list` : undefined);
     }
+    this.asked = answer.page;
     this.shown.set({ plans, page: answer });
   }
 

@@ -60,10 +60,32 @@ import { oneRental } from './one-rental';
           </div>
         }
       </dl>
+      @if (rental.status !== 'Active') {
+        @switch (rental.paymentStatus) {
+          @case ('Paid') {
+            <div class="message good" role="status">
+              <span class="mark" aria-hidden="true">✓</span>
+              <p>Payment confirmed</p>
+            </div>
+          }
+          @case ('Refused') {
+            <div class="message bad" role="alert">
+              <span class="mark" aria-hidden="true">!</span>
+              <p>Payment refused</p>
+            </div>
+          }
+          @case ('Waiting') {
+            <p class="payment">Waiting for payment</p>
+          }
+        }
+      }
       <div class="actions">
         @if (rental.status === 'Active') {
           <a class="button main" [routerLink]="['/rentals', rental.id, 'return']">Return this motorcycle</a>
         } @else {
+          @if (rental.paymentStatus === 'Waiting') {
+            <a class="button main" [routerLink]="['/rentals', rental.id, 'payment']">Follow the payment</a>
+          }
           <a class="button second" routerLink="/rentals">Back to my rentals</a>
         }
       </div>

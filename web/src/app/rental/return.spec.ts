@@ -235,3 +235,27 @@ describe('return, a simulation that is refused', () => {
     expect(actions(screen)).toEqual(['See my rentals']);
   });
 });
+
+describe('return, a date that changes', () => {
+  it('takes the amounts away, so that none is beside another date', async () => {
+    const screen = await amount();
+
+    type(screen, '2030-06-20');
+
+    expect(facts(screen)).toEqual([]);
+    expect(screen.said('p.said')).toEqual([]);
+    expect(actions(screen)).toEqual(['See the amount']);
+    screen.http.expectNone(() => true);
+  });
+
+  it('takes a refusal away too', async () => {
+    const screen = await opened();
+    tap(screen, 'See the amount');
+    refuse(screen, SIMULATE, REQUIRED);
+
+    type(screen, '2030-06-20');
+
+    expect(alert(screen)).toEqual([]);
+    expect(dateField(screen).getAttribute('aria-invalid')).toBeNull();
+  });
+});

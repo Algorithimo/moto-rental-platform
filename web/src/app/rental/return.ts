@@ -110,8 +110,10 @@ export class ReturnRental {
   protected readonly failure = this.one.failure;
   protected readonly read = this.one.read;
 
+  /** What was said is of the date of before: an amount is never beside another one. */
   protected change(date: string): void {
     this.date.set(date);
+    this.state.set({ at: 'form' });
   }
 
   protected simulate(): void {

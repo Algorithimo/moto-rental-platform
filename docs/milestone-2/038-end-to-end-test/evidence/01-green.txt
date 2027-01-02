@@ -1,0 +1,8 @@
+$ bash MotorcycleRental/end-to-end.sh   # the copy of dc6d9ee, nothing broken
+Running 2 tests using 1 worker
+
+  ok 1 happy-path.spec.ts:52:1 › the administrator registers a motorcycle and sees its notification (8.2s)
+  ok 2 happy-path.spec.ts:91:1 › a new driver signs up, rents and returns (4.1s)
+
+  2 passed (13.2s)
+exit 0

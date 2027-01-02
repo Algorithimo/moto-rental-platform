@@ -14,7 +14,7 @@ import { tellsTheEnd } from './rental-refusals';
 type State =
   | { at: 'form' }
   | { at: 'calculating' }
-  | { at: 'amount'; simulation: Simulation }
+  | { at: 'amount' | 'confirm'; simulation: Simulation }
   | { at: 'refused'; sentence: string }
   | { at: 'failed'; sentence: string };
 
@@ -23,7 +23,8 @@ type State =
   selector: 'app-return',
   imports: [CurrencyPipe, DatePipe, FailedRead, RouterLink],
   template: `
-    <h1 tabindex="-1">Return the motorcycle</h1>
+    @let at = state();
+    <h1 tabindex="-1">{{ at.at === 'confirm' ? 'Confirm the return' : 'Return the motorcycle' }}</h1>
     @if (notFound()) {
       <div class="message bad" role="alert">
         <span class="mark" aria-hidden="true">!</span>
@@ -31,30 +32,8 @@ type State =
       </div>
       <div class="actions"><a class="button main" routerLink="/rentals">See my rentals</a></div>
     } @else if (rental(); as rental) {
-      <p class="period">Your rental of {{ rental.plan.replace('Days', '') }} days, {{ rental.startDate | date: firstDayOf(rental) }} to {{ rental.expectedEndDate | date: 'd MMMM y' }}.</p>
-      @let at = state();
-      @if (at.at === 'calculating') {
-        <div class="message busy" role="status">
-          <span class="mark" aria-hidden="true"></span>
-          <p>Calculating</p>
-        </div>
-      } @else if (at.at === 'refused' || at.at === 'failed') {
-        <div class="message bad" role="alert">
-          <span class="mark" aria-hidden="true">!</span>
-          <p id="date-message">{{ at.sentence }}</p>
-        </div>
-        @if (at.at === 'failed') {
-          <p class="stored">Nothing was stored</p>
-        }
-      }
-      <div class="field" [class.wrong]="at.at === 'refused'">
-        <label for="return-date">Return date</label>
-        <input id="return-date" type="date" [value]="date()" [disabled]="at.at === 'calculating'" [attr.aria-invalid]="at.at === 'refused' || null"
-          [attr.aria-describedby]="at.at === 'refused' ? 'date-message' : null" (input)="change($any($event.target).value)" />
-      </div>
-      <p class="hint">You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate.</p>
-      @if (at.at === 'amount') {
-        <p class="said">{{ at.simulation.message }}</p>
+      @if (at.at === 'confirm') {
+        <p class="question">Return on {{ at.simulation.returnDate | date: 'd MMMM y' }} for {{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}? It cannot be undone</p>
         <dl class="facts">
           <div>
             <dt>Return date</dt>
@@ -64,30 +43,73 @@ type State =
             <dt>Days used</dt>
             <dd>{{ at.simulation.totalDays }}</dd>
           </div>
-          <div>
-            <dt>Days charged</dt>
-            <dd>{{ at.simulation.baseAmount | currency: 'BRL' : 'R$ ' }}</dd>
-          </div>
-          <div>
-            <dt>Penalty</dt>
-            <dd>{{ at.simulation.penaltyAmount | currency: 'BRL' : 'R$ ' }}</dd>
-          </div>
-          <div>
-            <dt>Extra days</dt>
-            <dd>{{ at.simulation.additionalAmount | currency: 'BRL' : 'R$ ' }}</dd>
-          </div>
           <div class="total">
             <dt>Final amount</dt>
             <dd>{{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}</dd>
           </div>
         </dl>
         <div class="actions">
-          <button type="button" class="main">Return this motorcycle</button>
+          <button type="button" class="main">Confirm the return</button>
+          <button type="button" class="second" (click)="state.set({ at: 'amount', simulation: at.simulation })">Go back</button>
         </div>
       } @else {
-        <div class="actions">
-          <button type="button" class="main" [disabled]="at.at === 'calculating'" (click)="simulate()">{{ at.at === 'failed' ? 'Try again' : 'See the amount' }}</button>
+        <p class="period">Your rental of {{ rental.plan.replace('Days', '') }} days, {{ rental.startDate | date: firstDayOf(rental) }} to {{ rental.expectedEndDate | date: 'd MMMM y' }}.</p>
+        @if (at.at === 'calculating') {
+          <div class="message busy" role="status">
+            <span class="mark" aria-hidden="true"></span>
+            <p>Calculating</p>
+          </div>
+        } @else if (at.at === 'refused' || at.at === 'failed') {
+          <div class="message bad" role="alert">
+            <span class="mark" aria-hidden="true">!</span>
+            <p id="date-message">{{ at.sentence }}</p>
+          </div>
+          @if (at.at === 'failed') {
+            <p class="stored">Nothing was stored</p>
+          }
+        }
+        <div class="field" [class.wrong]="at.at === 'refused'">
+          <label for="return-date">Return date</label>
+          <input id="return-date" type="date" [value]="date()" [disabled]="at.at === 'calculating'" [attr.aria-invalid]="at.at === 'refused' || null"
+            [attr.aria-describedby]="at.at === 'refused' ? 'date-message' : null" (input)="change($any($event.target).value)" />
         </div>
+        <p class="hint">You can return the motorcycle from today up to the expected end or, if that day has passed, only today. For any other day the amount is only an estimate.</p>
+        @if (at.at === 'amount') {
+          <p class="said">{{ at.simulation.message }}</p>
+          <dl class="facts">
+            <div>
+              <dt>Return date</dt>
+              <dd>{{ at.simulation.returnDate | date: 'd MMMM y' }}</dd>
+            </div>
+            <div>
+              <dt>Days used</dt>
+              <dd>{{ at.simulation.totalDays }}</dd>
+            </div>
+            <div>
+              <dt>Days charged</dt>
+              <dd>{{ at.simulation.baseAmount | currency: 'BRL' : 'R$ ' }}</dd>
+            </div>
+            <div>
+              <dt>Penalty</dt>
+              <dd>{{ at.simulation.penaltyAmount | currency: 'BRL' : 'R$ ' }}</dd>
+            </div>
+            <div>
+              <dt>Extra days</dt>
+              <dd>{{ at.simulation.additionalAmount | currency: 'BRL' : 'R$ ' }}</dd>
+            </div>
+            <div class="total">
+              <dt>Final amount</dt>
+              <dd>{{ at.simulation.finalAmount | currency: 'BRL' : 'R$ ' }}</dd>
+            </div>
+          </dl>
+          <div class="actions">
+            <button type="button" class="main" (click)="state.set({ at: 'confirm', simulation: at.simulation })">Return this motorcycle</button>
+          </div>
+        } @else {
+          <div class="actions">
+            <button type="button" class="main" [disabled]="at.at === 'calculating'" (click)="simulate()">{{ at.at === 'failed' ? 'Try again' : 'See the amount' }}</button>
+          </div>
+        }
       }
     } @else if (failure(); as sentence) {
       <app-failed-read [sentence]="sentence" (again)="read()" />

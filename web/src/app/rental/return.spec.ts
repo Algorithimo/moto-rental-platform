@@ -259,3 +259,38 @@ describe('return, a date that changes', () => {
     expect(dateField(screen).getAttribute('aria-invalid')).toBeNull();
   });
 });
+
+const RETURN = `${RENTAL_URL}/return`;
+const QUESTION = 'Return on 14 June 2030 for R$ 114.00? It cannot be undone';
+const CLOSING = ['Return date14 June 2030', 'Days used3', 'Final amountR$ 114.00'];
+
+/** The amount of 14 June is on the screen, and the return of it is asked: the screen is the confirmation. */
+async function confirming() {
+  const screen = await amount();
+  tap(screen, 'Return this motorcycle');
+  return screen;
+}
+
+describe('return, the confirmation', () => {
+  it('UT-090 asks to confirm the date and the final amount, and sends nothing', async () => {
+    const screen = await confirming();
+
+    expect(screen.said('h1')).toEqual(['Confirm the return']);
+    expect(screen.said('p.question')).toEqual([QUESTION]);
+    expect(facts(screen)).toEqual(CLOSING);
+    expect(actions(screen)).toEqual(['Confirm the return', 'Go back']);
+    screen.http.expectNone(() => true);
+  });
+
+  it('UT-090 goes back to the same amount, with no new request', async () => {
+    const screen = await confirming();
+
+    tap(screen, 'Go back');
+
+    expect(screen.said('h1')).toEqual(['Return the motorcycle']);
+    expect(screen.said('p.said')).toEqual([EARLY.message]);
+    expect(dateField(screen).value).toBe('2030-06-14');
+    expect(actions(screen)).toEqual(['Return this motorcycle']);
+    screen.http.expectNone(() => true);
+  });
+});

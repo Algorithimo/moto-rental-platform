@@ -1,0 +1,35 @@
+$ cd web && npx ng test --watch=false --include=src/app/rental/available.spec.ts    (before the fix)
+ RUN  v4.1.12 <repo>/web
+
+ ❯ |web| src/app/rental/available.spec.ts (30 tests | 1 failed) 681ms
+     × keeps the list when the read of the last page fails, and the next question shows that page 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |web| src/app/rental/available.spec.ts > rent, the list that is asked again > keeps the list when the read of the last page fails, and the next question shows that page
+AssertionError: expected [] to deeply equal [ 'MNO5P67' ]
+
+- Expected
++ Received
+
+- [
+-   "MNO5P67",
+- ]
++ []
+
+ ❯ src/app/rental/available.spec.ts:403:28
+    401|     screen.harness.detectChanges();
+    402|
+    403|     expect(plates(screen)).toEqual(['MNO5P67']);
+       |                            ^
+    404|     expect(bad(screen)).toEqual([STOPPED]);
+    405|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 29 passed (30)
+   Start at  04:49:01
+   Duration  3.70s (transform 253ms, setup 625ms, import 346ms, tests 681ms, environment 1.73s)
+

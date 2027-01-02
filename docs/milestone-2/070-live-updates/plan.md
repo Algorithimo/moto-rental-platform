@@ -110,6 +110,7 @@ R1: returned on 14 June 2030, R$ 114.00. The list has ABC1D23, DEF4G56, XYZ9K87,
 8. Given page 1, when another driver rents DEF4G56, then it leaves, MNO5P67 enters, "DEF4G56 was just rented and left the list" and "Page 1 of 1, 5 motorcycles", with the plan marked as it was (UT-055, FT-052, FT-115); when it is free again, it is back and the sentence goes away.
 9. Given page 1, when a motorcycle comes in before and JKL1234 goes to page 2, then nothing says that JKL1234 was rented. Given page 2 of three and its first one goes to page 1, the same.
 10. Given page 2 with MNO5P67 alone, when the list has one page, then page 1 is shown.
+    - Given page 1 then has no answer, then the list stays with "Live updates stopped. Reconnecting", and the next question, 5 s later, shows page 1 (found by the review: the list gave way to the error, and nothing was asked any more).
 11. Given the last free one is rented, then "No motorcycle is free now"; when one is free, it is there by itself.
 12. Given a question has no answer, then the list stays with "Live updates stopped. Reconnecting"; the next answer takes it away and shows the list of now (UT-056, FT-116).
 13. Given a question under way, when the driver turns the page, then it is cancelled.
@@ -143,13 +144,21 @@ Component tests (Vitest, `HttpTestingController`, `vi.useFakeTimers`), by the ad
 | 10 | UT-055: left and said, the plan kept; back; two at once | 8 | `rental/available.spec.ts` |
 | 11 | moved to the page after, and to the page before: not said | 9 | same |
 | 12 | the page that is gone; the last free one, and one free again | 10, 11 | same |
+| 12b | the page that is gone, and the read of the last page fails: the list stays, the sentence is said, and the next question brings page 1 | 10 | same |
 | 13 | UT-056; the page turned during a question; left; a first read that failed; the plans not asked again | 12, 13, 16, 17 | same |
 | 14 | UT-024: one, two, another page, from the empty list | 14 | `notifications/notification-list.spec.ts` |
 | 15 | UT-026; the page turned during a question; left; a first read that failed | 15 to 17 | same |
 
 Order of the code: the helper with the payment (1 to 7), the return, the rental, the motorcycles, the notifications.
 
-Left for the merge, because no container is started now: the end-to-end test (UT-099 and UT-100 in `web/e2e/happy-path.spec.ts`, whose line "Returned. R$ 114.00" changes), the check on the local Compose stack, the measurement of step 1 in `evidence/`, and the records (UI and functional cases, system use cases, milestones, risks, roadmap, README).
+### Checks with the stack, in the disposable copy
+
+Written on 2027-01-02, when the owner chose this version for `main`. The copy is the one of `docs/milestone-2/028-api-authorization/evidence/local-copy.sh`, made from a commit; no `.env` of the machine is read.
+
+1. `MotorcycleRental/end-to-end.sh` also starts `payment-simulator`, which confirms 10 s after the charge in this run and 2 s as before anywhere else: with 2 s, a charge can be paid before the screen opens by itself, 3 s after the return, and "Waiting for payment" is never seen. The seconds come from a variable that the Compose file reads, with 2 as its default.
+2. `web/e2e/happy-path.spec.ts`: the notification shows with no change of screen; after "Returned. R$ 114.00" the payment opens by itself (UT-092), with "Waiting for payment", the amount and the sentence of the simulation (UT-099), then "Payment confirmed" (UT-100), all with no reload; what the return tells is read after that, in the rental. The plans are read by role and label, not by the classes `.plan .days` and `.plan .sum`, as the plan of #38 asked.
+3. `evidence/browser.mjs`, two sessions: a motorcycle rented by another driver leaves the list and is back when returned (UT-055, FT-052, FT-115); the API stops and comes back with each of the three screens open (UT-026, UT-056, UT-101, FT-106, FT-116); the keyboard focus when the card that has it leaves; the console has no error of ours.
+4. `evidence/measure.mjs`: for each of the three screens, at least 30 changes, the time from the change stored to the screen showing it (median and slowest), and the requests a minute of one open screen. Changes leave at random moments, so that they do not follow the rhythm of the questions. The machine and the command are told. Expected: a median near 2.5 s, a slowest a little over 5 s, at most 12 requests a minute.
 
 ## Decisions for the owner
 

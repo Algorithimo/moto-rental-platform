@@ -389,6 +389,36 @@ describe('rent, the list that is asked again', () => {
     question(screen);
   });
 
+  it('keeps the list when the read of the last page fails, and the next question shows that page', async () => {
+    const screen = await watching();
+    tap(screen, 'Next');
+    answer(screen, pageOf([MNO], 2, 6));
+
+    brings(screen, pageOf([], 2, 5));
+    screen.http.expectOne(PAGE_1).error(new ProgressEvent('error'));
+    // a read of another page may bring the plans again; they end with the page that failed, or alone
+    screen.http.match(PLANS_URL).filter((request) => !request.cancelled).forEach((request) => request.flush(ok(PLANS)));
+    screen.harness.detectChanges();
+
+    expect(plates(screen)).toEqual(['MNO5P67']);
+    expect(bad(screen)).toEqual([STOPPED]);
+
+    pass(screen, 4999);
+    screen.http.expectNone(() => true);
+    pass(screen, 1);
+    // the question may be of the page that is gone, and then the last one is read
+    const [gone] = screen.http.match(PAGE_2);
+    gone?.flush(ok(pageOf([], 2, 5)));
+    screen.http.expectOne(PAGE_1).flush(ok(pageOf([ABC, DEF, XYZ, BRA, JKL], 1, 5)));
+    screen.http.match(PLANS_URL).forEach((request) => request.flush(ok(PLANS)));
+    screen.harness.detectChanges();
+
+    expect(bad(screen)).toEqual([]);
+    expect(position(screen)).toEqual(['Page 1 of 1, 5 motorcycles']);
+    expect(plates(screen)).toEqual(['ABC1D23', 'DEF4G56', 'XYZ9K87', 'BRA2E19', 'JKL1234']);
+    question(screen);
+  });
+
   it('says that none is free when the last one is rented, and shows the one that is free again', async () => {
     const screen = await watching(pageOf([ABC], 1, 1));
 

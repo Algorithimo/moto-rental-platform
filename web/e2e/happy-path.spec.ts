@@ -34,6 +34,9 @@ async function signIn(page: Page, person: 'admin' | 'driver') {
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Main' });
 
+/** The notice that says this. A screen may show another one beside it, as "Loading the motorcycles" under "registered". */
+const notice = (page: Page, sentence: string) => page.getByRole('status').filter({ hasText: sentence });
+
 /** What a screen tells beside a name, as "Starts". */
 const fact = (page: Page, name: string) => page.locator('dt', { hasText: new RegExp(`^${name}$`) }).locator('+ dd');
 
@@ -66,7 +69,7 @@ test('the administrator registers a motorcycle and sees its notification', async
     await page.getByRole('button', { name: 'Register', exact: true }).click();
 
     // UT-016 and UT-010
-    await expect(page.getByRole('status')).toContainText(`Motorcycle ${motorcycle.plate} registered`);
+    await expect(notice(page, `Motorcycle ${motorcycle.plate} registered`)).toBeVisible();
     const row = page.getByRole('row').filter({ hasText: motorcycle.plate });
     await expect(row).toHaveClass(/\bnew\b/);
     await expect(row.getByRole('cell')).toHaveText([motorcycle.plate, motorcycle.identifier, motorcycle.year, motorcycle.model]);
@@ -141,7 +144,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     await page.getByRole('button', { name: 'Confirm the rental' }).click();
 
     // UT-060
-    await expect(page.getByRole('status')).toContainText(`Rented. It starts tomorrow, ${written(start)}`);
+    await expect(notice(page, `Rented. It starts tomorrow, ${written(start)}`)).toBeVisible();
     await expect(page.getByRole('link', { name: 'See my rentals' })).toBeVisible();
   });
 
@@ -182,7 +185,7 @@ test('a new driver signs up, rents and returns', async ({ page }) => {
     await expect(page.getByRole('button', { name: 'Go back' })).toBeVisible();
     await page.getByRole('button', { name: 'Confirm the return' }).click();
     // UT-092
-    await expect(page.getByRole('status')).toContainText('Returned. R$ 114.00');
+    await expect(notice(page, 'Returned. R$ 114.00')).toBeVisible();
     await expect(fact(page, 'Days used')).toHaveText('3');
     await expect(fact(page, 'Final amount')).toHaveText('R$ 114.00');
 

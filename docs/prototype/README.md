@@ -159,11 +159,11 @@ The five plans as a choice, 7 days already chosen, each with a day, the total, t
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `available-loading` | loading | SUC-11 main | "Loading motorcycles and plans" (screen). Decided: #28 |
-| `available-list` | success | SUC-11 main | "Page 1 of 2, 6 motorcycles" (screen). Decided: #28. Not decided: #36 |
-| `available-page-2` | success | SUC-11 A2 | MNO5P67: "Page 2 of 2, 6 motorcycles" (screen). Decided: #28. Not decided: #36 |
-| `available-empty` | empty | SUC-11 A1 | "No motorcycle is free now" (screen), and the plans. Decided: #28. Not decided: #36 |
-| `available-changed` | success | SUC-11 A3, SUC-18 main | "DEF4G56 was just rented and left the list" (screen), "Page 1 of 1, 5 motorcycles" (screen), with no reload. Decided: #28. Not decided: #36 |
-| `available-reconnecting` | error | SUC-18 A1 | The list stays, with "Live updates stopped. Reconnecting" (screen). Decided: #28. Not decided: #36 |
+| `available-list` | success | SUC-11 main | "Page 1 of 2, 6 motorcycles" (screen). Decided: #28, #36 |
+| `available-page-2` | success | SUC-11 A2 | MNO5P67: "Page 2 of 2, 6 motorcycles" (screen). Decided: #28, #36 |
+| `available-empty` | empty | SUC-11 A1 | "No motorcycle is free now" (screen), and the plans. Decided: #28, #36 |
+| `available-changed` | success | SUC-11 A3, SUC-18 main | "DEF4G56 was just rented and left the list" (screen), "Page 1 of 1, 5 motorcycles" (screen), with no reload. Decided: #28, #36 |
+| `available-reconnecting` | error | SUC-18 A1 | The list stays, with "Live updates stopped. Reconnecting" (screen). Decided: #28, #36 |
 | `available-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen). Decided: #28 |
 
 ### `confirm`: rent, step 2, driver
@@ -172,7 +172,7 @@ The motorcycle, the plan, the start, the expected end and the total. A refusal k
 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
-| `confirm-form` | start | SUC-12 main, SUC-11 A4 | ABC1D23, 7 days, 11 to 18 June, "R$ 210.00" (screen), "Confirm the rental" (screen). Not decided: #36 |
+| `confirm-form` | start | SUC-12 main, SUC-11 A4 | ABC1D23, 7 days, 11 to 18 June, "R$ 210.00" (screen), "Confirm the rental" (screen). Decided: #36 |
 | `confirm-loading` | loading | SUC-12 main | "Renting" (screen) |
 | `confirm-done` | success | SUC-12 main | "Rented. It starts tomorrow, 11 June 2030" (screen), "See my rentals" (screen) |
 | `confirm-category-b` | error | SUC-12 E4 | "Driver cannot rent. Only drivers with CNH type A or AB are allowed" (A) |
@@ -192,7 +192,7 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `rentals-loading` | loading | SUC-13 main | "Loading your rentals" (screen) |
-| `rentals-list` | success | SUC-13 main | R1 "Active" (screen), R0 "Completed" (screen). Planned: #36 |
+| `rentals-list` | success | SUC-13 main | R1 "Active" (screen), R0 "Completed" (screen). Decided: #36 |
 | `rentals-empty` | empty | SUC-13 A2 | "You have no rental yet" (screen), "Choose a motorcycle" (screen) |
 | `rentals-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
@@ -201,8 +201,8 @@ A card for each: motorcycle, status, plan, start and expected end, and what was 
 | State | Kind | Flow | What it shows |
 |---|---|---|---|
 | `rental-loading` | loading | SUC-13 A1 | "Loading the rental" (screen) |
-| `rental-active` | success | SUC-13 A1 | R1: the dates, a day, the total of the plan, "Return this motorcycle" (screen). Planned: #36 |
-| `rental-completed` | success | SUC-13 A1 | R1 returned on 14 June: penalty 24.00, extra days 0.00, charged "R$ 114.00" (screen), "Payment confirmed" (screen). Planned: #36. Decided: D255 |
+| `rental-active` | success | SUC-13 A1 | R1: the dates, a day, the total of the plan, "Return this motorcycle" (screen). Decided: #36 |
+| `rental-completed` | success | SUC-13 A1 | R1 returned on 14 June: penalty 24.00, extra days 0.00, charged "R$ 114.00" (screen), "Payment confirmed" (screen). Decided: #36, D255 |
 | `rental-not-found` | error | SUC-13 E1 | "Rental not found" (A), "See my rentals" (screen) |
 | `rental-error` | error | section 3 | "An error occurred while processing your request" (A), "Try again" (screen) |
 
@@ -277,7 +277,7 @@ Two points have both options drawn, with a switch below the screen that says whi
 | PA-92, the identifier of the sign-up | B | `signup-form`, `signup-identifier-exists`: the driver types it, as the API asked before #29 | `signup-form-b`: the driver does not see it |
 | PA-93, who asks for the charge | A | `return-done`: the platform, after it registers the return, built in #320 | `return-done-b`, `payment-asking-b`, `payment-not-asked-b`: the screen |
 
-Decided on the same day: the real screens of Milestone 2 are in English (PA-98), the answer of a rental gains the model and the plate (planned in #36), and a photo in JPEG is accepted too (#24), both of PA-99. The days used of a registered return, the third item of PA-99, are open. Each point is in the [progress page](../milestone-2/roadmap-andamento.md).
+Decided on the same day: the real screens of Milestone 2 are in English (PA-98), the answer of a rental gains the model and the plate (#36), and a photo in JPEG is accepted too (#24), both of PA-99. The days used of a registered return, the third item of PA-99, are open. Each point is in the [progress page](../milestone-2/roadmap-andamento.md).
 
 What is not decided shows the simplest reading, and a note below the screen says where it is decided.
 

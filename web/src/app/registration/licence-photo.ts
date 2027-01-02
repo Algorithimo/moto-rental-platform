@@ -1,10 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 
 import { ApiClient, Driver } from '../api/api-client';
 import { refusalOf, sentenceOf } from '../api/refusal';
+import { FailedRead } from '../tell/failed-read';
+import { focusAfterRender } from '../tell/focus';
+import { NotRegistered } from '../tell/not-registered';
 import { registrationRead } from './registration-read';
 
 /** The refusals that can be told before the file leaves, with the sentences of the API. */
@@ -18,7 +21,7 @@ function wrongWith({ name, size }: File): string | undefined {
 /** The photo of the licence (the prototype, screen "photo"). */
 @Component({
   selector: 'app-licence-photo',
-  imports: [RouterLink],
+  imports: [FailedRead, NotRegistered, RouterLink],
   template: `
     <h1 tabindex="-1">Photo of your licence</h1>
     @if (received(); as stored) {
@@ -88,16 +91,9 @@ function wrongWith({ name, size }: File): string | undefined {
       }
       <input #picker type="file" accept=".png,.bmp,.jpg,.jpeg" hidden (change)="chosen(picker)" />
     } @else if (mine.unregistered()) {
-      <div class="nothing">
-        <p>You are not registered as a driver yet</p>
-        <a class="button main" routerLink="/registration/sign-up">Sign up</a>
-      </div>
-    } @else if (mine.failure()) {
-      <div class="message bad" role="alert">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>{{ mine.failure() }}</p>
-      </div>
-      <div class="actions"><button type="button" class="main" (click)="mine.read()">Try again</button></div>
+      <app-not-registered />
+    } @else if (mine.failure(); as sentence) {
+      <app-failed-read [sentence]="sentence" (again)="mine.read()" />
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>
@@ -121,8 +117,7 @@ export class LicencePhoto {
   private readonly picker = viewChild<ElementRef<HTMLInputElement>>('picker');
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
+  private readonly focus = focusAfterRender();
 
   protected choose(): void {
     this.picker()!.nativeElement.click();
@@ -181,9 +176,5 @@ export class LicencePhoto {
 
   protected sizeOf({ size }: File): string {
     return size < 1024 * 1024 ? `${Math.max(1, Math.round(size / 1024))} KB` : `${(size / 1024 / 1024).toFixed(1)} MB`;
-  }
-
-  private focus(selector: string): void {
-    afterNextRender(() => this.host.querySelector<HTMLElement>(selector)?.focus(), { injector: this.injector });
   }
 }

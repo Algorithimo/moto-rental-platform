@@ -40,10 +40,15 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T85 | #43 follow one rental end to end, and count the charges never confirmed | done | 891 integration, 887 unit | PA-131 closed, PA-142 |
 | T86 | #337 find and correct the cause of the event queue test that failed now and then | done | 894 integration, 887 unit | PA-145 |
 | T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
+| T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
 
 ## T87 - #350
 
 A publication that failed leaves no span (D284), and each request for a charge is a trace of its own, found by the id of the rental (D285). The observations of the review of #337 about the testing guide, its result and RK-37 are in the same pull request; RK-37 in the rating of the end of Milestone 1 stays as it was written, because a passed gate is a record and had two causes then. On the same day he confirmed PA-109, PA-134 and PA-135, and left the automatic search for personal data in the dashboard of traces for before that view is published (#308, noted in TM-56 of the [threat model](../threat-model.md) and in the limits of the [how-to](../follow-a-rental.md)). Proofs and what was not checked: [the result](350-clean-trace-and-charge-trace/result.md). The review returned the pull request once: a test read the outbox before the worker had committed it, because it waited only for the spans; the two tests of the charge had the same fault with the root of their trace.
+
+## T88 - #36
+
+The driver chooses a plan and a free motorcycle, sees the dates and the total before confirming, rents and sees their rentals; the answer of the plans has the dates and every answer with a rental has the model and the plate, with no migration (D287 to D298). A repeat after an unknown end takes the same key, and the page says that the person may have a rental already. On 2027-01-01, in the project conversation, the owner decided PA-139 and PA-140. Proofs, limits and what was not checked: [the result](036-driver-rental/result.md).
 
 ## Open points
 
@@ -327,14 +332,14 @@ Where: `web/src/app/registration/licence-photo.ts`, D268.
 If changed: that read and its tests.
 
 ### PA-139 - The screens of the driver are wider than the prototype draws them
-State: OPEN
+State: DECIDED by the owner on 2027-01-01, in the project conversation ("1. Mantém"): the width stays (D298)
 Chosen: left in the shell of the application: at 1100 px the screens are wider than the prototype and the buttons are not of the whole width.
 Other options: narrow them, which changes the shell that #36 and #37 use.
 Where: `web/src/styles.css`, `docs/milestone-2/035-driver-sign-up/evidence/design-pass.txt`.
 If changed: the styles of the shell, and the browser checks of the screens run again.
 
 ### PA-140 - The half of FT-030 that asks to rent has no issue
-State: OPEN
+State: DECIDED by the owner on 2027-01-01, in the project conversation ("1. Sim"): FT-030 is a case of #36
 Chosen: #35 proves the sign-up with category B; the refusal of the rental waits for the screen of #36, whose row in section 9 of the [functional test cases](../functional-test-cases.md) does not list FT-030. Recommended: add FT-030 to that row and to #36.
 Other options: leave the refusal proved by the tests of the API only.
 Where: section 9 of `docs/functional-test-cases.md`, issue #36.
@@ -414,7 +419,7 @@ If changed: the state of the issue and its row in the roadmap.
 | T82 #344 | `docs/milestone-2/344-csharp-lint/evidence/04-build-and-format.txt` and `05-eight-projects.txt` | The messages of `dotnet format` are in Portuguese, and the plan asked for `DOTNET_CLI_UI_LANGUAGE=en`. |
 | PR 343 (no issue) | `docs/guide/pages.md` | The command that looks for secrets also answered "no leaks found" when it had read no commit, and its row did not say so. Corrected by #344 (commit 8ea2779): the row says that the number of commits must not be 0. |
 | T83 #35 | `web/src/app/motorcycles/motorcycle-form.ts` | After a registration with no answer, a mistake of a field at the next press replaces the notice with "Nothing was registered", which is not known: the defect that #35 corrected in the sign-up. Read in the code, not run. |
-| T83 #35 | `web/src/app/registration` | The blocks of the failed read and of "not registered", and the tell, failed and focus of the form, repeat what `motorcycle-form.ts` does: extract when #36 brings the third form. |
+| T83 #35 | `web/src/app/registration` | The blocks of the failed read and of "not registered", and the tell, failed and focus of the form, repeat what `motorcycle-form.ts` does: extract when #36 brings the third form. Answered by #36 (D297): the failed read, "not registered" and the move of the focus are in `web/src/app/tell`. |
 | T83 #35 | `web/src/app/registration/licence-photo.ts` | After no answer or a 500 there is only "Send again": to change the file the person leaves and comes back. As in the prototype. |
 | T83 #35 | `web/src/app/registration/licence-photo.ts` | A file one byte over the limit is shown as "5.0 MB" beside "larger than 5 MB". |
 | T84 #42 | `docs/guide/testing.md`, `README.md` | The line of the smoke test did not say that it checks the identifier of the registration in the log of the worker. Corrected by #43. |
@@ -423,7 +428,7 @@ If changed: the state of the issue and its row in the roadmap.
 | T85 #43 | `MotorcycleRental/follow.sh` | It uses `${1,,}`, which asks for bash 4: with the 3.2 of macOS it would fail. A supposition, not tested. |
 | T85 #43 | `MotorcycleRental/follow.sh` | No test of the pipeline covers it: its check is run by hand. |
 | T83 #35 | `docs/risk-analysis.md` | RK-72 says "happened again" for a defect of another cause: the sign-up forgot a sending that got no answer, and no copied rule or type was wrong. To adjust the text, or to give that cause a row of its own. |
-| T83 #35 | `docs/functional-test-cases.md` | About PA-140: the row of #36 in section 9 already lists FT-062, the refusal of a driver of category B, proved by the same API test that serves FT-030 (`RentalFlowTests.A_driver_with_category_B_cannot_rent`). |
+| T83 #35 | `docs/functional-test-cases.md` | About PA-140: the row of #36 in section 9 already lists FT-062, the refusal of a driver of category B, proved by the same API test that serves FT-030 (`RentalFlowTests.A_driver_with_category_B_cannot_rent`). Answered by PA-140. |
 | T83 #35 | `web/src/app/registration/sign-up-form.ts` | After a sign-up with no answer, a new one answered 500 or 409 shows two notices together, both true. Read in the code, not run. |
 | T83 #35 | `web/src/app/registration/sign-up-form.ts` | After a 500, a mistake of a field at the next press still says "Nothing was stored", which is false if the 500 came after the save. Read in the code, not run. |
 | T85 #43 | `docs/business-use-cases.md` | UC-13, sign in, is still "Planned" in the table "Overview", though the sign-in exists since #32. |

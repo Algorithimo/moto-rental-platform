@@ -7,7 +7,9 @@ import { Session } from '../auth/session';
 import { DRIVER, FakeProvider, provideApp, tokensOf } from '../auth/testing';
 import { APP_CONFIG } from '../config/app-config';
 import { ApiClient, ApiStatus } from './api-client';
+import { ok, pageOf } from '../motorcycles/testing';
 import { D1 } from '../registration/testing';
+import { AVAILABLE_URL, BIKES, PLANS, PLANS_URL } from '../rental/testing';
 
 describe('ApiClient.health', () => {
   let http: HttpTestingController;
@@ -319,5 +321,88 @@ describe('ApiClient, the photo of the licence', () => {
     expect(provider.asked.filter((what) => what === 'renew')).toEqual(['renew']);
     request.flush(stored);
     expect(told).toEqual([D1]);
+  });
+});
+
+describe('ApiClient: what there is to rent', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: APP_CONFIG, useValue: { apiUrl: 'http://api.test' } }],
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('gives the plans that are in the envelope', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).plans().subscribe((plans) => answers.push(plans));
+    http.expectOne(PLANS_URL).flush(ok(PLANS));
+
+    expect(answers).toEqual([PLANS]);
+  });
+
+  it('asks for a page of the free motorcycles and gives the page in the envelope', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).availableMotorcycles(2).subscribe((page) => answers.push(page));
+    http.expectOne(`${AVAILABLE_URL}?page=2`).flush(ok(pageOf(BIKES.slice(5), 2, 6)));
+
+    expect(answers).toEqual([pageOf(BIKES.slice(5), 2, 6)]);
+  });
+
+  it('asks for a page of the rentals of a driver and gives the page in the envelope', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).rentalsOf('d1', 2).subscribe((page) => answers.push(page));
+    http.expectOne('http://api.test/api/rentals/driver/d1?page=2').flush(ok(pageOf([], 2, 0)));
+
+    expect(answers).toEqual([pageOf([], 2, 0)]);
+  });
+
+  it('asks for one rental and gives it, with what was written in the address kept as one step of the path', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).rental('a/b?c').subscribe((rental) => answers.push(rental));
+    http.expectOne('http://api.test/api/rentals/a%2Fb%3Fc').flush(ok({ id: 'made' }));
+
+    expect(answers).toEqual([{ id: 'made' }]);
+  });
+
+  it('asks for a rental with the motorcycle, the plan and the key, and no date', () => {
+    const answers: unknown[] = [];
+
+    TestBed.inject(ApiClient).rent({ motorcycle: BIKES[0], plan: PLANS[1] }, 'key-1').subscribe((rental) => answers.push(rental));
+    const request = http.expectOne('http://api.test/api/rentals');
+    request.flush(ok({ id: 'made' }), { status: 201, statusText: 'Created' });
+
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ motorcycleId: BIKES[0].id, plan: 'Days15' });
+    expect(request.request.headers.get('Idempotency-Key')).toBe('key-1');
+    expect(answers).toEqual([{ id: 'made' }]);
+  });
+
+  it('after a 401, renews the token once and repeats with the same key', async () => {
+    sessionStorage.clear();
+    TestBed.resetTestingModule();
+    const provider = new FakeProvider();
+    provider.completion = DRIVER;
+    provider.renewal = tokensOf('Driver One', ['driver'], 2);
+    TestBed.configureTestingModule({ providers: provideApp(provider) });
+    await TestBed.inject(Session).complete('/signin/callback');
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(ApiClient).rent({ motorcycle: BIKES[0], plan: PLANS[0] }, 'key-1').subscribe();
+
+    http.expectOne('http://api.test/api/rentals').flush(null, { status: 401, statusText: 'Unauthorized' });
+    await new Promise((done) => setTimeout(done));
+    const repeat = http.expectOne('http://api.test/api/rentals');
+
+    expect(repeat.request.headers.get('Idempotency-Key')).toBe('key-1');
+    expect(repeat.request.headers.get('Authorization')).toBe(`Bearer ${(provider.renewal as Tokens).accessToken}`);
+    expect(provider.asked.filter((what) => what === 'renew')).toEqual(['renew']);
+    repeat.flush(ok({ id: 'made' }));
   });
 });

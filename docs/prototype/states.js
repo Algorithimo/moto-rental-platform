@@ -236,13 +236,13 @@ const available = (list, top = '') => `${h1('Choose a plan and a motorcycle')}<p
 const cards = (...plates) => `<ul class="cards">${bikes(...plates).map(([name, , year, model]) => `<li>${plate(name)}<p><strong>${model}</strong><br>${year}</p><button type="button" class="second" ${goTo('confirm-form')} aria-label="Choose ${model}, ${name}">Choose</button></li>`).join('')}</ul>`;
 const PAGE_1 = ['ABC1D23', 'DEF4G56', 'XYZ9K87', 'BRA2E19', 'JKL1234'];
 const signedIn = { decided: [['#28', 'The plans are public and the motorcycles ask for a sign-in: the driver is signed in here.']] };
-const startNotGiven = { ...signedIn, open: [['#36', 'Where the day the rental starts comes from before the rental exists: no answer of the API brings it.']] };
-const chooseNote = { ...startNotGiven, say: 'Whatever is chosen, the walk goes on with ABC1D23 for 7 days.' };
+const startGiven = { decided: [...signedIn.decided, ['#36', 'The day the rental starts and its expected end come from the answer of the plans.']] };
+const chooseNote = { ...startGiven, say: 'Whatever is chosen, the walk goes on with ABC1D23 for 7 days.' };
 
 state('available-loading', 'loading', () => `${h1('Choose a plan and a motorcycle')}${busy('Loading motorcycles and plans')}`, signedIn);
 state('available-list', 'success', () => available(cards(...PAGE_1) + pager(1, 2, 6, null, 'available-page-2')), chooseNote);
 state('available-page-2', 'success', () => available(cards('MNO5P67') + pager(2, 2, 6, 'available-list', null)), chooseNote);
-state('available-empty', 'empty', () => available(nothing('No motorcycle is free now', second('Look again', 'available-loading', 'available-list'))), startNotGiven);
+state('available-empty', 'empty', () => available(nothing('No motorcycle is free now', second('Look again', 'available-loading', 'available-list'))), startGiven);
 state('available-changed', 'success', () => available(cards('ABC1D23', 'XYZ9K87', 'BRA2E19', 'JKL1234', 'MNO5P67') + pager(1, 1, 5, null, null), news('DEF4G56 was just rented and left the list')), chooseNote);
 state('available-reconnecting', 'error', () => available(cards(...PAGE_1) + pager(1, 2, 6, null, 'available-page-2'), bad('Live updates stopped. Reconnecting')), chooseNote);
 state('available-error', 'error', () => `${h1('Choose a plan and a motorcycle')}${bad(FAILED)}${actions(button('Try again', 'available-loading', 'available-list'))}`, signedIn);
@@ -255,7 +255,7 @@ const rent = (label) => button(label, 'confirm-loading', 'confirm-done');
 const another = () => button('Choose another motorcycle', 'available-loading', 'available-list');
 const myRentals = (label = 'See my rentals') => button(label, 'rentals-loading', 'rentals-list');
 
-state('confirm-form', 'start', () => confirm('', rent('Confirm the rental'), second('Change plan or motorcycle', 'available-list')), { open: [['#36', 'Where the start and the expected end come from before the rental exists: no answer of the API brings them.']] });
+state('confirm-form', 'start', () => confirm('', rent('Confirm the rental'), second('Change plan or motorcycle', 'available-list')), { decided: [['#36', 'The start and the expected end come from the answer of the plans, before the rental exists.']] });
 state('confirm-loading', 'loading', () => confirm(busy('Renting'), '<button type="button" class="main" disabled>Confirm the rental</button>'));
 state('confirm-done', 'success', () => `${h1('Rental confirmed')}${good('Rented. It starts tomorrow, 11 June 2030')}${summary()}${actions(myRentals())}`);
 state('confirm-category-b', 'error', () => confirm(`${bad('Driver cannot rent. Only drivers with CNH type A or AB are allowed')}<p>Your licence is of category B.</p>`, button('See my registration', 'registration-loading', 'registration-view')), { say: 'Seen as a driver whose licence is of category B, and not as Driver One.' });
@@ -270,14 +270,14 @@ state('confirm-still-running', 'loading', () => confirm(busy('Your first request
 
 // ---- rentals and rental ----
 
-const answerHasNoBike = { planned: [['#36', 'The answer of a rental gains the model and the plate (PA-99). Today it has only the id of the motorcycle.']] };
+const answerHasBike = { decided: [['#36', 'The answer of a rental has the model and the plate of its motorcycle (PA-99).']] };
 const rentals = (content) => `${h1('My rentals')}${content}`;
 const rentalCard = (name, status, rows, action = '') => `<li class="rental"><div class="bike">${plate(name)}<p><strong>Model A</strong><br><span class="status ${status.toLowerCase()}">${status}</span></p></div>${facts(rows)}${action}</li>`;
 
 state('rentals-loading', 'loading', () => rentals(busy('Loading your rentals')));
 state('rentals-list', 'success', () => rentals(`<ul class="cards">
   ${rentalCard('ABC1D23', 'Active', R1, second('Open this rental', 'rental-loading', 'rental-active'))}
-  ${rentalCard('XYZ9K87', 'Completed', [['Plan', '7 days'], ['Starts', '1 May 2030'], ['Expected end', '8 May 2030'], ['Returned', '8 May 2030'], ['Charged', 'R$ 210.00']])}</ul>`), answerHasNoBike);
+  ${rentalCard('XYZ9K87', 'Completed', [['Plan', '7 days'], ['Starts', '1 May 2030'], ['Expected end', '8 May 2030'], ['Returned', '8 May 2030'], ['Charged', 'R$ 210.00']])}</ul>`), answerHasBike);
 state('rentals-empty', 'empty', () => rentals(nothing('You have no rental yet', button('Choose a motorcycle', 'available-loading', 'available-list'))));
 state('rentals-error', 'error', () => rentals(bad(FAILED) + actions(myRentals('Try again'))));
 
@@ -285,8 +285,8 @@ const rental = (content) => `${h1('Your rental')}${content}`;
 const bike = (status) => `<div class="bike">${plate('ABC1D23')}<p><strong>Model A</strong><br><span class="status ${status.toLowerCase()}">${status}</span></p></div>`;
 
 state('rental-loading', 'loading', () => rental(busy('Loading the rental')));
-state('rental-active', 'success', () => rental(bike('Active') + facts([...R1, ['A day', 'R$ 30.00'], ['Total of the plan', 'R$ 210.00', 'final']]) + actions(button('Return this motorcycle', 'return-form'))), { ...answerHasNoBike, say: 'The scene moves to 14 June 2030, three days after the start.' });
-state('rental-completed', 'success', () => rental(bike('Completed') + facts([...R1, ['Returned', '14 June 2030'], ['Penalty', 'R$ 24.00'], ['Extra days', 'R$ 0.00'], ['Charged', 'R$ 114.00', 'final']]) + good('Payment confirmed') + actions(second('Back to my rentals', 'rentals-loading', 'rentals-list'))), { ...answerHasNoBike, say: 'The list of rentals is one fixed picture: it still shows this rental as active.' });
+state('rental-active', 'success', () => rental(bike('Active') + facts([...R1, ['A day', 'R$ 30.00'], ['Total of the plan', 'R$ 210.00', 'final']]) + actions(button('Return this motorcycle', 'return-form'))), { ...answerHasBike, say: 'The scene moves to 14 June 2030, three days after the start.' });
+state('rental-completed', 'success', () => rental(bike('Completed') + facts([...R1, ['Returned', '14 June 2030'], ['Penalty', 'R$ 24.00'], ['Extra days', 'R$ 0.00'], ['Charged', 'R$ 114.00', 'final']]) + good('Payment confirmed') + actions(second('Back to my rentals', 'rentals-loading', 'rentals-list'))), { ...answerHasBike, say: 'The list of rentals is one fixed picture: it still shows this rental as active.' });
 state('rental-not-found', 'error', () => rental(bad('Rental not found') + actions(myRentals())));
 state('rental-error', 'error', () => rental(bad(FAILED) + actions(button('Try again', 'rental-loading', 'rental-active'))));
 

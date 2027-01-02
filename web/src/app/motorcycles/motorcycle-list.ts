@@ -6,11 +6,12 @@ import { Subscription } from 'rxjs';
 import { ApiClient, Motorcycle, Page } from '../api/api-client';
 import { sentenceOf } from '../api/refusal';
 import { Pages } from '../list/pages';
+import { FailedRead } from '../tell/failed-read';
 
 /** The fleet, for the administrator (the prototype, screen "fleet"). */
 @Component({
   selector: 'app-motorcycle-list',
-  imports: [Pages, RouterLink],
+  imports: [FailedRead, Pages, RouterLink],
   template: `
     <div class="head">
       <h1>Motorcycles</h1>
@@ -72,12 +73,8 @@ import { Pages } from '../list/pages';
           }
         </div>
       }
-    } @else if (failure()) {
-      <div class="message bad" role="alert">
-        <span class="mark" aria-hidden="true">!</span>
-        <p>{{ failure() }}</p>
-      </div>
-      <div class="actions"><button type="button" class="main" (click)="again()">Try again</button></div>
+    } @else if (failure(); as sentence) {
+      <app-failed-read [sentence]="sentence" (again)="again()" />
     } @else {
       <div class="message busy" role="status">
         <span class="mark" aria-hidden="true"></span>

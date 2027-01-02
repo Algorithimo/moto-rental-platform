@@ -495,7 +495,7 @@ HTTP 200
 
 ### Planos e motos disponíveis
 
-Os preços de cada plano são os que a API responde aqui.
+Os preços de cada plano são os que a API responde aqui. `startDate` e `expectedEndDate` são as datas de uma locação feita hoje, contadas no fuso do negócio (`Business:TimeZone`, Brasília). Em toda resposta com uma locação, `motorcycleModel` e `motorcyclePlate` são os que a moto tem agora.
 
 ```http
 GET /api/rentals/plans
@@ -504,7 +504,7 @@ GET /api/rentals/plans
 ```http
 HTTP 200
 
-{"success": true, "data": [{"plan": "Days7", "days": 7, "dailyRate": 30, "totalAmount": 210, "earlyReturnPenaltyPercent": 20, "extraDayCharge": 50}, {"plan": "Days15", "days": 15, "dailyRate": 28, "totalAmount": 420, "earlyReturnPenaltyPercent": 40, "extraDayCharge": 50}, {"plan": "Days30", "days": 30, "dailyRate": 22, "totalAmount": 660, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50}, {"plan": "Days45", "days": 45, "dailyRate": 20, "totalAmount": 900, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50}, {"plan": "Days50", "days": 50, "dailyRate": 18, "totalAmount": 900, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50}], "message": null, "errors": []}
+{"success": true, "data": [{"plan": "Days7", "days": 7, "dailyRate": 30, "totalAmount": 210, "earlyReturnPenaltyPercent": 20, "extraDayCharge": 50, "startDate": "{inicio}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00"}, {"plan": "Days15", "days": 15, "dailyRate": 28, "totalAmount": 420, "earlyReturnPenaltyPercent": 40, "extraDayCharge": 50, "startDate": "{inicio}T00:00:00", "expectedEndDate": "{inicio+15}T00:00:00"}, {"plan": "Days30", "days": 30, "dailyRate": 22, "totalAmount": 660, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50, "startDate": "{inicio}T00:00:00", "expectedEndDate": "{inicio+30}T00:00:00"}, {"plan": "Days45", "days": 45, "dailyRate": 20, "totalAmount": 900, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50, "startDate": "{inicio}T00:00:00", "expectedEndDate": "{inicio+45}T00:00:00"}, {"plan": "Days50", "days": 50, "dailyRate": 18, "totalAmount": 900, "earlyReturnPenaltyPercent": 0, "extraDayCharge": 50, "startDate": "{inicio}T00:00:00", "expectedEndDate": "{inicio+50}T00:00:00"}], "message": null, "errors": []}
 ```
 
 ```http
@@ -534,7 +534,7 @@ Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
 ```http
 HTTP 201
 
-{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": null, "paymentStatus": null, "plan": "Days7", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
+{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": null, "paymentStatus": null, "plan": "Days7", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
 ```
 
 O mesmo pedido, com a mesma chave, recebe a primeira resposta, sem segunda locação. A mesma chave com outro corpo é recusada.
@@ -551,7 +551,7 @@ Idempotency-Key: 8e03978e-40d5-43e8-bc93-6894a57f9324
 HTTP 201
 Idempotency-Replayed: true
 
-{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": null, "paymentStatus": null, "plan": "Days7", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
+{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": null, "paymentStatus": null, "plan": "Days7", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
 ```
 
 ```http
@@ -740,7 +740,7 @@ Content-Type: application/json
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "paymentStatus": "Waiting", "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}, "message": "Rental returned successfully", "errors": []}
+{"success": true, "data": {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "paymentStatus": "Waiting", "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}, "message": "Rental returned successfully", "errors": []}
 ```
 
 ```http
@@ -815,7 +815,7 @@ Content-Type: application/json
 ```http
 HTTP 201
 
-{"success": true, "data": {"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "paymentStatus": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
+{"success": true, "data": {"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "paymentStatus": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": "Rental created successfully", "errors": []}
 ```
 
 ```http
@@ -842,7 +842,7 @@ GET /api/rentals/{segundaLocacaoId}
 ```http
 HTTP 200
 
-{"success": true, "data": {"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "paymentStatus": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
+{"success": true, "data": {"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "paymentStatus": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, "message": null, "errors": []}
 ```
 
 ```http
@@ -852,7 +852,7 @@ GET /api/rentals/driver/{entregadorId}?page=1&pageSize=20
 ```http
 HTTP 200
 
-{"success": true, "data": {"items": [{"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "paymentStatus": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "paymentStatus": "Waiting", "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 2}, "message": null, "errors": []}
+{"success": true, "data": {"items": [{"id": "{segundaLocacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": null, "expectedEndDate": "{inicio+15}T00:00:00", "dailyRate": 28, "totalAmount": 420, "finalAmount": null, "paymentStatus": null, "plan": "Days15", "status": "Active", "returnDate": null, "penaltyAmount": null, "additionalAmount": null, "createdAt": "...", "updatedAt": "..."}, {"id": "{locacaoId}", "driverId": "{entregadorId}", "motorcycleId": "{motoId}", "motorcycleModel": "Honda CG 160", "motorcyclePlate": "ABC1234", "startDate": "{inicio}T00:00:00", "endDate": "{inicio+5}T00:00:00", "expectedEndDate": "{inicio+7}T00:00:00", "dailyRate": 30, "totalAmount": 210, "finalAmount": 162, "paymentStatus": "Waiting", "plan": "Days7", "status": "Completed", "returnDate": "{inicio+5}T00:00:00", "penaltyAmount": 12, "additionalAmount": 0, "createdAt": "...", "updatedAt": "..."}], "page": 1, "pageSize": 20, "total": 2}, "message": null, "errors": []}
 ```
 
 ```http

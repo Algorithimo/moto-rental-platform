@@ -10,6 +10,7 @@ using MotorcycleRental.Domain.Enums;
 using MotorcycleRental.Domain.Exceptions;
 using MotorcycleRental.Domain.Interfaces;
 using MotorcycleRental.Domain.Pricing;
+using MotorcycleRental.Domain.ValueObjects;
 using MotorcycleRental.Application.Validators;
 using MotorcycleRental.Application.Common;
 
@@ -235,13 +236,20 @@ namespace MotorcycleRental.Application.Services
 
         public Task<ApiResponse<IEnumerable<RentalPlanResponse>>> GetPlansAsync()
         {
-            var plans = RentalPlanCatalog.All.Select(t => new RentalPlanResponse(
-                t.Plan,
-                t.Days,
-                t.DailyRate,
-                t.TotalAmount,
-                t.EarlyReturnPenaltyRate * 100,
-                t.ExtraDayCharge)).ToList();
+            var today = _clock.Today();
+            var plans = RentalPlanCatalog.All.Select(t =>
+            {
+                var period = RentalPeriod.Of(t.Plan, today);
+                return new RentalPlanResponse(
+                    t.Plan,
+                    t.Days,
+                    t.DailyRate,
+                    t.TotalAmount,
+                    t.EarlyReturnPenaltyRate * 100,
+                    t.ExtraDayCharge,
+                    period.StartDate,
+                    period.ExpectedEndDate);
+            }).ToList();
 
             return Task.FromResult(ApiResponse<IEnumerable<RentalPlanResponse>>.SuccessResponse(plans));
         }

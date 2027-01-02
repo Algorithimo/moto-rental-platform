@@ -6,9 +6,10 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: #e4e9ee; color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
-h1, h2, p, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, p, ul, dl, dd, fieldset { margin: 0; padding: 0; }
 ul { list-style: none; }
 h1 { font-size: 1.625rem; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 1.125rem; line-height: 1.3; }
 a { color: var(--plate); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid var(--plate); outline-offset: 3px; border-radius: 4px; }
 .hint { color: var(--soft); font-size: .875rem; }
@@ -112,6 +113,8 @@ td[data-head='Year'] { white-space: nowrap; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
 /* the component of the pages draws nothing of its own: its "nav" is what is laid out */
 app-pages { display: contents; }
+/* as the pages: the message, the button and the box are rows of the screen */
+app-failed-read, app-not-registered, app-unsure { display: contents; }
 .pager nav.pager { flex: 1; }
 /* on the narrowest window the count wraps between the two buttons, and "Next" stays on their line */
 .pager nav.pager p { flex: 1 1 0; min-width: 6rem; }
@@ -130,3 +133,55 @@ app-pages { display: contents; }
 .file strong { min-width: 0; overflow-wrap: anywhere; }
 .sent { display: flex; align-items: center; gap: .75rem; font-variant-numeric: tabular-nums; }
 .sent progress { flex: 1; min-width: 0; height: .75rem; accent-color: var(--plate); }
+
+/* Driver: the plans and the free motorcycles */
+.cards { display: grid; gap: .75rem; }
+.cards > li { display: flex; align-items: center; gap: 1rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px; line-height: 1.35; }
+.cards > li > p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.plans { border: 0; display: grid; gap: .5rem; min-width: 0; }
+.plans legend { font-size: 1.125rem; font-weight: 700; padding: 0 0 .5rem; }
+.cards > li.rental {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.status {
+  color: var(--soft);
+  font-weight: 600;
+}
+
+.status.active {
+  color: var(--good);
+}
+
+.bike {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  line-height: 1.35;
+}
+
+.facts .total {
+  border-bottom: 0;
+  padding-top: 0.75rem;
+}
+
+.facts .total dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.facts .total dd {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.plan { display: grid; grid-template-columns: auto 1fr auto; gap: .125rem .75rem; align-items: center; padding: .75rem; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.plan:has(:checked) { border-color: var(--plate); box-shadow: inset 0 0 0 1px var(--plate); background: #f2f7fd; }
+.plan input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--plate); }
+.plan .days, .plan .sum { font-weight: 700; font-size: 1.0625rem; }
+.plan .sum { font-variant-numeric: tabular-nums; }
+.plan .terms { grid-column: 2 / -1; font-size: .875rem; color: var(--soft); }
+.plan .terms > span { display: block; }

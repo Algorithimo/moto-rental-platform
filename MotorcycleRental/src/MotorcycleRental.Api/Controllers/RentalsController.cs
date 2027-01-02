@@ -21,7 +21,7 @@ namespace MotorcycleRental.Api.Controllers
 
         /// <summary>List the rental plans</summary>
         /// <remarks>
-        /// The prices of today, in reais. An early return is one before the expected end of the rental; an extra day is one after it.
+        /// The prices of today, in reais, and the dates of a rental created today. An early return is one before the expected end of the rental; an extra day is one after it.
         ///
         /// The plans, by name:
         ///

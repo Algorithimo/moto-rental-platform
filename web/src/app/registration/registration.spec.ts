@@ -175,7 +175,7 @@ describe('My registration', () => {
   it('does not take the sign-in that led to another screen as the way to My registration', async () => {
     provideDriver();
     const harness = await RouterTestingHarness.create();
-    TestBed.inject(Session).keepAddress('/rentals');
+    TestBed.inject(Session).keepAddress('/rent');
     await harness.navigateByUrl('/signin/callback?code=the-code&state=the-state');
     await harness.fixture.whenStable();
     harness.detectChanges();

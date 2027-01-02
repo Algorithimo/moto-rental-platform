@@ -44,13 +44,9 @@ namespace MotorcycleRental.Domain.Entities
             Plan = plan;
             DailyRate = RentalPlanCatalog.For(plan).DailyRate;
 
-            // The rental starts on the first day after the day it is created
-            var startDate = createdOn.Date.AddDays(1);
-            var days = (int)plan;
-            var expectedEndDate = startDate.AddDays(days);
-            Period = new RentalPeriod(startDate, expectedEndDate);
+            Period = RentalPeriod.Of(plan, createdOn);
 
-            TotalAmount = DailyRate * days;
+            TotalAmount = DailyRate * (int)plan;
             Status = RentalStatus.Active;
         }
 
@@ -64,7 +60,7 @@ namespace MotorcycleRental.Domain.Entities
             driver.EnsureCanRent();
             motorcycle.EnsureAvailable();
 
-            var rental = new Rental(motorcycle.Id, driver.Id, plan, createdOn) { Driver = driver };
+            var rental = new Rental(motorcycle.Id, driver.Id, plan, createdOn) { Driver = driver, Motorcycle = motorcycle };
             driver.AddRental(rental);
             motorcycle.AddRental(rental);
             return rental;

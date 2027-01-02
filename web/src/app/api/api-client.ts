@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse, HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, mergeMap, Observable, of, switchMap, timeout } from 'rxjs';
 
@@ -15,6 +15,45 @@ export interface NewMotorcycle {
 
 export interface Motorcycle extends NewMotorcycle {
   id: string;
+}
+
+/** A plan of rental, with the dates of a rental of it made today. Amounts are in reais. */
+export interface Plan {
+  plan: string;
+  days: number;
+  dailyRate: number;
+  totalAmount: number;
+  /** Of the value of the unused days; 0 with no penalty. */
+  earlyReturnPenaltyPercent: number;
+  extraDayCharge: number;
+  /** Days with a time of midnight and no zone. */
+  startDate: string;
+  expectedEndDate: string;
+}
+
+/** What the driver is about to rent. */
+export interface Choice {
+  motorcycle: Motorcycle;
+  plan: Plan;
+}
+
+/** A rental as stored: the part of it that the screens show. */
+export interface Rental {
+  id: string;
+  motorcycleId: string;
+  motorcycleModel: string;
+  /** The one the motorcycle has now. */
+  motorcyclePlate: string;
+  plan: string;
+  /** Days with a time of midnight and no zone. */
+  startDate: string;
+  expectedEndDate: string;
+  dailyRate: number;
+  totalAmount: number;
+  status: 'Active' | 'Completed' | 'Cancelled';
+  /** These two are null while the rental is active. */
+  returnDate: string | null;
+  finalAmount: number | null;
 }
 
 /** What was stored about a registration. The last three are null when the event kept with it cannot be read. */
@@ -105,6 +144,52 @@ export class ApiClient {
     );
   }
 
+  /** From the shortest to the longest. */
+  plans(): Observable<Plan[]> {
+    return this.http.get<Success<Plan[]>>(`${this.config.apiUrl}/api/rentals/plans`).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The ones with no active rental, by model and then by plate. */
+  availableMotorcycles(page: number): Observable<Page<Motorcycle>> {
+    return this.http.get<Success<Page<Motorcycle>>>(`${this.config.apiUrl}/api/motorcycles/available`, { params: { page } }).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The key is what lets a repeat be answered and not rented again (ADR 0009). */
+  rent({ motorcycle, plan }: Choice, key: string): Observable<Rental> {
+    return this.http
+      .post<Success<Rental>>(
+        `${this.config.apiUrl}/api/rentals`,
+        { motorcycleId: motorcycle.id, plan: plan.plan },
+        { headers: { 'Idempotency-Key': key } },
+      )
+      .pipe(
+        map(({ data }) => data),
+        timeout(LIMIT),
+      );
+  }
+
+  /** Newest first. */
+  rentalsOf(driver: string, page: number): Observable<Page<Rental>> {
+    return this.http.get<Success<Page<Rental>>>(`${this.config.apiUrl}/api/rentals/driver/${driver}`, { params: { page } }).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
+  /** The id is what the address of the screen says: anything may be written there. */
+  rental(id: string): Observable<Rental> {
+    return this.http.get<Success<Rental>>(`${this.config.apiUrl}/api/rentals/${encodeURIComponent(id)}`).pipe(
+      map(({ data }) => data),
+      timeout(LIMIT),
+    );
+  }
+
   /** The driver of who is signed in: 404 when they are not registered. */
   myRegistration(): Observable<Driver> {
     return this.http.get<Success<Driver>>(`${this.config.apiUrl}/api/drivers/me`).pipe(
@@ -150,14 +235,6 @@ export class ApiClient {
             }),
           );
       }),
-    );
-  }
-
-  /** The status of a read, 0 with no answer. For the areas that are not built yet: #36 removes it. */
-  statusOf(path: string): Observable<number> {
-    return this.http.get(`${this.config.apiUrl}${path}`, { observe: 'response' }).pipe(
-      map(({ status }) => status),
-      catchError(({ status }: HttpErrorResponse) => of(status)),
     );
   }
 }

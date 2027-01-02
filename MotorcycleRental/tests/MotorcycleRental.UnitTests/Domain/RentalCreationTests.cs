@@ -32,6 +32,7 @@ public class RentalCreationTests
 
         Assert.Equal(driver.Id, rental.DriverId);
         Assert.Equal(motorcycle.Id, rental.MotorcycleId);
+        Assert.Same(motorcycle, rental.Motorcycle);
         Assert.Equal(RentalStatus.Active, rental.Status);
         Assert.Same(rental, Assert.Single(driver.Rentals));
         Assert.Same(rental, Assert.Single(motorcycle.Rentals));

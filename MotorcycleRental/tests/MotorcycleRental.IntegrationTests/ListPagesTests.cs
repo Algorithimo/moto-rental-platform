@@ -240,6 +240,28 @@ public class ListPagesTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Each_rental_of_the_list_has_the_model_and_the_plate_of_its_own_motorcycle()
+    {
+        var driver = NewDriver();
+        Motorcycle first = NewMotorcycle(1, "Model A"), second = NewMotorcycle(2, "Model B");
+        var returned = ReturnedRental(driver, first);
+        var active = Rental.Create(driver, second, RentalPlan.Days7, ApiFixture.Today);
+        await api.OnDatabaseAsync(async db =>
+        {
+            db.AddRange(driver, first, second);
+            await db.SaveChangesAsync();
+        });
+
+        var answer = await api.Client.ReadAsync($"/api/rentals/driver/{driver.Id}");
+
+        Assert.Equal(
+            [(active.Id, "Model B", "AAA0002"), (returned.Id, "Model A", "AAA0001")],
+            answer.Data.GetProperty("items").EnumerateArray()
+                .Select(r => (r.GetProperty("id").GetGuid(), r.GetProperty("motorcycleModel").GetString()!, r.GetProperty("motorcyclePlate").GetString()!))
+                .OrderByDescending(r => r.Item2));
+    }
+
+    [Fact]
     public async Task The_motorcycles_come_by_plate_and_a_rented_one_is_among_them()
     {
         var (path, plates) = await StoreAsync(Motorcycles, 3, 1, 5, 2, 4);

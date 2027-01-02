@@ -1,9 +1,10 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiClient } from '../api/api-client';
 import { refusalOf } from '../api/refusal';
+import { focusAfterRender } from '../tell/focus';
 import { check, Typed } from './motorcycle-rules';
 
 interface Field {
@@ -89,8 +90,7 @@ export class MotorcycleForm {
   private readonly api = inject(ApiClient);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
-  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
-  private readonly injector = inject(Injector);
+  private readonly focus = focusAfterRender();
 
   protected about({ name, hint }: Field): string | null {
     return [hint && `${name}-hint`, this.errors()[name] && `${name}-error`].filter(Boolean).join(' ') || null;
@@ -129,9 +129,7 @@ export class MotorcycleForm {
       this.lost.set(true);
     }
     // the closed fields took the focus from the button: it goes where the correction is, once they are open again
-    afterNextRender(() => (this.host.querySelector<HTMLElement>('[aria-invalid]') ?? this.host.querySelector('h1'))?.focus(), {
-      injector: this.injector,
-    });
+    this.focus('[aria-invalid]', 'h1');
   }
 
   private tell(mistakes: Partial<Typed>): void {

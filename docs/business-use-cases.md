@@ -1,6 +1,6 @@
 # Business use cases
 
-Version 1.12, 2027-01-01 (1.12 says that the charge is found by the id of the rental, #350; 1.11 counts UC-14 as existing, #43; 1.10 says what of UC-14 exists, #42; 1.9 says that UC-05 has its screen, #34; 1.8 counts UC-12 as partial, with the confirmation received and recorded once, #68; 1.7 counts UC-09 as existing, with the licence photo asked before the rental, #57; 1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
+Version 1.13, 2027-01-01 (1.13 says that UC-08 and UC-09 have their screen, #36; 1.12 says that the charge is found by the id of the rental, #350; 1.11 counts UC-14 as existing, #43; 1.10 says what of UC-14 exists, #42; 1.9 says that UC-05 has its screen, #34; 1.8 counts UC-12 as partial, with the confirmation received and recorded once, #68; 1.7 counts UC-09 as existing, with the licence photo asked before the rental, #57; 1.6 counts UC-07 as existing, with JPEG accepted and the content checked, #24; 1.5 counts UC-05, UC-08 and UC-11 as existing, #281 (D171, confirmed by the owner on 2026-12-29); 1.4 adds to UC-11 the refusal of a date after the expected end, #266; 1.0 accepted at the LCO gate; 1.1 updates the state of UC-09, UC-10 and UC-11 after #5; 1.2 updates UC-09 and UC-11 after #64; 1.3 adds to UC-11 the refusal of a date before the day of the return, #206). Steps 4 and 5 of the method ([scope.md](scope.md)). Derived from the [business process model](process.md) v1.0. Accepted under the owner's standing instruction; confirmed by the owner with the go of the LCO gate on 2026-12-22.
 
 A business use case says what an actor achieves, in the language of the business. It names no screen, endpoint or data format; those belong to the system use cases (#85).
 
@@ -154,7 +154,7 @@ A business use case says what an actor achieves, in the language of the business
 - **Exceptions:**
   - No motorcycle free: an empty list, plans still shown.
 - **Rules:** BR-14, BR-15
-- **Today:** Exists. The API answers the plans and the motorcycles available since #19; the screen is #36
+- **Today:** Exists. The API answers the plans and the motorcycles available since #19, and the screen shows them since #36
 
 ### UC-09 Rent a motorcycle
 
@@ -170,7 +170,7 @@ A business use case says what an actor achieves, in the language of the business
   - Motorcycle rented by someone else, even at the same moment: refused.
   - No licence photo: refused.
 - **Rules:** BR-12, BR-13, BR-14, BR-15, BR-16, BR-17, BR-18
-- **Today:** Exists. The licence photo is asked since #57. The same moment is covered since #64
+- **Today:** Exists. The licence photo is asked since #57. The same moment is covered since #64. The screen since #36
 
 ### UC-10 Simulate a return
 

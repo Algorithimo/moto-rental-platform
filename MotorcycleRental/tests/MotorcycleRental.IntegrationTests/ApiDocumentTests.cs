@@ -189,7 +189,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     [InlineData("POST /api/drivers", "201", Driver)]
     [InlineData("POST /api/drivers/{id}/cnh-image", "200", Driver)]
     [InlineData("GET /api/drivers/{id}/cnh-image", "200", Photo)]
-    [InlineData("GET /api/rentals/plans", "200", "array of plan,days,dailyRate,totalAmount,earlyReturnPenaltyPercent,extraDayCharge")]
+    [InlineData("GET /api/rentals/plans", "200", "array of plan,days,dailyRate,totalAmount,earlyReturnPenaltyPercent,extraDayCharge,startDate,expectedEndDate")]
     [InlineData("GET /api/rentals/{id}", "200", Rental)]
     [InlineData("GET /api/rentals/driver/{driverId}", "200", "items,page,pageSize,total")]
     [InlineData("POST /api/rentals", "201", Rental)]
@@ -228,7 +228,7 @@ public class ApiDocumentTests(ApiFixture api) : IAsyncLifetime
     private const string Photo = "a photo";
     private const string Motorcycle = "id,identifier,year,model,plate,createdAt,updatedAt";
     private const string Driver = "id,identifier,name,cnpj,birthDate,cnhNumber,cnhType,cnhImageUrl,cnhImageReceived,createdAt,updatedAt";
-    private const string Rental = "id,motorcycleId,driverId,plan,startDate,expectedEndDate,endDate,dailyRate,totalAmount,status,"
+    private const string Rental = "id,motorcycleId,motorcycleModel,motorcyclePlate,driverId,plan,startDate,expectedEndDate,endDate,dailyRate,totalAmount,status,"
         + "returnDate,penaltyAmount,additionalAmount,finalAmount,paymentStatus,createdAt,updatedAt";
 
     private static string Shape(PublishedDocument document, JsonElement schema)

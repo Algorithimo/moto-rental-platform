@@ -9,12 +9,16 @@ namespace MotorcycleRental.Application.DTOs.Rental
     /// <param name="TotalAmount">The price of the whole plan, in reais: the daily rate times the days.</param>
     /// <param name="EarlyReturnPenaltyPercent">On a return before the expected end, the percentage of the value of the unused days that is charged; 0 when the plan has no penalty.</param>
     /// <param name="ExtraDayCharge">On a return after the expected end, what is charged for each extra day, in reais.</param>
+    /// <param name="StartDate">The first day of a rental of this plan created today: the day after, in the time zone {{businessTimeZone}}.</param>
+    /// <param name="ExpectedEndDate">The day that rental is expected back: the start date plus the days of the plan.</param>
     public record RentalPlanResponse(
         RentalPlan Plan,
         int Days,
         decimal DailyRate,
         decimal TotalAmount,
         decimal EarlyReturnPenaltyPercent,
-        decimal ExtraDayCharge
+        decimal ExtraDayCharge,
+        DateTime StartDate,
+        DateTime ExpectedEndDate
     );
 }

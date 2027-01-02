@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 
 import { Area } from './area/area';
-import { AREAS } from './area/areas';
 import { has, refused, signedIn, signedOut, start } from './auth/guards';
 import { Home } from './home/home';
 import { MotorcycleForm } from './motorcycles/motorcycle-form';
@@ -9,6 +8,10 @@ import { MotorcycleList } from './motorcycles/motorcycle-list';
 import { NotificationList } from './notifications/notification-list';
 import { NotFound } from './not-found/not-found';
 import { LicencePhoto } from './registration/licence-photo';
+import { Available } from './rental/available';
+import { Confirm, somethingChosen } from './rental/confirm';
+import { RentalView } from './rental/rental';
+import { Rentals } from './rental/rentals';
 import { Registration } from './registration/registration';
 import { SignUpForm } from './registration/sign-up-form';
 import { Shell } from './shell/shell';
@@ -34,8 +37,12 @@ export const routes: Routes = [
       { path: 'registration', component: Registration, canActivate: [has('driver')] },
       { path: 'registration/sign-up', component: SignUpForm, canActivate: [has('driver')] },
       { path: 'registration/photo', component: LicencePhoto, canActivate: [has('driver')] },
-      // the areas whose screens are still to come
-      ...AREAS.filter(({ reads }) => reads).map((area) => ({ path: area.path, component: Area, canActivate: [has(area.role)], data: area })),
+      { path: 'rent', component: Available, canActivate: [has('driver')] },
+      { path: 'rent/confirm', component: Confirm, canActivate: [has('driver'), somethingChosen] },
+      { path: 'rentals', component: Rentals, canActivate: [has('driver')] },
+      { path: 'rentals/:id', component: RentalView, canActivate: [has('driver')] },
+      // #37 builds it
+      { path: 'rentals/:id/return', component: Area, canActivate: [has('driver')], data: { title: 'Return this motorcycle' } },
     ],
   },
   { path: '**', component: NotFound },

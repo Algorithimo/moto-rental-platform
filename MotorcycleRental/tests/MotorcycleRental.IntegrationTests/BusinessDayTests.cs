@@ -46,6 +46,19 @@ public class BusinessDayTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData(Brasilia, "2026-12-25T00:00:00", "2027-01-01T00:00:00")]
+    [InlineData(Tokyo, "2026-12-26T00:00:00", "2027-01-02T00:00:00")]
+    public async Task The_plans_start_on_the_next_day_of_the_zone_of_the_business(string zone, string start, string end)
+    {
+        await using var host = api.HostAt("2026-12-25T00:30:00Z", zone);
+        using var client = host.CreateClient();
+
+        var week = (await client.ReadAsync("/api/rentals/plans")).Data.EnumerateArray().First();
+
+        Assert.Equal(("Days7", start, end), (week.GetProperty("plan").GetString(), week.GetProperty("startDate").GetString(), week.GetProperty("expectedEndDate").GetString()));
+    }
+
+    [Theory]
     [InlineData("Nowhere/Land")]
     [InlineData("")]
     public async Task An_unknown_time_zone_stops_the_start_and_names_the_setting(string zone)

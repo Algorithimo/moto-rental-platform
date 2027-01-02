@@ -1,4 +1,5 @@
-﻿using MotorcycleRental.Domain.Exceptions;
+﻿using MotorcycleRental.Domain.Enums;
+using MotorcycleRental.Domain.Exceptions;
 
 namespace MotorcycleRental.Domain.ValueObjects
 {
@@ -17,6 +18,13 @@ namespace MotorcycleRental.Domain.ValueObjects
             StartDate = DateOnly(startDate);
             ExpectedEndDate = DateOnly(expectedEndDate);
             EndDate = DateTime.MinValue; // Será definido na devolução
+        }
+
+        /// <summary>The rule of the two dates: a rental starts on the day after it is created and lasts the days of its plan.</summary>
+        public static RentalPeriod Of(RentalPlan plan, DateTime createdOn)
+        {
+            var startDate = createdOn.Date.AddDays(1);
+            return new RentalPeriod(startDate, startDate.AddDays((int)plan));
         }
 
         // A day of the calendar: no time of day and no time zone

@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { Session } from '../auth/session';
 import { ADMIN, DRIVER, FakeProvider, provideApp } from '../auth/testing';
+import { Renting } from '../rental/renting';
 
 describe('Shell', () => {
   let provider: FakeProvider;
@@ -69,6 +70,30 @@ describe('Shell', () => {
       ['/rentals', ['My rentals']],
       ['/registration', ['My registration']],
     ]);
+  });
+
+  it.each([
+    ['/rent', 'Rent'],
+    ['/rentals/8a820e54-608f-4a22-bf88-d4fa97cdcdfd', 'My rentals'],
+    ['/rentals/8a820e54-608f-4a22-bf88-d4fa97cdcdfd/return', 'My rentals'],
+  ])('keeps the menu marked at %s', async (url, title) => {
+    await signInAs(DRIVER);
+    await harness.navigateByUrl(url);
+    harness.detectChanges();
+
+    expect(links().filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent?.trim())).toEqual([title]);
+  });
+
+  it('keeps "Rent" marked at the confirmation', async () => {
+    await signInAs(DRIVER);
+    const plan = { plan: 'Days7', days: 7, dailyRate: 30, totalAmount: 210, earlyReturnPenaltyPercent: 20, extraDayCharge: 50, startDate: '2030-06-11T00:00:00', expectedEndDate: '2030-06-18T00:00:00' };
+    TestBed.inject(Renting).choice.set({ motorcycle: { id: 'm', identifier: 'MOTO-001', year: 2027, model: 'Model A', plate: 'ABC1D23' }, plan });
+
+    await harness.navigateByUrl('/rent/confirm');
+    harness.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/rent/confirm');
+    expect(links().filter((link) => link.getAttribute('aria-current') === 'page').map((link) => link.textContent?.trim())).toEqual(['Rent']);
   });
 
   it('"Sign out" shows at once that the person signed out, with nothing of the role', async () => {

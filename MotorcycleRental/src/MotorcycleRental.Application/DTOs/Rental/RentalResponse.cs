@@ -5,6 +5,8 @@ namespace MotorcycleRental.Application.DTOs.Rental
     /// <summary>A rental, as stored. The amounts are in reais; the dates are days, and their time of day has no meaning.</summary>
     /// <param name="Id">The id of the rental, made by the API: the one a simulation and a return ask for.</param>
     /// <param name="MotorcycleId">The id of the motorcycle.</param>
+    /// <param name="MotorcycleModel">The model of that motorcycle.</param>
+    /// <param name="MotorcyclePlate">The plate that motorcycle has now: one corrected after the return is the new one.</param>
     /// <param name="DriverId">The id of the driver.</param>
     /// <param name="Plan">The plan.</param>
     /// <param name="StartDate">The first day of the rental: the day after the rental was created, in the time zone {{businessTimeZone}}.</param>
@@ -23,6 +25,8 @@ namespace MotorcycleRental.Application.DTOs.Rental
     public record RentalResponse(
         Guid Id,
         Guid MotorcycleId,
+        string MotorcycleModel,
+        string MotorcyclePlate,
         Guid DriverId,
         RentalPlan Plan,
         DateTime StartDate,

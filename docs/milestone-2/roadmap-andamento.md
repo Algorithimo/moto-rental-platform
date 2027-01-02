@@ -42,7 +42,7 @@ This page is where a session of Milestone 2 resumes from. The handover and the o
 | T87 | #350 keep failed sends out of the motorcycle trace, and find the charge call by the rental id | done | 897 integration, 889 unit | PA-136, PA-138 confirmed; PA-141, PA-142 changed |
 | T88 | #36 Driver screen: available motorcycles, plan choice and start rental | done | 901 integration, 901 unit, 405 of `web/`; B1 to B18 in a browser | PA-139, PA-140 decided |
 | T89 | #37 Driver screen: return with simulated and final amount | done | 901 integration, 901 unit, 473 of `web/`; R1 to R10 in a browser | PA-149; PA-99, third item, built as recommended |
-| T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 |
+| T90 | #38 End-to-end happy path test in the pipeline | done | 901 integration, 901 unit, 473 of `web/`; 2 end-to-end tests; no C# and no screen changed | PA-159, PA-160 decided |
 
 ## T87 - #350
 
@@ -384,14 +384,14 @@ Where: `web/src/app/rental/rentals.ts`.
 If changed: that line and its test.
 
 ### PA-159 - Whether "End-to-end test" is a required check of `main`
-State: OPEN
+State: DECIDED by the owner on 2027-01-02, as recommended ("Sim pros dois"): it is required. The ruleset was applied the same day, with eight checks
 Chosen: recommended, yes. The line is in `.github/rulesets/main.json`, which has eight checks, and nothing was applied on GitHub. To apply it, after the merge of #38 and with the word of the owner, the `PUT` of the [cloud guide](../guide/cloud.md); then the open pull requests are updated from `main`.
 Other options: leave it out, and a red run depends on whoever merges reading it; then the line leaves the file. As a required check, a failed download or a failure of GitHub also blocks the merge.
 Where: `.github/rulesets/main.json`.
 If changed: that line and the pages that count the checks.
 
 ### PA-160 - Some UI and functional test cases are met with the data of one run, and not with the ones written in the case
-State: OPEN
+State: DECIDED by the owner on 2027-01-02, as recommended ("Sim pros dois"): accepted
 Chosen: recommended, accept. The path goes through each of the 19 UI cases and of the seven functional cases of the issue, and what one run does not show (the third column of "The steps and the cases" in the [plan](038-end-to-end-test/plan.md), among it parts of FT-025, FT-041 and FT-089) has its test at a lower level.
 Other options: fill the stack with the seven motorcycles and a second rental before the path, which makes it slower and proves again what the component tests prove.
 Where: `web/e2e/happy-path.spec.ts`.
